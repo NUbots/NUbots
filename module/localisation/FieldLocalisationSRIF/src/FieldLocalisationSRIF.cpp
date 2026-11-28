@@ -111,6 +111,11 @@ namespace module::localisation {
             cfg.gravity_sigma           = config["gravity_sigma"].as<double>();
             cfg.height_sigma            = config["height_sigma"].as<double>();
 
+            // IMU pre-filtering, after VQF (Laidig & Seel, 2023)
+            cfg.use_filtered_gravity = config["imu"]["use_filtered_gravity"].as<bool>();
+            cfg.imu.tau_acc          = config["imu"]["tau_acc"].as<double>();
+            imu.params               = cfg.imu;
+
             // How far vision is trusted
             cfg.measurement.sigma_angular          = config["measurement"]["sigma_angular"].as<double>();
             cfg.measurement.gate_angle             = config["measurement"]["gate_angle"].as<double>();
@@ -147,8 +152,9 @@ namespace module::localisation {
         on<Trigger<ResetFieldLocalisation>, Sync<FieldLocalisationSRIF>>().then([this] {
             log<INFO>("Resetting field localisation");
             system.reset();
-            initialised = false;
-            was_upright = true;
+            initialised        = false;
+            was_upright        = true;
+            gyro_bias_estimate = Eigen::Vector3d::Zero();
             // Sensors re-zeroes the odometry on the same message, so older samples and frames are in the old frame
             sensors_window.clear();
             reset_t = have_t0 ? std::chrono::duration<double>(NUClear::clock::now() - t0).count() : 0.0;
@@ -166,6 +172,10 @@ namespace module::localisation {
             s.Htw           = Eigen::Isometry3d(sensors.Htw);
             s.accelerometer = sensors.accelerometer;
             s.gyroscope     = sensors.gyroscope;
+
+            // At the Sensors rate, so the filter sees every IMU sample and not only those paired with vision
+            imu.update(s.t, s.gyroscope, s.accelerometer, gyro_bias_estimate);
+            s.gravity = imu.gravity();
 
             // Non-finite when the platform reports no twist
             s.vTt = s.Htw.linear() * Eigen::Vector3d(sensors.vTw);
@@ -308,11 +318,13 @@ namespace module::localisation {
                     system->process(measurement);
 
                     // Gravity only while the specific force is close to 1 g
-                    if (cfg.use_gravity && paired->accelerometer.allFinite()) {
-                        const double a_mag = paired->accelerometer.norm();
+                    const Eigen::Vector3d& specific_force =
+                        cfg.use_filtered_gravity && paired->gravity.allFinite() ? paired->gravity : paired->accelerometer;
+                    if (cfg.use_gravity && specific_force.allFinite()) {
+                        const double a_mag = specific_force.norm();
                         if (std::abs(a_mag - MeasurementGravity::STANDARD_GRAVITY)
                             < cfg.gravity_quasi_static_tolerance) {
-                            MeasurementGravity gravity(t, paired->accelerometer, cfg.gravity_sigma);
+                            MeasurementGravity gravity(t, specific_force, cfg.gravity_sigma);
                             system->process(gravity);
                         }
                     }
@@ -332,6 +344,9 @@ namespace module::localisation {
                         initialised = false;
                         return;
                     }
+
+                    // Feed the estimated bias back into the IMU pre-filter
+                    gyro_bias_estimate = filter::SystemLocalisation::gyro_bias(system->density.mean());
 
                     emit_field(Htw, &measurement);
                 });
