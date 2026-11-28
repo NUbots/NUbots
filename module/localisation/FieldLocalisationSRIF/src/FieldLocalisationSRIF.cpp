@@ -332,8 +332,9 @@ namespace module::localisation {
                     system->process(measurement);
 
                     // Gravity only while the specific force is close to 1 g
-                    const Eigen::Vector3d& specific_force =
-                        cfg.use_filtered_gravity && paired->gravity.allFinite() ? paired->gravity : paired->accelerometer;
+                    const Eigen::Vector3d& specific_force = cfg.use_filtered_gravity && paired->gravity.allFinite()
+                                                                ? paired->gravity
+                                                                : paired->accelerometer;
                     if (cfg.use_gravity && specific_force.allFinite()) {
                         const double a_mag = specific_force.norm();
                         if (std::abs(a_mag - MeasurementGravity::STANDARD_GRAVITY)
