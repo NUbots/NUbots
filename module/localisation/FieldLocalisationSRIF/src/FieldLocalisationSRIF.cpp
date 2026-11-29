@@ -77,9 +77,8 @@ namespace module::localisation {
     ///        Class and confidence filtering happen in MeasurementFieldLandmarks.
     static filter::VisionSample build_vision_sample(double t, const BoundingBoxes& boxes) {
         filter::VisionSample sample;
-        sample.t           = t;
-        sample.video_frame = -1;
-        sample.Hcw         = Eigen::Isometry3d(boxes.Hcw);
+        sample.t   = t;
+        sample.Hcw = Eigen::Isometry3d(boxes.Hcw);
 
         for (const BoundingBox& box : boxes.bounding_boxes) {
             if (box.corners.size() != 4) {

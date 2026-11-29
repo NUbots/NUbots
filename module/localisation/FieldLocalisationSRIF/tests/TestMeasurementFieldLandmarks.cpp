@@ -102,8 +102,7 @@ SCENARIO("Landmark detections associate under the class names the K1 YOLO model 
     // One detection per landmark type, each labelled with the given class names
     auto sample_labelled = [&](const std::vector<std::pair<LandmarkType, std::string>>& labels) {
         VisionSample sample;
-        sample.t           = 0.0;
-        sample.video_frame = -1;
+        sample.t = 0.0;
         for (const auto& [type, name] : labels) {
             sample.detections.push_back(detection_of(name, map.landmarks(type).front(), Hfc));
         }

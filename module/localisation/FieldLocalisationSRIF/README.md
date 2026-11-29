@@ -190,7 +190,7 @@ The yaml values were tuned by replaying NUSim recordings offline against ground 
   `SystemBase`/`SystemEstimator` base classes and the trust-region optimiser (`funcmin`)
 - `utility::math::euler`, `utility::math::quaternion` — attitude conversions and quaternion kinematics
 - `src/srif` and `src/measurement` (this module) — everything specific to this filter: the state
-  layout (`SystemLocalisation`), `FieldMap`, the log-replay sample types and the concrete
+  layout (`SystemLocalisation`), `FieldMap`, the Sensors and vision sample types and the concrete
   measurement models
 - Eigen, and autodiff for the gradients and Hessians of the measurement log-likelihoods
 
