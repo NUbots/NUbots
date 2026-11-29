@@ -304,6 +304,9 @@ namespace module::localisation::srif {
         /**
          * @brief Reset the state density and system clock (initialisation / relocalisation).
          *
+         * Collapses any active hypothesis mixture. Seed the bank afterwards
+         * (initialise_hypotheses) if the new belief is still symmetry-ambiguous.
+         *
          * @param density New state density
          * @param time New system time [s]
          */
@@ -325,7 +328,9 @@ namespace module::localisation::srif {
         }
 
         /**
-         * @brief Add variance to the belief without moving its mean. Used on fall recovery.
+         * @brief Add variance to the belief without moving its mean.
+         *
+         * Applies to every live hypothesis. Used on fall recovery.
          *
          * @param extra_var Variance to add per state element (length nx, non-negative)
          */
@@ -378,14 +383,94 @@ namespace module::localisation::srif {
             return Eigen::Vector4d::Constant(s);
         }
 
+        /**
+         * @brief Advance the belief to @p time with no measurement.
+         *
+         * Predicts every hypothesis when the bank is active.
+         *
+         * @param time Time to advance the belief to [s]
+         */
+        void predict_all(double time);
+
         Parameters params;
 
+        // ---------------------------------------------------------------------
+        // Hypothesis bank (multi-hypothesis field-symmetry handling)
+        //
+        // The field's 180 deg symmetry makes a pose and its mirror indistinguishable to
+        // landmarks, so the belief may be a Gaussian mixture weighted by each measurement's
+        // Laplace log-evidence. With components_ empty this is a single-Gaussian filter over
+        // `density`; otherwise `density` is the representative component.
+        // ---------------------------------------------------------------------
+
         /**
-         * @brief Process an event and project the attitude back onto the unit sphere.
+         * @brief Parameters governing hypothesis spawning, pruning and merging.
+         */
+        struct HypothesisParameters {
+            double min_weight          = 0.02;  ///< Prune components below this normalised weight
+            std::size_t max_components = 4;     ///< Cap on the number of live components
+            double merge_position      = 0.30;  ///< Merge gate on position separation [m]
+            double merge_yaw           = 0.20;  ///< Merge gate on yaw separation [rad]
+            double respawn_pos_std     = 0.60;  ///< Respawn a mirror when the lone component's
+                                                ///< horizontal position std exceeds this [m]
+        };
+
+        HypothesisParameters hyp;
+
+        /**
+         * @brief Activate the mixture with the current density and its 180 deg mirror.
+         *
+         * Two equal weights; later asymmetric evidence prunes the wrong one.
+         */
+        void initialise_hypotheses();
+
+        /**
+         * @brief Add the 180 deg mirror of the maximum-weight component as a new,
+         *        equally weighted hypothesis (used for symmetry-flip recovery).
+         */
+        void spawn_mirror();
+
+        /**
+         * @brief Fold one frame of out-of-field side evidence into the mixture weights.
+         *
+         * @p log_ratio (FrameResult::side_delta) is added to the representative's log-weight.
+         *
+         * No-op unless at least two hypotheses are live.
+         *
+         * @param log_ratio Log-likelihood ratio own-vs-mirror for this frame [nats]
+         */
+        void add_side_log_evidence(double log_ratio);
+
+        /**
+         * @brief Process an event across every active hypothesis.
+         *
+         * Applies the event to each component, adds measurement log-evidence to its weight,
+         * then normalises, merges, prunes, respawns and picks the representative.
+         *
+         * With no active hypotheses this is exactly `event.process(*this)`.
          *
          * @param event The event to apply (typically a Measurement)
          */
         void process(Event& event);
+
+        /**
+         * @brief Number of live hypotheses (1 in single-hypothesis mode).
+         */
+        std::size_t num_hypotheses() const {
+            return components_.empty() ? 1 : components_.size();
+        }
+
+        /**
+         * @brief Normalised (sum-to-one) linear weights of the live hypotheses.
+         */
+        std::vector<double> hypothesis_weights() const;
+
+        /**
+         * @brief Read-only access to the live hypothesis densities.
+         */
+        const std::vector<GaussianInfo<double>>& hypotheses() const {
+            return components_;
+        }
 
         /**
          * @brief The 180 deg field-symmetry mirror of a state vector.
@@ -395,8 +480,23 @@ namespace module::localisation::srif {
          */
         static Eigen::VectorXd mirror_state(const Eigen::VectorXd& x);
 
+        /**
+         * @brief The 180 deg field-symmetry mirror of a pose density.
+         */
+        static GaussianInfo<double> mirror_density(const GaussianInfo<double>& g);
+
     protected:
         bool diffusing_ = false;  ///< Elevated fall PSDs in force (bounded window, see set_posture)
+
+        std::vector<GaussianInfo<double>> components_;  ///< Mixture components (empty => single-hypothesis)
+        std::vector<double> log_weights_;               ///< Unnormalised log weights per component
+        Eigen::VectorXd last_rep_mean_;  ///< Outgoing representative mean (set_representative hysteresis)
+
+        void normalise_weights();       ///< Renormalise log_weights_ (subtract log-sum-exp)
+        void merge_components();        ///< Merge components within the merge gate (keep-best)
+        void prune_components();        ///< Drop low-weight components; cap to max_components
+        void respawn_if_unconfident();  ///< Respawn a mirror if collapsed to one uncertain component
+        void set_representative();      ///< Set `density` to the maximum-weight component (tie-broken by hysteresis)
     };
 
 }  // namespace module::localisation::srif

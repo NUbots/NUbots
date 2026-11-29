@@ -30,6 +30,7 @@
 #include <Eigen/Core>
 #include <Eigen/Geometry>
 #include <cmath>
+#include <limits>
 #include <memory>
 #include <nuclear>
 #include <vector>
@@ -37,7 +38,11 @@
 #include "measurement/MeasurementFieldLandmarks.hpp"
 #include "srif/FieldMap.hpp"
 #include "srif/FieldSamples.hpp"
+#include "srif/SideDisambiguator.hpp"
 #include "srif/SystemLocalisation.hpp"
+
+#include "message/input/Image.hpp"
+
 
 namespace module::localisation {
 
@@ -48,6 +53,7 @@ namespace module::localisation {
         using srif::FieldDimensions;
         using srif::FieldMap;
         using srif::SensorsSample;
+        using srif::SideDisambiguator;
         using srif::SystemLocalisation;
         using srif::VisionSample;
     }  // namespace filter
@@ -73,6 +79,8 @@ namespace module::localisation {
         struct Config {
             /// @brief Process noise PSDs [m/sqrt(s), rad/sqrt(s)]
             filter::SystemLocalisation::Parameters process{};
+            /// @brief Multi-hypothesis (field-symmetry) mixture parameters
+            filter::SystemLocalisation::HypothesisParameters hypothesis{};
             /// @brief Landmark measurement noise/association options
             filter::MeasurementFieldLandmarks::Options measurement{};
             /// @brief Initial sqrt-covariance diagonal after the grid solve. Keep every entry well
@@ -98,6 +106,10 @@ namespace module::localisation {
             ///        fall-recovery widths, so vision must confirm the pose first.
             double localised_pos_std = 0.5;
             double localised_yaw_std = 0.35;
+            /// @brief Enable the multi-hypothesis (field-symmetry) Gaussian mixture bank
+            bool use_hypothesis_bank = false;
+            /// @brief Enable out-of-field side disambiguation (see SideDisambiguator)
+            bool use_side_disambiguator = true;
             /// @brief Enable the accelerometer gravity measurement of torso roll/pitch
             bool use_gravity = true;
             /// @brief Accelerometer gravity-direction noise std dev [m/s^2]
@@ -155,6 +167,10 @@ namespace module::localisation {
         std::unique_ptr<filter::SystemLocalisation> system;
         /// @brief Field landmark map (null until the first FieldDescription arrives)
         std::unique_ptr<filter::FieldMap> map;
+        /// @brief Out-of-field side disambiguator (null until the first image, which carries the lens)
+        std::unique_ptr<filter::SideDisambiguator> side;
+        /// @brief Time of the last mirror re-seed, for the flip cooldown
+        double last_respawn_t = -std::numeric_limits<double>::infinity();
         /// @brief Whether the estimator has been initialised from a landmark frame
         bool initialised = false;
 
@@ -187,6 +203,20 @@ namespace module::localisation {
          * @param measurement The frame's landmark measurement, or nullptr if none ran
          */
         void emit_field(const Eigen::Isometry3d& Htw, const filter::MeasurementFieldLandmarks* measurement);
+
+        /**
+         * @brief Run out-of-field side disambiguation on one camera frame and act on the verdict.
+         * @param image The camera frame (carries its own lens, dimensions and capture-time Hcw)
+         */
+        void run_side_disambiguation(const message::input::Image& image);
+
+        /**
+         * @brief Publish one frame of out-of-field working state for the NUsight vision pane.
+         * @param image The camera frame the corners were detected in
+         * @param result The disambiguator's per-frame result
+         */
+        void emit_out_of_field(const message::input::Image& image,
+                               const filter::SideDisambiguator::FrameResult& result);
 
         /**
          * @brief Coarse global grid search over (x, y, yaw) for the initial pose. Roll, pitch and

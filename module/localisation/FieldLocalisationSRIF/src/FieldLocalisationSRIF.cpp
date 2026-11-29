@@ -29,6 +29,8 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <opencv2/core.hpp>
+#include <opencv2/imgproc.hpp>
 
 #include "measurement/MeasurementBodyRates.hpp"
 #include "measurement/MeasurementGravity.hpp"
@@ -39,28 +41,37 @@
 #include "extension/Configuration.hpp"
 
 #include "message/behaviour/state/Stability.hpp"
+#include "message/input/Image.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Field.hpp"
 #include "message/support/FieldDescription.hpp"
 #include "message/vision/BoundingBoxes.hpp"
+#include "message/vision/OutOfFieldFeatures.hpp"
 
 #include "utility/gaussian_filtering/gaussian/GaussianInfo.hpp"
 #include "utility/math/euler.hpp"
 #include "utility/math/quaternion.hpp"
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/support/yaml_expression.hpp"
+#include "utility/vision/Vision.hpp"
+#include "utility/vision/fourcc.hpp"
+#include "utility/vision/projection.hpp"
 
 namespace module::localisation {
 
     using extension::Configuration;
 
     using message::behaviour::state::Stability;
+    using message::input::Image;
     using message::input::Sensors;
     using message::localisation::Field;
     using message::localisation::ResetFieldLocalisation;
     using message::support::FieldDescription;
     using message::vision::BoundingBox;
     using message::vision::BoundingBoxes;
+    using message::vision::OutOfFieldFeature;
+    using message::vision::OutOfFieldFeatures;
+    using message::vision::OutOfFieldLandmark;
 
     using measurement::MeasurementBodyVelocity;
     using measurement::MeasurementGravity;
@@ -73,6 +84,30 @@ namespace module::localisation {
     using utility::math::quaternion::mat_to_wxyz;
     using utility::nusight::graph;
     using utility::support::Expression;
+
+    /// @brief Single-channel 8-bit view of a camera frame, for FAST/ORB.
+    /// @return False if the format is not one we can read, leaving `gray` untouched.
+    static bool to_grayscale(const Image& image, cv::Mat& gray) {
+        const int width  = int(image.dimensions.x());
+        const int height = int(image.dimensions.y());
+        uint8_t* data    = const_cast<uint8_t*>(image.data.data());
+        switch (image.format) {
+            case utility::vision::fourcc("BGR3"):
+                cv::cvtColor(cv::Mat(height, width, CV_8UC3, data), gray, cv::COLOR_BGR2GRAY);
+                return true;
+            case utility::vision::FOURCC::RGB3:
+                cv::cvtColor(cv::Mat(height, width, CV_8UC3, data), gray, cv::COLOR_RGB2GRAY);
+                return true;
+            case utility::vision::FOURCC::RGGB:
+                cv::cvtColor(cv::Mat(height, width, CV_8UC1, data), gray, cv::COLOR_BayerRG2GRAY);
+                return true;
+            case utility::vision::fourcc("RGBA"):
+                cv::cvtColor(cv::Mat(height, width, CV_8UC4, data), gray, cv::COLOR_RGBA2GRAY);
+                return true;
+            case utility::vision::FOURCC::GREY: cv::Mat(height, width, CV_8UC1, data).copyTo(gray); return true;
+            default: return false;
+        }
+    }
 
     /// @brief Build a VisionSample (corner rays in {c}, ordered TL, TR, BR, BL) from YOLO boxes.
     ///        Class and confidence filtering happen in MeasurementFieldLandmarks.
@@ -105,8 +140,10 @@ namespace module::localisation {
             log_level = config["log_level"].as<NUClear::LogLevel>();
 
             // What the filter runs
-            cfg.use_gravity          = config["use_gravity"].as<bool>();
-            cfg.use_kinematic_height = config["use_kinematic_height"].as<bool>();
+            cfg.use_hypothesis_bank    = config["use_hypothesis_bank"].as<bool>();
+            cfg.use_side_disambiguator = config["use_side_disambiguator"].as<bool>();
+            cfg.use_gravity            = config["use_gravity"].as<bool>();
+            cfg.use_kinematic_height   = config["use_kinematic_height"].as<bool>();
 
             // How far each sensor is trusted
             cfg.gyroscope_sigma         = config["gyroscope_sigma"].as<double>();
@@ -153,6 +190,7 @@ namespace module::localisation {
             // Propagate live tuning into an already-constructed estimator
             if (system != nullptr) {
                 system->params = cfg.process;
+                system->hyp    = cfg.hypothesis;
             }
         });
 
@@ -166,6 +204,9 @@ namespace module::localisation {
             system.reset();
             initialised = false;
             was_upright = true;
+            // Its out-of-field map was built under the old belief
+            side.reset();
+            last_respawn_t = -std::numeric_limits<double>::infinity();
         });
 
         // Rolling odometry window; the shared Sync group guards it against the vision reaction
@@ -235,7 +276,7 @@ namespace module::localisation {
                 if (paired == nullptr) {
                     log<DEBUG>("No odometry sample near the vision frame; skipping");
                     if (initialised) {
-                        system->predict(t);
+                        system->predict_all(t);
                     }
                     return;
                 }
@@ -272,7 +313,7 @@ namespace module::localisation {
                 // Advance the state and clock even without detections
                 if (sample.detections.empty()) {
                     if (initialised) {
-                        system->predict(t);
+                        system->predict_all(t);
                     }
                     return;
                 }
@@ -293,7 +334,11 @@ namespace module::localisation {
 
                     system         = std::make_unique<filter::SystemLocalisation>(p0);
                     system->params = cfg.process;
+                    system->hyp    = cfg.hypothesis;
                     system->reset_to(p0, t);
+                    if (cfg.use_hypothesis_bank) {
+                        system->initialise_hypotheses();
+                    }
                     initialised = true;
                     was_upright = upright;
                     log<INFO>("Initialised field pose: x=",
@@ -311,6 +356,7 @@ namespace module::localisation {
                 MeasurementQuaternionNorm quaternion_norm(t, cfg.quaternion_norm_sigma);
                 system->process(quaternion_norm);
 
+                // Through process() so the hypothesis bank reweights every component
                 filter::MeasurementFieldLandmarks measurement(t, sample, Tbc, *map, *system, cfg.measurement);
                 system->process(measurement);
 
@@ -342,6 +388,152 @@ namespace module::localisation {
 
                 emit_field(Htw, &measurement);
             });
+
+        // Separate Single reaction so a slow frame drops corner detection, not a landmark update
+        on<Trigger<Image>, Sync<FieldLocalisationSRIF>, Single>().then(
+            "SRIF out-of-field side disambiguation",
+            [this](const Image& image) { run_side_disambiguation(image); });
+    }
+
+    void FieldLocalisationSRIF::run_side_disambiguation(const Image& image) {
+        if (!cfg.use_side_disambiguator || map == nullptr || !initialised || !have_t0) {
+            return;
+        }
+
+        cv::Mat gray;
+        if (!to_grayscale(image, gray)) {
+            log<WARN>("Out-of-field disambiguation: unsupported image format ", utility::vision::fourcc(image.format));
+            return;
+        }
+
+        // Built on the first frame, which carries the lens and image size
+        if (side == nullptr) {
+            side = std::make_unique<filter::SideDisambiguator>(
+                image.lens,
+                Eigen::Vector2d(double(image.dimensions.x()), double(image.dimensions.y())),
+                map->dims);
+        }
+
+        const double t                      = seconds(image.timestamp);
+        const filter::SensorsSample* paired = nearest_sensors(t);
+        if (paired == nullptr) {
+            log<DEBUG>("No odometry sample near the camera frame; skipping side disambiguation");
+            return;
+        }
+        const Eigen::Isometry3d Tbc = paired->Htw * Eigen::Isometry3d(image.Hcw).inverse();
+
+        // Camera pose in {f} at the mean and at its mirror
+        const Eigen::VectorXd mean = system->density.mean();
+        auto camera_pose           = [&Tbc](const Eigen::VectorXd& x) {
+            return filter::SystemLocalisation::field_pose<double>(x) * Tbc
+                   * Eigen::Isometry3d(filter::SystemLocalisation::camera_bias_rotation<double>(x));
+        };
+        const Eigen::VectorXd mirror = filter::SystemLocalisation::mirror_state(mean);
+
+        const Eigen::MatrixXd P   = system->density.cov();
+        const double pos_std      = std::sqrt(std::max(P(0, 0), P(1, 1)));
+        const double yaw_std      = std::sqrt(filter::SystemLocalisation::yaw_variance(mean, P));
+        const double yaw_rate_abs = std::abs(paired->gyroscope.z());
+
+        const filter::SideDisambiguator::FrameResult result = side->process(t,
+                                                                            gray,
+                                                                            camera_pose(mean),
+                                                                            camera_pose(mirror),
+                                                                            pos_std,
+                                                                            yaw_std,
+                                                                            yaw_rate_abs,
+                                                                            filter::SystemLocalisation::heading(mean));
+
+        if (cfg.use_hypothesis_bank) {
+            // Bank mode: the evidence reweights the mixture instead of flipping the state
+            system->add_side_log_evidence(result.side_delta);
+
+            // Re-seed a pruned mirror when the evidence turns against the survivor
+            if (result.flip_requested && system->num_hypotheses() == 1
+                && t - last_respawn_t > side->options.flip_cooldown) {
+                system->spawn_mirror();
+                last_respawn_t = t;
+                log<INFO>("Out-of-field evidence (llr ", result.llr, ") re-seeded the mirror hypothesis");
+            }
+        }
+        else if (result.flip_requested) {
+            // Single-hypothesis mode: mirror the belief outright
+            system->reset_to(filter::SystemLocalisation::mirror_density(system->density), t);
+            side->notify_flip_applied(t);
+            const Eigen::VectorXd flipped = system->density.mean();
+            log<INFO>("Out-of-field side flip (llr ",
+                      result.llr,
+                      ", assoc ",
+                      result.n_associated,
+                      "/",
+                      result.n_associated_mirror,
+                      " own/mirror): corrected to x=",
+                      flipped(0),
+                      "m y=",
+                      flipped(1),
+                      "m yaw=",
+                      filter::SystemLocalisation::heading(flipped) * 180.0 / M_PI,
+                      "deg");
+        }
+
+        emit_out_of_field(image, result);
+
+        if (log_level <= DEBUG) {
+            emit(graph("SRIF/side llr", result.llr));
+            emit(graph("SRIF/side associations own-mirror",
+                       double(result.n_associated),
+                       double(result.n_associated_mirror)));
+            emit(graph("SRIF/side landmarks", double(result.n_landmarks), double(result.n_candidates)));
+        }
+    }
+
+    void FieldLocalisationSRIF::emit_out_of_field(const Image& image,
+                                                  const filter::SideDisambiguator::FrameResult& result) {
+        auto msg       = std::make_unique<OutOfFieldFeatures>();
+        msg->id        = image.id;
+        msg->timestamp = image.timestamp;
+        msg->Hcw       = image.Hcw;
+
+        // The status enums map by value
+        using FeatureStatus  = OutOfFieldFeature::Status;
+        using LandmarkStatus = OutOfFieldLandmark::Status;
+        static_assert(int(FeatureStatus::ON_CARPET) == filter::SideDisambiguator::FEATURE_ON_CARPET
+                          && int(FeatureStatus::ASSOCIATED) == filter::SideDisambiguator::FEATURE_ASSOCIATED,
+                      "OutOfFieldFeature::Status has diverged from SideDisambiguator::FeatureStatus");
+        static_assert(int(LandmarkStatus::NOT_IN_VIEW) == filter::SideDisambiguator::LANDMARK_NOT_IN_VIEW
+                          && int(LandmarkStatus::CULLED_OUTLIER) == filter::SideDisambiguator::LANDMARK_CULLED_OUTLIER,
+                      "OutOfFieldLandmark::Status has diverged from SideDisambiguator::LandmarkStatus");
+
+        msg->features.reserve(result.features.size());
+        for (std::size_t i = 0; i < result.features.size(); ++i) {
+            OutOfFieldFeature feature;
+            feature.uPCc   = result.features[i].uPCc;
+            feature.status = FeatureStatus(FeatureStatus::Value(result.feature_status[i]));
+            msg->features.push_back(feature);
+        }
+
+        // Rays, so NUsight can re-project them and draw landmarks outside the image
+        const Eigen::Vector2d dimensions(double(image.dimensions.x()), double(image.dimensions.y()));
+        msg->landmarks.reserve(result.landmark_views.size());
+        for (const filter::SideDisambiguator::LandmarkView& view : result.landmark_views) {
+            OutOfFieldLandmark landmark;
+            landmark.uPCc         = utility::vision::unproject_pixel(view.px, image.lens, dimensions);
+            landmark.status       = LandmarkStatus(LandmarkStatus::Value(view.status));
+            landmark.bearing_only = view.far;
+            if (view.status == filter::SideDisambiguator::LANDMARK_ASSOCIATED) {
+                landmark.uMatchCc = utility::vision::unproject_pixel(view.match_px, image.lens, dimensions);
+            }
+            msg->landmarks.push_back(landmark);
+        }
+
+        msg->llr             = result.llr;
+        msg->side_delta      = result.side_delta;
+        msg->landmark_count  = uint32_t(result.n_landmarks);
+        msg->candidate_count = uint32_t(result.n_candidates);
+        msg->map_frozen      = result.map_frozen;
+        msg->flip_requested  = result.flip_requested;
+
+        emit(msg);
     }
 
     void FieldLocalisationSRIF::apply_fall_recovery(double t) {
@@ -355,6 +547,11 @@ namespace module::localisation {
         extra_cov.block<4, 4>(filter::SystemLocalisation::i_quat, filter::SystemLocalisation::i_quat) =
             cfg.recovery_yaw_std * cfg.recovery_yaw_std * j_yaw * j_yaw.transpose();
         system->inflate_covariance(extra_cov);
+
+        // A fall may have turned the robot around, which landmarks cannot detect
+        if (cfg.use_hypothesis_bank && system->num_hypotheses() == 1) {
+            system->spawn_mirror();
+        }
 
         log<INFO>("Recovered after ",
                   t - fall_start_t,
@@ -472,8 +669,16 @@ namespace module::localisation {
         field->localised =
             std::sqrt(P(0, 0) + P(1, 1)) < cfg.localised_pos_std && std::sqrt(var_yaw) < cfg.localised_yaw_std;
 
-        // The mean as the single (x, y, yaw) particle
-        field->particles.emplace_back(mean(0), mean(1), filter::SystemLocalisation::heading(mean));
+        // Hypotheses as (x, y, yaw) particles; one component in single-hypothesis mode.
+        if (system->num_hypotheses() > 1) {
+            for (const GaussianInfo<double>& component : system->hypotheses()) {
+                const Eigen::VectorXd m = component.mean();
+                field->particles.emplace_back(m(0), m(1), filter::SystemLocalisation::heading(m));
+            }
+        }
+        else {
+            field->particles.emplace_back(mean(0), mean(1), filter::SystemLocalisation::heading(mean));
+        }
 
         // Cost: mean angular residual of the associated rays [rad]
         double cost = 0.0;

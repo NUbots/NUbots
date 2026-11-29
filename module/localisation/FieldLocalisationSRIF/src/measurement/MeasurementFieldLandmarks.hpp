@@ -147,6 +147,15 @@ namespace module::localisation::measurement {
             return u_meas_;
         }
 
+        /**
+         * @brief Re-associate the detections against the system's current pose.
+         *
+         * Used by the hypothesis bank so each component is scored on its own association.
+         */
+        void reassociate(const SystemEstimator& system) override {
+            assoc_keys_ = associate(system.density.mean(), system.density.cov());
+        }
+
     protected:
         /**
          * @brief MAP update, re-associating at the posterior mean and re-running the
