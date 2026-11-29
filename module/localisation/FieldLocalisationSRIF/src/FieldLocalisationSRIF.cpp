@@ -34,7 +34,6 @@
 #include "measurement/MeasurementGravity.hpp"
 #include "measurement/MeasurementKinematicHeight.hpp"
 #include "measurement/MeasurementQuaternionNorm.hpp"
-#include "srif/FieldMapFromDescription.hpp"
 
 #include "extension/Configuration.hpp"
 
