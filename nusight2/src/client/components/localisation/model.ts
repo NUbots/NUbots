@@ -123,7 +123,7 @@ export class LocalisationModel {
   @observable robotVisible = true;
   @observable ballVisible = true;
   @observable hypothesesVisible = true;
-  @observable uncertaintyVisible = true;
+  @observable uncertaintyVisible = false;
   @observable goalsVisible = true;
   @observable fieldLinePointsVisible = true;
   @observable cameraProjectionVisible = false;
