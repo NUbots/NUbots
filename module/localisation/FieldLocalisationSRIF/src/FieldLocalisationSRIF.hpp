@@ -55,7 +55,7 @@ namespace module::localisation {
     /**
      * @brief Square-root information filter field localisation.
      *
-     * Estimates the torso pose in the field frame {f}, its body-fixed velocity, the gyroscope bias
+     * Estimates the torso pose in the field frame {f}, its torso-fixed velocity, the gyroscope bias
      * and a 2-DOF camera-mount attitude bias, as a Gaussian in square-root information form.
      * Landmarks, gyroscope, odometry velocity, gravity and kinematic height all enter as
      * measurements; updates are MAP optimisations (trust-region Newton). Initialisation is a coarse
@@ -112,10 +112,10 @@ namespace module::localisation {
             /// @brief Std dev of the |q| = 1 pseudo-measurement
             double quaternion_norm_sigma = 1e-3;
 
-            // --- body-rate measurements ---
+            // --- torso-rate measurements ---
             /// @brief Gyroscope noise std dev per axis [rad/s]
             double gyroscope_sigma = 0.02;
-            /// @brief Body linear velocity measurement noise std dev per axis [m/s]
+            /// @brief Torso linear velocity measurement noise std dev per axis [m/s]
             double odometry_velocity_sigma = 0.15;
             /// @brief Zero-velocity update noise while FALLEN (lying still) [m/s]
             double zupt_sigma = 0.02;
@@ -181,14 +181,14 @@ namespace module::localisation {
          * @brief Coarse global grid search over (x, y, yaw) for the initial pose. Roll, pitch and
          *        height come from the kinematic chain; the own-half convention breaks the mirror.
          * @param sample Landmark rays extracted from the vision messages
-         * @param Tbc Camera pose w.r.t. torso at capture time
-         * @param Twt Torso pose in the odometry world frame at capture time
+         * @param Htc Camera pose w.r.t. torso at capture time
+         * @param Hwt Torso pose in the odometry world frame at capture time
          * @param eta0 Output: initial 18-dim state estimate (attitude as a quaternion, rates zeroed)
          * @return True if enough landmarks associated to trust the solve
          */
         [[nodiscard]] bool solve_initial_pose(const filter::VisionSample& sample,
-                                              const Eigen::Isometry3d& Tbc,
-                                              const Eigen::Isometry3d& Twt,
+                                              const Eigen::Isometry3d& Htc,
+                                              const Eigen::Isometry3d& Hwt,
                                               Eigen::Matrix<double, 18, 1>& eta0) const;
     };
 

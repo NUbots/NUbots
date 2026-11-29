@@ -97,14 +97,14 @@ namespace module::localisation::measurement {
          * @brief Construct and associate a landmark measurement.
          * @param time Event time [s]
          * @param sample Vision sample containing YOLO detections (rays in {c})
-         * @param Tbc Camera pose w.r.t. torso at capture time
+         * @param Htc Camera pose w.r.t. torso at capture time
          * @param map Field landmark map
          * @param system System whose prior mean is used for data association
          * @param options Association and noise options
          */
         MeasurementFieldLandmarks(double time,
                                   const VisionSample& sample,
-                                  const Eigen::Isometry3d& Tbc,
+                                  const Eigen::Isometry3d& Htc,
                                   const FieldMap& map,
                                   const SystemLocalisation& system,
                                   const Options& options);
@@ -114,7 +114,7 @@ namespace module::localisation::measurement {
          */
         MeasurementFieldLandmarks(double time,
                                   const VisionSample& sample,
-                                  const Eigen::Isometry3d& Tbc,
+                                  const Eigen::Isometry3d& Htc,
                                   const FieldMap& map,
                                   const SystemLocalisation& system);
 
@@ -184,7 +184,7 @@ namespace module::localisation::measurement {
 
         const FieldMap& map_;                              ///< Field landmark map
         std::vector<CandidateDetection> candidates_;       ///< Usable detections (rays in {c})
-        Eigen::Isometry3d Tbc_;                            ///< Camera pose w.r.t. torso at capture time
+        Eigen::Isometry3d Htc_;                            ///< Camera pose w.r.t. torso at capture time
         Eigen::Matrix<double, 3, Eigen::Dynamic> u_meas_;  ///< Measured unit rays in {c} (associated only)
         Eigen::Matrix<double, 3, Eigen::Dynamic> rLFf_;    ///< Associated landmark positions in {f}
         std::vector<double> inlier_weight_;                ///< Per-column mixture inlier weight (from confidence)
@@ -197,13 +197,13 @@ namespace module::localisation::measurement {
     Eigen::Matrix<Scalar, 3, Eigen::Dynamic> MeasurementFieldLandmarks::predict_rays(
         const Eigen::VectorX<Scalar>& x) const {
         // Camera pose in field frame with mount-bias correction:
-        // Tfc = Tfb(x) * Tbc * R(deltaC)
-        Isometry3<Scalar> Tfb = SystemLocalisation::field_pose(x);
-        Isometry3<Scalar> Tbias(SystemLocalisation::camera_bias_rotation(x));
-        Isometry3<Scalar> Tfc = Tfb * Tbc_.template cast<Scalar>() * Tbias;
+        // Hfc = Hft(x) * Htc * R(deltaC)
+        Isometry3<Scalar> Hft = SystemLocalisation::field_pose(x);
+        Isometry3<Scalar> Hbias(SystemLocalisation::camera_bias_rotation(x));
+        Isometry3<Scalar> Hfc = Hft * Htc_.template cast<Scalar>() * Hbias;
 
-        const Eigen::Matrix3<Scalar> Rcf  = Tfc.linear().transpose();
-        const Eigen::Vector3<Scalar> rCFf = Tfc.translation();
+        const Eigen::Matrix3<Scalar> Rcf  = Hfc.linear().transpose();
+        const Eigen::Vector3<Scalar> rCFf = Hfc.translation();
 
         Eigen::Matrix<Scalar, 3, Eigen::Dynamic> u_pred(3, rLFf_.cols());
         for (Eigen::Index j = 0; j < rLFf_.cols(); ++j) {
