@@ -30,7 +30,6 @@
 
 #include <Eigen/Core>
 #include <Eigen/Geometry>
-#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -41,7 +40,7 @@ namespace module::localisation::srif {
      * @brief A single message.input.Sensors sample (IMU + torso pose estimate at capture time)
      */
     struct SensorsSample {
-        double t;                                               ///< capture time [s since epoch]
+        double t;                                               ///< capture time [s since the first Sensors message]
         Eigen::Isometry3d Htw = Eigen::Isometry3d::Identity();  ///< world -> torso
         Eigen::Vector3d accelerometer;                          ///< [m/s^2], torso frame
         Eigen::Vector3d gyroscope;                              ///< [rad/s], torso frame
@@ -63,8 +62,7 @@ namespace module::localisation::srif {
      * @brief A single message.vision.BoundingBoxes sample (camera pose + detections at capture time)
      */
     struct VisionSample {
-        double t;         ///< image capture time [s since epoch]
-        int video_frame;  ///< index into frameTimes / Left.mp4, or -1 if no matching frame
+        double t;  ///< image capture time [s since the first Sensors message]
         Eigen::Isometry3d Hcw = Eigen::Isometry3d::Identity();  ///< world -> camera
         std::vector<Detection> detections;
     };
