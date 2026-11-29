@@ -68,17 +68,6 @@ namespace module::localisation::srif {
         Eigen::Isometry3d Hcw = Eigen::Isometry3d::Identity();  ///< world -> camera
         std::vector<Detection> detections;
     };
-
-    /**
-     * @brief A single message.vision.FieldLines sample (field-line points as camera rays)
-     */
-    struct LinePointsSample {
-        double t;                                               ///< image capture time [s since epoch]
-        int video_frame;                                        ///< index into frameTimes / Left.mp4, or -1
-        Eigen::Isometry3d Hcw = Eigen::Isometry3d::Identity();  ///< world -> camera
-        Eigen::Matrix<double, 3, Eigen::Dynamic>
-            rays;  ///< unit rays in camera frame {c}, one column per field-line point
-    };
 }  // namespace module::localisation::srif
 
 #endif  // MODULE_LOCALISATION_SRIF_FIELDSAMPLES_HPP

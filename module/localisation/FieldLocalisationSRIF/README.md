@@ -225,6 +225,5 @@ residual.
 - The out-of-field map is only valid if built on the correct side; building freezes when the evidence
   favours the mirror, and the map is cleared on `ResetFieldLocalisation`.
 - Only the torso pose is localised; feet in `{f}` are not emitted.
-- `MeasurementFieldLines` exists but is not wired in.
 - The zero-velocity update is wrong if a handler carries the robot while it reads `FALLEN`
   (`Config::zupt_sigma`).
