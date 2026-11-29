@@ -115,15 +115,6 @@ namespace module::localisation {
             // --- body-rate measurements ---
             /// @brief Gyroscope noise std dev per axis [rad/s]
             double gyroscope_sigma = 0.02;
-            /// @brief Which signal measures the body linear velocity vBb.
-            enum class OdometryVelocitySource {
-                /// Finite difference of consecutive Sensors.Htw. Available on every platform.
-                HTW_DIFFERENCE,
-                /// Sensors.vTw rotated into the torso frame
-                SENSORS_VTW,
-            };
-            /// @brief Where vBb is measured from
-            OdometryVelocitySource odometry_velocity_source = OdometryVelocitySource::HTW_DIFFERENCE;
             /// @brief Body linear velocity measurement noise std dev per axis [m/s]
             double odometry_velocity_sigma = 0.15;
             /// @brief Zero-velocity update noise while FALLEN (lying still) [m/s]
@@ -136,8 +127,6 @@ namespace module::localisation {
             double recovery_pos_std = 0.5;
             /// @brief Yaw std restored on recovering from a fall [rad]
             double recovery_yaw_std = 0.6;
-            /// @brief Maximum odometry sample spacing to finite-difference across [s]
-            double max_odometry_gap = 0.1;
             /// @brief Length of the rolling odometry window vision frames are paired against [s]
             double sensors_window_seconds = 2.0;
             /// @brief Maximum age of the odometry sample paired with a vision frame [s]

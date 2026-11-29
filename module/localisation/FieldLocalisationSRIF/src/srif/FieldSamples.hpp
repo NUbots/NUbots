@@ -45,8 +45,8 @@ namespace module::localisation::srif {
         Eigen::Isometry3d Htw = Eigen::Isometry3d::Identity();  ///< world -> torso
         Eigen::Vector3d accelerometer;                          ///< [m/s^2], torso frame
         Eigen::Vector3d gyroscope;                              ///< [rad/s], torso frame
-        /// @brief Body-fixed linear velocity [m/s] from Config::odometry_velocity_source; non-finite
-        ///        when unavailable
+        /// @brief Body-fixed linear velocity [m/s], Sensors.vTw in the torso frame; non-finite when
+        ///        unavailable
         Eigen::Vector3d vBb;
     };
 

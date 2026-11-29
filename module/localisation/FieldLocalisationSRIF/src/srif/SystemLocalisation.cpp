@@ -123,29 +123,6 @@ namespace module::localisation::srif {
         return idx;
     }
 
-    Eigen::Vector3d SystemLocalisation::body_velocity_from_odometry(const SensorsSample& a,
-                                                                    const SensorsSample& b,
-                                                                    double max_gap) {
-        const Eigen::Vector3d invalid = Eigen::Vector3d::Constant(std::numeric_limits<double>::quiet_NaN());
-
-        const double dt = b.t - a.t;
-        if (dt <= 0 || dt > max_gap) {
-            return invalid;
-        }
-
-        // Torso pose in world: Twt = Htw^{-1}
-        const Eigen::Isometry3d Twta = a.Htw.inverse();
-        const Eigen::Isometry3d Twtb = b.Htw.inverse();
-        if (!Twta.translation().allFinite() || !Twtb.translation().allFinite() || !Twta.linear().allFinite()
-            || !Twtb.linear().allFinite()) {
-            return invalid;
-        }
-
-        // The relative pose is already a body-frame increment
-        const Eigen::Vector3d vBb = (Twta.inverse() * Twtb).translation() / dt;
-        return vBb.allFinite() ? vBb : invalid;
-    }
-
     void SystemLocalisation::reset_to(const GaussianInfo<double>& new_density, double time) {
         assert(new_density.dim() == nx);
         density = new_density;
