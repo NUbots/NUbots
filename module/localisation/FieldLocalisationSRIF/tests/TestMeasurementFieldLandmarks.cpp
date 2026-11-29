@@ -71,9 +71,9 @@ namespace {
         return dims;
     }
 
-    /// A detection whose four corner rays all point at landmark rLFf from a camera at Tfc
-    Detection detection_of(const std::string& name, const Eigen::Vector3d& rLFf, const Eigen::Isometry3d& Tfc) {
-        const Eigen::Vector3d ray = (Tfc.linear().transpose() * (rLFf - Tfc.translation())).normalized();
+    /// A detection whose four corner rays all point at landmark rLFf from a camera at Hfc
+    Detection detection_of(const std::string& name, const Eigen::Vector3d& rLFf, const Eigen::Isometry3d& Hfc) {
+        const Eigen::Vector3d ray = (Hfc.linear().transpose() * (rLFf - Hfc.translation())).normalized();
         Detection det;
         det.name       = name;
         det.confidence = 0.9;
@@ -94,10 +94,10 @@ SCENARIO("Landmark detections associate under the class names the K1 YOLO model 
         x,
         Eigen::MatrixXd::Identity(SystemLocalisation::nx, SystemLocalisation::nx) * 0.01));
 
-    Eigen::Isometry3d Tbc       = Eigen::Isometry3d::Identity();
-    Tbc.linear()                = Eigen::Matrix3d::Identity();
-    Tbc.translation()           = Eigen::Vector3d(0.05, 0.0, 0.3);
-    const Eigen::Isometry3d Tfc = SystemLocalisation::field_pose<double>(x) * Tbc;
+    Eigen::Isometry3d Htc       = Eigen::Isometry3d::Identity();
+    Htc.linear()                = Eigen::Matrix3d::Identity();
+    Htc.translation()           = Eigen::Vector3d(0.05, 0.0, 0.3);
+    const Eigen::Isometry3d Hfc = SystemLocalisation::field_pose<double>(x) * Htc;
 
     // One detection per landmark type, each labelled with the given class names
     auto sample_labelled = [&](const std::vector<std::pair<LandmarkType, std::string>>& labels) {
@@ -105,7 +105,7 @@ SCENARIO("Landmark detections associate under the class names the K1 YOLO model 
         sample.t           = 0.0;
         sample.video_frame = -1;
         for (const auto& [type, name] : labels) {
-            sample.detections.push_back(detection_of(name, map.landmarks(type).front(), Tfc));
+            sample.detections.push_back(detection_of(name, map.landmarks(type).front(), Hfc));
         }
         return sample;
     };
@@ -117,7 +117,7 @@ SCENARIO("Landmark detections associate under the class names the K1 YOLO model 
                                                      {LandmarkType::GOAL_POST, "Goalpost"}});
 
         THEN("Every one associates to a landmark") {
-            const MeasurementFieldLandmarks measurement(0.0, sample, Tbc, map, system);
+            const MeasurementFieldLandmarks measurement(0.0, sample, Htc, map, system);
             CHECK(measurement.num_associated() == 4);
         }
     }
@@ -129,7 +129,7 @@ SCENARIO("Landmark detections associate under the class names the K1 YOLO model 
                                                      {LandmarkType::GOAL_POST, "goal post"}});
 
         THEN("None associates") {
-            const MeasurementFieldLandmarks measurement(0.0, sample, Tbc, map, system);
+            const MeasurementFieldLandmarks measurement(0.0, sample, Htc, map, system);
             CHECK(measurement.num_associated() == 0);
         }
     }

@@ -10,13 +10,13 @@ posterior, so every pose comes with a covariance.
 
 ### State
 
-The state is 18 elements: the 6-DOF torso pose in the field frame `{f}`, 6-DOF body-fixed velocities, a
+The state is 18 elements: the 6-DOF torso pose in the field frame `{f}`, 6-DOF torso-fixed velocities, a
 3-DOF gyroscope bias and a 2-DOF camera-mount attitude bias.
 
 |  Index | Symbol   | Meaning                                                          |
 | -----: | -------- | ---------------------------------------------------------------- |
 |   0..2 | `rTFf`   | Torso position in the field frame [m]                            |
-|   3..6 | `q`      | Torso attitude quaternion `(w, x, y, z)`, `Rfb = wxyz_to_mat(q)` |
+|   3..6 | `q`      | Torso attitude quaternion `(w, x, y, z)`, `Rft = wxyz_to_mat(q)` |
 |   7..9 | `v`      | Torso fixed linear velocities [m/s]                              |
 | 10..12 | `omega`  | Torso fixed rotational velocities [rads/s]                       |
 | 13..15 | `bG`     | Gyroscope bias estimates [rads/s]                                |
@@ -32,7 +32,7 @@ every predict and update. No index is the heading; use `SystemLocalisation::head
 
 The camera bias models a constant error in the torso-to-camera chain (seen as ground-projection error
 growing with range²). It is a random walk with tiny process noise, applied as
-`Tfc = Tfb(x) · Tbc · R(deltaC)`.
+`Hfc = Hft(x) · Htc · R(deltaC)`.
 
 ### Initialisation
 
@@ -53,12 +53,12 @@ holds at kick-off and fails near the halfway line; see [Limitations](#limitation
 | Kinematic torso height | `MeasurementKinematicHeight` | While upright only                   |
 | Unit-norm prior        | `MeasurementQuaternionNorm`  | Every update                         |
 | Gyroscope              | `MeasurementGyroscope`       | Every frame, any posture             |
-| Body linear velocity   | `MeasurementBodyVelocity`    | Every frame (ZUPT while not upright) |
+| Torso linear velocity  | `MeasurementBodyVelocity`    | Every frame (ZUPT while not upright) |
 
-The gyroscope measures `omegaBb + bGyro`. Estimating the bias matters because the upstream Mahony
+The gyroscope measures `omegaTt + bGyro`. Estimating the bias matters because the upstream Mahony
 filter cannot observe its yaw component, which otherwise becomes heading drift.
 
-**Body velocity.** `Sensors.vTw` (the K1 controller's odometry twist) rotated into the torso frame.
+**Torso velocity.** `Sensors.vTw` (the K1 controller's odometry twist) rotated into the torso frame.
 Sensors discards implausible twists and zeroes latched ones. Without a twist the update is skipped.
 
 **Landmarks.** Goal posts and L/T/X field-line intersections arrive as unit rays in the camera frame:
@@ -122,12 +122,12 @@ The yaml values were tuned in NUSim (see [Tuning](#tuning)).
 
 **How far each sensor is trusted** — noise std devs; bigger means weighed less
 
-| Key                       | Meaning                                                                |
-| ------------------------- | ---------------------------------------------------------------------- |
-| `gyroscope_sigma`         | Gyroscope noise [rad/s]; drives the body angular velocity and its bias |
-| `odometry_velocity_sigma` | Body linear velocity (`Sensors.vTw`) measurement [m/s]                 |
-| `gravity_sigma`           | Accelerometer gravity direction [m/s²]                                 |
-| `height_sigma`            | Torso height from the support-leg chain [m]                            |
+| Key                       | Meaning                                                                 |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `gyroscope_sigma`         | Gyroscope noise [rad/s]; drives the torso angular velocity and its bias |
+| `odometry_velocity_sigma` | Torso linear velocity (`Sensors.vTw`) measurement [m/s]                 |
+| `gravity_sigma`           | Accelerometer gravity direction [m/s²]                                  |
+| `height_sigma`            | Torso height from the support-leg chain [m]                             |
 
 **How far vision is trusted** (`measurement:`)
 
@@ -144,14 +144,14 @@ The yaml values were tuned in NUSim (see [Tuning](#tuning)).
 
 **How fast the belief may move** (`process:`) — the dominant process noise
 
-| Key               | Meaning                                                                       |
-| ----------------- | ----------------------------------------------------------------------------- |
-| `sigma_vel`       | Body linear velocity random walk [m/s/√s]; raise if the filter lags the robot |
-| `sigma_omega`     | Body angular velocity random walk [rad/s/√s]; lower if the pose is twitchy    |
-| `sigma_pos_xy`    | Horizontal position random walk [m/√s], a floor on top of the velocity states |
-| `sigma_yaw`       | Yaw random walk [rad/√s], a floor on top of the velocity states               |
-| `sigma_gyro_bias` | Gyroscope bias random walk [rad/s/√s]                                         |
-| `sigma_cam_bias`  | Camera-mount attitude bias random walk [rad/√s]                               |
+| Key               | Meaning                                                                        |
+| ----------------- | ------------------------------------------------------------------------------ |
+| `sigma_vel`       | Torso linear velocity random walk [m/s/√s]; raise if the filter lags the robot |
+| `sigma_omega`     | Torso angular velocity random walk [rad/s/√s]; lower if the pose is twitchy    |
+| `sigma_pos_xy`    | Horizontal position random walk [m/√s], a floor on top of the velocity states  |
+| `sigma_yaw`       | Yaw random walk [rad/√s], a floor on top of the velocity states                |
+| `sigma_gyro_bias` | Gyroscope bias random walk [rad/s/√s]                                          |
+| `sigma_cam_bias`  | Camera-mount attitude bias random walk [rad/√s]                                |
 
 **How much confidence a fall costs** (`fall:`)
 

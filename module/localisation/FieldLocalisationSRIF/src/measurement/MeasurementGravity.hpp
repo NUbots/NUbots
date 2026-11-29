@@ -44,7 +44,7 @@
  * @class MeasurementGravity
  * @brief Quasi-static accelerometer measurement of the gravity direction.
  *
- *   y = Rfb^T * [0, 0, g] + v,   v ~ N(0, sigma^2 I3)
+ *   y = Rft^T * [0, 0, g] + v,   v ~ N(0, sigma^2 I3)
  * Informs roll and pitch. sigma is inflated above the datasheet to cover walking accelerations.
  */
 
@@ -91,10 +91,10 @@ namespace module::localisation::measurement {
     template <typename Scalar>
     Scalar MeasurementGravity::log_likelihood_impl(const Eigen::VectorX<Scalar>& x) const {
         const Eigen::Vector4<Scalar> q   = x.segment(srif::SystemLocalisation::i_quat, 4);
-        const Eigen::Matrix3<Scalar> Rfb = wxyz_to_mat(q);
+        const Eigen::Matrix3<Scalar> Rft = wxyz_to_mat(q);
 
         Eigen::Vector3<Scalar> gf(Scalar(0), Scalar(0), Scalar(gravity_));
-        Eigen::Vector3<Scalar> yhat = Rfb.transpose() * gf;
+        Eigen::Vector3<Scalar> yhat = Rft.transpose() * gf;
 
         const double sigma2      = sigma_ * sigma_;
         Eigen::Vector3<Scalar> e = y_.cast<Scalar>() - yhat;

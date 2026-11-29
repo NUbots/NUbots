@@ -27,7 +27,7 @@
 
 /**
  * @file MeasurementBodyRates.hpp
- * @brief Direct measurements of the body-fixed velocity states.
+ * @brief Direct measurements of the torso-fixed velocity states.
  *
  * As measurements rather than inputs they carry their own noise and can be gated, and the
  * gyroscope bias can be estimated. The upstream Mahony filter cannot observe the yaw-rate
@@ -52,9 +52,9 @@ namespace module::localisation::measurement {
 
     /**
      * @class MeasurementGyroscope
-     * @brief Torso gyroscope as a measurement of the body angular velocity.
+     * @brief Torso gyroscope as a measurement of the torso angular velocity.
      *
-     *   y = omegaBb + bGyro + v,   v ~ N(0, sigma^2 I3)
+     *   y = omegaTt + bGyro + v,   v ~ N(0, sigma^2 I3)
      *
      */
     class MeasurementGyroscope : public Measurement {
@@ -95,17 +95,17 @@ namespace module::localisation::measurement {
 
     /**
      * @class MeasurementBodyVelocity
-     * @brief Body-fixed linear velocity, from odometry or a zero-velocity update.
+     * @brief Torso-fixed linear velocity, from odometry or a zero-velocity update.
      *
-     *   y = vBb + v,   v ~ N(0, sigma^2 I3)
+     *   y = vTt + v,   v ~ N(0, sigma^2 I3)
      *
      */
     class MeasurementBodyVelocity : public Measurement {
     public:
         /**
-         * @brief Construct a body-velocity measurement.
+         * @brief Construct a torso-velocity measurement.
          * @param time Event time [s]
-         * @param velocity Measured body-fixed linear velocity [m/s]
+         * @param velocity Measured torso-fixed linear velocity [m/s]
          * @param sigma Noise standard deviation per axis [m/s]
          */
         MeasurementBodyVelocity(double time, const Eigen::Vector3d& velocity, double sigma = 0.15);
@@ -135,7 +135,7 @@ namespace module::localisation::measurement {
         }
 
     protected:
-        Eigen::Vector3d y_;  ///< Measured body velocity [m/s]
+        Eigen::Vector3d y_;  ///< Measured torso velocity [m/s]
         double sigma_;       ///< Noise standard deviation [m/s]
     };
 
