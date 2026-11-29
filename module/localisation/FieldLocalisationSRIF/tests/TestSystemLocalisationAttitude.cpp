@@ -155,7 +155,7 @@ SCENARIO("Attitude covariance maps the quaternion block onto the field axes", "[
 }
 
 SCENARIO("Recovery from a fall widens the belief without moving it", "[slam][localisation]") {
-    GIVEN("A confident single-hypothesis belief") {
+    GIVEN("A confident belief") {
         const Eigen::VectorXd x0 = nominal_state();
         SystemLocalisation sys(tight_belief(x0));
         sys.reset_to(tight_belief(x0), 0.0);
@@ -202,27 +202,6 @@ SCENARIO("Recovery from a fall widens the belief without moving it", "[slam][loc
             }
         }
     }
-
-    GIVEN("An active hypothesis bank") {
-        const Eigen::VectorXd x0 = nominal_state();
-        SystemLocalisation sys(tight_belief(x0));
-        sys.reset_to(tight_belief(x0), 0.0);
-        sys.initialise_hypotheses();
-        REQUIRE(sys.num_hypotheses() == 2);
-
-        WHEN("the recovery inflation is applied") {
-            Eigen::VectorXd extra = Eigen::VectorXd::Zero(SystemLocalisation::nx);
-            extra(0) = extra(1) = 0.25;
-            sys.inflate_covariance(extra);
-
-            THEN("every hypothesis is widened, not just the representative") {
-                REQUIRE(sys.num_hypotheses() == 2);
-                for (const GaussianInfo<double>& c : sys.hypotheses()) {
-                    REQUIRE(std::sqrt(c.cov()(0, 0)) > 0.5);
-                }
-            }
-        }
-    }
 }
 
 SCENARIO("The velocity states carry the estimate, and measurements steer them", "[slam][localisation]") {
@@ -232,7 +211,7 @@ SCENARIO("The velocity states carry the estimate, and measurements steer them", 
         WHEN("two seconds are predicted") {
             SystemLocalisation sys(tight_belief(x0));
             sys.reset_to(tight_belief(x0), 0.0);
-            sys.predict_all(2.0);
+            sys.predict(2.0);
             const Eigen::VectorXd mu = sys.density.mean();
 
             THEN("the velocity state carries the position forward") {
@@ -255,7 +234,7 @@ SCENARIO("The velocity states carry the estimate, and measurements steer them", 
             THEN("and the estimate then stays put under prediction") {
                 // Keeps a fallen robot on the spot instead of integrating the pre-fall gait
                 const Eigen::VectorXd before = sys.density.mean();
-                sys.predict_all(4.0);
+                sys.predict(4.0);
                 REQUIRE((sys.density.mean().head<2>() - before.head<2>()).norm() < 0.05);
             }
         }
@@ -267,7 +246,7 @@ SCENARIO("The velocity states carry the estimate, and measurements steer them", 
         WHEN("one second is predicted") {
             SystemLocalisation sys(tight_belief(x0));
             sys.reset_to(tight_belief(x0), 0.0);
-            sys.predict_all(1.0);
+            sys.predict(1.0);
 
             THEN("the heading follows the angular velocity state") {
                 REQUIRE_THAT(SystemLocalisation::heading(sys.density.mean()),
@@ -326,7 +305,7 @@ SCENARIO("Prediction through a topple tracks the rotation rather than a chart of
 
             for (int i = 1; i <= steps; ++i) {
                 const double t = i * step;
-                sys.predict_all(t);
+                sys.predict(t);
                 const Eigen::VectorXd mu = sys.density.mean();
                 finite                   = finite && mu.allFinite() && sys.density.cov().allFinite();
 
@@ -387,18 +366,6 @@ SCENARIO("The field mirror is an exact linear map on the state", "[slam][localis
             REQUIRE_THAT((back.head<3>() - x.head<3>()).norm(), WithinAbs(0.0, 1e-12));
             REQUIRE_THAT((SystemLocalisation::attitude_rpy(back) - SystemLocalisation::attitude_rpy(x)).norm(),
                          WithinAbs(0.0, 1e-12));
-        }
-    }
-
-    GIVEN("A density and its mirror") {
-        const Eigen::VectorXd x       = nominal_state();
-        const GaussianInfo<double> g  = tight_belief(x, 0.07);
-        const GaussianInfo<double> gm = SystemLocalisation::mirror_density(g);
-
-        THEN("the reported yaw uncertainty is unchanged") {
-            // mirror_quat_map is orthogonal, so the mirrored covariance is exact
-            REQUIRE_THAT(SystemLocalisation::yaw_variance(gm.mean(), gm.cov()),
-                         WithinRel(SystemLocalisation::yaw_variance(g.mean(), g.cov()), 1e-6));
         }
     }
 }
