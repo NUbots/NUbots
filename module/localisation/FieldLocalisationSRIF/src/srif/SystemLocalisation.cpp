@@ -150,10 +150,6 @@ namespace module::localisation::srif {
         assert(new_density.dim() == nx);
         density = new_density;
         time_   = time;
-        // Collapses any mixture; callers re-seed hypotheses afterwards if wanted
-        components_.clear();
-        log_weights_.clear();
-        last_rep_mean_ = Eigen::VectorXd();
     }
 
     void SystemLocalisation::inflate_covariance(const Eigen::VectorXd& extra_var) {
@@ -165,39 +161,11 @@ namespace module::localisation::srif {
     void SystemLocalisation::inflate_covariance(const Eigen::MatrixXd& extra_cov) {
         assert(extra_cov.rows() == nx && extra_cov.cols() == nx);
 
-        auto inflate = [&](const GaussianInfo<double>& g) {
-            Eigen::MatrixXd P = g.cov();
-            P += extra_cov;
-            // Symmetrise before the Cholesky in from_moment
-            P = 0.5 * (P + P.transpose()).eval();
-            return GaussianInfo<double>::from_moment(g.mean(), P);
-        };
-
-        if (components_.empty()) {
-            density = inflate(density);
-            return;
-        }
-        for (GaussianInfo<double>& c : components_) {
-            c = inflate(c);
-        }
-        // With the bank live, `density` is a copy of the representative component
-        set_representative();
-    }
-
-    void SystemLocalisation::predict_all(double time) {
-        if (components_.empty()) {
-            predict(time);
-            return;
-        }
-        // Rewind the shared clock so each component predicts over the same interval
-        const double t0 = time_;
-        for (std::size_t i = 0; i < components_.size(); ++i) {
-            time_   = t0;
-            density = components_[i];
-            predict(time);
-            components_[i] = density;
-        }
-        set_representative();
+        Eigen::MatrixXd P = density.cov();
+        P += extra_cov;
+        // Symmetrise before the Cholesky in from_moment
+        P       = 0.5 * (P + P.transpose()).eval();
+        density = GaussianInfo<double>::from_moment(density.mean(), P);
     }
 
     // Project one density's attitude mean back onto the unit sphere.
@@ -217,8 +185,7 @@ namespace module::localisation::srif {
 
     void SystemLocalisation::predict(double time) {
         SystemEstimator::predict(time);
-        // Integrating qdot drifts off the unit sphere at second order. Only `density` is
-        // touched; predict_all uses it as the per-component working copy.
+        // Integrating qdot drifts off the unit sphere at second order
         density = project_quaternion(density);
     }
 
@@ -226,19 +193,13 @@ namespace module::localisation::srif {
         // Projects the mean onto the unit sphere; MeasurementQuaternionNorm is only a soft prior.
         // The covariance is unchanged: to first order the projection is the identity on the
         // attitude directions.
-        if (components_.empty()) {
-            density = project_quaternion(density);
-            return;
-        }
-        for (GaussianInfo<double>& c : components_) {
-            c = project_quaternion(c);
-        }
-        set_representative();
+        density = project_quaternion(density);
     }
 
-    // =========================================================================
-    // Hypothesis bank
-    // =========================================================================
+    void SystemLocalisation::process(Event& event) {
+        event.process(*this);
+        normalise_quaternion();
+    }
 
     Eigen::VectorXd SystemLocalisation::mirror_state(const Eigen::VectorXd& x) {
         assert(x.size() == nx);
@@ -250,253 +211,5 @@ namespace module::localisation::srif {
         y(1)                 = -x(1);
         y.segment<4>(i_quat) = mirror_quat_map() * Eigen::Vector4d(x.segment<4>(i_quat));
         return y;
-    }
-
-    GaussianInfo<double> SystemLocalisation::mirror_density(const GaussianInfo<double>& g) {
-        assert(g.dim() == nx);
-        // The mirror is linear, y = M*x with M orthogonal, so P' = M*P*M^T is exact
-        Eigen::MatrixXd M             = Eigen::MatrixXd::Identity(nx, nx);
-        M(0, 0)                       = -1.0;
-        M(1, 1)                       = -1.0;
-        M.block<4, 4>(i_quat, i_quat) = mirror_quat_map();
-
-        Eigen::VectorXd mu = mirror_state(g.mean());
-        Eigen::MatrixXd P  = g.cov();
-        Eigen::MatrixXd Pm = M * P * M.transpose();
-        // Symmetrise to remove any tiny asymmetry before the Cholesky in from_moment
-        Pm = 0.5 * (Pm + Pm.transpose()).eval();
-        return GaussianInfo<double>::from_moment(mu, Pm);
-    }
-
-    void SystemLocalisation::initialise_hypotheses() {
-        components_.clear();
-        log_weights_.clear();
-        components_.push_back(density);
-        components_.push_back(mirror_density(density));
-        log_weights_.assign(components_.size(), 0.0);  // Equal weights
-        last_rep_mean_ = Eigen::VectorXd();            // Fresh: representative is the seeded primary (index 0)
-        set_representative();
-    }
-
-    void SystemLocalisation::spawn_mirror() {
-        if (components_.empty()) {
-            initialise_hypotheses();
-            return;
-        }
-        // Add the leader's mirror at equal weight
-        std::size_t best =
-            std::distance(log_weights_.begin(), std::max_element(log_weights_.begin(), log_weights_.end()));
-        components_.push_back(mirror_density(components_[best]));
-        log_weights_.push_back(log_weights_[best]);
-        normalise_weights();
-        prune_components();
-        set_representative();
-    }
-
-    void SystemLocalisation::add_side_log_evidence(double log_ratio) {
-        if (components_.size() < 2 || !std::isfinite(log_ratio)) {
-            return;  // Nothing to disambiguate, or no usable evidence this frame
-        }
-        // Favour the representative (the pose SideDisambiguator scored as "own") by log_ratio.
-        // Under a near-tie it is the hysteresis pick, not the argmax, so match on the mean.
-        const Eigen::VectorXd rep = density.mean();
-        std::size_t rep_idx       = 0;
-        double best_dist          = std::numeric_limits<double>::infinity();
-        for (std::size_t i = 0; i < components_.size(); ++i) {
-            const double d = (components_[i].mean() - rep).norm();
-            if (d < best_dist) {
-                best_dist = d;
-                rep_idx   = i;
-            }
-        }
-        log_weights_[rep_idx] += log_ratio;
-        normalise_weights();
-        prune_components();  // A decisive ratio drops the mirror below min_weight
-        set_representative();
-    }
-
-    std::vector<double> SystemLocalisation::hypothesis_weights() const {
-        if (components_.empty()) {
-            return {1.0};
-        }
-        const double log_z =
-            std::log(std::accumulate(
-                log_weights_.begin(),
-                log_weights_.end(),
-                0.0,
-                [max_log = *std::max_element(log_weights_.begin(), log_weights_.end())](double acc, double lw) {
-                    return acc + std::exp(lw - max_log);
-                }))
-            + *std::max_element(log_weights_.begin(), log_weights_.end());
-        std::vector<double> w(components_.size());
-        for (std::size_t i = 0; i < components_.size(); ++i) {
-            w[i] = std::exp(log_weights_[i] - log_z);
-        }
-        return w;
-    }
-
-    void SystemLocalisation::normalise_weights() {
-        if (log_weights_.empty())
-            return;
-        const double max_log = *std::max_element(log_weights_.begin(), log_weights_.end());
-        double sum           = 0.0;
-        for (double lw : log_weights_)
-            sum += std::exp(lw - max_log);
-        const double log_z = max_log + std::log(sum);
-        for (double& lw : log_weights_)
-            lw -= log_z;  // Now sum(exp(log_weights_)) == 1
-    }
-
-    void SystemLocalisation::merge_components() {
-        // Greedy keep-best merge of components within the position and yaw gates, summing
-        // their weights
-        bool merged = true;
-        while (merged && components_.size() > 1) {
-            merged = false;
-            for (std::size_t i = 0; i < components_.size() && !merged; ++i) {
-                for (std::size_t j = i + 1; j < components_.size(); ++j) {
-                    Eigen::VectorXd mi = components_[i].mean();
-                    Eigen::VectorXd mj = components_[j].mean();
-                    double d_pos       = (mi.head<2>() - mj.head<2>()).norm();
-                    double d_yaw       = std::abs(std::remainder(heading(mi) - heading(mj), 2.0 * M_PI));
-                    if (d_pos < hyp.merge_position && d_yaw < hyp.merge_yaw) {
-                        std::size_t keep = log_weights_[i] >= log_weights_[j] ? i : j;
-                        std::size_t drop = keep == i ? j : i;
-                        double a = log_weights_[i], b = log_weights_[j];
-                        double m           = std::max(a, b);
-                        double combined    = m + std::log(std::exp(a - m) + std::exp(b - m));
-                        log_weights_[keep] = combined;
-                        components_.erase(components_.begin() + drop);
-                        log_weights_.erase(log_weights_.begin() + drop);
-                        merged = true;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    void SystemLocalisation::prune_components() {
-        if (components_.size() <= 1)
-            return;
-
-        normalise_weights();
-        std::vector<double> w = hypothesis_weights();
-
-        // Drop components below the minimum normalised weight, always keeping the
-        // single strongest hypothesis.
-        std::size_t best = std::distance(w.begin(), std::max_element(w.begin(), w.end()));
-        std::vector<GaussianInfo<double>> keep_c;
-        std::vector<double> keep_lw;
-        for (std::size_t i = 0; i < components_.size(); ++i) {
-            if (i == best || w[i] >= hyp.min_weight) {
-                keep_c.push_back(components_[i]);
-                keep_lw.push_back(log_weights_[i]);
-            }
-        }
-        components_.swap(keep_c);
-        log_weights_.swap(keep_lw);
-
-        // Cap to the strongest max_components hypotheses.
-        if (components_.size() > hyp.max_components) {
-            std::vector<std::size_t> order(components_.size());
-            std::iota(order.begin(), order.end(), 0);
-            std::sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
-                return log_weights_[a] > log_weights_[b];
-            });
-            std::vector<GaussianInfo<double>> top_c;
-            std::vector<double> top_lw;
-            for (std::size_t r = 0; r < hyp.max_components; ++r) {
-                top_c.push_back(components_[order[r]]);
-                top_lw.push_back(log_weights_[order[r]]);
-            }
-            components_.swap(top_c);
-            log_weights_.swap(top_lw);
-        }
-        normalise_weights();
-    }
-
-    void SystemLocalisation::respawn_if_unconfident() {
-        // A lone hypothesis cannot recover from a symmetry flip; re-seed its mirror while it is
-        // uncertain in position
-        if (components_.size() != 1)
-            return;
-
-        Eigen::MatrixXd P = components_.front().cov();
-        double pos_std    = std::sqrt(std::max(P(0, 0), P(1, 1)));
-        if (pos_std > hyp.respawn_pos_std) {
-            components_.push_back(mirror_density(components_.front()));
-            log_weights_.push_back(log_weights_.front());
-            normalise_weights();
-        }
-    }
-
-    void SystemLocalisation::set_representative() {
-        if (components_.empty())
-            return;
-        const double max_lw = *std::max_element(log_weights_.begin(), log_weights_.end());
-
-        // Hysteresis: symmetric hypotheses tie on landmark evidence, so among components within
-        // tie_eps of the top weight keep the one nearest the previous representative
-        constexpr double tie_eps = 0.5;  ///< Weight lead [nats] needed to unseat the incumbent
-        std::size_t best         = 0;
-        if (last_rep_mean_.size() == nx) {
-            double best_dist = std::numeric_limits<double>::infinity();
-            for (std::size_t i = 0; i < components_.size(); ++i) {
-                if (log_weights_[i] >= max_lw - tie_eps) {
-                    const double d = (components_[i].mean() - last_rep_mean_).norm();
-                    if (d < best_dist) {
-                        best_dist = d;
-                        best      = i;
-                    }
-                }
-            }
-        }
-        else {
-            best = std::distance(log_weights_.begin(), std::max_element(log_weights_.begin(), log_weights_.end()));
-        }
-        density        = components_[best];
-        last_rep_mean_ = density.mean();
-    }
-
-    void SystemLocalisation::process(Event& event) {
-        // Single-hypothesis mode: ordinary single-Gaussian event processing.
-        if (components_.empty()) {
-            event.process(*this);
-            normalise_quaternion();
-            return;
-        }
-
-        // Multi-hypothesis mode: apply the event to each component, rewinding the shared clock
-        const double t0   = time_;
-        Measurement* meas = dynamic_cast<Measurement*>(&event);
-
-        for (std::size_t i = 0; i < components_.size(); ++i) {
-            time_   = t0;
-            density = components_[i];
-            // Score each hypothesis on its own data association
-            if (meas != nullptr) {
-                meas->reassociate(*this);
-            }
-            event.process(*this);
-            components_[i] = density;
-            if (meas) {
-                double le = meas->log_evidence();
-                if (std::isfinite(le)) {
-                    log_weights_[i] += le;
-                }
-            }
-        }
-        normalise_quaternion();
-        normalise_weights();
-        merge_components();
-        prune_components();
-        respawn_if_unconfident();
-        set_representative();
-
-        // Leave the stored association matching the reported pose, for diagnostics
-        if (meas != nullptr) {
-            meas->reassociate(*this);
-        }
     }
 }  // namespace module::localisation::srif

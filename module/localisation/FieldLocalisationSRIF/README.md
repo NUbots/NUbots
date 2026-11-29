@@ -117,12 +117,10 @@ The yaml values were tuned in NUSim (see [Tuning](#tuning)).
 
 **What the filter runs**
 
-| Key                      | Meaning                                                                   |
-| ------------------------ | ------------------------------------------------------------------------- |
-| `use_hypothesis_bank`    | Multi-hypothesis mixture; off by default, see Limitations                 |
-| `use_side_disambiguator` | Out-of-field side disambiguation; the only thing that resolves the mirror |
-| `use_gravity`            | Accelerometer gravity direction as a secondary attitude anchor            |
-| `use_kinematic_height`   | Torso height from the support-leg chain                                   |
+| Key                    | Meaning                                                        |
+| ---------------------- | -------------------------------------------------------------- |
+| `use_gravity`          | Accelerometer gravity direction as a secondary attitude anchor |
+| `use_kinematic_height` | Torso height from the support-leg chain                        |
 
 **How far each sensor is trusted** — noise std devs; bigger means weighed less
 
@@ -177,30 +175,19 @@ The yaml values were tuned by replaying NUSim recordings offline against ground 
 - `message::support::FieldDescription` — field dimensions; the landmark map is built from this at startup
 - `message::input::Sensors` — `Htw` odometry, `accelerometer`, `gyroscope`
 - `message::vision::BoundingBoxes` — YOLO detections as corner unit rays in `{c}`, plus `Hcw`
-- `message::input::Image` — the raw camera frame (RGB3, BGR3, RGBA, RGGB or GREY), for out-of-field
-  corner detection (`use_side_disambiguator` only)
 - `message::behaviour::state::Stability` — optional; posture for the fall gate
 - `message::localisation::ResetFieldLocalisation` — forces re-initialisation
 
 ## Emits
 
 - `message::localisation::Field` — planar `Hfw`, `(x, y, yaw)` covariance, `uncertainty` (its trace),
-  hypothesis `particles`, `cost` (mean chordal angular residual of the associated rays [rad]), and
-  `localised`, set while the position and yaw std are under `Config::localised_pos_std` and
-  `localised_yaw_std`
-- `message::vision::OutOfFieldFeatures` — per-frame side-disambiguator state for the NUsight vision
-  pane (corners, predicted landmarks, LLR). Display only.
-- NUsight graphs for pose, uncertainty, cost, association count and the side evidence, at `DEBUG` log
-  level
+  the mean as the single entry in `particles`, `cost` (mean chordal angular residual of the
+  associated rays [rad]), and `localised`, set while the position and yaw std are under
+  `Config::localised_pos_std` and `localised_yaw_std`
+- NUsight graphs for pose, uncertainty, cost and association count, at `DEBUG` log level
 
 NUsight's localisation view draws the `(x, y)` covariance as a 3σ ellipse (**Debug → Uncertainty**).
 A pose drifting while the ellipse stays small means the filter is confidently wrong.
-
-The vision pane draws out-of-field corners over the image (**Out of Field**): cyan unclaimed
-background, steel candidate track, green matched at the current pose, **yellow matched only at the
-mirrored pose** (wrong-side evidence, precedes a flip), red rejected, faint grey masked as carpet.
-Rings are predicted landmarks (thin when bearing-only), joined to their matched corner by the
-residual.
 
 ## Dependencies
 
@@ -209,21 +196,15 @@ residual.
   `SystemBase`/`SystemEstimator` base classes and the trust-region optimiser (`funcmin`)
 - `utility::math::euler`, `utility::math::quaternion` — attitude conversions and quaternion kinematics
 - `src/srif` and `src/measurement` (this module) — everything specific to this filter: the state
-  layout (`SystemLocalisation`), `FieldMap`, the log-replay sample types, the side disambiguator and
-  the concrete measurement models
+  layout (`SystemLocalisation`), `FieldMap`, the log-replay sample types and the concrete
+  measurement models
 - Eigen, and autodiff for the gradients and Hessians of the measurement log-likelihoods
 
 ## Limitations
 
-- **Only out-of-field evidence resolves the 180° symmetry** after initialisation; on-field landmarks
-  (and the hypothesis bank alone) cannot. `srif::SideDisambiguator` maps out-of-field FAST/ORB corners
-  online (mostly bearing-only) and scores the pose against its mirror (~4 ms/frame, on its own
-  reaction). With the hypothesis bank on, the evidence reweights the mixture
-  (`add_side_log_evidence`); with it off, sustained mirror preference flips the belief. With
-  `use_side_disambiguator` off (the default), only the own-half rule at initialisation breaks the
-  symmetry, so a reset near the halfway line can lock onto the mirror.
-- The out-of-field map is only valid if built on the correct side; building freezes when the evidence
-  favours the mirror, and the map is cleared on `ResetFieldLocalisation`.
+- **Nothing resolves the 180° symmetry after initialisation**: on-field landmarks score a pose and
+  its mirror identically. Only the own-half rule at initialisation breaks it, so a reset near the
+  halfway line can lock onto the mirror.
 - Only the torso pose is localised; feet in `{f}` are not emitted.
 - The zero-velocity update is wrong if a handler carries the robot while it reads `FALLEN`
   (`Config::zupt_sigma`).

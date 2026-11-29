@@ -5,15 +5,6 @@ log_level: INFO
 
 # --- What the filter runs ------------------------------------------------------------------------
 
-# Multi-hypothesis (field-symmetry) Gaussian mixture bank. Off keeps a single Gaussian.
-# TODO: decide whether to keep this at all.
-use_hypothesis_bank: false
-
-# Out-of-field side disambiguation: scores the current pose against its 180 deg mirror using
-# background scenery. Costs roughly 4 ms per camera frame.
-# TODO: confirm timing, and the interaction with use_hypothesis_bank.
-use_side_disambiguator: false
-
 # Accelerometer gravity-direction measurement of torso roll/pitch.
 # TODO: compare on/off and remove if unneeded.
 use_gravity: true
