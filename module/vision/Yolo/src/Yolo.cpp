@@ -245,8 +245,9 @@ namespace module::vision {
                     return Hwc.inverse() * rPWw;
                 };
 
-                // The centre of the ball is a ball radius above the field, so its ray is projected onto that plane.
-                // Projecting it onto the field plane would put the ball too far away by ball_radius / camera height
+                // The ball's centre is a ball radius above the field, so its ray is intersected with that plane.
+                // Intersecting it with the field plane would put the ball too far away, by a factor of
+                // camera_height / (camera_height - ball_radius)
                 const double ball_centre_height = field_description.ball_radius;
 
                 for (size_t i = 0; i < indices.size(); i++) {
