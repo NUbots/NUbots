@@ -45,6 +45,8 @@
 #include <Eigen/Core>
 #include <vector>
 
+#include "message/support/FieldDescription.hpp"
+
 namespace module::localisation::srif {
 
     /**
@@ -68,6 +70,13 @@ namespace module::localisation::srif {
         double goalpost_width;          ///< Diameter of a (circular) goal post
         double border_strip_min_width;  ///< Minimum width of the border strip around the field
     };
+
+    /**
+     * @brief FieldDimensions from a NUbots FieldDescription message.
+     *
+     * Fields the map does not use (goalpost cross-section, crossbar, net, etc.) are ignored.
+     */
+    FieldDimensions field_dimensions(const message::support::FieldDescription& fd);
 
     /**
      * @brief Classification of a field landmark
