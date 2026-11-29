@@ -36,6 +36,7 @@
 #include "message/booster/BoosterOdometryTwist.hpp"
 #include "message/input/Buttons.hpp"
 #include "message/input/Sensors.hpp"
+#include "message/localisation/Field.hpp"
 #include "message/platform/RawSensors.hpp"
 
 #include "utility/math/euler.hpp"
@@ -54,6 +55,7 @@ namespace module::input {
     using message::input::ButtonLeftUp;
     using message::input::ButtonMiddleDown;
     using message::input::ButtonMiddleUp;
+    using message::localisation::ResetFieldLocalisation;
     using message::platform::RawSensors;
     using utility::input::ServoID;
     using utility::nusight::graph;
@@ -138,6 +140,12 @@ namespace module::input {
         });
 
 
+        // A localisation reset places the robot again, so the odometry world restarts at the robot
+        on<Trigger<ResetFieldLocalisation>>().then([this] {
+            std::lock_guard<std::mutex> lock(odometry_mutex);
+            odometry_rezero = true;
+        });
+
         on<Trigger<RawSensors>, With<BoosterOdometry>, Optional<With<BoosterOdometryTwist>>>().then(
             [this](const RawSensors& raw_sensors,
                    const BoosterOdometry& odo,
@@ -147,10 +155,10 @@ namespace module::input {
                 bool stationary = false;
                 {
                     std::lock_guard<std::mutex> lock(odometry_mutex);
-                    // Zero on the first sample so the odometry world starts at the robot
-                    if (!odometry_zeroed) {
+                    // Zero on the first sample and after each localisation reset
+                    if (odometry_rezero) {
                         odometry_offset = raw;
-                        odometry_zeroed = true;
+                        odometry_rezero = false;
                         log<INFO>("Odometry zeroed at raw pose", odo.x, odo.y, odo.theta);
                     }
                     const Eigen::Isometry2d out = odometry_offset.inverse() * raw;

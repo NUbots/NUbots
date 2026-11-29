@@ -154,6 +154,9 @@ namespace module::localisation {
             system.reset();
             initialised = false;
             was_upright = true;
+            // Sensors re-zeroes the odometry on the same message, so older samples and frames are in the old frame
+            sensors_window.clear();
+            reset_t = have_t0 ? seconds(NUClear::clock::now()) : 0.0;
         });
 
         // Rolling odometry window; the shared Sync group guards it against the vision reaction
@@ -192,6 +195,9 @@ namespace module::localisation {
                 }
 
                 const double t = seconds(boxes.timestamp);
+                if (t < reset_t) {
+                    return;
+                }
 
                 // Without a Stability message the robot is assumed upright
                 const bool upright = stability == nullptr || *stability > Stability::FALLING;
