@@ -186,7 +186,8 @@ The yaml values were tuned by replaying NUSim recordings offline against ground 
   `Config::localised_pos_std` and `localised_yaw_std`
 - NUsight graphs for pose, uncertainty, cost and association count, at `DEBUG` log level
 
-NUsight's localisation view draws the `(x, y)` covariance as a 3σ ellipse (**Debug → Uncertainty**).
+NUsight's localisation view can draw the `(x, y)` covariance as a 3σ ellipse (**Debug → Uncertainty**, off
+by default).
 A pose drifting while the ellipse stays small means the filter is confidently wrong.
 
 ## Dependencies
