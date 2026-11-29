@@ -77,7 +77,7 @@ namespace {
         return make_state(1.5, -0.8, 0.44, 0.0, 0.0, 0.3);
     }
 
-    /// @brief A state moving at a given body-fixed twist.
+    /// @brief A state moving at a given torso-fixed twist.
     Eigen::VectorXd moving_state(const Eigen::Vector3d& v, const Eigen::Vector3d& w = Eigen::Vector3d::Zero()) {
         Eigen::VectorXd x                         = nominal_state();
         x.segment<3>(SystemLocalisation::i_vel)   = v;
@@ -112,8 +112,8 @@ SCENARIO("The quaternion attitude state round-trips through roll-pitch-yaw", "[s
 
         THEN("the state is finite and its rotation matrix is orthonormal") {
             REQUIRE(x.allFinite());
-            const Eigen::Matrix3d Rfb = SystemLocalisation::field_pose<double>(x).linear();
-            REQUIRE_THAT((Rfb.transpose() * Rfb - Eigen::Matrix3d::Identity()).norm(), WithinAbs(0.0, 1e-12));
+            const Eigen::Matrix3d Rft = SystemLocalisation::field_pose<double>(x).linear();
+            REQUIRE_THAT((Rft.transpose() * Rft - Eigen::Matrix3d::Identity()).norm(), WithinAbs(0.0, 1e-12));
         }
     }
 }
@@ -205,7 +205,7 @@ SCENARIO("Recovery from a fall widens the belief without moving it", "[slam][loc
 }
 
 SCENARIO("The velocity states carry the estimate, and measurements steer them", "[slam][localisation]") {
-    GIVEN("A belief moving at 0.3 m/s along the body x axis") {
+    GIVEN("A belief moving at 0.3 m/s along the torso x axis") {
         const Eigen::VectorXd x0 = moving_state(Eigen::Vector3d(0.3, 0.0, 0.0));
 
         WHEN("two seconds are predicted") {
@@ -215,7 +215,7 @@ SCENARIO("The velocity states carry the estimate, and measurements steer them", 
             const Eigen::VectorXd mu = sys.density.mean();
 
             THEN("the velocity state carries the position forward") {
-                // 0.3 m/s for 2 s along body x, rotated into {f} by yaw 0.3, driven by the state alone
+                // 0.3 m/s for 2 s along torso x, rotated into {f} by yaw 0.3, driven by the state alone
                 REQUIRE_THAT(mu(0), WithinAbs(x0(0) + 0.6 * std::cos(0.3), 0.05));
                 REQUIRE_THAT(mu(1), WithinAbs(x0(1) + 0.6 * std::sin(0.3), 0.05));
             }
@@ -240,7 +240,7 @@ SCENARIO("The velocity states carry the estimate, and measurements steer them", 
         }
     }
 
-    GIVEN("A belief with a spin about the body z axis") {
+    GIVEN("A belief with a spin about the torso z axis") {
         const Eigen::VectorXd x0 = moving_state(Eigen::Vector3d::Zero(), Eigen::Vector3d(0.0, 0.0, 0.5));
 
         WHEN("one second is predicted") {
@@ -258,7 +258,7 @@ SCENARIO("The velocity states carry the estimate, and measurements steer them", 
 
 SCENARIO("The gyroscope measures the rate, and its bias is observable", "[slam][localisation]") {
     GIVEN("A stationary belief and a gyroscope reading a pure bias") {
-        // Robot held still while the gyro reads 0.02 rad/s about z. The reading is omegaBb + bGyro;
+        // Robot held still while the gyro reads 0.02 rad/s about z. The reading is omegaTt + bGyro;
         // a zero-velocity update (standing in for landmarks) pins the rate so the bias is observable.
         const Eigen::VectorXd x0 = nominal_state();
         SystemLocalisation sys(tight_belief(x0, 0.02));
@@ -295,7 +295,7 @@ SCENARIO("Prediction through a topple tracks the rotation rather than a chart of
         sys.reset_to(tight_belief(xr), 0.0);
 
         WHEN("it is predicted in small steps through and past vertical") {
-            // A whole revolution about body y, stepped as exact fractions so the last step lands on it
+            // A whole revolution about torso y, stepped as exact fractions so the last step lands on it
             const double revolution  = 2.0 * M_PI / rate;
             constexpr int steps      = 84;  // ~0.05 s apart
             const double step        = revolution / steps;
@@ -310,10 +310,10 @@ SCENARIO("Prediction through a topple tracks the rotation rather than a chart of
                 finite                   = finite && mu.allFinite() && sys.density.cov().allFinite();
 
                 // The incremental rotation between steps must not exceed what the gyroscope asked for
-                const Eigen::Matrix3d Rfb = SystemLocalisation::field_pose<double>(mu).linear();
-                const double c            = 0.5 * ((previous.transpose() * Rfb).trace() - 1.0);
+                const Eigen::Matrix3d Rft = SystemLocalisation::field_pose<double>(mu).linear();
+                const double c            = 0.5 * ((previous.transpose() * Rft).trace() - 1.0);
                 max_step_rotation         = std::max(max_step_rotation, std::acos(std::clamp(c, -1.0, 1.0)));
-                previous                  = Rfb;
+                previous                  = Rft;
             }
 
             THEN("the state never goes non-finite") {

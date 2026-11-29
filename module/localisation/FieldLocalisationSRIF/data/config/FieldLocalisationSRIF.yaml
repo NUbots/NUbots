@@ -19,7 +19,7 @@ use_kinematic_height: true
 
 gyroscope_sigma: 0.011 # [rad/s] per axis
 
-# body linear velocity (Sensors.vTw) [m/s] per axis. Large: the K1's odometry velocity has a scale error, a
+# torso linear velocity (Sensors.vTw) [m/s] per axis. Large: the K1's odometry velocity has a scale error, a
 # ~0.1 m/s wandering bias and step-to-step sway
 odometry_velocity_sigma: 0.45
 gravity_sigma: 1.1 # accelerometer gravity-direction noise [m/s^2] (TODO: why so large?)
@@ -40,8 +40,8 @@ measurement:
 # --- How fast the belief may move -----------------------------------------------------------------
 # Raise if the filter lags the robot, lower if the pose is twitchy.
 process:
-  sigma_vel: 1.3 # body linear velocity random walk [m/s/sqrt(s)]
-  sigma_omega: 0.22 # body angular velocity random walk [rad/s/sqrt(s)]
+  sigma_vel: 1.3 # torso linear velocity random walk [m/s/sqrt(s)]
+  sigma_omega: 0.22 # torso angular velocity random walk [rad/s/sqrt(s)]
   # Floors on how fast the pose itself may wander, on top of integrating the velocities above
   sigma_pos_xy: 0.11 # horizontal position random walk [m/sqrt(s)]
   sigma_yaw: 0.0037 # yaw random walk [rad/sqrt(s)]

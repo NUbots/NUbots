@@ -171,7 +171,7 @@ namespace module::localisation {
             s.gyroscope     = sensors.gyroscope;
 
             // Non-finite when the platform reports no twist
-            s.vBb = s.Htw.linear() * Eigen::Vector3d(sensors.vTw);
+            s.vTt = s.Htw.linear() * Eigen::Vector3d(sensors.vTw);
 
             sensors_window.push_back(std::move(s));
 
@@ -224,12 +224,12 @@ namespace module::localisation {
                 }
                 const Eigen::Isometry3d& Htw = paired->Htw;
 
-                // Tbc = Htw * Hcw^{-1}
-                const Eigen::Isometry3d Tbc = Htw * Eigen::Isometry3d(boxes.Hcw).inverse();
+                // Htc = Htw * Hcw^{-1}
+                const Eigen::Isometry3d Htc = Htw * Eigen::Isometry3d(boxes.Hcw).inverse();
 
                 const filter::VisionSample sample = build_vision_sample(t, boxes);
 
-                // Body rates do not need detections
+                // Torso rates do not need detections
                 if (initialised) {
                     if (paired->gyroscope.allFinite()) {
                         MeasurementGyroscope gyro(t, paired->gyroscope, cfg.gyroscope_sigma);
@@ -238,8 +238,8 @@ namespace module::localisation {
 
                     // Odometry velocity only while upright, otherwise a zero-velocity update
                     if (upright) {
-                        if (paired->vBb.allFinite()) {
-                            MeasurementBodyVelocity vel(t, paired->vBb, cfg.odometry_velocity_sigma);
+                        if (paired->vTt.allFinite()) {
+                            MeasurementBodyVelocity vel(t, paired->vTt, cfg.odometry_velocity_sigma);
                             system->process(vel);
                         }
                     }
@@ -262,9 +262,9 @@ namespace module::localisation {
 
                 // Initialise from a coarse grid search on the first usable frame
                 if (!initialised) {
-                    const Eigen::Isometry3d Twt = Htw.inverse();
+                    const Eigen::Isometry3d Hwt = Htw.inverse();
                     Eigen::Matrix<double, 18, 1> eta0;
-                    if (!solve_initial_pose(sample, Tbc, Twt, eta0)) {
+                    if (!solve_initial_pose(sample, Htc, Hwt, eta0)) {
                         log<DEBUG>("Initial pose solve did not associate enough landmarks yet");
                         return;
                     }
@@ -294,7 +294,7 @@ namespace module::localisation {
                 MeasurementQuaternionNorm quaternion_norm(t, cfg.quaternion_norm_sigma);
                 system->process(quaternion_norm);
 
-                filter::MeasurementFieldLandmarks measurement(t, sample, Tbc, *map, *system, cfg.measurement);
+                filter::MeasurementFieldLandmarks measurement(t, sample, Htc, *map, *system, cfg.measurement);
                 system->process(measurement);
 
                 // Gravity only while the specific force is close to 1 g
@@ -363,16 +363,16 @@ namespace module::localisation {
     }
 
     bool FieldLocalisationSRIF::solve_initial_pose(const filter::VisionSample& sample,
-                                                   const Eigen::Isometry3d& Tbc,
-                                                   const Eigen::Isometry3d& Twt,
+                                                   const Eigen::Isometry3d& Htc,
+                                                   const Eigen::Isometry3d& Hwt,
                                                    Eigen::Matrix<double, 18, 1>& eta0) const {
         constexpr Eigen::Index nx = filter::SystemLocalisation::nx;
 
         // Roll, pitch and torso height come from the kinematic chain, unsearched.
-        const Eigen::Vector3d rpy_torso = mat_to_rpy_intrinsic(Twt.linear());
+        const Eigen::Vector3d rpy_torso = mat_to_rpy_intrinsic(Hwt.linear());
         const double roll0              = rpy_torso.x();
         const double pitch0             = rpy_torso.y();
-        const double z0                 = Twt.translation().z();
+        const double z0                 = Hwt.translation().z();
 
         const filter::FieldDimensions& dims = map->dims;
         const double half_length            = dims.field_length / 2.0 + dims.border_strip_min_width;
@@ -394,7 +394,7 @@ namespace module::localisation {
                         Eigen::Matrix<double, 9, 1>::Zero(), 0.0, 0.0;
                     probe.reset_to(GaussianInfo<double>::from_sqrt_moment(candidate, S_probe), sample.t);
 
-                    filter::MeasurementFieldLandmarks measurement(sample.t, sample, Tbc, *map, probe, cfg.measurement);
+                    filter::MeasurementFieldLandmarks measurement(sample.t, sample, Htc, *map, probe, cfg.measurement);
                     if (measurement.num_associated() < std::size_t(cfg.min_init_associations)) {
                         continue;
                     }
@@ -425,9 +425,9 @@ namespace module::localisation {
                                            const filter::MeasurementFieldLandmarks* measurement) {
         const Eigen::VectorXd mean = system->density.mean();
 
-        // Hfw = Tfb(mean) * Htw
-        const Eigen::Isometry3d Tfb      = filter::SystemLocalisation::field_pose<double>(mean);
-        const Eigen::Isometry3d Hfw_full = Tfb * Htw;
+        // Hfw = Hft(mean) * Htw
+        const Eigen::Isometry3d Hft      = filter::SystemLocalisation::field_pose<double>(mean);
+        const Eigen::Isometry3d Hfw_full = Hft * Htw;
         auto field                       = std::make_unique<Field>();
 
         // Planar, as FieldLocalisationNLopt: Hfw = Translation(x, y, 0) * Rz(yaw)

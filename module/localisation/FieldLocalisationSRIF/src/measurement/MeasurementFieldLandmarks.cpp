@@ -45,11 +45,11 @@ namespace module::localisation::measurement {
 
     MeasurementFieldLandmarks::MeasurementFieldLandmarks(double time,
                                                          const VisionSample& sample,
-                                                         const Eigen::Isometry3d& Tbc,
+                                                         const Eigen::Isometry3d& Htc,
                                                          const FieldMap& map,
                                                          const SystemLocalisation& system,
                                                          const Options& options)
-        : Measurement(time), map_(map), Tbc_(Tbc), options_(options) {
+        : Measurement(time), map_(map), Htc_(Htc), options_(options) {
         // Exact Hessian, for the Laplace-approximation posterior
         update_method_ = UpdateMethod::NEWTONTRUSTEIG;
 
@@ -76,10 +76,10 @@ namespace module::localisation::measurement {
 
     MeasurementFieldLandmarks::MeasurementFieldLandmarks(double time,
                                                          const VisionSample& sample,
-                                                         const Eigen::Isometry3d& Tbc,
+                                                         const Eigen::Isometry3d& Htc,
                                                          const FieldMap& map,
                                                          const SystemLocalisation& system)
-        : MeasurementFieldLandmarks(time, sample, Tbc, map, system, Options{}) {}
+        : MeasurementFieldLandmarks(time, sample, Htc, map, system, Options{}) {}
 
     bool MeasurementFieldLandmarks::detection_ray(const Detection& det, Eigen::Vector3d& ray, LandmarkType& type) {
         // Class names as the K1 YOLO model emits them (module/vision/Yolo/src/Yolo.hpp)
@@ -121,10 +121,10 @@ namespace module::localisation::measurement {
         }
 
         // Predicted ray for every mapped landmark at the given state (incl. camera mount bias)
-        Eigen::Isometry3d Tbias(SystemLocalisation::camera_bias_rotation<double>(x));
-        Eigen::Isometry3d Tfc      = SystemLocalisation::field_pose<double>(x) * Tbc_ * Tbias;
-        const Eigen::Matrix3d Rfc  = Tfc.linear();
-        const Eigen::Vector3d rCFf = Tfc.translation();
+        Eigen::Isometry3d Hbias(SystemLocalisation::camera_bias_rotation<double>(x));
+        Eigen::Isometry3d Hfc      = SystemLocalisation::field_pose<double>(x) * Htc_ * Hbias;
+        const Eigen::Matrix3d Rfc  = Hfc.linear();
+        const Eigen::Vector3d rCFf = Hfc.translation();
 
         // Bearings are compared in {f}, inflated by the pose uncertainty
         const Eigen::Matrix3d Ppos = P.topLeftCorner<3, 3>();

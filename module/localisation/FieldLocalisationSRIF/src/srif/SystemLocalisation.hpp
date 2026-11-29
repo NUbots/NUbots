@@ -69,31 +69,31 @@ namespace module::localisation::srif {
     using utility::math::quaternion::wxyz_to_mat;
 
     /*
-     * State contains the 6-DOF torso pose in the field frame {f}, its body-fixed
+     * State contains the 6-DOF torso pose in the field frame {f}, its torso-fixed
      * velocity, the gyroscope bias, and a 2-DOF camera-mount attitude bias:
      *
-     *     [ rBFf    ] Torso position in field frame (3)
-     *     [ q       ] Torso orientation quaternion (4), Rfb = wxyz_to_mat(q)
-     * x = [ vBb     ] Body-fixed translational velocity (3)
-     *     [ omegaBb ] Body-fixed angular velocity (3)
-     *     [ bGyro   ] Gyroscope bias, body frame (3)
+     *     [ rTFf    ] Torso position in field frame (3)
+     *     [ q       ] Torso orientation quaternion (4), Rft = wxyz_to_mat(q)
+     * x = [ vTt     ] Torso-fixed translational velocity (3)
+     *     [ omegaTt ] Torso-fixed angular velocity (3)
+     *     [ bGyro   ] Gyroscope bias, torso frame (3)
      *     [ deltaC  ] Camera mount attitude bias (roll, pitch) about the camera axes (2)
      *
      * Field frame {f}: origin at centre of field on the ground plane, z up,
      * consistent with the NUbots Hfw convention.
      *
-     * Pose is held in {f} and velocity in {b} (Fossen's eta, nu), so body-fixed velocity
+     * Pose is held in {f} and velocity in {t} (Fossen's eta, nu), so torso-fixed velocity
      * measurements have h(x) = identity. There is no known input: the gyroscope and odometry
-     * are measurements of omegaBb and vBb.
+     * are measurements of omegaTt and vTt.
      *
      * Process model:
      *
-     *   d(rBFf)/dt = Rfb*vBb,   dq/dt = 0.5*Xi(q)*omegaBb,
-     *   d(vBb)/dt  = dw_v,      d(omegaBb)/dt = dw_omega,
+     *   d(rTFf)/dt = Rft*vTt,   dq/dt = 0.5*Xi(q)*omegaTt,
+     *   d(vTt)/dt  = dw_v,      d(omegaTt)/dt = dw_omega,
      *   d(bGyro)/dt = dw_b,     d(deltaC)/dt  = dw_c
      *
      * The camera bias models a constant error in the torso-to-camera chain, applied as
-     * Tfc = Tfb(x) * Tbc * R(deltaC).
+     * Hfc = Hft(x) * Htc * R(deltaC).
      */
     class SystemLocalisation : public SystemEstimator {
     public:
@@ -107,15 +107,15 @@ namespace module::localisation::srif {
             double sigma_att    = 0.01;  ///< Roll/pitch process noise PSD [rad/sqrt(s)]
             double sigma_yaw    = 0.01;  ///< Yaw process noise PSD [rad/sqrt(s)]
 
-            // How fast the body-fixed rates may change; the dominant process noise
-            double sigma_vel       = 0.35;  ///< Body linear velocity process noise PSD [m/s/sqrt(s)]
-            double sigma_omega     = 1.50;  ///< Body angular velocity process noise PSD [rad/s/sqrt(s)]
+            // How fast the torso-fixed rates may change; the dominant process noise
+            double sigma_vel       = 0.35;  ///< Torso linear velocity process noise PSD [m/s/sqrt(s)]
+            double sigma_omega     = 1.50;  ///< Torso angular velocity process noise PSD [rad/s/sqrt(s)]
             double sigma_gyro_bias = 2e-4;  ///< Gyroscope bias random walk PSD [rad/s/sqrt(s)]: thermal drift only
             double sigma_cam_bias  = 3e-4;  ///< Camera mount bias process noise PSD [rad/sqrt(s)]
 
             // PSDs while the robot is not upright
-            double sigma_vel_disturbed    = 1.00;  ///< Body linear velocity PSD while not upright [m/s/sqrt(s)]
-            double sigma_omega_disturbed  = 3.00;  ///< Body angular velocity PSD while not upright [rad/s/sqrt(s)]
+            double sigma_vel_disturbed    = 1.00;  ///< Torso linear velocity PSD while not upright [m/s/sqrt(s)]
+            double sigma_omega_disturbed  = 3.00;  ///< Torso angular velocity PSD while not upright [rad/s/sqrt(s)]
             double sigma_pos_xy_disturbed = 0.20;  ///< Horizontal position PSD while not upright [m/sqrt(s)]
             double sigma_pos_z_disturbed  = 0.20;  ///< Vertical position PSD while not upright [m/sqrt(s)]
             double sigma_att_disturbed    = 0.20;  ///< Roll/pitch PSD while not upright [rad/sqrt(s)]
@@ -126,11 +126,11 @@ namespace module::localisation::srif {
         };
 
         // State layout (nx = 18):
-        //   0..2    rBFf         torso position in {f} [m]
-        //   3..6    q            attitude quaternion (w, x, y, z), Rfb = wxyz_to_mat(q)
-        //   7..9    vBb          body-fixed linear velocity [m/s]
-        //   10..12  omegaBb      body-fixed angular velocity [rad/s]
-        //   13..15  bGyro        gyroscope bias in {b} [rad/s]
+        //   0..2    rTFf         torso position in {f} [m]
+        //   3..6    q            attitude quaternion (w, x, y, z), Rft = wxyz_to_mat(q)
+        //   7..9    vTt          torso-fixed linear velocity [m/s]
+        //   10..12  omegaTt      torso-fixed angular velocity [rad/s]
+        //   13..15  bGyro        gyroscope bias in {t} [rad/s]
         //   16..17  camera mount bias (roll, pitch) [rad]
         //
         // A quaternion stays valid through a topple, where Euler angles are singular.
@@ -140,8 +140,8 @@ namespace module::localisation::srif {
 
         static constexpr Eigen::Index i_pos       = 0;   ///< First position index
         static constexpr Eigen::Index i_quat      = 3;   ///< First quaternion index
-        static constexpr Eigen::Index i_vel       = 7;   ///< First body linear velocity index
-        static constexpr Eigen::Index i_omega     = 10;  ///< First body angular velocity index
+        static constexpr Eigen::Index i_vel       = 7;   ///< First torso linear velocity index
+        static constexpr Eigen::Index i_omega     = 10;  ///< First torso angular velocity index
         static constexpr Eigen::Index i_gyro_bias = 13;  ///< First gyroscope bias index
         static constexpr Eigen::Index i_bias      = 16;  ///< First camera-bias index
 
@@ -160,14 +160,14 @@ namespace module::localisation::srif {
         /**
          * @brief Torso pose in field frame from a state vector.
          * @param x State vector (nx)
-         * @return Tfb with rotation Rfb and translation rBFf
+         * @return Hft with rotation Rft and translation rTFf
          */
         template <typename Scalar>
         static Isometry3<Scalar> field_pose(const Eigen::VectorX<Scalar>& x) {
-            Isometry3<Scalar> Tfb = Isometry3<Scalar>::Identity();
-            Tfb.linear()          = wxyz_to_mat(Eigen::Vector4<Scalar>(x.template segment<4>(i_quat)));
-            Tfb.translation()     = x.template segment<3>(i_pos);
-            return Tfb;
+            Isometry3<Scalar> Hft = Isometry3<Scalar>::Identity();
+            Hft.linear()          = wxyz_to_mat(Eigen::Vector4<Scalar>(x.template segment<4>(i_quat)));
+            Hft.translation()     = x.template segment<3>(i_pos);
+            return Hft;
         }
 
         /**
@@ -200,9 +200,9 @@ namespace module::localisation::srif {
         }
 
         /**
-         * @brief Jacobian of a body-frame rotation vector w.r.t. the quaternion states.
+         * @brief Jacobian of a torso-frame rotation vector w.r.t. the quaternion states.
          *
-         * A small body rotation dtheta perturbs the quaternion by dq = 0.5*Xi(q)*dtheta,
+         * A small torso rotation dtheta perturbs the quaternion by dq = 0.5*Xi(q)*dtheta,
          * so this 4x3 matrix maps 3-DOF attitude quantities (process noise, yaw
          * variance, an inflation) into the four components; its pseudo-inverse maps back.
          *
@@ -218,15 +218,15 @@ namespace module::localisation::srif {
         /**
          * @brief Jacobian mapping a field-frame rotation vector to the quaternion states.
          *
-         * dq = 0.5*Xi(q)*Rfb^T*dtheta_f, for uncertainties stated about a field axis,
+         * dq = 0.5*Xi(q)*Rft^T*dtheta_f, for uncertainties stated about a field axis,
          * chiefly yaw about field z.
          *
          * @param x State vector (nx)
          * @return 4x3 matrix dq/dtheta_f at the state's attitude
          */
         static Eigen::Matrix<double, 4, 3> attitude_tangent_field(const Eigen::VectorXd& x) {
-            const Eigen::Matrix3d Rfb = wxyz_to_mat(Eigen::Vector4d(x.segment<4>(i_quat)));
-            return attitude_tangent(x) * Rfb.transpose();
+            const Eigen::Matrix3d Rft = wxyz_to_mat(Eigen::Vector4d(x.segment<4>(i_quat)));
+            return attitude_tangent(x) * Rft.transpose();
         }
 
         /**
@@ -271,12 +271,12 @@ namespace module::localisation::srif {
             return attitude_covariance(x, P).diagonal().cwiseMax(0.0).cwiseSqrt();
         }
 
-        /// @brief Body-fixed linear velocity of a state [m/s].
+        /// @brief Torso-fixed linear velocity of a state [m/s].
         static Eigen::Vector3d body_velocity(const Eigen::VectorXd& x) {
             return x.segment<3>(i_vel);
         }
 
-        /// @brief Body-fixed angular velocity of a state [rad/s].
+        /// @brief Torso-fixed angular velocity of a state [rad/s].
         static Eigen::Vector3d body_rate(const Eigen::VectorXd& x) {
             return x.segment<3>(i_omega);
         }
@@ -351,7 +351,7 @@ namespace module::localisation::srif {
         /**
          * @brief Per-component process-noise std devs for the quaternion block.
          *
-         * The PSDs are specified in the 3-DOF body tangent, where a tangent std of s
+         * The PSDs are specified in the 3-DOF torso tangent, where a tangent std of s
          * becomes a component std of s/2. The fourth (radial) component takes the same
          * magnitude, leaving MeasurementQuaternionNorm room to work.
          *

@@ -40,25 +40,25 @@ namespace module::localisation::srif {
     }
 
     // Rigid-body kinematics driven by the velocity states (templated for autodiff):
-    //   d(rBFf)/dt = Rfb*vBb
-    //   dq/dt      = 0.5*Xi(q)*omegaBb
-    // Everything else is a random walk. vBb is modelled as nearly constant in the body frame,
+    //   d(rTFf)/dt = Rft*vTt
+    //   dq/dt      = 0.5*Xi(q)*omegaTt
+    // Everything else is a random walk. vTt is modelled as nearly constant in the torso frame,
     // so there is no Coriolis term.
     template <typename Scalar>
     static Eigen::VectorX<Scalar> dynamics_localisation_templated(const Eigen::VectorX<Scalar>& x) {
         assert(x.size() == SystemLocalisation::nx);
 
         const Eigen::Vector4<Scalar> q   = x.segment(SystemLocalisation::i_quat, 4);
-        const Eigen::Matrix3<Scalar> Rfb = wxyz_to_mat(q);
+        const Eigen::Matrix3<Scalar> Rft = wxyz_to_mat(q);
 
-        const Eigen::Vector3<Scalar> vBb     = x.segment(SystemLocalisation::i_vel, 3);
-        const Eigen::Vector3<Scalar> omegaBb = x.segment(SystemLocalisation::i_omega, 3);
+        const Eigen::Vector3<Scalar> vTt     = x.segment(SystemLocalisation::i_vel, 3);
+        const Eigen::Vector3<Scalar> omegaTt = x.segment(SystemLocalisation::i_omega, 3);
 
         Eigen::VectorX<Scalar> f(SystemLocalisation::nx);
         f.setZero();
-        f.segment(SystemLocalisation::i_pos, 3) = Rfb * vBb;
+        f.segment(SystemLocalisation::i_pos, 3) = Rft * vTt;
         // Xi is linear in q, so there is no singularity at pitch = +-90 deg
-        f.segment(SystemLocalisation::i_quat, 4) = Scalar(0.5) * wxyz_kinematics(q) * omegaBb;
+        f.segment(SystemLocalisation::i_quat, 4) = Scalar(0.5) * wxyz_kinematics(q) * omegaTt;
         return f;
     }
 
@@ -181,7 +181,7 @@ namespace module::localisation::srif {
     Eigen::VectorXd SystemLocalisation::mirror_state(const Eigen::VectorXd& x) {
         assert(x.size() == nx);
         // Premultiply the pose by Rz(pi) about the field centre: negate x and y, and apply
-        // qz(pi) (x) q, i.e. (w,x,y,z) -> (-z,-y,x,w). Body-fixed velocities, rates and biases
+        // qz(pi) (x) q, i.e. (w,x,y,z) -> (-z,-y,x,w). Torso-fixed velocities, rates and biases
         // are invariant.
         Eigen::VectorXd y    = x;
         y(0)                 = -x(0);
