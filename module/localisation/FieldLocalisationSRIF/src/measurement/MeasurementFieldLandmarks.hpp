@@ -199,8 +199,8 @@ namespace module::localisation::measurement {
         // Camera pose in field frame with mount-bias correction:
         // Hfc = Hft(x) * Htc * R(deltaC)
         Isometry3<Scalar> Hft = SystemLocalisation::field_pose(x);
-        Isometry3<Scalar> Hbias(SystemLocalisation::camera_bias_rotation(x));
-        Isometry3<Scalar> Hfc = Hft * Htc_.template cast<Scalar>() * Hbias;
+        Isometry3<Scalar> camera_bias(SystemLocalisation::camera_bias_rotation(x));
+        Isometry3<Scalar> Hfc = Hft * Htc_.template cast<Scalar>() * camera_bias;
 
         const Eigen::Matrix3<Scalar> Rcf  = Hfc.linear().transpose();
         const Eigen::Vector3<Scalar> rCFf = Hfc.translation();
