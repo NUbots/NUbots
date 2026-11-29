@@ -206,5 +206,6 @@ A pose drifting while the ellipse stays small means the filter is confidently wr
   its mirror identically. Only the own-half rule at initialisation breaks it, so a reset near the
   halfway line can lock onto the mirror.
 - Only the torso pose is localised; feet in `{f}` are not emitted.
+- `MeasurementFieldLines` exists but is not wired in.
 - The zero-velocity update is wrong if a handler carries the robot while it reads `FALLEN`
   (`Config::zupt_sigma`).
