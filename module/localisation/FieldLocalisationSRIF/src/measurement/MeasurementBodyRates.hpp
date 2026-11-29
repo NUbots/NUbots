@@ -30,8 +30,8 @@
  * @brief Direct measurements of the torso-fixed velocity states.
  *
  * As measurements rather than inputs they carry their own noise and can be gated, and the
- * gyroscope bias can be estimated. The upstream Mahony filter cannot observe the yaw-rate
- * bias, which otherwise becomes steady heading drift.
+ * gyroscope bias can be estimated. Gravity corrects roll and pitch but not yaw, so an
+ * unestimated yaw-rate bias becomes steady heading drift.
  */
 #ifndef MODULE_LOCALISATION_MEASUREMENT_MEASUREMENTBODYRATES_HPP
 #define MODULE_LOCALISATION_MEASUREMENT_MEASUREMENTBODYRATES_HPP
