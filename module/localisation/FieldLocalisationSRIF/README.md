@@ -55,8 +55,8 @@ holds at kick-off and fails near the halfway line; see [Limitations](#limitation
 | Gyroscope              | `MeasurementGyroscope`       | Every frame, any posture             |
 | Torso linear velocity  | `MeasurementBodyVelocity`    | Every frame (ZUPT while not upright) |
 
-The gyroscope measures `omegaTt + bGyro`. Estimating the bias matters because the upstream Mahony
-filter cannot observe its yaw component, which otherwise becomes heading drift.
+The gyroscope measures `omegaTt + bGyro`. Estimating the bias matters because gravity corrects roll
+and pitch but not yaw, so an unestimated yaw component becomes heading drift between landmark frames.
 
 **Torso velocity.** `Sensors.vTw` (the K1 controller's odometry twist) rotated into the torso frame.
 Sensors discards implausible twists and zeroes latched ones. Without a twist the update is skipped.
@@ -105,7 +105,10 @@ Requires a `FieldDescription` (the landmark map is built from it at startup), a 
 odometry, and `BoundingBoxes` from the vision pipeline. `Stability` is optional — without it the robot
 is treated as always upright and the fall handling never engages.
 
-Emit `ResetFieldLocalisation` to drop the estimate and re-run the initial grid search.
+Emit `ResetFieldLocalisation` to drop the estimate and re-run the initial grid search. Sensors re-zeroes
+the odometry on the same message. Emit it only once the robot has been placed on its own sideline (Soccer's
+middle button), since the grid search assumes the robot is in its own half. Getups and mode changes do not
+reset.
 
 `data/config/FieldLocalisationSRIF.yaml` holds the per-robot, venue and game parameters listed below.
 Everything else is a constant in `struct Config` (`FieldLocalisationSRIF.hpp`) and

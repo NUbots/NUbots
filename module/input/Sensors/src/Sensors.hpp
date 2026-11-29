@@ -94,11 +94,11 @@ namespace module::input {
         static constexpr int n_leg_joints    = 12;
         using LegJoints                      = Eigen::Matrix<double, n_leg_joints, 1>;
 
-        /// @brief Guards the odometry state below against concurrent RawSensors reactions
+        /// @brief Guards the odometry state below, which the reset reaction also writes
         std::mutex odometry_mutex;
-        /// @brief Whether odometry_offset has been captured from the first sample
-        bool odometry_zeroed = false;
-        /// @brief Raw odometry pose at the first sample: the reported pose is offset^-1 * raw
+        /// @brief Re-zero the odometry on the next sample
+        bool odometry_rezero = true;
+        /// @brief Raw odometry pose at the last zero: the reported pose is offset^-1 * raw
         Eigen::Isometry2d odometry_offset = Eigen::Isometry2d::Identity();
         /// @brief Recent leg joint positions, oldest first
         std::deque<std::pair<NUClear::clock::time_point, LegJoints>> leg_history;

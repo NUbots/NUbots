@@ -151,6 +151,8 @@ namespace module::localisation {
         bool was_upright = true;
         /// @brief Time the current non-upright episode began [s since t0]
         double fall_start_t = 0.0;
+        /// @brief Time of the last ResetFieldLocalisation; earlier vision frames are ignored [s since t0]
+        double reset_t = 0.0;
 
         /// @brief Seconds since the module time origin t0
         [[nodiscard]] double seconds(const NUClear::clock::time_point& tp) const {
