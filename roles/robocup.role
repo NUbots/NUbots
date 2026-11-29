@@ -15,18 +15,21 @@ nuclear_role(
   network::NetworkForwarder
   network::PlotJuggler
   output::Overview
+  output::HSLLocalisationDebug
   output::ImageCompressor
   # Sensors and network (input)
   input::SensorFilter
   input::Camera
   input::GameController
+  input::WhistleDetection
   network::RobotCommunication
   # Vision
   vision::VisualMesh
   vision::GreenHorizonDetector
   # vision::BallDetector
   vision::FieldLineDetector
-  vision::Yolo
+  #vision::Yolo
+  vision::RFDETR
   # Localisation
   localisation::FieldLocalisationNLopt
   localisation::BallLocalisation
@@ -38,7 +41,7 @@ nuclear_role(
   actuation::Servos
   actuation::FootController
   # Skills
-  skill::RLWalk
+  skill::Walk
   skill::KickWalk
   skill::GetUp
   skill::Look

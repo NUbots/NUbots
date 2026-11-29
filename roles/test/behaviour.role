@@ -23,7 +23,7 @@ nuclear_role(
   vision::FieldLineDetector
   vision::BallDetector
   vision::Yolo
-  # Localisation
+  # vision::RFDETR Localisation
   localisation::FieldLocalisationNLopt
   localisation::BallLocalisation
   localisation::RobotLocalisation
@@ -34,7 +34,7 @@ nuclear_role(
   actuation::Servos
   actuation::FootController
   # Skills
-  skill::RLWalk
+  skill::Walk
   skill::KickWalk
   skill::GetUp
   skill::Look
