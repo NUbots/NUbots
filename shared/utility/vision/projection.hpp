@@ -253,55 +253,6 @@ namespace utility::vision {
         return Eigen::Matrix<T, 3, 1>(std::cos(theta), sin_theta * screen.x() / r_d, sin_theta * screen.y() / r_d);
     }
 
-    /**
-     * @brief Projects a unit vector into a pixel coordinate for a width-normalised lens.
-     *
-     * @details
-     *  The lens on message::input::Image is normalised by image width; this converts to and from
-     *  real pixels.
-     *
-     * @tparam T the scalar type used for calculations and storage (normally one of float or double)
-     *
-     * @param ray        the unit vector to project, in camera space (x forward, y left, z up)
-     * @param lens       the width-normalised lens parameters, as carried on message::input::Image
-     * @param dimensions the dimensions of the image in pixels {width, height}
-     *
-     * @return the pixel coordinate this vector projects into, (0,0) at the top left, x right, y down
-     */
-    template <typename T, int options, int max_rows_at_compile_time, int max_cols_at_compile_time, typename Lens>
-    Eigen::Matrix<T, 2, 1> project_pixel(
-        const Eigen::Matrix<T, 3, 1, options, max_rows_at_compile_time, max_cols_at_compile_time>& ray,
-        const Lens& lens,
-        const Eigen::Matrix<T, 2, 1>& dimensions) {
-
-        const Eigen::Matrix<T, 2, 1> normalised = dimensions / dimensions.x();
-        return project(ray, lens, normalised) * dimensions.x();
-    }
-
-    /**
-     * @brief Unprojects a pixel coordinate into a unit vector for a width-normalised lens.
-     *
-     * @details
-     *  The pixel-space counterpart of unproject(), for the same reason as project_pixel().
-     *
-     * @tparam T the scalar type used for calculations and storage (normally one of float or double)
-     *
-     * @param px         the pixel coordinate to unproject, (0,0) at the top left, x right, y down
-     * @param lens       the width-normalised lens parameters, as carried on message::input::Image
-     * @param dimensions the dimensions of the image in pixels {width, height}
-     *
-     * @return the unit vector this pixel represents in camera space (x forward, y left, z up)
-     */
-    template <typename T, typename Lens>
-    Eigen::Matrix<T, 3, 1> unproject_pixel(const Eigen::Matrix<T, 2, 1>& px,
-                                           const Lens& lens,
-                                           const Eigen::Matrix<T, 2, 1>& dimensions) {
-
-        const Eigen::Matrix<T, 2, 1> normalised = dimensions / dimensions.x();
-        const Eigen::Matrix<T, 2, 1> px_n       = px / dimensions.x();
-        return unproject(px_n, lens, normalised);
-    }
-
 }  // namespace utility::vision
 
 #endif  // UTILITY_VISION_PROJECTION_HPP
