@@ -58,10 +58,8 @@ holds at kick-off and fails near the halfway line; see [Limitations](#limitation
 The gyroscope measures `omegaBb + bGyro`. Estimating the bias matters because the upstream Mahony
 filter cannot observe its yaw component, which otherwise becomes heading drift.
 
-**Body velocity.** `odometry_velocity_source` picks the signal: `HTW_DIFFERENCE` finite-differences
-consecutive `Sensors.Htw` (any platform); `SENSORS_VTW` rotates `Sensors.vTw` into the torso frame
-(the K1, whose controller reports an odometry twist). Sensors discards implausible twists and zeroes
-latched ones.
+**Body velocity.** `Sensors.vTw` (the K1 controller's odometry twist) rotated into the torso frame.
+Sensors discards implausible twists and zeroes latched ones. Without a twist the update is skipped.
 
 **Landmarks.** Goal posts and L/T/X field-line intersections arrive as unit rays in the camera frame:
 the box centre for intersections, the bottom-centre for posts. Detections below `min_confidence` are
@@ -124,13 +122,12 @@ The yaml values were tuned in NUSim (see [Tuning](#tuning)).
 
 **How far each sensor is trusted** — noise std devs; bigger means weighed less
 
-| Key                        | Meaning                                                                |
-| -------------------------- | ---------------------------------------------------------------------- |
-| `gyroscope_sigma`          | Gyroscope noise [rad/s]; drives the body angular velocity and its bias |
-| `odometry_velocity_source` | `HTW_DIFFERENCE` or `SENSORS_VTW` — which signal measures `vBb`        |
-| `odometry_velocity_sigma`  | Body linear velocity measurement [m/s]; size it for the source chosen  |
-| `gravity_sigma`            | Accelerometer gravity direction [m/s²]                                 |
-| `height_sigma`             | Torso height from the support-leg chain [m]                            |
+| Key                       | Meaning                                                                |
+| ------------------------- | ---------------------------------------------------------------------- |
+| `gyroscope_sigma`         | Gyroscope noise [rad/s]; drives the body angular velocity and its bias |
+| `odometry_velocity_sigma` | Body linear velocity (`Sensors.vTw`) measurement [m/s]                 |
+| `gravity_sigma`           | Accelerometer gravity direction [m/s²]                                 |
+| `height_sigma`            | Torso height from the support-leg chain [m]                            |
 
 **How far vision is trusted** (`measurement:`)
 
