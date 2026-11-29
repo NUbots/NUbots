@@ -121,8 +121,8 @@ namespace module::localisation::measurement {
         }
 
         // Predicted ray for every mapped landmark at the given state (incl. camera mount bias)
-        Eigen::Isometry3d Hbias(SystemLocalisation::camera_bias_rotation<double>(x));
-        Eigen::Isometry3d Hfc      = SystemLocalisation::field_pose<double>(x) * Htc_ * Hbias;
+        Eigen::Isometry3d camera_bias(SystemLocalisation::camera_bias_rotation<double>(x));
+        Eigen::Isometry3d Hfc      = SystemLocalisation::field_pose<double>(x) * Htc_ * camera_bias;
         const Eigen::Matrix3d Rfc  = Hfc.linear();
         const Eigen::Vector3d rCFf = Hfc.translation();
 
