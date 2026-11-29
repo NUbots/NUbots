@@ -19,12 +19,7 @@ use_kinematic_height: true
 
 gyroscope_sigma: 0.011 # [rad/s] per axis
 
-# Which signal measures the body linear velocity vBb.
-#   HTW_DIFFERENCE - finite difference of consecutive Sensors.Htw. Available on every platform.
-#   SENSORS_VTW    - Sensors.vTw rotated into the torso frame.
-odometry_velocity_source: SENSORS_VTW
-
-# body linear velocity [m/s] per axis, for the source above. Large: the K1's odometry velocity has a scale error, a
+# body linear velocity (Sensors.vTw) [m/s] per axis. Large: the K1's odometry velocity has a scale error, a
 # ~0.1 m/s wandering bias and step-to-step sway
 odometry_velocity_sigma: 0.45
 gravity_sigma: 1.1 # accelerometer gravity-direction noise [m/s^2] (TODO: why so large?)

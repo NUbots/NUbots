@@ -271,21 +271,6 @@ namespace module::localisation::srif {
             return attitude_covariance(x, P).diagonal().cwiseMax(0.0).cwiseSqrt();
         }
 
-        /**
-         * @brief Body-fixed linear velocity across a consecutive pair of odometry samples.
-         *
-         * DeltaT = Twt(a)^{-1} * Twt(b) with Twt = Htw^{-1}. That relative pose is already
-         * body-frame, so its translation over dt is vBb directly.
-         *
-         * @param a Earlier sample
-         * @param b Later sample
-         * @param max_gap Maximum sample spacing to difference across [s]
-         * @return vBb [m/s], or a non-finite vector when the pair cannot be differenced.
-         */
-        static Eigen::Vector3d body_velocity_from_odometry(const SensorsSample& a,
-                                                           const SensorsSample& b,
-                                                           double max_gap = 0.1);
-
         /// @brief Body-fixed linear velocity of a state [m/s].
         static Eigen::Vector3d body_velocity(const Eigen::VectorXd& x) {
             return x.segment<3>(i_vel);

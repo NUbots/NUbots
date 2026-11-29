@@ -111,18 +111,8 @@ namespace module::localisation {
             // How far each sensor is trusted
             cfg.gyroscope_sigma         = config["gyroscope_sigma"].as<double>();
             cfg.odometry_velocity_sigma = config["odometry_velocity_sigma"].as<double>();
-            const std::string source    = config["odometry_velocity_source"].as<std::string>();
-            if (source == "SENSORS_VTW") {
-                cfg.odometry_velocity_source = Config::OdometryVelocitySource::SENSORS_VTW;
-            }
-            else {
-                if (source != "HTW_DIFFERENCE") {
-                    log<ERROR>("Unknown odometry_velocity_source '", source, "'; using HTW_DIFFERENCE");
-                }
-                cfg.odometry_velocity_source = Config::OdometryVelocitySource::HTW_DIFFERENCE;
-            }
-            cfg.gravity_sigma = config["gravity_sigma"].as<double>();
-            cfg.height_sigma  = config["height_sigma"].as<double>();
+            cfg.gravity_sigma           = config["gravity_sigma"].as<double>();
+            cfg.height_sigma            = config["height_sigma"].as<double>();
 
             // How far vision is trusted
             cfg.measurement.sigma_angular          = config["measurement"]["sigma_angular"].as<double>();
@@ -181,14 +171,8 @@ namespace module::localisation {
             s.accelerometer = sensors.accelerometer;
             s.gyroscope     = sensors.gyroscope;
 
-            // Non-finite when unavailable
-            s.vBb = cfg.odometry_velocity_source == Config::OdometryVelocitySource::SENSORS_VTW
-                        ? Eigen::Vector3d(s.Htw.linear() * Eigen::Vector3d(sensors.vTw))
-                    : sensors_window.empty()
-                        ? Eigen::Vector3d::Constant(std::numeric_limits<double>::quiet_NaN())
-                        : filter::SystemLocalisation::body_velocity_from_odometry(sensors_window.back(),
-                                                                                  s,
-                                                                                  cfg.max_odometry_gap);
+            // Non-finite when the platform reports no twist
+            s.vBb = s.Htw.linear() * Eigen::Vector3d(sensors.vTw);
 
             sensors_window.push_back(std::move(s));
 
