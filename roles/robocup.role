@@ -19,7 +19,7 @@ nuclear_role(
   input::Sensors
   input::Camera
   input::GameController
-  # input::WhistleDetection
+  input::WhistleDetection
   network::RobotCommunication
   # Vision
   vision::Yolo
