@@ -1,5 +1,5 @@
 log_level: INFO
-field_type: lab # options: lab, old_lab, small, runswift, l1, l3, 5v5
+field_type: old_lab # options: lab, old_lab, small, runswift, l1, l3, 5v5
 
 # ROBOCUP FIELD SIZES
 # LineWidth, GoalNetHeight and BorderStripMinWidth are defaults; a preset may override them.
@@ -104,7 +104,7 @@ presets:
     GoalCrossbarHeight: 0.55
     GoalAreaLength: 0.6
     GoalAreaWidth: 2.2
-    PenaltyMarkDistance: 1.27
+    PenaltyMarkDistance: 1.17
     CenterCircleDiameter: 1.34
-    PenaltyAreaLength: 1.55
-    PenaltyAreaWidth: 4.05
+    PenaltyAreaLength: 0
+    PenaltyAreaWidth: 0
