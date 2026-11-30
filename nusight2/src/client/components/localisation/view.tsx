@@ -48,6 +48,7 @@ type LocalisationViewProps = {
 const FieldDimensionOptions = [
   { label: "Auto (from robot)", value: "auto" },
   { label: "Lab", value: "lab" },
+  { label: "Old Lab", value: "old_lab" },
   { label: "RoboCup (Small)", value: "robocup_small" },
   { label: "rUNSWift", value: "runswift" },
   { label: "RoboCup (Large)", value: "robocup_large" },

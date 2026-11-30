@@ -19,6 +19,11 @@ Configuration files are located at:
 
 - `module/support/configuration/SoccerConfig/data/config/FieldDescription.yaml`
 
+`field_type` selects which entry in `presets` (`lab`, `old_lab`, `small`, `runswift`, `l1`, `l3`, `5v5`) supplies the
+field dimensions. Values that don't vary by field (ball radius, goalpost shape and size) are top-level keys shared by
+all presets. `LineWidth`, `GoalNetHeight` and `BorderStripMinWidth` are top-level defaults that a preset may override.
+To use a different field on one robot, add a per-robot `FieldDescription.yaml` containing just `field_type: <name>`.
+
 Key configured values include field size, line width, goal dimensions, penalty area dimensions, and ball radius.
 
 ## Consumes

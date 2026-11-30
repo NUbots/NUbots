@@ -64,7 +64,7 @@ namespace module::support::configuration {
         FieldDescription::FieldDimensions& d = desc.dimensions;
         const std::string field_type         = config["field_type"].as<std::string>("small");
         const Configuration preset           = config["presets"][field_type];
-        d.line_width                         = config["LineWidth"].as<double>();
+        d.line_width                         = preset["LineWidth"].as<double>(config["LineWidth"].as<double>());
         d.field_length                       = preset["FieldLength"].as<double>();
         d.field_width                        = preset["FieldWidth"].as<double>();
         d.goal_depth                         = preset["GoalDepth"].as<double>();
@@ -77,12 +77,12 @@ namespace module::support::configuration {
         d.goalpost_depth                     = config["GoalpostDepth"].as<double>();
         d.goal_crossbar_width                = config["GoalCrossbarWidth"].as<double>();
         d.goal_crossbar_depth                = config["GoalCrossbarDepth"].as<double>();
-        d.goal_net_height                    = config["GoalNetHeight"].as<double>();
+        d.goal_net_height                    = preset["GoalNetHeight"].as<double>(config["GoalNetHeight"].as<double>());
         d.penalty_mark_distance              = preset["PenaltyMarkDistance"].as<double>();
         d.center_circle_diameter             = preset["CenterCircleDiameter"].as<double>();
-        d.border_strip_min_width             = config["BorderStripMinWidth"].as<double>();
-        d.penalty_area_length                = preset["PenaltyAreaLength"].as<double>();
-        d.penalty_area_width                 = preset["PenaltyAreaWidth"].as<double>();
+        d.border_strip_min_width = preset["BorderStripMinWidth"].as<double>(config["BorderStripMinWidth"].as<double>());
+        d.penalty_area_length    = preset["PenaltyAreaLength"].as<double>();
+        d.penalty_area_width     = preset["PenaltyAreaWidth"].as<double>();
 
         desc.goalpost_top_height = d.goal_crossbar_height + d.goal_crossbar_width;
 
@@ -96,7 +96,8 @@ namespace module::support::configuration {
         on<Configuration>("FieldDescription.yaml")
             .then("FieldDescriptionConfig Update", [this](const Configuration& config) {
                 log_level = config["log_level"].as<NUClear::LogLevel>();
-                auto fd   = std::make_unique<message::support::FieldDescription>(LoadFieldDescription(config));
+                log<INFO>("Loading field type:", config["field_type"].as<std::string>("small"));
+                auto fd = std::make_unique<message::support::FieldDescription>(LoadFieldDescription(config));
                 emit(std::move(fd));
             });
     }

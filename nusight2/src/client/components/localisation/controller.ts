@@ -175,6 +175,26 @@ export class LocalisationController {
           borderStripMinWidth: 0.38,
         });
         break;
+      case "old_lab":
+        model.field.dimensions = new FieldDimensions({
+          lineWidth: 0.05,
+          markWidth: 0.1,
+          fieldLength: 6.2,
+          fieldWidth: 4,
+          goalDepth: 0.6,
+          goalWidth: 2.2,
+          goalAreaLength: 0.6,
+          goalAreaWidth: 2.2,
+          penaltyAreaLength: 1.55,
+          penaltyAreaWidth: 4.05,
+          goalCrossbarHeight: 0.55,
+          goalPostDiameter: 0.1,
+          goalNetHeight: 1.0,
+          penaltyMarkDistance: 1.27,
+          centerCircleDiameter: 1.34,
+          borderStripMinWidth: 0.38,
+        });
+        break;
       case "robocup_small":
         model.field.dimensions = new FieldDimensions({
           lineWidth: 0.06,
