@@ -148,7 +148,7 @@ namespace module::localisation {
                 purpose->active = robocup.state != PenaltyState::PENALISED;
 
                 // Run data association step
-                data_association(robots_rRWw, purpose);
+                comms_association(robots_rRWw, purpose);
             });
 
         on<Trigger<VisionRobots>, Sync<RobotLocalisation>>().then([this](const VisionRobots& vision_robots) {
@@ -167,7 +167,7 @@ namespace module::localisation {
                 covariances.push_back(vision_covariance(rRWw, Hwc.translation()));
             }
             // Run data association step
-            vision_association(robots_rRWw, covariances);
+            vision_association(robots_rRWw, covariances, vision_robots.timestamp);
         });
     }
 
@@ -190,8 +190,8 @@ namespace module::localisation {
         }
     }
 
-    void RobotLocalisation::data_association(const std::vector<Eigen::Vector3d>& robots_rRWw,
-                                             const std::unique_ptr<Purpose>& purpose) {
+    void RobotLocalisation::comms_association(const std::vector<Eigen::Vector3d>& robots_rRWw,
+                                              const std::unique_ptr<Purpose>& purpose) {
         for (const auto& rRWw : robots_rRWw) {
             if (tracked_robots.empty()) {
                 // If there are no tracked robots, add this as a new robot
@@ -243,7 +243,8 @@ namespace module::localisation {
     }
 
     void RobotLocalisation::vision_association(const std::vector<Eigen::Vector3d>& robots_rRWw,
-                                               const std::vector<Eigen::Matrix2d>& covariances) {
+                                               const std::vector<Eigen::Matrix2d>& covariances,
+                                               const NUClear::clock::time_point& timestamp) {
         const size_t n_tracks = tracked_robots.size();
         const size_t n_dets   = robots_rRWw.size();
         const double inf      = std::numeric_limits<double>::infinity();
@@ -289,7 +290,7 @@ namespace module::localisation {
                               covariances[bj],
                               MeasurementType::ROBOT_POSITION());
             track.seen             = true;
-            track.last_vision_time = NUClear::clock::now();
+            track.last_vision_time = timestamp;
             track.vision_updates++;
             detection_used[bj] = true;
             for (size_t k = 0; k < n_tracks; ++k) {
@@ -302,6 +303,7 @@ namespace module::localisation {
         for (size_t j = 0; j < n_dets; ++j) {
             if (!detection_used[j]) {
                 tracked_robots.emplace_back(TrackedRobot(robots_rRWw[j], cfg.ukf, next_id++, nullptr, &covariances[j]));
+                tracked_robots.back().last_vision_time = timestamp;
             }
         }
     }
@@ -310,8 +312,8 @@ namespace module::localisation {
         std::vector<TrackedRobot> new_tracked_robots{};
         const auto now = NUClear::clock::now();
 
-        // Sort tracked_robots so that teammates are at the front, then oldest first. A track is dropped as a
-        // duplicate of a track earlier in this order, so teammates and older tracks win.
+        // Sort tracked_robots so that robots that are teammates are at the front to prevent teammates being removed.
+        // Ties are broken oldest first, so when a track is a duplicate of one earlier in this order, the older wins.
         std::sort(tracked_robots.begin(), tracked_robots.end(), [](const TrackedRobot& a, const TrackedRobot& b) {
             if (a.purpose.player_id != b.purpose.player_id) {
                 return a.purpose.player_id > b.purpose.player_id;

@@ -101,7 +101,7 @@ namespace module::localisation {
             bool seen = true;
             /// @brief The number of times the robot has been undetected in a row
             long missed_count = 0;
-            /// @brief Time of the last vision update (or creation)
+            /// @brief Capture time of the image behind the last vision update (or creation time for comms tracks)
             NUClear::clock::time_point last_vision_time = NUClear::clock::now();
             /// @brief The number of vision updates applied to this robot
             unsigned long vision_updates = 0;
@@ -175,19 +175,21 @@ namespace module::localisation {
         /// @brief Run Kalman filter prediction step for all tracked robots
         void prediction();
 
-        /// @brief Associate the given robot measurements with the tracked robots
+        /// @brief Associate teammate positions received over comms with the tracked robots
         /// Creates a new tracked robot if the measurement is not associated with an existing robot
         /// @param robots_rRWw The new robot measurements in world coordinates
         /// @param purpose An optional purpose message that can be used to associate the robot with teammate
-        void data_association(const std::vector<Eigen::Vector3d>& robots_rRWw,
-                              const std::unique_ptr<message::purpose::Purpose>& purpose = nullptr);
+        void comms_association(const std::vector<Eigen::Vector3d>& robots_rRWw,
+                               const std::unique_ptr<message::purpose::Purpose>& purpose = nullptr);
 
         /// @brief Associate vision detections with the tracked robots, gated by Mahalanobis distance and assigned
         /// one-to-one, lowest distance first. Unassociated detections create new tracks.
         /// @param robots_rRWw The detections in world coordinates
         /// @param covariances The measurement covariance of each detection
+        /// @param timestamp When the image the detections came from was taken
         void vision_association(const std::vector<Eigen::Vector3d>& robots_rRWw,
-                                const std::vector<Eigen::Matrix2d>& covariances);
+                                const std::vector<Eigen::Matrix2d>& covariances,
+                                const NUClear::clock::time_point& timestamp);
 
         /// @brief The covariance of a detection, from its range from the camera
         /// @param rRWw The detection in world coordinates
