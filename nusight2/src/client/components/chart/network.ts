@@ -163,7 +163,7 @@ export class ChartNetwork {
       this.onDataPoint(
         robotModel,
         new DataPoint({
-          label: "Sensor/CM740 Voltage",
+          label: "Sensor/K1_SOC",
           value: [voltage],
           timestamp,
         }),

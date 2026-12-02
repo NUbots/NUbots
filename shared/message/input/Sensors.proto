@@ -134,9 +134,10 @@ message Sensors {
     repeated LED led = 7;
 
     /// Voltage for the whole robot, from the main battery
+    /// Currently unused - Maybe the SDK has a way of getting this?
     float voltage = 8;
 
-    /// Battery
+    /// Battery percentage (0-100)
     float battery = 9;
 
     /// Cartesian position of the CoM {M} of the robot from the torso {T} in the torso space {t}

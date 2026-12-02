@@ -470,7 +470,7 @@ namespace module::platform::Booster {
     void HardwareIO::battery_handler(const void* msg) {
         const auto* bat_msg = static_cast<const booster_interface::msg::BatteryState*>(msg);
         std::lock_guard<std::mutex> lock(battery_mutex);
-        battery_soc = bat_msg->soc();
+        battery_soc = bat_msg->soc() / 100.0f;
     }
 
     void HardwareIO::fall_down_handler(const void* msg) {
@@ -490,8 +490,8 @@ namespace module::platform::Booster {
     void HardwareIO::button_event_handler(const void* msg) {
         const auto* btn_msg = static_cast<const booster_interface::msg::ButtonEventMsg*>(msg);
         const bool pressed  = (btn_msg->event() == booster_interface::msg::PRESS_DOWN
-                              || btn_msg->event() == booster_interface::msg::LONG_PRESS_START
-                              || btn_msg->event() == booster_interface::msg::LONG_PRESS_HOLD);
+                               || btn_msg->event() == booster_interface::msg::LONG_PRESS_START
+                               || btn_msg->event() == booster_interface::msg::LONG_PRESS_HOLD);
 
         std::lock_guard<std::mutex> lock(buttons_mutex);
         switch (btn_msg->button()) {

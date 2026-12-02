@@ -81,7 +81,7 @@ namespace module::input {
 
         // **************** Battery Voltage  ****************
         // Update the current battery voltage of the whole robot
-        sensors->voltage = raw_sensors.battery;
+        sensors->battery = raw_sensors.battery;
 
         // **************** Buttons and LEDs ****************
         sensors->button.reserve(2);

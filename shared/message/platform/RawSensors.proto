@@ -181,7 +181,7 @@ message RawSensors {
     fvec3    accelerometer = 7;
     fvec3    gyroscope     = 8;
     Servos   servo         = 9;
-    float    battery       = 10;
+    float    battery       = 10;  // 0-1
     FSRs     fsr           = 11;
 
     /// Ground truth from a simulator
