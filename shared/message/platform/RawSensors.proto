@@ -191,6 +191,12 @@ message RawSensors {
     /// IMU filter (e.g. the Booster firmware's LowState imu rpy). Zero if the platform
     /// provides no attitude estimate.
     fvec3 imu_rpy = 14;
+
+    /// Main battery voltage in volts. Zero if the platform does not report it.
+    float battery_voltage = 15;
+
+    /// Main battery current in amps. Zero if the platform does not report it.
+    float battery_current = 16;
 }
 
 // Reset sensors and servo targets in Webots

@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2026 NUbots
+ * Copyright (c) 2025 NUbots
  *
  * This file is part of the NUbots codebase.
  * See https://github.com/NUbots/NUbots for further info.
@@ -79,9 +79,11 @@ namespace module::input {
         // **************** Timestamp ****************
         sensors->timestamp = raw_sensors.timestamp;
 
-        // **************** Battery Voltage  ****************
-        // Update the current battery voltage of the whole robot
+        // **************** Battery ****************
+        // State of charge (0-1), voltage and current of the main battery
         sensors->battery = raw_sensors.battery;
+        sensors->voltage = raw_sensors.battery_voltage;
+        sensors->current = raw_sensors.battery_current;
 
         // **************** Buttons and LEDs ****************
         sensors->button.reserve(2);
