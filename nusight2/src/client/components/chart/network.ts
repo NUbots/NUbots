@@ -152,7 +152,7 @@ export class ChartNetwork {
       this.onDataPoint(
         robotModel,
         new DataPoint({
-          label: "Sensor/Battery",
+          label: "Sensor/Battery/Charge",
           value: [battery],
           timestamp,
         }),
@@ -163,7 +163,7 @@ export class ChartNetwork {
       this.onDataPoint(
         robotModel,
         new DataPoint({
-          label: "Sensor/Battery Voltage",
+          label: "Sensor/Battery/Voltage",
           value: [voltage],
           timestamp,
         }),
@@ -174,7 +174,7 @@ export class ChartNetwork {
       this.onDataPoint(
         robotModel,
         new DataPoint({
-          label: "Sensor/Battery Current",
+          label: "Sensor/Battery/Current",
           value: [current],
           timestamp,
         }),
