@@ -24,11 +24,17 @@ Include this module to detect balls, goals, robots, field line intersections and
 
 NOTE: If you are running a model for the first time on a robot using the TensorRT execution provider, it may take a few minutes for the model to load, as the EP parses the ONNX file into a format that TensorRT can run. This does not happen on subsequent runs, as the built engine is cached in `trt_cache/` relative to the working directory (the build directory when using `./b run`). Delete that directory to force a rebuild.
 
+## Ball positions
+
+A ball is placed where the ray through the centre of its bounding box meets the horizontal plane through the ball's
+centre, one ball radius above the field. Goal posts, robots and field intersections touch the field, so their rays
+are intersected with the field plane itself.
+
 ## Consumes
 
 - `message::input::Image` the image to run the YOLO on.
-- `message::support::FieldDescription` (optional) the ball radius, so ball detections are placed at the ball's centre
-  height.
+- `message::support::FieldDescription` for the ball radius, used to place each ball at the correct distance (see
+  Ball positions above). Yolo does not process any images until a `FieldDescription` has been emitted.
 
 ## Emits
 
