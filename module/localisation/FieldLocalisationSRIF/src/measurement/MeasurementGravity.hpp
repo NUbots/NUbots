@@ -65,6 +65,9 @@ namespace module::localisation::measurement {
          */
         MeasurementGravity(double time, const Eigen::Vector3d& accelerometer, double sigma = 1.0);
 
+        /// @brief Standard gravity [m/s^2]
+        static constexpr double STANDARD_GRAVITY = 9.80665;
+
         virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
         virtual double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
         virtual double log_likelihood(const Eigen::VectorXd& x,
@@ -84,8 +87,6 @@ namespace module::localisation::measurement {
     protected:
         Eigen::Vector3d y_;  ///< Measured specific force in torso frame [m/s^2]
         double sigma_;       ///< Noise standard deviation [m/s^2]
-
-        static constexpr double gravity_ = 9.80665;  ///< Standard gravity [m/s^2]
     };
 
     template <typename Scalar>
@@ -93,7 +94,7 @@ namespace module::localisation::measurement {
         const Eigen::Vector4<Scalar> q   = x.segment(srif::SystemLocalisation::i_quat, 4);
         const Eigen::Matrix3<Scalar> Rft = wxyz_to_mat(q);
 
-        Eigen::Vector3<Scalar> gf(Scalar(0), Scalar(0), Scalar(gravity_));
+        Eigen::Vector3<Scalar> gf(Scalar(0), Scalar(0), Scalar(STANDARD_GRAVITY));
         Eigen::Vector3<Scalar> yhat = Rft.transpose() * gf;
 
         const double sigma2      = sigma_ * sigma_;

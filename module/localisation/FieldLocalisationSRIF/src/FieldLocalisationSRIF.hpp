@@ -154,11 +154,6 @@ namespace module::localisation {
         /// @brief Time of the last ResetFieldLocalisation; earlier vision frames are ignored [s since t0]
         double reset_t = 0.0;
 
-        /// @brief Seconds since the module time origin t0
-        [[nodiscard]] double seconds(const NUClear::clock::time_point& tp) const {
-            return std::chrono::duration_cast<std::chrono::duration<double>>(tp - t0).count();
-        }
-
         /**
          * @brief The odometry sample in the rolling window nearest a given time.
          * @param t Vision capture time [s since t0]
