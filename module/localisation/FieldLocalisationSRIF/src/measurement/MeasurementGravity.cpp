@@ -41,7 +41,7 @@ namespace module::localisation::measurement {
 
     Eigen::VectorXd MeasurementGravity::simulate(const Eigen::VectorXd& x, const SystemEstimator& /*system*/) const {
         const Eigen::Matrix3d Rft = wxyz_to_mat(Eigen::Vector4d(x.segment<4>(srif::SystemLocalisation::i_quat)));
-        return Rft.transpose() * Eigen::Vector3d(0, 0, gravity_);
+        return Rft.transpose() * Eigen::Vector3d(0, 0, STANDARD_GRAVITY);
     }
 
     double MeasurementGravity::log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& /*system*/) const {
