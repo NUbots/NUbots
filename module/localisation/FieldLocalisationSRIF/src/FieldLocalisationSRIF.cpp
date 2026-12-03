@@ -27,6 +27,7 @@
 #include "FieldLocalisationSRIF.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <limits>
 
@@ -156,7 +157,7 @@ namespace module::localisation {
             was_upright = true;
             // Sensors re-zeroes the odometry on the same message, so older samples and frames are in the old frame
             sensors_window.clear();
-            reset_t = have_t0 ? seconds(NUClear::clock::now()) : 0.0;
+            reset_t = have_t0 ? std::chrono::duration<double>(NUClear::clock::now() - t0).count() : 0.0;
         });
 
         // Rolling odometry window; the shared Sync group guards it against the vision reaction
@@ -167,7 +168,7 @@ namespace module::localisation {
             }
 
             filter::SensorsSample s;
-            s.t             = seconds(sensors.timestamp);
+            s.t             = std::chrono::duration<double>(sensors.timestamp - t0).count();
             s.Htw           = Eigen::Isometry3d(sensors.Htw);
             s.accelerometer = sensors.accelerometer;
             s.gyroscope     = sensors.gyroscope;
@@ -194,7 +195,7 @@ namespace module::localisation {
                     return;
                 }
 
-                const double t = seconds(boxes.timestamp);
+                const double t = std::chrono::duration<double>(boxes.timestamp - t0).count();
                 if (t < reset_t) {
                     return;
                 }
@@ -304,9 +305,8 @@ namespace module::localisation {
 
                 // Gravity only while the specific force is close to 1 g
                 if (cfg.use_gravity && paired->accelerometer.allFinite()) {
-                    constexpr double standard_gravity = 9.80665;
-                    const double a_mag                = paired->accelerometer.norm();
-                    if (std::abs(a_mag - standard_gravity) < cfg.gravity_quasi_static_tolerance) {
+                    const double a_mag = paired->accelerometer.norm();
+                    if (std::abs(a_mag - MeasurementGravity::STANDARD_GRAVITY) < cfg.gravity_quasi_static_tolerance) {
                         MeasurementGravity gravity(t, paired->accelerometer, cfg.gravity_sigma);
                         system->process(gravity);
                     }
