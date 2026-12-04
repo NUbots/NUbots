@@ -4,12 +4,12 @@
 
 # ONNX file per skill, relative to the binary's directory. Leave one empty to not load it.
 models:
-  receive: ball_skills/receive.onnx # k1_receive_walk_v5_stable model_19500
-  dribble: ball_skills/dribble.onnx # k1_dribble_v13b_arms_low model_33700
-  kick: ball_skills/kick.onnx # k1_kick_v10_handover model_40493
-  kick_air: ball_skills/kick_air.onnx # k1_kick_air_v6_handover model_43292
-  first_touch: ball_skills/first_touch.onnx # k1_first_touch_v5_aim model_26999
-  first_pass: ball_skills/first_pass.onnx # k1_first_touch_pass_v6_long_more model_34290
+  receive: ball_skills/receive.onnx # k1_receive_walk_v8_pam model_20000
+  dribble: ball_skills/dribble.onnx # k1_dribble_v22_pam model_35100
+  kick: ball_skills/kick.onnx # k1_kick_v12_pam model_41292
+  kick_air: ball_skills/kick_air.onnx # k1_kick_air_v8_pam model_44091
+  first_touch: ball_skills/first_touch.onnx # k1_first_touch_v6_pam model_27798
+  first_pass: ball_skills/first_pass.onnx # k1_first_touch_pass_v8_pam model_35089
 
 # Inference device: cpu, or gpu for TensorRT with a CPU fallback. The networks are small.
 device: cpu

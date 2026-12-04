@@ -11,7 +11,7 @@ ball_step: 0.2
 # the trained ranges (BallSkills.yaml limits).
 start:
   dribble: [0.0, 0.0] # hold the ball; w to go
-  kick: [4.0, 0.0] # a 4 m/s pass straight ahead
+  kick: [2.5, 0.0] # a 2.5 m/s pass straight ahead (gentle for a first robot session); w steps it up
   first_touch: [0.0, 0.9] # to the left: within 90 degrees of where the pass came from (in front)
   first_pass: [3.0, 0.0] # straight back to the passer, for a pass from in front
 
