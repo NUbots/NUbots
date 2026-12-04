@@ -1,0 +1,19 @@
+# Motor system identification on the real K1 (module/purpose/MotorSysId/README.md). HANG THE ROBOT FIRST, feet clear of
+# everything. Sends joint targets straight to the motors, one joint at a time (steps, a chirp, a slow ramp), and records
+# the commands next to the motors' response: in recordings/motorsysid/<time>/ and, through DataLogging, in the .nbs
+# (BoosterLowCmd + RawSensors). No walk, no policies, no get-up: nothing else moves the robot.
+nuclear_role(
+  # FileWatcher and Signal Catcher Must Go First and without it many roles do not run
+  extension::FileWatcher # Watches configuration files for changes
+  support::SignalCatcher # Allows for graceful shutdown
+  support::logging::ConsoleLogHandler
+  support::logging::DataLogging # .nbs backup of the run (BoosterLowCmd + RawSensors)
+  # Network
+  network::NUClearNet
+  network::NetworkForwarder
+  network::PlotJuggler
+  # Purpose
+  purpose::MotorSysId
+  # Platform
+  platform::${SUBCONTROLLER}::HardwareIO
+)
