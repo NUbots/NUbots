@@ -166,6 +166,8 @@ message RawSensors {
         Servo l_ankle_roll     = 18;
         Servo head_pan         = 19;
         Servo head_tilt        = 20;
+        Servo r_elbow_yaw      = 21;
+        Servo l_elbow_yaw      = 22;
     }
 
     google.protobuf.Timestamp timestamp = 1;  // Timestamp when our data were taken
@@ -184,6 +186,11 @@ message RawSensors {
 
     /// Ground truth from a simulator
     webots.RobotPoseGroundTruth robot_pose_ground_truth = 12;
+
+    /// Torso attitude estimate (roll, pitch, yaw in radians) from the platform's onboard
+    /// IMU filter (e.g. the Booster firmware's LowState imu rpy). Zero if the platform
+    /// provides no attitude estimate.
+    fvec3 imu_rpy = 14;
 }
 
 // Reset sensors and servo targets in Webots

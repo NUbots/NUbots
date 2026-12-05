@@ -33,12 +33,10 @@ namespace module::localisation {
 
     using message::support::FieldDescription;
     using message::vision::FieldIntersections;
-    using message::vision::FieldLines;
     using message::vision::Goals;
 
     void FieldLocalisationNLopt::uncertainty_reset(const FieldDescription& fd,
-                                                   const FieldLines& field_lines,
-                                                   const std::shared_ptr<const FieldIntersections>& field_intersections,
+                                                   const FieldIntersections& field_intersections,
                                                    const std::shared_ptr<const Goals>& goals,
                                                    const Eigen::Isometry3d& Hrw) {
         // Get robot position in field space
@@ -79,10 +77,8 @@ namespace module::localisation {
                 // Add hypotheses for each position with all compass and diagonal headings
                 // Calculate cost using NLopt
                 for (const auto& angle : angles) {
-                    hypotheses.emplace_back(run_field_line_optimisation(Eigen::Vector3d(x, y, angle),
-                                                                        field_lines.rPWw,
-                                                                        field_intersections,
-                                                                        goals));
+                    hypotheses.emplace_back(
+                        run_field_line_optimisation(Eigen::Vector3d(x, y, angle), field_intersections, goals, true));
                 }
             }
         }
@@ -96,10 +92,10 @@ namespace module::localisation {
         if (!hypotheses.empty() && hypotheses[0].second < cfg.cost_threshold) {
             log<INFO>("Uncertainty reset (local): using best hypothesis", hypotheses[0].second);
             // Set the state to the best hypothesis
-            state = hypotheses[0].first;
-            kf.set_state(state);
+            state              = hypotheses[0].first;
+            filtered_state     = state;
+            first_measurement  = true;
             last_certain_state = state;  // Update the last certain state
-            kf.time(Eigen::Matrix<double, n_inputs, 1>::Zero(), 0);
             return;
         }
 
@@ -118,10 +114,8 @@ namespace module::localisation {
                 // Add hypotheses for each position with all compass and diagonal headings
                 // Calculate cost using NLopt
                 for (const auto& angle : angles) {
-                    hypotheses.emplace_back(run_field_line_optimisation(Eigen::Vector3d(x, y, angle),
-                                                                        field_lines.rPWw,
-                                                                        field_intersections,
-                                                                        goals));
+                    hypotheses.emplace_back(
+                        run_field_line_optimisation(Eigen::Vector3d(x, y, angle), field_intersections, goals, true));
                 }
             }
         }
@@ -132,10 +126,10 @@ namespace module::localisation {
         });
 
         // Set the state to the best hypothesis
-        state = hypotheses[0].first;
-        kf.set_state(state);
+        state              = hypotheses[0].first;
+        filtered_state     = state;
+        first_measurement  = true;
         last_certain_state = state;  // Update the last certain state
-        kf.time(Eigen::Matrix<double, n_inputs, 1>::Zero(), 0);
     }
 
 }  // namespace module::localisation

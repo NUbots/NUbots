@@ -56,8 +56,14 @@ message Field {
     repeated vec3 particles = 5;
     /// Association lines between observations and landmarks
     repeated Line association_lines = 6;
+    /// True once localisation has accepted enough measurements since the last reset to be trusted
+    bool localised = 7;
 }
 
 message ResetFieldLocalisation {}
 message UncertaintyResetFieldLocalisation {}
 message FinishReset {}
+message PenaltyReset {
+    /// The penalty kick position in field space
+    vec3 penalty_kick_position = 1;
+}

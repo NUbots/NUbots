@@ -31,7 +31,11 @@
 #include <Eigen/Geometry>
 #include <nuclear>
 
+#include "walk_path_control.hpp"
+
 #include "extension/Behaviour.hpp"
+
+#include "message/behaviour/state/Stability.hpp"
 
 namespace module::planning {
 
@@ -39,39 +43,12 @@ namespace module::planning {
     private:
         /// @brief Stores configuration values
         struct Config {
-            /// @brief Maximum walk command velocity x for walking
-            double max_translational_velocity_x = 0.0;
-            /// @brief Maximum walk command velocity y for walking
-            double max_translational_velocity_y = 0.0;
-            /// @brief Maximum angular velocity command for walking
-            double max_angular_velocity = 0.0;
-            /// @brief Maximum velocity magnitude of the walk command to clamp "acceleration"
-            double max_velocity_magnitude = 0.0;
-            /// @brief Crude acceleration, the maximum increment/decrease in walk command velocity per update
-            double acceleration = 0.0;
-            // Distance to target point to begin decelerating and aligning with target heading
-            double max_align_radius = 0.0;
-            // Distance to target point to begin decelerating
-            double min_align_radius = 0.0;
-            // Maximum error in orientation to target heading for no translational velocity
-            double max_angle_error = 0.0;
-            // Minimum error in orientation to target heading for maximum translational velocity
-            double min_angle_error = 0.0;
-            // Proportional gain for strafing to target point
-            double strafe_gain = 0.0;
-
-            /// @brief Maximum angle to target for strafing backwards
-            double max_strafe_angle = 0.0;
-            /// @brief Buffer to prevent oscillation between forwards and backwards movement
-            double backward_buffer = 0.0;
-            /// @brief Maximum angle that we are considered to be aligned with the final heading
-            double max_aligned_angle = 0.0;
-            /// @brief Starting velocity when walking backwards
-            double starting_velocity = 0.0;
-            /// @brief Multiplier for acceleration/deceleration when walking backwards
-            double acceleration_multiplier = 0.0;
-            /// @brief Backwards walk vector
-            Eigen::Vector2d backwards_vector = Eigen::Vector2d::Zero();
+            /// @brief WalkTo controller parameters (velocity limits, gains, alignment regions)
+            walk_path::WalkToParams walk_to{};
+            /// @brief Minimum effective velocity command per axis, smaller nonzero commands are bumped up to these
+            Eigen::Vector3d min_velocity = Eigen::Vector3d::Zero();
+            /// @brief Smoothed commands below this per-axis magnitude are snapped to zero
+            Eigen::Vector3d zero_tolerance = Eigen::Vector3d::Zero();
 
             /// @brief Rotate on spot walk command angular velocity
             double rotate_velocity = 0.0;
@@ -80,40 +57,55 @@ namespace module::planning {
             /// @brief Rotate on spot walk command side velocity
             double rotate_velocity_y = 0.0;
 
-            /// @brief Pivot ball command angular velocity
-            double pivot_ball_velocity = 0.0;
-            /// @brief Pivot ball forward velocity
-            double pivot_ball_velocity_x = 0.0;
-            /// @brief Pivot ball side velocity
-            double pivot_ball_velocity_y = 0.0;
+            /// @brief Pivot around point angular velocity (rad/s)
+            double pivot_angular_velocity = 0.0;
+            /// @brief Radius of the orbit around the pivot point (m)
+            double pivot_radius = 0.0;
+            /// @brief Forward velocity bias while pivoting (m/s)
+            double pivot_forward_velocity = 0.0;
+
+            /// @brief Distance to maintain from the ball while orbiting during Adjust
+            double adjust_range = 0.0;
+            /// @brief Maximum forward/backward speed during Adjust
+            double adjust_vx_limit = 0.0;
+            /// @brief Maximum sideways speed during Adjust
+            double adjust_vy_limit = 0.0;
+            /// @brief Maximum angular speed during Adjust
+            double adjust_vtheta_limit = 0.0;
+            /// @brief Gain turning to face the ball during Adjust
+            double adjust_vtheta_factor = 0.0;
+            /// @brief Tangential orbit speed while far from the correct kick angle
+            double adjust_tangential_speed_far = 0.0;
+            /// @brief Tangential orbit speed while close to the correct kick angle
+            double adjust_tangential_speed_near = 0.0;
+            /// @brief Arc-length threshold (angle error * ball range) below which the near speed is used
+            double adjust_near_threshold = 0.0;
+            /// @brief Ball yaw error below which no turning is applied
+            double adjust_no_turn_threshold = 0.0;
+            /// @brief Ball yaw error above which the robot turns in place rather than translating
+            double adjust_turn_first_threshold = 0.0;
 
             /// @brief Radius to avoid obstacles
             double obstacle_radius = 0.0;
+
+            /// @brief Exponential smoothing time constant for the [x,y,theta]-velocity
+            /// @note  Set to [0, 0, 0] to functionally disable smoothing
+            Eigen::Vector3d tau = Eigen::Vector3d(0, 0, 0);
+            /// @brief Exponential smoothing factor for the velocity command [x, y, theta]
+            Eigen::Vector3d alpha = Eigen::Vector3d(1, 1, 1);
+            /// @brief Complementary exponential smoothing factor for the velocity command [x, y, theta]
+            Eigen::Vector3d one_minus_alpha = Eigen::Vector3d::Ones() - alpha;
+
         } cfg;
 
-        /// @brief Current magnitude of the translational velocity of the walk command
-        double velocity_magnitude = 0.0;
+        /// @brief Previous (smoothed, pre-dead-zone) walk command
+        Eigen::Vector3d previous_walk_command = Eigen::Vector3d::Zero();
 
-        /// @brief Boolean value to determine if the robot is walking backwards
-        bool is_walking_backwards = false;
+        /// @brief Update frequency of the walk command smoothing
+        static constexpr int UPDATE_FREQUENCY = 10;
 
-        /// @brief Constrain a velocity vector to ensure it is within the limits
-        /// @param v velocity vector to constrain
-        /// @return Constrained velocity vector
-        Eigen::Vector3d constrain_velocity(const Eigen::Vector3d& v);
-
-        /// @brief Head towards the target point without rotation
-        /// @return desired velocity magnitude
-        double strafe_to_target(const double error);
-
-        /// @brief Walk straight backwards when the robot is next to the target
-        /// @param desired_direction desired direction to walk- true for backwards, false for forwards
-        /// @return adjusted target direction
-        Eigen::Vector2d walk_backwards(bool desired_direction);
-
-        /// @brief Accelerate and rotate the robot towards the target point
-        /// @return desired velocity magnitude
-        double accelerate_to_target(double desired_heading);
+        /// @brief Current stability of the robot
+        message::behaviour::state::Stability stability{};
 
         /// @brief Gets the closest obstacle in the path to the target, including obstacles close to that obstacle
         /// @param all_obstacles vector of all obstacles in the world
@@ -121,14 +113,6 @@ namespace module::planning {
         /// @return vector of closest obstacle in the path to avoid and its neighbours
         const std::vector<Eigen::Vector2d> get_obstacles(const std::vector<Eigen::Vector2d>& all_obstacles,
                                                          const Eigen::Vector2d& rDRr);
-
-        /// @brief Adjust the target direction to avoid obstacles
-        /// @param robots vector of all robots in the world
-        /// @param rDRr vector from robot to final target
-        /// @param obstacles vector of obstacles in the path to avoid
-        /// @return adjusted target direction
-        Eigen::Vector2d adjust_target_direction_for_obstacles(Eigen::Vector2d rDRr,
-                                                              const std::vector<Eigen::Vector2d>& obstacles);
 
     public:
         /// @brief Called by the powerplant to build and setup the PlanWalkPath reactor.

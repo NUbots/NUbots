@@ -38,7 +38,7 @@ from termcolor import cprint
 import b
 from utility.shell import WrapPty
 
-from . import defaults, platform
+from . import defaults, health_check, platform
 
 
 def _is_docker():
@@ -98,7 +98,7 @@ def _setup_internal_image(image, rebuild, clean_volume, clean_uv_cache):
 
     # Rebuild the image if we are rebuilding
     if rebuild:
-        platform.build(repository, target)
+        platform.build(repository, target, defaults.local_user, os.getuid(), False)
 
     # Find the current target for this platform
     target = target if target != "selected" else platform.selected(repository, defaults.local_user)
@@ -150,22 +150,24 @@ def run(func, image, hostname="docker", ports=[], docker_context=None):
             exit(0)
 
         # If this is the run command, then use the binary name to determine if
-        # the hostname should be docker or webots
-        # Binaries containing 'webots' (ie in the webots folder) should be given the hostname 'webots'
-        # to ensure the config files are chosen correctly
+        # the hostname should be docker or nusim
+        # Binaries containing 'nusim' (ie in the nusim folder) should be given that
+        # hostname so the per-platform config files (config/nusim) are chosen
         docker_hostname = hostname
         if kwargs["command"] == "run":
-            if any(["webots" in arg for arg in kwargs["args"]]):
-                docker_hostname = "webots"
-            # If "player_id" exists in kwargs, set the hostname to "webots" + player_id
+            if any(["nusim" in arg for arg in kwargs["args"]]):
+                docker_hostname = "nusim"
+            # If "player_id" exists in kwargs, set the hostname to the simulator + player_id
             if kwargs["player_id"] is not None:
-                docker_hostname = f"webots{kwargs['player_id']}"
+                docker_hostname = f"nusim{kwargs['player_id']}"
 
         # Docker arguments
         docker_args = [
             "docker",
             "container",
             "run",
+            "--platform",
+            "linux/amd64",
             "--rm",
             "--tty",
             "--attach",
@@ -174,6 +176,8 @@ def run(func, image, hostname="docker", ports=[], docker_context=None):
             "stdout",
             "--attach",
             "stderr",
+            "--platform",
+            "linux/amd64",
             "--hostname",
             docker_hostname,
             "--interactive",
@@ -185,14 +189,13 @@ def run(func, image, hostname="docker", ports=[], docker_context=None):
             "--group-add",
             "dialout",
             "--group-add",
-            "video_host",
+            "video",
             "--group-add",
             "render_host",
             "--privileged",
         ]
 
-        # Set name from hostname to search for the container in the multi tool
-        # Add random number so they are unique
+        # Name the container after its hostname, with the pid to keep it unique
         docker_args.extend(["--name", f"{docker_hostname}{os.getpid()}"])
 
         # Work out if we are using an internal image
@@ -211,6 +214,8 @@ def run(func, image, hostname="docker", ports=[], docker_context=None):
         # Pass through devices if requested
         for d in kwargs["device"]:
             docker_args.extend(["--device", d])
+
+        health_check.ensure_docker()
 
         # Check if we can find the image, and if not try to either build it or pull it
         rebuild = kwargs["rebuild"]
@@ -286,12 +291,32 @@ def run(func, image, hostname="docker", ports=[], docker_context=None):
 
         docker_args.extend(["--network", network])
 
+        # Share the host IPC namespace so FastDDS shared-memory transport (SHM +
+        # data-sharing segments in /dev/shm) reaches other host-IPC containers,
+        # e.g. the NUSim K1 simulator. Without this, DDS discovery succeeds over
+        # UDP but segment opens fail ("Failed to open segment ... -> Function
+        # open_and_init_shared_segment_notification") and RPCs time out.
+        if _is_linux():
+            docker_args.extend(["--ipc", "host"])
+
         # Environment variables
         # This should be specified as VAR1=VALUE1,VAR2=VALUE2
-        if kwargs["environment"] is not None:
-            key_pairs = [["--env", key_pair] for key_pair in kwargs["environment"].split(",")]
+        user_env = kwargs["environment"] if kwargs["environment"] is not None else ""
+        if user_env:
+            key_pairs = [["--env", key_pair] for key_pair in user_env.split(",")]
             for key_pair in key_pairs:
                 docker_args.extend(key_pair)
+
+        # The Booster SDK refuses to create its DDS participant without a profiles file
+        # (participant profile "booster_dds"); default to the repo's copy so `./b run
+        # <role>` works against NUSim/the robot without remembering the flag.
+        if "FASTRTPS_DEFAULT_PROFILES_FILE" not in user_env:
+            docker_args.extend(
+                [
+                    "--env",
+                    f"FASTRTPS_DEFAULT_PROFILES_FILE=/home/{defaults.image_user}/{defaults.directory}/tools/fastdds_default_profiles.xml",
+                ]
+            )
 
         # Add the ports
         for port in ports:

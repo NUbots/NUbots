@@ -22,17 +22,18 @@ jobs:
     name: "Build and push image"
 
     # The type of runner that the job will run on
-    runs-on: ubuntu-22.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-22.04' || 'self-hosted' }}
 
     # Run once for each of the platforms
     strategy:
       matrix:
-        platform: ["generic", "nuc12wshi7"]
+        platform: ["generic", "orinnx"]
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
       # Free up space on the runner
       - name: Free Disk Space
+        if: runner.environment == 'github-hosted'
         uses: jlumbroso/free-disk-space@v1.3.1
         with:
           android: true

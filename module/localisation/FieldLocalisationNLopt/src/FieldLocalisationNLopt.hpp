@@ -41,7 +41,6 @@
 
 #include "utility/localisation/FieldLineOccupanyMap.hpp"
 #include "utility/localisation/OccupancyMap.hpp"
-#include "utility/math/filter/KalmanFilter.hpp"
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/support/yaml_expression.hpp"
 
@@ -56,6 +55,12 @@ namespace module::localisation {
 
     using utility::localisation::Landmark;
     using utility::localisation::OccupancyMap;
+
+    inline const std::map<std::string, nlopt::algorithm> nlopt_algorithm_map = {{"LN_COBYLA", nlopt::LN_COBYLA},
+                                                                                {"LN_BOBYQA", nlopt::LN_BOBYQA},
+                                                                                {"LN_NEWUOA", nlopt::LN_NEWUOA},
+                                                                                {"LN_NELDERMEAD", nlopt::LN_NELDERMEAD},
+                                                                                {"LN_SBPLX", nlopt::LN_SBPLX}};
 
     struct StartingSide {
         enum Value { UNKNOWN = 0, LEFT = 1, RIGHT = 2, EITHER = 3, CUSTOM = 4 };
@@ -176,9 +181,7 @@ namespace module::localisation {
     class FieldLocalisationNLopt : public NUClear::Reactor {
     private:
         // Define the model dimensions
-        static constexpr size_t n_states       = 3;
-        static constexpr size_t n_inputs       = 0;
-        static constexpr size_t n_measurements = 3;
+        static constexpr size_t n_states = 3;
 
         /// @brief Stores configuration values
         struct Config {
@@ -193,9 +196,6 @@ namespace module::localisation {
 
             /// @brief Bool to enable/disable saving the generated map as a csv file
             bool save_map = false;
-
-            /// @brief Minimum number of field line points for an update to run
-            size_t min_field_line_points = 0;
 
             /// @brief Minimum number of field line intersections for an update to run
             size_t min_field_line_intersections = 0;
@@ -212,9 +212,6 @@ namespace module::localisation {
             /// @brief Starting side of the field (LEFT, RIGHT, EITHER, or CUSTOM)
             StartingSide starting_side = StartingSide::UNKNOWN;
 
-            /// @brief Scalar weighting of cost associated with distance to field lines
-            double field_line_distance_weight = 0.0;
-
             /// @brief Scalar weighting of cost associated with distance to field intersections
             double field_line_intersection_weight = 0.0;
 
@@ -227,32 +224,29 @@ namespace module::localisation {
             /// @brief Constraint on the maximum change in state
             Eigen::Vector3d change_limit = Eigen::Vector3d::Zero();
 
-            /// @brief Relative tolerance on the optimization parameters
-            double xtol_rel = 0.0;
+            /// @brief Normal optimisation - Relative tolerance on the optimisation parameters
+            double normal_xtol_rel = 0.0;
 
-            /// @brief Relative tolerance on the optimization function value
-            double ftol_rel = 0.0;
+            /// @brief Normal optimisation - Relative tolerance on the optimisation function value
+            double normal_ftol_rel = 0.0;
 
-            /// @brief Maximum number of evaluations for the optimization
-            size_t maxeval = 0;
+            /// @brief Normal optimisation - Maximum number of evaluations for the optimisation
+            size_t normal_maxeval = 0;
 
-            /// @brief Process model
-            Eigen::Matrix3d A = Eigen::Matrix3d::Identity();
+            /// @brief Normal optimisation - Algorithm to use
+            nlopt::algorithm normal_algorithm = nlopt::LN_COBYLA;
 
-            /// @brief Input model
-            Eigen::MatrixXd B = Eigen::MatrixXd::Zero(n_states, n_inputs);
+            /// @brief Uncertainty optimisation - Relative tolerance on the optimisation parameters
+            double uncertainty_xtol_rel = 0.0;
 
-            /// @brief Measurement model
-            Eigen::MatrixXd C = Eigen::MatrixXd::Identity(n_measurements, n_states);
+            /// @brief Uncertainty optimisation - Relative tolerance on the optimisation function value
+            double uncertainty_ftol_rel = 0.0;
 
-            /// @brief Process noise covariance
-            Eigen::Matrix3d Q = Eigen::Matrix3d::Identity();
+            /// @brief Uncertainty optimisation - Maximum number of evaluations for the optimisation
+            size_t uncertainty_maxeval = 100;
 
-            /// @brief Measurement noise covariance
-            Eigen::Matrix3d R = Eigen::Matrix3d::Identity();
-
-            /// @brief initial covariance
-            Eigen::Matrix<double, n_states, n_states> P0 = Eigen::Matrix<double, n_states, n_states>::Identity();
+            /// @brief Algorithm to use when localisation is uncertain
+            nlopt::algorithm uncertainty_algorithm = nlopt::LN_SBPLX;
 
             /// @brief Goal error tolerance [m]
             double goal_post_error_tolerance = 0.0;
@@ -277,13 +271,23 @@ namespace module::localisation {
             double window_size = 0.0;
             /// @brief Number of yaw angles to try during uncertainty reset
             int num_angles = 0;
-        } cfg;
 
-        // Kalman filter
-        utility::math::filter::KalmanFilter<double, n_states, n_inputs, n_measurements> kf{};
+            /// @brief Exponential filter smoothing factor for each state component (0 < alpha <= 1)
+            /// @brief [x, y, theta] - Higher values = more responsive, Lower values = more smoothed
+            Eigen::Vector3d alpha = Eigen::Vector3d(0.1, 0.1, 0.1);
+
+            /// @brief Number of accepted measurements since the last reset before the pose is trusted
+            int min_localised_measurements = 0;
+        } cfg;
 
         /// @brief State vector (x,y,yaw) of the Hfw transform
         Eigen::Vector3d state = Eigen::Vector3d::Zero();
+
+        /// @brief Filtered state vector using exponential filter
+        Eigen::Vector3d filtered_state = Eigen::Vector3d::Zero();
+
+        /// @brief Bool indicating if this is the first measurement
+        bool first_measurement = true;
 
         /// @brief Field line distance map (encodes the minimum distance to a field line)
         OccupancyMap<double> fieldline_distance_map{};
@@ -301,8 +305,18 @@ namespace module::localisation {
         /// @brief Bool indicating where or not this is the first update
         bool startup = true;
 
+        /// @brief Bool indicating the pose estimate is trusted (enough accepted measurements since the last reset)
+        bool localised = false;
+
+        /// @brief Number of accepted measurements since the last reset
+        int num_accepted = 0;
+
         /// @brief Bool indicating ground truth localisation (Hfw) computed
         bool ground_truth_initialised = false;
+
+        /// @brief The main localisation reaction. Disabled while input::NUSimGroundTruth is providing Field, so this
+        /// module does not emit its own
+        ReactionHandle localisation_reaction{};
 
         /// @brief Ground truth Hfw
         Eigen::Isometry3d ground_truth_Hfw = Eigen::Isometry3d::Identity();
@@ -334,28 +348,27 @@ namespace module::localisation {
          * @brief Find error between computed Hfw and ground truth if available
          * @param Hfw Computed Hfw to be compared against ground truth
          */
-        void debug_field_localisation(Eigen::Isometry3d Hfw);
-
-        /**
-         * @brief Transform a field line point from world {w} to position in the distance map {m}
-         * @param particle The state of the particle (x,y,theta)
-         * @param rPWw The field point (x, y) in world space {w} [m]
-         * @return Eigen::Vector2i
-         */
-        Eigen::Vector2i position_in_map(const Eigen::Vector3d& particle, const Eigen::Vector3d& rPWw);
+        void debug_field_localisation(const Eigen::Isometry3d& Hfw, const Eigen::Isometry3d& Htw);
 
         /**
          * @brief Run the field line optimisation
-         * @param initial_guess The initial guess for the field line
-         * @param observations The observations of the field line points
+         * @param initial_guess The initial guess for the optimisation
          * @param field_intersections The field intersections
+         * @param goals The detected goals
+         * @param uncertainty_optimisation Whether to use the uncertainty reset optimiser settings
          * @return Pair <optimisation solution (x,y,theta), final cost>
          */
-        std::pair<Eigen::Vector3d, double> run_field_line_optimisation(
-            const Eigen::Vector3d& initial_guess,
-            const std::vector<Eigen::Vector3d>& field_lines,
-            const std::shared_ptr<const FieldIntersections>& field_intersections,
-            const std::shared_ptr<const Goals>& goals);
+        std::pair<Eigen::Vector3d, double> run_field_line_optimisation(const Eigen::Vector3d& initial_guess,
+                                                                       const FieldIntersections& field_intersections,
+                                                                       const std::shared_ptr<const Goals>& goals,
+                                                                       bool uncertainty_optimisation = false);
+
+        /**
+         * @brief Compute goal post alignment cost for a proposed starting state.
+         * This is used during startup when there are not enough field line intersections
+         * but two goals are visible.
+         */
+        double goal_post_alignment_cost(const Eigen::Vector3d& state, const std::shared_ptr<const Goals>& goals);
 
         /**
          * @brief Perform data association between intersection observations and landmarks using nearest neighbour
@@ -364,7 +377,7 @@ namespace module::localisation {
          * @return Pairs of landmarks and corresponding field intersections (known landmark, intersection
          */
         std::vector<std::pair<Eigen::Vector3d, Eigen::Vector3d>> data_association(
-            const std::shared_ptr<const FieldIntersections>& field_intersections,
+            const FieldIntersections& field_intersections,
             const Eigen::Isometry3d& Hfw);
 
         /**
@@ -374,14 +387,12 @@ namespace module::localisation {
          * computation and avoid the mirror field problem.
          *
          * @param fd The field description containing the field dimensions, in particular the field length and width.
-         * @param field_lines Field lines, used to find the cost of hypotheses.
          * @param field_intersections Field intersections, used to find the cost of hypotheses.
          * @param goals Goals, used to find the cost of hypotheses.
          * @param Hrw The homogenous transformation from world {w} to robot {r} space.
          */
         void uncertainty_reset(const FieldDescription& fd,
-                               const FieldLines& field_lines,
-                               const std::shared_ptr<const FieldIntersections>& field_intersections,
+                               const FieldIntersections& field_intersections,
                                const std::shared_ptr<const Goals>& goals,
                                const Eigen::Isometry3d& Hrw);
 
@@ -395,7 +406,7 @@ namespace module::localisation {
          * and landmarks
          */
         std::vector<std::pair<Eigen::Vector3d, Eigen::Vector3d>> hungarian_association(
-            const std::shared_ptr<const FieldIntersections>& field_intersections,
+            const FieldIntersections& field_intersections,
             const Eigen::Isometry3d& Hfw);
 
         /**
@@ -407,7 +418,7 @@ namespace module::localisation {
          * and landmarks
          */
         std::vector<std::pair<Eigen::Vector3d, Eigen::Vector3d>> greedy_association(
-            const std::shared_ptr<const FieldIntersections>& field_intersections,
+            const FieldIntersections& field_intersections,
             const Eigen::Isometry3d& Hfw);
     };
 }  // namespace module::localisation

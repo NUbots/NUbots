@@ -36,6 +36,10 @@ message WalkTo {
     iso3 Hrd = 1;
 }
 
+message WalkProposal {
+    vec3 velocity_target = 1;
+}
+
 /// Turn on the spot in the given direction
 message TurnOnSpot {
     /// Direction to turn
@@ -46,6 +50,12 @@ message TurnOnSpot {
 message PivotAroundPoint {
     /// Direction to turn
     bool clockwise = 1;
+}
+
+/// Orbit the ball to fix the robot's approach angle before committing to a kick approach
+message Adjust {
+    /// Desired heading from the ball toward the kick target, in field space
+    double kick_dir = 1;
 }
 
 /// Debug information for walk to planning

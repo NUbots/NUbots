@@ -28,6 +28,7 @@
 
 #include <Eigen/Core>
 #include <Eigen/Geometry>
+#include <fmt/format.h>
 
 #include "extension/Configuration.hpp"
 
@@ -37,12 +38,12 @@
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
-#include "message/localisation/Robot.hpp"
 #include "message/planning/WalkPath.hpp"
 #include "message/purpose/Purpose.hpp"
 #include "message/skill/Kick.hpp"
 #include "message/support/GlobalConfig.hpp"
 
+#include "utility/math/angle.hpp"
 #include "utility/math/euler.hpp"
 namespace module::network {
 
@@ -53,13 +54,15 @@ namespace module::network {
     using message::input::Sensors;
     using message::localisation::Ball;
     using message::localisation::Field;
-    using message::localisation::Robots;
-    using message::planning::WalkTo;
+    using message::planning::WalkToDebug;
     using message::purpose::Purpose;
     using message::purpose::SoccerPosition;
     using message::skill::Kick;
     using message::support::GlobalConfig;
+
+    using utility::math::angle::normalise_angle;
     using utility::math::euler::mat_to_rpy_intrinsic;
+
 
     struct StartupDelay {};
 
@@ -74,80 +77,88 @@ namespace module::network {
                 cfg.startup_delay = config["startup_delay"].as<int>();
                 // Ball timeout to use the ball position
                 cfg.ball_timeout = std::chrono::seconds(config["ball_timeout"].as<int>());
+                // Maximum message size and count
+                cfg.max_message_size      = config["max_message_size"].as<uint>();
+                cfg.max_messages_per_game = config["max_messages_per_game"].as<uint>();
 
-                // Need to determine send and receive ports
-                cfg.send_port = config["send_port"].as<uint>();
+                // Compute ports as 10000 + team_id unless overridden in config
+                const uint configured_send_port = config["send_port"].as<uint>();
+                cfg.send_port = (configured_send_port != 0) ? configured_send_port : 10000 + global_config.team_id;
+                const uint configured_receive_port = config["receive_port"].as<uint>();
+                const uint new_receive_port =
+                    (configured_receive_port != 0) ? configured_receive_port : 10000 + global_config.team_id;
+
                 // Need to determine broadcast ip
                 cfg.broadcast_ip = config["broadcast_ip"].as<std::string>("");
                 // Need to determine optional filtering packets
                 cfg.udp_filter_address = config["udp_filter_address"].as<std::string>("");
 
                 // If we are changing ports (the port starts at 0 so this should start it the first time)
-                if (config["receive_port"].as<uint>() != cfg.receive_port) {
+                if (new_receive_port != cfg.receive_port) {
                     // If we have an old binding, then unbind it
                     // The port starts at 0 so this should work
                     if (cfg.receive_port != 0) {
                         listen_handle.unbind();
                     }
 
-                    cfg.receive_port = config["receive_port"].as<uint>();
+                    cfg.receive_port = new_receive_port;
 
                     // Bind our new handle
                     std::tie(listen_handle, std::ignore, std::ignore) =
-                        on<UDP::Broadcast, Optional<With<GameState>>, Single>(cfg.receive_port)
-                            .then([this, &global_config](const UDP::Packet& p,
-                                                         const std::shared_ptr<const GameState>& game_state) {
-                                std::string remote_addr = p.remote.address;
+                        on<UDP::Broadcast, Single>(cfg.receive_port).then([this, &global_config](const UDP::Packet& p) {
+                            std::string remote_addr = p.remote.address;
 
-                                // Apply filtering of packets if udp_filter_address is set in config
-                                if (!cfg.udp_filter_address.empty() && remote_addr != cfg.udp_filter_address) {
-                                    if (std::find(ignored_ip_addresses.begin(), ignored_ip_addresses.end(), remote_addr)
-                                        == ignored_ip_addresses.end()) {
-                                        ignored_ip_addresses.insert(remote_addr);
-                                        log<INFO>("Ignoring UDP packet from",
-                                                  remote_addr,
-                                                  "as it doesn't match configured filter address",
-                                                  cfg.udp_filter_address);
-                                    }
-
-                                    return;
+                            // Apply filtering of packets if udp_filter_address is set in config
+                            if (!cfg.udp_filter_address.empty() && remote_addr != cfg.udp_filter_address) {
+                                if (std::find(ignored_ip_addresses.begin(), ignored_ip_addresses.end(), remote_addr)
+                                    == ignored_ip_addresses.end()) {
+                                    ignored_ip_addresses.insert(remote_addr);
+                                    log<DEBUG>("Ignoring UDP packet from",
+                                               remote_addr,
+                                               "as it doesn't match configured filter address",
+                                               cfg.udp_filter_address);
                                 }
 
-                                // Deserialise the incoming RoboCup message
-                                const std::vector<unsigned char>& payload = p.payload;
-                                RoboCup incoming_msg =
-                                    NUClear::util::serialise::Serialise<RoboCup>::deserialise(payload);
+                                return;
+                            }
 
-                                // Check if the incoming message is from the same player
-                                bool own_player_message =
-                                    global_config.player_id == incoming_msg.current_pose.player_id;
+                            // Deserialise the incoming RoboCup message
+                            const std::vector<unsigned char>& payload = p.payload;
+                            RoboCup incoming_msg = NUClear::util::serialise::Serialise<RoboCup>::deserialise(payload);
 
-                                // If there is game state information, get the colour
-                                message::input::Team team_colour = message::input::Team::UNKNOWN_TEAM;
-                                if (game_state) {
-                                    switch (int(game_state->team.team_colour)) {
-                                        case GameState::TeamColour::BLUE:
-                                            team_colour = message::input::Team::BLUE;
-                                            break;
-                                        case GameState::TeamColour::RED: team_colour = message::input::Team::RED; break;
-                                        default: team_colour = message::input::Team::UNKNOWN_TEAM;
-                                    }
-                                }
+                            // Check if the incoming message is from the same player
+                            bool own_player_message = global_config.player_id == incoming_msg.current_pose.player_id;
 
-                                // Check if the incoming message is from the same team
-                                bool own_team_message = team_colour == incoming_msg.current_pose.team;
-
-                                // Filter out messages from ourselves and from other teams
-                                if (!own_player_message && own_team_message) {
-                                    emit(std::make_unique<RoboCup>(std::move(incoming_msg)));
-                                }
-                            });
+                            // Port-per-team ensures only teammates broadcast on this port
+                            // Filter out messages from ourselves only
+                            if (!own_player_message) {
+                                log<DEBUG>("Message received from teammate ID",
+                                           incoming_msg.current_pose.player_id,
+                                           "position:",
+                                           incoming_msg.current_pose.position.x(),
+                                           incoming_msg.current_pose.position.y(),
+                                           incoming_msg.current_pose.position.z(),
+                                           "going for ball:",
+                                           incoming_msg.going_for_ball);
+                                emit(std::make_unique<RoboCup>(std::move(incoming_msg)));
+                            }
+                        });
                 }
             });
 
         on<Startup>().then([this] {
             // Delay the robot sending messages, to allow the robot to collect data and send reasonable information
             emit<Scope::DELAY>(std::make_unique<StartupDelay>(), std::chrono::seconds(cfg.startup_delay));
+        });
+
+        on<Trigger<GameState>>().then([this](const GameState& game_state) {
+            // Reset message counter when a new game ends
+            if (game_state.phase == GameState::Phase::FINISHED) {
+                if (messages_sent > 0) {
+                    log<INFO>("Game ended. Total messages sent:", messages_sent);
+                    messages_sent = 0;
+                }
+            }
         });
 
         on<Every<2, Per<std::chrono::seconds>>,
@@ -159,8 +170,7 @@ namespace module::network {
            Optional<With<Field>>,
            Optional<With<GameState>>,
            Optional<With<Purpose>>,
-           Optional<With<WalkTo>>,
-           Optional<With<Robots>>,
+           Optional<With<WalkToDebug>>,
            With<GlobalConfig>>()
             .then([this](const std::shared_ptr<const Ball>& loc_ball,
                          const std::shared_ptr<const WalkState>& walk_state,
@@ -169,8 +179,7 @@ namespace module::network {
                          const std::shared_ptr<const Field>& field,
                          const std::shared_ptr<const GameState>& game_state,
                          const std::shared_ptr<const Purpose>& purpose,
-                         const std::shared_ptr<const WalkTo>& walk_to,
-                         const std::shared_ptr<const Robots>& robot_localisation,
+                         const std::shared_ptr<const WalkToDebug>& walk_to,
                          const GlobalConfig& config) {
                 auto msg = std::make_unique<RoboCup>();
 
@@ -180,19 +189,15 @@ namespace module::network {
                 // State
                 // If there is game state information, then process
                 if (game_state) {
-                    int penalty_reason = game_state->self.penalty_reason;
-                    switch (penalty_reason) {
-                        case 0: msg->state = 0; break;
-                        case 1: msg->state = 1; break;
-                        default: msg->state = 2; break;
+                    // Penalty
+                    if (game_state->self.penalty_reason == GameState::PenaltyReason::UNPENALISED) {
+                        msg->state = message::input::State::UNPENALISED;
                     }
-
-                    // Team colour
-                    switch (int(game_state->team.team_colour)) {
-                        case GameState::TeamColour::BLUE: msg->current_pose.team = message::input::Team::BLUE; break;
-                        case GameState::TeamColour::RED: msg->current_pose.team = message::input::Team::RED; break;
-                        default: msg->current_pose.team = message::input::Team::UNKNOWN_TEAM;
+                    else {
+                        msg->state = message::input::State::PENALISED;
                     }
+                    // Team
+                    msg->current_pose.team = message::input::Team::NUBOTS;
                 }
 
                 // Current pose (Position, orientation, and covariance of the player on the field)
@@ -212,11 +217,16 @@ namespace module::network {
                         Eigen::Vector3d rTFf  = Hft.translation();
 
                         // Store our position from field to torso
-                        msg->current_pose.position     = rTFf.cast<float>();
-                        msg->current_pose.position.z() = mat_to_rpy_intrinsic(Hft.rotation()).z();
+                        msg->current_pose.position = rTFf.cast<float>();
+                        // The mixed-team protocol's field frame is our internal field frame rotated 180 degrees
+                        // about the centre (same convention as the pose we send to the GameController), so negate
+                        // x and y and rotate the yaw by pi before sending.
+                        msg->current_pose.position.x() *= -1.0F;
+                        msg->current_pose.position.y() *= -1.0F;
+                        const double current_yaw       = mat_to_rpy_intrinsic(Hft.rotation()).z();
+                        msg->current_pose.position.z() = static_cast<float>(normalise_angle(current_yaw + M_PI));
 
                         msg->current_pose.covariance = field->covariance.cast<float>();
-                        msg->current_pose.cost       = field->cost;
                     }
                 }
 
@@ -235,8 +245,13 @@ namespace module::network {
                     Eigen::Vector3d rDFf = Hfd.translation();
                     // Store position
                     msg->target_pose.position = rDFf.cast<float>();
+                    // Same mixed-team-protocol 180 degree rotation as current_pose above: negate x and y and
+                    // rotate the yaw by pi before sending.
+                    msg->target_pose.position.x() *= -1.0F;
+                    msg->target_pose.position.y() *= -1.0F;
                     // Extract yaw from rotation matrix
-                    msg->target_pose.position.z() = mat_to_rpy_intrinsic(Hfd.rotation()).z();
+                    const double target_yaw       = mat_to_rpy_intrinsic(Hfd.rotation()).z();
+                    msg->target_pose.position.z() = static_cast<float>(normalise_angle(target_yaw + M_PI));
                     // Copy team and player ID to target pose
                     msg->target_pose.team      = msg->current_pose.team;
                     msg->target_pose.player_id = config.player_id;
@@ -250,73 +265,97 @@ namespace module::network {
                 }
 
                 // Ball information
+                // Default to -1 (not valid / not seen) per the Ball.age field's documented convention;
+                // only overwritten below when we actually have a recent, confident ball observation.
+                msg->ball.age = -1.0F;
+
                 // Check if the ball has been seen recently, if it hasn't the message fields will 0
                 // and the confidence will be 0
                 if (loc_ball && (NUClear::clock::now() - loc_ball->time_of_measurement < cfg.ball_timeout)) {
-                    // Convert position of ball from world to field space
+                    // Convert position and velocity of ball from world to field space
                     if (field) {
-                        Eigen::Vector3d rBWw = loc_ball->rBWw;
-                        // Transform the field state into Hfw
                         Eigen::Isometry3d Hfw = Eigen::Isometry3d(field->Hfw);
-                        Eigen::Vector3d rBFf  = Hfw * rBWw;
+
                         // Store our position from field to ball
-                        msg->ball.position = rBFf.cast<float>();
+                        Eigen::Vector3d rBFf = Hfw * loc_ball->rBWw;
+                        msg->ball.position   = rBFf.cast<float>();
+
+                        // Rotate the ball's velocity from world frame into field frame (translation doesn't
+                        // apply to a velocity, so only use the rotation part of Hfw)
+                        Eigen::Vector3d vBFf = Hfw.linear() * loc_ball->vBw;
+                        msg->ball.velocity   = vBFf.cast<float>();
+
+                        // Same mixed-team-protocol 180 degree rotation as current_pose above: negate x and y
+                        // (the ball has no orientation, so there's no yaw to rotate).
+                        msg->ball.position.x() *= -1.0f;
+                        msg->ball.position.y() *= -1.0f;
+                        msg->ball.velocity.x() *= -1.0f;
+                        msg->ball.velocity.y() *= -1.0f;
                     }
-                    // Confidence - our own estimates are 1.0, while if it's from a teammate, we have no confidence
-                    // This it to prevent everyone echoing
-                    msg->ball.confidence = loc_ball->confidence;
                     msg->ball.covariance = loc_ball->covariance.block(0, 0, 3, 3).cast<float>();
-
-                    msg->ball.velocity = (loc_ball->vBw).cast<float>();
-                }
-
-                // Where the robot thinks the other robots are.
-                if (robot_localisation && field) {
-
-                    // Iterate through robots detected by localisation
-                    for (const auto& local_bot : robot_localisation->robots) {
-                        // Create new robot message
-                        message::input::Robot rc_robot;
-
-                        // Assign player ID from purpose
-                        rc_robot.player_id = local_bot.purpose.player_id;
-
-                        // Convert world to field coords
-                        Eigen::Vector3d rRFf = field->Hfw * local_bot.rRWw;
-
-                        // Store 2D position (x, y) and set (z) to 0
-                        rc_robot.position     = rRFf.cast<float>();
-                        rc_robot.position.z() = 0.0f;
-
-                        // Check if covariance matrix is valid
-                        // Initialise with zeros
-                        rc_robot.covariance = Eigen::Matrix3f::Zero();
-                        if (local_bot.covariance.rows() >= 2 && local_bot.covariance.cols() >= 2) {
-                            rc_robot.covariance.block<2, 2>(0, 0) =
-                                local_bot.covariance.block<2, 2>(0, 0).cast<float>();
-                        }
-
-                        if (local_bot.teammate) {
-                            rc_robot.team = msg->current_pose.team;
-                        }
-                        else {
-                            rc_robot.team = msg->current_pose.team == message::input::Team::BLUE
-                                                ? message::input::Team::RED
-                                                : message::input::Team::BLUE;
-                        }
-
-                        // Add robot information to list of other robots in message
-                        msg->others.push_back(std::move(rc_robot));
+                    // Age of the ball observation in seconds (-1 indicates invalid / do not rebroadcast teammate
+                    // guesses)
+                    if (loc_ball->confidence > 0.0) {
+                        msg->ball.age =
+                            std::chrono::duration<float>(NUClear::clock::now() - loc_ball->time_of_measurement).count();
                     }
                 }
 
+                // Determined by whether we're in an attack-adjacent state or not.
+                msg->going_for_ball = (purpose
+                                       && (purpose->purpose.value == SoccerPosition::ATTACK
+                                           || purpose->purpose.value == SoccerPosition::READY_ATTACK));
 
-                // Current purpose (soccer position) of the Robot
-                if (purpose) {
-                    msg->purpose = *purpose;
+                // Single-line summary of the outgoing broadcast
+                log<DEBUG>(fmt::format(
+                    "Broadcast: id={} {} pose=({:.2f}, {:.2f}, {:.2f}) walk=({:.2f}, {:.2f}, {:.2f}) "
+                    "target=({:.2f}, {:.2f}, {:.2f}) kick=({:.2f}, {:.2f}) ball=({:.2f}, {:.2f}) age={:.1f}s "
+                    "going_for_ball={}",
+                    msg->current_pose.player_id,
+                    msg->state == message::input::State::PENALISED ? "PENALISED" : "UNPENALISED",
+                    msg->current_pose.position.x(),
+                    msg->current_pose.position.y(),
+                    msg->current_pose.position.z(),
+                    msg->walk_command.x(),
+                    msg->walk_command.y(),
+                    msg->walk_command.z(),
+                    msg->target_pose.position.x(),
+                    msg->target_pose.position.y(),
+                    msg->target_pose.position.z(),
+                    msg->kick_target.x(),
+                    msg->kick_target.y(),
+                    msg->ball.position.x(),
+                    msg->ball.position.y(),
+                    msg->ball.age,
+                    msg->going_for_ball));
+
+                // Check serialised size before sending
+                auto payload = NUClear::util::serialise::Serialise<RoboCup>::serialise(*msg);
+                if (payload.size() > cfg.max_message_size) {
+                    log<WARN>("RoboCup message size",
+                              payload.size(),
+                              "bytes exceeds",
+                              cfg.max_message_size,
+                              "byte limit");
                 }
-                // Override the player ID in the purpose message to be consistent, and in case purpose is not set
-                msg->purpose.player_id = config.player_id;
+                else {
+                    log<DEBUG>("RoboCup message size:", payload.size(), "bytes");
+                }
+
+                // Only count messages during Ready, Set, and Playing states
+                if (game_state) {
+                    const bool is_counting_state = game_state->phase == GameState::Phase::READY
+                                                   || game_state->phase == GameState::Phase::SET
+                                                   || game_state->phase == GameState::Phase::PLAYING;
+                    if (is_counting_state) {
+                        if (messages_sent >= cfg.max_messages_per_game) {
+                            log<WARN>("Message budget exhausted, dropping packet");
+                            return;
+                        }
+                        messages_sent++;
+                        log<DEBUG>("Messages sent this game:", messages_sent, "/ ", cfg.max_messages_per_game);
+                    }
+                }
 
                 emit<Scope::UDP>(msg, cfg.broadcast_ip, cfg.send_port);
             });
