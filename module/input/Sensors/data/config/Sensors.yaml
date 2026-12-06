@@ -12,6 +12,45 @@ odometry_deadband: 1.0e-6
 # seconds. Without one this recent, vTw is left unmeasured (NaN).
 odometry_twist_max_age: 0.1
 
+# ------------------------------------------------------------------------------------------------
+# Stability detection
+# TODO: these thresholds are from the NUgus and need tuning for the K1
+# ------------------------------------------------------------------------------------------------
+
+# Angle (radians) between the torso z axis and the world z axis above which the robot is fallen
+fallen_angle: 0.95
+
+# Checks based on the sum of rotation rate for all the axes
+gyroscope_magnitude:
+  # The smoothing factor for the exponential filter
+  smoothing: 0.9
+  # The mean value to subtract from the raw reading
+  mean: 0.0
+  # The value in radians/second to consider the robot unstable
+  unstable: 2
+  # The value in radians/second to consider the robot falling
+  falling: 2.0
+
+# Checks based on the magnitude of the acceleration, which drops towards zero as the robot falls freely
+accelerometer_magnitude:
+  # The smoothing factor for the exponential filter
+  smoothing: 0.9
+  # The magnitude of the accelerometer below which the robot is considered unstable
+  unstable: 7.0
+  # The magnitude of the accelerometer below which the robot is considered falling
+  falling: 5.0
+
+# Checks based on the angle of the accelerometer from upright
+accelerometer_angle:
+  # The smoothing factor for the exponential filter
+  smoothing: 0.9
+  # The mean value to subtract from the raw reading
+  mean: 0.0
+  # The angle of the accelerometer (from upright 0) at which the robot is considered unstable
+  unstable: 35 * pi / 180.0
+  # The angle of the accelerometer (from upright 0) at which the robot is considered falling
+  falling: 45 * pi / 180.0
+
 # Configurable transform from head frame to pitch frame
 # translation: [x, y, z] in metres
 # rotation_rpy: [roll, pitch, yaw] in radians

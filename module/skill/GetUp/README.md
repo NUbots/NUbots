@@ -15,7 +15,6 @@ Include this module to allow the robot to get up after it has fallen over.
 
 ## Emits
 
-- `message::behaviour::state::Stability` to update the stability when starting and finishing getting up
 - `message::actuation::BodySequence` as a Task containing the script sequence for getting up
 
 ## Dependencies

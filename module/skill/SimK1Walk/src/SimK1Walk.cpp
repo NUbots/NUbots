@@ -198,9 +198,8 @@ namespace module::skill {
                 if (!model_loaded) {
                     return;
                 }
-                // While fallen/recovering the get-up policy owns the low-level channel
-                // (SimK1GetUp emits Stability FALLEN on start, STANDING when done);
-                // streaming two LowCmd sources at once would fight each other.
+                // While fallen, a get up may own the low-level channel, and streaming two
+                // LowCmd sources at once would fight each other.
                 if (stability == Stability::FALLEN) {
                     return;
                 }

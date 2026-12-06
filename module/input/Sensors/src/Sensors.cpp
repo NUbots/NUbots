@@ -44,6 +44,7 @@
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/platform/Booster/channel_factory.hpp"
 #include "utility/platform/RawSensors.hpp"
+#include "utility/support/yaml_expression.hpp"
 
 
 namespace module::input {
@@ -60,6 +61,7 @@ namespace module::input {
     using message::localisation::ResetFieldLocalisation;
     using message::platform::RawSensors;
     using utility::nusight::graph;
+    using utility::support::Expression;
 
     using utility::math::euler::mat_to_rpy_intrinsic;
     using utility::math::euler::rpy_intrinsic_to_mat;
@@ -100,6 +102,20 @@ namespace module::input {
             cfg.odometry_deadband      = config["odometry_deadband"].as<double>();
             cfg.odometry_twist_max_age = std::chrono::duration_cast<NUClear::clock::duration>(
                 std::chrono::duration<double>(config["odometry_twist_max_age"].as<double>()));
+
+            // Stability detection
+            cfg.fallen_angle        = config["fallen_angle"].as<Expression>();
+            cfg.gyro_mag.mean       = config["gyroscope_magnitude"]["mean"].as<Expression>();
+            cfg.gyro_mag.unstable   = config["gyroscope_magnitude"]["unstable"].as<Expression>();
+            cfg.gyro_mag.falling    = config["gyroscope_magnitude"]["falling"].as<Expression>();
+            cfg.gyro_mag.smoothing  = config["gyroscope_magnitude"]["smoothing"].as<Expression>();
+            cfg.acc_mag.unstable    = config["accelerometer_magnitude"]["unstable"].as<Expression>();
+            cfg.acc_mag.falling     = config["accelerometer_magnitude"]["falling"].as<Expression>();
+            cfg.acc_mag.smoothing   = config["accelerometer_magnitude"]["smoothing"].as<Expression>();
+            cfg.acc_angle.mean      = config["accelerometer_angle"]["mean"].as<Expression>();
+            cfg.acc_angle.unstable  = config["accelerometer_angle"]["unstable"].as<Expression>();
+            cfg.acc_angle.falling   = config["accelerometer_angle"]["falling"].as<Expression>();
+            cfg.acc_angle.smoothing = config["accelerometer_angle"]["smoothing"].as<Expression>();
 
             // Hpc: pitch frame to camera optical frame
             const auto& Hpc_config = config["Hpc"];
@@ -163,10 +179,16 @@ namespace module::input {
         });
 
 
-        on<Trigger<RawSensors>, With<BoosterOdometry>, Optional<With<BoosterOdometryTwist>>>().then(
-            [this](const RawSensors& raw_sensors,
-                   const BoosterOdometry& odo,
-                   const std::shared_ptr<const BoosterOdometryTwist>& twist) {
+        on<Trigger<RawSensors>,
+           With<BoosterOdometry>,
+           Optional<With<BoosterOdometryTwist>>,
+           Optional<With<Stability>>,
+           Optional<With<WalkState>>>()
+            .then([this](const RawSensors& raw_sensors,
+                         const BoosterOdometry& odo,
+                         const std::shared_ptr<const BoosterOdometryTwist>& twist,
+                         const std::shared_ptr<const Stability>& stability,
+                         const std::shared_ptr<const WalkState>& walk_state) {
                 std::array<double, 3> normalized_odometry{};
                 {
                     std::lock_guard<std::mutex> lock(odometry_mutex);
@@ -295,6 +317,12 @@ namespace module::input {
                         emit<Scope::INLINE>(std::make_unique<ButtonMiddleUp>());
                     }
                 }
+
+                // Stability: fallen, falling, standing or dynamic
+                update_stability(
+                    sensors,
+                    stability,
+                    walk_state != nullptr ? walk_state->state : WalkState::State(WalkState::State::UNKNOWN));
 
                 emit(sensors);
             });

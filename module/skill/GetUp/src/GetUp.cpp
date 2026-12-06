@@ -29,7 +29,6 @@
 #include "extension/Behaviour.hpp"
 #include "extension/Configuration.hpp"
 
-#include "message/behaviour/state/Stability.hpp"
 #include "message/booster/BoosterFallDownState.hpp"
 #include "message/booster/BoosterGetUp.hpp"
 #include "message/localisation/Field.hpp"
@@ -38,7 +37,6 @@
 namespace module::skill {
 
     using extension::Configuration;
-    using message::behaviour::state::Stability;
     using message::booster::BoosterFallDownState;
     using message::booster::BoosterGetUp;
     using message::booster::FallDownStateType;
@@ -61,7 +59,6 @@ namespace module::skill {
 
                 if (fall_state.fall_down_state == FallDownStateType::IS_READY) {
                     log<INFO>("Finished getting up");
-                    emit(std::make_unique<Stability>(Stability::STANDING));
                     emit(std::make_unique<ResetFieldLocalisation>());
                     emit<Task>(std::make_unique<Done>());
                 }

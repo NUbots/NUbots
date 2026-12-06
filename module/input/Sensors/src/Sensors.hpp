@@ -39,12 +39,16 @@
 
 #include "sensors/k1_model.hpp"
 
+#include "message/behaviour/state/Stability.hpp"
+#include "message/behaviour/state/WalkState.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/platform/RawSensors.hpp"
 
 namespace module::input {
 
     using SensorsMsg = message::input::Sensors;
+    using message::behaviour::state::Stability;
+    using message::behaviour::state::WalkState;
     using message::platform::RawSensors;
 
     class Sensors : public NUClear::Reactor {
@@ -59,6 +63,26 @@ namespace module::input {
             double odometry_deadband = 0.0;
             /// @brief Oldest odometry twist used for vTw; older than this, vTw is left unmeasured
             NUClear::clock::duration odometry_twist_max_age{};
+
+            /// @brief Threshold angle between the torso z axis and world z axis above which the robot is fallen
+            double fallen_angle = 0.0;
+            /// @brief Thresholds and smoothing for one of the signals used to detect falling
+            struct Levels {
+                /// @brief The mean value of this signal to subtract
+                double mean = 0.0;
+                /// @brief The threshold for this signal to be considered unstable
+                double unstable = 0.0;
+                /// @brief The threshold for this signal to be considered falling
+                double falling = 0.0;
+                /// @brief The exponential smoothing factor for this signal
+                double smoothing = 0.0;
+            };
+            /// @brief Falling check on the summed gyroscope rotation rate
+            Levels gyro_mag{};
+            /// @brief Falling check on the accelerometer magnitude
+            Levels acc_mag{};
+            /// @brief Falling check on the accelerometer angle from upright
+            Levels acc_angle{};
         } cfg;
 
         /// @brief DDS reader for the head pose topic, created once at startup
@@ -84,6 +108,15 @@ namespace module::input {
         /// changes (-1 = no mode seen yet)
         int last_booster_mode = -1;
 
+        /// @brief Guards the stability smoothing state, which is updated from the RawSensors reaction
+        std::mutex stability_mutex;
+        /// @brief Smoothed gyroscope magnitude used for falling detection
+        double gyro_mag = 0.0;
+        /// @brief Smoothed accelerometer magnitude used for falling detection
+        double acc_mag = 0.0;
+        /// @brief Smoothed accelerometer angle from upright used for falling detection
+        double acc_angle = 0.0;
+
         bool left_down   = false;
         bool middle_down = false;
 
@@ -98,6 +131,15 @@ namespace module::input {
         /// @param sensors The sensors message to update
         /// @param raw_sensors The raw sensor data
         void update_raw_sensors(std::unique_ptr<SensorsMsg>& sensors, const RawSensors& raw_sensors);
+
+        /// @brief Works out the robot's stability (fallen, falling, standing or dynamic) and emits it if it changed.
+        /// Once FALLEN, it stays FALLEN until a different Stability is emitted elsewhere.
+        /// @param sensors The sensors message for this update, with Htw, accelerometer and gyroscope filled in
+        /// @param current The Stability currently on the powerplant, or nullptr if none has been emitted
+        /// @param walk_state The current walk state, used to tell standing from walking
+        void update_stability(const std::unique_ptr<SensorsMsg>& sensors,
+                              const std::shared_ptr<const Stability>& current,
+                              WalkState::State walk_state);
 
     public:
         /// @brief Called by the powerplant to build and setup the Sensors reactor.

@@ -29,19 +29,16 @@
 #include "extension/Behaviour.hpp"
 #include "extension/Configuration.hpp"
 
-#include "message/input/Sensors.hpp"
+#include "message/behaviour/state/Stability.hpp"
 #include "message/planning/GetUpWhenFallen.hpp"
 #include "message/skill/GetUp.hpp"
-
-#include "utility/support/yaml_expression.hpp"
 
 namespace module::planning {
 
     using extension::Configuration;
-    using message::input::Sensors;
+    using message::behaviour::state::Stability;
     using message::planning::GetUpWhenFallen;
     using message::skill::GetUp;
-    using utility::support::Expression;
 
     GetUpPlanner::GetUpPlanner(std::unique_ptr<NUClear::Environment> environment)
         : BehaviourReactor(std::move(environment)) {
@@ -55,6 +52,13 @@ namespace module::planning {
                 if (getup.run_state == RunState::RUNNING && !getup.done) {
                     emit<Task>(std::make_unique<Continue>());
                     log<DEBUG>("Idle");
+                    return;
+                }
+
+                // The get up is done, so the robot is standing again
+                if (getup.done) {
+                    log<DEBUG>("Get up finished");
+                    emit(std::make_unique<Stability>(Stability::STANDING));
                     return;
                 }
 

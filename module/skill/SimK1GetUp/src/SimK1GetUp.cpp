@@ -32,7 +32,6 @@
 #include "extension/Configuration.hpp"
 
 #include "message/actuation/Servos.hpp"
-#include "message/behaviour/state/Stability.hpp"
 #include "message/booster/BoosterLowCmd.hpp"
 #include "message/booster/BoosterMode.hpp"
 #include "message/platform/RawSensors.hpp"
@@ -44,7 +43,6 @@ namespace module::skill {
 
     using extension::Configuration;
 
-    using message::behaviour::state::Stability;
     using message::booster::BoosterLowCmd;
     using message::booster::BoosterMode;
     using message::booster::K1Mode;
@@ -126,10 +124,8 @@ namespace module::skill {
             log<INFO>("Getting up (policy)...");
             last_action.fill(0.0f);
             was_upright = false;
-            // Make sure other policy skills yield the low-level channel until we finish
-            emit(std::make_unique<Stability>(Stability::FALLEN));
-            auto mode  = std::make_unique<BoosterMode>();
-            mode->mode = K1Mode::CUSTOM;
+            auto mode   = std::make_unique<BoosterMode>();
+            mode->mode  = K1Mode::CUSTOM;
             emit(std::move(mode));
         });
 
@@ -223,7 +219,6 @@ namespace module::skill {
                     && now - upright_since > std::chrono::duration_cast<NUClear::clock::duration>(
                            std::chrono::duration<double>(cfg.upright_time))) {
                     log<INFO>("Finished getting up (policy)");
-                    emit(std::make_unique<Stability>(Stability::STANDING));
                     emit<Task>(std::make_unique<Done>());
                     return;
                 }
