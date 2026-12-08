@@ -38,33 +38,13 @@ namespace module::input {
 
     void Sensors::update_raw_sensors(std::unique_ptr<SensorsMsg>& sensors, const RawSensors& raw_sensors) {
 
-        // Mask to ignore the alert bit (because servo errors are handled separately)
-        bool subcontroller_packet_error =
-            (raw_sensors.subcontroller_error & ~RawSensors::PacketError::ALERT) != RawSensors::PacketError::PACKET_OK;
-
-        // Check for errors on the platform and FSRs
-        if (subcontroller_packet_error) {
-            log<WARN>(make_packet_error_string("Platform", raw_sensors.subcontroller_error));
-        }
-
         // **************** Servos ****************
         for (uint32_t id = 0; id < n_servos; ++id) {
-            const auto& raw_servo       = get_raw_servo(id, raw_sensors);
-            const auto& hardware_status = raw_servo.hardware_error;
-
-            // Check for an error on the servo and report it
-            if (hardware_status != RawSensors::HardwareError::HARDWARE_OK) {
-                log<WARN>(make_servo_hardware_error_string(raw_servo, id));
-            }
+            const auto& raw_servo = get_raw_servo(id, raw_sensors);
 
             sensors->servo.emplace_back(hardware_status,
                                         id,
                                         raw_servo.torque_enabled,
-                                        raw_servo.position_p_gain,
-                                        raw_servo.position_i_gain,
-                                        raw_servo.position_d_gain,
-                                        raw_servo.goal_position,
-                                        raw_servo.profile_velocity,
                                         raw_servo.present_position,
                                         raw_servo.present_velocity,
                                         raw_servo.present_current,
