@@ -37,9 +37,7 @@ import "Transform.proto";
 import "message/behaviour/state/WalkState.proto";
 
 message Sensors {
-    /// Full set of information to use a given servo.
-    /// Ref: https://emanual.robotis.com/docs/en/dxl/mx/mx-64-2/ ;
-    /// https://emanual.robotis.com/docs/en/dxl/mx/mx-106-2/
+    /// Full set of information to use a given servo
     message Servo {
         /// Set of things which can or have gone wrong.
         /// https://emanual.robotis.com/docs/en/dxl/mx/mx-64-2/#hardware-error-status70
@@ -97,19 +95,13 @@ message Sensors {
         bool value = 2;
     }
 
-    /// LED information
-    message LED {
-        uint32 id     = 1;
-        uint32 colour = 2;
-    }
-
     /// Foot information
     message Foot {
         bool down = 1;
         iso3 Hwf  = 2;
     }
 
-    /// When the data were taken/captured
+    /// When the data was recorded
     google.protobuf.Timestamp timestamp = 1;
 
     /// The values are between 0 and 1023, representing a value between -4g and 4g
@@ -121,17 +113,11 @@ message Sensors {
     /// => 512 = 0 degrees per second. Is {x, y, z} angular velocity
     vec3 gyroscope = 3;
 
-    /// Set of force sensitive resistors. Used to sense if a foot is on the ground
-    repeated Foot feet = 4 [(array_size) = 2];
-
     /// Set of servos on the robot
     repeated Servo servo = 5;
 
     /// Set of buttons on the robot
     repeated Button button = 6;
-
-    /// Set of LEDs on the robot
-    repeated LED led = 7;
 
     /// Voltage for the whole robot, from the main battery
     float voltage = 8;
