@@ -27,60 +27,11 @@ syntax = "proto3";
 
 package message.platform;
 
-import "message/platform/webots/messages.proto";
 import "google/protobuf/timestamp.proto";
 
 import "Vector.proto";
 
-/**
- * @author Alex Biddulph
- */
 message RawSensors {
-    /// Set of error flags/statuses.
-    /// bitmask values.
-
-    // See https://emanual.robotis.com/docs/en/dxl/protocol2/#error
-    enum PacketError {
-        PACKET_OK   = 0;
-        RESULT_FAIL = 1;  // Failed to process the sent Instruction Packet
-        INSTRUCTION = 2;  // Undefined Instruction has been used OR Action has been used without Reg Write
-        CRC         = 4;  // CRC of the sent Packet does not match
-        DATA_RANGE =
-            8;  // Data to be written in the corresponding Address is outside the range of the minimum/maximum value
-        DATA_LENGTH = 16;  // Attempt to write Data that is shorter than the data length of the corresponding Address
-        DATA_LIMIT  = 32;  // Data to be written in the corresponding Address is outside of the Limit value
-        ACCESS = 64;   // Attempt to read/write a value in an Address that is Write/Read Only or has not been defined
-        ALERT  = 128;  // Error with device, check the Hardware Error Status of the control table
-    }
-
-    // See https://emanual.robotis.com/docs/en/dxl/mx/mx-64-2/#hardware-error-status70
-    // Same for all servo types (MX64(2), MX106(2), XH540)
-    enum HardwareError {
-        HARDWARE_OK      = 0;
-        INPUT_VOLTAGE    = 1;
-        UNUSED_BIT_1     = 2;  // Unused, Always 0
-        OVERHEATING      = 4;
-        MOTOR_ENCODER    = 8;
-        ELECTRICAL_SHOCK = 16;
-        OVERLOAD         = 32;
-    }
-
-    message LEDPanel {
-        bool led2 = 1;
-        bool led3 = 2;
-        bool led4 = 3;
-    }
-
-    message HeadLED {
-        /// Encode as 0x00 0xRR 0xGG 0xBB
-        uint32 RGB = 1;
-    }
-
-    message EyeLED {
-        /// Encode as 0x00 0xRR 0xGG 0xBB
-        uint32 RGB = 1;
-    }
-
     message Buttons {
         bool left   = 1;
         bool middle = 2;
@@ -99,49 +50,19 @@ message RawSensors {
         float z = 3;
     }
 
-    /// The robot has Force Sensitive Resistors on its feet to detect whether a foot is down.
-    /// There are four FSRs per foot, so this message is for one foot
-    message FSR {
-        float  fsr1           = 1;
-        float  fsr2           = 2;
-        float  fsr3           = 3;
-        float  fsr4           = 4;
-        float  centre_x       = 5;
-        float  centre_y       = 6;
-        uint32 hardware_error = 7;
-    }
-
-    message FSRs {
-        /// Left foot
-        FSR left = 1;
-        /// Right foot
-        FSR right = 2;
-    }
-
-    // Full set of information to use for servos using Dynamixel v2 firmware
+    /// Known Booster servo information
+    /// https://github.com/BoosterRobotics/robocup_demo/blob/main/src/interface/booster_ros2_interface/msg/MotorState.msg
+    /// In Docker: /usr/local/include/booster/idl/b1/MotorState.h
     message Servo {
-        uint32 hardware_error  = 1;  // components of type RawSensors::HardwareError (but can have multiple bits set)
-        bool   torque_enabled  = 2;
-        float  velocity_i_gain = 3;
-        float  velocity_p_gain = 4;
-        float  position_d_gain = 5;
-        float  position_i_gain = 6;
-        float  position_p_gain = 7;
-        float  feed_forward_1st_Gain = 8;
-        float  feed_forward_2nd_Gain = 9;
-        float  present_PWM           = 10;
-        float  present_current       = 11;
-        float  present_velocity      = 12;
-        float  present_position      = 13;
-        float  goal_PWM              = 14;
-        float  goal_current          = 15;
-        float  goal_velocity         = 16;
-        float  goal_position         = 17;
-        float  voltage               = 18;
-        float  temperature           = 19;
-        float  profile_acceleration  = 20;
-        // Replaces "Moving speed" from v1 protocol, basically just the set speed.
-        float profile_velocity = 21;
+        uint32 error                = 1;  // Error flags [0-255]
+        bool   torque_enabled       = 2;
+        float  present_position     = 3;
+        float  present_velocity     = 4;
+        float  present_acceleration = 5;
+        float  present_torque       = 6;  // Estimated torque
+        int8   temperature          = 7;  // [-100, 150]
+        uint32 packet_loss          = 8;  // Packet loss count
+        uint32 comm_freq       = 9;  // Frequency of communications [0-800]
     };
 
     /// Set of all the servos on the robot
@@ -170,28 +91,11 @@ message RawSensors {
         Servo l_elbow_yaw      = 22;
     }
 
-    google.protobuf.Timestamp timestamp = 1;  // Timestamp when our data were taken
-
-    uint32 subcontroller_error = 2;  // components of type RawSensors::PacketError (but can have multiple bits set)
-
-    LEDPanel led_panel     = 3;
-    HeadLED  head_led      = 4;
-    EyeLED   eye_led       = 5;
-    Buttons  buttons       = 6;
-    fvec3    accelerometer = 7;
-    fvec3    gyroscope     = 8;
-    Servos   servo         = 9;
-    float    battery       = 10;
-    FSRs     fsr           = 11;
-
-    /// Ground truth from a simulator
-    webots.RobotPoseGroundTruth robot_pose_ground_truth = 12;
-
-    /// Torso attitude estimate (roll, pitch, yaw in radians) from the platform's onboard
-    /// IMU filter (e.g. the Booster firmware's LowState imu rpy). Zero if the platform
-    /// provides no attitude estimate.
-    fvec3 imu_rpy = 14;
+    google.protobuf.Timestamp timestamp     = 1;   /// Timestamp when the data was recorded
+    Buttons                   buttons       = 6;   /// Buttons found on the robot
+    fvec3                     accelerometer = 7;   /// Raw accelerometer data
+    fvec3                     gyroscope     = 8;   /// Raw gyroscope data
+    fvec3                     imu_rpy       = 14;  /// Torso attitude estimate (rpy in radians) from the onboard filter
+    Servos                    servo         = 9;   /// Each servo present on the robot
+    float                     battery       = 10;  /// State of charge (%)
 }
-
-// Reset sensors and servo targets in Webots
-message ResetWebotsServos {}
