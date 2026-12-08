@@ -60,7 +60,7 @@ message RawSensors {
         float  present_velocity     = 4;
         float  present_acceleration = 5;
         float  present_torque       = 6;  // Estimated torque
-        int8   temperature          = 7;  // [-100, 150]
+        int32   temperature          = 7;  // [-100, 150]
         uint32 packet_loss          = 8;  // Packet loss count
         uint32 comm_freq       = 9;  // Frequency of communications [0-800]
     };
