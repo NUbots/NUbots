@@ -95,7 +95,7 @@ namespace module::platform::Booster {
         } buttons{};
         std::mutex buttons_mutex{};
 
-        float battery_soc = 0.0f;
+        message::platform::RawSensors::Battery battery{};
         std::mutex battery_mutex{};
 
         Eigen::Vector3d last_walk_velocity = Eigen::Vector3d::Zero();

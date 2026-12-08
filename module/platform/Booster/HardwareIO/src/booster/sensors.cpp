@@ -38,7 +38,9 @@ namespace module::platform::Booster {
     void HardwareIO::battery_handler(const void* msg) {
         const auto* bat_msg = static_cast<const booster_interface::msg::BatteryState*>(msg);
         std::lock_guard<std::mutex> lock(battery_mutex);
-        battery_soc = bat_msg->soc();
+        battery.soc     = bat_msg->soc();
+        battery.voltage = bat_msg->voltage();
+        battery.current = bat_msg->current();
     }
 
     void HardwareIO::button_event_handler(const void* msg) {
@@ -125,7 +127,7 @@ namespace module::platform::Booster {
         // Battery SOC (updated by battery_handler)
         {
             std::lock_guard<std::mutex> lock(battery_mutex);
-            sensors->battery = battery_soc;
+            sensors->battery = battery;
         }
 
         // Buttons (updated by button_event_handler)

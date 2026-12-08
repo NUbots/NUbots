@@ -50,6 +50,13 @@ message RawSensors {
         float z = 3;
     }
 
+    /// In Docker: /usr/local/include/booster/idl/b1/BatteryState.h
+    message Battery {
+        float voltage = 1;
+        float current = 2;
+        float soc  = 3; // state-of-charge
+    }
+
     /// Known Booster servo information
     /// https://github.com/BoosterRobotics/robocup_demo/blob/main/src/interface/booster_ros2_interface/msg/MotorState.msg
     /// In Docker: /usr/local/include/booster/idl/b1/MotorState.h
@@ -60,9 +67,9 @@ message RawSensors {
         float  present_velocity     = 4;
         float  present_acceleration = 5;
         float  present_torque       = 6;  // Estimated torque
-        int32   temperature          = 7;  // [-100, 150]
+        int32  temperature          = 7;  // [-100, 150]
         uint32 packet_loss          = 8;  // Packet loss count
-        uint32 comm_freq       = 9;  // Frequency of communications [0-800]
+        uint32 comm_freq            = 9;  // Frequency of communications [0-800]
     };
 
     /// Set of all the servos on the robot
@@ -97,5 +104,5 @@ message RawSensors {
     fvec3                     gyroscope     = 8;   /// Raw gyroscope data
     fvec3                     imu_rpy       = 14;  /// Torso attitude estimate (rpy in radians) from the onboard filter
     Servos                    servo         = 9;   /// Each servo present on the robot
-    float                     battery       = 10;  /// State of charge (%)
+    Battery                   battery       = 10;  /// State of charge (%)
 }
