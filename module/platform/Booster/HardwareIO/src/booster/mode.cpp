@@ -30,12 +30,15 @@
 
 #include "message/booster/BoosterModeState.hpp"
 
-namespace module::platform {
+namespace module::platform::Booster {
 
-    using b1API = booster::robot::b1;
+    namespace b1_booster = ::booster::robot::b1;
+
+    using booster::robot::RobotMode;
     using message::booster::BoosterModeState;
+    using message::booster::K1Mode;
 
-    void HardwareIO::change_mode(b1API::RobotMode robot_mode) {
+    void HardwareIO::change_mode(booster::robot::RobotMode robot_mode) {
         int32_t res = booster_client.ChangeMode(robot_mode);
         if (res != 0) {
             log<ERROR>("Failed to change mode:", res_code_to_string(res));
@@ -46,7 +49,7 @@ namespace module::platform {
     }
 
     void HardwareIO::publish_current_mode() {
-        b1API::GetModeResponse mode_response{};
+        b1_booster::GetModeResponse mode_response{};
         int32_t res = booster_client.GetMode(mode_response);
         if (res != 0) {
             log<WARN>("Failed to get current mode:", res_code_to_string(res));
@@ -56,7 +59,7 @@ namespace module::platform {
         // Any mode transition invalidates the odometry track, so zero the odometry whenever the mode
         // changes, regardless of which mode it changed to. Skip the first observation (kUnknown) as
         // startup already resets odometry explicitly.
-        if (current_mode != mode_response.mode_ && current_mode != b1API::RobotMode::kUnknown) {
+        if (current_mode != mode_response.mode_ && current_mode != RobotMode::kUnknown) {
             if (const int32_t reset_res = booster_client.ResetOdometry(); reset_res != 0) {
                 log<ERROR>("Failed to reset odometry on mode change:", res_code_to_string(reset_res));
             }
@@ -67,14 +70,16 @@ namespace module::platform {
 
         auto state = std::make_unique<BoosterModeState>();
         switch (mode_response.mode_) {
-            case b1API::RobotMode::kDamping: state->mode = b1API::K1Mode::DAMP; break;
-            case b1API::RobotMode::kPrepare: state->mode = b1API::K1Mode::PREP; break;
-            case b1API::RobotMode::kWalking: state->mode = b1API::K1Mode::WALK; break;
-            case b1API::RobotMode::kCustom: state->mode = b1API::K1Mode::CUSTOM; break;
-            case b1API::RobotMode::kSoccer: state->mode = b1API::K1Mode::SOCCER; break;
-            default: log<WARN>("Booster reported an unknown motion mode:", mode_response.mode_); return;
+            case RobotMode::kDamping: state->mode = K1Mode::DAMP; break;
+            case RobotMode::kPrepare: state->mode = K1Mode::PREP; break;
+            case RobotMode::kWalking: state->mode = K1Mode::WALK; break;
+            case RobotMode::kCustom: state->mode = K1Mode::CUSTOM; break;
+            case RobotMode::kSoccer: state->mode = K1Mode::SOCCER; break;
+            default:
+                log<WARN>("Booster reported an unknown motion mode:", static_cast<int>(mode_response.mode_));
+                return;
         }
         emit(std::move(state));
     }
 
-}  // namespace module::platform
+}  // namespace module::platform::Booster

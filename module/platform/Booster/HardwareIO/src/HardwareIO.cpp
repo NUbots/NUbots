@@ -30,6 +30,7 @@
 #include <booster/robot/channel/channel_factory.hpp>
 #include <booster/robot/common/robot_shared.hpp>
 #include <fmt/format.h>
+#include <vector>
 
 #include "extension/Configuration.hpp"
 
@@ -38,9 +39,10 @@
 
 namespace module::platform::Booster {
 
+    namespace b1_booster = ::booster::robot::b1;
+
     using booster::robot::ChannelFactory;
     using booster::robot::RobotMode;
-    using b1API = booster::robot::b1;
     using extension::Configuration;
     using message::booster::BoosterGetUp;
     using message::booster::BoosterHeadRot;
@@ -60,8 +62,12 @@ namespace module::platform::Booster {
             this->log_level      = config["log_level"].as<NUClear::LogLevel>();
             cfg.prep_settle_time = std::chrono::duration_cast<NUClear::clock::duration>(
                 std::chrono::duration<double>(config["prep_settle_time"].as<double>()));
-            cfg.servo_limits.head_pitch = config["servo_limits"]["pitch"];
-            cfg.servo_limits.head_yaw   = config["servo_limits"]["yaw"];
+            const auto pitch               = config["servo_limits"]["pitch"].as<std::vector<float>>();
+            const auto yaw                 = config["servo_limits"]["yaw"].as<std::vector<float>>();
+            cfg.servo_limits.head_pitch[0] = pitch[0];
+            cfg.servo_limits.head_pitch[1] = pitch[1];
+            cfg.servo_limits.head_yaw[0]   = yaw[0];
+            cfg.servo_limits.head_yaw[1]   = yaw[1];
         });
 
         on<Startup>().then([this]() {
@@ -74,7 +80,7 @@ namespace module::platform::Booster {
             publish_current_mode();
 
             if (int32_t res = booster_client.ResetOdometry(); res != 0) {
-                log<ERROR>(std::fmt::format("Failed to reset odometry on startup: {}", res_code_to_string(res)));
+                log<ERROR>("Failed to reset odometry on startup:", res_code_to_string(res));
             }
 
             low_state_channel = ChannelFactory::Instance()->CreateRecvChannel<booster_interface::msg::LowState>(
@@ -100,13 +106,14 @@ namespace module::platform::Booster {
 
             // The controller's full ROS odometry; rt/odometer_state above has only its planar pose
             ros_odometry_channel = ChannelFactory::Instance()->CreateRecvChannel<nav_msgs::msg::Odometry>(
-                b1API::kTopicRosOdometer,
+                b1_booster::kTopicRosOdometer,
                 [this](const void* msg) { ros_odometry_handler(msg); });
 
             low_cmd_channel =
                 ChannelFactory::Instance()->CreateSendChannel<booster_interface::msg::LowCmd>("rt/joint_ctrl");
 
-            kick_channel = ChannelFactory::Instance()->CreateSendChannel<brain::msg::Kick>(b1API::kTopicKickReference);
+            kick_channel =
+                ChannelFactory::Instance()->CreateSendChannel<brain::msg::Kick>(b1_booster::kTopicKickReference);
         });
 
         on<Shutdown>().then([this]() {
@@ -129,7 +136,7 @@ namespace module::platform::Booster {
                 ChannelFactory::Instance()->CloseReader("rt/odometer_state");
             }
             if (ros_odometry_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader(b1API::kTopicRosOdometer);
+                ChannelFactory::Instance()->CloseReader(b1_booster::kTopicRosOdometer);
             }
         });
 
@@ -143,13 +150,13 @@ namespace module::platform::Booster {
                 return;
             }
             last_walk_velocity = move.velocity;
-            log<DEBUG>(std::fmt::format("Sending move command with velocity: {}, {}, {}",
-                                        move.velocity.x(),
-                                        move.velocity.y(),
-                                        move.velocity.z()));
+            log<DEBUG>(fmt::format("Sending move command with velocity: {}, {}, {}",
+                                   move.velocity.x(),
+                                   move.velocity.y(),
+                                   move.velocity.z()));
             int32_t res = booster_client.Move(move.velocity.x(), move.velocity.y(), move.velocity.z());
             if (res != 0) {
-                log<ERROR>(std::fmt::format("Failed to move: {}", res_code_to_string(res)));
+                log<ERROR>("Failed to move:", res_code_to_string(res));
             }
         });
 
@@ -160,9 +167,12 @@ namespace module::platform::Booster {
             }
 
             // Clamp to the Booster SDK RotateHead limits (radians):
-            const Eigen::Vector2d rot(
-                utility::math::clamp(cfg.servo_limits.head_yaw[0], head.rot.x(), cfg.servo_limits.head_yaw[1]),
-                utility::math::clamp(cfg.servo_limits.head_pitch[0], head.rot.y(), cfg.servo_limits.head_pitch[1]));
+            const Eigen::Vector2d rot(utility::math::clamp(static_cast<double>(cfg.servo_limits.head_yaw[0]),
+                                                           head.rot.x(),
+                                                           static_cast<double>(cfg.servo_limits.head_yaw[1])),
+                                      utility::math::clamp(static_cast<double>(cfg.servo_limits.head_pitch[0]),
+                                                           head.rot.y(),
+                                                           static_cast<double>(cfg.servo_limits.head_pitch[1])));
 
             // Don't move if already in position
             if (rot.isApprox(last_head_rot)) {
@@ -171,17 +181,18 @@ namespace module::platform::Booster {
             last_head_rot = rot;
 
             // Send the command and check for errors
-            log<DEBUG>(std::fmt::format("Sending head rotation command with yaw={}, pitch={}", rot.x(), rot.y()));
+            log<DEBUG>(fmt::format("Sending head rotation command with yaw={}, pitch={}", rot.x(), rot.y()));
             const int32_t res = booster_client.RotateHead(rot.y(), rot.x());
             if (res != 0) {
-                log<ERROR>(std::fmt::format("Failed to rotate head: {}", res_code_to_string(res)));
+                log<ERROR>("Failed to rotate head:", res_code_to_string(res));
             }
         });
 
         on<Trigger<BoosterVisualKick>>().then([this](const BoosterVisualKick& kick) {
             // Use V1 unless V2 is requested
-            b1API::VisualKickVersion version =
-                kick.version == VisualKickVer::V2 ? b1API::VisualKickVersion::kV2 : b1API::VisualKickVersion::kV1;
+            b1_booster::VisualKickVersion version = kick.version == VisualKickVer::V2
+                                                        ? b1_booster::VisualKickVersion::kV2
+                                                        : b1_booster::VisualKickVersion::kV1;
             log<DEBUG>("Sending visual kick command: start=", kick.start, ", version={}", int(version));
             const int32_t res = booster_client.VisualKick(kick.start, version);
             if (res != 0) {
@@ -226,11 +237,11 @@ namespace module::platform::Booster {
             msg.robot_theta_to_field(kick.robot_theta_to_field);
             msg.power(kick.power);
 
-            log<DEBUG>(std::fmt::format("Sending kick reference: x={}, y={}, dir={}, power={}",
-                                        kick.x,
-                                        kick.y,
-                                        kick.dir,
-                                        kick.power));
+            log<DEBUG>(fmt::format("Sending kick reference: x={}, y={}, dir={}, power={}",
+                                   kick.x,
+                                   kick.y,
+                                   kick.dir,
+                                   kick.power));
             if (kick_channel == nullptr || !kick_channel->Write(&msg)) {
                 log<ERROR>("Failed to publish kick reference");
             }
@@ -249,19 +260,19 @@ namespace module::platform::Booster {
         });
 
         on<Trigger<BoosterMode>>().then([this](const BoosterMode& mode_msg) {
-            b1API::RobotMode robot_mode;
+            RobotMode robot_mode;
             switch (static_cast<int>(mode_msg.mode)) {
-                case b1API::K1Mode::DAMP: robot_mode = b1API::RobotMode::kDamping; break;
-                case b1API::K1Mode::PREP: robot_mode = b1API::RobotMode::kPrepare; break;
-                case b1API::K1Mode::WALK: robot_mode = b1API::RobotMode::kWalking; break;
-                case b1API::K1Mode::CUSTOM: robot_mode = b1API::RobotMode::kCustom; break;
-                case b1API::K1Mode::SOCCER: robot_mode = b1API::RobotMode::kSoccer; break;
-                default: robot_mode = b1API::RobotMode::kSoccer; break;
+                case K1Mode::DAMP: robot_mode = RobotMode::kDamping; break;
+                case K1Mode::PREP: robot_mode = RobotMode::kPrepare; break;
+                case K1Mode::WALK: robot_mode = RobotMode::kWalking; break;
+                case K1Mode::CUSTOM: robot_mode = RobotMode::kCustom; break;
+                case K1Mode::SOCCER: robot_mode = RobotMode::kSoccer; break;
+                default: robot_mode = RobotMode::kSoccer; break;
             }
 
             // Skip if the robot is already in the requested mode (avoids re-commanding and the
             // unnecessary stop-then-prep sequence when we're already in prep).
-            b1API::GetModeResponse current_mode{};
+            b1_booster::GetModeResponse current_mode{};
             if (booster_client.GetMode(current_mode) == 0 && current_mode.mode_ == robot_mode) {
                 log<DEBUG>("Booster is already in the requested mode, ignoring request");
                 prep_pending = false;
@@ -270,14 +281,14 @@ namespace module::platform::Booster {
 
             // Switching into prep mid-stride makes the robot fall, so first command the gait to stop
             // and only switch to prep once it has had time to come to a complete stop.
-            if (robot_mode == b1API::RobotMode::kPrepare) {
+            if (robot_mode == RobotMode::kPrepare) {
                 log<DEBUG>("Stopping the gait before switching to prep mode");
                 if (const int32_t res = booster_client.Move(0.0, 0.0, 0.0); res != 0) {
                     log<ERROR>("Failed to stop before prep:", res_code_to_string(res));
                 }
                 last_walk_velocity = Eigen::Vector3d::Zero();
                 prep_pending       = true;
-                emit<Scope::DELAY>(std::make_unique<b1API::EnterPrep>(), cfg.prep_settle_time);
+                emit<Scope::DELAY>(std::make_unique<EnterPrep>(), cfg.prep_settle_time);
                 return;
             }
 
@@ -286,13 +297,13 @@ namespace module::platform::Booster {
             change_mode(robot_mode);
         });
 
-        on<Trigger<b1API::EnterPrep>>().then([this] {
+        on<Trigger<EnterPrep>>().then([this] {
             // The switch may have been cancelled by another mode request while the gait was stopping
             if (!prep_pending) {
                 return;
             }
             prep_pending = false;
-            change_mode(b1API::RobotMode::kPrepare);
+            change_mode(RobotMode::kPrepare);
         });
 
         // Periodically poll the robot for its actual motion mode so the published BoosterModeState

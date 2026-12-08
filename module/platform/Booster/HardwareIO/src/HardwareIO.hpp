@@ -73,7 +73,7 @@ namespace module::platform::Booster {
             struct ServoLimits {
                 float head_pitch[2]{0, 0};
                 float head_yaw[2]{0, 0};
-            }
+            } servo_limits{};
 
         } cfg;
 
@@ -146,7 +146,7 @@ namespace module::platform::Booster {
         /// @brief Fill a RawSensors::Servo from a booster_interface::msg::MotorState
         /// @param servo The native raw Servo state information
         /// @param motor The Booster SDK motor state information
-        void fill_servo(RawSensors::Servo& servo, const booster_interface::msg::MotorState& motor);
+        void fill_servo(message::platform::RawSensors::Servo& servo, const booster_interface::msg::MotorState& motor);
 
     public:
         explicit HardwareIO(std::unique_ptr<NUClear::Environment> environment);

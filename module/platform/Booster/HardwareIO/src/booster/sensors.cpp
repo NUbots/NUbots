@@ -24,15 +24,15 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "HardwareIO.hpp"
-
 #include <booster/robot/b1/b1_api_const.hpp>
+
+#include "HardwareIO.hpp"
 
 #include "message/platform/RawSensors.hpp"
 
 namespace module::platform::Booster {
 
-    using b1API = booster::robot::b1;
+    namespace b1_booster = ::booster::robot::b1;
     using message::platform::RawSensors;
 
     void HardwareIO::battery_handler(const void* msg) {
@@ -91,36 +91,36 @@ namespace module::platform::Booster {
         // slots the enum labels kCrank{Up,Down}{Left,Right}.
         const auto& serial = low_msg->motor_state_serial();
 
-        auto fill_serial = [&](RawSensors::Servo& servo, b1API::JointIndexK1 idx) {
+        auto fill_serial = [&](RawSensors::Servo& servo, b1_booster::JointIndexK1 idx) {
             auto i = static_cast<size_t>(idx);
             if (i < serial.size()) {
                 fill_servo(servo, serial[i]);
             }
         };
 
-        fill_serial(sensors->servo.head_pan, b1API::JointIndexK1::kHeadYaw);
-        fill_serial(sensors->servo.head_tilt, b1API::JointIndexK1::kHeadPitch);
-        fill_serial(sensors->servo.l_shoulder_pitch, b1API::JointIndexK1::kLeftShoulderPitch);
-        fill_serial(sensors->servo.l_shoulder_roll, b1API::JointIndexK1::kLeftShoulderRoll);
-        fill_serial(sensors->servo.l_elbow, b1API::JointIndexK1::kLeftElbowPitch);
-        fill_serial(sensors->servo.l_elbow_yaw, b1API::JointIndexK1::kLeftElbowYaw);
-        fill_serial(sensors->servo.r_shoulder_pitch, b1API::JointIndexK1::kRightShoulderPitch);
-        fill_serial(sensors->servo.r_shoulder_roll, b1API::JointIndexK1::kRightShoulderRoll);
-        fill_serial(sensors->servo.r_elbow, b1API::JointIndexK1::kRightElbowPitch);
-        fill_serial(sensors->servo.r_elbow_yaw, b1API::JointIndexK1::kRightElbowYaw);
+        fill_serial(sensors->servo.head_pan, b1_booster::JointIndexK1::kHeadYaw);
+        fill_serial(sensors->servo.head_tilt, b1_booster::JointIndexK1::kHeadPitch);
+        fill_serial(sensors->servo.l_shoulder_pitch, b1_booster::JointIndexK1::kLeftShoulderPitch);
+        fill_serial(sensors->servo.l_shoulder_roll, b1_booster::JointIndexK1::kLeftShoulderRoll);
+        fill_serial(sensors->servo.l_elbow, b1_booster::JointIndexK1::kLeftElbowPitch);
+        fill_serial(sensors->servo.l_elbow_yaw, b1_booster::JointIndexK1::kLeftElbowYaw);
+        fill_serial(sensors->servo.r_shoulder_pitch, b1_booster::JointIndexK1::kRightShoulderPitch);
+        fill_serial(sensors->servo.r_shoulder_roll, b1_booster::JointIndexK1::kRightShoulderRoll);
+        fill_serial(sensors->servo.r_elbow, b1_booster::JointIndexK1::kRightElbowPitch);
+        fill_serial(sensors->servo.r_elbow_yaw, b1_booster::JointIndexK1::kRightElbowYaw);
 
-        fill_serial(sensors->servo.l_hip_pitch, b1API::JointIndexK1::kLeftHipPitch);
-        fill_serial(sensors->servo.l_hip_roll, b1API::JointIndexK1::kLeftHipRoll);
-        fill_serial(sensors->servo.l_hip_yaw, b1API::JointIndexK1::kLeftHipYaw);
-        fill_serial(sensors->servo.l_knee, b1API::JointIndexK1::kLeftKneePitch);
-        fill_serial(sensors->servo.l_ankle_pitch, b1API::JointIndexK1::kCrankUpLeft);   // L ankle pitch
-        fill_serial(sensors->servo.l_ankle_roll, b1API::JointIndexK1::kCrankDownLeft);  // L ankle roll
-        fill_serial(sensors->servo.r_hip_pitch, b1API::JointIndexK1::kRightHipPitch);
-        fill_serial(sensors->servo.r_hip_roll, b1API::JointIndexK1::kRightHipRoll);
-        fill_serial(sensors->servo.r_hip_yaw, b1API::JointIndexK1::kRightHipYaw);
-        fill_serial(sensors->servo.r_knee, b1API::JointIndexK1::kRightKneePitch);
-        fill_serial(sensors->servo.r_ankle_pitch, b1API::JointIndexK1::kCrankUpRight);   // R ankle pitch
-        fill_serial(sensors->servo.r_ankle_roll, b1API::JointIndexK1::kCrankDownRight);  // R ankle roll
+        fill_serial(sensors->servo.l_hip_pitch, b1_booster::JointIndexK1::kLeftHipPitch);
+        fill_serial(sensors->servo.l_hip_roll, b1_booster::JointIndexK1::kLeftHipRoll);
+        fill_serial(sensors->servo.l_hip_yaw, b1_booster::JointIndexK1::kLeftHipYaw);
+        fill_serial(sensors->servo.l_knee, b1_booster::JointIndexK1::kLeftKneePitch);
+        fill_serial(sensors->servo.l_ankle_pitch, b1_booster::JointIndexK1::kCrankUpLeft);   // L ankle pitch
+        fill_serial(sensors->servo.l_ankle_roll, b1_booster::JointIndexK1::kCrankDownLeft);  // L ankle roll
+        fill_serial(sensors->servo.r_hip_pitch, b1_booster::JointIndexK1::kRightHipPitch);
+        fill_serial(sensors->servo.r_hip_roll, b1_booster::JointIndexK1::kRightHipRoll);
+        fill_serial(sensors->servo.r_hip_yaw, b1_booster::JointIndexK1::kRightHipYaw);
+        fill_serial(sensors->servo.r_knee, b1_booster::JointIndexK1::kRightKneePitch);
+        fill_serial(sensors->servo.r_ankle_pitch, b1_booster::JointIndexK1::kCrankUpRight);   // R ankle pitch
+        fill_serial(sensors->servo.r_ankle_roll, b1_booster::JointIndexK1::kCrankDownRight);  // R ankle roll
 
         // Battery SOC (updated by battery_handler)
         {

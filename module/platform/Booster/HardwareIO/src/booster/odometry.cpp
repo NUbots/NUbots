@@ -33,9 +33,10 @@
 #include "message/booster/BoosterOdometry.hpp"
 #include "message/booster/BoosterOdometryTwist.hpp"
 
-namespace module::platform {
+namespace module::platform::Booster {
 
-    using b1API = booster::robot::b1;
+    namespace b1_booster = ::booster::robot::b1;
+
     using message::booster::BoosterFallDownState;
     using message::booster::BoosterOdometry;
     using message::booster::BoosterOdometryTwist;
@@ -57,10 +58,10 @@ namespace module::platform {
 
         // Which frames the controller publishes in is not documented, so leave a record of them
         if (!ros_odometry_frames_logged.exchange(true)) {
-            log<INFO>(std::fmt::format("Receiving {} odometry: pose in frame '{}', twist in frame '{}'",
-                                       b1API::kTopicRosOdometer,
-                                       odom->header().frame_id(),
-                                       odom->child_frame_id()));
+            log<INFO>(fmt::format("Receiving {} odometry: pose in frame '{}', twist in frame '{}'",
+                                  b1_booster::kTopicRosOdometer,
+                                  odom->header().frame_id(),
+                                  odom->child_frame_id()));
         }
 
         auto out            = std::make_unique<BoosterOdometryTwist>();
@@ -86,4 +87,4 @@ namespace module::platform {
         emit(std::move(out));
     }
 
-}  // namespace module::platform
+}  // namespace module::platform::Booster
