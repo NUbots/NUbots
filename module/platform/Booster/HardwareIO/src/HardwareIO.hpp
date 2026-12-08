@@ -67,7 +67,18 @@ namespace module::platform::Booster {
             /// @brief Time to wait after commanding the gait to stop before switching into prep mode,
             /// so the robot comes to a complete stop and does not fall from switching mid-stride
             NUClear::clock::duration prep_settle_time{};
+
+            /// @brief Physical limits of the servos to ensure robot safety
+            /// Each value is (min, max)
+            struct ServoLimits {
+                float head_pitch[2]{0, 0};
+                float head_yaw[2]{0, 0};
+            }
+
         } cfg;
+
+        /// @brief Internal event used to switch into prep mode once the gait has had time to stop.
+        struct EnterPrep {};
 
         /// @brief Whether a switch into prep mode is pending (waiting for the gait to stop). Used to
         /// cancel the deferred switch if another mode is requested in the meantime.
@@ -81,23 +92,23 @@ namespace module::platform::Booster {
             bool left   = false;
             bool middle = false;
             bool right  = false;
-        } buttons;
-        std::mutex buttons_mutex;
+        } buttons{};
+        std::mutex buttons_mutex{};
 
         float battery_soc = 0.0f;
-        std::mutex battery_mutex;
+        std::mutex battery_mutex{};
 
         Eigen::Vector3d last_walk_velocity = Eigen::Vector3d::Zero();
         Eigen::Vector2d last_head_rot      = Eigen::Vector2d::Zero();
 
-        booster::robot::ChannelPtr<booster_interface::msg::LowState> low_state_channel;
-        booster::robot::ChannelPtr<booster_interface::msg::BatteryState> battery_channel;
-        booster::robot::ChannelPtr<booster_interface::msg::FallDownState> fall_down_channel;
-        booster::robot::ChannelPtr<booster_interface::msg::ButtonEventMsg> button_event_channel;
-        booster::robot::ChannelPtr<booster_interface::msg::Odometer> odometer_channel;
-        booster::robot::ChannelPtr<nav_msgs::msg::Odometry> ros_odometry_channel;
-        booster::robot::ChannelPtr<booster_interface::msg::LowCmd> low_cmd_channel;
-        booster::robot::ChannelPtr<brain::msg::Kick> kick_channel;
+        booster::robot::ChannelPtr<booster_interface::msg::LowState> low_state_channel{};
+        booster::robot::ChannelPtr<booster_interface::msg::BatteryState> battery_channel{};
+        booster::robot::ChannelPtr<booster_interface::msg::FallDownState> fall_down_channel{};
+        booster::robot::ChannelPtr<booster_interface::msg::ButtonEventMsg> button_event_channel{};
+        booster::robot::ChannelPtr<booster_interface::msg::Odometer> odometer_channel{};
+        booster::robot::ChannelPtr<nav_msgs::msg::Odometry> ros_odometry_channel{};
+        booster::robot::ChannelPtr<booster_interface::msg::LowCmd> low_cmd_channel{};
+        booster::robot::ChannelPtr<brain::msg::Kick> kick_channel{};
 
         /// @brief Set once the frames of the first rt/odom message have been logged
         std::atomic<bool> ros_odometry_frames_logged{false};
@@ -131,6 +142,11 @@ namespace module::platform::Booster {
             }
             return out + " (" + std::to_string(res_code) + ")";
         }
+
+        /// @brief Fill a RawSensors::Servo from a booster_interface::msg::MotorState
+        /// @param servo The native raw Servo state information
+        /// @param motor The Booster SDK motor state information
+        void fill_servo(RawSensors::Servo& servo, const booster_interface::msg::MotorState& motor);
 
     public:
         explicit HardwareIO(std::unique_ptr<NUClear::Environment> environment);
