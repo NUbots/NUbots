@@ -28,7 +28,6 @@ syntax = "proto3";
 
 package message.input;
 
-import "message/platform/webots/messages.proto";
 import "google/protobuf/timestamp.proto";
 import "Vector.proto";
 import "Transform.proto";
@@ -63,6 +62,4 @@ message Image {
     /// World to camera Isometry3d transform
     iso3 Hcw  = 7;
     Lens lens = 8;
-    /// Ground truth data from webots
-    platform.webots.VisionGroundTruth vision_ground_truth = 9;
 }
