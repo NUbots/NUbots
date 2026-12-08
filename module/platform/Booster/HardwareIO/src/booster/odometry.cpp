@@ -24,9 +24,22 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include <booster/robot/b1/b1_api_const.hpp>
+#include <fmt/format.h>
+
 #include "HardwareIO.hpp"
 
+#include "message/booster/BoosterFallDownState.hpp"
+#include "message/booster/BoosterOdometry.hpp"
+#include "message/booster/BoosterOdometryTwist.hpp"
+
 namespace module::platform {
+
+    using b1API = booster::robot::b1;
+    using message::booster::BoosterFallDownState;
+    using message::booster::BoosterOdometry;
+    using message::booster::BoosterOdometryTwist;
+    using message::booster::FallDownStateType;
 
     void HardwareIO::odometer_handler(const void* msg) {
         const auto* odo_msg = static_cast<const booster_interface::msg::Odometer*>(msg);

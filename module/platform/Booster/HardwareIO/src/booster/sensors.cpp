@@ -26,7 +26,14 @@
  */
 #include "HardwareIO.hpp"
 
-namespace module::platform {
+#include <booster/robot/b1/b1_api_const.hpp>
+
+#include "message/platform/RawSensors.hpp"
+
+namespace module::platform::Booster {
+
+    using b1API = booster::robot::b1;
+    using message::platform::RawSensors;
 
     void HardwareIO::battery_handler(const void* msg) {
         const auto* bat_msg = static_cast<const booster_interface::msg::BatteryState*>(msg);
@@ -132,4 +139,4 @@ namespace module::platform {
         emit(std::move(sensors));
     }
 
-}  // namespace module::platform
+}  // namespace module::platform::Booster

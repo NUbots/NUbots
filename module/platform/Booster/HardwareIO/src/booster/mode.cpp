@@ -24,13 +24,13 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "HardwareIO.hpp"
-
 #include <booster/robot/b1/b1_api_const.hpp>
+
+#include "HardwareIO.hpp"
 
 #include "message/booster/BoosterModeState.hpp"
 
-namespace module::platform::Booster {
+namespace module::platform {
 
     using b1API = booster::robot::b1;
     using message::booster::BoosterModeState;
@@ -77,4 +77,4 @@ namespace module::platform::Booster {
         emit(std::move(state));
     }
 
-}  // namespace module::platform::Booster
+}  // namespace module::platform
