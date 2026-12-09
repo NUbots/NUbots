@@ -62,12 +62,8 @@ namespace module::platform::Booster {
             this->log_level      = config["log_level"].as<NUClear::LogLevel>();
             cfg.prep_settle_time = std::chrono::duration_cast<NUClear::clock::duration>(
                 std::chrono::duration<double>(config["prep_settle_time"].as<double>()));
-            const auto pitch               = config["servo_limits"]["pitch"].as<std::vector<float>>();
-            const auto yaw                 = config["servo_limits"]["yaw"].as<std::vector<float>>();
-            cfg.servo_limits.head_pitch[0] = pitch[0];
-            cfg.servo_limits.head_pitch[1] = pitch[1];
-            cfg.servo_limits.head_yaw[0]   = yaw[0];
-            cfg.servo_limits.head_yaw[1]   = yaw[1];
+            cfg.servo_limits.head_pitch = config["servo_limits"]["pitch"].as<std::vector<double>>();
+            cfg.servo_limits.head_yaw   = config["servo_limits"]["yaw"].as<std::vector<double>>();
         });
 
         on<Startup>().then([this]() {
@@ -167,12 +163,9 @@ namespace module::platform::Booster {
             }
 
             // Clamp to the Booster SDK RotateHead limits (radians):
-            const Eigen::Vector2d rot(utility::math::clamp(static_cast<double>(cfg.servo_limits.head_yaw[0]),
-                                                           head.rot.x(),
-                                                           static_cast<double>(cfg.servo_limits.head_yaw[1])),
-                                      utility::math::clamp(static_cast<double>(cfg.servo_limits.head_pitch[0]),
-                                                           head.rot.y(),
-                                                           static_cast<double>(cfg.servo_limits.head_pitch[1])));
+            const Eigen::Vector2d rot(
+                utility::math::clamp(cfg.servo_limits.head_yaw[0], head.rot.x(), cfg.servo_limits.head_yaw[1]),
+                utility::math::clamp(cfg.servo_limits.head_pitch[0], head.rot.y(), cfg.servo_limits.head_pitch[1]));
 
             // Don't move if already in position
             if (rot.isApprox(last_head_rot)) {

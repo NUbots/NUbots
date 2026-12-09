@@ -33,6 +33,7 @@ import "Matrix.proto";
 import "Neutron.proto";
 import "Vector.proto";
 import "Transform.proto";
+import "message/platform/RawSensors.proto";
 
 message Sensors {
     /// Known Booster servo information
@@ -53,13 +54,6 @@ message Sensors {
         float  temperature          = 8;   // [-100, 150]
         uint32 packet_loss          = 9;   // Packet loss count
         uint32 comm_freq            = 10;  // Frequency of communications [0-800]
-    }
-
-    /// In Docker: /usr/local/include/booster/idl/b1/BatteryState.h
-    message Battery {
-        float voltage = 1;
-        float current = 2;
-        float soc  = 3; // state-of-charge
     }
 
     /// Button information
@@ -93,7 +87,7 @@ message Sensors {
     /// Set of buttons on the robot
     repeated Button button = 6;
 
-    Battery battery = 7;
+    platform.RawSensors.Battery battery = 7;
 
     /// Inertia tensor measured in particle space and relative to the CoM of the particle
     mat3 inertia_tensor = 11;

@@ -54,7 +54,7 @@ message RawSensors {
     message Battery {
         float voltage = 1;
         float current = 2;
-        float soc  = 3; // state-of-charge
+        float soc     = 3;  // state-of-charge
     }
 
     /// Known Booster servo information

@@ -24,6 +24,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+
 #include <booster/robot/b1/b1_api_const.hpp>
 
 #include "HardwareIO.hpp"
@@ -46,8 +47,8 @@ namespace module::platform::Booster {
     void HardwareIO::button_event_handler(const void* msg) {
         const auto* btn_msg = static_cast<const booster_interface::msg::ButtonEventMsg*>(msg);
         const bool pressed  = (btn_msg->event() == booster_interface::msg::PRESS_DOWN
-                               || btn_msg->event() == booster_interface::msg::LONG_PRESS_START
-                               || btn_msg->event() == booster_interface::msg::LONG_PRESS_HOLD);
+                              || btn_msg->event() == booster_interface::msg::LONG_PRESS_START
+                              || btn_msg->event() == booster_interface::msg::LONG_PRESS_HOLD);
 
         std::lock_guard<std::mutex> lock(buttons_mutex);
         switch (btn_msg->button()) {
@@ -124,7 +125,7 @@ namespace module::platform::Booster {
         fill_serial(sensors->servo.r_ankle_pitch, b1_booster::JointIndexK1::kCrankUpRight);   // R ankle pitch
         fill_serial(sensors->servo.r_ankle_roll, b1_booster::JointIndexK1::kCrankDownRight);  // R ankle roll
 
-        // Battery SOC (updated by battery_handler)
+        // Battery SoC, voltage and current (updated by battery_handler)
         {
             std::lock_guard<std::mutex> lock(battery_mutex);
             sensors->battery = battery;

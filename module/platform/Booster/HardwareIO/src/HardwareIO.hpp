@@ -38,11 +38,11 @@
 #include <booster/idl/nav_msgs/Odometry.h>
 #include <booster/robot/b1/b1_loco_client.hpp>
 #include <booster/robot/channel/channel_factory.hpp>
-#include <mutex>
 #include <nuclear>
 #include <string>
 
 #include "extension/Behaviour.hpp"
+#include "extension/BoosterTopic.hpp"
 
 #include "message/booster/BoosterFallDownState.hpp"
 #include "message/booster/BoosterGetUp.hpp"
@@ -71,15 +71,23 @@ namespace module::platform::Booster {
             /// @brief Physical limits of the servos to ensure robot safety
             /// Each value is (min, max)
             struct ServoLimits {
-                float head_pitch[2]{0, 0};
-                float head_yaw[2]{0, 0};
+                std::vector<double> head_pitch{0, 0};
+                std::vector<double> head_yaw{0, 0};
             } servo_limits{};
 
         } cfg;
 
+        /// @brief The state of the robot's buttons, built up from button events and emitted on each change
+        struct Buttons {
+            bool left   = false;
+            bool middle = false;
+            bool right  = false;
+        };
+        /// @brief Working copy of the button state, only touched by the (synced) button event reaction
+        Buttons buttons{};
+
         /// @brief Internal event used to switch into prep mode once the gait has had time to stop.
         struct EnterPrep {};
-
         /// @brief Whether a switch into prep mode is pending (waiting for the gait to stop). Used to
         /// cancel the deferred switch if another mode is requested in the meantime.
         bool prep_pending = false;
@@ -88,49 +96,61 @@ namespace module::platform::Booster {
         /// movement/look commands while the robot is in prep mode (where it must not move).
         booster::robot::RobotMode current_mode = booster::robot::RobotMode::kUnknown;
 
-        struct Buttons {
-            bool left   = false;
-            bool middle = false;
-            bool right  = false;
-        } buttons{};
-        std::mutex buttons_mutex{};
-
-        message::platform::RawSensors::Battery battery{};
-        std::mutex battery_mutex{};
-
+        /// @brief The last commanded walk velocity, used to avoid requesting the same velocity
         Eigen::Vector3d last_walk_velocity = Eigen::Vector3d::Zero();
-        Eigen::Vector2d last_head_rot      = Eigen::Vector2d::Zero();
+        /// @brief The last commanded head rotation, used to avoid requesting the same rotation
+        Eigen::Vector2d last_head_rot = Eigen::Vector2d::Zero();
 
-        booster::robot::ChannelPtr<booster_interface::msg::LowState> low_state_channel{};
-        booster::robot::ChannelPtr<booster_interface::msg::BatteryState> battery_channel{};
-        booster::robot::ChannelPtr<booster_interface::msg::FallDownState> fall_down_channel{};
-        booster::robot::ChannelPtr<booster_interface::msg::ButtonEventMsg> button_event_channel{};
-        booster::robot::ChannelPtr<booster_interface::msg::Odometer> odometer_channel{};
-        booster::robot::ChannelPtr<nav_msgs::msg::Odometry> ros_odometry_channel{};
+        /// @brief Channels for sending messages to the Booster SDK
         booster::robot::ChannelPtr<booster_interface::msg::LowCmd> low_cmd_channel{};
         booster::robot::ChannelPtr<brain::msg::Kick> kick_channel{};
 
         /// @brief Set once the frames of the first rt/odom message have been logged
         std::atomic<bool> ros_odometry_frames_logged{false};
 
-        booster::robot::b1::B1LocoClient booster_client;
+        /// @brief The Booster SDK client used to send commands to the robot
+        booster::robot::b1::B1LocoClient booster_client{};
 
-        void low_state_handler(const void* msg);
-        void fall_down_handler(const void* msg);
-        void battery_handler(const void* msg);
-        void button_event_handler(const void* msg);
-        void odometer_handler(const void* msg);
-        void ros_odometry_handler(const void* msg);
+        /// @brief Subscribe to the Booster SDK topics, converting their messages into NUClear messages
+        void subscribe();
 
-        /// Query the robot's current motion mode from the SDK and publish it as a BoosterModeState so
-        /// other modules can read the actual mode the robot is in.
+        /// @brief Convert the SDK's low-level state into RawSensors and emit it
+        /// @param msg The low-level state message
+        /// @param battery The latest battery state, or nullptr if none has been received
+        /// @param buttons The latest button state, or nullptr if no button has been pressed
+        void low_state_handler(const booster_interface::msg::LowState& msg,
+                               const std::shared_ptr<const booster_interface::msg::BatteryState>& battery,
+                               const std::shared_ptr<const Buttons>& buttons);
+
+        /// @brief Update the button state from a button event and emit it
+        /// @param msg The button event message
+        void button_event_handler(const booster_interface::msg::ButtonEventMsg& msg);
+
+        /// @brief Convert the SDK's fall down state into a BoosterFallDownState and emit it
+        /// @param msg The fall down state message
+        void fall_down_handler(const booster_interface::msg::FallDownState& msg);
+
+        /// @brief Convert the SDK's odometer pose into a BoosterOdometry and emit it
+        /// @param msg The odometer message
+        void odometer_handler(const booster_interface::msg::Odometer& msg);
+
+        /// @brief Convert the controller's ROS odometry into a BoosterOdometryTwist and emit it
+        /// @param msg The ROS odometry message
+        void ros_odometry_handler(const nav_msgs::msg::Odometry& msg);
+
+        /// @brief Query the robot's current motion mode from the SDK
+        /// Used to publish it as a BoosterModeState so that other modules can read the actual mode the robot is in.
         void publish_current_mode();
 
-        /// Change the robot's motion mode and publish the resulting mode.
+        /// @brief Change the robot's motion mode and publish the resulting mode.
+        /// @param robot_mode The new robot mode
         void change_mode(booster::robot::RobotMode robot_mode);
 
+        /// @brief Convert a Booster SDK result code into a human-readable string
+        /// @param res_code The result code to convert
+        /// @return A human-readable string describing the result code
         static std::string res_code_to_string(int32_t res_code) {
-            std::string out;
+            std::string out = "";
             switch (res_code) {
                 case 0: out = "Success"; break;
                 case 100: out = "Request timed out"; break;
