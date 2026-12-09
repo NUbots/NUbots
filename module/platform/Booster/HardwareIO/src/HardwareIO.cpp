@@ -43,6 +43,12 @@ namespace module::platform::Booster {
 
     using booster::robot::ChannelFactory;
     using booster::robot::RobotMode;
+    using booster_interface::msg::BatteryState;
+    using booster_interface::msg::ButtonEventMsg;
+    using booster_interface::msg::FallDownState;
+    using booster_interface::msg::LowState;
+    using booster_interface::msg::Odometer;
+    using extension::BoosterTopic;
     using extension::Configuration;
     using message::booster::BoosterGetUp;
     using message::booster::BoosterHeadRot;
@@ -79,31 +85,37 @@ namespace module::platform::Booster {
                 log<ERROR>("Failed to reset odometry on startup:", res_code_to_string(res));
             }
 
-            low_state_channel = ChannelFactory::Instance()->CreateRecvChannel<booster_interface::msg::LowState>(
-                "rt/low_state",
-                [this](const void* msg) { low_state_handler(msg); });
+            // Subscribe after the odometry reset so we don't emit odometry from before it
+            // Each reader is closed automatically when HardwareIO is destroyed
+            on<BoosterTopic<LowState>, Optional<With<BatteryState>>, Optional<With<Buttons>>>("rt/low_state")
+                .then("Low State",
+                      [this](const LowState& msg,
+                             const std::shared_ptr<const BatteryState>& battery,
+                             const std::shared_ptr<const Buttons>& buttons) {
+                          // Emits RawSensors
+                          low_state_handler(msg, battery, buttons);
+                      });
 
-            battery_channel = ChannelFactory::Instance()->CreateRecvChannel<booster_interface::msg::BatteryState>(
-                "rt/battery_state",
-                [this](const void* msg) { battery_handler(msg); });
+            // Re-emit the battery state so the low state reaction can read the latest one
+            on<BoosterTopic<BatteryState>>("rt/battery_state").then("Battery State", [this](const BatteryState& msg) {
+                emit(std::make_unique<BatteryState>(msg));
+            });
 
-            fall_down_channel = ChannelFactory::Instance()->CreateRecvChannel<booster_interface::msg::FallDownState>(
-                "rt/fall_down",
-                [this](const void* msg) { fall_down_handler(msg); });
+            // Sync so button events are applied one at a time and in order
+            on<BoosterTopic<ButtonEventMsg>, Sync<Buttons>>("rt/button_event")
+                .then("Button Event", [this](const ButtonEventMsg& msg) { button_event_handler(msg); });
 
-            button_event_channel =
-                ChannelFactory::Instance()->CreateRecvChannel<booster_interface::msg::ButtonEventMsg>(
-                    "rt/button_event",
-                    [this](const void* msg) { button_event_handler(msg); });
+            on<BoosterTopic<FallDownState>>("rt/fall_down").then("Fall Down State", [this](const FallDownState& msg) {
+                fall_down_handler(msg);
+            });
 
-            odometer_channel = ChannelFactory::Instance()->CreateRecvChannel<booster_interface::msg::Odometer>(
-                "rt/odometer_state",
-                [this](const void* msg) { odometer_handler(msg); });
+            on<BoosterTopic<Odometer>>("rt/odometer_state").then("Odometer", [this](const Odometer& msg) {
+                odometer_handler(msg);
+            });
 
-            // The controller's full ROS odometry; rt/odometer_state above has only its planar pose
-            ros_odometry_channel = ChannelFactory::Instance()->CreateRecvChannel<nav_msgs::msg::Odometry>(
-                b1_booster::kTopicRosOdometer,
-                [this](const void* msg) { ros_odometry_handler(msg); });
+            // The controller's full ROS odometry; rt/odometer_state has only its planar pose
+            on<BoosterTopic<nav_msgs::msg::Odometry>>(b1_booster::kTopicRosOdometer)
+                .then("ROS Odometry", [this](const nav_msgs::msg::Odometry& msg) { ros_odometry_handler(msg); });
 
             low_cmd_channel =
                 ChannelFactory::Instance()->CreateSendChannel<booster_interface::msg::LowCmd>("rt/joint_ctrl");
@@ -112,29 +124,7 @@ namespace module::platform::Booster {
                 ChannelFactory::Instance()->CreateSendChannel<brain::msg::Kick>(b1_booster::kTopicKickReference);
         });
 
-        on<Shutdown>().then([this]() {
-            booster_client.ChangeMode(RobotMode::kPrepare);
-
-            log<INFO>("Closing HardwareIO channels");
-            if (low_state_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader("rt/low_state");
-            }
-            if (battery_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader("rt/battery_state");
-            }
-            if (fall_down_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader("rt/fall_down");
-            }
-            if (button_event_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader("rt/button_event");
-            }
-            if (odometer_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader("rt/odometer_state");
-            }
-            if (ros_odometry_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader(b1_booster::kTopicRosOdometer);
-            }
-        });
+        on<Shutdown>().then([this]() { booster_client.ChangeMode(RobotMode::kPrepare); });
 
         on<Trigger<BoosterWalk>>().then([this](const BoosterWalk& move) {
             // The robot must not move in prep mode, so drop walk commands while in (or entering) prep.

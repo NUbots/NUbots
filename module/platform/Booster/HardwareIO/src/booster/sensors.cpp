@@ -36,27 +36,18 @@ namespace module::platform::Booster {
     namespace b1_booster = ::booster::robot::b1;
     using message::platform::RawSensors;
 
-    void HardwareIO::battery_handler(const void* msg) {
-        const auto* bat_msg = static_cast<const booster_interface::msg::BatteryState*>(msg);
-        std::lock_guard<std::mutex> lock(battery_mutex);
-        battery.soc     = bat_msg->soc();
-        battery.voltage = bat_msg->voltage();
-        battery.current = bat_msg->current();
-    }
+    void HardwareIO::button_event_handler(const booster_interface::msg::ButtonEventMsg& msg) {
+        const bool pressed = (msg.event() == booster_interface::msg::PRESS_DOWN
+                              || msg.event() == booster_interface::msg::LONG_PRESS_START
+                              || msg.event() == booster_interface::msg::LONG_PRESS_HOLD);
 
-    void HardwareIO::button_event_handler(const void* msg) {
-        const auto* btn_msg = static_cast<const booster_interface::msg::ButtonEventMsg*>(msg);
-        const bool pressed  = (btn_msg->event() == booster_interface::msg::PRESS_DOWN
-                              || btn_msg->event() == booster_interface::msg::LONG_PRESS_START
-                              || btn_msg->event() == booster_interface::msg::LONG_PRESS_HOLD);
-
-        std::lock_guard<std::mutex> lock(buttons_mutex);
-        switch (btn_msg->button()) {
+        switch (msg.button()) {
             case 0: buttons.left = pressed; break;
             case 1: buttons.middle = pressed; break;
             case 2: buttons.right = pressed; break;
-            default: break;
+            default: return;
         }
+        emit(std::make_unique<Buttons>(buttons));
     }
 
     void HardwareIO::fill_servo(RawSensors::Servo& servo, const booster_interface::msg::MotorState& motor) {
@@ -71,14 +62,15 @@ namespace module::platform::Booster {
         servo.comm_freq            = motor.reserve()[1];
     }
 
-    void HardwareIO::low_state_handler(const void* msg) {
-        const auto* low_msg = static_cast<const booster_interface::msg::LowState*>(msg);
+    void HardwareIO::low_state_handler(const booster_interface::msg::LowState& msg,
+                                       const std::shared_ptr<const booster_interface::msg::BatteryState>& battery,
+                                       const std::shared_ptr<const Buttons>& buttons) {
 
         auto sensors       = std::make_unique<RawSensors>();
         sensors->timestamp = NUClear::clock::now();
 
         // IMU
-        const auto& imu            = low_msg->imu_state();
+        const auto& imu            = msg.imu_state();
         sensors->accelerometer.x() = imu.acc()[0];
         sensors->accelerometer.y() = imu.acc()[1];
         sensors->accelerometer.z() = imu.acc()[2];
@@ -92,7 +84,7 @@ namespace module::platform::Booster {
         // Read joint-space feedback from the serial chain (the SDK converts the parallel ankle
         // mechanism for us). Indices match the JointIndex enum directly; the ankles occupy the
         // slots the enum labels kCrank{Up,Down}{Left,Right}.
-        const auto& serial = low_msg->motor_state_serial();
+        const auto& serial = msg.motor_state_serial();
 
         auto fill_serial = [&](RawSensors::Servo& servo, b1_booster::JointIndexK1 idx) {
             auto i = static_cast<size_t>(idx);
@@ -125,18 +117,18 @@ namespace module::platform::Booster {
         fill_serial(sensors->servo.r_ankle_pitch, b1_booster::JointIndexK1::kCrankUpRight);   // R ankle pitch
         fill_serial(sensors->servo.r_ankle_roll, b1_booster::JointIndexK1::kCrankDownRight);  // R ankle roll
 
-        // Battery SoC, voltage and current (updated by battery_handler)
-        {
-            std::lock_guard<std::mutex> lock(battery_mutex);
-            sensors->battery = battery;
+        // Latest battery state of charge, voltage and current
+        if (battery != nullptr) {
+            sensors->battery.soc     = battery->soc();
+            sensors->battery.voltage = battery->voltage();
+            sensors->battery.current = battery->current();
         }
 
-        // Buttons (updated by button_event_handler)
-        {
-            std::lock_guard<std::mutex> lock(buttons_mutex);
-            sensors->buttons.left   = buttons.left;
-            sensors->buttons.middle = buttons.middle;
-            sensors->buttons.right  = buttons.right;
+        // Latest button state
+        if (buttons != nullptr) {
+            sensors->buttons.left   = buttons->left;
+            sensors->buttons.middle = buttons->middle;
+            sensors->buttons.right  = buttons->right;
         }
 
         emit(std::move(sensors));

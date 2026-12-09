@@ -43,48 +43,45 @@ namespace module::platform::Booster {
     using message::booster::BoosterOdometryTwist;
     using message::booster::FallDownStateType;
 
-    void HardwareIO::odometer_handler(const void* msg) {
-        const auto* odo_msg = static_cast<const booster_interface::msg::Odometer*>(msg);
-        auto out            = std::make_unique<BoosterOdometry>();
-        out->x              = odo_msg->x();
-        out->y              = odo_msg->y();
-        out->theta          = odo_msg->theta();
+    void HardwareIO::odometer_handler(const booster_interface::msg::Odometer& msg) {
+        auto out   = std::make_unique<BoosterOdometry>();
+        out->x     = msg.x();
+        out->y     = msg.y();
+        out->theta = msg.theta();
         log<DEBUG>("Received odometry: x={}, y={}, theta={}", out->x, out->y, out->theta);
         emit(out);
     }
 
-    void HardwareIO::ros_odometry_handler(const void* msg) {
-        const auto* odom  = static_cast<const nav_msgs::msg::Odometry*>(msg);
-        const auto& twist = odom->twist().twist();
+    void HardwareIO::ros_odometry_handler(const nav_msgs::msg::Odometry& msg) {
+        const auto& twist = msg.twist().twist();
 
         // Which frames the controller publishes in is not documented, so leave a record of them
         if (!ros_odometry_frames_logged.exchange(true)) {
             log<INFO>(fmt::format("Receiving {} odometry: pose in frame '{}', twist in frame '{}'",
                                   b1_booster::kTopicRosOdometer,
-                                  odom->header().frame_id(),
-                                  odom->child_frame_id()));
+                                  msg.header().frame_id(),
+                                  msg.child_frame_id()));
         }
 
         auto out            = std::make_unique<BoosterOdometryTwist>();
         out->timestamp      = NUClear::clock::now();
         out->linear         = Eigen::Vector3d(twist.linear().x(), twist.linear().y(), twist.linear().z());
         out->angular        = Eigen::Vector3d(twist.angular().x(), twist.angular().y(), twist.angular().z());
-        out->frame_id       = odom->header().frame_id();
-        out->child_frame_id = odom->child_frame_id();
+        out->frame_id       = msg.header().frame_id();
+        out->child_frame_id = msg.child_frame_id();
         emit(out);
     }
 
-    void HardwareIO::fall_down_handler(const void* msg) {
-        const auto* fd_msg = static_cast<const booster_interface::msg::FallDownState*>(msg);
-        auto out           = std::make_unique<BoosterFallDownState>();
-        switch (fd_msg->fall_down_state()) {
+    void HardwareIO::fall_down_handler(const booster_interface::msg::FallDownState& msg) {
+        auto out = std::make_unique<BoosterFallDownState>();
+        switch (msg.fall_down_state()) {
             case booster_interface::msg::IS_READY: out->fall_down_state = FallDownStateType::IS_READY; break;
             case booster_interface::msg::IS_FALLING: out->fall_down_state = FallDownStateType::IS_FALLING; break;
             case booster_interface::msg::HAS_FALLEN: out->fall_down_state = FallDownStateType::HAS_FALLEN; break;
             case booster_interface::msg::IS_GETTING_UP: out->fall_down_state = FallDownStateType::IS_GETTING_UP; break;
             default: out->fall_down_state = FallDownStateType::IS_READY; break;
         }
-        out->is_recovery_available = fd_msg->is_recovery_available();
+        out->is_recovery_available = msg.is_recovery_available();
         emit(std::move(out));
     }
 
