@@ -6,12 +6,9 @@ Emits a `message::input::Sensors` message based on input from the K1's odometry 
 
 ## Usage
 
-When installed, it subscribes to the head pose DDS topic at startup and reacts to incoming
+When installed, it subscribes to the head pose DDS topic (`rt/head_pose`) and reacts to incoming
 `message::platform::RawSensors` to build and emit a
 `message::input::Sensors` each tick along with the odometry from the K1. Button edge transitions are also detected and emitted as separate messages.
-
-The head pose reader is also created once at startup; changing `head_pose.topic` in config after that requires a
-restart to take effect.
 
 ## Consumes
 
