@@ -1,0 +1,146 @@
+log_level: INFO
+
+# booster_mjlab goalkeeper policy (task Mjlab-Goalkeeper-Flat-DA-Booster-K1), exported with the stock
+# booster_mjlab exporter: input obs [1, 88], output actions [1, 22]. See README.md for the layout.
+model_path: "k1_goalkeeper.onnx"
+
+# Inference device: cpu, or gpu for TensorRT with a CPU fallback
+device: cpu
+
+# Seconds to blend from the measured pose into the policy target when the task starts
+handoff_blend: 0.3
+
+# Projected gravity from the IMU attitude (RawSensors.imu_rpy), as in training. false uses Sensors.Htw.
+gravity_from_imu: true
+
+# The look skills own the head (BoosterHeadRot); tracked with these gains, as in training
+head:
+  kp: 10.0
+  kd: 0.5
+
+ball:
+  # xy in the robot heading frame / scale, clipped to +-clip (the training contract)
+  scale: 3.0
+  clip: 2.0
+  # The held ball this many 50 Hz ticks ago is appended (0.1, 0.2, 0.3 s)
+  history_ticks: [5, 10, 15]
+  # BallLocalisation's teammate-average fallback has confidence 0; the policy only ever saw its own camera
+  ignore_team_ball: true
+  # Robot-frame ball assumed until the first measurement (m)
+  default: [3.0, 0.0]
+
+goal_pose:
+  # A Field older than this (s) counts as not localised: the pose inputs are then all zero
+  field_timeout: 1.0
+  # Only feed the pose while Field.localised is true
+  require_localised: true
+
+# Training-time actuation, copied from Walk.yaml (the keeper is fine-tuned from that walk)
+action_scale: 1.0
+kp:
+  [
+    4.0,
+    4.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    80.0,
+    80.0,
+    80.0,
+    80.0,
+    50.0,
+    50.0,
+    80.0,
+    80.0,
+    80.0,
+    80.0,
+    50.0,
+    50.0,
+  ]
+kd: [0.25, 0.25, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 4.0, 4.0, 4.0, 4.0, 2.0, 2.0, 4.0, 4.0, 4.0, 4.0, 2.0, 2.0]
+# 0.25 * effort_limit / kp
+action_scale_joint:
+  [
+    0.375,
+    0.375,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.2125,
+    0.2375,
+    0.11968750,
+    0.35,
+    0.1915,
+    0.1915,
+    0.2125,
+    0.2375,
+    0.11968750,
+    0.35,
+    0.1915,
+    0.1915,
+  ]
+
+# Training keyframe (booster_mjlab HOME_KEYFRAME)
+default_pose: [0, 0, 0, -1.4, 0, -0.4, 0, 1.4, 0, 0.4, -0.4, 0, 0, 0.8, -0.4, 0, -0.4, 0, 0, 0.8, -0.4, 0]
+
+# Joint ranges the commanded position is clamped to: the booster_mjlab k1.xml ranges, with a tighter hip pitch
+joint_lower:
+  [
+    -1.000,
+    -0.349,
+    -3.316,
+    -1.740,
+    -2.270,
+    -2.440,
+    -3.316,
+    -1.570,
+    -2.270,
+    0.000,
+    -1.800,
+    -0.400,
+    -1.000,
+    0.000,
+    -0.870,
+    -0.345,
+    -1.800,
+    -1.570,
+    -1.000,
+    0.000,
+    -0.870,
+    -0.345,
+  ]
+joint_upper:
+  [
+    1.000,
+    0.855,
+    1.220,
+    1.570,
+    2.270,
+    0.000,
+    1.220,
+    1.740,
+    2.270,
+    2.440,
+    1.570,
+    1.570,
+    1.000,
+    2.230,
+    0.345,
+    0.345,
+    1.570,
+    0.400,
+    1.000,
+    2.230,
+    0.345,
+    0.345,
+  ]

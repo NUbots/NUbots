@@ -31,6 +31,7 @@
 
 #include "extension/Configuration.hpp"
 
+#include "message/input/NUSimBallCommand.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
@@ -42,6 +43,8 @@ namespace module::input {
 
     using booster::robot::ChannelFactory;
     using extension::Configuration;
+    using message::input::NUSimBallCommand;
+    using message::input::NUSimGroundTruthState;
     using message::input::Sensors;
     using message::localisation::Ball;
     using message::localisation::Field;
@@ -60,8 +63,9 @@ namespace module::input {
             cfg.warning_period     = config["warning_period"].as<double>();
             // The DDS readers are created once at startup, so the topics only apply then
             if (robot_channel == nullptr) {
-                cfg.robot_topic = config["robot_topic"].as<std::string>();
-                cfg.ball_topic  = config["ball_topic"].as<std::string>();
+                cfg.robot_topic   = config["robot_topic"].as<std::string>();
+                cfg.ball_topic    = config["ball_topic"].as<std::string>();
+                cfg.command_topic = config["command_topic"].as<std::string>();
             }
         });
 
@@ -90,13 +94,44 @@ namespace module::input {
                     vBs << v.x(), v.y(), v.z();
                     ball_time = NUClear::clock::now();
                 });
+            command_channel = ChannelFactory::Instance()->CreateSendChannel<nav_msgs::msg::Odometry>(cfg.command_topic);
             log<INFO>("Listening for NUSim ground truth on", cfg.robot_topic, "and", cfg.ball_topic);
+        });
+
+        // Forward ball commands to NUSim (tools that place and roll the ball, e.g. tools::KeeperShotBenchmark)
+        on<Trigger<NUSimBallCommand>, Sync<NUSimGroundTruth>>().then([this](const NUSimBallCommand& cmd) {
+            if (command_channel == nullptr) {
+                log<WARN>("Ball command before the NUSim channels were created, dropped");
+                return;
+            }
+            nav_msgs::msg::Odometry odom;
+            odom.header().frame_id(cmd.frame == NUSimBallCommand::Frame::ROBOT ? "robot" : "world");
+            odom.child_frame_id(cmd.rolling ? "rolling" : "");
+            odom.pose().pose().position().x(cmd.position.x());
+            odom.pose().pose().position().y(cmd.position.y());
+            odom.pose().pose().position().z(cmd.position.z());
+            odom.pose().pose().orientation().w(1.0);
+            odom.pose().pose().orientation().x(0.0);
+            odom.pose().pose().orientation().y(0.0);
+            odom.pose().pose().orientation().z(0.0);
+            odom.twist().twist().linear().x(cmd.velocity.x());
+            odom.twist().twist().linear().y(cmd.velocity.y());
+            odom.twist().twist().linear().z(cmd.velocity.z());
+            odom.twist().twist().angular().x(0.0);
+            odom.twist().twist().angular().y(0.0);
+            odom.twist().twist().angular().z(0.0);
+            if (!command_channel->Write(&odom)) {
+                log<WARN>("Failed to write the ball command to", cfg.command_topic);
+            }
         });
 
         on<Shutdown>().then([this] {
             if (robot_channel != nullptr) {
                 ChannelFactory::Instance()->CloseReader(cfg.robot_topic);
                 ChannelFactory::Instance()->CloseReader(cfg.ball_topic);
+            }
+            if (command_channel != nullptr) {
+                ChannelFactory::Instance()->CloseWriter(cfg.command_topic);
             }
         });
 
@@ -120,6 +155,17 @@ namespace module::input {
                     ball_received  = ball_time;
                     robot_fresh    = now - robot_received < timeout;
                     ball_fresh     = now - ball_received < timeout;
+                }
+
+                // Raw truth in NUSim's world, for tools that score against it
+                if (robot_fresh || ball_fresh) {
+                    auto state         = std::make_unique<NUSimGroundTruthState>();
+                    state->rBSs        = ball_position;
+                    state->vBs         = ball_velocity;
+                    state->Hst         = torso;
+                    state->ball_fresh  = ball_fresh;
+                    state->robot_fresh = robot_fresh;
+                    emit(state);
                 }
 
                 if (cfg.ground_truth) {
