@@ -125,11 +125,14 @@ namespace module::strategy::play_ball {
         double pickup_max_ball_speed = 1.0;
 
         /// A pass rolling in: faster than this, coming closer, passing within incoming_radius of the robot within
-        /// incoming_horizon seconds, from no further than incoming_max_distance
+        /// incoming_horizon seconds, from no further than incoming_max_distance. A pass that will pass further away,
+        /// but within intercept_reach, is walked to: the robot goes to where the ball's path passes closest (or where
+        /// it will stop, if sooner), facing the ball
         double incoming_min_speed    = 0.6;
-        double incoming_radius       = 1.2;
+        double incoming_radius       = 0.5;
         double incoming_horizon      = 6.0;
         double incoming_max_distance = 9.0;
+        double intercept_reach       = 2.5;
 
         /// Receive hands over to dribble once the ball has stayed within zone_radius of `zone` (robot yaw frame) and
         /// slower than trap_speed for settle_time, or (nothing rolling in) is close and slow after takeover_time
@@ -184,8 +187,8 @@ namespace module::strategy::play_ball {
         double pass_max_angle     = 1.0;
         double pass_min_progress  = 0.75;
         double lane_radius        = 0.5;
-        double pass_arrival_speed = 1.2;
-        double rolling_decel      = 0.9;
+        double pass_arrival_speed = 1.0;
+        double rolling_decel      = 0.5;
     };
 
     struct Teammate {
@@ -230,6 +233,8 @@ namespace module::strategy::play_ball {
         bool committed = false;
         /// A pass is rolling in (RECEIVE)
         bool incoming = false;
+        /// APPROACH: walking to meet a pass that would miss the feet
+        bool intercepting = false;
         /// KICK: a shot at goal, or the teammate passed to (0 for a shot)
         bool shot                = false;
         unsigned int pass_target = 0;
@@ -254,16 +259,30 @@ namespace module::strategy::play_ball {
             enter(Phase::APPROACH);
         }
 
-        /// Whether a pass is rolling in towards the robot
-        bool pass_incoming(const World& w) const {
+        /// Where a ball rolling towards the robot is best met: the point of its path nearest the robot, or where it
+        /// stops if that comes first. std::nullopt if the ball is not coming this way.
+        std::optional<Vec2> meeting_point(const World& w) const {
             if (!w.ball_valid || w.ball_vel.norm() < cfg.incoming_min_speed || w.ball_closing() <= 0.0
                 || w.ball_distance() > cfg.incoming_max_distance) {
-                return false;
+                return std::nullopt;
             }
             const auto [miss, t] = closest_approach(w.ball, w.ball_vel, w.robot);
-            return miss < cfg.incoming_radius && t > 0.0 && t < cfg.incoming_horizon
-                   && (rest_point(w.ball, w.ball_vel, cfg.rolling_decel) - w.ball).norm() + cfg.incoming_radius
-                          > (w.robot - w.ball).norm() * 0.6;  // it rolls far enough to get here, near enough
+            if (t <= 0.0 || t > cfg.incoming_horizon) {
+                return std::nullopt;
+            }
+            const Vec2 rest   = rest_point(w.ball, w.ball_vel, cfg.rolling_decel);
+            const double roll = (rest - w.ball).norm();
+            const double near = w.ball_vel.norm() * t;  // distance along the path to the nearest point
+            return near < roll ? Vec2(w.ball + w.ball_vel * t) : rest;
+        }
+
+        /// Whether a pass is rolling in to within `radius` of the robot
+        bool pass_incoming(const World& w, double radius) const {
+            const auto meet = meeting_point(w);
+            return meet && (*meet - w.robot).norm() < radius;
+        }
+        bool pass_incoming(const World& w) const {
+            return pass_incoming(w, cfg.incoming_radius);
         }
 
         /// The ball is close enough, and far enough in front, to kick
@@ -380,7 +399,8 @@ namespace module::strategy::play_ball {
                                           && w.ball_distance() < cfg.takeover_distance
                                           && w.ball_vel.norm() < cfg.takeover_speed;
                     const bool missed = phase_time > cfg.miss_grace && w.ball_distance() > cfg.miss_distance
-                                        && w.ball_closing() < cfg.miss_closing_speed && !pass_incoming(w);
+                                        && w.ball_closing() < cfg.miss_closing_speed
+                                        && !pass_incoming(w, cfg.intercept_reach);
                     if (settle >= cfg.settle_time || takeover) {
                         enter(Phase::DRIBBLE);
                     }
@@ -425,6 +445,13 @@ namespace module::strategy::play_ball {
             out.committed = state != Phase::APPROACH;
             switch (state) {
                 case Phase::APPROACH: {
+                    // A pass that will miss the feet: walk to meet it, facing it
+                    if (const auto meet = meeting_point(w); meet && (*meet - w.robot).norm() < cfg.intercept_reach) {
+                        out.walk_position = *meet;
+                        out.walk_heading  = bearing(-w.ball_vel);
+                        out.intercepting  = true;
+                        break;
+                    }
                     // Come at the ball from between the robot's direction and the goal's, so the dribble starts
                     // roughly goalward without a long walk round the ball
                     const Vec2 to_ball = w.ball - w.robot;
@@ -457,6 +484,8 @@ namespace module::strategy::play_ball {
                     break;
                 }
             }
+            // Walking to meet a pass is as much playing the ball as receiving it
+            out.committed     = out.committed || out.intercepting;
             out.command_local = to_local(out.command_field, w.yaw);
             return out;
         }

@@ -82,6 +82,7 @@ namespace module::strategy {
             c.incoming_radius       = i["radius"].as<double>();
             c.incoming_horizon      = i["horizon"].as<double>();
             c.incoming_max_distance = i["max_distance"].as<double>();
+            c.intercept_reach       = i["intercept_reach"].as<double>();
 
             const auto& r         = config["receive"];
             c.zone                = Eigen::Vector2d(r["zone"].as<Expression>());
@@ -191,6 +192,11 @@ namespace module::strategy {
                 }
 
                 const play_ball::Decision decision = logic.tick(w, dt);
+
+                if (decision.intercepting != last_intercepting) {
+                    log<INFO>(decision.intercepting ? "Walking to meet a pass" : "Stopped walking to meet a pass");
+                    last_intercepting = decision.intercepting;
+                }
 
                 if (decision.phase != last_phase) {
                     std::string why{};

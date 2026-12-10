@@ -15,10 +15,13 @@ approach:
   pickup_max_ball_speed: 1.0 # m/s
 
 # A pass rolling in: faster than min_speed, coming closer, passing within `radius` of the robot within `horizon` s, from
-# no further than max_distance. The robot stands and receives it.
+# no further than max_distance. The robot stands and receives it. A pass that will pass further away, but within
+# intercept_reach, is walked to first: the robot goes to where the ball's path passes nearest (or where it will stop, if
+# sooner), facing it. Passes miss their receiver by about 0.5 m (8 degrees) in NUSim.
 incoming:
   min_speed: 0.6 # m/s
-  radius: 1.2 # m
+  radius: 0.5 # m
+  intercept_reach: 2.5 # m
   horizon: 6.0 # s
   max_distance: 9.0 # m: the receive policy was trained to 9 m
 
@@ -79,5 +82,5 @@ pass:
   max_angle: 1.0 # rad
   min_progress: 0.75 # m
   lane_radius: 0.5 # m
-  arrival_speed: 1.2 # m/s
-  rolling_decel: 0.9 # m/s^2
+  arrival_speed: 1.0 # m/s
+  rolling_decel: 0.5 # m/s^2: measured in NUSim (median of 13 kicks)

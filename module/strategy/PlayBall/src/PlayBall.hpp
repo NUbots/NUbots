@@ -51,6 +51,9 @@ namespace module::strategy {
         /// The phase the last step ended in, to log changes
         play_ball::Phase last_phase = play_ball::Phase::APPROACH;
 
+        /// Whether the last step was walking to meet a pass, to log changes
+        bool last_intercepting = false;
+
     public:
         /// @brief Called by the powerplant to build and setup the PlayBall reactor.
         explicit PlayBall(std::unique_ptr<NUClear::Environment> environment);

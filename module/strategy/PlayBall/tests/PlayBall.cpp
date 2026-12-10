@@ -196,3 +196,32 @@ TEST_CASE("A lost dribble goes back to walking", "[PlayBall]") {
     w.ball = Vec2(-2.0, 0.0);
     REQUIRE(logic.tick(w, 0.04).phase == Phase::APPROACH);
 }
+
+TEST_CASE("A pass that would miss the feet is walked to, then received", "[PlayBall]") {
+    Logic logic;
+    // Rolling along y = 1.5, 1.5 m to the robot's left: too far to receive standing
+    World w    = world_with_ball(Vec2(0, 0), 0.0, Vec2(4.0, 1.5), Vec2(-2.5, 0.0));
+    Decision d = logic.tick(w, 0.04);
+    REQUIRE(d.phase == Phase::APPROACH);
+    REQUIRE(d.intercepting);
+    REQUIRE(d.committed);
+    REQUIRE(d.walk_position.x() == Approx(0.0).margin(1e-6));
+    REQUIRE(d.walk_position.y() == Approx(1.5));
+    REQUIRE(std::abs(d.walk_heading) == Approx(0.0).margin(1e-6));  // facing the ball, which comes from +x
+
+    // On its line now: receive it
+    w.robot = Vec2(0.0, 1.3);
+    w.ball  = Vec2(2.0, 1.5);
+    d       = logic.tick(w, 0.04);
+    REQUIRE(d.phase == Phase::RECEIVE);
+    REQUIRE(d.incoming);
+}
+
+TEST_CASE("A slow pass is met where it stops", "[PlayBall]") {
+    Logic logic;
+    // 1 m/s stops after 1 m (0.5 m/s^2), well short of the robot 4 m away
+    const World w = world_with_ball(Vec2(0, 0), 0.0, Vec2(4.0, 0.0), Vec2(-1.0, 0.0));
+    const auto meet = logic.meeting_point(w);
+    REQUIRE(meet.has_value());
+    REQUIRE(meet->x() == Approx(3.0));
+}
