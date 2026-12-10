@@ -33,6 +33,8 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "message/input/GameState.hpp"
+
 namespace module::strategy {
 
     class PlayBall : public ::extension::behaviour::BehaviourReactor {
@@ -40,6 +42,11 @@ namespace module::strategy {
         struct Config {
             /// A ball estimate older than this (s) is not used: the robot walks to where it was last seen
             double ball_timeout = 2.0;
+            /// The ball is still where a restart is taken from within this distance of it (m)
+            double restart_kicked_speed   = 1.0;
+            double restart_touch_moved    = 0.15;
+            double restart_dribble_radius = 2.0;
+            double restart_ball_radius    = 0.5;
         } cfg;
 
         /// The ball-playing state machine
@@ -53,6 +60,20 @@ namespace module::strategy {
 
         /// Whether the last step was walking to meet a pass, to log changes
         bool last_intercepting = false;
+        /// Kick-off state last logged
+        play_ball::World::Restart last_restart = play_ball::World::Restart::NONE;
+        bool last_waiting                      = false;
+        /// Our restart under way, and where the ball was when it was called
+        play_ball::World::Restart restart = play_ball::World::Restart::NONE;
+        Eigen::Vector2d restart_spot      = Eigen::Vector2d::Zero();
+        /// The set play mode whose restart has been taken (not taken again while it lasts)
+        message::input::GameState::Mode::Value taken_mode = message::input::GameState::Mode::UNKNOWN_MODE;
+        /// Receiver last logged as aimed at
+        unsigned int last_aiming_at = 0;
+        /// Passer last logged as ready for
+        unsigned int last_ready_for = 0;
+        /// Teammate last logged as about to pass to this robot
+        unsigned int last_expect_from = 0;
 
     public:
         /// @brief Called by the powerplant to build and setup the PlayBall reactor.
