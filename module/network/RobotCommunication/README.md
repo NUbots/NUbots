@@ -11,6 +11,12 @@ UDP messages that have been emitted by the receiving robot are filtered out.
 
 The information that has been received over UDP is then emitted locally.
 
+A message goes every 0.5 s, and one more straight away when `strategy::PlayBall` starts aiming a pass or becomes ready
+to receive one, so the pass handshake is quick. The NUbots team fields carry the player id a pass is for
+(`nubots_pass_target`, tag 101), the player id this robot is ready for a pass from (`nubots_ready_for`, tag 102), and
+whether it has the ball (`nubots_has_ball`, tag 103, sent straight away when it changes);
+`localisation::RobotLocalisation` puts them in the teammate's `Purpose`.
+
 Team messages are sent on port `10000 + team_number` with a maximum payload size of 512 bytes. Messages are counted only during
 Ready, Set, and Playing game states toward the 12000 message budget per game.
 
@@ -27,6 +33,7 @@ Add this module to get information about other robots.
 - `message::localisation::Ball` which contains information about the estimated position and velocity of the ball
 - `message::localisation::Field` which contains information to convert values from world to field space
 - `message::skill::Kick` which contains the direction and target of the robot's kick
+- `message::strategy::PlayBallState` for the teammate a pass is being aimed at
 
 ## Emits
 

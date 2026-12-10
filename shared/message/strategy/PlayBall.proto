@@ -52,9 +52,14 @@ message PlayBallState {
     bool committed = 3;
     /// A pass is rolling in towards the robot
     bool incoming = 4;
-    /// KICK: a shot at goal (pass_target is 0), or the player id passed to
+    /// KICK: a shot at goal (pass_target is 0), or the player id passed to. DRIBBLE: the player id being aimed at
+    /// before a pass (0: none), which teammates are told so the receiver can get ready
     bool   shot        = 5;
     uint32 pass_target = 6;
     /// The ball velocity asked of the ball skill, field frame {f} (m/s)
     vec2 command = 7;
+    /// RECEIVE: the teammate this robot is ready for a pass from (0: none), which teammates are told
+    uint32 ready_for = 8;
+    /// DRIBBLE or KICK: this robot has the ball, which teammates are told so only one robot plays it
+    bool has_ball = 9;
 }
