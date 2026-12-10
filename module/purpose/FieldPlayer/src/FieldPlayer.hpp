@@ -74,6 +74,9 @@ namespace module::purpose {
             /// @brief How long (s) strategy::PlayBall's committed state (the robot has the ball, is receiving a pass or
             /// kicking) keeps the robot the attacker after it was last emitted
             double committed_timeout = 0.0;
+            /// @brief Whether the furthest-back player without the ball defends in open play. Off when Support's
+            /// pass options are on, which keep a safety behind the ball themselves
+            bool defend_in_open_play = true;
         } cfg;
 
         /// @brief Whether the last purpose decision was support, so switching to support is only logged once

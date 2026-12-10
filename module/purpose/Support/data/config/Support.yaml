@@ -6,3 +6,18 @@ log_level: INFO
 # starts looking at the ball.
 stop_threshold: 0.3
 stopped_threshold: 0.6
+
+# In open play (PLAYING, no set play), stand where the player with the ball can pass to instead of in the normal_play
+# formation: two spots `ahead` of the ball towards the goal we attack and `wide` to either side, and a safety `behind`
+# it while the ball is further towards our own goal than safety_from_x. The players without the ball share the spots
+# out by least total walking distance. Spots are kept field_margin inside the field, goal_area_margin outside the
+# goal area we attack and min_ball_distance from the ball. Lengths in metres.
+pass_options:
+  enabled: false
+  ahead: 2.5
+  wide: 2.2
+  behind: 2.5
+  safety_from_x: 0.0
+  field_margin: 0.6
+  goal_area_margin: 0.4
+  min_ball_distance: 1.5

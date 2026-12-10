@@ -6,5 +6,6 @@ kick_when: "AttackingThird"
 
 # Play the ball with the mjlab ball-skill policies run by skill::Walk (strategy::PlayBall: receive, dribble, pass to
 # teammates, shoot), instead of walking into the ball and kicking it. Needs skill::Walk and strategy::PlayBall in the
-# role (robocup and nusim/robocup turn it on). kick_when is not used when this is on.
+# role (robocup and nusim/robocup turn it on). kick_when is not used when this is on. With it off, the role needs
+# planning::PlanKick and a Kick provider (skill::VisualKick, skill::SimK1Kick).
 ball_skills: false

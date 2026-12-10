@@ -30,8 +30,10 @@
 #include "extension/Configuration.hpp"
 
 #include "message/input/GameState.hpp"
+#include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
+#include "message/localisation/Robot.hpp"
 #include "message/purpose/Player.hpp"
 #include "message/purpose/SupportPosition.hpp"
 #include "message/strategy/LookAtFeature.hpp"
@@ -48,8 +50,11 @@ namespace module::purpose {
     using SupportMsg = message::purpose::Support;
 
     using message::input::GameState;
+    using message::input::Sensors;
     using message::localisation::Ball;
     using message::localisation::Field;
+    using message::localisation::Robots;
+    using message::purpose::SoccerPosition;
     using message::purpose::SupportPosition;
     using message::strategy::LookAtBall;
     using message::strategy::WalkToFieldPosition;
@@ -65,6 +70,16 @@ namespace module::purpose {
             this->log_level       = config["log_level"].as<NUClear::LogLevel>();
             cfg.stop_threshold    = config["stop_threshold"].as<double>();
             cfg.stopped_threshold = config["stopped_threshold"].as<double>();
+
+            const auto& po                         = config["pass_options"];
+            cfg.pass_options                       = po["enabled"].as<bool>();
+            cfg.pass_options_cfg.ahead             = po["ahead"].as<double>();
+            cfg.pass_options_cfg.wide              = po["wide"].as<double>();
+            cfg.pass_options_cfg.behind            = po["behind"].as<double>();
+            cfg.pass_options_cfg.safety_from_x     = po["safety_from_x"].as<double>();
+            cfg.pass_options_cfg.field_margin      = po["field_margin"].as<double>();
+            cfg.pass_options_cfg.goal_area_margin  = po["goal_area_margin"].as<double>();
+            cfg.pass_options_cfg.min_ball_distance = po["min_ball_distance"].as<double>();
         });
 
         on<Configuration, With<FieldDescription>>("Formation.yaml")
@@ -150,13 +165,17 @@ namespace module::purpose {
            With<Field>,
            With<GameState>,
            With<GlobalConfig>,
-           With<FieldDescription>>()
+           With<FieldDescription>,
+           With<Sensors>,
+           Optional<With<Robots>>>()
             .then([this](const std::shared_ptr<const Ball>& ball,
                          const Field& field,
                          const GameState& game_state,
                          const GlobalConfig& global_config,
-                         const FieldDescription& fd) {
-                auto position = calculate_support_position(ball, field, game_state, global_config, fd);
+                         const FieldDescription& fd,
+                         const Sensors& sensors,
+                         const std::shared_ptr<const Robots>& robots) {
+                auto position = calculate_support_position(ball, field, game_state, global_config, fd, robots, sensors.Hrw);
                 if (!position)
                     return;  // no slot for this robot (or config not yet loaded)
 
@@ -185,13 +204,17 @@ namespace module::purpose {
            With<Field>,
            With<GameState>,
            With<GlobalConfig>,
-           With<FieldDescription>>()
+           With<FieldDescription>,
+           With<Sensors>,
+           Optional<With<Robots>>>()
             .then([this](const std::shared_ptr<const Ball>& ball,
                          const Field& field,
                          const GameState& game_state,
                          const GlobalConfig& global_config,
-                         const FieldDescription& fd) {
-                auto position = calculate_support_position(ball, field, game_state, global_config, fd);
+                         const FieldDescription& fd,
+                         const Sensors& sensors,
+                         const std::shared_ptr<const Robots>& robots) {
+                auto position = calculate_support_position(ball, field, game_state, global_config, fd, robots, sensors.Hrw);
                 if (!position)
                     return;  // no slot for this robot (or config not yet loaded)
 
@@ -206,7 +229,16 @@ namespace module::purpose {
                                                                        const Field& field,
                                                                        const GameState& game_state,
                                                                        const GlobalConfig& global_config,
-                                                                       const FieldDescription& fd) const {
+                                                                       const FieldDescription& fd,
+                                                                       const std::shared_ptr<const Robots>& robots,
+                                                                       const Eigen::Isometry3d& Hrw) const {
+        // Open play: stand where the player with the ball can pass to
+        const bool open_play = game_state.phase.value == GameState::Phase::PLAYING
+                               && game_state.mode.value == GameState::Mode::NORMAL && !game_state.stopped;
+        if (cfg.pass_options && open_play && ball) {
+            return pass_option(*ball, field, global_config, fd, robots, Hrw);
+        }
+
         // Select the formation mode matching the current set play, with the kicking team
         // (our_kick_off tracks the GameController's kicking_team) picking the us/them variant
         const std::string suffix = game_state.our_kick_off ? "_us" : "_them";
@@ -251,6 +283,40 @@ namespace module::purpose {
         position.x() = -position.x();
 
         return position;
+    }
+
+    std::optional<Eigen::Vector3d> Support::pass_option(const Ball& ball,
+                                                        const Field& field,
+                                                        const GlobalConfig& global_config,
+                                                        const FieldDescription& fd,
+                                                        const std::shared_ptr<const Robots>& robots,
+                                                        const Eigen::Isometry3d& Hrw) const {
+        const Eigen::Vector2d rBFf = (field.Hfw * ball.rBWw).head<2>();
+
+        // The players without the ball: this robot and every active teammate that isn't attacking or in goal
+        std::vector<pass_options::Player> players{
+            {global_config.player_id, (field.Hfw * Hrw.inverse()).translation().head<2>()}};
+        if (robots) {
+            for (const auto& robot : robots->robots) {
+                if (robot.teammate && robot.purpose.active && robot.purpose.player_id != global_config.player_id
+                    && robot.purpose.purpose != SoccerPosition::ATTACK
+                    && robot.purpose.purpose != SoccerPosition::GOALIE) {
+                    players.push_back({robot.purpose.player_id, (field.Hfw * robot.rRWw).head<2>()});
+                }
+            }
+        }
+
+        const pass_options::FieldSize size{fd.dimensions.field_length,
+                                           fd.dimensions.field_width,
+                                           fd.dimensions.goal_area_length,
+                                           fd.dimensions.goal_area_width};
+        const auto spots      = pass_options::spots(rBFf, players.size(), cfg.pass_options_cfg, size);
+        const auto assignment = pass_options::assign(players, spots);
+        const auto mine       = assignment.find(global_config.player_id);
+        if (mine == assignment.end()) {
+            return std::nullopt;
+        }
+        return Eigen::Vector3d(mine->second.x(), mine->second.y(), 0.0);
     }
 
     auto Support::find_slot(const std::string& mode_name, int player_id) const -> const RobotSlot* {

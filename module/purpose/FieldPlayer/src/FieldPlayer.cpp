@@ -100,6 +100,7 @@ namespace module::purpose {
             cfg.ball_rolling_decel                = config["ball_rolling_decel"].as<double>();
             cfg.ball_rolling_min_speed            = config["ball_rolling_min_speed"].as<double>();
             cfg.committed_timeout                 = config["committed_timeout"].as<double>();
+            cfg.defend_in_open_play               = config["defend_in_open_play"].as<bool>();
         });
 
         on<Configuration>("Formation.yaml").then([this](const Configuration& config) {
@@ -415,7 +416,7 @@ namespace module::purpose {
                     }
                 }
 
-                if (furthest_back) {
+                if (furthest_back && cfg.defend_in_open_play) {
                     log<DEBUG>("Defend!");
                     supporting = false;
                     emit(std::make_unique<Purpose>(global_config.player_id,

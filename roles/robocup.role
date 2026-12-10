@@ -40,7 +40,7 @@ nuclear_role(
   # Planners
   planning::PlanWalkPath
   planning::PlanLook
-  planning::PlanKick
+  # planning::PlanKick # KickTo -> Kick: needs a Kick provider in the role (VisualKick); unused with PlayBall
   planning::GetUpPlanner
   # Strategies
   strategy::FallRecovery
