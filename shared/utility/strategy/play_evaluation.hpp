@@ -1,0 +1,366 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 NUbots
+ *
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+#ifndef UTILITY_STRATEGY_PLAY_EVALUATION_HPP
+#define UTILITY_STRATEGY_PLAY_EVALUATION_HPP
+
+#include <Eigen/Core>
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <optional>
+#include <vector>
+
+/// Evaluating what to do with the ball: how likely a pass is to arrive, how good a shot is, how safe a dribble is,
+/// and how valuable it is to have the ball somewhere. Used by strategy::PlayBall to choose between shooting, passing
+/// and dribbling (and where to dribble), and by purpose::Support to choose where to stand to be passed to.
+///
+/// The ideas are the ones behind passing teams in the Middle Size and Small Size leagues:
+///   - A pass is safe when the ball gets to every point of its path before any opponent can, by some margin of time
+///     (the interception-time margin of Keepaway and CMDragons). The ball rolls under a constant deceleration; robots
+///     walk at a constant speed after a reaction time. The margin is turned into a probability with a logistic.
+///   - A pass also has to be on target: the kick's direction error, spread over the distance, against how far the
+///     receiver can reach.
+///   - Where the ball is worth having: the shot it would give (how much of the goal mouth the kick's accuracy can
+///     hit, falling off with distance) and how far up the field it is. Losing it is worth the same to the other team
+///     from their side.
+///   - Off the ball, robots stand where a pass would be both safe and valuable (the MSL heat maps: pass reach, goal
+///     threat, distance from opponents and from teammates, fused).
+///
+/// Field frame {f}: x towards our own goal, so the goal we attack is at -x. Metres, seconds, radians.
+namespace utility::strategy::evaluation {
+
+    using Vec2 = Eigen::Vector2d;
+
+    struct Model {
+        /// The ball's rolling deceleration (m/s^2)
+        double rolling_decel = 0.5;
+        /// Kick speeds the kick policy can play (m/s), and the speed a pass should arrive at
+        double kick_speed_min     = 2.0;
+        double kick_speed_max     = 7.0;
+        double pass_arrival_speed = 1.0;
+        /// Shot speed (m/s)
+        double shot_speed = 6.0;
+        /// Standard deviation of a kick's direction (rad), how far a receiver reaches to a pass that is off standing,
+        /// and how fast it walks to meet one after a reaction time (so longer, slower passes can be off by more)
+        double kick_direction_sd = 0.17;
+        double receive_reach     = 0.6;
+        double receiver_speed    = 0.3;
+        double receiver_reaction = 0.5;
+        /// Opponents: walking speed (m/s), reaction time after a kick (s), and how close to the ball they must get to
+        /// touch it (m)
+        double opponent_speed    = 0.6;
+        double opponent_reaction = 0.3;
+        double opponent_reach    = 0.35;
+        /// The opponent nearest the goal we attack, within keeper_zone of its centre, is its keeper: it reaches
+        /// further (dives, stretches) and reacts sooner
+        double keeper_zone     = 1.5;
+        double keeper_reach    = 0.7;
+        double keeper_reaction = 0.15;
+        /// Logistic scale (s) turning an interception-time margin into a probability
+        double margin_scale = 0.35;
+        /// Spacing (m) of the points along a ball path checked for interceptions
+        double path_step = 0.25;
+
+        /// Position value: shots fall off beyond free_shot_distance over shot_distance_scale (m); the value mixes the
+        /// shot with progress up the field by progress_weight
+        double free_shot_distance  = 4.5;
+        double shot_distance_scale = 4.0;
+        double progress_weight     = 0.3;
+
+        /// Field size (m)
+        double field_length = 9.0;
+        double field_width  = 6.0;
+        double goal_width   = 2.6;
+    };
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Ball and robot motion
+
+    /// Time for a ball kicked at v0 to roll distance s, or infinity if it stops first
+    inline double ball_time(double v0, double s, double decel) {
+        if (s <= 0.0) {
+            return 0.0;
+        }
+        if (decel <= 0.0) {
+            return v0 > 0.0 ? s / v0 : std::numeric_limits<double>::infinity();
+        }
+        const double disc = v0 * v0 - 2.0 * decel * s;
+        return disc < 0.0 ? std::numeric_limits<double>::infinity() : (v0 - std::sqrt(disc)) / decel;
+    }
+
+    /// How far a ball kicked at v0 rolls
+    inline double roll_distance(double v0, double decel) {
+        return decel > 0.0 ? v0 * v0 / (2.0 * decel) : std::numeric_limits<double>::infinity();
+    }
+
+    /// Where a ball at p rolling with velocity v is after t seconds, slowing at decel until it stops
+    inline Vec2 ball_at(const Vec2& p, const Vec2& v, double t, double decel) {
+        const double speed = v.norm();
+        if (speed < 1e-6) {
+            return p;
+        }
+        const double t_stop = decel > 0.0 ? speed / decel : std::numeric_limits<double>::infinity();
+        const double tt     = std::min(t, t_stop);
+        return p + v / speed * (speed * tt - 0.5 * decel * tt * tt);
+    }
+
+    /// How soon a robot at r, walking at `speed`, can have the ball (be within `reach` of it): the earliest time the
+    /// ball, rolling on and slowing, is somewhere the robot can get to by then. With dribbling and receiving the ball
+    /// is ours once we are at it, whichever side we come from, so there is no walking round it to line up a kick.
+    inline double ownership_time(const Vec2& r,
+                                 const Vec2& ball,
+                                 const Vec2& ball_vel,
+                                 double speed,
+                                 double decel,
+                                 double reach   = 0.25,
+                                 double horizon = 10.0,
+                                 double step    = 0.05) {
+        for (double t = 0.0; t <= horizon; t += step) {
+            const Vec2 b = ball_at(ball, ball_vel, t, decel);
+            if (std::max(0.0, (b - r).norm() - reach) / speed <= t) {
+                return t;
+            }
+        }
+        return horizon + std::max(0.0, (ball_at(ball, ball_vel, horizon, decel) - r).norm() - reach) / speed;
+    }
+
+    /// The kick speed that gets the ball `distance` away still rolling at `arrival`, within the kick's range
+    inline double pass_speed(double distance, const Model& m) {
+        return std::clamp(
+            std::sqrt(m.pass_arrival_speed * m.pass_arrival_speed + 2.0 * m.rolling_decel * std::max(distance, 0.0)),
+            m.kick_speed_min,
+            m.kick_speed_max);
+    }
+
+    /// When an opponent at `o` could touch a ball at `p`, from the kick
+    inline double opponent_time(const Vec2& o, const Vec2& p, const Model& m) {
+        return m.opponent_reaction + std::max(0.0, (p - o).norm() - m.opponent_reach) / m.opponent_speed;
+    }
+
+    /// Logistic of a time margin: the chance we get there first
+    inline double margin_probability(double margin, const Model& m) {
+        return 1.0 / (1.0 + std::exp(-margin / m.margin_scale));
+    }
+
+    /// The smallest time margin by which a ball kicked from `from` towards `to` at v0 beats every opponent to the
+    /// points of its path up to `to`. Positive: the ball is there first. Infinity with no opponents.
+    inline double interception_margin(const Vec2& from,
+                                      const Vec2& to,
+                                      double v0,
+                                      const std::vector<Vec2>& opponents,
+                                      const Model& m) {
+        double margin      = std::numeric_limits<double>::infinity();
+        const double total = (to - from).norm();
+        if (opponents.empty() || total < 1e-6) {
+            return margin;
+        }
+        const Vec2 dir = (to - from) / total;
+        for (double s = m.path_step; s <= total + 1e-9; s += m.path_step) {
+            const Vec2 p       = from + dir * std::min(s, total);
+            const double t_bal = ball_time(v0, std::min(s, total), m.rolling_decel);
+            for (const auto& o : opponents) {
+                margin = std::min(margin, opponent_time(o, p, m) - t_bal);
+            }
+        }
+        return margin;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Shots and the value of positions
+
+    /// Probability that a kick aimed at the middle of a target `half_angle` either side lands in it
+    inline double on_target(double half_angle, double sd) {
+        return std::erf(std::max(half_angle, 0.0) / (sd * std::sqrt(2.0)));
+    }
+
+    /// The goal we attack, and its posts
+    inline Vec2 goal_centre(const Model& m) {
+        return {-m.field_length / 2.0, 0.0};
+    }
+
+    /// How good a shot from p is with nobody in the way: the goal mouth within the kick's accuracy, falling off with
+    /// distance
+    inline double shot_quality(const Vec2& p, const Model& m) {
+        const Vec2 g = goal_centre(m);
+        const Vec2 left(g.x(), m.goal_width / 2.0);
+        const Vec2 right(g.x(), -m.goal_width / 2.0);
+        const Vec2 a = left - p, b = right - p;
+        // Behind the goal line, or level with it: no angle
+        if (p.x() <= g.x() + 0.05) {
+            return 0.0;
+        }
+        const double opening = std::abs(std::atan2(a.x() * b.y() - a.y() * b.x(), a.dot(b)));
+        const double d       = (g - p).norm();
+        return on_target(opening / 2.0, m.kick_direction_sd)
+               * std::exp(-std::max(0.0, d - m.free_shot_distance) / m.shot_distance_scale);
+    }
+
+    /// How much having the ball at p is worth to us, from 0 to 1
+    inline double position_value(const Vec2& p, const Model& m) {
+        const double progress = std::clamp(1.0 - (goal_centre(m) - p).norm() / m.field_length, 0.0, 1.0);
+        return (1.0 - m.progress_weight) * shot_quality(p, m) + m.progress_weight * progress;
+    }
+
+    /// How much the other team having the ball at p is worth to them: our position value from their side
+    inline double loss_cost(const Vec2& p, const Model& m) {
+        return position_value(Vec2(-p.x(), -p.y()), m);
+    }
+
+    struct Shot {
+        /// Where in the goal mouth to aim
+        Vec2 aim = Vec2::Zero();
+        /// Chance of scoring
+        double probability = 0.0;
+        /// Fraction of the goal mouth no opponent can block in time
+        double open = 0.0;
+    };
+
+    /// The best shot from p: the aim in the goal mouth with the most room from blockers, and its chance of scoring
+    inline Shot best_shot(const Vec2& p, const std::vector<Vec2>& opponents, const Model& m, double inset = 0.2) {
+        const Vec2 g       = goal_centre(m);
+        const double half  = std::max(m.goal_width / 2.0 - inset, 0.0);
+        constexpr int AIMS = 13;
+        int open           = 0;
+        double best_margin = -std::numeric_limits<double>::infinity();
+        Vec2 best_aim      = g;
+        std::vector<bool> clear(AIMS);
+        std::vector<double> margins(AIMS);
+        // The keeper, if there is one, is judged with its own reach and reaction
+        std::vector<Vec2> field_players{};
+        std::vector<Vec2> keeper{};
+        double keeper_distance = m.keeper_zone;
+        for (const auto& o : opponents) {
+            const double d = (o - g).norm();
+            if (d < keeper_distance) {
+                keeper_distance = d;
+                keeper          = {o};
+            }
+        }
+        for (const auto& o : opponents) {
+            if (keeper.empty() || (o - keeper.front()).norm() > 1e-9) {
+                field_players.push_back(o);
+            }
+        }
+        Model keeper_model             = m;
+        keeper_model.opponent_reach    = m.keeper_reach;
+        keeper_model.opponent_reaction = m.keeper_reaction;
+        for (int i = 0; i < AIMS; ++i) {
+            const Vec2 aim(g.x(), -half + 2.0 * half * i / (AIMS - 1));
+            margins[i] = std::min(interception_margin(p, aim, m.shot_speed, field_players, m),
+                                  interception_margin(p, aim, m.shot_speed, keeper, keeper_model));
+            clear[i]   = margins[i] > 0.0;
+            open += clear[i] ? 1 : 0;
+        }
+        // Aim at the clear point whose neighbours are clearest, so a kick that strays still goes in
+        for (int i = 0; i < AIMS; ++i) {
+            if (!clear[i]) {
+                continue;
+            }
+            double score = std::min(margins[i], 2.0);
+            for (int j : {i - 1, i + 1}) {
+                score += j >= 0 && j < AIMS ? std::min(margins[j], 2.0) : -1.0;
+            }
+            if (score > best_margin) {
+                best_margin = score;
+                best_aim    = Vec2(g.x(), -half + 2.0 * half * i / (AIMS - 1));
+            }
+        }
+        Shot shot;
+        shot.aim         = best_aim;
+        shot.open        = double(open) / AIMS;
+        shot.probability = shot_quality(p, m) * shot.open;
+        return shot;
+    }
+
+    /// How much having the ball at p is worth to us with these opponents about: as position_value, with the shot
+    /// they leave open (so a keeper in the way makes getting closer worth less)
+    inline double position_value(const Vec2& p, const std::vector<Vec2>& opponents, const Model& m) {
+        const double progress = std::clamp(1.0 - (goal_centre(m) - p).norm() / m.field_length, 0.0, 1.0);
+        return (1.0 - m.progress_weight) * best_shot(p, opponents, m).probability + m.progress_weight * progress;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Passes and dribbles
+
+    /// Whether p is on the field, `margin` inside the lines
+    inline bool on_field(const Vec2& p, const Model& m, double margin = 0.0) {
+        return std::abs(p.x()) <= m.field_length / 2.0 - margin && std::abs(p.y()) <= m.field_width / 2.0 - margin;
+    }
+
+    struct Pass {
+        /// The kick speed (m/s) and the chance the pass arrives
+        double speed       = 0.0;
+        double probability = 0.0;
+        /// Its parts: on target, and not intercepted
+        double accuracy = 0.0;
+        double safety   = 0.0;
+    };
+
+    /// A pass from the ball at `from` to a receiver at `to`
+    inline Pass evaluate_pass(const Vec2& from, const Vec2& to, const std::vector<Vec2>& opponents, const Model& m) {
+        Pass pass;
+        const double d = (to - from).norm();
+        pass.speed     = pass_speed(d, m);
+        // Stops short of the receiver: they have to walk to it, which counts against it like an opponent nearer
+        const double short_by = d - roll_distance(pass.speed, m.rolling_decel);
+        const double lateral  = d * std::tan(m.kick_direction_sd);
+        // The receiver walks to meet it while it rolls: the time to it, or until it stops if it stops short
+        const double travel = std::min(ball_time(pass.speed, d, m.rolling_decel), pass.speed / m.rolling_decel);
+        const double reach  = m.receive_reach + m.receiver_speed * std::max(0.0, travel - m.receiver_reaction);
+        pass.accuracy       = lateral < 1e-6 ? 1.0 : std::erf(reach / (lateral * std::sqrt(2.0)));
+        if (short_by > reach) {
+            pass.accuracy *= std::exp(-(short_by - reach));
+        }
+        pass.safety      = margin_probability(interception_margin(from, to, pass.speed, opponents, m), m);
+        pass.probability = pass.accuracy * pass.safety;
+        return pass;
+    }
+
+    /// The chance a dribble from `from` to `to` keeps the ball: we walk it there at dribble_speed, and the nearest
+    /// opponent has to get there first to take it
+    inline double dribble_safety(const Vec2& from,
+                                 const Vec2& to,
+                                 double dribble_speed,
+                                 const std::vector<Vec2>& opponents,
+                                 const Model& m) {
+        double margin  = std::numeric_limits<double>::infinity();
+        const double d = (to - from).norm();
+        // The points along the way, reached at dribble speed
+        for (double s = m.path_step; s <= d + 1e-9; s += m.path_step) {
+            const Vec2 p      = from + (to - from) * (std::min(s, d) / d);
+            const double t_us = std::min(s, d) / dribble_speed;
+            for (const auto& o : opponents) {
+                // An opponent standing in the way takes it: no reaction time when it just has to wait
+                margin = std::min(margin, std::max(0.0, (p - o).norm() - m.opponent_reach) / m.opponent_speed - t_us);
+            }
+        }
+        return std::isinf(margin) ? 1.0 : margin_probability(margin + 0.5 * m.margin_scale, m);
+    }
+
+}  // namespace utility::strategy::evaluation
+
+#endif  // UTILITY_STRATEGY_PLAY_EVALUATION_HPP
