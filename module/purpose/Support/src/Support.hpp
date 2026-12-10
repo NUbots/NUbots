@@ -28,16 +28,20 @@
 #define MODULE_PURPOSE_SUPPORT_HPP
 
 #include <Eigen/Core>
+#include <Eigen/Geometry>
 #include <map>
 #include <nuclear>
 #include <optional>
 #include <string>
+
+#include "pass_options.hpp"
 
 #include "extension/Behaviour.hpp"
 
 #include "message/input/GameState.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
+#include "message/localisation/Robot.hpp"
 #include "message/support/FieldDescription.hpp"
 #include "message/support/GlobalConfig.hpp"
 
@@ -46,6 +50,14 @@ namespace module::purpose {
     class Support : public ::extension::behaviour::BehaviourReactor {
 
     private:
+        /// The teammate last seen about to pass to this robot (0: none)
+        unsigned int last_passer = 0;
+        /// Covering our goal (the opponents will have the ball), as last logged
+        mutable bool last_covering = false;
+        /// A kick-off is under way (the ball not yet in play), and since when
+        mutable bool kick_off_pending                     = false;
+        mutable NUClear::clock::time_point kick_off_since = NUClear::clock::now();
+
         /// @brief Stores the offset, attraction, and minimum x for a robot's formation slot
         struct RobotSlot {
             /// @brief Base position on the field in field coordinates (x, y)
@@ -74,6 +86,16 @@ namespace module::purpose {
             /// @brief Wider hysteresis threshold once stopped, passed as WalkToFieldPosition's
             ///        stopped-threshold override.
             double stopped_threshold = 0.0;
+            /// @brief In open play, stand where the player with the ball can pass to (pass_options.hpp) instead of
+            ///        in the normal_play formation
+            bool pass_options = false;
+            /// @brief Where the pass options are
+            pass_options::Config pass_options_cfg{};
+            /// @brief Kick-off: the ball is in play this long after play starts, or once it is this far off the centre
+            /// spot; until then stay this far inside our own half (and outside the centre circle at theirs)
+            double kick_off_ball_free_time = 10.0;
+            double kick_off_ball_moved     = 0.3;
+            double kick_off_half_margin    = 0.3;
         } cfg;
 
         /// @brief Resolve this robot's formation slot for the given mode, falling back to the
@@ -97,7 +119,18 @@ namespace module::purpose {
             const message::localisation::Field& field,
             const message::input::GameState& game_state,
             const message::support::GlobalConfig& global_config,
-            const message::support::FieldDescription& fd) const;
+            const message::support::FieldDescription& fd,
+            const std::shared_ptr<const message::localisation::Robots>& robots,
+            const Eigen::Isometry3d& Hrw) const;
+
+        /// @brief This robot's pass-option spot (pass_options.hpp) in open play: shared out among the teammates
+        ///        without the ball. std::nullopt without a ball.
+        std::optional<Eigen::Vector3d> pass_option(const message::localisation::Ball& ball,
+                                                   const message::localisation::Field& field,
+                                                   const message::support::GlobalConfig& global_config,
+                                                   const message::support::FieldDescription& fd,
+                                                   const std::shared_ptr<const message::localisation::Robots>& robots,
+                                                   const Eigen::Isometry3d& Hrw) const;
 
     public:
         /// @brief Called by the powerplant to build and setup the Support reactor.

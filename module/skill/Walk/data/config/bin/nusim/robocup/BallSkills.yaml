@@ -1,0 +1,4 @@
+# Take the ball from localisation::Ball: NUSim's ground truth when the match launcher switches it on, otherwise
+# BallLocalisation's filtered estimate from vision
+ball:
+  source: localisation
