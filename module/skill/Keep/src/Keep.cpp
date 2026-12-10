@@ -190,10 +190,6 @@ namespace module::skill {
             have_field      = true;
         });
 
-        on<Trigger<FieldDescription>, Sync<Keep>>().then([this](const FieldDescription& fd) {  //
-            field_length = fd.dimensions.field_length;
-        });
-
         on<Start<KeepTask>, Sync<Keep>>().then([this]() {
             if (!model_loaded) {
                 log<ERROR>("Keep task started but no goalkeeper policy is loaded; staying out of CUSTOM mode");
@@ -213,15 +209,21 @@ namespace module::skill {
            With<Sensors>,
            With<RawSensors>,
            Optional<With<Stability>>,
+           Optional<With<FieldDescription>>,
            Single,
            Sync<Keep>,
            Priority::HIGH>()
             .then([this](const RunReason& run_reason,
                          const Sensors& sensors,
                          const RawSensors& raw,
-                         const std::shared_ptr<const Stability>& stability) {
+                         const std::shared_ptr<const Stability>& stability,
+                         const std::shared_ptr<const FieldDescription>& field_description) {
                 if (!model_loaded) {
                     return;
+                }
+                // FieldDescription is emitted once at startup, often before this module installs: read it cached
+                if (field_description != nullptr) {
+                    field_length = field_description->dimensions.field_length;
                 }
                 if (sensors.servo.size() < ServoID::NUMBER_OF_SERVOS) {
                     log<WARN>("Sensors has", sensors.servo.size(), "servos, expected", int(ServoID::NUMBER_OF_SERVOS));

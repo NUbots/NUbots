@@ -93,6 +93,19 @@ namespace module::tools {
             const Eigen::Vector2d vb = gt.vBs.head<2>();
             const double trunk_z     = gt.Hst.translation().z();
             const bool down          = trunk_z < cfg.fallen_height;
+            if (log_level <= TRACE) {
+                const Eigen::Matrix3d R = gt.Hst.linear();
+                log<TRACE>("KEEPGT t=",
+                           std::chrono::duration<double>(now.time_since_epoch()).count(),
+                           "ball",
+                           b.x(),
+                           b.y(),
+                           "robot",
+                           gt.Hst.translation().x(),
+                           gt.Hst.translation().y(),
+                           "yaw",
+                           std::atan2(R(1, 0), R(0, 0)));
+            }
 
             switch (phase) {
                 case Phase::WAIT_START:
