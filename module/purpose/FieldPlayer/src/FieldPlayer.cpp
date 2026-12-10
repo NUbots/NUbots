@@ -38,8 +38,8 @@
 #include "message/purpose/Player.hpp"
 #include "message/purpose/Purpose.hpp"
 #include "message/strategy/FindBall.hpp"
-#include "message/strategy/PlayBall.hpp"
 #include "message/strategy/LookAtFeature.hpp"
+#include "message/strategy/PlayBall.hpp"
 #include "message/strategy/StandStill.hpp"
 #include "message/strategy/TimeToBall.hpp"
 #include "message/strategy/WalkToFieldPosition.hpp"
@@ -70,9 +70,9 @@ namespace module::purpose {
     using message::purpose::SoccerPosition;
     using message::purpose::Support;
     using message::strategy::FindBall;
-    using message::strategy::PlayBallState;
     using message::strategy::LookAtBall;
     using message::strategy::LookForStaleFeatures;
+    using message::strategy::PlayBallState;
     using message::strategy::StandStill;
     using message::strategy::TimeToBall;
     using message::strategy::WalkToFieldPosition;

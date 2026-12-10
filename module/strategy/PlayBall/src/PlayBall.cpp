@@ -70,11 +70,11 @@ namespace module::strategy {
             cfg.ball_timeout = config["ball_timeout"].as<double>();
 
             play_ball::Config c;
-            const auto& a          = config["approach"];
-            c.approach_offset      = a["offset"].as<double>();
-            c.approach_goal_weight = a["goal_weight"].as<double>();
-            c.pickup_distance      = a["pickup_distance"].as<double>();
-            c.pickup_cone          = a["pickup_cone"].as<double>();
+            const auto& a           = config["approach"];
+            c.approach_offset       = a["offset"].as<double>();
+            c.approach_goal_weight  = a["goal_weight"].as<double>();
+            c.pickup_distance       = a["pickup_distance"].as<double>();
+            c.pickup_cone           = a["pickup_cone"].as<double>();
             c.pickup_max_ball_speed = a["pickup_max_ball_speed"].as<double>();
 
             const auto& i           = config["incoming"];
@@ -84,18 +84,18 @@ namespace module::strategy {
             c.incoming_max_distance = i["max_distance"].as<double>();
             c.intercept_reach       = i["intercept_reach"].as<double>();
 
-            const auto& r         = config["receive"];
-            c.zone                = Eigen::Vector2d(r["zone"].as<Expression>());
-            c.zone_radius         = r["zone_radius"].as<double>();
-            c.trap_speed          = r["trap_speed"].as<double>();
-            c.settle_time         = r["settle_time"].as<double>();
-            c.takeover_distance   = r["takeover_distance"].as<double>();
-            c.takeover_speed      = r["takeover_speed"].as<double>();
-            c.takeover_time       = r["takeover_time"].as<double>();
-            c.miss_distance       = r["miss_distance"].as<double>();
-            c.miss_closing_speed  = r["miss_closing_speed"].as<double>();
-            c.miss_grace          = r["miss_grace"].as<double>();
-            c.receive_timeout     = r["timeout"].as<double>();
+            const auto& r        = config["receive"];
+            c.zone               = Eigen::Vector2d(r["zone"].as<Expression>());
+            c.zone_radius        = r["zone_radius"].as<double>();
+            c.trap_speed         = r["trap_speed"].as<double>();
+            c.settle_time        = r["settle_time"].as<double>();
+            c.takeover_distance  = r["takeover_distance"].as<double>();
+            c.takeover_speed     = r["takeover_speed"].as<double>();
+            c.takeover_time      = r["takeover_time"].as<double>();
+            c.miss_distance      = r["miss_distance"].as<double>();
+            c.miss_closing_speed = r["miss_closing_speed"].as<double>();
+            c.miss_grace         = r["miss_grace"].as<double>();
+            c.receive_timeout    = r["timeout"].as<double>();
 
             const auto& d   = config["dribble"];
             c.dribble_speed = d["speed"].as<double>();

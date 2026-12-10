@@ -159,11 +159,11 @@ namespace module::strategy::play_ball {
         double kick_cone  = 0.7;
         /// Kick speed limits the policy was trained over, and the angle off the heading that kicks faster than
         /// power_speed must stay within (CONTROLLER_INTERFACE.md section 2)
-        double kick_speed_min   = 2.0;
-        double kick_speed_max   = 7.0;
-        double kick_max_angle   = 2.356;
-        double power_speed      = 4.5;
-        double power_angle      = 0.785;
+        double kick_speed_min = 2.0;
+        double kick_speed_max = 7.0;
+        double kick_max_angle = 2.356;
+        double power_speed    = 4.5;
+        double power_angle    = 0.785;
         /// After a kick the robot stands this long (the kick policy finishes its swing and stands) before walking
         double kick_lockout = 1.2;
 
@@ -294,8 +294,8 @@ namespace module::strategy::play_ball {
         /// Where to aim a shot: goal_aim_inset inside the post nearer the robot's line, so a shot along the heading
         /// is kept
         Vec2 shot_aim(const World& w) const {
-            const double half  = std::max(w.goal_width / 2.0 - cfg.goal_aim_inset, 0.0);
-            const double y     = std::clamp(w.ball.y(), w.goal.y() - half, w.goal.y() + half);
+            const double half = std::max(w.goal_width / 2.0 - cfg.goal_aim_inset, 0.0);
+            const double y    = std::clamp(w.ball.y(), w.goal.y() - half, w.goal.y() + half);
             return {w.goal.x(), y};
         }
 
@@ -333,7 +333,7 @@ namespace module::strategy::play_ball {
             if (!cfg.pass_enabled || possession < cfg.min_possession) {
                 return std::nullopt;
             }
-            const bool any_will_do   = possession >= cfg.max_dribble_time;
+            const bool any_will_do    = possession >= cfg.max_dribble_time;
             const double ball_to_goal = (w.goal - w.ball).norm();
             std::optional<Teammate> best{};
             double best_progress = -1e9;
@@ -382,7 +382,8 @@ namespace module::strategy::play_ball {
                     else {
                         const Vec2 b = w.ball_local();
                         if (w.ball_valid && b.x() > 0.0 && b.norm() < cfg.pickup_distance
-                            && std::abs(bearing(b)) < cfg.pickup_cone && w.ball_vel.norm() < cfg.pickup_max_ball_speed) {
+                            && std::abs(bearing(b)) < cfg.pickup_cone
+                            && w.ball_vel.norm() < cfg.pickup_max_ball_speed) {
                             enter(Phase::RECEIVE);
                         }
                     }
@@ -392,9 +393,9 @@ namespace module::strategy::play_ball {
                     if (incoming && (w.ball_distance() < cfg.zone_radius + cfg.zone.x() || w.ball_closing() < 0.0)) {
                         incoming = false;  // it has arrived (or gone by): an ordinary receive from here
                     }
-                    const Vec2 b       = w.ball_local();
-                    const bool in_zone = b.x() > 0.0 && (b - cfg.zone).norm() < cfg.zone_radius;
-                    settle             = in_zone && w.ball_vel.norm() < cfg.trap_speed ? settle + dt : 0.0;
+                    const Vec2 b        = w.ball_local();
+                    const bool in_zone  = b.x() > 0.0 && (b - cfg.zone).norm() < cfg.zone_radius;
+                    settle              = in_zone && w.ball_vel.norm() < cfg.trap_speed ? settle + dt : 0.0;
                     const bool takeover = !incoming && phase_time > cfg.takeover_time
                                           && w.ball_distance() < cfg.takeover_distance
                                           && w.ball_vel.norm() < cfg.takeover_speed;
@@ -506,10 +507,10 @@ namespace module::strategy::play_ball {
         }
 
         Config cfg;
-        Phase state       = Phase::APPROACH;
-        double phase_time = 0.0;
-        double settle     = 0.0;
-        bool incoming     = false;
+        Phase state              = Phase::APPROACH;
+        double phase_time        = 0.0;
+        double settle            = 0.0;
+        bool incoming            = false;
         Vec2 kick_velocity       = Vec2::Zero();
         bool kick_shot           = false;
         unsigned int kick_target = 0;

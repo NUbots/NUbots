@@ -29,9 +29,9 @@
 
 #include <nuclear>
 
-#include "extension/Behaviour.hpp"
-
 #include "play_ball.hpp"
+
+#include "extension/Behaviour.hpp"
 
 namespace module::strategy {
 

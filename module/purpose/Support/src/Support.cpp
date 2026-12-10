@@ -175,7 +175,8 @@ namespace module::purpose {
                          const FieldDescription& fd,
                          const Sensors& sensors,
                          const std::shared_ptr<const Robots>& robots) {
-                auto position = calculate_support_position(ball, field, game_state, global_config, fd, robots, sensors.Hrw);
+                auto position =
+                    calculate_support_position(ball, field, game_state, global_config, fd, robots, sensors.Hrw);
                 if (!position)
                     return;  // no slot for this robot (or config not yet loaded)
 
@@ -214,7 +215,8 @@ namespace module::purpose {
                          const FieldDescription& fd,
                          const Sensors& sensors,
                          const std::shared_ptr<const Robots>& robots) {
-                auto position = calculate_support_position(ball, field, game_state, global_config, fd, robots, sensors.Hrw);
+                auto position =
+                    calculate_support_position(ball, field, game_state, global_config, fd, robots, sensors.Hrw);
                 if (!position)
                     return;  // no slot for this robot (or config not yet loaded)
 

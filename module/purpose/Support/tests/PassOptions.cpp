@@ -58,7 +58,8 @@ TEST_CASE("Spots stay on the field, out of the goal area and away from the ball"
         for (const auto& s : spots(ball, 4, CFG, FIELD)) {
             REQUIRE(std::abs(s.x()) <= 7.0 - CFG.field_margin + 1e-9);
             REQUIRE(std::abs(s.y()) <= 4.5 - CFG.field_margin + 1e-9);
-            REQUIRE_FALSE((s.x() < -7.0 + 1.0 + CFG.goal_area_margin - 1e-9 && std::abs(s.y()) < 2.0 + CFG.goal_area_margin));
+            REQUIRE_FALSE(
+                (s.x() < -7.0 + 1.0 + CFG.goal_area_margin - 1e-9 && std::abs(s.y()) < 2.0 + CFG.goal_area_margin));
             REQUIRE((s - ball).norm() >= CFG.min_ball_distance - 1e-6);
         }
     }

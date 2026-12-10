@@ -144,7 +144,8 @@ TEST_CASE("An open teammate further up the field is passed to", "[PlayBall]") {
     const Vec2 to_mate = Vec2(-2.0, 1.5) - w.ball;
     REQUIRE(d.command_field.normalized().dot(to_mate.normalized()) == Approx(1.0));
     REQUIRE(d.command_field.norm()
-            == Approx(pass_speed(to_mate.norm(), logic.config().pass_arrival_speed, logic.config().rolling_decel, 2.0, 7.0)));
+            == Approx(
+                pass_speed(to_mate.norm(), logic.config().pass_arrival_speed, logic.config().rolling_decel, 2.0, 7.0)));
 }
 
 TEST_CASE("A pass is not played through another robot", "[PlayBall]") {
@@ -220,7 +221,7 @@ TEST_CASE("A pass that would miss the feet is walked to, then received", "[PlayB
 TEST_CASE("A slow pass is met where it stops", "[PlayBall]") {
     Logic logic;
     // 1 m/s stops after 1 m (0.5 m/s^2), well short of the robot 4 m away
-    const World w = world_with_ball(Vec2(0, 0), 0.0, Vec2(4.0, 0.0), Vec2(-1.0, 0.0));
+    const World w   = world_with_ball(Vec2(0, 0), 0.0, Vec2(4.0, 0.0), Vec2(-1.0, 0.0));
     const auto meet = logic.meeting_point(w);
     REQUIRE(meet.has_value());
     REQUIRE(meet->x() == Approx(3.0));

@@ -34,9 +34,9 @@
 #include <optional>
 #include <string>
 
-#include "extension/Behaviour.hpp"
-
 #include "pass_options.hpp"
+
+#include "extension/Behaviour.hpp"
 
 #include "message/input/GameState.hpp"
 #include "message/localisation/Ball.hpp"

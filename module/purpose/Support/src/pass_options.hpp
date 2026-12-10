@@ -75,10 +75,10 @@ namespace module::purpose::pass_options {
 
     /// A spot moved inside the field, out of the goal area we attack, and away from the ball
     inline Vec2 keep_in(Vec2 s, const Vec2& ball, const Config& cfg, const FieldSize& f) {
-        const double hx = f.length / 2.0 - cfg.field_margin;
-        const double hy = f.width / 2.0 - cfg.field_margin;
-        s.x()           = std::clamp(s.x(), -hx, hx);
-        s.y()           = std::clamp(s.y(), -hy, hy);
+        const double hx          = f.length / 2.0 - cfg.field_margin;
+        const double hy          = f.width / 2.0 - cfg.field_margin;
+        s.x()                    = std::clamp(s.x(), -hx, hx);
+        s.y()                    = std::clamp(s.y(), -hy, hy);
         const double goal_area_x = -f.length / 2.0 + f.goal_area_length + cfg.goal_area_margin;
         if (s.x() < goal_area_x && std::abs(s.y()) < f.goal_area_width / 2.0 + cfg.goal_area_margin) {
             s.x() = goal_area_x;
@@ -86,11 +86,10 @@ namespace module::purpose::pass_options {
         const Vec2 from_ball = s - ball;
         if (from_ball.norm() < cfg.min_ball_distance) {
             // Out from the ball, across the field if the clamp put the spot on it
-            const Vec2 away = from_ball.norm() > 1e-3 ? from_ball.normalized()
-                                                      : Vec2(0.0, ball.y() > 0.0 ? -1.0 : 1.0);
-            s = ball + away * cfg.min_ball_distance;
-            s.x() = std::clamp(s.x(), -hx, hx);
-            s.y() = std::clamp(s.y(), -hy, hy);
+            const Vec2 away = from_ball.norm() > 1e-3 ? from_ball.normalized() : Vec2(0.0, ball.y() > 0.0 ? -1.0 : 1.0);
+            s               = ball + away * cfg.min_ball_distance;
+            s.x()           = std::clamp(s.x(), -hx, hx);
+            s.y()           = std::clamp(s.y(), -hy, hy);
         }
         return s;
     }
@@ -111,8 +110,8 @@ namespace module::purpose::pass_options {
         if (std::abs(b.y()) < std::abs(a.y())) {
             std::swap(a, b);
         }
-        const Vec2 to_own  = (own_goal - ball).norm() > 1e-3 ? Vec2((own_goal - ball).normalized()) : Vec2(1.0, 0.0);
-        const Vec2 safety  = keep_in(ball + to_own * cfg.behind, ball, cfg, f);
+        const Vec2 to_own   = (own_goal - ball).norm() > 1e-3 ? Vec2((own_goal - ball).normalized()) : Vec2(1.0, 0.0);
+        const Vec2 safety   = keep_in(ball + to_own * cfg.behind, ball, cfg, f);
         const bool our_half = ball.x() > cfg.safety_from_x;
 
         std::vector<Vec2> out{a};
