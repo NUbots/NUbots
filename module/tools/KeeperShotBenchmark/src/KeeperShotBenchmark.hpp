@@ -82,6 +82,9 @@ namespace module::tools {
         double keeper_y_at_launch        = 0.0;
 
         int n_on_target = 0, n_saved = 0, n_conceded = 0, n_stopped = 0, n_wide = 0, n_falls = 0;
+        /// Falls at any time (also between shots), counted on the way down
+        int n_falls_total = 0;
+        bool was_down     = false;
 
         std::mt19937 rng;
         std::ofstream csv;

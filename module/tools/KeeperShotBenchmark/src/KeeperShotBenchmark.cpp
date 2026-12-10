@@ -93,6 +93,11 @@ namespace module::tools {
             const Eigen::Vector2d vb = gt.vBs.head<2>();
             const double trunk_z     = gt.Hst.translation().z();
             const bool down          = trunk_z < cfg.fallen_height;
+            if (down && !was_down) {
+                ++n_falls_total;
+                log<INFO>("Keeper down (trunk", trunk_z, "m), fall", n_falls_total);
+            }
+            was_down = down;
             if (log_level <= TRACE) {
                 const Eigen::Matrix3d R = gt.Hst.linear();
                 log<TRACE>("KEEPGT t=",
@@ -168,13 +173,14 @@ namespace module::tools {
                             phase = Phase::DONE;
                             log<INFO>(fmt::format(
                                 "BENCHMARK DONE: {} on target: {} saved, {} conceded, {} stopped short; {} wide; "
-                                "{} falls. Save rate (saves / (saves + goals)) = {:.0f}%",
+                                "{} falls during shots, {} in all. Save rate (saves / (saves + goals)) = {:.0f}%",
                                 n_on_target,
                                 n_saved,
                                 n_conceded,
                                 n_stopped,
                                 n_wide,
                                 n_falls,
+                                n_falls_total,
                                 100.0 * n_saved / std::max(1, n_saved + n_conceded)));
                             csv.flush();
                         }
