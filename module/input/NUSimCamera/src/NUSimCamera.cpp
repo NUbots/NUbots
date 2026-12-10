@@ -69,7 +69,7 @@ namespace module::input {
     // decoupling never touches the on-robot path.
     struct SharedImageHeader {
         static constexpr uint32_t MAGIC   = 0x4E42494D;  // "NBIM"
-        static constexpr uint32_t VERSION = 3;
+        static constexpr uint32_t VERSION = 2;
         uint32_t magic{MAGIC};
         uint32_t version{VERSION};
         std::atomic<uint64_t> seqlock{0};
@@ -83,9 +83,6 @@ namespace module::input {
         float centre_y{0.0f};
         float k1{0.0f};
         float k2{0.0f};
-        // VERSION 3: when NUSim captured the frame's scene (unix ns). Read only for the layout; frames are still
-        // stamped on arrival here.
-        int64_t capture_time_unix_ns{0};
     };
 
     static constexpr std::size_t MAX_IMAGE_BYTES = 2 * 1024 * 1024;
