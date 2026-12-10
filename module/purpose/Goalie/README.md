@@ -42,3 +42,11 @@ Add this module to the role and emit a Goalie Task.
 ## Dependencies
 
 - Director
+
+## Goalkeeper policy
+
+With `use_keep_policy: true` (the default) the goalie guards the goal in PLAYING with `skill::Keep`, the
+booster_mjlab goalkeeper policy, instead of strafing along the goal line with the walk. The policy positions itself
+from the ball and its pose relative to the goal, so it runs whether or not a ball has been seen or is in our half.
+It only hands over to `Attack` when `keep_attack_when_closest` is on and the goalie is closest to a ball in our half.
+`field_player_without_teammates: false` keeps it in goal when no teammates are heard, for solo testing.

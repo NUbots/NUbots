@@ -37,6 +37,7 @@
 #include "message/planning/LookAround.hpp"
 #include "message/purpose/Player.hpp"
 #include "message/purpose/Purpose.hpp"
+#include "message/skill/Keep.hpp"
 #include "message/strategy/FindBall.hpp"
 #include "message/strategy/LookAtFeature.hpp"
 #include "message/strategy/StandStill.hpp"
@@ -65,6 +66,7 @@ namespace module::purpose {
     using message::purpose::Purpose;
     using message::purpose::ReadyAttack;
     using message::purpose::SoccerPosition;
+    using message::skill::Keep;
     using message::strategy::LookAtBall;
     using message::strategy::StandStill;
     using message::strategy::WalkToFieldPosition;
@@ -78,13 +80,16 @@ namespace module::purpose {
 
         on<Configuration>("Goalie.yaml").then([this](const Configuration& config) {
             // Use configuration here from file Goalie.yaml
-            this->log_level                = config["log_level"].as<NUClear::LogLevel>();
-            cfg.equidistant_threshold      = config["equidistant_threshold"].as<double>();
-            cfg.ball_threshold             = config["ball_threshold"].as<double>();
-            cfg.waiting_distance_from_line = config["waiting_distance_from_line"].as<double>();
-            cfg.goal_post_clearance        = config["goal_post_clearance"].as<double>();
-            cfg.strafe_curve_depth         = config["strafe_curve_depth"].as<double>();
-            cfg.localise_timeout           = std::chrono::seconds(config["localise_timeout"].as<int>());
+            this->log_level                    = config["log_level"].as<NUClear::LogLevel>();
+            cfg.equidistant_threshold          = config["equidistant_threshold"].as<double>();
+            cfg.ball_threshold                 = config["ball_threshold"].as<double>();
+            cfg.waiting_distance_from_line     = config["waiting_distance_from_line"].as<double>();
+            cfg.goal_post_clearance            = config["goal_post_clearance"].as<double>();
+            cfg.strafe_curve_depth             = config["strafe_curve_depth"].as<double>();
+            cfg.localise_timeout               = std::chrono::seconds(config["localise_timeout"].as<int>());
+            cfg.use_keep_policy                = config["use_keep_policy"].as<bool>();
+            cfg.keep_attack_when_closest       = config["keep_attack_when_closest"].as<bool>();
+            cfg.field_player_without_teammates = config["field_player_without_teammates"].as<bool>();
         });
 
         on<Provide<GoalieTask>,
@@ -147,7 +152,7 @@ namespace module::purpose {
                               }) != robots->robots.end();
 
                 // Act like a field player
-                if (!teammates_exist) {
+                if (!teammates_exist && cfg.field_player_without_teammates) {
                     log<DEBUG>("No teammates, act as field player.");
                     emit<Task>(std::make_unique<FieldPlayer>());
                     return;
@@ -156,6 +161,45 @@ namespace module::purpose {
                 // General tasks
                 emit<Task>(std::make_unique<LookAround>(), 1);  // Look around if can't see the ball
                 emit<Task>(std::make_unique<LookAtBall>(), 2);  // Track the ball
+
+                // The goalkeeper policy positions itself from the ball and its goal pose, so it guards the goal
+                // whether or not the ball has been seen or is in our half. It only hands over to Attack when
+                // configured to and closest to the ball.
+                if (cfg.use_keep_policy) {
+                    emit(std::make_unique<Purpose>(global_config.player_id,
+                                                   SoccerPosition::GOALIE,
+                                                   true,
+                                                   ball != nullptr,
+                                                   game_state.team.team_colour));
+                    if (cfg.keep_attack_when_closest && ball != nullptr && robots != nullptr && !set_play) {
+                        const Eigen::Vector3d rBFf_keep = field.Hfw * ball->rBWw;
+                        std::vector<unsigned int> ignore{};
+                        const bool closest = rBFf_keep.x() > 0.0
+                                             && utility::strategy::closest_to_ball_on_team(ball->rBWw,
+                                                                                           *robots,
+                                                                                           field.Hfw,
+                                                                                           sensors.Hrw,
+                                                                                           cfg.equidistant_threshold,
+                                                                                           global_config.player_id,
+                                                                                           ignore)
+                                                    == global_config.player_id;
+                        if (closest) {
+                            log<DEBUG>("Goalie (keeper policy) is attacking.");
+                            emit<Task>(
+                                std::make_unique<Attack>(utility::strategy::ball_possession(ball->rBWw,
+                                                                                            *robots,
+                                                                                            field.Hfw,
+                                                                                            sensors.Hrw,
+                                                                                            cfg.ball_threshold,
+                                                                                            cfg.equidistant_threshold,
+                                                                                            global_config.player_id,
+                                                                                            ignore)));
+                            return;
+                        }
+                    }
+                    emit<Task>(std::make_unique<Keep>());
+                    return;
+                }
 
                 // If there's no ball message, we can't play, just look for the ball
                 if (ball == nullptr) {
