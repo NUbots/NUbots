@@ -43,6 +43,8 @@ namespace module::input {
     private:
         struct Config {
             bool ground_truth = false;
+            /// Ground truth for the field pose only; the ball still comes from vision
+            bool vision_ball = false;
             std::string robot_topic;
             std::string ball_topic;
             std::string command_topic;

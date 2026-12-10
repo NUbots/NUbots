@@ -58,6 +58,7 @@ namespace module::input {
         on<Configuration, Sync<NUSimGroundTruth>>("NUSimGroundTruth.yaml").then([this](const Configuration& config) {
             log_level              = config["log_level"].as<NUClear::LogLevel>();
             cfg.ground_truth       = config["ground_truth"].as<bool>();
+            cfg.vision_ball        = config["vision_ball"].as<bool>(false);
             cfg.world_to_field_yaw = config["world_to_field_yaw"].as<double>();
             cfg.timeout            = config["timeout"].as<double>();
             cfg.warning_period     = config["warning_period"].as<double>();
@@ -183,7 +184,9 @@ namespace module::input {
                 }
 
                 // The localisation modules are standing down, so nothing else will provide a ball
-                check_feed(ball_feed, cfg.ball_topic, ball_received, ball_fresh, "no Ball is being emitted");
+                if (!cfg.vision_ball) {
+                    check_feed(ball_feed, cfg.ball_topic, ball_received, ball_fresh, "no Ball is being emitted");
+                }
 
                 // NUSim world {s} -> field {f}: a yaw about the centre mark
                 Eigen::Isometry3d Hfs = Eigen::Isometry3d::Identity();
@@ -211,7 +214,7 @@ namespace module::input {
                 emit(field);
 
                 // Ball, in the odometry world like BallLocalisation's output
-                if (ball_fresh) {
+                if (ball_fresh && !cfg.vision_ball) {
                     const Eigen::Isometry3d Hwf = Hfw.inverse();
                     auto ball                   = std::make_unique<Ball>();
                     ball->rBWw                  = Hwf * (Hfs * ball_position);
@@ -246,8 +249,9 @@ namespace module::input {
         active = now_active;
         log<INFO>(active ? "Ground truth ON: Field and Ball now come from NUSim"
                          : "Ground truth OFF: back to vision and localisation");
-        auto mode     = std::make_unique<GroundTruthMode>();
-        mode->enabled = active;
+        auto mode         = std::make_unique<GroundTruthMode>();
+        mode->enabled     = active;
+        mode->vision_ball = cfg.vision_ball;
         emit(mode);
     }
 

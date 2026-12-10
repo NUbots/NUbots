@@ -32,4 +32,6 @@ package message.localisation;
 message GroundTruthMode {
     /// True while the simulator's ground truth is replacing vision and localisation
     bool enabled = 1;
+    /// While enabled, still take the ball from vision (BallLocalisation) instead of the simulator
+    bool vision_ball = 2;
 }

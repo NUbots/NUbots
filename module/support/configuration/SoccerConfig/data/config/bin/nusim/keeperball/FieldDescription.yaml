@@ -1,0 +1,17 @@
+log_level: INFO
+# NUSim's M-Field (models/k1/k1_scene_robocup_middle.xml, HSL 2026 Law 1): as l3, but the penalty mark is 2 m out
+# and the centre circle 3 m across
+field_type: nusim_m
+presets:
+  nusim_m:
+    FieldLength: 14.0
+    FieldWidth: 9.0
+    GoalWidth: 2.6
+    GoalDepth: 0.6
+    GoalCrossbarHeight: 1.8
+    GoalAreaLength: 1.0
+    GoalAreaWidth: 4.0
+    PenaltyMarkDistance: 2.0
+    CenterCircleDiameter: 3.0
+    PenaltyAreaLength: 3.0
+    PenaltyAreaWidth: 6.0
