@@ -128,6 +128,8 @@ namespace module::skill {
 
         /// When the current task started, for the hand-off blend
         NUClear::clock::time_point keep_since{};
+        /// True once another task (get-up) has taken the servos from us; we re-blend when they come back
+        bool lost_servos   = false;
         std::uint64_t tick = 0;
         int last_mode      = -1;
         NUClear::clock::time_point last_mode_request{};

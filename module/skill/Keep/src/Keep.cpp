@@ -55,6 +55,7 @@
 namespace module::skill {
 
     using extension::Configuration;
+    using extension::behaviour::RunState;
 
     using message::actuation::Servos;
     using message::behaviour::state::Stability;
@@ -197,7 +198,8 @@ namespace module::skill {
             }
             tick = 0;
             reset_policy_state();
-            keep_since = NUClear::clock::now();
+            keep_since  = NUClear::clock::now();
+            lost_servos = false;
 
             auto mode  = std::make_unique<BoosterMode>();
             mode->mode = K1Mode::CUSTOM;
@@ -210,6 +212,7 @@ namespace module::skill {
            With<RawSensors>,
            Optional<With<Stability>>,
            Optional<With<FieldDescription>>,
+           Uses<Servos>,
            Single,
            Sync<Keep>,
            Priority::HIGH>()
@@ -217,7 +220,8 @@ namespace module::skill {
                          const Sensors& sensors,
                          const RawSensors& raw,
                          const std::shared_ptr<const Stability>& stability,
-                         const std::shared_ptr<const FieldDescription>& field_description) {
+                         const std::shared_ptr<const FieldDescription>& field_description,
+                         const Uses<Servos>& servos_use) {
                 if (!model_loaded) {
                     return;
                 }
@@ -236,7 +240,24 @@ namespace module::skill {
                 }
                 if (stability && *stability == Stability::FALLEN) {
                     reset_policy_state();
+                    lost_servos = true;
                     return;
+                }
+                // While a higher-priority task (FallRecovery's get-up) holds the servos, the policy's commands go
+                // nowhere: don't step it on a body it isn't driving. When the servos come back, restart from rest
+                // (zero last action, fresh ball history) and blend from the measured pose, as on Start<Keep>.
+                if (servos_use.run_state == RunState::QUEUED) {
+                    if (!lost_servos) {
+                        log<INFO>("Servos taken by another task; pausing the keeper policy");
+                    }
+                    lost_servos = true;
+                    reset_policy_state();
+                }
+                else if (servos_use.run_state == RunState::RUNNING && lost_servos) {
+                    log<INFO>("Servos back; resuming the keeper policy with a blend");
+                    lost_servos = false;
+                    reset_policy_state();
+                    keep_since = NUClear::clock::now();
                 }
                 if (last_mode != int(K1Mode::CUSTOM) && NUClear::clock::now() - last_mode_request > MODE_RETRY_PERIOD) {
                     last_mode_request = NUClear::clock::now();
