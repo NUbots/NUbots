@@ -28,6 +28,12 @@ ball_rolling_min_speed: 0.3
 # How long (s) after strategy::PlayBall last said it was committed (has the ball, is receiving a pass, or is kicking) the
 # robot stays the attacker
 committed_timeout: 0.3
+# A teammate announcing a pass to this robot (team message) makes it the one to play the ball once the ball is rolling,
+# for this long after the announcement (s)
+pass_expect_time: 3.0
+# The robot that has the ball (the attacker) keeps it unless another can get to it this much sooner (s). Who goes for
+# the ball is ranked by the time to get to it (a rolling ball followed along its path), at estimated_walk_speed.
+ownership_switch_margin: 0.6
 
 # Whether the furthest-back player without the ball defends in open play. Turn off with Support's pass_options, which
 # keep a safety behind the ball themselves.

@@ -39,6 +39,13 @@ namespace module::purpose {
 
     class FieldPlayer : public ::extension::behaviour::BehaviourReactor {
     private:
+        /// Until when a pass announced to this robot is expected
+        NUClear::clock::time_point expecting_pass_until{};
+        /// This robot was the one going for the ball last step
+        bool last_owner_self = false;
+        /// The kick-off is ours, as the game controller said in ready and set
+        bool kick_off_ours = false;
+
         /// @brief Stores configuration values
         struct Config {
             /// @brief The distance from the ball to consider it in possession
@@ -74,6 +81,10 @@ namespace module::purpose {
             /// @brief How long (s) strategy::PlayBall's committed state (the robot has the ball, is receiving a pass or
             /// kicking) keeps the robot the attacker after it was last emitted
             double committed_timeout = 0.0;
+            /// How long after a teammate last announced a pass to this robot it still expects it (s)
+            double pass_expect_time = 0.0;
+            /// The robot that has the ball keeps it unless another can have it this much sooner (s)
+            double ownership_switch_margin = 0.0;
             /// @brief Whether the furthest-back player without the ball defends in open play. Off when Support's
             /// pass options are on, which keep a safety behind the ball themselves
             bool defend_in_open_play = true;
