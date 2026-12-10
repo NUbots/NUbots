@@ -1,0 +1,39 @@
+# NUSim goalkeeper shot benchmark with the real perception: skill::Keep (the booster_mjlab goalkeeper policy) guards the -x goal while
+# tools::KeeperShotBenchmark rolls shots at it over NUSim's ball command and scores them against ground truth.
+# The keeper sees through NUSim's rendered camera (Yolo, BallLocalisation, FieldLocalisationNLopt); ground truth only
+# scores the shots. Launch NUSim with
+#   ./b run sim/soccer --keyframe goalie
+nuclear_role(
+  # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First
+  extension::FileWatcher
+  support::SignalCatcher
+  support::logging::ConsoleLogHandler
+  support::configuration::SoccerConfig
+  support::configuration::GlobalConfig
+  # Sensors (input)
+  input::Sensors
+  input::NUSimGroundTruth
+  input::NUSimCamera
+  # Perception
+  vision::Yolo
+  localisation::FieldLocalisationNLopt
+  localisation::BallLocalisation
+  # Director
+  extension::Director
+  # Servos
+  actuation::Servos
+  # Skills
+  skill::Keep
+  skill::SimK1GetUp
+  skill::Look
+  # Planners
+  planning::PlanLook
+  planning::GetUpPlanner
+  # Strategies
+  strategy::FallRecovery
+  strategy::StrategiseLook
+  # The benchmark: emits Keep, LookAtBall and FallRecovery, rolls the shots
+  tools::KeeperShotBenchmark
+  # Platform
+  platform::${SUBCONTROLLER}::HardwareIO
+)
