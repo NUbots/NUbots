@@ -24,14 +24,16 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 #include "../src/pass_options.hpp"
 
+using Catch::Approx;
 using namespace module::purpose::pass_options;
 
 namespace {
-    const FieldSize FIELD{14.0, 9.0, 1.0, 4.0};
+    const FieldSize FIELD{14.0, 9.0, 1.0, 4.0, 2.5};
     const Config CFG{};
 }  // namespace
 
@@ -72,4 +74,30 @@ TEST_CASE("Players take the spots nearest them, whatever order they are listed i
     REQUIRE(a.at(2) == s[1]);
     REQUIRE(a.at(4) == s[0]);
     REQUIRE(a == b);
+}
+
+TEST_CASE("A spot moves out of an opponent's shadow, but not far", "[PassOptions]") {
+    const Config cfg{};
+    const Vec2 ball(0.0, 0.0);
+    const Vec2 seed(-2.5, 0.0);
+    // Nobody about: the spot stays near where it is, a little further up if anything
+    const Vec2 free = refine(seed, ball, {}, {}, cfg, FIELD);
+    REQUIRE((free - seed).norm() <= cfg.search_radius + 1e-9);
+    // An opponent standing on the line from the ball: the spot steps out of the lane
+    const Vec2 opponent(-1.3, 0.0);
+    const Vec2 open = refine(seed, ball, {opponent}, {}, cfg, FIELD);
+    REQUIRE((open - seed).norm() <= cfg.search_radius + 1e-9);
+    const double lane_distance = std::abs(open.normalized().x() * opponent.y() - open.normalized().y() * opponent.x());
+    REQUIRE(lane_distance > 0.5);
+}
+
+TEST_CASE("A spot keeps away from the other players' spots", "[PassOptions]") {
+    Config cfg{};
+    const Vec2 ball(0.0, 0.0);
+    const Vec2 seed(-2.5, 1.0);
+    const Vec2 other(-2.5, 0.0);
+    const Vec2 moved = refine(seed, ball, {}, {other}, cfg, FIELD);
+    REQUIRE((moved - other).norm() > (seed - other).norm());
+    cfg.search_radius = 0.0;
+    REQUIRE((refine(seed, ball, {}, {Vec2(-2.5, 0.0)}, cfg, FIELD) - seed).norm() == Approx(0.0));
 }

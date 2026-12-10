@@ -71,15 +71,29 @@ namespace module::purpose {
             cfg.stop_threshold    = config["stop_threshold"].as<double>();
             cfg.stopped_threshold = config["stopped_threshold"].as<double>();
 
-            const auto& po                         = config["pass_options"];
-            cfg.pass_options                       = po["enabled"].as<bool>();
-            cfg.pass_options_cfg.ahead             = po["ahead"].as<double>();
-            cfg.pass_options_cfg.wide              = po["wide"].as<double>();
-            cfg.pass_options_cfg.behind            = po["behind"].as<double>();
-            cfg.pass_options_cfg.safety_from_x     = po["safety_from_x"].as<double>();
-            cfg.pass_options_cfg.field_margin      = po["field_margin"].as<double>();
-            cfg.pass_options_cfg.goal_area_margin  = po["goal_area_margin"].as<double>();
-            cfg.pass_options_cfg.min_ball_distance = po["min_ball_distance"].as<double>();
+            const auto& po                           = config["pass_options"];
+            cfg.pass_options                         = po["enabled"].as<bool>();
+            cfg.pass_options_cfg.ahead               = po["ahead"].as<double>();
+            cfg.pass_options_cfg.wide                = po["wide"].as<double>();
+            cfg.pass_options_cfg.behind              = po["behind"].as<double>();
+            cfg.pass_options_cfg.safety_from_x       = po["safety_from_x"].as<double>();
+            cfg.pass_options_cfg.field_margin        = po["field_margin"].as<double>();
+            cfg.pass_options_cfg.goal_area_margin    = po["goal_area_margin"].as<double>();
+            cfg.pass_options_cfg.min_ball_distance   = po["min_ball_distance"].as<double>();
+            cfg.pass_options_cfg.search_radius       = po["search_radius"].as<double>();
+            cfg.kick_off_ball_free_time              = config["kick_off"]["ball_free_time"].as<double>();
+            cfg.kick_off_ball_moved                  = config["kick_off"]["ball_moved"].as<double>();
+            cfg.kick_off_half_margin                 = config["kick_off"]["half_margin"].as<double>();
+            cfg.pass_options_cfg.search_step         = po["search_step"].as<double>();
+            cfg.pass_options_cfg.space_weight        = po["space_weight"].as<double>();
+            cfg.pass_options_cfg.space_range         = po["space_range"].as<double>();
+            cfg.pass_options_cfg.crowd_weight        = po["crowd_weight"].as<double>();
+            cfg.pass_options_cfg.crowd_range         = po["crowd_range"].as<double>();
+            cfg.pass_options_cfg.anchor_weight       = po["anchor_weight"].as<double>();
+            cfg.pass_options_cfg.cover_margin        = po["cover_margin"].as<double>();
+            cfg.pass_options_cfg.cover_fraction      = po["cover_fraction"].as<double>();
+            cfg.pass_options_cfg.cover_fraction_deep = po["cover_fraction_deep"].as<double>();
+            cfg.pass_options_cfg.cover_offset        = po["cover_offset"].as<double>();
         });
 
         on<Configuration, With<FieldDescription>>("Formation.yaml")
@@ -177,6 +191,27 @@ namespace module::purpose {
                          const std::shared_ptr<const Robots>& robots) {
                 auto position =
                     calculate_support_position(ball, field, game_state, global_config, fd, robots, sensors.Hrw);
+
+                // A teammate is about to pass to this robot: stop where it is and face the ball, so the passer has a
+                // still target and it is plain who the pass is for
+                unsigned int passer = 0;
+                if (robots && ball && game_state.phase.value == GameState::Phase::PLAYING) {
+                    for (const auto& robot : robots->robots) {
+                        if (robot.teammate && robot.purpose.pass_target == global_config.player_id) {
+                            passer = robot.purpose.player_id;
+                        }
+                    }
+                }
+                if (passer != last_passer) {
+                    if (passer != 0) {
+                        log<INFO>("Ready to receive a pass from", passer);
+                    }
+                    last_passer = passer;
+                }
+                if (passer != 0) {
+                    position = (field.Hfw * sensors.Hrw.inverse()).translation();
+                }
+
                 if (!position)
                     return;  // no slot for this robot (or config not yet loaded)
 
@@ -237,8 +272,36 @@ namespace module::purpose {
         // Open play: stand where the player with the ball can pass to
         const bool open_play = game_state.phase.value == GameState::Phase::PLAYING
                                && game_state.mode.value == GameState::Mode::NORMAL && !game_state.stopped;
+        // A kick-off is under way until the ball is in play: kicked and moving off the centre spot, or
+        // kick_off_ball_free_time after play started (HSL rules). Until then everyone but the kicker keeps to our own
+        // half, and out of the centre circle at the other team's kick-off.
+        const auto now = NUClear::clock::now();
+        if (game_state.phase.value != GameState::Phase::PLAYING) {
+            kick_off_pending = game_state.phase.value == GameState::Phase::SET;
+            kick_off_since   = now;
+        }
+        if (kick_off_pending && game_state.phase.value == GameState::Phase::PLAYING && ball) {
+            const double off_centre = (field.Hfw * ball->rBWw).head<2>().norm();
+            if (off_centre > cfg.kick_off_ball_moved
+                || std::chrono::duration<double>(now - kick_off_since).count() > cfg.kick_off_ball_free_time) {
+                kick_off_pending = false;
+            }
+        }
+
         if (cfg.pass_options && open_play && ball) {
-            return pass_option(*ball, field, global_config, fd, robots, Hrw);
+            auto spot = pass_option(*ball, field, global_config, fd, robots, Hrw);
+            if (spot && kick_off_pending) {
+                spot->x()             = std::max(spot->x(), cfg.kick_off_half_margin);
+                const double keep_out = fd.dimensions.center_circle_diameter / 2.0 + cfg.kick_off_half_margin;
+                if (!game_state.our_kick_off && spot->head<2>().norm() < keep_out) {
+                    const Eigen::Vector2d out = spot->head<2>().norm() > 1e-3
+                                                    ? Eigen::Vector2d(spot->head<2>().normalized())
+                                                    : Eigen::Vector2d(1.0, 0.0);
+                    spot->head<2>()           = out * keep_out;
+                    spot->x()                 = std::max(spot->x(), cfg.kick_off_half_margin);
+                }
+            }
+            return spot;
         }
 
         // Select the formation mode matching the current set play, with the kicking team
@@ -311,14 +374,60 @@ namespace module::purpose {
         const pass_options::FieldSize size{fd.dimensions.field_length,
                                            fd.dimensions.field_width,
                                            fd.dimensions.goal_area_length,
-                                           fd.dimensions.goal_area_width};
-        const auto spots      = pass_options::spots(rBFf, players.size(), cfg.pass_options_cfg, size);
+                                           fd.dimensions.goal_area_width,
+                                           fd.dimensions.goal_width};
+        // Who gets to the ball first: if the opponents will, cover our goal instead of offering passes
+        namespace eval            = utility::strategy::evaluation;
+        const Eigen::Vector2d vBF = (field.Hfw.linear() * Eigen::Vector3d(ball.vBw.x(), ball.vBw.y(), 0.0)).head<2>();
+        const eval::Model model{};
+        double t_us =
+            eval::ownership_time(players.front().position, rBFf, vBF, model.opponent_speed, model.rolling_decel);
+        double t_them = std::numeric_limits<double>::infinity();
+        if (robots) {
+            for (const auto& robot : robots->robots) {
+                const Eigen::Vector2d r = (field.Hfw * robot.rRWw).head<2>();
+                const double t          = eval::ownership_time(r, rBFf, vBF, model.opponent_speed, model.rolling_decel);
+                if (robot.teammate && robot.purpose.active) {
+                    t_us = std::min(t_us, t);
+                }
+                else if (!robot.teammate) {
+                    t_them = std::min(t_them, t + model.opponent_reaction);
+                }
+            }
+        }
+        const bool covering = t_them + cfg.pass_options_cfg.cover_margin < t_us;
+        if (covering != last_covering) {
+            log<INFO>(covering ? "They will have the ball: covering" : "We will have the ball: offering passes");
+            last_covering = covering;
+        }
+
+        const auto spots      = covering ? pass_options::cover_spots(rBFf, players.size(), cfg.pass_options_cfg, size)
+                                         : pass_options::spots(rBFf, players.size(), cfg.pass_options_cfg, size);
         const auto assignment = pass_options::assign(players, spots);
         const auto mine       = assignment.find(global_config.player_id);
         if (mine == assignment.end()) {
             return std::nullopt;
         }
-        return Eigen::Vector3d(mine->second.x(), mine->second.y(), 0.0);
+
+        // Move this robot's spot to where a pass would do the most good, away from opponents and the other spots
+        std::vector<Eigen::Vector2d> opponents{};
+        if (robots) {
+            for (const auto& robot : robots->robots) {
+                if (!robot.teammate) {
+                    opponents.push_back((field.Hfw * robot.rRWw).head<2>());
+                }
+            }
+        }
+        std::vector<Eigen::Vector2d> others{};
+        for (const auto& [id, spot] : assignment) {
+            if (id != global_config.player_id) {
+                others.push_back(spot);
+            }
+        }
+        const Eigen::Vector2d spot =
+            covering ? mine->second
+                     : pass_options::refine(mine->second, rBFf, opponents, others, cfg.pass_options_cfg, size);
+        return Eigen::Vector3d(spot.x(), spot.y(), 0.0);
     }
 
     auto Support::find_slot(const std::string& mode_name, int player_id) const -> const RobotSlot* {

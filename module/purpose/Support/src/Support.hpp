@@ -50,6 +50,14 @@ namespace module::purpose {
     class Support : public ::extension::behaviour::BehaviourReactor {
 
     private:
+        /// The teammate last seen about to pass to this robot (0: none)
+        unsigned int last_passer = 0;
+        /// Covering our goal (the opponents will have the ball), as last logged
+        mutable bool last_covering = false;
+        /// A kick-off is under way (the ball not yet in play), and since when
+        mutable bool kick_off_pending                     = false;
+        mutable NUClear::clock::time_point kick_off_since = NUClear::clock::now();
+
         /// @brief Stores the offset, attraction, and minimum x for a robot's formation slot
         struct RobotSlot {
             /// @brief Base position on the field in field coordinates (x, y)
@@ -83,6 +91,11 @@ namespace module::purpose {
             bool pass_options = false;
             /// @brief Where the pass options are
             pass_options::Config pass_options_cfg{};
+            /// @brief Kick-off: the ball is in play this long after play starts, or once it is this far off the centre
+            /// spot; until then stay this far inside our own half (and outside the centre circle at theirs)
+            double kick_off_ball_free_time = 10.0;
+            double kick_off_ball_moved     = 0.3;
+            double kick_off_half_margin    = 0.3;
         } cfg;
 
         /// @brief Resolve this robot's formation slot for the given mode, falling back to the
