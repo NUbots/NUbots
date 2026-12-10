@@ -66,6 +66,14 @@ namespace module::purpose {
             bool search_when_lost = false;
             /// @brief Maximum time to stand still and look around waiting for localisation to converge
             std::chrono::seconds localise_timeout{0};
+            /// @brief Rolling deceleration of the ball (m/s^2). Who attacks is ranked by time to where a rolling ball
+            /// will come to rest, so the robot a pass is played to takes over from the passer. 0 ranks by where it is
+            double ball_rolling_decel = 0.0;
+            /// @brief A ball slower than this (m/s) is ranked by where it is
+            double ball_rolling_min_speed = 0.0;
+            /// @brief How long (s) strategy::PlayBall's committed state (the robot has the ball, is receiving a pass or
+            /// kicking) keeps the robot the attacker after it was last emitted
+            double committed_timeout = 0.0;
         } cfg;
 
         /// @brief Whether the last purpose decision was support, so switching to support is only logged once

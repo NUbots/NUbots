@@ -1,0 +1,83 @@
+# Controls the minimum log level that NUClear log will display
+log_level: INFO
+
+# A ball estimate older than this (s) is not used: the robot walks to where it was last seen
+ball_timeout: 2.0
+
+# Walking to the ball. The walk aims `offset` behind the ball, coming at it from between the robot's own direction and
+# the goal's (goal_weight 0: straight at the ball). A ball at rest this close, in front and inside the cone hands over to
+# the receive policy (walk -> receive is a trained hand-over).
+approach:
+  offset: 0.3 # m
+  goal_weight: 0.6
+  pickup_distance: 0.7 # m
+  pickup_cone: 0.6 # rad off the heading
+  pickup_max_ball_speed: 1.0 # m/s
+
+# A pass rolling in: faster than min_speed, coming closer, passing within `radius` of the robot within `horizon` s, from
+# no further than max_distance. The robot stands and receives it.
+incoming:
+  min_speed: 0.6 # m/s
+  radius: 1.2 # m
+  horizon: 6.0 # s
+  max_distance: 9.0 # m: the receive policy was trained to 9 m
+
+# Receive hands over to dribble once the ball has stayed within zone_radius of `zone` (robot yaw frame) and slower than
+# trap_speed for settle_time, or, with nothing rolling in, is within takeover_distance and slower than takeover_speed
+# after takeover_time. It gives up and walks when the ball is further than miss_distance and closing slower than
+# miss_closing_speed (after miss_grace), or after `timeout`.
+receive:
+  zone: [0.18, 0.0] # m
+  zone_radius: 0.22 # m
+  trap_speed: 0.3 # m/s
+  settle_time: 0.4 # s
+  takeover_distance: 0.6 # m
+  takeover_speed: 0.5 # m/s
+  takeover_time: 0.8 # s
+  miss_distance: 1.0 # m
+  miss_closing_speed: 0.15 # m/s
+  miss_grace: 0.5 # s
+  timeout: 5.0 # s
+
+# Dribbling towards the goal: the ball velocity asked of the dribble policy (0.4 to 1.8 m/s), and the distance at which
+# the ball counts as lost and the robot walks after it
+dribble:
+  speed: 0.8 # m/s
+  lost_distance: 1.0 # m
+
+# Kicks: the ball must be within `reach` and `cone` of the heading. Speeds and angles are the ranges the kick policy was
+# trained over (shots faster than power_speed only within power_angle of the heading). After a kick the robot stands
+# for `lockout` while the policy finishes its swing.
+kick:
+  reach: 0.45 # m
+  cone: 0.7 # rad
+  speed_min: 2.0 # m/s
+  speed_max: 7.0 # m/s
+  max_angle: 2.356 # rad
+  power_speed: 4.5 # m/s
+  power_angle: 0.785 # rad
+  lockout: 1.2 # s
+
+# Shoot when the ball is within `range` of the goal centre and the shot is within max_angle of the heading, aimed
+# goal_aim_inset inside the nearer post
+shoot:
+  range: 4.0 # m
+  speed: 6.0 # m/s
+  max_angle: 0.6 # rad
+  goal_aim_inset: 0.5 # m
+
+# Passing to a teammate: only after min_possession s of dribbling, to one min_distance to max_distance away, within
+# max_angle of the heading, with no robot within lane_radius of the line to them. They must be at least min_progress
+# metres closer to the goal than the ball, unless the robot has dribbled for max_dribble_time, when any open teammate
+# will do. The pass is kicked to arrive at arrival_speed against the ball's rolling deceleration.
+pass:
+  enabled: true
+  min_possession: 1.0 # s
+  max_dribble_time: 6.0 # s
+  min_distance: 1.5 # m
+  max_distance: 6.5 # m
+  max_angle: 1.0 # rad
+  min_progress: 0.75 # m
+  lane_radius: 0.5 # m
+  arrival_speed: 1.2 # m/s
+  rolling_decel: 0.9 # m/s^2

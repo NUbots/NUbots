@@ -1,0 +1,60 @@
+// MIT License
+//
+// Copyright (c) 2026 NUbots
+//
+// This file is part of the NUbots codebase.
+// See https://github.com/NUbots/NUbots for further info.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
+syntax = "proto3";
+
+package message.strategy;
+
+import "Vector.proto";
+import "google/protobuf/timestamp.proto";
+
+/// Play the ball with the mjlab ball-skill policies: walk to it, receive it, dribble it towards the goal, pass it to an
+/// open teammate further up the field and shoot when in range. Provided by strategy::PlayBall.
+message PlayBall {}
+
+/// What strategy::PlayBall is doing, emitted every step while it runs
+message PlayBallState {
+    enum Phase {
+        /// Walking to the ball
+        APPROACH = 0;
+        /// Trapping the ball, or waiting for a pass rolling in
+        RECEIVE = 1;
+        /// Dribbling the ball towards the goal
+        DRIBBLE = 2;
+        /// Kicking: a shot, or a pass to pass_target
+        KICK = 3;
+    }
+    google.protobuf.Timestamp timestamp = 1;
+    Phase phase                         = 2;
+    /// The robot has the ball, is receiving a pass or is kicking, and should stay the attacker until it is done
+    bool committed = 3;
+    /// A pass is rolling in towards the robot
+    bool incoming = 4;
+    /// KICK: a shot at goal (pass_target is 0), or the player id passed to
+    bool shot            = 5;
+    uint32 pass_target   = 6;
+    /// The ball velocity asked of the ball skill, field frame {f} (m/s)
+    vec2 command = 7;
+}

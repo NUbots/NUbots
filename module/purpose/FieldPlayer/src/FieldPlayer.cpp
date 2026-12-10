@@ -38,6 +38,7 @@
 #include "message/purpose/Player.hpp"
 #include "message/purpose/Purpose.hpp"
 #include "message/strategy/FindBall.hpp"
+#include "message/strategy/PlayBall.hpp"
 #include "message/strategy/LookAtFeature.hpp"
 #include "message/strategy/StandStill.hpp"
 #include "message/strategy/TimeToBall.hpp"
@@ -69,6 +70,7 @@ namespace module::purpose {
     using message::purpose::SoccerPosition;
     using message::purpose::Support;
     using message::strategy::FindBall;
+    using message::strategy::PlayBallState;
     using message::strategy::LookAtBall;
     using message::strategy::LookForStaleFeatures;
     using message::strategy::StandStill;
@@ -95,6 +97,9 @@ namespace module::purpose {
             cfg.max_localisation_cost             = config["max_localisation_cost"].as<double>();
             cfg.search_when_lost                  = config["search_when_lost"].as<bool>();
             cfg.localise_timeout                  = std::chrono::seconds(config["localise_timeout"].as<int>());
+            cfg.ball_rolling_decel                = config["ball_rolling_decel"].as<double>();
+            cfg.ball_rolling_min_speed            = config["ball_rolling_min_speed"].as<double>();
+            cfg.committed_timeout                 = config["committed_timeout"].as<double>();
         });
 
         on<Configuration>("Formation.yaml").then([this](const Configuration& config) {
@@ -116,6 +121,7 @@ namespace module::purpose {
            With<GameState>,
            With<GlobalConfig>,
            With<FieldDescription>,
+           Optional<With<PlayBallState>>,
            When<Phase, std::equal_to, Phase::PLAYING>>()
             .then([this](const std::shared_ptr<const Ball>& ball,
                          const std::shared_ptr<const Robots>& robots,
@@ -123,7 +129,8 @@ namespace module::purpose {
                          const Sensors& sensors,
                          const GameState& game_state,
                          const GlobalConfig& global_config,
-                         const FieldDescription& fd) {
+                         const FieldDescription& fd,
+                         const std::shared_ptr<const PlayBallState>& play_ball_state) {
                 // If play is stopped, stand still
                 if (game_state.stopped) {
                     log<DEBUG>("Play is stopped, standing still.");
@@ -237,9 +244,18 @@ namespace module::purpose {
                 // "teammate already going for the ball" case too, since their head start shows up as a
                 // shorter estimated time.
                 Eigen::Vector2d goal_rFf(-fd.dimensions.field_length / 2.0, 0.0);
+                // A rolling ball is ranked by where it will come to rest, so whoever a pass is played to takes over
+                Eigen::Vector3d rest_rBWw = ball->rBWw;
+                {
+                    const Eigen::Vector3d vBw(ball->vBw.x(), ball->vBw.y(), 0.0);
+                    const double speed = vBw.norm();
+                    if (cfg.ball_rolling_decel > 0.0 && speed > cfg.ball_rolling_min_speed) {
+                        rest_rBWw += vBw * (speed / (2.0 * cfg.ball_rolling_decel));
+                    }
+                }
                 std::vector<std::pair<unsigned int, double>> times_to_ball;
                 const unsigned int fastest_to_ball =
-                    robots ? utility::strategy::fastest_to_ball_on_team(ball->rBWw,
+                    robots ? utility::strategy::fastest_to_ball_on_team(rest_rBWw,
                                                                         goal_rFf,
                                                                         cfg.approach_distance_behind_ball,
                                                                         *robots,
@@ -253,6 +269,25 @@ namespace module::purpose {
                                                                         &times_to_ball)
                            : global_config.player_id;
                 bool is_fastest_to_ball = fastest_to_ball == global_config.player_id;
+
+                // Playing the ball (it is at our feet, a pass is rolling in, or we are mid-kick): stay the attacker
+                // until done, rather than handing over halfway through a kick
+                const bool committed =
+                    play_ball_state != nullptr && play_ball_state->committed
+                    && std::chrono::duration<double>(NUClear::clock::now() - play_ball_state->timestamp).count()
+                           < cfg.committed_timeout;
+                // A teammate attacker with the ball at their feet keeps it: don't go and challenge them for it
+                bool teammate_has_ball = false;
+                if (robots && !committed) {
+                    for (const auto& robot : robots->robots) {
+                        if (robot.teammate && robot.purpose.player_id != global_config.player_id
+                            && robot.purpose.purpose == SoccerPosition::ATTACK
+                            && (robot.rRWw - ball->rBWw).head<2>().norm() < cfg.ball_threshold) {
+                            teammate_has_ball = true;
+                        }
+                    }
+                }
+                is_fastest_to_ball = committed || (is_fastest_to_ball && !teammate_has_ball);
 
                 // Report every candidate's estimated time to ball for debugging/visualisation in NUsight
                 if (!times_to_ball.empty()) {

@@ -18,3 +18,13 @@ search_when_lost: false
 
 # Maximum time in seconds to stand still and look around waiting to localise before playing anyway
 localise_timeout: 8
+
+# Who attacks is ranked by time to where a rolling ball will come to rest under this deceleration (m/s^2), so the robot
+# a pass is played to takes over from the passer. 0 ranks by where the ball is. Balls slower than ball_rolling_min_speed
+# (m/s) are ranked by where they are.
+ball_rolling_decel: 0.9
+ball_rolling_min_speed: 0.3
+
+# How long (s) after strategy::PlayBall last said it was committed (has the ball, is receiving a pass, or is kicking) the
+# robot stays the attacker
+committed_timeout: 0.3
