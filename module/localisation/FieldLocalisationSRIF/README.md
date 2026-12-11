@@ -181,7 +181,7 @@ The yaml values were tuned by replaying NUSim recordings offline against ground 
 ## Emits
 
 - `message::localisation::Field` — planar `Hfw`, `(x, y, yaw)` covariance, `uncertainty` (its trace),
-  the mean as the single entry in `particles`, `cost` (mean chordal angular residual of the
+  the mean as the single entry in `hypotheses`, `cost` (mean chordal angular residual of the
   associated rays [rad]), and `localised`, set while the position and yaw std are under
   `Config::localised_pos_std` and `localised_yaw_std`
 - NUsight graphs for pose, uncertainty, cost and association count, at `DEBUG` log level
