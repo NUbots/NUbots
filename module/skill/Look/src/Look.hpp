@@ -38,15 +38,13 @@ namespace module::skill {
     private:
         /// @brief Stores configuration values
         struct Config {
-            float smoothing_factor = 0.0;
+            double smoothing_factor = 0.1;
+            double max_speed        = 3.0;
         } cfg;
 
-        /// @brief Store whether we are smoothing the head movements from the previous run, to help with transitioning
-        /// between smoothing and not smoothing. Smoothing is given by the message.
-        bool smooth = false;
-
-        /// @brief Last goal vector, used for smoothing
-        Eigen::Vector3d uPCt = Eigen::Vector3d::Zero();
+        Eigen::Vector2d commanded = Eigen::Vector2d::Zero();
+        NUClear::clock::time_point last_update{};
+        bool initialised = false;
 
     public:
         /// @brief Called by the powerplant to build and setup the Look reactor.
