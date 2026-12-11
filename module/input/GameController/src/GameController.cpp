@@ -574,6 +574,22 @@ namespace module::input {
 
             emit(std::make_unique<GameState::Phase>(state->phase));
         }
+        // A kick-off countdown restarting while PLAYING: READY and SET passed between packets (NUSim's referee goes
+        // straight back to PLAYING after a goal), so the new ball-free time would otherwise be missed
+        else if (new_packet.state == gamecontroller::State::PLAYING
+                 && new_packet.secondary_time > old_packet.secondary_time) {
+            auto end_half         = NUClear::clock::now() + std::chrono::seconds(new_packet.secs_remaining);
+            auto ball_free        = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
+            state->primary_time   = end_half;
+            state->secondary_time = ball_free;
+            state_changes.emplace_back([this, end_half, ball_free] {
+                auto msg       = std::make_unique<GameEventPhase>();
+                msg->phase     = GameState::Phase::Value::PLAYING;
+                msg->end_half  = end_half;
+                msg->ball_free = ball_free;
+                emit(msg);
+            });
+        }
 
         /*******************************************************************************************
          * Process set play changes

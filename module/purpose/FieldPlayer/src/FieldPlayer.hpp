@@ -43,8 +43,13 @@ namespace module::purpose {
         NUClear::clock::time_point expecting_pass_until{};
         /// This robot was the one going for the ball last step
         bool last_owner_self = false;
-        /// The kick-off is ours, as the game controller said in ready and set
+        /// The kick-off is ours, as the game controller said in ready and set or when its countdown began
         bool kick_off_ours = false;
+        /// The secondary time and phase of the last game state, to see a kick-off countdown restart while playing
+        NUClear::clock::time_point last_secondary_time{};
+        bool was_playing = false;
+        /// Ready or set was seen since play last stopped, so kick_off_ours came from them
+        bool ready_set_seen = false;
 
         /// @brief Stores configuration values
         struct Config {
