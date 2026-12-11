@@ -27,9 +27,13 @@ syntax = "proto3";
 
 package message.localisation;
 
-/// Emitted when ground truth perception is switched on or off (see input::NUSimGroundTruth). While it is enabled, Field
-/// and Ball come from the simulator and the vision-based localisation modules stay quiet.
+/// Emitted when a ground truth perception channel is switched on or off (see input::NUSimGroundTruth). A channel that
+/// is on comes from the simulator, and the module that would otherwise provide it stays quiet.
 message GroundTruthMode {
-    /// True while the simulator's ground truth is replacing vision and localisation
-    bool enabled = 1;
+    /// Field (this robot's pose) comes from the simulator instead of field localisation
+    bool field = 1;
+    /// Ball comes from the simulator instead of ball localisation
+    bool ball = 2;
+    /// Robots come from the simulator instead of robot localisation
+    bool robots = 3;
 }
