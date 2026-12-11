@@ -1,0 +1,2 @@
+# MPCWalkPath provides WalkTo in this role
+provide_walk_to: false
