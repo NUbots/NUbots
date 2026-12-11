@@ -37,6 +37,7 @@
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
 #include "message/localisation/Robot.hpp"
+#include "message/planning/DribblePath.hpp"
 #include "message/skill/BallSkills.hpp"
 #include "message/strategy/PlayBall.hpp"
 #include "message/strategy/WalkToFieldPosition.hpp"
@@ -57,6 +58,7 @@ namespace module::strategy {
     using message::localisation::Ball;
     using message::localisation::Field;
     using message::localisation::Robots;
+    using message::planning::DribbleTo;
     using message::skill::Dribble;
     using message::skill::GroundKick;
     using message::skill::Receive;
@@ -103,16 +105,18 @@ namespace module::strategy {
             c.receive_timeout    = r["timeout"].as<double>();
             c.takeover_angle     = r["takeover_angle"].as<double>();
 
-            const auto& d        = config["dribble"];
-            c.dribble_speed      = d["speed"].as<double>();
-            c.dribble_fast_speed = d["fast_speed"].as<double>();
-            c.fast_clearance     = d["fast_clearance"].as<double>();
-            c.lost_distance      = d["lost_distance"].as<double>();
-            c.dribble_horizon    = d["horizon"].as<double>();
-            c.dribble_fan        = d["fan"].as<double>();
-            c.dribble_fan_step   = d["fan_step"].as<double>();
-            c.field_margin       = d["field_margin"].as<double>();
-            c.dribble_stickiness = d["stickiness"].as<double>();
+            const auto& d               = config["dribble"];
+            c.dribble_speed             = d["speed"].as<double>();
+            c.dribble_fast_speed        = d["fast_speed"].as<double>();
+            c.fast_clearance            = d["fast_clearance"].as<double>();
+            c.lost_distance             = d["lost_distance"].as<double>();
+            c.dribble_horizon           = d["horizon"].as<double>();
+            c.dribble_fan               = d["fan"].as<double>();
+            c.dribble_fan_step          = d["fan_step"].as<double>();
+            c.field_margin              = d["field_margin"].as<double>();
+            c.dribble_stickiness        = d["stickiness"].as<double>();
+            cfg.dribble_planner         = d["planner"].as<bool>();
+            cfg.dribble_target_distance = d["planner_target_distance"].as<double>();
 
             const auto& k         = config["kick"];
             c.kick_reach          = k["reach"].as<double>();
@@ -416,6 +420,10 @@ namespace module::strategy {
                     last_phase = decision.phase;
                 }
 
+                // A dribble on the move goes through the dribble planner, which turns the ball no tighter than the
+                // policy holds it. Holding the ball and aiming a pass turn it on the spot, so are commanded directly.
+                const bool planned_dribble = cfg.dribble_planner && decision.phase == play_ball::Phase::DRIBBLE
+                                             && !decision.aiming && decision.command_field.norm() > 0.0;
                 // One Task for the phase. The Director removes the last phase's, as it is not emitted again.
                 switch (decision.phase) {
                     case play_ball::Phase::APPROACH: {
@@ -427,7 +435,15 @@ namespace module::strategy {
                     }
                     case play_ball::Phase::RECEIVE: emit<Task>(std::make_unique<Receive>()); break;
                     case play_ball::Phase::DRIBBLE:
-                        emit<Task>(std::make_unique<Dribble>(decision.command_local));
+                        if (planned_dribble) {
+                            auto task   = std::make_unique<DribbleTo>();
+                            task->rTFf  = w.ball + cfg.dribble_target_distance * decision.command_field.normalized();
+                            task->speed = decision.command_field.norm();
+                            emit<Task>(std::move(task));
+                        }
+                        else {
+                            emit<Task>(std::make_unique<Dribble>(decision.command_local));
+                        }
                         break;
                     default: emit<Task>(std::make_unique<GroundKick>(decision.command_local)); break;
                 }
