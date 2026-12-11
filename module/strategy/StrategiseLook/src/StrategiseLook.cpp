@@ -68,16 +68,15 @@ namespace module::strategy {
             cfg.max_localisation_cost = config["max_localisation_cost"].as<double>();
         });
 
-        // Trigger on Ball to update readings
-        // Uses Every to update time difference so if the ball is not recent, the Look Task will not be emitted
-        on<Provide<LookAtBall>, Trigger<Ball>, With<Sensors>>().then([this](const Ball& ball, const Sensors& sensors) {
-            // If we have a ball and it is recent, look at it
-            if (NUClear::clock::now() - ball.time_of_measurement < cfg.ball_search_timeout) {
-                Eigen::Vector3d rBCc = ball.Hcw * ball.rBWw;
-                Eigen::Vector3d rBCt = (sensors.Htw * ball.Hcw.inverse()).rotation() * rBCc;
-                emit<Task>(std::make_unique<Look>(rBCt, true));
-            }
-        });
+        // Recheck freshness even when vision stops publishing. A lower-priority scan can then take the head.
+        on<Provide<LookAtBall>, Every<30, Per<std::chrono::seconds>>, With<Ball>, With<Sensors>>().then(
+            [this](const Ball& ball, const Sensors& sensors) {
+                if (NUClear::clock::now() - ball.time_of_measurement < cfg.ball_search_timeout) {
+                    const Eigen::Vector3d camera_w = sensors.Hcw.inverse().translation();
+                    const Eigen::Vector3d rBCt     = sensors.Htw.linear() * (ball.rBWw - camera_w);
+                    emit<Task>(std::make_unique<Look>(rBCt, true));
+                }
+            });
 
         // Trigger on Goals to update readings
         // Uses Every to update time difference so if the goals are not recent, the Look Task will not be emitted
