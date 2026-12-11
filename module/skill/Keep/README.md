@@ -2,10 +2,11 @@
 
 ## Description
 
-Runs the booster_mjlab goalkeeper policy (task `Mjlab-Goalkeeper-Flat-DA-Booster-K1`) at 50 Hz while a `Keep` task is
-active, and streams its joint targets as a Director-arbitrated `Servos` subtask (CUSTOM mode), like `skill::Walk`.
-The policy is a fine-tune of the K1 mjlab walk (`skill::Walk`): it decides where to stand, how to shuffle across
-the goal and how to block, from the ball and its own pose relative to the goal. It is trained to stay on its feet
+Runs the booster_mjlab goalkeeper policy (task `Mjlab-Goalkeeper-Clear-Amp-Flat-DA-Booster-K1`) at 50 Hz while a
+`Keep` task is active, and streams its joint targets as a Director-arbitrated `Servos` subtask (CUSTOM mode), like
+`skill::Walk`. The policy is trained from the K1 mjlab walk (`skill::Walk`) with the walk's AMP style reward, so it
+keeps the walk's gait: it decides where to stand, how to shuffle across the goal, how to block and how to clear the
+ball out of the penalty area, from the ball and its own pose relative to the goal. It is trained to stay on its feet
 (no dives).
 
 The head follows `BoosterHeadRot` (the look skills), as in training.
