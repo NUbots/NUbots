@@ -137,8 +137,7 @@ namespace module::localisation {
         /// @brief Whether t0 has been captured yet
         bool have_t0 = false;
 
-        /// @brief Sensors messages kept for pairing vision frames with their capture time; 0.5 s on the
-        ///        K1 (500 Hz), longer in NUSim (50 Hz)
+        /// @brief Sensors messages kept for pairing vision frames with their capture time
         static constexpr std::size_t SENSORS_WINDOW_SIZE = 250;
         /// @brief Recent Sensors messages, oldest first
         std::vector<std::shared_ptr<const message::input::Sensors>> sensors_window;
