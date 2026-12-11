@@ -4,7 +4,7 @@
 
 Plans the ball's path for the dribble policy with model predictive control, so the policy is never asked for a turn
 tighter, or a speed higher, than it can hold the ball through. It provides `DribbleTo` (a point on the field to dribble
-to and a preferred ball speed) and runs the dribble policy through `skill::Walk`'s `BallSkill` task.
+to and a preferred ball speed) and asks for it with the `message::skill::Dribble` task.
 
 It plans the ball, not the robot: the dribble policy takes a ball velocity in the robot's yaw frame, so the ball is
 modelled as a unicycle with the policy's limits on its speed and curvature. Every 0.1 s (however often `DribbleTo` is
