@@ -36,6 +36,7 @@
 #include "message/input/GameState.hpp"
 #include "message/input/Image.hpp"
 #include "message/input/RoboCup.hpp"
+#include "message/localisation/GroundTruthMode.hpp"
 #include "message/localisation/Robot.hpp"
 #include "message/vision/Robot.hpp"
 
@@ -58,6 +59,7 @@ namespace module::localisation {
     using message::input::Image;
     using message::input::RoboCup;
     using message::localisation::Field;
+    using message::localisation::GroundTruthMode;
     using message::purpose::Purpose;
     using message::purpose::SoccerPosition;
     using message::support::FieldDescription;
@@ -97,39 +99,48 @@ namespace module::localisation {
             cfg.teammate_timeout              = config["teammate_timeout"].as<double>();
         });
 
-        on<Every<UPDATE_RATE, Per<std::chrono::seconds>>,
-           With<Image>,
-           With<Field>,
-           With<FieldDescription>,
-           Sync<RobotLocalisation>>()
-            .then([this](const Image& image, const Field& field, const FieldDescription& field_desc) {
-                // **Run maintenance step**
-                maintenance(image, field, field_desc);
+        emit_reaction = on<Every<UPDATE_RATE, Per<std::chrono::seconds>>,
+                           With<Image>,
+                           With<Field>,
+                           With<FieldDescription>,
+                           Sync<RobotLocalisation>>()
+                            .then([this](const Image& image, const Field& field, const FieldDescription& field_desc) {
+                                // **Run maintenance step**
+                                maintenance(image, field, field_desc);
 
-                // **Debugging output**
-                debug_info();
+                                // **Debugging output**
+                                debug_info();
 
-                // **Emit the localisation of the robots**
-                auto localisation_robots = std::make_unique<LocalisationRobots>();
-                for (const auto& tracked_robot : tracked_robots) {
-                    auto state = RobotModel<double>::StateVec(tracked_robot.ukf.get_state());
-                    LocalisationRobot localisation_robot;
-                    localisation_robot.id                  = tracked_robot.id;
-                    localisation_robot.rRWw                = Eigen::Vector3d(state.rRWw.x(), state.rRWw.y(), 0);
-                    localisation_robot.vRw                 = Eigen::Vector3d(state.vRw.x(), state.vRw.y(), 0);
-                    localisation_robot.covariance          = tracked_robot.ukf.get_covariance();
-                    localisation_robot.time_of_measurement = tracked_robot.last_time_update;
+                                // **Emit the localisation of the robots**
+                                auto localisation_robots = std::make_unique<LocalisationRobots>();
+                                for (const auto& tracked_robot : tracked_robots) {
+                                    auto state = RobotModel<double>::StateVec(tracked_robot.ukf.get_state());
+                                    LocalisationRobot localisation_robot;
+                                    localisation_robot.id         = tracked_robot.id;
+                                    localisation_robot.rRWw       = Eigen::Vector3d(state.rRWw.x(), state.rRWw.y(), 0);
+                                    localisation_robot.vRw        = Eigen::Vector3d(state.vRw.x(), state.vRw.y(), 0);
+                                    localisation_robot.covariance = tracked_robot.ukf.get_covariance();
+                                    localisation_robot.time_of_measurement = tracked_robot.last_time_update;
 
-                    localisation_robot.teammate = tracked_robot.teammate;
-                    localisation_robot.purpose  = tracked_robot.purpose;
+                                    localisation_robot.teammate = tracked_robot.teammate;
+                                    localisation_robot.purpose  = tracked_robot.purpose;
 
-                    localisation_robots->robots.push_back(localisation_robot);
-                }
+                                    localisation_robots->robots.push_back(localisation_robot);
+                                }
 
-                emit(std::move(localisation_robots));
-            });
+                                emit(std::move(localisation_robots));
+                            });
 
-        on<Trigger<RoboCup>, With<Field>, Sync<RobotLocalisation>>().then(
+        // NUSimGroundTruth emits the robots while ground truth is on. Tracks are dropped so stale ones don't
+        // come back when it switches off.
+        on<Trigger<GroundTruthMode>, Sync<RobotLocalisation>>().then([this](const GroundTruthMode& mode) {
+            tracked_robots.clear();
+            emit_reaction.enable(!mode.enabled);
+            comms_reaction.enable(!mode.enabled);
+            vision_reaction.enable(!mode.enabled);
+        });
+
+        comms_reaction = on<Trigger<RoboCup>, With<Field>, Sync<RobotLocalisation>>().then(
             [this](const RoboCup& robocup, const Field& field) {
                 // **Run prediction step**
                 prediction();
@@ -151,24 +162,25 @@ namespace module::localisation {
                 comms_association(robots_rRWw, purpose);
             });
 
-        on<Trigger<VisionRobots>, Sync<RobotLocalisation>>().then([this](const VisionRobots& vision_robots) {
-            // **Run prediction step**
-            prediction();
+        vision_reaction =
+            on<Trigger<VisionRobots>, Sync<RobotLocalisation>>().then([this](const VisionRobots& vision_robots) {
+                // **Run prediction step**
+                prediction();
 
-            // **Data association**
-            // Transform the robot positions from camera coordinates to world coordinates
-            Eigen::Isometry3d Hwc = Eigen::Isometry3d(vision_robots.Hcw).inverse();
-            // Make vectors with the transformed positions and their measurement covariances
-            std::vector<Eigen::Vector3d> robots_rRWw{};
-            std::vector<Eigen::Matrix2d> covariances{};
-            for (const auto& vision_robot : vision_robots.robots) {
-                Eigen::Vector3d rRWw = Hwc * vision_robot.rRCc;
-                robots_rRWw.push_back(rRWw);
-                covariances.push_back(vision_covariance(rRWw, Hwc.translation()));
-            }
-            // Run data association step
-            vision_association(robots_rRWw, covariances, vision_robots.timestamp);
-        });
+                // **Data association**
+                // Transform the robot positions from camera coordinates to world coordinates
+                Eigen::Isometry3d Hwc = Eigen::Isometry3d(vision_robots.Hcw).inverse();
+                // Make vectors with the transformed positions and their measurement covariances
+                std::vector<Eigen::Vector3d> robots_rRWw{};
+                std::vector<Eigen::Matrix2d> covariances{};
+                for (const auto& vision_robot : vision_robots.robots) {
+                    Eigen::Vector3d rRWw = Hwc * vision_robot.rRCc;
+                    robots_rRWw.push_back(rRWw);
+                    covariances.push_back(vision_covariance(rRWw, Hwc.translation()));
+                }
+                // Run data association step
+                vision_association(robots_rRWw, covariances, vision_robots.timestamp);
+            });
     }
 
     void RobotLocalisation::prediction() {

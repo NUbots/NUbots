@@ -30,14 +30,18 @@
 #include <Eigen/Geometry>
 #include <booster/idl/nav_msgs/Odometry.h>
 #include <booster/robot/channel/channel_factory.hpp>
+#include <map>
 #include <mutex>
 #include <nuclear>
 #include <string>
 
+#include "message/purpose/Purpose.hpp"
+
 namespace module::input {
 
-    /// @brief Reads NUSim's ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball). While ground_truth is on in the
-    /// config it emits Field and Ball itself and tells the vision-based localisation modules to stand down, so
+    /// @brief Reads NUSim's ground truth (rt/nusim/gt/robot, rt/nusim/gt/ball and rt/nusim/gt/robots). While
+    /// ground_truth is on in the config it emits Field, Ball and Robots itself and tells vision and the localisation
+    /// modules to stand down, so
     /// behaviour can be tested without vision or localisation in the loop.
     class NUSimGroundTruth : public NUClear::Reactor {
     private:
@@ -45,9 +49,11 @@ namespace module::input {
             bool ground_truth = false;
             std::string robot_topic;
             std::string ball_topic;
+            std::string robots_topic;
             double world_to_field_yaw = 0.0;
             double timeout            = 0.5;
             double warning_period     = 5.0;
+            double teammate_timeout   = 2.0;
         } cfg;
 
         /// @brief Tracks whether one of the ground truth topics is arriving, so dropouts are reported once when they
@@ -65,6 +71,16 @@ namespace module::input {
         };
         Feed robot_feed{"robot pose"};
         Feed ball_feed{"ball"};
+        Feed robots_feed{"robots"};
+
+        /// @brief A robot's latest ground truth from rt/nusim/gt/robots
+        struct OtherRobot {
+            uint32_t team_id     = 0;
+            uint32_t player_id   = 0;
+            Eigen::Vector3d rRSs = Eigen::Vector3d::Zero();
+            Eigen::Vector3d vRs  = Eigen::Vector3d::Zero();
+            NUClear::clock::time_point time{};
+        };
 
         /// @brief Latest samples, written by the DDS reader threads
         std::mutex mutex;
@@ -73,9 +89,20 @@ namespace module::input {
         Eigen::Vector3d vBs   = Eigen::Vector3d::Zero();
         NUClear::clock::time_point robot_time{};
         NUClear::clock::time_point ball_time{};
+        /// @brief Every robot in the match, by the sample's child_frame_id
+        std::map<std::string, OtherRobot> robots;
+        NUClear::clock::time_point robots_time{};
+
+        /// @brief Teammates' latest purpose from their team messages, by player number
+        struct TeammatePurpose {
+            message::purpose::Purpose purpose{};
+            NUClear::clock::time_point time{};
+        };
+        std::map<uint32_t, TeammatePurpose> teammate_purposes;
 
         booster::robot::ChannelPtr<nav_msgs::msg::Odometry> robot_channel;
         booster::robot::ChannelPtr<nav_msgs::msg::Odometry> ball_channel;
+        booster::robot::ChannelPtr<nav_msgs::msg::Odometry> robots_channel;
 
         /// @brief Whether ground truth is currently replacing vision + localisation
         bool active = false;

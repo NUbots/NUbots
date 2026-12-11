@@ -28,13 +28,17 @@
 
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 
 #include "extension/Configuration.hpp"
 
+#include "message/input/RoboCup.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
 #include "message/localisation/GroundTruthMode.hpp"
+#include "message/localisation/Robot.hpp"
+#include "message/support/GlobalConfig.hpp"
 
 #include "utility/platform/Booster/channel_factory.hpp"
 
@@ -42,11 +46,17 @@ namespace module::input {
 
     using booster::robot::ChannelFactory;
     using extension::Configuration;
+    using message::input::RoboCup;
     using message::input::Sensors;
     using message::localisation::Ball;
     using message::localisation::Field;
     using message::localisation::GroundTruthMode;
+    using message::localisation::Robot;
     using message::localisation::RobotPoseGroundTruth;
+    using message::localisation::Robots;
+    using message::purpose::Purpose;
+    using message::purpose::SoccerPosition;
+    using message::support::GlobalConfig;
 
     NUSimGroundTruth::NUSimGroundTruth(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)) {
@@ -58,10 +68,12 @@ namespace module::input {
             cfg.world_to_field_yaw = config["world_to_field_yaw"].as<double>();
             cfg.timeout            = config["timeout"].as<double>();
             cfg.warning_period     = config["warning_period"].as<double>();
+            cfg.teammate_timeout   = config["teammate_timeout"].as<double>();
             // The DDS readers are created once at startup, so the topics only apply then
             if (robot_channel == nullptr) {
-                cfg.robot_topic = config["robot_topic"].as<std::string>();
-                cfg.ball_topic  = config["ball_topic"].as<std::string>();
+                cfg.robot_topic  = config["robot_topic"].as<std::string>();
+                cfg.ball_topic   = config["ball_topic"].as<std::string>();
+                cfg.robots_topic = config["robots_topic"].as<std::string>();
             }
         });
 
@@ -90,25 +102,65 @@ namespace module::input {
                     vBs << v.x(), v.y(), v.z();
                     ball_time = NUClear::clock::now();
                 });
-            log<INFO>("Listening for NUSim ground truth on", cfg.robot_topic, "and", cfg.ball_topic);
+            robots_channel = ChannelFactory::Instance()->CreateRecvChannel<nav_msgs::msg::Odometry>(
+                cfg.robots_topic,
+                [this](const void* msg) {
+                    const auto& odometry = *static_cast<const nav_msgs::msg::Odometry*>(msg);
+                    // One sample per robot, named "team<team_id>/player<player_id>"
+                    OtherRobot robot;
+                    if (std::sscanf(odometry.child_frame_id().c_str(),
+                                    "team%u/player%u",
+                                    &robot.team_id,
+                                    &robot.player_id)
+                        != 2) {
+                        return;
+                    }
+                    const auto& p = odometry.pose().pose().position();
+                    const auto& v = odometry.twist().twist().linear();
+                    robot.rRSs << p.x(), p.y(), p.z();
+                    robot.vRs << v.x(), v.y(), v.z();
+                    robot.time = NUClear::clock::now();
+                    std::lock_guard<std::mutex> lock(mutex);
+                    robots[odometry.child_frame_id()] = robot;
+                    robots_time                       = robot.time;
+                });
+            log<INFO>("Listening for NUSim ground truth on", cfg.robot_topic, cfg.ball_topic, cfg.robots_topic);
+        });
+
+        // Teammates' purposes, as RobotLocalisation takes them from the same messages
+        on<Trigger<RoboCup>, Sync<NUSimGroundTruth>>().then([this](const RoboCup& robocup) {
+            auto& teammate             = teammate_purposes[robocup.current_pose.player_id];
+            teammate.purpose.player_id = robocup.current_pose.player_id;
+            teammate.purpose.purpose   = robocup.going_for_ball ? SoccerPosition::ATTACK : SoccerPosition::SUPPORT;
+            teammate.purpose.active    = robocup.state != message::input::State::PENALISED;
+            teammate.time              = NUClear::clock::now();
         });
 
         on<Shutdown>().then([this] {
             if (robot_channel != nullptr) {
                 ChannelFactory::Instance()->CloseReader(cfg.robot_topic);
                 ChannelFactory::Instance()->CloseReader(cfg.ball_topic);
+                ChannelFactory::Instance()->CloseReader(cfg.robots_topic);
             }
         });
 
-        on<Every<50, Per<std::chrono::seconds>>, With<Sensors>, Sync<NUSimGroundTruth>, Single>().then(
-            [this](const Sensors& sensors) {
+        // GlobalConfig is optional as not every NUSim role has it. Without it, this robot is listed among the robots.
+        on<Every<50, Per<std::chrono::seconds>>,
+           With<Sensors>,
+           Optional<With<GlobalConfig>>,
+           Sync<NUSimGroundTruth>,
+           Single>()
+            .then([this](const Sensors& sensors, const std::shared_ptr<const GlobalConfig>& global) {
                 Eigen::Isometry3d torso;
                 Eigen::Vector3d ball_position;
                 Eigen::Vector3d ball_velocity;
                 NUClear::clock::time_point robot_received;
                 NUClear::clock::time_point ball_received;
-                bool robot_fresh = false;
-                bool ball_fresh  = false;
+                std::map<std::string, OtherRobot> all_robots;
+                NUClear::clock::time_point robots_received;
+                bool robot_fresh  = false;
+                bool ball_fresh   = false;
+                bool robots_fresh = false;
                 {
                     const auto now     = NUClear::clock::now();
                     const auto timeout = std::chrono::duration<double>(cfg.timeout);
@@ -120,6 +172,11 @@ namespace module::input {
                     ball_received  = ball_time;
                     robot_fresh    = now - robot_received < timeout;
                     ball_fresh     = now - ball_received < timeout;
+                    // Robots that have left the match (or a previous one) stop arriving
+                    std::erase_if(robots, [&](const auto& robot) { return now - robot.second.time >= timeout; });
+                    all_robots      = robots;
+                    robots_received = robots_time;
+                    robots_fresh    = now - robots_received < timeout;
                 }
 
                 if (cfg.ground_truth) {
@@ -190,6 +247,51 @@ namespace module::input {
                                sensors.Htw.inverse().translation().y());
                     emit(ball);
                 }
+
+                // Every other robot, in the odometry world like RobotLocalisation's output. Yolo and RobotLocalisation
+                // are standing down, so nothing else will provide them.
+                check_feed(robots_feed, cfg.robots_topic, robots_received, robots_fresh, "no Robots are being emitted");
+                if (robots_fresh) {
+                    const Eigen::Isometry3d Hwf = Hfw.inverse();
+                    const auto now              = NUClear::clock::now();
+                    auto robots_msg             = std::make_unique<Robots>();
+                    const uint32_t team_id      = global ? global->team_id : 0;
+                    const uint32_t player_id    = global ? global->player_id : 0;
+                    for (const auto& [name, other] : all_robots) {
+                        if (other.team_id == team_id && other.player_id == player_id) {
+                            continue;
+                        }
+                        Robot robot;
+                        // Unique across both teams
+                        robot.id                   = other.team_id * 100 + other.player_id;
+                        const Eigen::Vector3d rRWw = Hwf * (Hfs * other.rRSs);
+                        robot.rRWw                 = Eigen::Vector3d(rRWw.x(), rRWw.y(), 0.0);
+                        const Eigen::Vector3d vRw  = Hwf.linear() * (Hfs.linear() * other.vRs);
+                        robot.vRw                  = Eigen::Vector3d(vRw.x(), vRw.y(), 0.0);
+                        robot.covariance           = Eigen::Matrix4d::Identity() * 1e-6;
+                        robot.time_of_measurement  = now;
+                        robot.Hcw                  = sensors.Hcw;
+                        robot.teammate             = other.team_id == team_id;
+                        if (robot.teammate) {
+                            // Strategy only counts a teammate as active once its team messages say so
+                            robot.purpose.player_id = other.player_id;
+                            robot.purpose.active    = false;
+                            const auto teammate     = teammate_purposes.find(other.player_id);
+                            if (teammate != teammate_purposes.end()
+                                && now - teammate->second.time < std::chrono::duration<double>(cfg.teammate_timeout)) {
+                                robot.purpose = teammate->second.purpose;
+                            }
+                        }
+                        log<DEBUG>("robot",
+                                   robot.id,
+                                   robot.teammate ? "teammate" : "opponent",
+                                   "in world:",
+                                   robot.rRWw.x(),
+                                   robot.rRWw.y());
+                        robots_msg->robots.push_back(robot);
+                    }
+                    emit(robots_msg);
+                }
             });
     }
 
@@ -198,7 +300,7 @@ namespace module::input {
             return;
         }
         active = now_active;
-        log<INFO>(active ? "Ground truth ON: Field and Ball now come from NUSim"
+        log<INFO>(active ? "Ground truth ON: Field, Ball and Robots now come from NUSim"
                          : "Ground truth OFF: back to vision and localisation");
         auto mode     = std::make_unique<GroundTruthMode>();
         mode->enabled = active;

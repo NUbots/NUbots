@@ -7,6 +7,7 @@ ground_truth: false
 # NUSim's ground truth topics (nav_msgs/Odometry, simulator world frame). See NUSim's SdkBridge/PROTOCOL.md.
 robot_topic: rt/nusim/gt/robot
 ball_topic: rt/nusim/gt/ball
+robots_topic: rt/nusim/gt/robots
 
 # Yaw from NUSim's world frame to this robot's field frame {f}. {f} has our own goal on +x. NUSim's first
 # team defends the -x goal, so its robots need half a turn and the second team's need none.
@@ -14,6 +15,9 @@ world_to_field_yaw: 3.14159265358979
 
 # Ground truth older than this (seconds) is treated as missing, and vision + localisation take over again
 timeout: 0.5
+
+# A teammate counts as active (with its purpose) for this long (seconds) after its last team message
+teammate_timeout: 2.0
 
 # While ground truth is on but missing, repeat the warning this often (seconds). Ground truth that has never arrived is
 # first reported this long after startup
