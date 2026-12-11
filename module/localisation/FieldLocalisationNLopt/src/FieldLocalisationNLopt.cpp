@@ -224,7 +224,7 @@ namespace module::localisation {
 
         // While ground truth perception is on, Field comes from the simulator instead, so stop our own reaction
         on<Trigger<GroundTruthMode>>().then(
-            [this](const GroundTruthMode& mode) { localisation_reaction.enable(!mode.enabled); });
+            [this](const GroundTruthMode& mode) { localisation_reaction.enable(!mode.field); });
 
         localisation_reaction =
             on<Trigger<FieldIntersections>,

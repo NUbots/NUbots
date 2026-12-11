@@ -21,7 +21,7 @@ Incluide this role to track other robots on the field.
 - `message::support::FieldDescription` uses the field dimensions to determine whether the robot is outside the field (plus a given distance outside the field)
 - `message::input::GameState` to get the robot's team colour for visualisation in NUsight
 - `message::localisation::GroundTruthMode` stops tracking, and drops all tracks, while NUSim's ground truth provides
-  the robots
+  the robots (`robots`)
 
 ## Emits
 

@@ -103,8 +103,9 @@ namespace module::vision {
             }
         });
 
-        // NUSim's ground truth replaces everything Yolo detects, so skip inference while it is on
-        on<Trigger<GroundTruthMode>>().then([this](const GroundTruthMode& mode) { main_loop.enable(!mode.enabled); });
+        // Skip inference while NUSim's ground truth replaces everything Yolo's detections are used for
+        on<Trigger<GroundTruthMode>>().then(
+            [this](const GroundTruthMode& mode) { main_loop.enable(!(mode.field && mode.ball && mode.robots)); });
 
         main_loop = on<Trigger<Image>, With<FieldDescription>, Single>().then(
             "Yolo Main Loop",

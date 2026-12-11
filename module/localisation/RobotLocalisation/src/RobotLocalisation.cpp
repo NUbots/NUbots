@@ -131,13 +131,15 @@ namespace module::localisation {
                                 emit(std::move(localisation_robots));
                             });
 
-        // NUSimGroundTruth emits the robots while ground truth is on. Tracks are dropped so stale ones don't
+        // NUSimGroundTruth emits the robots while their ground truth is on. Tracks are dropped so stale ones don't
         // come back when it switches off.
         on<Trigger<GroundTruthMode>, Sync<RobotLocalisation>>().then([this](const GroundTruthMode& mode) {
-            tracked_robots.clear();
-            emit_reaction.enable(!mode.enabled);
-            comms_reaction.enable(!mode.enabled);
-            vision_reaction.enable(!mode.enabled);
+            if (mode.robots) {
+                tracked_robots.clear();
+            }
+            emit_reaction.enable(!mode.robots);
+            comms_reaction.enable(!mode.robots);
+            vision_reaction.enable(!mode.robots);
         });
 
         comms_reaction = on<Trigger<RoboCup>, With<Field>, Sync<RobotLocalisation>>().then(

@@ -35,7 +35,8 @@ are intersected with the field plane itself.
 - `message::input::Image` the image to run the YOLO on.
 - `message::support::FieldDescription` for the ball radius, used to place each ball at the correct distance (see
   Ball positions above). Yolo does not process any images until a `FieldDescription` has been emitted.
-- `message::localisation::GroundTruthMode` stops inference while NUSim's ground truth replaces vision
+- `message::localisation::GroundTruthMode` stops inference while NUSim's ground truth provides the field pose, ball
+  and robots, as nothing then uses the detections
 
 ## Emits
 
