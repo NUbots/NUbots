@@ -52,6 +52,12 @@ namespace module::purpose {
             double strafe_curve_depth = 0.0;
             /// @brief Maximum time to stand still and look around waiting for localisation to converge
             std::chrono::seconds localise_timeout{0};
+            /// @brief Guard the goal with the goalkeeper policy (skill::Keep) instead of strafing with the walk
+            bool use_keep_policy = false;
+            /// @brief With the keeper policy, still leave the goal to attack the ball when closest to it
+            bool keep_attack_when_closest = false;
+            /// @brief Act as a field player when no teammates are heard (off for solo testing)
+            bool field_player_without_teammates = true;
         } cfg;
 
         /// @brief When the robot started standing still and looking around to localise, unset when localised

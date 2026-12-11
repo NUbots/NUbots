@@ -35,6 +35,7 @@ nuclear_role(
   actuation::Servos
   # Skills
   skill::SimK1Walk
+  skill::Keep # goalkeeper policy (purpose::Goalie use_keep_policy)
   # skill::KickWalk
   skill::SimK1Kick
   skill::SimK1GetUp

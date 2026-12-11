@@ -118,8 +118,9 @@ namespace module::localisation {
 
         // While ground truth perception is on, Ball comes from the simulator instead, so stop our own reactions
         on<Trigger<GroundTruthMode>>().then([this](const GroundTruthMode& mode) {
-            vision_ball_reaction.enable(!mode.enabled);
-            team_ball_reaction.enable(!mode.enabled);
+            const bool own_ball = !mode.enabled || mode.vision_ball;
+            vision_ball_reaction.enable(own_ball);
+            team_ball_reaction.enable(own_ball);
         });
 
         /* To run whenever a ball has been detected */

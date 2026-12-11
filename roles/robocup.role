@@ -33,6 +33,7 @@ nuclear_role(
   actuation::Servos
   # Skills
   skill::BoosterWalk
+  skill::Keep # goalkeeper policy (purpose::Goalie use_keep_policy), CUSTOM mode
   # skill::KickWalk
   skill::VisualKick
   skill::GetUp

@@ -15,3 +15,13 @@ strafe_curve_depth: 0.15
 
 # Maximum time (s) to stand still and look around waiting for localisation to converge
 localise_timeout: 8
+
+# Guard the goal with the booster_mjlab goalkeeper policy (skill::Keep, which must be in the role) instead of
+# strafing along the line with the walk
+use_keep_policy: true
+
+# With the keeper policy, still leave the goal to Attack the ball when the goalie is closest to it in our half
+keep_attack_when_closest: false
+
+# Act as a field player when no teammates are heard. Turn off to test the goalie on its own.
+field_player_without_teammates: true

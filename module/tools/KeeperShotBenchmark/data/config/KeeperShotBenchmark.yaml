@@ -1,0 +1,23 @@
+log_level: INFO
+
+# NUSim M-Field: our goal is the -x goal, line at x = -7, posts at y = +-1.3 (0.05 m radius)
+goal_x: -7.0
+goal_half_width: 1.25
+ball_radius: 0.11
+
+# Shots: start `distance` m from the goal centre at `angle` rad off the field axis, rolled at a point on
+# the goal line within target_spread * goal_half_width, at `speed` m/s (initial)
+distance: [2.0, 5.0]
+angle: [-0.8, 0.8]
+speed: [1.5, 4.0]
+target_spread: 1.1
+
+hold_time: 1.5
+rest_time: 3.0
+max_flight_time: 5.0
+deflection_angle: 0.35
+fallen_height: 0.35
+
+num_shots: 40
+seed: 1
+csv_path: "keeper_shots.csv"

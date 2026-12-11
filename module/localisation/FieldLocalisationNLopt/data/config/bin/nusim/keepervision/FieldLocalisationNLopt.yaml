@@ -1,0 +1,5 @@
+# The keeper starts on its goal line (NUSim --keyframe goalie): x = 6.8 m on our side, facing the field (-x)
+starting_side: CUSTOM
+initial_state: [6.8, 0.0, 3.14159265]
+# Lower threshold tuned for NUSim, where fewer field line points reach the localiser
+min_field_line_points: 8
