@@ -447,8 +447,8 @@ namespace module::localisation {
         field->localised =
             std::sqrt(P(0, 0) + P(1, 1)) < cfg.localised_pos_std && std::sqrt(var_yaw) < cfg.localised_yaw_std;
 
-        // The mean as the single (x, y, yaw) particle
-        field->particles.emplace_back(mean(0), mean(1), filter::SystemLocalisation::heading(mean));
+        // The mean as the single (x, y, yaw) hypothesis
+        field->hypotheses.emplace_back(mean(0), mean(1), filter::SystemLocalisation::heading(mean));
 
         // Cost: mean angular residual of the associated rays [rad]
         double cost = 0.0;
