@@ -409,8 +409,8 @@ export class LocalisationController {
   };
 
   @action
-  toggleParticlesVisibility = (model: LocalisationModel) => {
-    model.particlesVisible = !model.particlesVisible;
+  toggleHypothesesVisibility = (model: LocalisationModel) => {
+    model.hypothesesVisible = !model.hypothesesVisible;
   };
 
   @action
