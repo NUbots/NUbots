@@ -1,8 +1,8 @@
 # NUSim counterpart of robocup.role: the competition role, which obeys the GameController, with the swaps
-# nusim/behaviour makes for the simulator. As on the robot, the walk and the ball skills (receive, dribble, kick) are the
-# mjlab ONNX policies run by skill::Walk, played by strategy::PlayBall. NUSim ignores the firmware get-up RPC, so get-up
-# runs as an ONNX policy (SimK1GetUp), and the camera comes from NUSim's shared-memory writer (input::NUSimCamera).
-# input::NUSimGroundTruth is idle unless NUSim's launcher switches ground truth on.
+# nusim/behaviour makes for the simulator. As on the robot, the walk and the ball skills (receive, dribble, kick) are
+# the mjlab ONNX policies run by skill::Walk, played by strategy::PlayBall. NUSim ignores the firmware get-up RPC, so
+# get-up runs as an ONNX policy (SimK1GetUp), and the camera comes from NUSim's shared-memory writer
+# (input::NUSimCamera). input::NUSimGroundTruth is idle unless NUSim's launcher switches ground truth on.
 nuclear_role(
   # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First
   extension::FileWatcher # Watches configuration files for changes
@@ -40,7 +40,9 @@ nuclear_role(
   skill::SimK1GetUp # ONNX get-up inference -> LowCmd
   skill::Look
   # Planners
-  planning::PlanWalkPath
+  planning::PlanWalkPath # TurnOnSpot, PivotAroundPoint, Adjust; WalkTo is MPCWalkPath's (provide_walk_to: false)
+  planning::MPCWalkPath # WalkTo by MPC
+  planning::MPCDribblePath # DribbleTo: dribble paths the dribble policy can hold
   planning::PlanLook
   # planning::PlanKick # KickTo -> Kick: needs a Kick provider in the role (VisualKick); unused with PlayBall
   planning::GetUpPlanner
