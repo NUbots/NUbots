@@ -38,6 +38,7 @@
 #include "message/skill/Keep.hpp"
 #include "message/planning/LookAround.hpp"
 #include "message/strategy/FallRecovery.hpp"
+#include "message/vision/Ball.hpp"
 #include "message/strategy/LookAtFeature.hpp"
 
 #include "utility/support/yaml_expression.hpp"
@@ -53,6 +54,7 @@ namespace module::tools {
     using message::skill::Keep;
     using message::planning::LookAround;
     using message::strategy::FallRecovery;
+    using VisionBalls = message::vision::Balls;
     using message::strategy::LookAtBall;
     using utility::support::Expression;
 
@@ -95,7 +97,20 @@ namespace module::tools {
                 perception_csv.open(cfg.perception_csv_path);
                 perception_csv << "t,shot,phase,true_ball_x,true_ball_y,true_ball_vx,true_ball_vy,est_ball_x,est_ball_y,"
                                   "est_ball_vx,est_ball_vy,ball_age,true_robot_x,true_robot_y,true_robot_yaw,est_robot_x,"
-                                  "est_robot_y,est_robot_yaw,localised\n";
+                                  "est_robot_y,est_robot_yaw,localised,raw_ball_x,raw_ball_y,raw_age,raw_count,head_yaw,head_pitch\n";
+            }
+        });
+
+        on<Trigger<VisionBalls>>().then([this](const VisionBalls& balls) {
+            raw_count = 0;
+            for (const auto& b : balls.balls) {
+                if (b.is_invalid || b.measurements.empty()) {
+                    continue;
+                }
+                if (raw_count++ == 0) {
+                    raw_rBWw = Eigen::Isometry3d(balls.Hcw).inverse() * Eigen::Vector3d(b.measurements[0].rBCc);
+                    raw_time = balls.timestamp;
+                }
             }
         });
 
@@ -135,14 +150,24 @@ namespace module::tools {
                         erx = E.translation().x(), ery = E.translation().y(), eryaw = yaw_of(E.linear());
                     }
                 }
+                double rbx = NAN, rby = NAN, rage = NAN, hy = NAN, hp = NAN;
+                if (field != nullptr && raw_time != NUClear::clock::time_point{}) {
+                    const Eigen::Vector3d r = Eigen::Isometry3d(field->Hfw) * raw_rBWw;
+                    rbx = r.x(), rby = r.y();
+                    rage = std::chrono::duration<double>(now - raw_time).count();
+                }
+                if (sensors != nullptr && sensors->servo.size() > 19) {
+                    hy = sensors->servo[18].present_position;
+                    hp = sensors->servo[19].present_position;
+                }
                 perception_csv << fmt::format(
                     "{:.3f},{},{},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.4f},"
-                    "{:.3f},{:.3f},{:.4f},{}\n",
+                    "{:.3f},{:.3f},{:.4f},{},{:.3f},{:.3f},{:.3f},{},{:.3f},{:.3f}\n",
                     std::chrono::duration<double>(now.time_since_epoch()).count(),
                     shot,
                     int(phase),
                     tb.x(), tb.y(), tvb.x(), tvb.y(), ebx, eby, evx, evy, age,
-                    Hft.translation().x(), Hft.translation().y(), yaw_of(Hft.linear()), erx, ery, eryaw, localised);
+                    Hft.translation().x(), Hft.translation().y(), yaw_of(Hft.linear()), erx, ery, eryaw, localised, rbx, rby, rage, raw_count, hy, hp);
             });
 
         // The head as purpose::Goalie drives it, re-evaluated like Soccer's FindPurpose: track the ball while it is

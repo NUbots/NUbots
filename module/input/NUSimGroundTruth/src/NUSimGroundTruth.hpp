@@ -41,10 +41,15 @@ namespace module::input {
     /// behaviour can be tested without vision or localisation in the loop.
     class NUSimGroundTruth : public NUClear::Reactor {
     private:
+        bool vision_detection = false;
+        NUClear::clock::time_point vision_time{};
         struct Config {
             bool ground_truth = false;
             /// Ground truth for the field pose only; the ball still comes from vision
             bool vision_ball = false;
+            /// Diagnostic: emit the true ball only when the detector has just seen it (perfect position, the
+            /// detector's rate and visibility)
+            bool gate_ball_on_vision = false;
             std::string robot_topic;
             std::string ball_topic;
             std::string command_topic;

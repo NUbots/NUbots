@@ -1,2 +1,2 @@
-# Run on the CPU here: building the TensorRT engine while training holds the GPU stalls startup for >15 min
-device: cpu
+# TensorRT on the GPU, as on the robot (the first run builds and caches the engine, minutes)
+device: gpu

@@ -71,6 +71,10 @@ namespace module::tools {
         } cfg;
         std::ofstream perception_csv;
         NUClear::clock::time_point last_perception_row{};
+        /// Latest raw detection (what skill::Keep holds), world frame
+        Eigen::Vector3d raw_rBWw = Eigen::Vector3d::Constant(NAN);
+        NUClear::clock::time_point raw_time{};
+        int raw_count = 0;
 
         enum class Phase { WAIT_START, PLACED, IN_FLIGHT, RESTING, DONE };
         Phase phase = Phase::WAIT_START;

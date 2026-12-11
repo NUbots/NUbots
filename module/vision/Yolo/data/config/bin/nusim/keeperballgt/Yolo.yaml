@@ -1,0 +1,2 @@
+# TensorRT on the GPU, as on the robot (the first run builds and caches the engine, minutes)
+device: gpu

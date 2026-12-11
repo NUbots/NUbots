@@ -1,0 +1,6 @@
+# NUSim renders the camera centred on the head with no rotation (K1_22dof.xml). The default Hpc is a real robot
+# calibration (yaw -0.09 rad, 3.5 cm to the side), which rotated every NUSim ball by ~4 deg. The height stays the
+# default one, which gives the right ball range against NUSim truth
+Hpc:
+  translation: [0.075, 0.0, 0.0915]
+  rotation_rpy: [0.0, 0.0, 0.0]

@@ -1,0 +1,3 @@
+ground_truth: true
+vision_ball: false
+gate_ball_on_vision: true

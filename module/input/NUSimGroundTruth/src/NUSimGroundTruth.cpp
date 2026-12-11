@@ -31,6 +31,7 @@
 
 #include "extension/Configuration.hpp"
 
+#include "message/vision/Ball.hpp"
 #include "message/input/NUSimBallCommand.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
@@ -40,6 +41,7 @@
 #include "utility/platform/Booster/channel_factory.hpp"
 
 namespace module::input {
+    using VisionBalls = message::vision::Balls;
 
     using booster::robot::ChannelFactory;
     using extension::Configuration;
@@ -59,6 +61,7 @@ namespace module::input {
             log_level              = config["log_level"].as<NUClear::LogLevel>();
             cfg.ground_truth       = config["ground_truth"].as<bool>();
             cfg.vision_ball        = config["vision_ball"].as<bool>(false);
+            cfg.gate_ball_on_vision = config["gate_ball_on_vision"].as<bool>(false);
             cfg.world_to_field_yaw = config["world_to_field_yaw"].as<double>();
             cfg.timeout            = config["timeout"].as<double>();
             cfg.warning_period     = config["warning_period"].as<double>();
@@ -100,6 +103,15 @@ namespace module::input {
         });
 
         // Forward ball commands to NUSim (tools that place and roll the ball, e.g. tools::KeeperShotBenchmark)
+        on<Trigger<VisionBalls>, Sync<NUSimGroundTruth>>().then([this](const VisionBalls& balls) {
+            for (const auto& b : balls.balls) {
+                if (!b.is_invalid && !b.measurements.empty()) {
+                    vision_detection = true;
+                    vision_time      = balls.timestamp;
+                }
+            }
+        });
+
         on<Trigger<NUSimBallCommand>, Sync<NUSimGroundTruth>>().then([this](const NUSimBallCommand& cmd) {
             if (command_channel == nullptr) {
                 log<WARN>("Ball command before the NUSim channels were created, dropped");
@@ -214,14 +226,16 @@ namespace module::input {
                 emit(field);
 
                 // Ball, in the odometry world like BallLocalisation's output
-                if (ball_fresh && !cfg.vision_ball) {
+                const bool gate_open = !cfg.gate_ball_on_vision || vision_detection;
+                if (ball_fresh && !cfg.vision_ball && gate_open) {
+                    vision_detection = false;
                     const Eigen::Isometry3d Hwf = Hfw.inverse();
                     auto ball                   = std::make_unique<Ball>();
                     ball->rBWw                  = Hwf * (Hfs * ball_position);
                     ball->vBw                   = Hwf.linear() * (Hfs.linear() * ball_velocity);
                     ball->covariance            = Eigen::Matrix4d::Identity() * 1e-6;
                     ball->confidence            = 1.0;
-                    ball->time_of_measurement   = NUClear::clock::now();
+                    ball->time_of_measurement   = cfg.gate_ball_on_vision ? vision_time : NUClear::clock::now();
                     ball->Hcw                   = sensors.Hcw;
                     ball->average_rBWw          = ball->rBWw;
                     log<DEBUG>("robot in field (x, y, yaw):",
