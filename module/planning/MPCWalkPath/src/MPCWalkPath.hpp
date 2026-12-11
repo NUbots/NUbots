@@ -53,6 +53,9 @@ namespace module::planning {
             double time_budget = 0.05;
             /// @brief Seconds without a WalkTo after which the next solve starts from standing still
             double stale_time = 0.5;
+            /// @brief Translational speed allowed per metre from the target (1/s), so the robot arrives slowly enough
+            /// for a ball skill to take over from the walk. 0 leaves the speed to the MPC.
+            double arrival_speed_gain = 0.0;
 
             /// @brief Whether to shape the command with PlanWalkPath's dead zone before sending it
             bool dead_zone_compensation = true;
