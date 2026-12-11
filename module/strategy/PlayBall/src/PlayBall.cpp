@@ -37,6 +37,7 @@
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
 #include "message/localisation/Robot.hpp"
+#include "message/planning/DribblePath.hpp"
 #include "message/skill/BallSkill.hpp"
 #include "message/strategy/PlayBall.hpp"
 #include "message/strategy/WalkToFieldPosition.hpp"
@@ -57,6 +58,7 @@ namespace module::strategy {
     using message::localisation::Ball;
     using message::localisation::Field;
     using message::localisation::Robots;
+    using message::planning::DribbleTo;
     using message::skill::BallSkill;
     using message::strategy::PlayBallState;
     using message::strategy::WalkToFieldPosition;
@@ -100,16 +102,18 @@ namespace module::strategy {
             c.receive_timeout    = r["timeout"].as<double>();
             c.takeover_angle     = r["takeover_angle"].as<double>();
 
-            const auto& d        = config["dribble"];
-            c.dribble_speed      = d["speed"].as<double>();
-            c.dribble_fast_speed = d["fast_speed"].as<double>();
-            c.fast_clearance     = d["fast_clearance"].as<double>();
-            c.lost_distance      = d["lost_distance"].as<double>();
-            c.dribble_horizon    = d["horizon"].as<double>();
-            c.dribble_fan        = d["fan"].as<double>();
-            c.dribble_fan_step   = d["fan_step"].as<double>();
-            c.field_margin       = d["field_margin"].as<double>();
-            c.dribble_stickiness = d["stickiness"].as<double>();
+            const auto& d               = config["dribble"];
+            c.dribble_speed             = d["speed"].as<double>();
+            c.dribble_fast_speed        = d["fast_speed"].as<double>();
+            c.fast_clearance            = d["fast_clearance"].as<double>();
+            c.lost_distance             = d["lost_distance"].as<double>();
+            c.dribble_horizon           = d["horizon"].as<double>();
+            c.dribble_fan               = d["fan"].as<double>();
+            c.dribble_fan_step          = d["fan_step"].as<double>();
+            c.field_margin              = d["field_margin"].as<double>();
+            c.dribble_stickiness        = d["stickiness"].as<double>();
+            cfg.dribble_planner         = d["planner"].as<bool>();
+            cfg.dribble_target_distance = d["planner_target_distance"].as<double>();
 
             const auto& k       = config["kick"];
             c.kick_reach        = k["reach"].as<double>();
@@ -387,12 +391,25 @@ namespace module::strategy {
                 }
 
                 // Exactly one of the walk and the ball skills, so that only one policy steps
+                // A dribble on the move goes through the dribble planner, which turns the ball no tighter than the
+                // policy holds it. Holding the ball and aiming a pass turn it on the spot, so are commanded directly.
+                const bool planned_dribble = cfg.dribble_planner && decision.phase == play_ball::Phase::DRIBBLE
+                                             && !decision.aiming && decision.command_field.norm() > 0.0;
                 if (decision.phase == play_ball::Phase::APPROACH) {
                     const Eigen::Vector3d rDFf(decision.walk_position.x(), decision.walk_position.y(), 0.0);
                     emit<Task>(std::unique_ptr<BallSkill>(nullptr));
+                    emit<Task>(std::unique_ptr<DribbleTo>(nullptr));
                     emit<Task>(std::make_unique<WalkToFieldPosition>(
                         pos_rpy_to_transform(rDFf, Eigen::Vector3d(0.0, 0.0, decision.walk_heading)),
                         false));
+                }
+                else if (planned_dribble) {
+                    auto task   = std::make_unique<DribbleTo>();
+                    task->rTFf  = w.ball + cfg.dribble_target_distance * decision.command_field.normalized();
+                    task->speed = decision.command_field.norm();
+                    emit<Task>(std::unique_ptr<WalkToFieldPosition>(nullptr));
+                    emit<Task>(std::unique_ptr<BallSkill>(nullptr));
+                    emit<Task>(std::move(task));
                 }
                 else {
                     auto task = std::make_unique<BallSkill>();
@@ -403,6 +420,7 @@ namespace module::strategy {
                     }
                     task->velocity = decision.command_local;
                     emit<Task>(std::unique_ptr<WalkToFieldPosition>(nullptr));
+                    emit<Task>(std::unique_ptr<DribbleTo>(nullptr));
                     emit<Task>(std::move(task));
                 }
 

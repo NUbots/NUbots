@@ -58,6 +58,11 @@ dribble:
   fan_step: 0.26 # rad
   field_margin: 0.4 # m
   stickiness: 0.03
+  # Dribble on the move through planning::MPCDribblePath (which must be in the role), so turns stay within what the
+  # policy holds, rather than commanding the policy directly. The planner is asked to dribble planner_target_distance
+  # ahead of the ball along the chosen direction.
+  planner: false
+  planner_target_distance: 3.0 # m
 
 # Kicks: the ball must be within `reach` and `cone` of the heading. No kick further than max_angle off the heading, none
 # faster than power_speed beyond power_angle (the kick policy's trained range). Kicks off the heading are scored as

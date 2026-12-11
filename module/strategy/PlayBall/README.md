@@ -81,6 +81,9 @@ when `ball_skills` is on in `Attack.yaml` (the `robocup` and `nusim/robocup` rol
 
 - `message::strategy::WalkToFieldPosition` task in `APPROACH`
 - `message::skill::BallSkill` task (receive, dribble, kick) in the other phases
+- `message::planning::DribbleTo` task in `DRIBBLE` instead, when `dribble.planner` is on: a dribble on the move goes
+  through `planning::MPCDribblePath`, which turns the ball no tighter than the policy holds it (holding the ball and
+  aiming a pass still command the policy directly)
 - `message::strategy::PlayBallState` every step: the phase, whether the robot is committed (has the ball, is
   receiving a pass or is kicking), which `purpose::FieldPlayer` uses to keep it the attacker until it is done, and the
   teammate it is aiming a pass at, which `network::RobotCommunication` tells the team
@@ -89,3 +92,4 @@ when `ball_skills` is on in `Attack.yaml` (the `robocup` and `nusim/robocup` rol
 
 - Director
 - `skill::Walk` with its ball-skill policies
+- `planning::MPCDribblePath` when `dribble.planner` is on

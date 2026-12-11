@@ -47,6 +47,10 @@ namespace module::strategy {
             double restart_touch_moved    = 0.15;
             double restart_dribble_radius = 2.0;
             double restart_ball_radius    = 0.5;
+            /// Dribble through planning::MPCDribblePath's DribbleTo rather than commanding the policy directly
+            bool dribble_planner = false;
+            /// Distance (m) ahead of the ball, along the chosen direction, that the planner is asked to dribble to
+            double dribble_target_distance = 3.0;
         } cfg;
 
         /// The ball-playing state machine
