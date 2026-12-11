@@ -306,9 +306,22 @@ namespace module::localisation {
             std::fill(cost[bi].begin(), cost[bi].end(), inf);
         }
 
-        // Detections that matched no track are new robots
+        // Detections that matched no track are new robots, unless they are within a teammate track's gate: that is
+        // the teammate seen further from its last report than teammate_association_distance, not another robot
         for (size_t j = 0; j < n_dets; ++j) {
-            if (!detection_used[j]) {
+            if (detection_used[j]) {
+                continue;
+            }
+            const bool teammate =
+                std::any_of(tracked_robots.begin(), tracked_robots.begin() + n_tracks, [&](const TrackedRobot& track) {
+                    if (!track.teammate) {
+                        return false;
+                    }
+                    const Eigen::Vector2d nu = robots_rRWw[j].head<2>() - track.get_rRWw();
+                    const Eigen::Matrix2d S  = track.ukf.get_covariance().topLeftCorner<2, 2>() + covariances[j];
+                    return nu.dot(S.ldlt().solve(nu)) <= cfg.gate_chi2;
+                });
+            if (!teammate) {
                 tracked_robots.emplace_back(TrackedRobot(robots_rRWw[j], cfg.ukf, next_id++, nullptr, &covariances[j]));
                 tracked_robots.back().last_vision_time = timestamp;
             }
