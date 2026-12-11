@@ -3,3 +3,6 @@ log_level: INFO
 
 # Smoothing factor for goal angle to reduce look judder and oscillation, https://en.wikipedia.org/wiki/Exponential_smoothing
 smoothing_factor: 0.1
+
+# Maximum combined yaw/pitch command speed for smooth Look tasks (rad/s).
+max_speed: 3.0

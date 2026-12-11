@@ -39,16 +39,16 @@ namespace module::planning {
         /// @brief Stores configuration values
         struct Config {
             /// @brief How long to look at each search position
-            float search_fixation_time = 0.0f;
+            double search_fixation_time = 0.0;
+            double max_speed            = 2.0;
             /// @brief List of search positions for the search pattern
             std::vector<Eigen::Vector2d> search_positions{};
         } cfg;
 
-        /// @brief  Time since last search position transition
-        NUClear::clock::time_point search_last_moved = NUClear::clock::now();
-
-        /// @brief Current index in the list of search positions
-        long unsigned int search_idx = 0;
+        bool searching               = false;
+        std::size_t search_idx       = 0;
+        Eigen::Vector2d start_angles = Eigen::Vector2d::Zero();
+        NUClear::clock::time_point leg_start{};
 
     public:
         /// @brief Called by the powerplant to build and setup the PlanLook reactor.
