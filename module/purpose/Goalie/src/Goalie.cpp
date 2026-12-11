@@ -90,6 +90,14 @@ namespace module::purpose {
             cfg.use_keep_policy                = config["use_keep_policy"].as<bool>();
             cfg.keep_attack_when_closest       = config["keep_attack_when_closest"].as<bool>();
             cfg.field_player_without_teammates = config["field_player_without_teammates"].as<bool>();
+            const auto& clear                  = config["clear_loose_ball"];
+            cfg.clear.enabled                  = clear["enabled"].as<bool>();
+            cfg.clear.enter_speed              = clear["enter_speed"].as<double>();
+            cfg.clear.exit_speed               = clear["exit_speed"].as<double>();
+            cfg.clear.shot_speed               = clear["shot_speed"].as<double>();
+            cfg.clear.exit_margin              = clear["exit_margin"].as<double>();
+            cfg.clear.opponent_distance        = clear["opponent_distance"].as<double>();
+            cfg.clear.ball_timeout             = clear["ball_timeout"].as<double>();
         });
 
         on<Provide<GoalieTask>,
@@ -171,6 +179,25 @@ namespace module::purpose {
                                                    true,
                                                    ball != nullptr,
                                                    game_state.team.team_colour));
+                    // A loose ball in our penalty area: the keeper policy guards but does not go around a ball to
+                    // clear it, so walk to it and play it up the field like a field player
+                    const bool clear_now = cfg.clear.enabled && ball != nullptr && !set_play
+                                           && should_clear(*ball, robots.get(), field, fd);
+                    if (clear_now) {
+                        std::vector<unsigned int> ignore{};
+                        emit<Task>(std::make_unique<Attack>(utility::strategy::ball_possession(ball->rBWw,
+                                                                                               robots ? *robots : Robots{},
+                                                                                               field.Hfw,
+                                                                                               sensors.Hrw,
+                                                                                               cfg.ball_threshold,
+                                                                                               cfg.equidistant_threshold,
+                                                                                               global_config.player_id,
+                                                                                               ignore)));
+                        return;
+                    }
+                    if (cfg.clear.enabled && clearing) {
+                        clearing = false;
+                    }
                     if (cfg.keep_attack_when_closest && ball != nullptr && robots != nullptr && !set_play) {
                         const Eigen::Vector3d rBFf_keep = field.Hfw * ball->rBWw;
                         std::vector<unsigned int> ignore{};
@@ -319,6 +346,44 @@ namespace module::purpose {
                                                true,
                                                game_state.team.team_colour));
             });
+    }
+
+    bool Goalie::should_clear(const Ball& ball, const Robots* robots, const Field& field, const FieldDescription& fd) {
+        const auto& c = cfg.clear;
+        // Field frame {f}: our goal is on +x, its line at field_length / 2
+        const Eigen::Vector3d rBFf = field.Hfw * ball.rBWw;
+        const Eigen::Vector3d vBf  = field.Hfw.linear() * ball.vBw;
+        const double line_x        = fd.dimensions.field_length / 2.0;
+        const double margin        = clearing ? c.exit_margin : 0.0;
+        const double age = std::chrono::duration<double>(NUClear::clock::now() - ball.time_of_measurement).count();
+
+        const bool fresh   = age < c.ball_timeout;
+        const bool in_area = rBFf.x() > line_x - fd.dimensions.penalty_area_length - margin
+                             && rBFf.x() < line_x + fd.dimensions.goal_depth
+                             && std::abs(rBFf.y()) < fd.dimensions.penalty_area_width / 2.0 + margin;
+        const double speed = vBf.head<2>().norm();
+        const bool slow    = speed < (clearing ? c.exit_speed : c.enter_speed);
+        const bool shot    = vBf.x() > c.shot_speed;
+        bool opponent_near = false;
+        if (robots != nullptr) {
+            for (const auto& robot : robots->robots) {
+                if (!robot.teammate && ((field.Hfw * robot.rRWw) - rBFf).head<2>().norm() < c.opponent_distance) {
+                    opponent_near = true;
+                }
+            }
+        }
+
+        const bool clear = field.localised && fresh && in_area && slow && !shot && !opponent_near;
+        if (clear != clearing) {
+            log<INFO>(clear ? "Clearing the loose ball from the penalty area at" : "Back to keeping goal; ball at",
+                      rBFf.x(),
+                      rBFf.y(),
+                      "speed",
+                      speed,
+                      clear ? "" : (!fresh ? "(ball lost)" : !in_area ? "(out of the area)" : opponent_near ? "(opponent near)" : "(ball moving)"));
+        }
+        clearing = clear;
+        return clear;
     }
 
 }  // namespace module::purpose

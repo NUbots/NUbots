@@ -34,6 +34,11 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "message/localisation/Ball.hpp"
+#include "message/localisation/Field.hpp"
+#include "message/localisation/Robot.hpp"
+#include "message/support/FieldDescription.hpp"
+
 namespace module::purpose {
 
     class Goalie : public ::extension::behaviour::BehaviourReactor {
@@ -58,7 +63,33 @@ namespace module::purpose {
             bool keep_attack_when_closest = false;
             /// @brief Act as a field player when no teammates are heard (off for solo testing)
             bool field_player_without_teammates = true;
+            /// Loose-ball clearing with the keeper policy: while a slow ball sits in our penalty area and no opponent
+            /// is near it, hand over from skill::Keep to Attack (walk around the ball and play it up the field)
+            struct {
+                bool enabled = false;
+                /// Ball speed (m/s) below which a ball in the area counts as loose
+                double enter_speed = 0.3;
+                /// While clearing, keep going until the ball is faster than this (m/s)
+                double exit_speed = 1.0;
+                /// A ball moving towards our goal line faster than this (m/s) is a shot: keep goal instead
+                double shot_speed = 0.6;
+                /// While clearing, the area grows by this much (m) so the hand-back does not flicker
+                double exit_margin = 0.3;
+                /// No clearing when an opponent is within this distance (m) of the ball
+                double opponent_distance = 1.0;
+                /// Ball measurements older than this (s) do not start or continue a clearance
+                double ball_timeout = 2.0;
+            } clear;
         } cfg;
+
+        /// True while handing over to Attack to clear a loose ball from our penalty area
+        bool clearing = false;
+
+        /// Whether to clear a loose ball now (updates `clearing`, with hysteresis)
+        bool should_clear(const message::localisation::Ball& ball,
+                          const message::localisation::Robots* robots,
+                          const message::localisation::Field& field,
+                          const message::support::FieldDescription& fd);
 
         /// @brief When the robot started standing still and looking around to localise, unset when localised
         std::optional<NUClear::clock::time_point> look_around_start{};

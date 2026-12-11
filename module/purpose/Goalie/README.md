@@ -50,3 +50,10 @@ booster_mjlab goalkeeper policy, instead of strafing along the goal line with th
 from the ball and its pose relative to the goal, so it runs whether or not a ball has been seen or is in our half.
 It only hands over to `Attack` when `keep_attack_when_closest` is on and the goalie is closest to a ball in our half.
 `field_player_without_teammates: false` keeps it in goal when no teammates are heard, for solo testing.
+
+`clear_loose_ball` covers what the policy does not: a ball resting or rolling slowly in our penalty area (beside or
+behind the keeper, or on the goal line). While such a ball is seen, localisation has converged and no opponent is
+within `opponent_distance` of it, the goalie hands over to `Attack`, which walks around the ball and plays it up the
+field, and goes back to `skill::Keep` once the ball is out of the area (plus `exit_margin`), moving fast, or lost. A
+ball moving towards our goal faster than `shot_speed` is treated as a shot and left to the policy.
+

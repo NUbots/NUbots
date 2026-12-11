@@ -1,0 +1,48 @@
+# NUSim loose-ball benchmark: the whole goalie (purpose::Goalie with skill::Keep and the loose-ball hand-over to
+# Attack) on real perception (Yolo, field and ball localisation). tools::KeeperLooseBallBenchmark stands in for Soccer
+# (PLAYING, goalie) and rolls balls into spots around the goal. Launch NUSim with `--keyframe goalie`.
+nuclear_role(
+  # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First
+  extension::FileWatcher
+  support::SignalCatcher
+  support::logging::ConsoleLogHandler
+  # Configuration
+  support::configuration::SoccerConfig
+  support::configuration::GlobalConfig
+  # Sensors and perception
+  input::Sensors
+  input::NUSimGroundTruth # ground truth off here; only feeds the benchmark's scoring
+  input::NUSimCamera
+  vision::Yolo
+  localisation::FieldLocalisationNLopt
+  localisation::BallLocalisation
+  localisation::RobotLocalisation
+  # Director
+  extension::Director
+  actuation::Servos
+  # Skills
+  skill::SimK1Walk
+  skill::Keep
+  skill::SimK1Kick
+  skill::SimK1GetUp
+  skill::Look
+  # Planners
+  planning::PlanWalkPath
+  planning::PlanLook
+  planning::PlanKick
+  planning::GetUpPlanner
+  # Strategies
+  strategy::FallRecovery
+  strategy::StandStill
+  strategy::WalkToFieldPosition
+  strategy::StrategiseLook
+  strategy::WalkToBall
+  strategy::FindObject
+  # Purposes
+  purpose::Goalie
+  purpose::Attack
+  purpose::FieldPlayer
+  # Benchmark (in place of purpose::Soccer and the GameController)
+  tools::KeeperLooseBallBenchmark
+  platform::${SUBCONTROLLER}::HardwareIO
+)
