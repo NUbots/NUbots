@@ -59,6 +59,7 @@ namespace module::input {
     using message::input::ButtonMiddleUp;
     using message::localisation::ResetFieldLocalisation;
     using message::platform::RawSensors;
+    using utility::nusight::graph;
 
     using utility::math::euler::mat_to_rpy_intrinsic;
     using utility::math::euler::rpy_intrinsic_to_mat;
@@ -255,7 +256,14 @@ namespace module::input {
                 // convention), rotated into the world by the torso's orientation. NaN without a recent twist.
                 sensors->vTw = Eigen::Vector3d::Constant(std::numeric_limits<double>::quiet_NaN());
                 if (twist != nullptr && raw_sensors.timestamp - twist->timestamp <= cfg.odometry_twist_max_age) {
-                    sensors->vTw = Eigen::Isometry3d(sensors->Htw).inverse().linear() * Eigen::Vector3d(twist->linear);
+                    Eigen::Vector3d vtw =
+                        Eigen::Isometry3d(sensors->Htw).inverse().linear() * Eigen::Vector3d(twist->linear);
+                    sensors->vTw = vtw;
+
+                    if (log_level <= DEBUG) {
+                        // Emit to plotjuggler
+                        emit(graph("Sensors: vTw", vtw));
+                    }
                 }
                 else if (!twist_warned.exchange(true)) {
                     log<WARN>("No recent odometry twist from rt/odom - Sensors.vTw is not measured");
