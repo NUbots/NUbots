@@ -82,7 +82,9 @@ namespace module::skill {
             /// Take the ball from the detector (vision::Balls), as the training sensor model does, instead of
             /// BallLocalisation's filtered estimate. Falls back to localisation::Ball while no detections arrive
             /// (e.g. NUSim ground truth)
-            bool use_vision_balls = true;
+            bool use_vision_balls = false;
+            /// Maximum time (s) to extrapolate the filtered velocity from message receipt
+            double prediction_horizon = 0.1;
             /// A detection farther than this (m) from the held ball is only taken once the held ball is older than
             /// vision_switch_time (s); guards against single false positives
             double vision_gate         = 1.5;
@@ -120,6 +122,8 @@ namespace module::skill {
         std::vector<float> last_action{};
 
         /// Latest own ball measurement in world {w}, and when it was taken
+        Eigen::Vector3d filtered_velocity = Eigen::Vector3d::Zero();
+        NUClear::clock::time_point ball_received{};
         bool have_ball       = false;
         Eigen::Vector3d rBWw = Eigen::Vector3d::Zero();
         NUClear::clock::time_point ball_measurement_time{};

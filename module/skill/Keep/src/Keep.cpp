@@ -143,6 +143,7 @@ namespace module::skill {
             cfg.ball_clip          = config["ball"]["clip"].as<double>();
             cfg.ball_history_ticks = config["ball"]["history_ticks"].as<std::vector<std::size_t>>();
             cfg.use_vision_balls     = config["ball"]["use_vision_balls"].as<bool>();
+            cfg.prediction_horizon   = std::max(0.0, config["ball"]["prediction_horizon"].as<double>(0.1));
             cfg.vision_gate          = config["ball"]["vision_gate"].as<double>();
             cfg.vision_switch_time   = config["ball"]["vision_switch_time"].as<double>();
             cfg.vision_fallback_time = config["ball"]["vision_fallback_time"].as<double>();
@@ -224,6 +225,7 @@ namespace module::skill {
             if (!found || (have_ball && best > cfg.vision_gate && held_age < cfg.vision_switch_time)) {
                 return;
             }
+            filtered_velocity.setZero();
             rBWw                  = best_rBWw;
             ball_measurement_time = balls.timestamp;
             last_vision_ball      = NUClear::clock::now();
@@ -240,6 +242,9 @@ namespace module::skill {
                        < cfg.vision_fallback_time) {
                 return;
             }
+            // The UKF already compensates capture latency before publishing. Coast only from receipt.
+            ball_received         = NUClear::clock::now();
+            filtered_velocity     = ball.vBw;
             rBWw                  = ball.rBWw;
             ball_measurement_time = ball.time_of_measurement;
             have_ball             = true;
@@ -370,12 +375,15 @@ namespace module::skill {
                     rBWw      = Hrw.inverse() * Eigen::Vector3d(cfg.default_ball.x(), cfg.default_ball.y(), 0.0);
                     have_ball = true;
                 }
+                const double dt =
+                    std::clamp(std::chrono::duration<double>(now - ball_received).count(), 0.0, cfg.prediction_horizon);
+                const Eigen::Vector3d ball_now = rBWw + filtered_velocity * dt;
                 if (!ball_ring_seeded) {
-                    std::fill(ball_ring.begin(), ball_ring.end(), rBWw);
+                    std::fill(ball_ring.begin(), ball_ring.end(), ball_now);
                     ball_ring_seeded = true;
                 }
                 ball_ring_head            = (ball_ring_head + 1) % ball_ring.size();
-                ball_ring[ball_ring_head] = rBWw;
+                ball_ring[ball_ring_head] = ball_now;
                 auto push_ball            = [&](const Eigen::Vector3d& ball_w) {
                     const Eigen::Vector3d rBRr = Hrw * ball_w;
                     for (int i = 0; i < 2; ++i) {
@@ -383,7 +391,7 @@ namespace module::skill {
                             static_cast<float>(std::clamp(rBRr[i] / cfg.ball_scale, -cfg.ball_clip, cfg.ball_clip)));
                     }
                 };
-                push_ball(rBWw);
+                push_ball(ball_now);
                 for (const std::size_t lag : cfg.ball_history_ticks) {
                     push_ball(ball_ring[(ball_ring_head + ball_ring.size() - lag) % ball_ring.size()]);
                 }

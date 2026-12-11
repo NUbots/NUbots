@@ -26,10 +26,10 @@ ball:
   history_ticks: [5, 10, 15]
   # BallLocalisation's teammate-average fallback has confidence 0; the policy only ever saw its own camera
   ignore_team_ball: true
-  # Hold the detector's ball (vision::Balls) between frames, as the training sensor model does, instead of
-  # BallLocalisation's filtered estimate (which lags a shot by up to a metre). BallLocalisation is the fallback while
-  # no detection has arrived for vision_fallback_time (s), e.g. with NUSim ground truth
-  use_vision_balls: true
+  # Use the image-time UKF for position and velocity. Raw detections can be selected for comparison.
+  use_vision_balls: false
+  # Maximum seconds of motion between filtered observations. Zero holds the last estimate.
+  prediction_horizon: 0.1
   vision_fallback_time: 1.0
   # A detection farther than vision_gate (m) from the held ball is only taken once the held ball is
   # vision_switch_time (s) old, so a single false positive does not move it

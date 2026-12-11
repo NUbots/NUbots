@@ -28,12 +28,13 @@ Add `skill::Keep` and `actuation::Servos` to the role and emit a `message::skill
 | 50 | 22 | last action (raw network output) | previous tick |
 | 72 | 3 | velocity command | always zero |
 | 75 | 2 | ball xy in the robot heading frame / 3 m, clipped to +-2 | `Sensors.Hrw * Ball.rBWw` |
-| 77 | 6 | the same held ball 5, 10 and 15 ticks ago (0.1/0.2/0.3 s), each through the *current* `Hrw` | 50 Hz ring of the held world ball |
+| 77 | 6 | ball estimates from 5, 10 and 15 ticks ago (0.1/0.2/0.3 s), each through the *current* `Hrw` | 50 Hz ring of world-frame estimates |
 | 83 | 5 | robot pose in the goal frame `[x, y, sin yaw, cos yaw, valid]` | `Field.Hfw`, `FieldDescription` |
 
-- The ball is **held** between measurements (only a new `Ball` replaces it) and moved into the current robot frame
-  through odometry, exactly as the training sensor model does. Balls with confidence 0 (BallLocalisation's teammate
-  fallback) are ignored.
+- Keep uses the image-time UKF ball estimate. Between updates it advances the position with the filtered
+  velocity for up to `ball.prediction_horizon` seconds from receipt, then holds that position. Each tick transforms
+  the estimate through current odometry. Set the horizon to zero to hold measurements, or enable
+  `ball.use_vision_balls` to compare with raw detections. The default ignores teammate-only estimates.
 - The goal frame has its origin at our goal-line centre, +x into the field, +y to the keeper's left when facing the
   field. With NUbots' field frame (+x towards our goal, goal line at `field_length / 2`):
   `x = L/2 - x_f`, `y = -y_f`, `yaw = yaw_f + pi`.
