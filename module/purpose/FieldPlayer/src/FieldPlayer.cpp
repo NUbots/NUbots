@@ -259,9 +259,19 @@ namespace module::purpose {
                 // Only consider the goalie if the ball is in the defending third
                 Eigen::Vector3d rBFf     = field->Hfw * ball->rBWw;
                 double defending_third_x = fd.dimensions.field_length / 3.0;
+                // Teammates only say whether they are going for the ball, so the goalie is known from the game
+                // controller
+                auto is_goalie = [&](const auto& robot) {
+                    return robot.purpose.purpose == SoccerPosition::GOALIE
+                           || std::any_of(game_state.team.players.begin(),
+                                          game_state.team.players.end(),
+                                          [&](const auto& player) {
+                                              return player.goalie && player.id == robot.purpose.player_id;
+                                          });
+                };
                 if (robots && rBFf.x() < defending_third_x) {
                     for (const auto& robot : robots->robots) {
-                        if (robot.purpose.purpose == SoccerPosition::GOALIE) {
+                        if (robot.teammate && is_goalie(robot)) {
                             log<DEBUG>("Ball not in defending third, ignoring goalie for closest to ball");
                             ignore_ids.push_back(robot.purpose.player_id);
                         }
@@ -368,6 +378,21 @@ namespace module::purpose {
                 is_fastest_to_ball =
                     pass_coming || (!teammate_dribbling && (committed || (is_fastest_to_ball && !teammate_has_ball)));
                 last_owner_self = is_fastest_to_ball;
+                if (log_level <= NUClear::LogLevel::DEBUG) {
+                    std::string times{};
+                    for (const auto& [id, time] : times_to_ball) {
+                        times += fmt::format(" {}:{:.1f}s", id, time);
+                    }
+                    log<DEBUG>(fmt::format("Times to ball{} (fastest {}, owners {}); pass coming {}, teammate "
+                                           "dribbling {}, committed {}, teammate has ball {}",
+                                           times,
+                                           fastest_to_ball,
+                                           owners.size(),
+                                           pass_coming,
+                                           teammate_dribbling,
+                                           committed,
+                                           teammate_has_ball));
+                }
 
                 // Report every candidate's estimated time to ball for debugging/visualisation in NUsight
                 if (!times_to_ball.empty()) {
