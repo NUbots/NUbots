@@ -50,12 +50,16 @@ namespace module::purpose {
             double goal_post_clearance = 0.0;
             /// @brief How far forward of the goal line the goalie bows at the widest point of its strafe
             double strafe_curve_depth = 0.0;
+            /// @brief How far (m) into the opponents' half the goalie keeps playing a ball it is already playing
+            double halfway_hysteresis = 0.0;
             /// @brief Maximum time to stand still and look around waiting for localisation to converge
             std::chrono::seconds localise_timeout{0};
         } cfg;
 
         /// @brief When the robot started standing still and looking around to localise, unset when localised
         std::optional<NUClear::clock::time_point> look_around_start{};
+        /// @brief The goalie was playing the ball last step
+        bool attacking = false;
 
     public:
         /// @brief Called by the powerplant to build and setup the Goalie reactor.

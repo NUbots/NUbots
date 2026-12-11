@@ -84,6 +84,7 @@ namespace module::purpose {
             cfg.waiting_distance_from_line = config["waiting_distance_from_line"].as<double>();
             cfg.goal_post_clearance        = config["goal_post_clearance"].as<double>();
             cfg.strafe_curve_depth         = config["strafe_curve_depth"].as<double>();
+            cfg.halfway_hysteresis         = config["halfway_hysteresis"].as<double>();
             cfg.localise_timeout           = std::chrono::seconds(config["localise_timeout"].as<int>());
         });
 
@@ -103,6 +104,9 @@ namespace module::purpose {
                          const GameState& game_state,
                          const GlobalConfig& global_config,
                          const FieldDescription& fd) {
+                const bool was_attacking = attacking;
+                attacking                = false;
+
                 // If play is stopped, stand still
                 if (game_state.stopped) {
                     log<DEBUG>("Play is stopped, standing still.");
@@ -177,9 +181,10 @@ namespace module::purpose {
                                                true,
                                                game_state.team.team_colour));
 
-                // If the ball is in our half, play
+                // If the ball is in our half, play. A ball being played is kept until it is halfway_hysteresis past
+                // halfway, so one on the line doesn't start and stop the attack every step.
                 Eigen::Vector3d rBFf = field.Hfw * ball->rBWw;
-                if (rBFf.x() < 0.0) {
+                if (rBFf.x() < (was_attacking ? -cfg.halfway_hysteresis : 0.0)) {
                     // Not in our half, just stay in spot and keep looking
                     Eigen::Vector3d rPFf(fd.dimensions.field_length / 2.0 - cfg.waiting_distance_from_line, 0.0, 0.0);
                     Eigen::Isometry3d Hfr = pos_rpy_to_transform(rPFf, Eigen::Vector3d(0.0, 0.0, -M_PI));
@@ -225,6 +230,7 @@ namespace module::purpose {
                 // The ball is in our half, and we are closest to the ball, defend the goals!
                 if (is_closest && !set_play) {
                     log<DEBUG>("Goalie is attacking.");
+                    attacking = true;
                     emit<Task>(std::make_unique<Attack>(ball_pos));
                     return;
                 }

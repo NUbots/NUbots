@@ -13,5 +13,8 @@ goal_post_clearance: 0.35
 # How far forward of the goal line the goalie bows at the widest point of its strafe
 strafe_curve_depth: 0.15
 
+# How far (m) into the opponents' half the goalie keeps playing a ball it is already playing
+halfway_hysteresis: 1.0
+
 # Maximum time (s) to stand still and look around waiting for localisation to converge
 localise_timeout: 8
