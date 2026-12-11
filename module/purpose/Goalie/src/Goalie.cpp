@@ -367,8 +367,10 @@ namespace module::purpose {
         bool opponent_near = false;
         if (robots != nullptr) {
             for (const auto& robot : robots->robots) {
-                if (!robot.teammate && ((field.Hfw * robot.rRWw) - rBFf).head<2>().norm() < c.opponent_distance) {
+                const Eigen::Vector3d rRFf = field.Hfw * robot.rRWw;
+                if (!robot.teammate && (rRFf - rBFf).head<2>().norm() < c.opponent_distance) {
                     opponent_near = true;
+                    log<DEBUG>("Opponent near the ball at", rRFf.x(), rRFf.y(), "id", robot.id);
                 }
             }
         }

@@ -64,7 +64,13 @@ namespace module::tools {
             int num_shots        = 50;
             unsigned int seed    = 1;
             std::string csv_path = "keeper_shots.csv";
+            /// Per-tick perception log (what the keeper believes vs NUSim's truth); empty for none
+            std::string perception_csv_path = "";
+            /// Yaw from NUSim's world to the field frame {f} (our goal on +x)
+            double world_to_field_yaw = M_PI;
         } cfg;
+        std::ofstream perception_csv;
+        NUClear::clock::time_point last_perception_row{};
 
         enum class Phase { WAIT_START, PLACED, IN_FLIGHT, RESTING, DONE };
         Phase phase = Phase::WAIT_START;

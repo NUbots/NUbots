@@ -29,6 +29,9 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <limits>
+
+#include <fmt/format.h>
 #include <numeric>
 #include <sstream>
 #include <stdexcept>
@@ -43,6 +46,7 @@
 #include "message/booster/BoosterModeState.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
+#include "message/vision/Ball.hpp"
 #include "message/localisation/Field.hpp"
 #include "message/platform/RawSensors.hpp"
 #include "message/skill/Keep.hpp"
@@ -66,6 +70,7 @@ namespace module::skill {
     using message::booster::K1Mode;
     using message::input::Sensors;
     using message::localisation::Ball;
+    using VisionBalls = message::vision::Balls;
     using message::localisation::Field;
     using message::platform::RawSensors;
     using message::support::FieldDescription;
@@ -137,6 +142,10 @@ namespace module::skill {
             cfg.ball_scale         = config["ball"]["scale"].as<double>();
             cfg.ball_clip          = config["ball"]["clip"].as<double>();
             cfg.ball_history_ticks = config["ball"]["history_ticks"].as<std::vector<std::size_t>>();
+            cfg.use_vision_balls     = config["ball"]["use_vision_balls"].as<bool>();
+            cfg.vision_gate          = config["ball"]["vision_gate"].as<double>();
+            cfg.vision_switch_time   = config["ball"]["vision_switch_time"].as<double>();
+            cfg.vision_fallback_time = config["ball"]["vision_fallback_time"].as<double>();
             cfg.ignore_team_ball   = config["ball"]["ignore_team_ball"].as<bool>();
             cfg.default_ball       = Eigen::Vector2d(config["ball"]["default"].as<Expression>());
             cfg.field_timeout      = config["goal_pose"]["field_timeout"].as<double>();
@@ -175,8 +184,60 @@ namespace module::skill {
         });
 
         // A new ball measurement replaces the held one; in between it is held (as in training)
+        on<Trigger<VisionBalls>, Sync<Keep>>().then([this](const VisionBalls& balls) {
+            {
+                ++n_vision_frames;
+                n_vision_with_ball += balls.balls.empty() ? 0 : 1;
+                const auto now = NUClear::clock::now();
+                const double window = std::chrono::duration<double>(now - vision_stats_since).count();
+                if (window > 10.0) {
+                    if (vision_stats_since != NUClear::clock::time_point{}) {
+                        log<INFO>(fmt::format("Vision: {:.1f} frames/s, {:.1f} with a ball/s, latency {:.0f} ms",
+                                              n_vision_frames / window,
+                                              n_vision_with_ball / window,
+                                              1e3 * std::chrono::duration<double>(now - balls.timestamp).count()));
+                    }
+                    n_vision_frames = n_vision_with_ball = 0;
+                    vision_stats_since                   = now;
+                }
+            }
+            if (!cfg.use_vision_balls) {
+                return;
+            }
+            const Eigen::Isometry3d Hwc = Eigen::Isometry3d(balls.Hcw).inverse();
+            const double held_age = std::chrono::duration<double>(balls.timestamp - ball_measurement_time).count();
+            bool found            = false;
+            double best           = std::numeric_limits<double>::infinity();
+            Eigen::Vector3d best_rBWw{};
+            for (const auto& b : balls.balls) {
+                if (b.is_invalid || b.measurements.empty()) {
+                    continue;
+                }
+                const Eigen::Vector3d r = Hwc * Eigen::Vector3d(b.measurements[0].rBCc);
+                const double d          = have_ball ? (r - rBWw).head<2>().norm() : 0.0;
+                if (d < best) {
+                    best      = d;
+                    best_rBWw = r;
+                    found     = true;
+                }
+            }
+            if (!found || (have_ball && best > cfg.vision_gate && held_age < cfg.vision_switch_time)) {
+                return;
+            }
+            rBWw                  = best_rBWw;
+            ball_measurement_time = balls.timestamp;
+            last_vision_ball      = NUClear::clock::now();
+            have_ball             = true;
+        });
+
         on<Trigger<Ball>, Sync<Keep>>().then([this](const Ball& ball) {
             if (cfg.ignore_team_ball && ball.confidence <= 0.0) {
+                return;
+            }
+            // With the detector feeding the held ball, the filtered estimate is only a fallback
+            if (cfg.use_vision_balls
+                && std::chrono::duration<double>(NUClear::clock::now() - last_vision_ball).count()
+                       < cfg.vision_fallback_time) {
                 return;
             }
             rBWw                  = ball.rBWw;

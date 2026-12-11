@@ -32,7 +32,11 @@
 #include "extension/Configuration.hpp"
 
 #include "message/input/NUSimBallCommand.hpp"
+#include "message/input/Sensors.hpp"
+#include "message/localisation/Ball.hpp"
+#include "message/localisation/Field.hpp"
 #include "message/skill/Keep.hpp"
+#include "message/planning/LookAround.hpp"
 #include "message/strategy/FallRecovery.hpp"
 #include "message/strategy/LookAtFeature.hpp"
 
@@ -43,7 +47,11 @@ namespace module::tools {
     using extension::Configuration;
     using message::input::NUSimBallCommand;
     using message::input::NUSimGroundTruthState;
+    using message::input::Sensors;
+    using message::localisation::Ball;
+    using message::localisation::Field;
     using message::skill::Keep;
+    using message::planning::LookAround;
     using message::strategy::FallRecovery;
     using message::strategy::LookAtBall;
     using utility::support::Expression;
@@ -68,19 +76,81 @@ namespace module::tools {
             cfg.num_shots        = config["num_shots"].as<int>();
             cfg.seed             = config["seed"].as<unsigned int>();
             cfg.csv_path         = config["csv_path"].as<std::string>();
+            if (config.config["perception_csv_path"].IsDefined()) {
+                cfg.perception_csv_path = config["perception_csv_path"].as<std::string>();
+            }
             rng.seed(cfg.seed);
         });
 
         on<Startup>().then([this] {
             // What purpose::Goalie does while defending: the keeper policy, the head on the ball, fall recovery
             emit<Task>(std::make_unique<Keep>(), 1);
-            emit<Task>(std::make_unique<LookAtBall>(), 2);
             emit<Task>(std::make_unique<FallRecovery>(), 3);
             csv.open(cfg.csv_path);
             csv << "shot,start_x,start_y,target_y,speed,on_target,outcome,touched,fell,t_flight,ball_x,ball_y,"
                    "keeper_y_at_launch\n";
             phase       = Phase::WAIT_START;
             phase_since = NUClear::clock::now();
+            if (!cfg.perception_csv_path.empty()) {
+                perception_csv.open(cfg.perception_csv_path);
+                perception_csv << "t,shot,phase,true_ball_x,true_ball_y,true_ball_vx,true_ball_vy,est_ball_x,est_ball_y,"
+                                  "est_ball_vx,est_ball_vy,ball_age,true_robot_x,true_robot_y,true_robot_yaw,est_robot_x,"
+                                  "est_robot_y,est_robot_yaw,localised\n";
+            }
+        });
+
+        // What the keeper believes against NUSim's truth, all in the field frame {f} (our goal on +x), 25 Hz
+        on<Trigger<NUSimGroundTruthState>, Optional<With<Ball>>, Optional<With<Field>>, Optional<With<Sensors>>, Single>()
+            .then([this](const NUSimGroundTruthState& gt,
+                         const std::shared_ptr<const Ball>& ball,
+                         const std::shared_ptr<const Field>& field,
+                         const std::shared_ptr<const Sensors>& sensors) {
+                const auto now = NUClear::clock::now();
+                if (!perception_csv.is_open() || now - last_perception_row < std::chrono::milliseconds(40)) {
+                    return;
+                }
+                last_perception_row = now;
+                const Eigen::Matrix3d Rfs =
+                    Eigen::AngleAxisd(cfg.world_to_field_yaw, Eigen::Vector3d::UnitZ()).toRotationMatrix();
+                const Eigen::Vector3d tb  = Rfs * gt.rBSs;
+                const Eigen::Vector3d tvb = Rfs * gt.vBs;
+                Eigen::Isometry3d Hft     = Eigen::Isometry3d::Identity();
+                Hft.linear()              = Rfs;
+                Hft                       = Hft * Eigen::Isometry3d(gt.Hst);
+                const auto yaw_of         = [](const Eigen::Matrix3d& R) { return std::atan2(R(1, 0), R(0, 0)); };
+                double ebx = NAN, eby = NAN, evx = NAN, evy = NAN, age = NAN;
+                double erx = NAN, ery = NAN, eryaw = NAN;
+                int localised = -1;
+                if (field != nullptr) {
+                    const Eigen::Isometry3d Hfw = Eigen::Isometry3d(field->Hfw);
+                    localised                   = field->localised;
+                    if (ball != nullptr) {
+                        const Eigen::Vector3d b = Hfw * Eigen::Vector3d(ball->rBWw);
+                        const Eigen::Vector3d v = Hfw.linear() * Eigen::Vector3d(ball->vBw);
+                        ebx = b.x(), eby = b.y(), evx = v.x(), evy = v.y();
+                        age = std::chrono::duration<double>(now - ball->time_of_measurement).count();
+                    }
+                    if (sensors != nullptr) {
+                        const Eigen::Isometry3d E = Hfw * Eigen::Isometry3d(sensors->Htw).inverse();
+                        erx = E.translation().x(), ery = E.translation().y(), eryaw = yaw_of(E.linear());
+                    }
+                }
+                perception_csv << fmt::format(
+                    "{:.3f},{},{},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.3f},{:.4f},"
+                    "{:.3f},{:.3f},{:.4f},{}\n",
+                    std::chrono::duration<double>(now.time_since_epoch()).count(),
+                    shot,
+                    int(phase),
+                    tb.x(), tb.y(), tvb.x(), tvb.y(), ebx, eby, evx, evy, age,
+                    Hft.translation().x(), Hft.translation().y(), yaw_of(Hft.linear()), erx, ery, eryaw, localised);
+            });
+
+        // The head as purpose::Goalie drives it, re-evaluated like Soccer's FindPurpose: track the ball while it is
+        // recent, look around otherwise. (Emitted once, LookAtBall would stay on the last ball seen, since it only
+        // reruns on a new Ball.)
+        on<Every<10, Per<std::chrono::seconds>>>().then([this] {
+            emit<Task>(std::make_unique<LookAround>(), 1);
+            emit<Task>(std::make_unique<LookAtBall>(), 2);
         });
 
         on<Trigger<NUSimGroundTruthState>, Single>().then([this](const NUSimGroundTruthState& gt) {

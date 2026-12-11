@@ -79,6 +79,15 @@ namespace module::skill {
             std::vector<std::size_t> ball_history_ticks{5, 10, 15};
             /// Ignore Ball messages with confidence <= 0 (BallLocalisation's teammate fallback)
             bool ignore_team_ball = true;
+            /// Take the ball from the detector (vision::Balls), as the training sensor model does, instead of
+            /// BallLocalisation's filtered estimate. Falls back to localisation::Ball while no detections arrive
+            /// (e.g. NUSim ground truth)
+            bool use_vision_balls = true;
+            /// A detection farther than this (m) from the held ball is only taken once the held ball is older than
+            /// vision_switch_time (s); guards against single false positives
+            double vision_gate         = 1.5;
+            double vision_switch_time  = 0.3;
+            double vision_fallback_time = 1.0;
             /// Where to assume the ball is (robot frame, m) until one is seen
             Eigen::Vector2d default_ball = Eigen::Vector2d(3.0, 0.0);
             /// Goal pose: a Field older than this counts as not localised (s)
@@ -114,6 +123,11 @@ namespace module::skill {
         bool have_ball       = false;
         Eigen::Vector3d rBWw = Eigen::Vector3d::Zero();
         NUClear::clock::time_point ball_measurement_time{};
+        /// When the last vision::Balls detection arrived (for the localisation::Ball fallback)
+        NUClear::clock::time_point last_vision_ball{};
+        /// Detector rate statistics (logged every few seconds)
+        int n_vision_frames = 0, n_vision_with_ball = 0;
+        NUClear::clock::time_point vision_stats_since{};
         /// The held world ball, one entry per policy tick (ring buffer)
         std::vector<Eigen::Vector3d> ball_ring{};
         std::size_t ball_ring_head = 0;

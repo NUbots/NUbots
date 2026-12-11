@@ -1,0 +1,45 @@
+# Controls the minimum log level that NUClear log will display
+log_level: INFO
+
+equidistant_threshold: 0.4
+ball_threshold: 0.5
+
+# Distance in front of the goal line the goalie waits at by default
+waiting_distance_from_line: 0.2
+
+# Minimum distance to keep from the goal posts while strafing along the goal line
+goal_post_clearance: 0.35
+
+# How far forward of the goal line the goalie bows at the widest point of its strafe
+strafe_curve_depth: 0.15
+
+# Maximum time (s) to stand still and look around waiting for localisation to converge
+localise_timeout: 8
+
+# Guard the goal with the booster_mjlab goalkeeper policy (skill::Keep, which must be in the role) instead of
+# strafing along the line with the walk
+use_keep_policy: true
+
+# With the keeper policy, still leave the goal to Attack the ball when the goalie is closest to it in our half
+keep_attack_when_closest: false
+
+# Act as a field player when no teammates are heard. Turn off to test the goalie on its own.
+field_player_without_teammates: false
+
+# With the keeper policy: while a slow ball sits in our penalty area and no opponent is near it, hand over to Attack
+# (walk around the ball and play it up the field), then back to the keeper policy. The policy guards a loose ball but
+# does not go around it, e.g. one beside or behind the keeper or on the goal line.
+clear_loose_ball:
+  enabled: true
+  # Ball speed (m/s) below which a ball in the area counts as loose
+  enter_speed: 0.3
+  # While clearing, keep going until the ball is faster than this (m/s)
+  exit_speed: 1.0
+  # A ball moving towards our goal line faster than this (m/s) is a shot: keep goal instead
+  shot_speed: 0.6
+  # While clearing, the area grows by this much (m) so the hand-back does not flicker
+  exit_margin: 0.3
+  # No clearing when an opponent is within this distance (m) of the ball
+  opponent_distance: 1.0
+  # Ball measurements older than this (s) do not start or continue a clearance
+  ball_timeout: 2.0

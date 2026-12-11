@@ -21,3 +21,4 @@ fallen_height: 0.35
 num_shots: 40
 seed: 1
 csv_path: "keeper_shots.csv"
+perception_csv_path: "keeper_perception.csv"
