@@ -167,7 +167,7 @@ export class LocalisationNetwork {
     // Keep field-frame orientation fixed across team colours.
     robot.Hfw = Matrix4.from(field.Hfw);
 
-    robot.particles = field.hypotheses.map((hypothesis) => Vector3.from(hypothesis));
+    robot.hypotheses = field.hypotheses.map((hypothesis) => Vector3.from(hypothesis));
     robot.associationLines = field.associationLines.map((line) => ({
       start: Vector3.from(line.start),
       end: Vector3.from(line.end),
