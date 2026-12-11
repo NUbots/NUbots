@@ -117,27 +117,11 @@ namespace module::purpose {
         });
 
         // PLAYING state
-        // Whose kick-off it is, as the game controller says while the teams get ready, or as play restarts with a new
-        // kick-off countdown without ready and set (NUSim's referee)
+        // Whose kick-off it is, as the game controller says while the teams get ready
         on<Trigger<GameState>>().then([this](const GameState& game_state) {
-            const bool playing = game_state.phase == GameState::Phase::PLAYING;
             if (game_state.phase == GameState::Phase::READY || game_state.phase == GameState::Phase::SET) {
-                kick_off_ours  = game_state.our_kick_off;
-                ready_set_seen = true;
-            }
-            else if (playing && !was_playing && !ready_set_seen) {
                 kick_off_ours = game_state.our_kick_off;
             }
-            else if (playing && was_playing && game_state.mode == GameState::Mode::NORMAL
-                     && game_state.secondary_time > last_secondary_time
-                     && game_state.secondary_time > NUClear::clock::now()) {
-                kick_off_ours = game_state.our_kick_off;
-            }
-            if (playing) {
-                ready_set_seen = false;
-            }
-            last_secondary_time = game_state.secondary_time;
-            was_playing         = playing;
         });
 
         on<Provide<FieldPlayerMsg>,
