@@ -1,0 +1,43 @@
+# Controls the minimum log level that NUClear log will display
+log_level: INFO
+
+# The dribble policy's limits, as observed in NUSim (DribbleBench, 2026-12-11, Yolo input)
+# Ball speed range (m/s). The policy's commands span 0.4 to 1.8, and it holds the ball for anything under half the
+# minimum. Straight lines held to 1.8 m/s, but one run of two fell at 1.5, so the plan stays at or under 1.3.
+min_speed: 0.4
+max_speed: 1.3
+# Tightest turn (m). Figure-of-eight circles held half the time at a 0.8 m radius, a quarter at 0.6 and never at 0.5
+# or less, so the plan turns no tighter than 1.0 m.
+min_turn_radius: 1.0
+
+# Cost weights. See the README for the cost function.
+# Pseudo-Huber distance from the ball to the target: quadratic within huber_delta (m), linear beyond
+w_position: 1.0
+huber_delta: 0.5
+# Arriving with the ball travelling at the target's heading, faded in within heading_radius (m). 0 leaves it free.
+w_heading: 0.0
+heading_radius: 1.0
+# Speed's difference from the asked-for speed
+w_speed: 0.5
+# Curvature, which keeps the path straight unless turning pays
+w_curvature: 0.05
+# Change of speed and of curvature between steps [speed, curvature]
+w_rate: [1.0, 0.5]
+
+# Clearance kept between the ball and opponents (m)
+obstacle_radius: 0.6
+# Penalty on getting inside an opponent's clearance. The constraint is soft, so the problem stays solvable when the
+# ball is already inside one.
+w_slack: 1000.0
+
+# SQP iterations per solve. With a warm start a few are enough; reaching the cap is not a failure.
+max_iterations: 10
+# Seconds. A solve that takes longer, or fails, sends the fallback's command instead.
+time_budget: 0.05
+# Seconds without a DribbleTo after which the next solve starts cold
+stale_time: 0.5
+# Planned step (of 0.1 s) whose direction of travel is sent. The policy turns the ball towards its command, so the
+# first step's direction alone turns it late.
+command_lookahead: 3
+# Distance (m) from the target within which the ball is held
+arrive_radius: 0.3
