@@ -38,8 +38,8 @@ namespace utility::ocp {
 
 namespace module::planning::dribble_mpc {
 
-    /// @brief Tuning of the dribble MPC. The horizon, its step and the number of obstacle slots are fixed by the problem
-    /// (Problem.hpp); everything here can change at runtime.
+    /// @brief Tuning of the dribble MPC. The horizon, its step and the number of obstacle slots are fixed by the
+    /// problem (Problem.hpp); everything here can change at runtime.
     struct Config {
         /// @brief Ball speed range the dribble policy holds the ball at (m/s)
         double min_speed = 0.4;
@@ -52,7 +52,7 @@ namespace module::planning::dribble_mpc {
         /// @brief Distance (m) below which the position cost is quadratic; above it, linear
         double huber_delta = 0.5;
         /// @brief Weight of arriving at the target heading, faded in within heading_radius of the target
-        double w_heading = 0.0;
+        double w_heading      = 0.0;
         double heading_radius = 1.0;
         /// @brief Weight of the speed's difference from the preferred speed
         double w_speed = 0.5;

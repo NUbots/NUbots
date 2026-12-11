@@ -141,12 +141,11 @@ namespace module::planning {
                 last_plan_time = now;
 
                 const YawFrame frame(sensors.Hrw);
-                const Eigen::Vector3d rTWw = field.Hfw.inverse() * Eigen::Vector3d(dribble_to.rTFf.x(),
-                                                                                   dribble_to.rTFf.y(),
-                                                                                   0.0);
+                const Eigen::Vector3d rTWw =
+                    field.Hfw.inverse() * Eigen::Vector3d(dribble_to.rTFf.x(), dribble_to.rTFf.y(), 0.0);
                 const Eigen::Vector2d target = frame.to_local(rTWw.head<2>());
-                const Eigen::Vector2d rBRr   = ball != nullptr ? frame.to_local(ball->rBWw.head<2>())
-                                                               : Eigen::Vector2d(0.2, 0.0);
+                const Eigen::Vector2d rBRr =
+                    ball != nullptr ? frame.to_local(ball->rBWw.head<2>()) : Eigen::Vector2d(0.2, 0.0);
 
                 // Asked to hold, or there: hold the ball (the policy holds it for commands under half its minimum)
                 if (dribble_to.speed < 0.5 * cfg.mpc.min_speed || (target - rBRr).norm() < cfg.arrive_radius) {
@@ -188,13 +187,16 @@ namespace module::planning {
                     const double max_turn = cfg.mpc.min_speed / cfg.mpc.min_turn_radius * cfg.command_lookahead
                                             * dribble_mpc::DribbleMPC::DT;
                     const double heading =
-                        start.heading + std::clamp(std::remainder(bearing - start.heading, 2.0 * M_PI), -max_turn,
-                                                   max_turn);
+                        start.heading
+                        + std::clamp(std::remainder(bearing - start.heading, 2.0 * M_PI), -max_turn, max_turn);
                     command        = cfg.mpc.min_speed * Eigen::Vector2d(std::cos(heading), std::sin(heading));
                     last_curvature = 0.0;
                     mpc->reset();
                     ++fallbacks;
-                    log<DEBUG>("Dribble MPC fell back:", solution.status_string(), "in", solution.solve_time * 1e3,
+                    log<DEBUG>("Dribble MPC fell back:",
+                               solution.status_string(),
+                               "in",
+                               solution.solve_time * 1e3,
                                "ms");
                 }
                 else {

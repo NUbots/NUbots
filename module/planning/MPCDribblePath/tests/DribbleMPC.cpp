@@ -106,8 +106,8 @@ TEST_CASE("DribbleMPC takes the ball around an opponent", "[planning][MPCDribble
 
 TEST_CASE("DribbleMPC rejects non-finite input", "[planning][MPCDribblePath]") {
     DribbleMPC mpc{};
-    Start start = rolling();
-    start.heading = std::nan("");
+    Start start         = rolling();
+    start.heading       = std::nan("");
     const auto solution = mpc.solve(start, Eigen::Vector3d(4.0, 0.0, 0.0), 1.0, {});
     CHECK_FALSE(solution.success);
     CHECK(solution.status == -1);
