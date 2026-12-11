@@ -36,6 +36,10 @@ max_iterations: 10
 time_budget: 0.05
 # Seconds without a WalkTo after which the next solve starts from standing still
 stale_time: 0.5
+# Translational speed allowed per metre from the target (1/s): the MPC approximates minimum time, so it reaches the
+# target at speed, and a ball skill taking over from the walk then (strategy::PlayBall's approach) can fall. 1.5 is
+# PlanWalkPath's k_translation. 0 leaves the speed to the MPC.
+arrival_speed_gain: 1.5
 
 # The walk policy stands still for commands too small to start stepping. With this on, the command is shaped by
 # PlanWalkPath's dead zone before it is sent (the values below are PlanWalkPath.yaml's): small translations are bumped

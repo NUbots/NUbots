@@ -83,6 +83,7 @@ namespace module::planning {
             cfg.mpc.max_iterations = config["max_iterations"].as<int>();
             cfg.time_budget        = config["time_budget"].as<double>();
             cfg.stale_time         = config["stale_time"].as<double>();
+            cfg.arrival_speed_gain = config["arrival_speed_gain"].as<double>();
 
             // Dead zone
             cfg.dead_zone_compensation = config["dead_zone_compensation"].as<bool>();
@@ -180,6 +181,14 @@ namespace module::planning {
                                "in",
                                solution.solve_time * 1e3,
                                "ms");
+                }
+
+                // Arrive slowly enough for a ball skill to take over from the walk. The MPC approximates minimum
+                // time, so left alone it reaches the target at speed.
+                const double arrival_speed = cfg.arrival_speed_gain * rDRr.norm();
+                if (cfg.arrival_speed_gain > 0.0 && command.head<2>().norm() > arrival_speed) {
+                    command.head<2>() *= arrival_speed / command.head<2>().norm();
+                    mpc->set_previous_command(command);
                 }
 
                 // The walk stands still for commands too small to start stepping
