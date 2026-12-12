@@ -75,7 +75,7 @@ namespace module::vision {
             const int height = img.dimensions.y();
             cv::Mat img_cv;
             switch (img.format) {
-                case utility::vision::fourcc("BGR3"):  // BGR3 not available in utility::vision::FOURCC.
+                case utility::vision::FOURCC::BGR3:
                 case utility::vision::fourcc("BGR8"):  // Same layout as BGR3
                     img_cv = cv::Mat(height, width, CV_8UC3, const_cast<uint8_t*>(img.data.data()));
                     break;
