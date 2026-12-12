@@ -22,6 +22,7 @@ tasks:
   kick_policy_priority: 0
 
   # Skills
+  keep_priority: 0
   say_priority: 0
   chatgpt_priority: 0
   audiogpt_priority: 0

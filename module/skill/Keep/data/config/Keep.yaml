@@ -7,6 +7,9 @@ model_path: "k1_goalkeeper.onnx"
 # Inference device: cpu, or gpu for TensorRT with a CPU fallback
 device: cpu
 
+# Wait for the operator to select CUSTOM on the K1.
+operator_controls_mode: false
+
 # Seconds to blend from the measured pose into the policy target when the task starts
 handoff_blend: 0.3
 

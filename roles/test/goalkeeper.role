@@ -1,0 +1,24 @@
+# K1 goalkeeper policy and match gaze, driven by Tester on the real robot.
+nuclear_role(
+  extension::FileWatcher
+  support::SignalCatcher
+  support::logging::ConsoleLogHandler
+  support::configuration::SoccerConfig
+  network::NUClearNet
+  network::NetworkForwarder
+  output::Overview
+  output::ImageCompressor
+  input::Camera
+  input::Sensors
+  vision::Yolo
+  localisation::FieldLocalisationNLopt
+  localisation::BallLocalisation
+  extension::Director
+  actuation::Servos
+  skill::Keep
+  skill::Look
+  planning::PlanLook
+  strategy::StrategiseLook
+  purpose::Tester
+  platform::${SUBCONTROLLER}::HardwareIO
+)

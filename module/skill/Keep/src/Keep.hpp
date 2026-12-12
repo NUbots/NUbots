@@ -67,6 +67,7 @@ namespace module::skill {
         struct Config {
             std::string model_path;
             std::string device = "cpu";
+            bool operator_controls_mode = false;
             /// Time (s) to blend from the measured pose into the policy target after the task starts
             double handoff_blend = 0.3;
             double head_kp       = 10.0;
@@ -150,6 +151,7 @@ namespace module::skill {
         bool lost_servos   = false;
         std::uint64_t tick = 0;
         int last_mode      = -1;
+        NUClear::clock::time_point mode_report_time{};
         NUClear::clock::time_point last_mode_request{};
         Eigen::Vector2d head_target = Eigen::Vector2d::Zero();
     };

@@ -33,6 +33,7 @@
 #include "message/planning/KickTo.hpp"
 #include "message/planning/LookAround.hpp"
 #include "message/skill/GPT.hpp"
+#include "message/skill/Keep.hpp"
 #include "message/skill/Kick.hpp"
 #include "message/skill/Say.hpp"
 #include "message/strategy/FallRecovery.hpp"
@@ -72,6 +73,7 @@ namespace module::purpose {
         on<Configuration>("Tester.yaml").then([this](const Configuration& config) {
             // Use configuration here from file Tester.yaml
             this->log_level                     = config["log_level"].as<NUClear::LogLevel>();
+            cfg.keep_priority                   = config["tasks"]["keep_priority"].as<int>(0);
             cfg.find_ball_priority              = config["tasks"]["find_ball_priority"].as<int>();
             cfg.fall_recovery_priority          = config["tasks"]["fall_recovery_priority"].as<int>();
             cfg.look_at_ball_priority           = config["tasks"]["look_at_ball_priority"].as<int>();
@@ -101,6 +103,9 @@ namespace module::purpose {
         on<Trigger<StartTester>>().then([this] {
             on<Every<BEHAVIOUR_UPDATE_RATE, Per<std::chrono::seconds>>>().then([this] {
                 // Emit all the tasks with priorities higher than 0
+                if (cfg.keep_priority > 0) {
+                    emit<Task>(std::make_unique<message::skill::Keep>(), cfg.keep_priority);
+                }
                 if (cfg.find_ball_priority > 0) {
                     emit<Task>(std::make_unique<FindBall>(), cfg.find_ball_priority);
                 }

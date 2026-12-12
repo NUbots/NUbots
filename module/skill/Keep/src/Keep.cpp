@@ -40,6 +40,7 @@
 
 #include "message/actuation/Servos.hpp"
 #include "message/behaviour/state/Stability.hpp"
+#include "message/booster/BoosterFallDownState.hpp"
 #include "message/booster/BoosterHeadRot.hpp"
 #include "message/booster/BoosterLowCmd.hpp"
 #include "message/booster/BoosterMode.hpp"
@@ -133,6 +134,7 @@ namespace module::skill {
         on<Configuration, Sync<Keep>>("Keep.yaml").then([this](const Configuration& config) {
             log_level = config["log_level"].as<NUClear::LogLevel>();
 
+            cfg.operator_controls_mode = config["operator_controls_mode"].as<bool>(false);
             cfg.model_path         = config["model_path"].as<std::string>();
             cfg.device             = config["device"].as<std::string>();
             cfg.handoff_blend      = config["handoff_blend"].as<double>();
@@ -176,7 +178,8 @@ namespace module::skill {
         });
 
         on<Trigger<BoosterModeState>, Sync<Keep>>().then([this](const BoosterModeState& state) {  //
-            last_mode = int(state.mode);
+            last_mode        = int(state.mode);
+            mode_report_time = NUClear::clock::now();
         });
 
         on<Trigger<BoosterHeadRot>, Sync<Keep>>().then([this](const BoosterHeadRot& head) {
@@ -265,7 +268,11 @@ namespace module::skill {
             tick = 0;
             reset_policy_state();
             keep_since  = NUClear::clock::now();
-            lost_servos = false;
+            lost_servos = cfg.operator_controls_mode;
+            if (cfg.operator_controls_mode) {
+                log<INFO>("Keeper waiting for operator CUSTOM mode, ready firmware and fresh sensors");
+                return;
+            }
 
             auto mode  = std::make_unique<BoosterMode>();
             mode->mode = K1Mode::CUSTOM;
@@ -277,6 +284,7 @@ namespace module::skill {
            With<Sensors>,
            With<RawSensors>,
            Optional<With<Stability>>,
+           Optional<With<message::booster::BoosterFallDownState>>,
            Optional<With<FieldDescription>>,
            Uses<Servos>,
            Single,
@@ -286,6 +294,7 @@ namespace module::skill {
                          const Sensors& sensors,
                          const RawSensors& raw,
                          const std::shared_ptr<const Stability>& stability,
+                         const std::shared_ptr<const message::booster::BoosterFallDownState>& fall_state,
                          const std::shared_ptr<const FieldDescription>& field_description,
                          const Uses<Servos>& servos_use) {
                 if (!model_loaded) {
@@ -304,6 +313,21 @@ namespace module::skill {
                     emit<Task>(std::make_unique<Continue>());
                     return;
                 }
+                const auto now = NUClear::clock::now();
+                // HardwareIO polls mode at 2 Hz. Drop the test role's Servos task while feedback is stale,
+                // the firmware is recovering, or the operator has selected a different mode.
+                if (cfg.operator_controls_mode
+                    && (last_mode != int(K1Mode::CUSTOM) || now - mode_report_time > std::chrono::seconds(1)
+                        || !fall_state || fall_state->fall_down_state != message::booster::FallDownStateType::IS_READY
+                        || now - sensors.timestamp > std::chrono::milliseconds(100)
+                        || now - raw.timestamp > std::chrono::milliseconds(100))) {
+                    if (!lost_servos) {
+                        log<INFO>("Keeper paused; check mode, firmware fall state and sensor timestamps");
+                        reset_policy_state();
+                    }
+                    lost_servos = true;
+                    return;
+                }
                 if (stability && *stability == Stability::FALLEN) {
                     reset_policy_state();
                     lost_servos = true;
@@ -319,20 +343,20 @@ namespace module::skill {
                     lost_servos = true;
                     reset_policy_state();
                 }
-                else if (servos_use.run_state == RunState::RUNNING && lost_servos) {
+                else if (lost_servos && (cfg.operator_controls_mode || servos_use.run_state == RunState::RUNNING)) {
                     log<INFO>("Servos back; resuming the keeper policy with a blend");
                     lost_servos = false;
                     reset_policy_state();
                     keep_since = NUClear::clock::now();
                 }
-                if (last_mode != int(K1Mode::CUSTOM) && NUClear::clock::now() - last_mode_request > MODE_RETRY_PERIOD) {
+                if (!cfg.operator_controls_mode && last_mode != int(K1Mode::CUSTOM)
+                    && now - last_mode_request > MODE_RETRY_PERIOD) {
                     last_mode_request = NUClear::clock::now();
                     auto mode         = std::make_unique<BoosterMode>();
                     mode->mode        = K1Mode::CUSTOM;
                     emit(std::move(mode));
                 }
 
-                const auto now = NUClear::clock::now();
                 std::array<const Sensors::Servo*, JOINT_COUNT> servos{};
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
                     servos[j] = &sensors.servo[K1_SERVO_IDS[j]];
