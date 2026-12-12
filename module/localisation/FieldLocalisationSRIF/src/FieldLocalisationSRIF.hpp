@@ -94,8 +94,8 @@ namespace module::localisation {
             /// @brief Minimum landmark associations to trust an initial grid solve
             int min_init_associations = 4;
             /// @brief Field.localised requires sqrt(trace(P_xy)) below localised_pos_std [m] and
-            ///        the yaw std below localised_yaw_std [rad]. Both are under the initial and
-            ///        fall-recovery widths, so vision must confirm the pose first.
+            ///        the yaw std below localised_yaw_std [rad]. Both are under the initial widths, so
+            ///        vision must confirm the pose first.
             double localised_pos_std = 0.5;
             double localised_yaw_std = 0.35;
             /// @brief Enable the accelerometer gravity measurement of torso roll/pitch
@@ -121,12 +121,6 @@ namespace module::localisation {
             double zupt_sigma = 0.02;
             /// @brief Zero-velocity update noise while FALLING or getting up [m/s]
             double zupt_dynamic_sigma = 0.30;
-
-            // --- fall handling (duration is process.disturbed_window) ---
-            /// @brief Horizontal position std restored on recovering from a fall [m]
-            double recovery_pos_std = 0.5;
-            /// @brief Yaw std restored on recovering from a fall [rad]
-            double recovery_yaw_std = 0.6;
             /// @brief Length of the rolling odometry window vision frames are paired against [s]
             double sensors_window_seconds = 2.0;
             /// @brief Maximum age of the odometry sample paired with a vision frame [s]
@@ -160,12 +154,6 @@ namespace module::localisation {
          * @return The nearest sample, or nullptr if the window is empty or the nearest is too old.
          */
         [[nodiscard]] const filter::SensorsSample* nearest_sensors(double t) const;
-
-        /**
-         * @brief Hand confidence back to the belief on standing up again.
-         * @param t Time the robot became upright again [s since t0]
-         */
-        void apply_fall_recovery(double t);
 
         /**
          * @brief Emit the localisation Field message (and debug graphs) from the current belief.

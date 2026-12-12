@@ -85,8 +85,8 @@ not upright:
 - The `sigma_*_disturbed` PSDs apply for the first `process.disturbed_window` seconds only, so the
   belief's width reflects how far the robot could have moved rather than how long it was down.
 
-On standing up the covariance is widened (mainly yaw, as a rank-one block about field z) without
-moving the mean, which also reopens the association gate. Frames without detections still predict.
+Standing up again adds no extra uncertainty; the belief is as wide as the disturbed PSDs left it.
+Frames without detections still predict.
 
 ### Output
 
@@ -156,19 +156,12 @@ The yaml values were tuned in NUSim (see [Tuning](#tuning)).
 | `sigma_gyro_bias` | Gyroscope bias random walk [rad/s/√s]                                          |
 | `sigma_cam_bias`  | Camera-mount attitude bias random walk [rad/√s]                                |
 
-**How much confidence a fall costs** (`fall:`)
-
-| Key                | Meaning                                                                  |
-| ------------------ | ------------------------------------------------------------------------ |
-| `recovery_pos_std` | Horizontal position std restored on standing up [m]                      |
-| `recovery_yaw_std` | Yaw std restored on standing up [rad]; also reopens the association gate |
-
 ### Tuning
 
 The yaml values were tuned by replaying NUSim recordings offline against ground truth
 (`message::localisation::RobotPoseGroundTruth`). NUSim's vision is cleaner than a real camera's, so
 `sigma_angular` and the association gate may need loosening on a real robot. Recordings carry no
-`Stability`, so the `fall:` values were not tuned this way.
+`Stability`, so the fall handling was not tuned this way.
 
 ## Consumes
 

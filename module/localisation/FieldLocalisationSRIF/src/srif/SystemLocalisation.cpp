@@ -129,22 +129,6 @@ namespace module::localisation::srif {
         time_   = time;
     }
 
-    void SystemLocalisation::inflate_covariance(const Eigen::VectorXd& extra_var) {
-        assert(extra_var.size() == nx);
-        assert((extra_var.array() >= 0.0).all());
-        inflate_covariance(Eigen::MatrixXd(extra_var.asDiagonal()));
-    }
-
-    void SystemLocalisation::inflate_covariance(const Eigen::MatrixXd& extra_cov) {
-        assert(extra_cov.rows() == nx && extra_cov.cols() == nx);
-
-        Eigen::MatrixXd P = density.cov();
-        P += extra_cov;
-        // Symmetrise before the Cholesky in from_moment
-        P       = 0.5 * (P + P.transpose()).eval();
-        density = GaussianInfo<double>::from_moment(density.mean(), P);
-    }
-
     // Project one density's attitude mean back onto the unit sphere.
     static GaussianInfo<double> project_quaternion(const GaussianInfo<double>& g) {
         Eigen::VectorXd mu = g.mean();

@@ -154,56 +154,6 @@ SCENARIO("Attitude covariance maps the quaternion block onto the field axes", "[
     }
 }
 
-SCENARIO("Recovery from a fall widens the belief without moving it", "[slam][localisation]") {
-    GIVEN("A confident belief") {
-        const Eigen::VectorXd x0 = nominal_state();
-        SystemLocalisation sys(tight_belief(x0));
-        sys.reset_to(tight_belief(x0), 0.0);
-        const Eigen::MatrixXd P0 = sys.density.cov();
-
-        WHEN("the recovery inflation is applied") {
-            // As FieldLocalisationSRIF builds it: position diagonal, yaw as a rank-one block
-            const double yaw_std  = 1.0;
-            Eigen::MatrixXd extra = Eigen::MatrixXd::Zero(SystemLocalisation::nx, SystemLocalisation::nx);
-            extra(0, 0) = extra(1, 1)   = 0.25;  // 0.5 m std
-            const Eigen::Vector4d j_yaw = SystemLocalisation::attitude_tangent_field(x0).col(2);
-            extra.block<4, 4>(SystemLocalisation::i_quat, SystemLocalisation::i_quat) =
-                yaw_std * yaw_std * j_yaw * j_yaw.transpose();
-            const double yaw_var0 = SystemLocalisation::yaw_variance(x0, P0);
-            sys.inflate_covariance(extra);
-
-            THEN("the mean is untouched") {
-                // The mean is kept
-                REQUIRE_THAT((sys.density.mean() - x0).norm(), WithinAbs(0.0, 1e-9));
-            }
-
-            THEN("exactly the requested yaw variance is added") {
-                // Reported yaw uncertainty grows by exactly the requested amount
-                const Eigen::MatrixXd P = sys.density.cov();
-                REQUIRE_THAT(P(0, 0) - P0(0, 0), WithinAbs(0.25, 1e-9));
-                REQUIRE_THAT(SystemLocalisation::yaw_variance(sys.density.mean(), P) - yaw_var0,
-                             WithinRel(yaw_std * yaw_std, 1e-6));
-            }
-
-            THEN("roll and pitch are left alone") {
-                // Yaw inflation must not leak into roll and pitch
-                const Eigen::Matrix3d A0 = SystemLocalisation::attitude_covariance(x0, P0);
-                const Eigen::Matrix3d A =
-                    SystemLocalisation::attitude_covariance(sys.density.mean(), sys.density.cov());
-                REQUIRE_THAT(A(0, 0), WithinRel(A0(0, 0), 1e-6));
-                REQUIRE_THAT(A(1, 1), WithinRel(A0(1, 1), 1e-6));
-            }
-
-            THEN("the camera mount bias keeps its confidence") {
-                // A property of the kinematic chain, not of the posture.
-                const Eigen::MatrixXd P = sys.density.cov();
-                REQUIRE_THAT(P(SystemLocalisation::i_bias, SystemLocalisation::i_bias),
-                             WithinRel(P0(SystemLocalisation::i_bias, SystemLocalisation::i_bias), 1e-9));
-            }
-        }
-    }
-}
-
 SCENARIO("The velocity states carry the estimate, and measurements steer them", "[slam][localisation]") {
     GIVEN("A belief moving at 0.3 m/s along the torso x axis") {
         const Eigen::VectorXd x0 = moving_state(Eigen::Vector3d(0.3, 0.0, 0.0));

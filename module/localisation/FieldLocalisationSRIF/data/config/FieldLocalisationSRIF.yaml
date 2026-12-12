@@ -48,8 +48,3 @@ process:
   sigma_gyro_bias: 1.7e-4 # gyroscope bias random walk [rad/s/sqrt(s)]
   sigma_cam_bias: 4.3e-4 # camera-mount attitude bias random walk [rad/sqrt(s)]
 
-# --- How much confidence a fall costs -------------------------------------------------------------
-# Restored on standing up. Also reopens the landmark association gate.
-fall:
-  recovery_pos_std: 0.5 # horizontal position std [m]
-  recovery_yaw_std: 0.6 # yaw std [rad]

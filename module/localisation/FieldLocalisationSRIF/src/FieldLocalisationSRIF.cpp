@@ -131,10 +131,6 @@ namespace module::localisation {
             cfg.process.sigma_gyro_bias = config["process"]["sigma_gyro_bias"].as<double>();
             cfg.process.sigma_cam_bias  = config["process"]["sigma_cam_bias"].as<double>();
 
-            // How much confidence a fall costs
-            cfg.recovery_pos_std = config["fall"]["recovery_pos_std"].as<double>();
-            cfg.recovery_yaw_std = config["fall"]["recovery_yaw_std"].as<double>();
-
             if ((cfg.initial_sqrt_covariance.array() < 1e-4).any()) {
                 log<WARN>("initial_sqrt_covariance has a near-zero entry; the filter stores its inverse");
             }
@@ -211,9 +207,6 @@ namespace module::localisation {
                         log<INFO>(
                             "Robot not upright; suppressing kinematic height, landmark and "
                             "(quasi-static) gravity updates continue");
-                    }
-                    else if (upright && !was_upright) {
-                        apply_fall_recovery(t);
                     }
                     system->set_posture(upright, upright ? 0.0 : t - fall_start_t);
                     was_upright = upright;
@@ -330,28 +323,6 @@ namespace module::localisation {
 
                 emit_field(Htw, &measurement);
             });
-    }
-
-    void FieldLocalisationSRIF::apply_fall_recovery(double t) {
-        // Keep the mean, widen the covariance. The wider yaw also reopens the association gate.
-        const Eigen::VectorXd xr = system->density.mean();
-        Eigen::MatrixXd extra_cov =
-            Eigen::MatrixXd::Zero(filter::SystemLocalisation::nx, filter::SystemLocalisation::nx);
-        extra_cov(0, 0) = extra_cov(1, 1) = cfg.recovery_pos_std * cfg.recovery_pos_std;
-        // Yaw about field z is a rank-one block on the quaternion states
-        const Eigen::Vector4d j_yaw = filter::SystemLocalisation::attitude_tangent_field(xr).col(2);
-        extra_cov.block<4, 4>(filter::SystemLocalisation::i_quat, filter::SystemLocalisation::i_quat) =
-            cfg.recovery_yaw_std * cfg.recovery_yaw_std * j_yaw * j_yaw.transpose();
-        system->inflate_covariance(extra_cov);
-
-        log<INFO>("Recovered after ",
-                  t - fall_start_t,
-                  "s not upright; inflated to sigma_xy ",
-                  std::sqrt(system->density.cov()(0, 0)),
-                  "m, sigma_yaw ",
-                  std::sqrt(filter::SystemLocalisation::yaw_variance(system->density.mean(), system->density.cov()))
-                      * 180.0 / M_PI,
-                  "deg");
     }
 
     const filter::SensorsSample* FieldLocalisationSRIF::nearest_sensors(double t) const {

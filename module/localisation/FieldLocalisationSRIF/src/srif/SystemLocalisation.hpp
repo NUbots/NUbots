@@ -310,23 +310,6 @@ namespace module::localisation::srif {
         }
 
         /**
-         * @brief Add variance to the belief without moving its mean. Used on fall recovery.
-         *
-         * @param extra_var Variance to add per state element (length nx, non-negative)
-         */
-        void inflate_covariance(const Eigen::VectorXd& extra_var);
-
-        /**
-         * @brief Add a full covariance block to the belief without moving its mean.
-         *
-         * Needed for attitude: yaw uncertainty about the field z axis lands on the
-         * quaternion states as a rank-one block (attitude_tangent_field), not one element.
-         *
-         * @param extra_cov Positive-semidefinite matrix (nx by nx) added to the covariance
-         */
-        void inflate_covariance(const Eigen::MatrixXd& extra_cov);
-
-        /**
          * @brief Project the attitude mean back onto the unit sphere (and w >= 0).
          *
          * Called after every predict and every measurement update; the soft prior from
