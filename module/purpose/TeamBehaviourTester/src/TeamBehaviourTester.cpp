@@ -31,7 +31,6 @@
 
 #include "message/input/GameState.hpp"
 #include "message/purpose/Player.hpp"
-#include "message/purpose/SupportPosition.hpp"
 
 namespace module::purpose {
 
