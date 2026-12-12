@@ -222,7 +222,7 @@ namespace module::input {
             }
 
             // Only keep the newest image waiting in the SDK, so we never fall behind the cameras
-            DdsReaderExecutorOptions image_options;
+            DdsReaderExecutorOptions image_options{};
             image_options.queue_capacity  = 1;
             image_options.overflow_policy = DdsExecutorOverflowPolicy::kLatestOnly;
             image_options.dispatch_mode   = DdsExecutorDispatchMode::kDedicated;
