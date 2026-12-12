@@ -169,7 +169,6 @@ The yaml values were tuned on a K1 against lab motion capture and checked agains
 
 NUsight's localisation view can draw the `(x, y)` covariance as a 3σ ellipse (**Debug → Uncertainty**, off
 by default).
-A pose drifting while the ellipse stays small means the filter is confidently wrong.
 
 ## Dependencies
 
