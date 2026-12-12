@@ -62,7 +62,7 @@ namespace module::purpose {
             /// @brief With the keeper policy, still leave the goal to attack the ball when closest to it
             bool keep_attack_when_closest = false;
             /// @brief Act as a field player when no teammates are heard (off for solo testing)
-            bool field_player_without_teammates = true;
+            bool field_player_without_teammates = false;
             /// Loose-ball clearing with the keeper policy: while a slow ball sits in our penalty area and no opponent
             /// is near it, hand over from skill::Keep to Attack (walk around the ball and play it up the field)
             struct {

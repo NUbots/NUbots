@@ -23,8 +23,8 @@ use_keep_policy: true
 # With the keeper policy, still leave the goal to Attack the ball when the goalie is closest to it in our half
 keep_attack_when_closest: false
 
-# Act as a field player when no teammates are heard. Turn off to test the goalie on its own.
-field_player_without_teammates: true
+# Keep the assigned goalie role during teammate dropouts. Opt in for single-player attack drills.
+field_player_without_teammates: false
 
 # With the keeper policy: while a slow ball sits in our penalty area and no opponent is near it, hand over to Attack
 # (walk around the ball and play it up the field), then back to the keeper policy. The policy guards a loose ball but

@@ -8,7 +8,7 @@ In the ready state, walks to the goals.
 
 In the playing state, the goalie will typically stay within the goals unless the ball enters our half. In this case, it will either kick it back out (if the closest player) or it will stay between the ball and goals if another player is closer. In penalty states, it will freeze when appropriate and position for attacking if the ball is in our half and it is the closest to the ball.
 
-If there are no teammates, it will act as a normal FieldPlayer.
+The assigned goalie keeps its role when no teammates are heard.
 
 If the ball is not visible it will look around without moving.
 
@@ -49,7 +49,7 @@ With `use_keep_policy: true` (the default) the goalie guards the goal in PLAYING
 booster_mjlab goalkeeper policy, instead of strafing along the goal line with the walk. The policy positions itself
 from the ball and its pose relative to the goal, so it runs whether or not a ball has been seen or is in our half.
 It only hands over to `Attack` when `keep_attack_when_closest` is on and the goalie is closest to a ball in our half.
-`field_player_without_teammates: false` keeps it in goal when no teammates are heard, for solo testing.
+Set `field_player_without_teammates: true` to enable the FieldPlayer fallback for a solo attack drill.
 
 `clear_loose_ball` covers what the policy does not: a ball resting or rolling slowly in our penalty area (beside or
 behind the keeper, or on the goal line). While such a ball is seen, localisation has converged and no opponent is
