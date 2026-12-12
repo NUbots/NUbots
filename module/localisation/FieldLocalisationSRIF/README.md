@@ -170,6 +170,8 @@ The yaml values were tuned by replaying NUSim recordings offline against ground 
 - `message::vision::BoundingBoxes` — YOLO detections as corner unit rays in `{c}`, plus `Hcw`
 - `message::behaviour::state::Stability` — optional; posture for the fall gate
 - `message::localisation::ResetFieldLocalisation` — forces re-initialisation
+- `message::localisation::GroundTruthMode` — while enabled (NUSim), stops emitting `Field` and re-initialises
+  once vision resumes
 
 ## Emits
 

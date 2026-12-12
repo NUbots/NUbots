@@ -22,7 +22,7 @@ nuclear_role(
   vision::Yolo
   # Localisation
   localisation::BallLocalisation
-  localisation::FieldLocalisationNLopt
+  localisation::FieldLocalisationSRIF # In place of FieldLocalisationNLopt; both emit Field
   localisation::RobotLocalisation
   # Platform
   tools::NBSPlayback

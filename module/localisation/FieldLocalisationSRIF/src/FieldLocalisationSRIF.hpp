@@ -140,6 +140,8 @@ namespace module::localisation {
         std::unique_ptr<filter::FieldMap> map;
         /// @brief Whether the estimator has been initialised from a landmark frame
         bool initialised = false;
+        /// @brief The vision reaction, paused while ground truth perception is on
+        ReactionHandle localisation_reaction;
 
         /// @brief Whether the robot was upright on the previous vision frame
         bool was_upright = true;

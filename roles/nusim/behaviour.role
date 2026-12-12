@@ -23,7 +23,7 @@ nuclear_role(
   # Vision — Yolo-only, matching the robocup.role hardware pipeline
   vision::Yolo
   # Localisation
-  localisation::FieldLocalisationNLopt
+  localisation::FieldLocalisationSRIF # In place of FieldLocalisationNLopt; both emit Field
   localisation::BallLocalisation
   localisation::RobotLocalisation
   # Director
