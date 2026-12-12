@@ -182,7 +182,7 @@ export class LocalisationRobotModel {
   @observable Rwt: Quaternion; // Torso to world rotation.
   @observable motors: ServoMotorSet;
   @observable fieldLinePoints: { rPWw: Vector3[] };
-  @observable particles: Vector3[]; // Particle filter particles.
+  @observable hypotheses: Vector3[]; // Pose hypotheses (x, y, theta)
   @observable ball?: { rBWw: Vector3 };
   @observable rIWw?: FieldIntersection[];
   // Both bottom and top points of goal are in world space.
@@ -235,7 +235,7 @@ export class LocalisationRobotModel {
     Rwt,
     motors,
     fieldLinePoints,
-    particles,
+    hypotheses,
     ball,
     rIWw,
     goals,
@@ -271,7 +271,7 @@ export class LocalisationRobotModel {
     Rwt: Quaternion;
     motors: ServoMotorSet;
     fieldLinePoints: { rPWw: Vector3[] };
-    particles: Vector3[];
+    hypotheses: Vector3[];
     ball?: { rBWw: Vector3 };
     rIWw?: FieldIntersection[];
     goals: { points: { bottom: Vector3; top: Vector3 }[] };
@@ -313,7 +313,7 @@ export class LocalisationRobotModel {
     this.Rwt = Rwt;
     this.motors = motors;
     this.fieldLinePoints = fieldLinePoints;
-    this.particles = particles;
+    this.hypotheses = hypotheses;
     this.ball = ball;
     this.rIWw = rIWw;
     this.goals = goals;
@@ -351,7 +351,7 @@ export class LocalisationRobotModel {
       Rwt: Quaternion.of(),
       motors: ServoMotorSet.of(),
       fieldLinePoints: { rPWw: [] },
-      particles: [],
+      hypotheses: [],
       goals: { points: [] },
       robots: [],
       purpose: "",

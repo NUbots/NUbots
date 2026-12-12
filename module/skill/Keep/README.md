@@ -17,6 +17,37 @@ Add `skill::Keep` and `actuation::Servos` to the role and emit a `message::skill
 (`LookAtBall`) should keep the camera on the ball. `roles/nusim/keepershots.role` runs it against NUSim with
 `tools::KeeperShotBenchmark`.
 
+### Real K1 goalkeeper test
+
+Build the dedicated role from this branch on the development machine:
+
+```sh
+./b target orinnx
+./b configure --unset_roles '*' --set_roles test-goalkeeper
+./b build
+./b install -t -cn -u booster <ROBOT_IP>
+```
+
+The installer adds missing configs with `-cn`. On a previously deployed K1, reconcile the updated
+`Sensors.yaml`, `BallLocalisation.yaml`, `Keep.yaml` and model with this build and retain the robot's camera
+calibration. Set `FieldDescription.yaml` to the field you are using. From the robot's home directory run:
+
+```sh
+test/goalkeeper
+```
+
+Launch with that relative path so the configuration loader selects `config/test/goalkeeper/`. The role starts
+in PREP. Tester requests Keep and the match LookAtBall / LookAround tasks after its startup delay. Check for
+`Loaded goalkeeper policy` and `Keeper waiting for operator CUSTOM mode` in the console. In NUsight, verify
+the camera image, the ball relative to the robot, and that the SRIF field pose places the keeper at its own goal
+facing the pitch. SRIF initialises from visible landmarks. Head motion is inhibited by the firmware interface
+in PREP.
+
+With the robot supported for the first trial, select CUSTOM using the Booster mode control. Keep starts its
+0.3 s blend once the firmware reports ready and joint feedback is fresh. Start with a slow roll from each side.
+Select PREP to end the motion trial and Ctrl-C to exit the role. Get-up and loose-ball Attack are operator-managed
+and outside this standalone save test.
+
 ## Observation (88 floats, the training contract)
 
 | Offset | Size | Field | Source |

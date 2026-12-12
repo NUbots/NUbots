@@ -11,7 +11,7 @@ nuclear_role(
   input::Camera
   input::Sensors
   vision::Yolo
-  localisation::FieldLocalisationNLopt
+  localisation::FieldLocalisationSRIF
   localisation::BallLocalisation
   extension::Director
   actuation::Servos

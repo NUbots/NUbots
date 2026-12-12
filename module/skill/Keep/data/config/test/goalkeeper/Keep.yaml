@@ -1,0 +1,2 @@
+# The operator selects CUSTOM after checking the live perception in NUsight.
+operator_controls_mode: true

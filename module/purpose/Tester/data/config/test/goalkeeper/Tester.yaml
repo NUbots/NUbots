@@ -1,0 +1,4 @@
+tasks:
+  keep_priority: 1
+  look_around_priority: 1
+  look_at_ball_priority: 2
