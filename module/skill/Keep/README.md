@@ -36,6 +36,11 @@ calibration. Set `FieldDescription.yaml` to the field you are using. From the ro
 test/goalkeeper
 ```
 
+The test role selects the perception m200 policy. On an existing install, set
+`model_path: k1_goalkeeper_perception_m200.onnx` in `config/test/goalkeeper/Keep.yaml` and merge the
+`fall_recovery_custom_only: true` and `tasks.fall_recovery_priority: 3` settings into
+`config/test/goalkeeper/Tester.yaml`. The ft m1200 baseline is available as `k1_goalkeeper.onnx`.
+
 Launch with that relative path so the configuration loader selects `config/test/goalkeeper/`. The role starts
 in PREP. Tester requests Keep and the match LookAtBall / LookAround tasks after its startup delay. Check for
 `Loaded goalkeeper policy` and `Keeper waiting for operator CUSTOM mode` in the console. In NUsight, verify
@@ -45,8 +50,10 @@ in PREP.
 
 With the robot supported for the first trial, select CUSTOM using the Booster mode control. Keep starts its
 0.3 s blend once the firmware reports ready and joint feedback is fresh. Start with a slow roll from each side.
-Select PREP to end the motion trial and Ctrl-C to exit the role. Get-up and loose-ball Attack are operator-managed
-and outside this standalone save test.
+In CUSTOM, Tester requests FallRecovery at priority 3. On a fall, Keep pauses, GetUpPlanner detects torso tilt,
+and GetUp requests firmware recovery once the robot reports it is down and can recover. The firmware gets up in
+SOCCER mode. Select CUSTOM again to resume the keeper after it is upright. Select PREP to end the motion trial
+and Ctrl-C to exit the role.
 
 ## Observation (88 floats, the training contract)
 

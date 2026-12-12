@@ -49,10 +49,13 @@ namespace module::skill {
             this->log_level = config["log_level"].as<NUClear::LogLevel>();
         });
 
-        on<Provide<GetUpTask>, With<BoosterFallDownState>>().then(
-            [this](const RunReason& run_reason, const BoosterFallDownState& fall_state) {
-                if (run_reason == RunReason::NEW_TASK && fall_state.fall_down_state == FallDownStateType::HAS_FALLEN
+        on<Stop<GetUpTask>, Sync<GetUp>>().then([this] { requested = false; });
+
+        on<Provide<GetUpTask>, Trigger<BoosterFallDownState>, Sync<GetUp>>().then(
+            [this](const BoosterFallDownState& fall_state) {
+                if (!requested && fall_state.fall_down_state == FallDownStateType::HAS_FALLEN
                     && fall_state.is_recovery_available) {
+                    requested = true;
                     log<INFO>("Getting up...");
                     emit(std::make_unique<BoosterGetUp>());
                 }

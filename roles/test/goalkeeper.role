@@ -15,6 +15,9 @@ nuclear_role(
   localisation::BallLocalisation
   extension::Director
   actuation::Servos
+  strategy::FallRecovery
+  planning::GetUpPlanner
+  skill::GetUp
   skill::Keep
   skill::Look
   planning::PlanLook

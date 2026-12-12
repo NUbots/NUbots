@@ -30,6 +30,7 @@
 #include "extension/Configuration.hpp"
 
 #include "message/behaviour/state/Stability.hpp"
+#include "message/booster/BoosterModeState.hpp"
 #include "message/planning/KickTo.hpp"
 #include "message/planning/LookAround.hpp"
 #include "message/skill/GPT.hpp"
@@ -73,6 +74,7 @@ namespace module::purpose {
         on<Configuration>("Tester.yaml").then([this](const Configuration& config) {
             // Use configuration here from file Tester.yaml
             this->log_level                     = config["log_level"].as<NUClear::LogLevel>();
+            cfg.fall_recovery_custom_only       = config["fall_recovery_custom_only"].as<bool>(false);
             cfg.keep_priority                   = config["tasks"]["keep_priority"].as<int>(0);
             cfg.find_ball_priority              = config["tasks"]["find_ball_priority"].as<int>();
             cfg.fall_recovery_priority          = config["tasks"]["fall_recovery_priority"].as<int>();
@@ -101,7 +103,8 @@ namespace module::purpose {
         });
 
         on<Trigger<StartTester>>().then([this] {
-            on<Every<BEHAVIOUR_UPDATE_RATE, Per<std::chrono::seconds>>>().then([this] {
+            using message::booster::BoosterModeState;
+            on<Every<BEHAVIOUR_UPDATE_RATE, Per<std::chrono::seconds>>, Optional<With<BoosterModeState>>>().then([this](const std::shared_ptr<const BoosterModeState>& mode) {
                 // Emit all the tasks with priorities higher than 0
                 if (cfg.keep_priority > 0) {
                     emit<Task>(std::make_unique<message::skill::Keep>(), cfg.keep_priority);
@@ -109,7 +112,8 @@ namespace module::purpose {
                 if (cfg.find_ball_priority > 0) {
                     emit<Task>(std::make_unique<FindBall>(), cfg.find_ball_priority);
                 }
-                if (cfg.fall_recovery_priority > 0) {
+                if (cfg.fall_recovery_priority > 0
+                    && (!cfg.fall_recovery_custom_only || (mode && mode->mode == message::booster::K1Mode::CUSTOM))) {
                     emit<Task>(std::make_unique<FallRecovery>(), cfg.fall_recovery_priority);
                 }
                 if (cfg.look_at_ball_priority > 0) {

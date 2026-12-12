@@ -1,4 +1,6 @@
+fall_recovery_custom_only: true
 tasks:
+  fall_recovery_priority: 3
   keep_priority: 1
   look_around_priority: 1
   look_at_ball_priority: 2

@@ -46,6 +46,8 @@ namespace module::purpose {
             int find_ball_priority = 0;
             /// @brief Priority of FallRecovery task
             int fall_recovery_priority = 0;
+            /// Arm firmware recovery only while the operator is testing in CUSTOM.
+            bool fall_recovery_custom_only = false;
             /// @brief Priority of LookAtBall task
             int look_at_ball_priority = 0;
             /// @brief Priority of StandStill task

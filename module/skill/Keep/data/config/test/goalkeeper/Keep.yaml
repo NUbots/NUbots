@@ -1,2 +1,3 @@
 # The operator selects CUSTOM after checking the live perception in NUsight.
 operator_controls_mode: true
+model_path: k1_goalkeeper_perception_m200.onnx
