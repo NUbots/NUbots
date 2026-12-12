@@ -140,7 +140,7 @@ namespace module::input {
         });
 
 
-        // A localisation reset places the robot again, so the odometry world restarts at the robot
+        // Re-zero the odometry on the next sample
         on<Trigger<ResetFieldLocalisation>>().then([this] {
             std::lock_guard<std::mutex> lock(odometry_mutex);
             odometry_rezero = true;
@@ -155,7 +155,7 @@ namespace module::input {
                 bool stationary = false;
                 {
                     std::lock_guard<std::mutex> lock(odometry_mutex);
-                    // Zero on the first sample and after each localisation reset
+                    // Zero on the first sample and after each ResetFieldLocalisation
                     if (odometry_rezero) {
                         odometry_offset = raw;
                         odometry_rezero = false;

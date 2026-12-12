@@ -418,7 +418,7 @@ namespace module::localisation {
         const Eigen::Isometry3d Hfw_full = Hft * Htw;
         auto field                       = std::make_unique<Field>();
 
-        // Planar, as FieldLocalisationNLopt: Hfw = Translation(x, y, 0) * Rz(yaw)
+        // Planar: Hfw = Translation(x, y, 0) * Rz(yaw)
         const double yaw      = mat_to_rpy_intrinsic(Hfw_full.rotation()).z();
         Eigen::Isometry3d Hfw = Eigen::Isometry3d::Identity();
         Hfw.linear()          = Eigen::AngleAxisd(yaw, Eigen::Vector3d::UnitZ()).toRotationMatrix();

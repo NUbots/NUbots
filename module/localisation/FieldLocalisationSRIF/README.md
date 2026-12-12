@@ -90,7 +90,7 @@ Frames without detections still predict.
 
 ### Output
 
-The emitted `Hfw` is **planar** (`x`, `y`, yaw), as in `FieldLocalisationNLopt`. The `(x, y, yaw)`
+The emitted `Hfw` is **planar** (`x`, `y`, yaw). The `(x, y, yaw)`
 covariance takes yaw through row 2 of `SystemLocalisation::attitude_jacobian`.
 
 ## Usage

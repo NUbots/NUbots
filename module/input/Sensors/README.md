@@ -10,8 +10,8 @@ When installed, it subscribes to the head pose DDS topic at startup and reacts t
 `message::platform::RawSensors` to build and emit a
 `message::input::Sensors` each tick along with the odometry from the K1. Button edge transitions are also detected and emitted as separate messages.
 
-Odometry is reported relative to the pose at the first sample, and is re-zeroed on `ResetFieldLocalisation`
-(pushing the middle button), so `Htw` only jumps then. Mode changes and getups do not re-zero it. Twists
+Odometry is reported relative to the pose at the first sample, and is re-zeroed on `ResetFieldLocalisation`,
+so `Htw` only jumps then. Mode changes and getups do not re-zero it. Twists
 faster than `odometry_twist_max_speed` are discarded (`vTw` is NaN). A twist faster than `stuck_twist.speed` is
 reported as zero while no leg joint has moved more than `stuck_twist.stationary_joint_range` over
 `stuck_twist.stationary_window`, since the controller's twist can latch a non-zero value while the robot stands.
