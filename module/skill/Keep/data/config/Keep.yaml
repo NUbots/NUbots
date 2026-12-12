@@ -16,11 +16,6 @@ handoff_blend: 0.3
 # Projected gravity from the IMU attitude (RawSensors.imu_rpy), as in training. false uses Sensors.Htw.
 gravity_from_imu: true
 
-# The look skills own the head (BoosterHeadRot); tracked with these gains, as in training
-head:
-  kp: 10.0
-  kd: 0.5
-
 ball:
   # xy in the robot heading frame / scale, clipped to +-clip (the training contract)
   scale: 3.0

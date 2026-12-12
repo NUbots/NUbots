@@ -32,7 +32,7 @@
 #include "extension/Behaviour.hpp"
 #include "extension/Configuration.hpp"
 
-#include "message/booster/BoosterHeadRot.hpp"
+#include "message/actuation/Limbs.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/skill/Look.hpp"
 
@@ -43,7 +43,7 @@
 namespace module::skill {
 
     using extension::Configuration;
-    using message::booster::BoosterHeadRot;
+    using message::actuation::Head;
     using utility::math::coordinates::screen_angular_from_object_direction;
     using utility::nusight::graph;
     using LookTask = message::skill::Look;
@@ -60,7 +60,7 @@ namespace module::skill {
         });
 
         on<Start<LookTask>, Sync<Look>>().then([this] { initialised = false; });
-        on<Provide<LookTask>, Every<90, Per<std::chrono::seconds>>, Optional<With<Sensors>>, Sync<Look>>().then(
+        on<Provide<LookTask>, Needs<Head>, Every<90, Per<std::chrono::seconds>>, Optional<With<Sensors>>, Sync<Look>>().then(
             [this](const LookTask& look, const std::shared_ptr<const Sensors>& sensors) {
                 if (!look.rPCt.allFinite() || look.rPCt.squaredNorm() < 1e-12) {
                     return;
@@ -94,7 +94,10 @@ namespace module::skill {
                 else {
                     commanded = target;
                 }
-                emit(std::make_unique<BoosterHeadRot>(commanded));
+                auto head = std::make_unique<Head>();
+                head->servos[ServoID::HEAD_YAW].position   = static_cast<float>(commanded.x());
+                head->servos[ServoID::HEAD_PITCH].position = static_cast<float>(commanded.y());
+                emit<Task>(std::move(head));
                 if (log_level <= NUClear::LogLevel::DEBUG) {
                     emit(graph("Look head rot (yaw, pitch)", commanded.x(), commanded.y()));
                 }

@@ -2,8 +2,8 @@
 
 ## Description
 
-Converts head look-at commands into head rotation commands for the Booster Robotics SDK, to move the K1's
-head using its built-in head control.
+Converts a torso-frame look direction into a Director `message::actuation::Head` subtask with yaw and pitch
+servo positions. The head request inherits its calling behaviour's priority.
 
 A smooth `message::skill::Look` task starts from measured head angles when available. The controller filters
 the requested yaw and pitch in elapsed time and limits their combined angular speed. This applies to any smooth
@@ -12,8 +12,7 @@ subject to the SDK head limits.
 
 ## Usage
 
-Include this module to allow the robot to look in a given direction on the K1. Use in place of
-`skill::Look`, which instead drives the head via the NUbots servo/kinematics stack.
+Include `skill::Look` and `actuation::Servos` in the K1 role.
 
 ## Consumes
 
@@ -22,8 +21,7 @@ Include this module to allow the robot to look in a given direction on the K1. U
 
 ## Emits
 
-- `message::booster::BoosterHeadRot` containing the desired head yaw/pitch rotation, consumed by the
-  Booster HardwareIO.
+- `message::actuation::Head` with immediate `HEAD_YAW` and `HEAD_PITCH` servo positions.
 
 ## Dependencies
 

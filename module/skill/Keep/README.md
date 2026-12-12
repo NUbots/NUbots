@@ -9,7 +9,7 @@ keeps the walk's gait: it decides where to stand, how to shuffle across the goal
 ball out of the penalty area, from the ball and its own pose relative to the goal. It is trained to stay on its feet
 (no dives).
 
-The head follows `BoosterHeadRot` (the look skills), as in training.
+Look requests head yaw and pitch through a Director `actuation::Head` task. Keep fills the 20 arm and leg slots, and Servos adds head yaw and pitch to the CUSTOM joint packet. The policy still observes the head and its own previous raw actions.
 
 ## Usage
 
@@ -79,7 +79,7 @@ Gains, action scales, the default pose and joint limits are the walk's (`Keep.ya
 - `message::skill::Keep` task
 - `message::input::Sensors`, `message::platform::RawSensors`
 - `message::localisation::Ball`, `message::localisation::Field`, `message::support::FieldDescription`
-- `message::booster::BoosterHeadRot`, `message::booster::BoosterModeState`
+- `message::booster::BoosterModeState`
 - `message::behaviour::state::Stability` (optional; FALLEN pauses the policy)
 
 ## Emits

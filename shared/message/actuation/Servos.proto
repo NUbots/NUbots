@@ -39,4 +39,7 @@ import "message/booster/BoosterLowCmd.proto";
 message Servos {
     /// The low-level joint command (per-motor q/dq/tau/kp/kd/weight) to actuate.
     booster.BoosterLowCmd command = 1;
+
+    /// For a serial K1 body command, fill the two reserved head slots from the active actuation.Head task.
+    bool head_from_task = 2;
 }

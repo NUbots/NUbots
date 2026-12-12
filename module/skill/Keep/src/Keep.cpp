@@ -41,7 +41,6 @@
 #include "message/actuation/Servos.hpp"
 #include "message/behaviour/state/Stability.hpp"
 #include "message/booster/BoosterFallDownState.hpp"
-#include "message/booster/BoosterHeadRot.hpp"
 #include "message/booster/BoosterLowCmd.hpp"
 #include "message/booster/BoosterMode.hpp"
 #include "message/booster/BoosterModeState.hpp"
@@ -64,7 +63,6 @@ namespace module::skill {
 
     using message::actuation::Servos;
     using message::behaviour::state::Stability;
-    using message::booster::BoosterHeadRot;
     using message::booster::BoosterLowCmd;
     using message::booster::BoosterMode;
     using message::booster::BoosterModeState;
@@ -82,11 +80,6 @@ namespace module::skill {
     using utility::support::Expression;
 
     namespace {
-
-        // Booster SDK RotateHead limits, as in skill::Walk
-        constexpr double HEAD_PITCH_MIN = -0.3;
-        constexpr double HEAD_PITCH_MAX = 1.0;
-        constexpr double HEAD_YAW_LIMIT = 0.785;
 
         constexpr std::chrono::seconds MODE_RETRY_PERIOD{1};
 
@@ -138,8 +131,6 @@ namespace module::skill {
             cfg.model_path         = config["model_path"].as<std::string>();
             cfg.device             = config["device"].as<std::string>();
             cfg.handoff_blend      = config["handoff_blend"].as<double>();
-            cfg.head_kp            = config["head"]["kp"].as<double>();
-            cfg.head_kd            = config["head"]["kd"].as<double>();
             cfg.gravity_from_imu   = config["gravity_from_imu"].as<bool>();
             cfg.ball_scale         = config["ball"]["scale"].as<double>();
             cfg.ball_clip          = config["ball"]["clip"].as<double>();
@@ -180,11 +171,6 @@ namespace module::skill {
         on<Trigger<BoosterModeState>, Sync<Keep>>().then([this](const BoosterModeState& state) {  //
             last_mode        = int(state.mode);
             mode_report_time = NUClear::clock::now();
-        });
-
-        on<Trigger<BoosterHeadRot>, Sync<Keep>>().then([this](const BoosterHeadRot& head) {
-            head_target.x() = std::clamp(head.rot.x(), -HEAD_YAW_LIMIT, HEAD_YAW_LIMIT);
-            head_target.y() = std::clamp(head.rot.y(), HEAD_PITCH_MIN, HEAD_PITCH_MAX);
         });
 
         // A new ball measurement replaces the held one; in between it is held (as in training)
@@ -470,38 +456,29 @@ namespace module::skill {
                 }
                 ++tick;
 
-                // Joint targets: action offsets on the default pose; the look skills own the head
-                std::array<double, JOINT_COUNT> target = cfg.default_pose;
-                std::array<double, JOINT_COUNT> kp     = cfg.kp;
-                std::array<double, JOINT_COUNT> kd     = cfg.kd;
-                for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    target[j] = cfg.default_pose[j] + cfg.action_scale_joint[j] * last_action[j];
-                }
-                target[HEAD_YAW]   = head_target.x();
-                target[HEAD_PITCH] = head_target.y();
-                kp[HEAD_YAW] = kp[HEAD_PITCH] = cfg.head_kp;
-                kd[HEAD_YAW] = kd[HEAD_PITCH] = cfg.head_kd;
-
                 const double blend_age = std::chrono::duration<double>(now - keep_since).count();
                 const double alpha     = cfg.handoff_blend > 0.0 ? std::min(1.0, blend_age / cfg.handoff_blend) : 1.0;
 
-                auto low      = std::make_unique<BoosterLowCmd>();
-                low->cmd_type = BoosterLowCmd::CmdType::SERIAL;
-                low->motor_cmd.resize(JOINT_COUNT);
-                for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    const double blended = (1.0 - alpha) * servos[j]->present_position + alpha * target[j];
+                auto servos_task = std::make_unique<Servos>();
+                auto& low        = servos_task->command;
+                low.cmd_type = BoosterLowCmd::CmdType::SERIAL;
+                low.motor_cmd.resize(JOINT_COUNT);
+                // The two SDK head slots are filled by Servos from Look. Preserve all 22 raw actions in
+                // last_action for the next observation, including the unused policy head outputs.
+                for (std::size_t j = FIRST_BODY_JOINT; j < JOINT_COUNT; ++j) {
+                    const double target = cfg.default_pose[j] + cfg.action_scale_joint[j] * last_action[j];
+                    const double blended = (1.0 - alpha) * servos[j]->present_position + alpha * target;
                     const double q       = std::clamp(blended, cfg.joint_lower[j], cfg.joint_upper[j]);
-                    auto& motor          = low->motor_cmd[j];
+                    auto& motor          = low.motor_cmd[j];
                     motor.mode           = 1;
                     motor.q              = static_cast<float>(q);
                     motor.dq             = 0.0f;
                     motor.tau            = 0.0f;
-                    motor.kp             = static_cast<float>(kp[j]);
-                    motor.kd             = static_cast<float>(kd[j]);
+                    motor.kp             = static_cast<float>(cfg.kp[j]);
+                    motor.kd             = static_cast<float>(cfg.kd[j]);
                     motor.weight         = 0.0f;
                 }
-                auto servos_task     = std::make_unique<Servos>();
-                servos_task->command = *low;
+                servos_task->head_from_task = true;
                 emit<Task>(std::move(servos_task));
             });
     }

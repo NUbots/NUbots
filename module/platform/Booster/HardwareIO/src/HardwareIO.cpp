@@ -29,6 +29,7 @@
 #include <booster/robot/b1/b1_api_const.hpp>
 #include <booster/robot/channel/channel_factory.hpp>
 #include <booster/robot/common/robot_shared.hpp>
+#include <limits>
 
 #include "extension/Configuration.hpp"
 
@@ -162,10 +163,12 @@ namespace module::platform::Booster {
             }
         });
 
-        on<Trigger<BoosterHeadRot>>().then([this](const BoosterHeadRot& head) {
-            // The robot must not move in prep mode, so drop head/look commands while in (or entering)
-            // prep.
-            if (current_mode == RobotMode::kPrepare || prep_pending) {
+        on<Trigger<BoosterHeadRot>, Single>().then([this](const BoosterHeadRot& head) {
+            // In CUSTOM the low-level packet owns all joints. Send the firmware head RPC only in
+            // firmware-controlled modes, and re-send the target when handing control back.
+            const auto mode = current_mode.load();
+            if (mode == RobotMode::kCustom || mode == RobotMode::kPrepare || prep_pending) {
+                last_head_rot.setConstant(std::numeric_limits<double>::quiet_NaN());
                 return;
             }
 

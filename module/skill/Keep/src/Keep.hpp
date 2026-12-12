@@ -54,8 +54,7 @@ namespace module::skill {
     public:
         /// All K1 joints, in the Booster SDK JointIndexK1 serial order
         static constexpr std::size_t JOINT_COUNT = 22;
-        static constexpr std::size_t HEAD_YAW    = 0;
-        static constexpr std::size_t HEAD_PITCH  = 1;
+        static constexpr std::size_t FIRST_BODY_JOINT = 2;
         /// The walk frame: gyro, gravity, q, dq, last action, command
         static constexpr std::size_t WALK_FRAME_DIM = 6 + 3 * JOINT_COUNT + 3;
         /// Robot pose in the goal frame: x, y, sin yaw, cos yaw, valid
@@ -70,8 +69,6 @@ namespace module::skill {
             bool operator_controls_mode = false;
             /// Time (s) to blend from the measured pose into the policy target after the task starts
             double handoff_blend = 0.3;
-            double head_kp       = 10.0;
-            double head_kd       = 0.5;
             /// Projected gravity from the IMU attitude (RawSensors.imu_rpy) rather than Sensors.Htw
             bool gravity_from_imu = true;
             /// Ball term: xy / scale, clipped to +-clip, plus the held ball this many ticks ago
@@ -153,7 +150,6 @@ namespace module::skill {
         int last_mode      = -1;
         NUClear::clock::time_point mode_report_time{};
         NUClear::clock::time_point last_mode_request{};
-        Eigen::Vector2d head_target = Eigen::Vector2d::Zero();
     };
 
 }  // namespace module::skill

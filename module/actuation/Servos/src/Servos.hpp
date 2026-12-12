@@ -27,12 +27,19 @@
 #ifndef MODULE_ACTUATION_SERVOS_HPP
 #define MODULE_ACTUATION_SERVOS_HPP
 
+#include <Eigen/Core>
 #include <nuclear>
+#include <optional>
 
 #include "extension/Behaviour.hpp"
 
 namespace module::actuation {
     class Servos : public ::extension::behaviour::BehaviourReactor {
+    private:
+        std::optional<Eigen::Vector2d> head_target;
+        float head_kp = 10.0F;
+        float head_kd = 0.5F;
+
     public:
         explicit Servos(std::unique_ptr<NUClear::Environment> environment);
     };
