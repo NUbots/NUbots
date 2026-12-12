@@ -114,7 +114,7 @@ reset.
 Everything else is a constant in `struct Config` (`FieldLocalisationSRIF.hpp`) and
 `SystemLocalisation::Parameters`.
 
-The yaml values were tuned in NUSim (see [Tuning](#tuning)).
+The yaml values were tuned in NUSim.
 
 **How far each sensor is trusted** — noise std devs; bigger means weighed less
 
@@ -148,13 +148,6 @@ The yaml values were tuned in NUSim (see [Tuning](#tuning)).
 | `sigma_yaw`       | Yaw random walk [rad/√s], a floor on top of the velocity states                |
 | `sigma_gyro_bias` | Gyroscope bias random walk [rad/s/√s]                                          |
 | `sigma_cam_bias`  | Camera-mount attitude bias random walk [rad/√s]                                |
-
-### Tuning
-
-The yaml values were tuned by replaying NUSim recordings offline against ground truth
-(`message::localisation::RobotPoseGroundTruth`). NUSim's vision is cleaner than a real camera's, so
-`sigma_angular` and the association gate may need loosening on a real robot. Recordings carry no
-`Stability`, so the fall handling was not tuned this way.
 
 ## Consumes
 

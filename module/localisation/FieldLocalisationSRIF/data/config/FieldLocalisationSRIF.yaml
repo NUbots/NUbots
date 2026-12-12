@@ -4,8 +4,8 @@ log_level: INFO
 # struct Config in FieldLocalisationSRIF.hpp.
 
 # --- How far each sensor is trusted (noise standard deviations) -----------------------------------
-# Tuned in NUSim against ground truth (see the README's Tuning section). NUSim's vision is cleaner than a real
-# camera's, so sigma_angular and the association gate may need loosening on a real robot.
+# Tuned in NUSim against ground truth. NUSim's vision is cleaner than a real camera's, so sigma_angular and the
+# association gate may need loosening on a real robot.
 
 gyroscope_sigma: 0.011 # [rad/s] per axis
 
