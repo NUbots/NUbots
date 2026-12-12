@@ -47,6 +47,7 @@ namespace module::input {
 
     class Camera : public NUClear::Reactor {
     private:
+        /// @brief Context for a single camera, shared with the reactions that subscribe to its topics
         struct CameraContext {
             /// @brief DDS topic carrying sensor_msgs/Image.
             std::string image_topic{};
