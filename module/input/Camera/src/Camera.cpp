@@ -31,8 +31,6 @@
 #include <chrono>
 #include <cmath>
 #include <fmt/format.h>
-#include <opencv2/core.hpp>
-#include <opencv2/imgproc.hpp>
 
 #include "extension/BoosterTopic.hpp"
 #include "extension/Configuration.hpp"
@@ -42,6 +40,7 @@
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/support/yaml_expression.hpp"
 #include "utility/vision/fourcc.hpp"
+#include "utility/vision/nv12.hpp"
 
 namespace module::input {
 
@@ -52,6 +51,8 @@ namespace module::input {
     using utility::nusight::graph;
     using utility::support::Expression;
     using utility::vision::fourcc;
+    using utility::vision::nv12_size;
+    using utility::vision::nv12_to_rgb;
     using utility::vision::ros_encoding_to_fourcc;
 
     using booster::common::DdsExecutorDispatchMode;
@@ -173,7 +174,7 @@ namespace module::input {
 
         // Convert NV12 to RGB3
         if (format == fourcc("NV12")) {
-            const std::size_t expected = std::size_t(width) * height * 3 / 2;
+            const std::size_t expected = nv12_size(width, height);
             if (bytes.size() < expected) {
                 log<WARN>(fmt::format("Dropping truncated NV12 frame from '{}': {} bytes, expected {}",
                                       ctx.camera_name,
@@ -181,13 +182,8 @@ namespace module::input {
                                       expected));
                 return;
             }
-            // Size the destination first and point a Mat at it, so cvtColor writes the converted
-            // pixels straight into the message
-            out->data.resize(std::size_t(width) * height * 3);
-            const cv::Mat nv12(int(height * 3 / 2), int(width), CV_8UC1, const_cast<uint8_t*>(bytes.data()));
-            cv::Mat rgb(int(height), int(width), CV_8UC3, out->data.data());
-            cv::cvtColor(nv12, rgb, cv::COLOR_YUV2RGB_NV12);
-            format = fourcc("RGB3");
+            out->data = nv12_to_rgb(bytes, width, height);
+            format    = fourcc("RGB3");
         }
         else {
             out->data.assign(bytes.begin(), bytes.end());
