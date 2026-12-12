@@ -70,20 +70,26 @@ namespace module::vision {
             // Start timer for benchmarking
             auto start = std::chrono::high_resolution_clock::now();
 
-            // -------- Convert image to cv::Mat -------
+            // -------- Convert image to BGR cv::Mat -------
             const int width  = img.dimensions.x();
             const int height = img.dimensions.y();
             cv::Mat img_cv;
             switch (img.format) {
                 case utility::vision::fourcc("BGR3"):  // BGR3 not available in utility::vision::FOURCC.
+                case utility::vision::fourcc("BGR8"):  // Same layout as BGR3
                     img_cv = cv::Mat(height, width, CV_8UC3, const_cast<uint8_t*>(img.data.data()));
                     break;
                 case utility::vision::FOURCC::RGGB:
                     img_cv = cv::Mat(height, width, CV_8UC1, const_cast<uint8_t*>(img.data.data()));
+                    // OpenCV names Bayer patterns differently, this gives BGR for an RGGB image
                     cv::cvtColor(img_cv, img_cv, cv::COLOR_BayerRG2RGB);
                     break;
                 case utility::vision::FOURCC::RGB3:
-                    img_cv = cv::Mat(height, width, CV_8UC3, const_cast<uint8_t*>(img.data.data()));
+                case utility::vision::fourcc("RGB8"):  // Same layout as RGB3
+                    // Convert into a new Mat, in place would change the shared Image message
+                    cv::cvtColor(cv::Mat(height, width, CV_8UC3, const_cast<uint8_t*>(img.data.data())),
+                                 img_cv,
+                                 cv::COLOR_RGB2BGR);
                     break;
                 default: log<WARN>("Image format not supported: ", utility::vision::fourcc(img.format)); return;
             }

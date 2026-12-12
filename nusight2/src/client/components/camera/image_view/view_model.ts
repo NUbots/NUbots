@@ -63,7 +63,7 @@ export class ImageViewModel {
     const { format } = this.source;
     switch (format) {
       case ImageFormat.JPEG:
-      case ImageFormat.RGB8:
+      case ImageFormat.RGB3:
       case ImageFormat.GREY:
       case ImageFormat.GRAY:
       case ImageFormat.Y8__:
@@ -156,7 +156,7 @@ export class ImageViewModel {
       case ImageFormat.PJGR:
       case ImageFormat.PJGB:
         return THREE.RGBAFormat;
-      case ImageFormat.RGB8:
+      case ImageFormat.RGB3:
         return THREE.RGBFormat;
       case ImageFormat.GRBG:
       case ImageFormat.RGGB:
