@@ -206,7 +206,3 @@ def run(host, target, user=None, **kwargs):
     # STAGE 2: copy all the recordings back
     if target in ("recordings", "all"):
         retrieve_recordings(host, user, f"{home_folder}/recordings", ssh_cmd)
-
-    # STAGE 3: copy all the scripts back, filtered very similar to the configs
-    if target in ("scripts", "all"):
-        retrieve_and_merge(host, user, f"{home_folder}/scripts", "scripts", ssh_cmd)
