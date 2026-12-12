@@ -420,10 +420,12 @@ namespace module::platform::Booster {
         fill_serial(sensors->servo.r_ankle_pitch, JointIndexK1::kCrankUpRight);   // R ankle pitch
         fill_serial(sensors->servo.r_ankle_roll, JointIndexK1::kCrankDownRight);  // R ankle roll
 
-        // Battery SOC (updated by battery_handler)
+        // Battery state (updated by battery_handler)
         {
             std::lock_guard<std::mutex> lock(battery_mutex);
-            sensors->battery = battery_soc;
+            sensors->battery         = battery_soc;
+            sensors->battery_voltage = battery_voltage;
+            sensors->battery_current = battery_current;
         }
 
         // Buttons (updated by button_event_handler)
@@ -470,7 +472,9 @@ namespace module::platform::Booster {
     void HardwareIO::battery_handler(const void* msg) {
         const auto* bat_msg = static_cast<const booster_interface::msg::BatteryState*>(msg);
         std::lock_guard<std::mutex> lock(battery_mutex);
-        battery_soc = bat_msg->soc();
+        battery_soc     = bat_msg->soc() / 100.0f;  // SDK reports 0-100, RawSensors uses 0-1
+        battery_voltage = bat_msg->voltage();
+        battery_current = bat_msg->current();
     }
 
     void HardwareIO::fall_down_handler(const void* msg) {
