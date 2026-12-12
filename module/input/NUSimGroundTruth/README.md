@@ -2,7 +2,8 @@
 
 ## Description
 
-Reads the ground truth pose of the robot and the ball published by **NUSim** over DDS and, while `ground_truth` is
+Reads the ground truth pose of the robot and the ball published by **NUSim** over DDS (`rt/nusim/gt/robot` and
+`rt/nusim/gt/ball`, `nav_msgs/Odometry` in NUSim's world frame) and, while `ground_truth` is
 enabled, emits `message::localisation::Field` and `message::localisation::Ball` directly from it. This lets behaviour
 be tested in the simulator without vision or localisation in the loop.
 
@@ -22,10 +23,6 @@ Use this module in `roles/nusim/*` only.
 
 - `ground_truth`: whether to use NUSim's ground truth in place of vision and localisation. NUSim's match launcher sets
   this per robot when "Perception: Ground truth" is chosen
-- `robot_topic`: DDS topic for the robot's ground truth pose (`nav_msgs/Odometry` in NUSim's world frame). Only read at
-  startup
-- `ball_topic`: DDS topic for the ball's ground truth position and velocity (`nav_msgs/Odometry` in NUSim's world
-  frame). Only read at startup
 - `world_to_field_yaw`: yaw from NUSim's world frame to this robot's field frame {f}, which has our own goal on +x
 - `timeout`: ground truth older than this (in seconds) is treated as missing
 - `warning_period`: how often (in seconds) the missing ground truth warning repeats, and how long after startup ground

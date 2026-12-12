@@ -30,6 +30,7 @@
 #include <cmath>
 #include <limits>
 
+#include "extension/BoosterTopic.hpp"
 #include "extension/Configuration.hpp"
 
 #include "message/booster/BoosterModeState.hpp"
@@ -42,14 +43,14 @@
 
 #include "utility/math/euler.hpp"
 #include "utility/nusight/NUhelpers.hpp"
-#include "utility/platform/Booster/channel_factory.hpp"
 #include "utility/platform/RawSensors.hpp"
 
 
 namespace module::input {
 
-    using booster::robot::ChannelFactory;
+    using extension::BoosterTopic;
     using extension::Configuration;
+    using geometry_msgs::msg::Pose;
     using message::booster::BoosterModeState;
     using message::booster::BoosterOdometry;
     using message::booster::BoosterOdometryTwist;
@@ -65,37 +66,11 @@ namespace module::input {
     using utility::math::euler::rpy_intrinsic_to_mat;
 
 
-    void Sensors::pose_handler(const void* msg) {
-        const auto& pose = *static_cast<const geometry_msgs::msg::Pose*>(msg);
-        const auto& p    = pose.position();
-        const auto& q    = pose.orientation();
-
-        log<DEBUG>("Head pose position xyz=", p.x(), p.y(), p.z(), "orientation xyzw=", q.x(), q.y(), q.z(), q.w());
-
-        Eigen::Isometry3d H = Eigen::Isometry3d::Identity();
-        H.translation() << p.x(), p.y(), p.z();
-        H.linear() = Eigen::Quaterniond(q.w(), q.x(), q.y(), q.z()).normalized().toRotationMatrix();
-
-        std::lock_guard<std::mutex> lock(pose_mutex);
-        Hrh       = H;
-        have_pose = true;
-    }
-
     Sensors::Sensors(std::unique_ptr<NUClear::Environment> environment) : Reactor(std::move(environment)) {
 
         on<Configuration>("Sensors.yaml").then([this](const Configuration& config) {
             // Use configuration here from file Sensors.yaml
             this->log_level = config["log_level"].as<NUClear::LogLevel>();
-
-            // The DDS reader is created once at startup, so a reload cannot re-point it at a new
-            // topic. Keep using the topic we subscribed to rather than silently ignoring the change.
-            const auto pose_topic = config["head_pose"]["topic"].as<std::string>();
-            if (channel_created && pose_topic != cfg.pose_topic) {
-                log<WARN>("head_pose topic changed but the reader already exists, restart to apply");
-            }
-            else {
-                cfg.pose_topic = pose_topic;
-            }
 
             cfg.odometry_deadband      = config["odometry_deadband"].as<double>();
             cfg.odometry_twist_max_age = std::chrono::duration_cast<NUClear::clock::duration>(
@@ -124,18 +99,12 @@ namespace module::input {
             booster_odometry_offset     = {};
         });
 
-
-        on<Startup>().then("Subscribe to head pose", [this] {
-            utility::platform::Booster::ensure_channel_factory();
-
-            log<INFO>("Subscribing to head pose on", cfg.pose_topic);
-
-            pose_channel = ChannelFactory::Instance()->CreateRecvChannel<geometry_msgs::msg::Pose>(
-                cfg.pose_topic,
-                [this](const void* msg) { pose_handler(msg); },
-                /* reliable = */ true);
-
-            channel_created = true;
+        // Re-emit each head pose so the RawSensors reaction can use the latest one
+        on<BoosterTopic<Pose>>("rt/head_pose", /* reliable = */ true).then("Head Pose", [this](const Pose& pose) {
+            const auto& p = pose.position();
+            const auto& q = pose.orientation();
+            log<DEBUG>("Head pose position xyz=", p.x(), p.y(), p.z(), "orientation xyzw=", q.x(), q.y(), q.z(), q.w());
+            emit(std::make_unique<Pose>(pose));
         });
 
 
@@ -163,10 +132,11 @@ namespace module::input {
         });
 
 
-        on<Trigger<RawSensors>, With<BoosterOdometry>, Optional<With<BoosterOdometryTwist>>>().then(
-            [this](const RawSensors& raw_sensors,
-                   const BoosterOdometry& odo,
-                   const std::shared_ptr<const BoosterOdometryTwist>& twist) {
+        on<Trigger<RawSensors>, With<BoosterOdometry>, Optional<With<BoosterOdometryTwist>>, Optional<With<Pose>>>()
+            .then([this](const RawSensors& raw_sensors,
+                         const BoosterOdometry& odo,
+                         const std::shared_ptr<const BoosterOdometryTwist>& twist,
+                         const std::shared_ptr<const Pose>& pose) {
                 std::array<double, 3> normalized_odometry{};
                 {
                     std::lock_guard<std::mutex> lock(odometry_mutex);
@@ -205,20 +175,20 @@ namespace module::input {
                 Eigen::Vector3d rpy(0.0, 0.0, normalized_odometry[2]);
                 Hwr.linear() = rpy_intrinsic_to_mat(rpy);
 
-                // Hrh: head frame in robot base frame, from the most recent head pose message.
-                Eigen::Isometry3d Hrh_now;
-                bool got_pose = false;
-                {
-                    std::lock_guard<std::mutex> lock(pose_mutex);
-                    Hrh_now  = Hrh;
-                    got_pose = have_pose;
+                // Hrh: head frame in robot base frame, from the most recent head pose message
+                Eigen::Isometry3d Hrh = Eigen::Isometry3d::Identity();
+                if (pose != nullptr) {
+                    const auto& p = pose->position();
+                    const auto& q = pose->orientation();
+                    Hrh.translation() << p.x(), p.y(), p.z();
+                    Hrh.linear() = Eigen::Quaterniond(q.w(), q.x(), q.y(), q.z()).normalized().toRotationMatrix();
                 }
-                if (!got_pose && !pose_warned.exchange(true)) {
-                    log<WARN>("No head pose received on", cfg.pose_topic, "- using identity");
+                else if (!pose_warned.exchange(true)) {
+                    log<WARN>("No head pose received - using identity");
                 }
 
                 // Hrc: camera optical frame in robot base frame
-                Eigen::Isometry3d Hrc = Hrh_now * cfg.Hhp * cfg.Hpc;
+                Eigen::Isometry3d Hrc = Hrh * cfg.Hhp * cfg.Hpc;
 
                 Eigen::Isometry3d Hwc = Hwr * Hrc;
                 log<DEBUG>("Computed head pose in world frame: position xyz=",
@@ -298,13 +268,6 @@ namespace module::input {
 
                 emit(sensors);
             });
-
-        on<Shutdown>().then([this] {
-            if (pose_channel != nullptr) {
-                log<INFO>("Closing head pose channel");
-                ChannelFactory::Instance()->CloseReader(cfg.pose_topic);
-            }
-        });
     }
 
     Sensors::~Sensors() = default;
