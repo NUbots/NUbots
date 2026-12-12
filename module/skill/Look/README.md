@@ -11,7 +11,7 @@ Booster HardwareIO to forward to the SDK.
 
 ## Usage
 
-Include this module to allow the robot to look in a given direction on the K1
+Include this module to allow the robot to look in a given direction on the K1.
 
 ## Consumes
 
