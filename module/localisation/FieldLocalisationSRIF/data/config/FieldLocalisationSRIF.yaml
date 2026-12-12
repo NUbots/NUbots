@@ -3,16 +3,6 @@ log_level: INFO
 # Parameters that change with the robot, the venue or the game. Everything else is in
 # struct Config in FieldLocalisationSRIF.hpp.
 
-# --- What the filter runs ------------------------------------------------------------------------
-
-# Accelerometer gravity-direction measurement of torso roll/pitch.
-# TODO: compare on/off and remove if unneeded.
-use_gravity: true
-
-# Forward-kinematic torso height. Suppressed automatically while the robot is not upright.
-# TODO: test how bad turning this off actually is.
-use_kinematic_height: true
-
 # --- How far each sensor is trusted (noise standard deviations) -----------------------------------
 # Tuned in NUSim against ground truth (see the README's Tuning section). NUSim's vision is cleaner than a real
 # camera's, so sigma_angular and the association gate may need loosening on a real robot.
@@ -22,7 +12,7 @@ gyroscope_sigma: 0.011 # [rad/s] per axis
 # torso linear velocity (Sensors.vTw) [m/s] per axis. Large: the K1's odometry velocity has a scale error, a
 # ~0.1 m/s wandering bias and step-to-step sway
 odometry_velocity_sigma: 0.45
-gravity_sigma: 1.1 # accelerometer gravity-direction noise [m/s^2] (TODO: why so large?)
+gravity_sigma: 1.1 # accelerometer gravity-direction noise [m/s^2]; covers walking accelerations
 height_sigma: 0.034 # kinematic torso-height noise [m]
 
 # --- How far vision is trusted --------------------------------------------------------------------

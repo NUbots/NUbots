@@ -105,7 +105,7 @@ namespace module::localisation {
             /// @brief Maximum deviation of the specific-force magnitude from standard gravity that
             ///        is still treated as a gravity reading [m/s^2]
             double gravity_quasi_static_tolerance = 3.0;
-            /// @brief Enable the kinematic torso-height measurement
+            /// @brief Enable the kinematic torso-height measurement (upright only)
             bool use_kinematic_height = true;
             /// @brief Kinematic torso-height noise std dev [m]
             double height_sigma = 0.02;

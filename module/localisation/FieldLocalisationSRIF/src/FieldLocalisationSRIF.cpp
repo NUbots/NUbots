@@ -105,10 +105,6 @@ namespace module::localisation {
         on<Configuration>("FieldLocalisationSRIF.yaml").then([this](const Configuration& config) {
             log_level = config["log_level"].as<NUClear::LogLevel>();
 
-            // What the filter runs
-            cfg.use_gravity          = config["use_gravity"].as<bool>();
-            cfg.use_kinematic_height = config["use_kinematic_height"].as<bool>();
-
             // How far each sensor is trusted
             cfg.gyroscope_sigma         = config["gyroscope_sigma"].as<double>();
             cfg.odometry_velocity_sigma = config["odometry_velocity_sigma"].as<double>();

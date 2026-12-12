@@ -116,13 +116,6 @@ Everything else is a constant in `struct Config` (`FieldLocalisationSRIF.hpp`) a
 
 The yaml values were tuned in NUSim (see [Tuning](#tuning)).
 
-**What the filter runs**
-
-| Key                    | Meaning                                                        |
-| ---------------------- | -------------------------------------------------------------- |
-| `use_gravity`          | Accelerometer gravity direction as a secondary attitude anchor |
-| `use_kinematic_height` | Torso height from the support-leg chain                        |
-
 **How far each sensor is trusted** — noise std devs; bigger means weighed less
 
 | Key                       | Meaning                                                                 |
