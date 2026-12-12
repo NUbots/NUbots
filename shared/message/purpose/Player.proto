@@ -28,16 +28,28 @@ syntax = "proto3";
 package message.purpose;
 import "message/strategy/Who.proto";
 
+/// To be used as a Director Task to request the robot acts as a field player (not goalie)
 message FieldPlayer {}
 
+/// To be used as a Director Task to request the robot acts as the goalie
 message Goalie {}
 
+/// To be used as a Director Task to request the robot acts as an attacking field player
 message Attack {
     strategy.Who ball_pos = 1;
 }
+/// To be used as a Director Task to request the robot acts as an attacking player when our team cannot touch the ball
+message ReadyAttack {}
 
+/// To be used as a Director Task to request the robot acts as a defending field player
 message Defend {}
 
+/// To be used as a Director Task to request the robot acts as a supporting field player
 message Support {}
-
-message ReadyAttack {}
+/// Debug information: this robot's calculated desired position when performing the Support role
+message SupportPosition {
+    /// Player ID of the robot this position belongs to
+    uint32 player_id = 1;
+    /// Desired position on the field (x, y), from Formation.yaml logic
+    vec2 position = 2;
+}
