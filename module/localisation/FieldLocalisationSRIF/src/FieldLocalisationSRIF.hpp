@@ -39,8 +39,6 @@
 #include "srif/FieldSamples.hpp"
 #include "srif/SystemLocalisation.hpp"
 
-#include "message/input/Sensors.hpp"
-
 namespace module::localisation {
 
     /// @brief Short local aliases for the estimator types this module drives.
@@ -49,6 +47,7 @@ namespace module::localisation {
         using srif::Detection;
         using srif::FieldDimensions;
         using srif::FieldMap;
+        using srif::SensorsSample;
         using srif::SystemLocalisation;
         using srif::VisionSample;
     }  // namespace filter
@@ -128,6 +127,8 @@ namespace module::localisation {
             double recovery_pos_std = 0.5;
             /// @brief Yaw std restored on recovering from a fall [rad]
             double recovery_yaw_std = 0.6;
+            /// @brief Length of the rolling odometry window vision frames are paired against [s]
+            double sensors_window_seconds = 2.0;
             /// @brief Maximum age of the odometry sample paired with a vision frame [s]
             double max_sensor_pairing_age = 0.1;
         } cfg;
@@ -137,10 +138,8 @@ namespace module::localisation {
         /// @brief Whether t0 has been captured yet
         bool have_t0 = false;
 
-        /// @brief Sensors messages kept for pairing vision frames with their capture time
-        static constexpr std::size_t SENSORS_WINDOW_SIZE = 250;
-        /// @brief Recent Sensors messages, oldest first
-        std::vector<std::shared_ptr<const message::input::Sensors>> sensors_window;
+        /// @brief Recent odometry samples, newest last
+        std::vector<filter::SensorsSample> sensors_window;
         /// @brief The estimator (null until the first successful initial-pose solve)
         std::unique_ptr<filter::SystemLocalisation> system;
         /// @brief Field landmark map (null until the first FieldDescription arrives)
@@ -156,11 +155,11 @@ namespace module::localisation {
         double reset_t = 0.0;
 
         /**
-         * @brief The Sensors message in the window nearest a given time, ignoring any before the last reset.
+         * @brief The odometry sample in the rolling window nearest a given time.
          * @param t Vision capture time [s since t0]
-         * @return The nearest message, or nullptr if none is within max_sensor_pairing_age.
+         * @return The nearest sample, or nullptr if the window is empty or the nearest is too old.
          */
-        [[nodiscard]] const message::input::Sensors* nearest_sensors(double t) const;
+        [[nodiscard]] const filter::SensorsSample* nearest_sensors(double t) const;
 
         /**
          * @brief Hand confidence back to the belief on standing up again.

@@ -155,20 +155,38 @@ namespace module::localisation {
             system.reset();
             initialised = false;
             was_upright = true;
-            // Sensors re-zeroes the odometry on the same message, so older samples and frames are in the old frame;
-            // nearest_sensors skips samples before reset_t
+            // Sensors re-zeroes the odometry on the same message, so older samples and frames are in the old frame
+            sensors_window.clear();
             reset_t = have_t0 ? std::chrono::duration<double>(NUClear::clock::now() - t0).count() : 0.0;
         });
 
         // Rolling odometry window; the shared Sync group guards it against the vision reaction
-        on<Last<SENSORS_WINDOW_SIZE, Trigger<Sensors>>, Sync<FieldLocalisationSRIF>, Priority::HIGH>().then(
-            [this](const std::vector<std::shared_ptr<const Sensors>>& window) {
-                if (!have_t0) {
-                    t0      = window.front()->timestamp;
-                    have_t0 = true;
-                }
-                sensors_window = window;
+        on<Trigger<Sensors>, Sync<FieldLocalisationSRIF>, Priority::HIGH>().then([this](const Sensors& sensors) {
+            if (!have_t0) {
+                t0      = sensors.timestamp;
+                have_t0 = true;
+            }
+
+            filter::SensorsSample s;
+            s.t             = std::chrono::duration<double>(sensors.timestamp - t0).count();
+            s.Htw           = Eigen::Isometry3d(sensors.Htw);
+            s.accelerometer = sensors.accelerometer;
+            s.gyroscope     = sensors.gyroscope;
+
+            // Non-finite when the platform reports no twist
+            s.vTt = s.Htw.linear() * Eigen::Vector3d(sensors.vTw);
+
+            sensors_window.push_back(std::move(s));
+
+            // Drop samples older than the window, keeping at least two
+            const double cutoff = sensors_window.back().t - cfg.sensors_window_seconds;
+            auto first_kept     = std::find_if(sensors_window.begin(), sensors_window.end(), [cutoff](const auto& e) {
+                return e.t >= cutoff;
             });
+            if (first_kept != sensors_window.begin() && std::distance(first_kept, sensors_window.end()) >= 2) {
+                sensors_window.erase(sensors_window.begin(), first_kept);
+            }
+        });
 
         on<Trigger<BoundingBoxes>, Optional<With<Stability>>, Sync<FieldLocalisationSRIF>, Single>().then(
             "SRIF field localisation",
@@ -202,7 +220,7 @@ namespace module::localisation {
                 }
 
                 // Pair odometry with the capture time, since Hcw is at capture
-                const Sensors* paired = nearest_sensors(t);
+                const filter::SensorsSample* paired = nearest_sensors(t);
                 if (paired == nullptr) {
                     log<DEBUG>("No odometry sample near the vision frame; skipping");
                     if (initialised) {
@@ -210,7 +228,7 @@ namespace module::localisation {
                     }
                     return;
                 }
-                const Eigen::Isometry3d Htw(paired->Htw);
+                const Eigen::Isometry3d& Htw = paired->Htw;
 
                 // Htc = Htw * Hcw^{-1}
                 const Eigen::Isometry3d Htc = Htw * Eigen::Isometry3d(boxes.Hcw).inverse();
@@ -219,18 +237,15 @@ namespace module::localisation {
 
                 // Torso rates do not need detections
                 if (initialised) {
-                    const Eigen::Vector3d gyroscope(paired->gyroscope);
-                    if (gyroscope.allFinite()) {
-                        MeasurementGyroscope gyro(t, gyroscope, cfg.gyroscope_sigma);
+                    if (paired->gyroscope.allFinite()) {
+                        MeasurementGyroscope gyro(t, paired->gyroscope, cfg.gyroscope_sigma);
                         system->process(gyro);
                     }
 
                     // Odometry velocity only while upright, otherwise a zero-velocity update
                     if (upright) {
-                        // Non-finite when the platform reports no twist
-                        const Eigen::Vector3d vTt = Htw.linear() * Eigen::Vector3d(paired->vTw);
-                        if (vTt.allFinite()) {
-                            MeasurementBodyVelocity vel(t, vTt, cfg.odometry_velocity_sigma);
+                        if (paired->vTt.allFinite()) {
+                            MeasurementBodyVelocity vel(t, paired->vTt, cfg.odometry_velocity_sigma);
                             system->process(vel);
                         }
                     }
@@ -289,11 +304,10 @@ namespace module::localisation {
                 system->process(measurement);
 
                 // Gravity only while the specific force is close to 1 g
-                const Eigen::Vector3d accelerometer(paired->accelerometer);
-                if (cfg.use_gravity && accelerometer.allFinite()) {
-                    const double a_mag = accelerometer.norm();
+                if (cfg.use_gravity && paired->accelerometer.allFinite()) {
+                    const double a_mag = paired->accelerometer.norm();
                     if (std::abs(a_mag - MeasurementGravity::STANDARD_GRAVITY) < cfg.gravity_quasi_static_tolerance) {
-                        MeasurementGravity gravity(t, accelerometer, cfg.gravity_sigma);
+                        MeasurementGravity gravity(t, paired->accelerometer, cfg.gravity_sigma);
                         system->process(gravity);
                     }
                 }
@@ -340,15 +354,14 @@ namespace module::localisation {
                   "deg");
     }
 
-    const Sensors* FieldLocalisationSRIF::nearest_sensors(double t) const {
-        const Sensors* best = nullptr;
-        double best_dt      = std::numeric_limits<double>::infinity();
-        for (const auto& sensors : sensors_window) {
-            const double ts = std::chrono::duration<double>(sensors->timestamp - t0).count();
-            const double dt = std::abs(ts - t);
-            if (ts >= reset_t && dt < best_dt) {
+    const filter::SensorsSample* FieldLocalisationSRIF::nearest_sensors(double t) const {
+        const filter::SensorsSample* best = nullptr;
+        double best_dt                    = std::numeric_limits<double>::infinity();
+        for (const filter::SensorsSample& s : sensors_window) {
+            const double dt = std::abs(s.t - t);
+            if (dt < best_dt) {
                 best_dt = dt;
-                best    = sensors.get();
+                best    = &s;
             }
         }
         return (best != nullptr && best_dt <= cfg.max_sensor_pairing_age) ? best : nullptr;
