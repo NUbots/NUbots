@@ -33,7 +33,6 @@
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
 #include "message/purpose/Player.hpp"
-#include "message/purpose/SupportPosition.hpp"
 #include "message/strategy/LookAtFeature.hpp"
 #include "message/strategy/WalkToFieldPosition.hpp"
 #include "message/support/FieldDescription.hpp"
@@ -194,6 +193,8 @@ namespace module::purpose {
                 auto position = calculate_support_position(ball, field, game_state, global_config, fd);
                 if (!position)
                     return;  // no slot for this robot (or config not yet loaded)
+
+                log<TRACE>(fmt::format("Computed support position: x = {}, y = {}", position->x(), position->y()));
 
                 auto support_position       = std::make_unique<SupportPosition>();
                 support_position->player_id = global_config.player_id;
