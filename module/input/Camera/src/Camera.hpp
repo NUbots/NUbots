@@ -64,9 +64,9 @@ namespace module::input {
             booster::robot::ChannelPtr<sensor_msgs::msg::CameraInfo> info_channel;
 
             /// @brief Lens parameters
-            message::input::Image::Lens lens;
+            message::input::Image::Lens lens{};
             /// @brief Mutex for lens parameters
-            std::mutex lens_mutex;
+            std::mutex lens_mutex{};
             /// @brief Whether CameraInfo has ever arrived, so we can warn if the topic is absent.
             std::atomic<bool> have_camera_info{false};
             /// @brief Whether we have already warned about an out of range capture timestamp
@@ -74,19 +74,19 @@ namespace module::input {
         };
 
         /// @brief How stale a Hcw may be before it is dropped from the buffer.
-        std::atomic<std::chrono::milliseconds> hcw_buffer_duration{std::chrono::milliseconds(500)};
+        std::atomic<std::chrono::milliseconds> hcw_buffer_duration{std::chrono::milliseconds(0)};
         /// @brief How far a capture timestamp may be from our own clock before we distrust it.
-        std::atomic<std::chrono::milliseconds> max_clock_skew{std::chrono::milliseconds(1000)};
+        std::atomic<std::chrono::milliseconds> max_clock_skew{std::chrono::milliseconds(0)};
 
         /// @brief A list of camera contexts
-        std::vector<std::unique_ptr<CameraContext>> cameras;
+        std::vector<std::unique_ptr<CameraContext>> cameras{};
         /// @brief Whether the DDS channels have been created
         bool channels_created = false;
 
         /// @brief A mutex for sensor info.
-        std::mutex sensors_mutex;
+        std::mutex sensors_mutex{};
         /// @brief Recent world to camera transforms
-        std::deque<std::pair<NUClear::clock::time_point, Eigen::Isometry3d>> Hcws;
+        std::deque<std::pair<NUClear::clock::time_point, Eigen::Isometry3d>> Hcws{};
 
         /// @brief Handle a sensor_msgs/Image sample, converting and emitting it as an Image.
         /// @param ctx The context of the camera the sample came from
