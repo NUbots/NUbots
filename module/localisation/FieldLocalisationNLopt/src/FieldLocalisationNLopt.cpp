@@ -191,13 +191,14 @@ namespace module::localisation {
 
         on<Trigger<ResetFieldLocalisation>>().then([this] {
             log<INFO>("Resetting field localisation");
-            state             = cfg.initial_hypotheses[0];
-            filtered_state    = state;
-            first_measurement = true;
-            startup           = true;
-            last_reset        = NUClear::clock::now();
-            localised         = false;
-            num_accepted      = 0;
+            state              = cfg.initial_hypotheses[0];
+            filtered_state     = state;
+            last_certain_state = state;  // The pre-reset one is in the old odometry frame
+            first_measurement  = true;
+            startup            = true;
+            last_reset         = NUClear::clock::now();
+            localised          = false;
+            num_accepted       = 0;
             // While ground truth perception is on, Field comes from the simulator instead
             if (!localisation_reaction.enabled()) {
                 return;

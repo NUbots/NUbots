@@ -139,7 +139,7 @@ export class LocalisationView extends React.Component<LocalisationViewProps> {
             toggleFieldVisibility={this.toggleFieldVisibility}
             toggleRobotVisibility={this.toggleRobotVisibility}
             toggleBallVisibility={this.toggleBallVisibility}
-            toggleParticleVisibility={this.toggleParticleVisibility}
+            toggleHypothesesVisibility={this.toggleHypothesesVisibility}
             toggleGoalVisibility={this.toggleGoalVisibility}
             toggleFieldLinePointsVisibility={this.toggleFieldLinePointsVisibility}
             toggleCameraProjectionVisibility={this.toggleCameraProjectionVisibility}
@@ -173,7 +173,7 @@ export class LocalisationView extends React.Component<LocalisationViewProps> {
             toggleFieldVisibility={this.toggleFieldVisibility}
             toggleRobotVisibility={this.toggleRobotVisibility}
             toggleBallVisibility={this.toggleBallVisibility}
-            toggleParticleVisibility={this.toggleParticleVisibility}
+            toggleHypothesesVisibility={this.toggleHypothesesVisibility}
             toggleGoalVisibility={this.toggleGoalVisibility}
             toggleFieldLinePointsVisibility={this.toggleFieldLinePointsVisibility}
             toggleCameraProjectionVisibility={this.toggleCameraProjectionVisibility}
@@ -263,8 +263,8 @@ export class LocalisationView extends React.Component<LocalisationViewProps> {
     this.props.controller.toggleBallVisibility(this.props.model);
   };
 
-  private toggleParticleVisibility = () => {
-    this.props.controller.toggleParticlesVisibility(this.props.model);
+  private toggleHypothesesVisibility = () => {
+    this.props.controller.toggleHypothesesVisibility(this.props.model);
   };
 
   private toggleGoalVisibility = () => {
@@ -332,7 +332,7 @@ interface LocalisationMenuBarProps {
   toggleFieldVisibility(): void;
   toggleRobotVisibility(): void;
   toggleBallVisibility(): void;
-  toggleParticleVisibility(): void;
+  toggleHypothesesVisibility(): void;
   toggleGoalVisibility(): void;
   toggleFieldLinePointsVisibility(): void;
   toggleCameraProjectionVisibility(): void;
@@ -441,7 +441,7 @@ const LocalisationMenuBar = observer((props: LocalisationMenuBarProps) => {
         toggleFieldVisibility={props.toggleFieldVisibility}
         toggleRobotVisibility={props.toggleRobotVisibility}
         toggleBallVisibility={props.toggleBallVisibility}
-        toggleParticleVisibility={props.toggleParticleVisibility}
+        toggleHypothesesVisibility={props.toggleHypothesesVisibility}
         toggleGoalVisibility={props.toggleGoalVisibility}
         toggleFieldLinePointsVisibility={props.toggleFieldLinePointsVisibility}
         toggleCameraProjectionVisibility={props.toggleCameraProjectionVisibility}
@@ -507,7 +507,7 @@ const VisibilityPanel = observer((props: Omit<LocalisationMenuBarProps, "Menu">)
     {
       title: "Debug",
       buttons: [
-        { label: "Particles", isVisible: model.particlesVisible, onClick: props.toggleParticleVisibility },
+        { label: "Hypotheses", isVisible: model.hypothesesVisible, onClick: props.toggleHypothesesVisibility },
         {
           label: "Camera Projection",
           isVisible: model.cameraProjectionVisible,
@@ -611,7 +611,7 @@ const RobotComponents: React.FC<RobotRenderProps> = observer(({ robot, model }) 
       )}
 
       {model.fieldLinePointsVisible && <FieldPoints points={robot.rPFf} color={"blue"} size={0.02} />}
-      {model.particlesVisible && <FieldPoints points={robot.particles} color={"blue"} size={0.02} />}
+      {model.hypothesesVisible && <FieldPoints points={robot.hypotheses} color={"blue"} size={0.02} />}
 
       {model.ballVisible && robot.rBFf && <Ball position={robot.rBFf.toArray()} scale={robot.rBFf.z} />}
 
