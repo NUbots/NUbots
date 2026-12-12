@@ -106,6 +106,7 @@ export class ImageDecoder {
       case fourcc("BGGR"):
         return this.bayer(image, [1, 1]);
       case fourcc("RGB3"):
+      case fourcc("RGB8"): // Same layout as RGB3
         return this.dataTexture(image, RGBFormat);
       case fourcc("GREY"):
       case fourcc("GRAY"):

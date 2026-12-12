@@ -37,7 +37,7 @@ export enum ImageFormat {
   PJGR, // Permuted polarized color bayer
   PJGB, // Permuted polarized color bayer
   PJBG, // Permuted polarized monochrome bayer
-  RGB8, // Raw RGB color
+  RGB3, // Raw RGB color
   GREY, // Monochrome
   GRAY, // Monochrome
   Y8__, // Monochrome
