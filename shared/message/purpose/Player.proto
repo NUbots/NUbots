@@ -27,6 +27,7 @@ syntax = "proto3";
 
 package message.purpose;
 import "message/strategy/Who.proto";
+import "Vector.proto";
 
 /// To be used as a Director Task to request the robot acts as a field player (not goalie)
 message FieldPlayer {}
