@@ -36,10 +36,13 @@ calibration. Set `FieldDescription.yaml` to the field you are using. From the ro
 test/goalkeeper
 ```
 
-The test role selects the perception m200 policy. On an existing install, set
-`model_path: k1_goalkeeper_perception_m200.onnx` in `config/test/goalkeeper/Keep.yaml` and merge the
+The test role uses the original K1 walk with a lateral intercept command capped at 0.32 m/s.
+Start facing the pitch near the goal centre. A tracked incoming shot can trigger a side step;
+the keeper holds position between shots. The model uses the existing Keep observation layout.
+For an existing install, copy `k1_goalkeeper_intercept.onnx` beside the other keeper models,
+set `model_path: k1_goalkeeper_intercept.onnx` in `config/test/goalkeeper/Keep.yaml`, and merge the
 `fall_recovery_custom_only: true` and `tasks.fall_recovery_priority: 3` settings into
-`config/test/goalkeeper/Tester.yaml`. The ft m1200 baseline is available as `k1_goalkeeper.onnx`.
+`config/test/goalkeeper/Tester.yaml`. Perception m200 is available as `k1_goalkeeper_perception_m200.onnx` and ft m1200 as `k1_goalkeeper.onnx`.
 
 Launch with that relative path so the configuration loader selects `config/test/goalkeeper/`. The role starts
 in PREP. Tester requests Keep and the match LookAtBall / LookAround tasks after its startup delay. Check for
