@@ -14,7 +14,7 @@ This module is built when the subcontroller CMake flag is set to `Booster`. Usin
 ## Consumes
 
 - `message::booster::BoosterWalk` to send a walk velocity command to the robot.
-- `message::booster::BoosterHeadRot` to rotate the head.
+- `message::booster::BoosterHeadRot` to rotate the head in firmware-controlled modes. CUSTOM carries head targets in the serial joint packet.
 - `message::booster::BoosterKick` to trigger a kick.
 - `message::booster::BoosterVisualKick` to trigger a vision-guided kick.
 - `message::booster::BoosterGetUp` to trigger the get-up routine.

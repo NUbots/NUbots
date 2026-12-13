@@ -1,2 +1,7 @@
 # Controls the minimum log level that NUClear log will display
 log_level: INFO
+
+# PD gains for CUSTOM mode when the body task delegates head yaw and pitch to Look
+look_head:
+  kp: 10.0
+  kd: 0.5

@@ -10,17 +10,22 @@ Forwards servo commands from the Director to the Booster K1 via the Booster Robo
 Install `module::actuation::Servos` in the powerplant, and have a module that talks to the robot's low-level
 controller (e.g. the Booster IO module) consume `BoosterLowCmd`.
 
-Other modules request servo movement by emitting a `message::actuation::Servos` task. The command it carries is
-passed through unchanged, so any joint limiting or smoothing needs to happen before the task is emitted. The
-`Provide` runs at `Priority::HIGH` so commands reach the robot with minimal delay.
+Body skills emit a `message::actuation::Servos` task. Whole-body commands pass through directly.
+Look requests the existing `message::actuation::Head` resource with a yaw/pitch pair in ServoID order.
+The Director selects the active head task. The actuator sends its target to firmware walking modes via
+`BoosterHeadRot`. In CUSTOM, a serial body command with `head_from_task` gets the selected head target
+in SDK slots 0 and 1 using the `look_head` gains. Releasing Head clears that target. With no owner, the
+actuator uses measured head angles if available.
 
 ## Consumes
 
-- `message::actuation::Servos` as a Director task (via `Provide`)
+- `message::actuation::Servos` and `message::actuation::Head` as Director tasks
+- `message::input::Sensors` for measured head angles
 
 ## Emits
 
 - `message::booster::BoosterLowCmd`
+- `message::booster::BoosterHeadRot`
 
 ## Dependencies
 
