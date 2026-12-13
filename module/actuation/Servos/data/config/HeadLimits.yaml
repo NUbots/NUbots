@@ -1,0 +1,5 @@
+# Booster SDK RotateHead bounds in radians, ordered [yaw, downward-positive pitch].
+lower: [-0.785, -0.3]
+upper: [0.785, 1.0]
+# The K1 serial pitch joint has a smaller upper limit than RotateHead.
+serial_pitch_max: 0.855

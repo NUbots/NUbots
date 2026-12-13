@@ -40,7 +40,8 @@ namespace module::planning {
         struct Config {
             /// @brief How long to look at each search position
             double search_fixation_time = 0.0;
-            double max_speed            = 2.0;
+            /// @brief Peak angular speed of a waypoint transition (rad/s).
+            double max_speed = 0.0;
             /// @brief List of search positions for the search pattern
             std::vector<Eigen::Vector2d> search_positions{};
         } cfg;

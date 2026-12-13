@@ -34,6 +34,7 @@
 
 #include "extension/Configuration.hpp"
 
+#include "message/actuation/HeadLimits.hpp"
 #include "message/actuation/Servos.hpp"
 #include "message/behaviour/state/Stability.hpp"
 #include "message/behaviour/state/WalkState.hpp"
@@ -53,6 +54,7 @@ namespace module::skill {
 
     using extension::Configuration;
 
+    using message::actuation::HeadLimits;
     using message::behaviour::state::Stability;
     using message::behaviour::state::WalkState;
     using message::booster::BoosterHeadRot;
@@ -71,11 +73,6 @@ namespace module::skill {
 
         constexpr double PI     = 3.141592653589793;
         constexpr double TWO_PI = 6.283185307179586;
-
-        // Booster SDK RotateHead limits: pitch down-positive [-0.3, 1.0], yaw [-0.785, 0.785]
-        constexpr double HEAD_PITCH_MIN = -0.3;
-        constexpr double HEAD_PITCH_MAX = 1.0;
-        constexpr double HEAD_YAW_LIMIT = 0.785;
 
         // JointIndexK1 slots of the two head joints (masked in the observation, overridden
         // in the action -- the policy does not own the head at deployment)
@@ -162,10 +159,11 @@ namespace module::skill {
             last_mode = int(state.mode);
         });
 
-        on<Trigger<BoosterHeadRot>>().then([this](const BoosterHeadRot& head) {
-            head_target.x() = utility::math::clamp(-HEAD_YAW_LIMIT, head.rot.x(), HEAD_YAW_LIMIT);
-            head_target.y() = utility::math::clamp(HEAD_PITCH_MIN, head.rot.y(), HEAD_PITCH_MAX);
-        });
+        on<Trigger<BoosterHeadRot>, With<HeadLimits>>().then(
+            [this](const BoosterHeadRot& head, const HeadLimits& limits) {
+                head_target     = head.rot.cwiseMax(limits.lower).cwiseMin(limits.upper);
+                head_target.y() = std::min(head_target.y(), limits.serial_pitch_max);
+            });
 
         on<Start<WalkTask>>().then([this]() {
             // Never take the robot into CUSTOM with nothing to stream: with no LowCmd

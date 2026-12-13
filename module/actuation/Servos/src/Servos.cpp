@@ -28,9 +28,11 @@
 #include "Servos.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 #include "extension/Configuration.hpp"
 
+#include "message/actuation/HeadLimits.hpp"
 #include "message/actuation/Limbs.hpp"
 #include "message/actuation/Servos.hpp"
 #include "message/booster/BoosterHeadRot.hpp"
@@ -38,11 +40,13 @@
 #include "message/input/Sensors.hpp"
 
 #include "utility/input/ServoID.hpp"
+#include "utility/support/yaml_expression.hpp"
 
 namespace module::actuation {
 
     using extension::Configuration;
     using message::actuation::Head;
+    using message::actuation::HeadLimits;
     using message::booster::BoosterHeadRot;
     using message::booster::BoosterLowCmd;
     using message::input::Sensors;
@@ -59,7 +63,21 @@ namespace module::actuation {
             }
         });
 
-        on<Provide<Head>, Sync<Servos>>().then([this](const Head& head) {
+        on<Configuration, Sync<Servos>>("HeadLimits.yaml").then([this](const Configuration& config) {
+            auto limits              = std::make_unique<HeadLimits>();
+            limits->lower            = config["lower"].as<Eigen::Vector2d>();
+            limits->upper            = config["upper"].as<Eigen::Vector2d>();
+            limits->serial_pitch_max = config["serial_pitch_max"].as<double>();
+            if (!limits->lower.allFinite() || !limits->upper.allFinite()
+                || (limits->lower.array() >= limits->upper.array()).any() || !std::isfinite(limits->serial_pitch_max)
+                || limits->serial_pitch_max < limits->lower.y() || limits->serial_pitch_max > limits->upper.y()) {
+                log<ERROR>("Invalid K1 head limits in HeadLimits.yaml");
+                return;
+            }
+            emit(std::move(limits));
+        });
+
+        on<Provide<Head>, With<HeadLimits>, Sync<Servos>>().then([this](const Head& head, const HeadLimits& limits) {
             const auto yaw   = head.servos.find(ServoID::HEAD_YAW);
             const auto pitch = head.servos.find(ServoID::HEAD_PITCH);
             if (yaw == head.servos.end() || pitch == head.servos.end()) {
@@ -71,8 +89,7 @@ namespace module::actuation {
                 head_target.reset();
                 return;
             }
-            target.x() = std::clamp(target.x(), -0.785, 0.785);
-            target.y() = std::clamp(target.y(), -0.3, 1.0);
+            target      = target.cwiseMax(limits.lower).cwiseMin(limits.upper);
             head_target = target;
             // Firmware gait and existing walk adapters consume the Director-selected head target.
             // HardwareIO suppresses the RotateHead RPC in CUSTOM, which uses the joint packet.
@@ -81,8 +98,10 @@ namespace module::actuation {
 
         on<Stop<Head>, Sync<Servos>>().then([this] { head_target.reset(); });
 
-        on<Provide<ServosTask>, Optional<With<Sensors>>, Sync<Servos>, Priority::HIGH>().then(
-            [this](const ServosTask& servos, const std::shared_ptr<const Sensors>& sensors) {
+        on<Provide<ServosTask>, Optional<With<Sensors>>, Optional<With<HeadLimits>>, Sync<Servos>, Priority::HIGH>()
+            .then([this](const ServosTask& servos,
+                         const std::shared_ptr<const Sensors>& sensors,
+                         const std::shared_ptr<const HeadLimits>& limits) {
                 auto cmd = std::make_unique<BoosterLowCmd>(servos.command);
                 if (!servos.head_from_task) {
                     emit(std::move(cmd));
@@ -99,15 +118,15 @@ namespace module::actuation {
                     target.emplace(sensors->servo[ServoID::HEAD_YAW].present_position,
                                    sensors->servo[ServoID::HEAD_PITCH].present_position);
                 }
-                if (!target || !target->allFinite()) {
+                if (!limits || !target || !target->allFinite()) {
                     cmd->motor_cmd[0] = {};
                     cmd->motor_cmd[1] = {};
                     emit(std::move(cmd));
                     return;
                 }
-                target->x() = std::clamp(target->x(), -0.785, 0.785);
+                target->x() = std::clamp(target->x(), limits->lower.x(), limits->upper.x());
                 // The K1 serial pitch joint reaches its upper limit before the SDK RotateHead limit.
-                target->y() = std::clamp(target->y(), -0.3, 0.855);
+                target->y() = std::clamp(target->y(), limits->lower.y(), limits->serial_pitch_max);
                 for (int j = 0; j < 2; ++j) {
                     auto& motor = cmd->motor_cmd[j];
                     motor       = {};

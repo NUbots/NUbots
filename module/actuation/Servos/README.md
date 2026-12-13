@@ -17,6 +17,10 @@ The Director selects the active head task. The actuator sends its target to firm
 in SDK slots 0 and 1 using the `look_head` gains. Releasing Head clears that target. With no owner, the
 actuator uses measured head angles if available.
 
+`HeadLimits.yaml` defines the K1 yaw and pitch bounds and the serial pitch ceiling in radians.
+Servos publishes `message::actuation::HeadLimits` when this configuration loads or changes.
+Look, HardwareIO and SimK1Walk use these same limits.
+
 ## Consumes
 
 - `message::actuation::Servos` and `message::actuation::Head` as Director tasks

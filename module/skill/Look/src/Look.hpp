@@ -38,12 +38,17 @@ namespace module::skill {
     private:
         /// @brief Stores configuration values
         struct Config {
-            double smoothing_factor = 0.1;
-            double max_speed        = 3.0;
+            /// @brief Fraction of the remaining angular error applied per nominal update.
+            double smoothing_factor = 0.0;
+            /// @brief Maximum combined yaw and pitch speed for smooth requests (rad/s).
+            double max_speed = 0.0;
         } cfg;
 
+        /// @brief Most recently commanded yaw and pitch (rad).
         Eigen::Vector2d commanded = Eigen::Vector2d::Zero();
+        /// @brief Time of the last command in the active Look task.
         NUClear::clock::time_point last_update{};
+        /// @brief Whether the active task has sampled its initial head position.
         bool initialised = false;
 
     public:

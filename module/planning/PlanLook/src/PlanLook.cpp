@@ -42,30 +42,29 @@
 namespace module::planning {
 
     using extension::Configuration;
+    using extension::behaviour::RunState;
+    using message::input::Sensors;
     using message::planning::LookAround;
     using message::skill::Look;
-    using utility::support::Expression;
+    using utility::input::ServoID;
+    using utility::support::resolve_expression;
 
     PlanLook::PlanLook(std::unique_ptr<NUClear::Environment> environment) : BehaviourReactor(std::move(environment)) {
 
-        using extension::behaviour::RunState;
-        using message::input::Sensors;
-        using utility::input::ServoID;
-
         on<Configuration, Sync<PlanLook>>("PlanLook.yaml").then([this](const Configuration& config) {
             log_level = config["log_level"].as<NUClear::LogLevel>();
-            Config next;
-            next.search_fixation_time = config["search_fixation_time"].as<double>();
-            next.max_speed            = config["max_speed"].as<double>(2.0);
-            for (const auto& position : config["search_positions"].config) {
-                next.search_positions.push_back(position.as<Expression>());
-            }
-            if (next.search_positions.empty() || !(next.max_speed > 0.0) || !(next.search_fixation_time >= 0.0)) {
-                log<ERROR>("Invalid head search positions, speed or fixation time");
-                return;
-            }
-            cfg       = std::move(next);
+            cfg       = {.search_fixation_time = config["search_fixation_time"].as<double>(),
+                         .max_speed            = config["max_speed"].as<double>(2.0),
+                         .search_positions     = resolve_expression<Eigen::Vector2d>(config["search_positions"].config)};
             searching = false;
+            if (cfg.search_positions.empty() || !std::isfinite(cfg.max_speed) || cfg.max_speed <= 0.0
+                || !std::isfinite(cfg.search_fixation_time) || cfg.search_fixation_time < 0.0
+                || !std::all_of(cfg.search_positions.begin(), cfg.search_positions.end(), [](const auto& position) {
+                       return position.allFinite();
+                   })) {
+                log<WARN>("Head search disabled until valid waypoints, speed and fixation time are configured");
+                cfg.search_positions.clear();
+            }
         });
 
         on<Start<LookAround>, Sync<PlanLook>>().then([this] { searching = false; });

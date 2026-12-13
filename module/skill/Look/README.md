@@ -16,6 +16,7 @@ Include `skill::Look` and `actuation::Servos` in the K1 role.
 
 ## Consumes
 
+- `message::actuation::HeadLimits` published by Servos from `HeadLimits.yaml`.
 - `message::skill::Look` A Task requesting to look in a direction, containing the vector `rPCt` (camera to
   target, in torso space) and a `smooth` flag.
 
