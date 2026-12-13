@@ -1,0 +1,3 @@
+# NUSim ignores the firmware GetUp() RPC, so the policy runs for every fall rather than waiting forever on a firmware
+# get-up that never comes. The policy is only trained face down, so other falls may not recover.
+firmware_fallback: false

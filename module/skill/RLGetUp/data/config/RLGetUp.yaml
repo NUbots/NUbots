@@ -1,0 +1,119 @@
+log_level: INFO
+
+# mjlab K1 get-up-from-front policy (task Mjlab-Get-Up-Front-Booster-K1, mjlab branch get-up-front, commit 79bc5df4,
+# W&B run mpunch-nubots/k1-rl-walk/le4eeu9i, checkpoint model_19999.pt). The ONNX takes one observation [1, 66] and gives [1, 20] actions, and normalises the observation
+# itself. The module refuses a graph whose sizes do not match the contract configured here, see README.md.
+model_path: "k1_getup_mjlab.onnx"
+
+# Inference device: cpu, or gpu (TensorRT, falling back to cpu). The policy is a small MLP, so cpu is enough.
+device: cpu
+
+# JointIndexK1 indices the policy observes and acts on, in policy order: everything but the head
+policy_joints: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+
+# The policy was only trained face down. Projected gravity x (torso frame) is +1 lying face down, 0 upright.
+face_down_gravity_x: 0.7
+# Hand other falls to the firmware get-up. Turn off where there is no firmware get-up (NUSim), and the policy runs
+# for every fall.
+firmware_fallback: true
+
+# Training episodes are 10 s. Past this without standing, the policy restarts from a fresh state.
+episode_timeout: 10.0
+
+# The get-up is done once the robot is upright (tilt below upright_angle, rad), both knees are flexed less than
+# knee_extended_angle (rad, standing is 0.8, mid-rise is well above) and the gyro norm is below settled_gyro (rad/s),
+# all held for upright_time (s).
+standing:
+  upright_angle: 0.35
+  knee_extended_angle: 1.0
+  settled_gyro: 0.5
+  upright_time: 1.0
+
+# All joint arrays are in JointIndexK1 order: head (2), left arm (4), right arm (4), left leg (6), right leg (6)
+
+# Training-time gains, from the mjlab K1 actuators. The head is held at default_pose with its gains, as in training.
+kp: [4, 4, 10, 10, 10, 10, 10, 10, 10, 10, 80, 80, 80, 80, 50, 50, 80, 80, 80, 80, 50, 50]
+kd: [0.25, 0.25, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 2, 2, 4, 4, 4, 4, 2, 2]
+
+# 0.25 * effort_limit / kp. The head entries are unused, as the head is not a policy joint.
+action_scale_joint:
+  [
+    0.375,
+    0.375,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.2125,
+    0.2375,
+    0.1196875,
+    0.35,
+    0.1915,
+    0.1915,
+    0.2125,
+    0.2375,
+    0.1196875,
+    0.35,
+    0.1915,
+    0.1915,
+  ]
+
+# Training keyframe (mjlab K1 HOME_KEYFRAME)
+default_pose: [0, 0, 0, -1.4, 0, -0.4, 0, 1.4, 0, 0.4, -0.4, 0, 0, 0.8, -0.4, 0, -0.4, 0, 0, 0.8, -0.4, 0]
+
+# Joint ranges the commanded position is clamped to: the mjlab k1.xml ranges. These are wider than the walk's, as
+# getting up needs the full hip and knee range.
+joint_lower:
+  [
+    -1.000,
+    -0.349,
+    -2.950,
+    -1.740,
+    -1.900,
+    -2.250,
+    -2.950,
+    -1.570,
+    -1.900,
+    -0.780,
+    -3.000,
+    -0.380,
+    -1.000,
+    0.000,
+    -0.870,
+    -0.345,
+    -3.000,
+    -1.570,
+    -1.000,
+    0.000,
+    -0.870,
+    -0.345,
+  ]
+joint_upper:
+  [
+    1.000,
+    0.855,
+    1.200,
+    1.570,
+    1.900,
+    0.780,
+    1.200,
+    1.740,
+    1.900,
+    2.250,
+    2.210,
+    1.570,
+    1.000,
+    2.350,
+    0.345,
+    0.345,
+    2.210,
+    0.380,
+    1.000,
+    2.350,
+    0.345,
+    0.345,
+  ]
