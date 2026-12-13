@@ -1,0 +1,9 @@
+# SRIF's inputs only; Stability is re-derived by tools::PlaybackStability
+playback_mode: SEQUENTIAL
+
+messages:
+  message.platform.RawSensors: false
+  message.input.Image: false
+  message.input.Sensors: true
+  message.vision.BoundingBoxes: true
+  message.localisation.ResetFieldLocalisation: true

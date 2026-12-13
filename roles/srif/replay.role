@@ -1,0 +1,19 @@
+# Replays recorded Sensors and BoundingBoxes through FieldLocalisationSRIF and prints each Field, for `./b srif`.
+# Usage: ./b run srif/replay <recording>.nbs
+nuclear_role(
+  # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First and without it many roles do not run
+  extension::FileWatcher # Watches configuration files for changes
+  support::SignalCatcher # Allows for graceful shutdown
+  support::logging::ConsoleLogHandler # `log()` calls show in the console filtered for log level
+  # Configuration
+  support::configuration::GlobalConfig
+  support::configuration::SoccerConfig # Field description
+  # Stability cannot be recorded, so re-derive it from Sensors
+  tools::PlaybackStability
+  # Localisation
+  localisation::FieldLocalisationSRIF
+  tools::SRIFReplayDump
+  # Playback
+  tools::NBSPlayback
+  nbs::Player
+)
