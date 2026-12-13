@@ -114,7 +114,7 @@ reset.
 Everything else is a constant in `struct Config` (`FieldLocalisationSRIF.hpp`) and
 `SystemLocalisation::Parameters`.
 
-The yaml values were tuned in NUSim.
+The yaml values were tuned on a K1 against lab motion capture and checked against NUSim ground truth.
 
 **How far each sensor is trusted** — noise std devs; bigger means weighed less
 
