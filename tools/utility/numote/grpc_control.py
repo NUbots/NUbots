@@ -1,3 +1,29 @@
+#
+# MIT License
+#
+# Copyright (c) 2026 NUbots
+#
+# This file is part of the NUbots codebase.
+# See https://github.com/NUbots/NUbots for further info.
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
 """
 Body (joystick) and head control over the gRPC channel the phone app uses (no Booster SDK / DDS needed).
 
@@ -65,6 +91,7 @@ class Sender(threading.Thread):
     def __init__(self, target, rate, timeout):
         super().__init__(daemon=True)
         import grpc
+
         self.dt = 1.0 / rate
         self.timeout = timeout
         self.lock = threading.Lock()
@@ -94,8 +121,7 @@ class Sender(threading.Thread):
 
     def _create_channel(self):
         channel = self.grpc.insecure_channel(self.target)
-        call = channel.unary_unary(
-            METHOD, request_serializer=lambda b: b, response_deserializer=lambda b: b)
+        call = channel.unary_unary(METHOD, request_serializer=lambda b: b, response_deserializer=lambda b: b)
         return channel, call
 
     @staticmethod
@@ -257,8 +283,9 @@ class Sender(threading.Thread):
                 try:
                     future = self.call.future(joystick_message(x, y, z), timeout=self.timeout)
                     future.add_done_callback(
-                        lambda result, started=started_at, token=generation:
-                            self._active_call_done(result, started, token)
+                        lambda result, started=started_at, token=generation: self._active_call_done(
+                            result, started, token
+                        )
                     )
                 except Exception as e:
                     self._active_call_submit_failed(started_at, e, generation)
@@ -326,14 +353,14 @@ class GrpcHead(threading.Thread):
     def __init__(self, target, timeout=1.0):
         super().__init__(daemon=True)
         import grpc
+
         self.timeout = timeout
         self.repeat = float(os.environ.get("NUMOTE_HEAD_REPEAT_S", "0.2"))
         self.yaw_field = int(os.environ.get("NUMOTE_HEAD_YAW_FIELD", "1"))
         self.yaw_sign = int(os.environ.get("NUMOTE_HEAD_YAW_SIGN", "-1"))
         self.pitch_sign = int(os.environ.get("NUMOTE_HEAD_PITCH_SIGN", "-1"))
         self.channel = grpc.insecure_channel(target)
-        self.call = self.channel.unary_unary(
-            METHOD, request_serializer=lambda b: b, response_deserializer=lambda b: b)
+        self.call = self.channel.unary_unary(METHOD, request_serializer=lambda b: b, response_deserializer=lambda b: b)
         self.lock = threading.Lock()
         self.dir = (0, 0)
         self.running = True

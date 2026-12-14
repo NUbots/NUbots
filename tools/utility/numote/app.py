@@ -1,3 +1,29 @@
+#
+# MIT License
+#
+# Copyright (c) 2026 NUbots
+#
+# This file is part of the NUbots codebase.
+# See https://github.com/NUbots/NUbots for further info.
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
 import asyncio
 import base64
 import math
@@ -41,11 +67,13 @@ ROOT = Path(__file__).resolve().parents[3]  # repository root
 ASSETS = Path(__file__).resolve().parent / "assets"
 SETTINGS_PATH = ROOT / ".numote_settings.json"
 
+
 def load_settings():
     try:
         return json.loads(SETTINGS_PATH.read_text())
     except (OSError, ValueError):
         return {}
+
 
 def save_settings(**changes):
     try:
@@ -53,14 +81,15 @@ def save_settings(**changes):
     except OSError as e:
         print(f"couldn't save settings: {e}")
 
+
 settings = load_settings()
-robot_ip = "" # empty for now
+robot_ip = ""  # empty for now
 if not robot_ip:
     robot_ip = str(settings.get("ip", ""))  # reconnect to the last robot used
-ip_list = [] # this is the list of discovered Robot IPs
+ip_list = []  # this is the list of discovered Robot IPs
 
-video_stream_port = 51111 # this seems to be standard for the Boosters.
-discovery_port = 9000 # found with WireShark
+video_stream_port = 51111  # this seems to be standard for the Boosters.
+discovery_port = 9000  # found with WireShark
 KICK_ACTION = os.environ.get("NUMOTE_KICK_ACTION", "kick")
 DEFAULT_AGENT_ID = "com.boosterobotics.default"
 SOCCER_AGENT_ID = "com.boosterobotics.soccer"
@@ -99,18 +128,28 @@ bridge_status = ""  # progress of the SSH deploy and start, shown in the header
 state = {
     "jpeg": {cam: None for cam in CAMERAS},
     "count": {cam: 0 for cam in CAMERAS},
-    "depth": None, "depth_count": 0,  # raw 16-bit depth PNG
-    "depth_view": None, "depth_view_count": -1,  # its colormapped JPEG, made on demand
-    "detections": [], "detections_count": 0,  # [{label, confidence, box: [xmin, ymin, xmax, ymax]}]
-    "battery": None, "waving": False, "chasing": False, "kicking": False, "walking": False,
-    "status": None, "status_at": 0.0,  # latest decoded status (id 10000) message, see extract_status
+    "depth": None,
+    "depth_count": 0,  # raw 16-bit depth PNG
+    "depth_view": None,
+    "depth_view_count": -1,  # its colormapped JPEG, made on demand
+    "detections": [],
+    "detections_count": 0,  # [{label, confidence, box: [xmin, ymin, xmax, ymax]}]
+    "battery": None,
+    "waving": False,
+    "chasing": False,
+    "kicking": False,
+    "walking": False,
+    "status": None,
+    "status_at": 0.0,  # latest decoded status (id 10000) message, see extract_status
 }
 recording_status = "Not recording"
 recording_active = False
 recording_started_at = 0.0  # monotonic time the current recording began
 recording_stopping = False
 recording_lock = threading.Lock()
-video_recorders = {}  # "left" | "right" | "detections" -> VideoRecorder, "depth" -> DepthRecorder, "detections_log" -> DetectionLog
+video_recorders = (
+    {}
+)  # "left" | "right" | "detections" -> VideoRecorder, "depth" -> DepthRecorder, "detections_log" -> DetectionLog
 
 sender = None
 discovery_sock = None
@@ -130,7 +169,7 @@ button_actions = {
     4: ("Y", lambda: send_action("get_up")),
     3: ("X", lambda: toggle_wave()),
     1: ("B", lambda: send_soccer_kick()),
-    10: ("Back", lambda: send_robot_mode(1)),   # STAND
+    10: ("Back", lambda: send_robot_mode(1)),  # STAND
     11: ("Start", lambda: send_robot_mode(2)),  # WALK
 }
 controller_button_actions = {
@@ -150,8 +189,13 @@ switch_controller_button_actions = {
 }
 # keyed by printed button name; the Switch dict relabels so a name means the same action on every layout
 action_descriptions = {
-    "A": "Random dance", "B": "Kick", "X": "Toggle wave",
-    "Y": "Get up", "RB": "Toggle chase", "Back": "Stand", "Start": "Walk",
+    "A": "Random dance",
+    "B": "Kick",
+    "X": "Toggle wave",
+    "Y": "Get up",
+    "RB": "Toggle chase",
+    "Back": "Stand",
+    "Start": "Walk",
 }
 # printed face button -> position on the pad; Switch swaps A/B and X/Y relative to Xbox
 face_slots = {
@@ -159,8 +203,24 @@ face_slots = {
     "switch": {"X": "north", "A": "east", "B": "south", "Y": "west"},
 }
 pad_labels = {
-    "sdl": {"title": "Xbox / standard gamepad", "lt": "LT", "rt": "RT", "lb": "LB", "rb": "RB", "back": "Back", "start": "Start"},
-    "switch": {"title": "Nintendo Switch controller", "lt": "ZL", "rt": "ZR", "lb": "L", "rb": "R", "back": "Minus", "start": "Plus"},
+    "sdl": {
+        "title": "Xbox / standard gamepad",
+        "lt": "LT",
+        "rt": "RT",
+        "lb": "LB",
+        "rb": "RB",
+        "back": "Back",
+        "start": "Start",
+    },
+    "switch": {
+        "title": "Nintendo Switch controller",
+        "lt": "ZL",
+        "rt": "ZR",
+        "lb": "L",
+        "rb": "R",
+        "back": "Minus",
+        "start": "Plus",
+    },
 }
 raw_mode_buttons = {10, 11}
 controller_mode_buttons = {pygame.CONTROLLER_BUTTON_BACK, pygame.CONTROLLER_BUTTON_START}
@@ -171,8 +231,9 @@ record_combo_stage = 0
 left_trigger_was_pressed = False
 right_trigger_was_pressed = False
 
-SCP_LOCATION = "" # place we SCP the bridge to; empty = remote user's home directory
+SCP_LOCATION = ""  # place we SCP the bridge to; empty = remote user's home directory
 ROBOT_SSH_USER = os.environ.get("NUMOTE_ROBOT_SSH_USER", "booster")
+
 
 class VideoRecorder:
     FPS = 30
@@ -194,11 +255,33 @@ class VideoRecorder:
         self.error = None
         self.process = subprocess.Popen(
             [
-                ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
-                "-f", "image2pipe", "-framerate", str(self.FPS), "-vcodec", "mjpeg", "-i", "pipe:0",
-                "-an", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
-                "-c:v", "libx264", "-preset", "ultrafast", "-crf", "12",
-                "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(self.path),
+                ffmpeg,
+                "-y",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-f",
+                "image2pipe",
+                "-framerate",
+                str(self.FPS),
+                "-vcodec",
+                "mjpeg",
+                "-i",
+                "pipe:0",
+                "-an",
+                "-vf",
+                "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "ultrafast",
+                "-crf",
+                "12",
+                "-pix_fmt",
+                "yuv420p",
+                "-movflags",
+                "+faststart",
+                str(self.path),
             ],
             stdin=subprocess.PIPE,
             stdout=subprocess.DEVNULL,
@@ -278,6 +361,7 @@ class VideoRecorder:
             raise RuntimeError(self.error)
         return self.path
 
+
 class DepthRecorder:
     """Saves each raw 16-bit depth PNG untouched as depth/<milliseconds since recording started>.png."""
 
@@ -314,8 +398,10 @@ class DepthRecorder:
             raise RuntimeError(self.error)
         return self.path
 
+
 class DetectionLog:
     """One JSON line per detections message: seconds since recording started, plus the objects."""
+
     dropped_frames = 0
 
     def __init__(self, output_dir):
@@ -336,6 +422,7 @@ class DetectionLog:
             self.file.close()
         return self.path
 
+
 def stop_recorders(recorders):
     """Stop every recorder; returns (saved descriptions, error descriptions)."""
     saved, errors = [], []
@@ -348,8 +435,10 @@ def stop_recorders(recorders):
             errors.append(f"{recorder.path.name}: {e}")
     return saved, errors
 
+
 def recordings_dir():
     return Path(os.environ.get("NUMOTE_RECORDING_DIR", ROOT / "recordings"))
+
 
 def open_recordings_folder():
     """Opens the folder on the machine running this script."""
@@ -359,6 +448,7 @@ def open_recordings_folder():
         subprocess.Popen(["xdg-open", str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError as e:
         notify(f"Couldn't open {path}: {e}", type="negative")
+
 
 def toggle_video_recording():
     global video_recorders, recording_status, recording_active, recording_started_at, recording_stopping
@@ -411,20 +501,31 @@ def toggle_video_recording():
             recording_stopping = False
             recording_active = False
 
+
 def add_recording_frame(name, frame):
     with recording_lock:
         recorder = video_recorders.get(name)
     if recorder:
         recorder.add_frame(frame)
 
+
 def draw_detections(jpeg, detections):
     image = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR)
     for d in detections:
         x0, y0, x1, y1 = d["box"]
         cv2.rectangle(image, (x0, y0), (x1, y1), DETECTION_BGR, 2)
-        cv2.putText(image, f'{d["label"]} {d["confidence"]:.0f}%', (x0, max(y0 - 4, 12)),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.45, DETECTION_BGR, 1, cv2.LINE_AA)
+        cv2.putText(
+            image,
+            f'{d["label"]} {d["confidence"]:.0f}%',
+            (x0, max(y0 - 4, 12)),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.45,
+            DETECTION_BGR,
+            1,
+            cv2.LINE_AA,
+        )
     return cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 98])[1].tobytes()
+
 
 def add_detections_frame(jpeg):
     with recording_lock:
@@ -432,11 +533,13 @@ def add_detections_frame(jpeg):
     if recorder:  # drawn only while recording, since it costs a decode and re-encode per frame
         recorder.add_frame(draw_detections(jpeg, state["detections"]))
 
+
 def add_detections_record(objects):
     with recording_lock:
         log = video_recorders.get("detections_log")
     if log:
         log.add(objects)
+
 
 def on_frame(cam, jpeg):
     state["jpeg"][cam] = jpeg
@@ -445,12 +548,15 @@ def on_frame(cam, jpeg):
     if cam == CAMERAS[0]:
         add_detections_frame(jpeg)
 
+
 def depth_wanted():
     """Whether to ask the bridge for depth, its costliest stream: only for a DEPTH view or a recording."""
     return recording_active or time.monotonic() - depth_wanted_at < 2.0
 
+
 def relay_active():
     return time.monotonic() - relay_frame_at < 2.0
+
 
 def connection_summary():
     """(Quasar colour, text) for the header status line."""
@@ -463,21 +569,25 @@ def connection_summary():
     stream = "video only" if state["jpeg"][CAMERAS[0]] else "no video yet"
     return colour, f"{robot_ip}: {stream} - {status}"
 
+
 BUBBLES = {  # connection_summary colour -> (icon, style); the colours match the notification toasts
     "grey-6": ("videocam_off", "background: #323232; color: #fff"),
     "amber-5": ("hourglass_top", "background: #f2c037; color: #000"),
     "red-5": ("error", "background: #c10015; color: #fff"),
 }
 
+
 def robot_alive():
     """True while the robot's connection is delivering data."""
     return bool(robot_ip) and (relay_active() or time.monotonic() - state.get("seen", 0.0) < 6.0)
+
 
 def stream_row(name, seen_key):
     """A relay stream is live while messages keep arriving; an empty detections list still counts."""
     if time.monotonic() - state.get(seen_key, 0.0) < 5.0:
         return (name, "green-5", "Receiving")
     return (name, "amber-5", "Waiting for data" if relay_active() else "Needs the bridge")
+
 
 def connection_rows():
     """(label, Quasar colour, text) for each link, shown in the robot menu."""
@@ -512,27 +622,35 @@ def connection_rows():
         stream_row("Detections", "detections_seen"),
     ]
 
+
 def robot_icon_props():
     colour = connection_summary()[0]
     return f"icon=smart_toy color={'grey-7' if colour == 'grey-6' else colour}"
 
+
 def controller_icon_props():
     connected = controller_layout != "none"
-    return f"icon={'sports_esports' if connected else 'videogame_asset_off'} color={'green-5' if connected else 'grey-7'}"
+    return (
+        f"icon={'sports_esports' if connected else 'videogame_asset_off'} color={'green-5' if connected else 'grey-7'}"
+    )
+
 
 def set_speed_limit(percent):
     global max_mag, max_yaw
     max_mag = max_yaw = percent / 100
     save_settings(speed=percent)
 
+
 def notify(message, **kwargs):
     ui.notify(message, position="top", **kwargs)
+
 
 def clear_frames(cameras):
     for cam in cameras:
         if state["jpeg"][cam]:
             state["jpeg"][cam] = None
             state["count"][cam] += 1
+
 
 def clear_relay_streams():
     if state["depth"]:
@@ -541,6 +659,7 @@ def clear_relay_streams():
     if state["detections"]:
         state["detections"] = []
         state["detections_count"] += 1
+
 
 def colormap_depth(png):
     depth = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_UNCHANGED)
@@ -554,19 +673,23 @@ def colormap_depth(png):
         colored[~valid] = 0
     return cv2.imencode(".jpg", colored, [cv2.IMWRITE_JPEG_QUALITY, 90])[1].tobytes()
 
+
 def depth_view_jpeg():
     if state["depth_view_count"] != state["depth_count"]:
         state["depth_view"] = colormap_depth(state["depth"]) if state["depth"] else None
         state["depth_view_count"] = state["depth_count"]
     return state["depth_view"]
 
+
 def detections_svg(detections):
     """Boxes and labels in image pixels; the overlay's viewport has the image's dimensions."""
     return "".join(
         f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" fill="none" stroke="#FFAE00" stroke-width="2"/>'
         f'<text x="{x0}" y="{max(y0 - 3, 10)}" fill="#FFAE00" font-size="12">{html.escape(d["label"])} {d["confidence"]:.0f}%</text>'
-        for d in detections for x0, y0, x1, y1 in [d["box"]]
+        for d in detections
+        for x0, y0, x1, y1 in [d["box"]]
     )
+
 
 async def relay_loop(ip):
     """Both head cameras from k1_camera_relay.py running on the robot."""
@@ -612,8 +735,10 @@ async def relay_loop(ip):
                 writer.close()
         await asyncio.sleep(2)
 
+
 def trigger_pressed(value):
     return value > (0.5 if abs(value) <= 1 else 16384)
+
 
 def mapping_html():
     """Controller mapping for the connected layout; built only from the constants above."""
@@ -661,8 +786,7 @@ def mapping_html():
             f"<polyline class='leader' points='{ax},{ay + 10} {ax},272 {mx},294'/>"
             f"<circle class='dot' cx='{ax}' cy='{ay}' r='3'/>"
             f"<rect class='pill' x='{mx - w / 2}' y='294' width='{w}' height='22' rx='11'/>"
-            f"<text class='cap' x='{mx}' y='305' dy='.35em'>{title}</text>"
-            + desc_lines(text, mx, 333, "middle")
+            f"<text class='cap' x='{mx}' y='305' dy='.35em'>{title}</text>" + desc_lines(text, mx, 333, "middle")
         )
 
     face_offsets = {"north": (0, -24), "east": (24, 0), "south": (0, 24), "west": (-24, 0)}
@@ -712,6 +836,7 @@ def mapping_html():
       {below(405, 170, 495, labels['start'], desc['Start'])}
     </svg>"""
 
+
 def shutdown_video_recording():
     global video_recorders, recording_active, recording_stopping
     with recording_lock:
@@ -729,6 +854,7 @@ def shutdown_video_recording():
         with recording_lock:
             recording_stopping = False
 
+
 def start_head(ip):
     global head
     if head:
@@ -736,10 +862,12 @@ def start_head(ip):
     head = GrpcHead(f"{ip}:50051")
     head.start()
 
+
 def start_pad():
     pygame.display.init()
     pygame.joystick.init()
     sdl_controller.init()
+
 
 def poll_pad():
     """Read the controller through SDL and drive the robot."""
@@ -765,9 +893,9 @@ def poll_pad():
         is_switch_layout = "nintendo switch" in pad.get_name().lower()
         controller_layout = "raw" if controller is None else "switch" if is_switch_layout else "sdl"
         mapping_status = (
-            "SDL Switch face labels" if controller and is_switch_layout else
-            "SDL mapping" if controller else
-            "raw button mapping"
+            "SDL Switch face labels"
+            if controller and is_switch_layout
+            else "SDL mapping" if controller else "raw button mapping"
         )
         controller_status = f"{pad.get_name()} ({mapping_status})"
         print(f"controller connected: {controller_status}")
@@ -887,6 +1015,7 @@ def poll_pad():
     else:
         sender.release_yaw()
 
+
 def start_sender(ip):
     global sender
     if sender:
@@ -895,6 +1024,7 @@ def start_sender(ip):
     sender = Sender(f"{ip}:50051", 50, 1.0)
     sender.start()
     start_head(ip)
+
 
 def extract_battery(msg: bytes):
     """Return battery value from a status (id 10000) message, or None."""
@@ -912,6 +1042,7 @@ def extract_battery(msg: bytes):
     except Exception:
         pass
     return None
+
 
 def decode_value(wt, v, depth=0):
     """Best-effort protobuf value for display: int, float, str, or a nested [(field, value)] list."""
@@ -934,12 +1065,15 @@ def decode_value(wt, v, depth=0):
             pass
     return f"<{len(v)} bytes>"
 
+
 def format_value(v):
     if isinstance(v, list):
         return "{ " + ", ".join(f"{n}: {format_value(x)}" for n, x in v) + " }"
     return str(v)
 
+
 MOTOR_NAME_PREFIX = re.compile(r"^A+(?=[A-Z][a-z])")  # firmware quirk: "AAHead_Yaw", "ALeft_Shoulder_Pitch"
+
 
 def extract_status(msg: bytes):
     """Decode a status (id 10000) message into sections for the /status page, or None.
@@ -964,12 +1098,14 @@ def extract_status(msg: bytes):
             if num == 2:
                 status["info"] = fields
             elif num == 3:
-                status["motors"].append({
-                    "name": MOTOR_NAME_PREFIX.sub("", str(f.get(1, "?"))),
-                    "index": f.get(2, 0),  # proto3 leaves out a zero index
-                    "online": f.get(3) == 1 and 4 in f,
-                    "temp": f.get(4),
-                })
+                status["motors"].append(
+                    {
+                        "name": MOTOR_NAME_PREFIX.sub("", str(f.get(1, "?"))),
+                        "index": f.get(2, 0),  # proto3 leaves out a zero index
+                        "online": f.get(3) == 1 and 4 in f,
+                        "temp": f.get(4),
+                    }
+                )
             elif num == 4:
                 status["imu"] = {"name": str(f.get(1, "IMU")), "responding": f.get(3) == 1}
             elif num == 6:
@@ -981,9 +1117,11 @@ def extract_status(msg: bytes):
     except Exception:
         return None
 
+
 def run_button_action(action, name, detected_at):
 
     action()
+
 
 def _recv_exact(sock, size):
     data = bytearray()
@@ -993,6 +1131,7 @@ def _recv_exact(sock, size):
             raise ConnectionError("robot closed the connection before sending the full response")
         data.extend(chunk)
     return bytes(data)
+
 
 def _send_robot_request(msg, label):
     if not robot_ip:
@@ -1011,7 +1150,9 @@ def _send_robot_request(msg, label):
 
     try:
         response = json.loads(response_text)
-        succeeded = isinstance(response, dict) and response.get("success", True) is not False and not response.get("error")
+        succeeded = (
+            isinstance(response, dict) and response.get("success", True) is not False and not response.get("error")
+        )
     except json.JSONDecodeError:
         succeeded = False
     print(
@@ -1022,6 +1163,7 @@ def _send_robot_request(msg, label):
     )
     print(response_text)
     return succeeded
+
 
 def send_action(action: str, value: int = 0, agent: str = "com.boosterobotics.default"):
     """Send an agent button press. Returns True if the robot answered."""
@@ -1035,6 +1177,7 @@ def send_action(action: str, value: int = 0, agent: str = "com.boosterobotics.de
     }
     return _send_robot_request(msg, f"action {action} agent={agent}")
 
+
 def signed_relay_request(command):
     """A request line body the bridge's robot-action port accepts, signed with STRONG_KICK_TOKEN."""
     timestamp = int(time.time())
@@ -1045,6 +1188,7 @@ def signed_relay_request(command):
         hashlib.sha256,
     ).hexdigest()
     return {"command": command, "timestamp": timestamp, "nonce": nonce, "signature": signature}
+
 
 class VrHeadFollower(threading.Thread):
     """Points the robot's head where the VR headset looks, through the bridge's head_stream.
@@ -1075,8 +1219,10 @@ class VrHeadFollower(threading.Thread):
         """From the headset: yaw positive left, pitch positive up, radians from straight ahead."""
         with self.lock:
             # RotateHead pitch is positive down, so the headset's pitch flips
-            self.target = (max(-self.YAW_LIMIT, min(self.YAW_LIMIT, yaw)),
-                           max(self.PITCH_MIN, min(self.PITCH_MAX, -pitch)))
+            self.target = (
+                max(-self.YAW_LIMIT, min(self.YAW_LIMIT, yaw)),
+                max(self.PITCH_MIN, min(self.PITCH_MAX, -pitch)),
+            )
             self.updated_at = time.monotonic()
             self.follow = follow
 
@@ -1145,8 +1291,10 @@ class VrHeadFollower(threading.Thread):
                 self._close(f"connection lost: {e}")
                 self.retry_at = time.monotonic() + 2
 
+
 vr_head_follower = VrHeadFollower()
 vr_head_follower.start()
+
 
 def send_relay_command(command):
     label = {"shoot": "Strong Kick", "dance": "Random Dance", "dangerous_dance": "Dangerous Dance"}[command]
@@ -1184,6 +1332,7 @@ def send_strong_kick():
     print("Strong Kick accepted")
     return True
 
+
 def confirm_bridge_with_robot(robot_ip):
     """Compare the local bridge's checksum with the robot's copy.
 
@@ -1197,14 +1346,16 @@ def confirm_bridge_with_robot(robot_ip):
     # compute the checksum of the bridge we have on file (presumed to be latest)
     bridge_path = Path(__file__).with_name("NUmote_bridge.py")
     with open(bridge_path, "rb") as f:
-        local_checksum = hashlib.file_digest(f, "sha256").hexdigest() # SHA256 seems alright
+        local_checksum = hashlib.file_digest(f, "sha256").hexdigest()  # SHA256 seems alright
     bridge_hashes["local"] = local_checksum[:8]
 
     remote_path = posixpath.join(SCP_LOCATION, bridge_path.name)
     command = [
         "ssh",
-        "-o", "BatchMode=yes",  # no terminal behind the UI, so fail instead of waiting on a password prompt
-        "-o", "ConnectTimeout=5",
+        "-o",
+        "BatchMode=yes",  # no terminal behind the UI, so fail instead of waiting on a password prompt
+        "-o",
+        "ConnectTimeout=5",
         f"{ROBOT_SSH_USER}@{robot_ip}",
         f"sha256sum -- {shlex.quote(remote_path)}",
     ]
@@ -1234,6 +1385,7 @@ def confirm_bridge_with_robot(robot_ip):
     print(f"Bridge up to date on {robot_ip}")
     return True
 
+
 def transfer_bridge_to_robot(robot_ip):
     # assuming the robot needs a new copy of the bridge script, SCP it to them
     if not robot_ip:
@@ -1243,8 +1395,10 @@ def transfer_bridge_to_robot(robot_ip):
     bridge_path = Path(__file__).with_name("NUmote_bridge.py")
     command = [
         "scp",
-        "-o", "BatchMode=yes",  # no terminal behind the UI, so fail instead of waiting on a password prompt
-        "-o", "ConnectTimeout=5",
+        "-o",
+        "BatchMode=yes",  # no terminal behind the UI, so fail instead of waiting on a password prompt
+        "-o",
+        "ConnectTimeout=5",
         str(bridge_path),
         f"{ROBOT_SSH_USER}@{robot_ip}:{SCP_LOCATION}",
     ]
@@ -1260,6 +1414,7 @@ def transfer_bridge_to_robot(robot_ip):
 
     print(f"Bridge transferred to {robot_ip}:{SCP_LOCATION}")
     return True
+
 
 def wait_for_bridge_report(listener, nonce, ssh_process, timeout):
     """Wait for the bridge to connect back with this launch's nonce. Gives up early if the launch script fails."""
@@ -1281,6 +1436,7 @@ def wait_for_bridge_report(listener, nonce, ssh_process, timeout):
             return True
     return False
 
+
 def start_bridge_on_robot(robot_ip):
     """(Re)start the bridge on the robot. Returns True once the bridge reports back that its ports are open."""
     if not robot_ip:
@@ -1295,8 +1451,10 @@ def start_bridge_on_robot(robot_ip):
     report_nonce = secrets.token_hex(16)  # so only this launch's bridge can confirm the start
     command = [
         "ssh",
-        "-o", "BatchMode=yes",  # no terminal behind the UI, so fail instead of waiting on a password prompt
-        "-o", "ConnectTimeout=5",
+        "-o",
+        "BatchMode=yes",  # no terminal behind the UI, so fail instead of waiting on a password prompt
+        "-o",
+        "ConnectTimeout=5",
         f"{ROBOT_SSH_USER}@{robot_ip}",
         "bash -s",
     ]
@@ -1337,7 +1495,11 @@ done
 """
         try:
             ssh_process = subprocess.Popen(
-                command, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+                command,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                text=True,
             )
         except OSError as e:
             print(f"Bridge start failed: {e}")
@@ -1374,10 +1536,12 @@ done
         )
     return False
 
+
 def set_bridge_status(ip, text):
     global bridge_status
     if ip == robot_ip:  # a slower attempt for a previous robot must not overwrite the current status
         bridge_status = text
+
 
 def start_bridged_mode(robot_ip):
     # regular mode will work on the usual robot <-> app comms
@@ -1407,6 +1571,7 @@ def start_bridged_mode(robot_ip):
 
 bridge_start_lock = threading.Lock()
 
+
 def refresh_bridge_file(ip):
     """Re-check the robot's bridge against the local copy and SCP it over if they differ. Returns a (message, type) toast."""
     if not bridge_start_lock.acquire(blocking=False):  # a start in progress is already doing this
@@ -1424,9 +1589,14 @@ def refresh_bridge_file(ip):
         set_bridge_status(ip, "Starting bridge...")
         started = start_bridge_on_robot(ip)
         set_bridge_status(ip, "Bridge running" if started else "Bridge failed: start not confirmed (see console)")
-        return ("Bridge updated and restarted", "positive") if started else ("Bridge updated but it didn't start (see console)", "negative")
+        return (
+            ("Bridge updated and restarted", "positive")
+            if started
+            else ("Bridge updated but it didn't start (see console)", "negative")
+        )
     finally:
         bridge_start_lock.release()
+
 
 def start_bridged_mode_for_connection(ip):
     # runs on its own thread so connect() doesn't wait on SSH; relay_loop picks the bridge up once it's running.
@@ -1443,6 +1613,7 @@ def send_random_dance(command="dance"):
     print(f"{command} accepted: {dance_name}")
     return dance_name
 
+
 def send_dangerous_dance():
     return send_random_dance("dangerous_dance")
 
@@ -1453,6 +1624,7 @@ async def random_dance_from_ui():
         notify(f"Playing {dance_name}")
     else:
         notify("Dance request failed", type="negative")
+
 
 async def run_robot_action(label, action, *args):
     """Run a blocking robot request off the event loop and report the outcome."""
@@ -1466,6 +1638,7 @@ async def run_robot_action(label, action, *args):
         notify(f"{label} sent", type="positive", timeout=1500)
     else:
         notify(f"{label} was rejected", type="negative")
+
 
 def ensure_agent(agent):
     """Make sure the robot is running this agent, switching to it if needed. Returns True once it is."""
@@ -1481,9 +1654,11 @@ def ensure_agent(agent):
         time.sleep(4)  # its buttons show up ~2.7 s after start_agent
     return True
 
+
 kick_lock = threading.RLock()
 kick_timer = None
 kick_latched = None  # (label, component id) of the kick currently latched on
+
 
 def stop_soccer_kick():
     """Release the kick latch; if the robot won't take that, leave the soccer agent instead."""
@@ -1513,6 +1688,7 @@ def stop_soccer_kick():
             print(f"Couldn't leave the soccer agent: {e}")
         return False
 
+
 def latch_soccer_kick(label, action_id):
     """Latch a soccer kick on (starting the soccer agent if needed; chasing is left alone). Pressing any kick again releases it."""
     global kick_timer, kick_latched
@@ -1536,11 +1712,14 @@ def latch_soccer_kick(label, action_id):
         print(f"{label} accepted; releasing in {KICK_LATCH_SECONDS}s")
         return True
 
+
 def send_soccer_kick():
     return latch_soccer_kick("Soccer Kick Ball", SOCCER_KICK_ACTION)
 
+
 def send_soccer_power_kick():
     return latch_soccer_kick("Soccer Power Kick", SOCCER_POWER_KICK_ACTION)
+
 
 def send_soccer_celebration():
     """A random soccer-agent celebration (a single click, starting the soccer agent if needed)."""
@@ -1554,6 +1733,7 @@ def send_soccer_celebration():
     if succeeded:
         print(f"{label} accepted")
     return succeeded
+
 
 def send_robot_mode(mode: int):
     """Switch between STAND and WALK through the robot's app control endpoint."""
@@ -1569,8 +1749,10 @@ def send_robot_mode(mode: int):
         state["walking"] = mode == 2  # only flip once the robot has the command
     return succeeded
 
+
 def toggle_robot_mode():
     return send_robot_mode(1 if state["walking"] else 2)
+
 
 def toggle_wave():
     # "state" is the toggle's current position, like the official app's switch:
@@ -1581,10 +1763,16 @@ def toggle_wave():
         state["waving"] = not state["waving"]  # only flip once the robot has the command
     return succeeded
 
+
 def start_agent(agent: str):
     """Switch the robot to another agent. Returns the robot's reply, e.g. {"result":{"just_started":true},"success":true}."""
-    msg = {"request": "start_agent", "params": {"id": agent},
-       "language": "en", "app_api_level": 10800, "app_platform": "Android"}
+    msg = {
+        "request": "start_agent",
+        "params": {"id": agent},
+        "language": "en",
+        "app_api_level": 10800,
+        "app_platform": "Android",
+    }
     body = json.dumps(msg, separators=(",", ":")).encode()
 
     with socket.create_connection((robot_ip, 6868), timeout=5) as s:
@@ -1593,6 +1781,7 @@ def start_agent(agent: str):
         reply = s.recv(n).decode()
         print(reply)
     return json.loads(reply)
+
 
 async def toggle_chase(notify_user: bool = True):
     def report(message, notification_type="info"):
@@ -1634,11 +1823,13 @@ async def toggle_chase(notify_user: bool = True):
     else:
         report("Chase Ball request was rejected", "negative")
 
+
 def print_heartbeat():
     link = "up" if robot_alive() else "down"
     bridge = "up" if relay_active() else "down"
     pad_name = controller_status if controller_layout != "none" else "none"
     print(f"heartbeat: robot={robot_ip or 'none'} link={link} bridge={bridge} controller={pad_name}")
+
 
 def start_discovery():
     global discovery_sock
@@ -1646,6 +1837,7 @@ def start_discovery():
     discovery_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     discovery_sock.bind(("", discovery_port))  # all interfaces, so broadcasts arrive
     discovery_sock.setblocking(False)  # polled from the event loop, must never block
+
 
 def find_booster_ip(sock: socket.socket):
     # performs a sort of crude discovery by filtering some data out of the UDP traffic
@@ -1659,17 +1851,21 @@ def find_booster_ip(sock: socket.socket):
         except BlockingIOError:
             return
 
+
 ip_list_lock = threading.Lock()
+
 
 def add_robot_ip(ip):
     with ip_list_lock:
         if ip not in ip_list:
             ip_list.append(ip)
 
+
 def local_scan_networks():
     # private subnets on real interfaces; robots broadcasting with a different netmask
     # (e.g. to 10.255.255.255 from a /24) are dropped by the kernel, so they're probed instead
     import ipaddress
+
     try:
         out = subprocess.run(["ip", "-4", "-o", "addr", "show"], capture_output=True, text=True, timeout=2).stdout
     except Exception:
@@ -1683,6 +1879,7 @@ def local_scan_networks():
         if iface.is_private and iface.network.prefixlen >= 22:
             networks.append((iface.ip, iface.network))
     return networks
+
 
 def probe_robots():
     from concurrent.futures import ThreadPoolExecutor
@@ -1700,8 +1897,10 @@ def probe_robots():
             list(pool.map(probe, hosts))
         time.sleep(15)
 
+
 async def ws_loop(url):
     import websockets
+
     while True:
         try:
             async with websockets.connect(url, max_size=None) as ws:
@@ -1722,15 +1921,28 @@ async def ws_loop(url):
                 clear_frames(CAMERAS[:1])
             await asyncio.sleep(2)
 
+
 ws_task = None
 relay_task = None
+
 
 def connect(ip):
     global ws_task, relay_task
     for task in (ws_task, relay_task):
         if task:
             task.cancel()
-    state.update(battery=None, status=None, status_at=0.0, waving=False, chasing=False, kicking=False, walking=False, seen=0.0, depth_seen=0.0, detections_seen=0.0)
+    state.update(
+        battery=None,
+        status=None,
+        status_at=0.0,
+        waving=False,
+        chasing=False,
+        kicking=False,
+        walking=False,
+        seen=0.0,
+        depth_seen=0.0,
+        detections_seen=0.0,
+    )
     bridge_hashes["remote"] = ""
     clear_frames(CAMERAS)
     clear_relay_streams()
@@ -1738,6 +1950,7 @@ def connect(ip):
     relay_task = asyncio.create_task(relay_loop(ip))
     set_bridge_status(ip, "Checking bridge...")
     threading.Thread(target=start_bridged_mode_for_connection, args=(ip,), daemon=True).start()
+
 
 # only auto-connect if an IP is hardcoded above; otherwise wait for one to be picked from the menu
 app.on_startup(lambda: robot_ip and connect(robot_ip))
@@ -1754,6 +1967,7 @@ app.timer(1.0, lambda: discovery_sock and find_booster_ip(discovery_sock))
 app.on_disconnect(lambda: sender and sender.release())
 app.on_shutdown(lambda: sender and sender.shutdown())
 
+
 @ui.page("/")
 def index():
     menu_state = {"open": False}  # the robot list isn't rebuilt while it's open, which would close it
@@ -1764,13 +1978,21 @@ def index():
         with ui.button(icon="lan").props("flat round dense color=grey-4").classes("icon-btn"):
             ui.badge(str(len(ip_list))).props("floating rounded color=amber-8 text-color=black").classes("count-badge")
             ui.tooltip(f"Select robot IP ({robot_ip})" if robot_ip else "Select robot IP")
-            with ui.menu().on("show", lambda: menu_state.update(open=True)).on("hide", lambda: menu_state.update(open=False)):
+            with (
+                ui.menu()
+                .on("show", lambda: menu_state.update(open=True))
+                .on("hide", lambda: menu_state.update(open=False))
+            ):
                 if not ip_list:
                     ui.item("Searching for robots...").props("disable")
                 for address in ip_list:
                     with ui.item(on_click=lambda a=address: reconnect(a)):  # a=address binds this loop's value
                         with ui.item_section().props("avatar").classes("min-w-0"):
-                            ui.icon("check" if address == robot_ip else "smart_toy", size="xs", color="amber-5" if address == robot_ip else "grey-6")
+                            ui.icon(
+                                "check" if address == robot_ip else "smart_toy",
+                                size="xs",
+                                color="amber-5" if address == robot_ip else "grey-6",
+                            )
                         ui.item_section(address)
 
     @ui.refreshable
@@ -1786,7 +2008,11 @@ def index():
             last["controller"] = controller_status
             controller_tooltip.text = f"{controller_status} (click for mapping)"
             controller_button.props(controller_icon_props())
-            controller_button.classes(add="icon-on") if controller_layout != "none" else controller_button.classes(remove="icon-on")
+            (
+                controller_button.classes(add="icon-on")
+                if controller_layout != "none"
+                else controller_button.classes(remove="icon-on")
+            )
 
         if recording_status != last.get("recording_status"):
             last["recording_status"] = recording_status
@@ -1929,17 +2155,25 @@ def index():
             last["b"] = b
             battery_display.value = 0 if b is None else b / 100
             battery_label.text = "--" if b is None else f"{b:.0f}%"
-            battery_tooltip.text = "No battery data" if b is None else f"Battery {b:.0f}% ({'good' if b > 80 else 'ok' if b >= 30 else 'low'})"
+            battery_tooltip.text = (
+                "No battery data"
+                if b is None
+                else f"Battery {b:.0f}% ({'good' if b > 80 else 'ok' if b >= 30 else 'low'})"
+            )
 
             if b is None:  # no robot or no status message yet
-                battery_display.style('color: #6b6b6b')
-            elif b > 80: # your battery is fine :)
-                battery_display.style('color: #38c25d')
-            elif b >= 30: # a lil drained
-                battery_display.style('color: #cfa923')
-            else: # low battery
-                battery_display.style('color: #c91c1c')
-            battery_display.classes(add="battery-low") if b is not None and b < 30 else battery_display.classes(remove="battery-low")
+                battery_display.style("color: #6b6b6b")
+            elif b > 80:  # your battery is fine :)
+                battery_display.style("color: #38c25d")
+            elif b >= 30:  # a lil drained
+                battery_display.style("color: #cfa923")
+            else:  # low battery
+                battery_display.style("color: #c91c1c")
+            (
+                battery_display.classes(add="battery-low")
+                if b is not None and b < 30
+                else battery_display.classes(remove="battery-low")
+            )
 
         # beep in the browser while the battery is critically low
         critical = b is not None and b < CRITICAL_BATTERY
@@ -1990,7 +2224,8 @@ def index():
     focus = {"cam": None}  # per page, so each viewer picks its own layout
     view = {"mode": VIEWS[0]}  # per page, one of VIEWS
 
-    ui.add_css("""
+    ui.add_css(
+        """
         .nicegui-content { padding: 0.5rem; }
         @media (min-width: 640px) { .nicegui-content { padding: 1rem; } }
 
@@ -2076,23 +2311,34 @@ def index():
         @media (min-width: 1280px) and (min-height: 501px) {
             .stage .video .frames, .stage .video :is(img, svg) { max-height: calc(100dvh - 11.5rem); }
         }
-    """)
+    """
+    )
 
     with ui.column().classes("page w-full items-stretch mx-auto gap-2 sm:gap-3"):
         with ui.element("div").classes("panel header"):
             # phone: the status chip drops to its own line. desktop: one row, chip fills the middle.
             with ui.row().classes("xl:contents w-full items-center gap-x-2 gap-y-1 sm:gap-x-4"):
-                ui.image(source=ASSETS / "numote.png").props("fit=contain").classes("shrink-0 w-12 h-7 sm:w-20 sm:h-12")  # 517x302 logo
+                ui.image(source=ASSETS / "numote.png").props("fit=contain").classes(
+                    "shrink-0 w-12 h-7 sm:w-20 sm:h-12"
+                )  # 517x302 logo
 
                 ip_menu()
-                robot_button = ui.button().props(f"flat round dense {robot_icon_props()}").classes("icon-btn" + (" icon-on" if robot_ip else ""))
+                robot_button = (
+                    ui.button()
+                    .props(f"flat round dense {robot_icon_props()}")
+                    .classes("icon-btn" + (" icon-on" if robot_ip else ""))
+                )
                 with robot_button:
-                    robot_badge = ui.badge().props("floating rounded color=" + connection_summary()[0]).classes("status-badge")
+                    robot_badge = (
+                        ui.badge().props("floating rounded color=" + connection_summary()[0]).classes("status-badge")
+                    )
                     robot_badge.set_visibility(bool(robot_ip))
                     robot_tooltip = ui.tooltip(connection_summary()[1])
                     with ui.menu():
                         with ui.column().classes("gap-1 p-3").style("min-width: 260px"):
-                            menu_title = ui.label(robot_ip or "NO ROBOT SELECTED").classes("text-base font-bold tracking-wide")
+                            menu_title = ui.label(robot_ip or "NO ROBOT SELECTED").classes(
+                                "text-base font-bold tracking-wide"
+                            )
                             status_rows = {}
                             for name, colour, text in connection_rows():
                                 with ui.row().classes("items-center no-wrap gap-2 w-full"):
@@ -2100,40 +2346,86 @@ def index():
                                     ui.label(name).classes("text-sm opacity-80")
                                     status_text = ui.label(text).classes("text-sm ml-auto text-right")
                                     if name == "Bridge file":
-                                        ui.button(icon="refresh", on_click=refresh_bridge).props("flat round dense size=sm color=amber-8").tooltip("Re-check the bridge; copy it and restart if it differs")
+                                        ui.button(icon="refresh", on_click=refresh_bridge).props(
+                                            "flat round dense size=sm color=amber-8"
+                                        ).tooltip("Re-check the bridge; copy it and restart if it differs")
                                 status_rows[name] = (dot, status_text)
-                ip_label = ui.label(robot_ip or "NO ROBOT").classes("max-sm:hidden text-xs font-medium opacity-80 whitespace-nowrap")
+                ip_label = ui.label(robot_ip or "NO ROBOT").classes(
+                    "max-sm:hidden text-xs font-medium opacity-80 whitespace-nowrap"
+                )
 
-                with ui.dialog() as mapping_dialog, ui.card().classes("gap-1").style("max-width: 95vw !important; width: 1000px; overflow-x: auto"):
+                with (
+                    ui.dialog() as mapping_dialog,
+                    ui.card().classes("gap-1").style("max-width: 95vw !important; width: 1000px; overflow-x: auto"),
+                ):
                     with ui.row().classes("w-full items-center justify-between no-wrap"):
                         ui.label("Controller mapping").classes("text-lg font-medium")
                         ui.button(icon="close", on_click=lambda: mapping_dialog.close()).props("flat round dense")
                     mapping_view()
-                controller_button = ui.button(on_click=open_mapping).props(f"flat round dense {controller_icon_props()}").classes("xl:order-2 icon-btn" + (" icon-on" if controller_layout != "none" else ""))
+                controller_button = (
+                    ui.button(on_click=open_mapping)
+                    .props(f"flat round dense {controller_icon_props()}")
+                    .classes("xl:order-2 icon-btn" + (" icon-on" if controller_layout != "none" else ""))
+                )
                 with controller_button:
                     controller_tooltip = ui.tooltip(f"{controller_status} (click for mapping)")
-                ui.button(icon="monitor_heart", on_click=lambda: ui.navigate.to("/status")).props("flat round dense color=grey-4").classes("xl:order-2 icon-btn").tooltip("Robot status: motors, battery, IMU")
+                ui.button(icon="monitor_heart", on_click=lambda: ui.navigate.to("/status")).props(
+                    "flat round dense color=grey-4"
+                ).classes("xl:order-2 icon-btn").tooltip("Robot status: motors, battery, IMU")
 
                 with ui.row().classes("items-center no-wrap gap-2 w-28 sm:w-56 xl:order-3"):
                     ui.label("Battery").classes("max-sm:hidden whitespace-nowrap")
-                    battery_display = ui.linear_progress(show_value=False, size="20px", color=None).classes("grow rounded")
+                    battery_display = ui.linear_progress(show_value=False, size="20px", color=None).classes(
+                        "grow rounded"
+                    )
                     with battery_display:
                         battery_label = ui.label().classes("absolute-center text-xs sm:text-sm text-white")
                     battery_tooltip = ui.tooltip("No battery data")
 
             with ui.row().classes("xl:contents w-full items-center gap-2"):
                 # phone: 2 columns, WALK + speed share the first row. desktop: one inline row.
-                with ui.element("div").classes("grid grid-cols-2 gap-2 w-full sm:flex sm:flex-1 sm:w-auto sm:items-stretch"):
+                with ui.element("div").classes(
+                    "grid grid-cols-2 gap-2 w-full sm:flex sm:flex-1 sm:w-auto sm:items-stretch"
+                ):
                     action = dict(color="#FFAE00")
                     action_classes = "min-w-0 h-9 px-1 text-xs sm:flex-1 sm:min-w-24 sm:px-3 sm:text-sm"
-                    mode_button = ui.button(text="WALK", on_click=lambda: run_robot_action("Stand" if state["walking"] else "Walk", toggle_robot_mode), **action).props("dense outline").classes(action_classes + " amber-btn")
+                    mode_button = (
+                        ui.button(
+                            text="WALK",
+                            on_click=lambda: run_robot_action(
+                                "Stand" if state["walking"] else "Walk", toggle_robot_mode
+                            ),
+                            **action,
+                        )
+                        .props("dense outline")
+                        .classes(action_classes + " amber-btn")
+                    )
                     with ui.element("div").classes("speed-pill min-w-0 sm:w-56 sm:shrink-0"):
                         ui.icon("speed", size="xs", color="amber-8")
-                        speed_slider = ui.slider(min=10, max=100, step=5, value=round(max_mag * 100),
-                                                on_change=lambda e: set_speed_limit(e.value)).props('color=amber-8 track-size=4px thumb-size=16px thumb-path="M7,3 h6 v14 h-6 z"').classes("grow")
-                        ui.label().classes("w-9 text-right text-xs opacity-80").bind_text_from(speed_slider, "value", lambda v: f"{v:.0f}%")
-                    chase_button = ui.button(text="CHASE", on_click=toggle_chase, **action).props("dense outline").classes(action_classes + " amber-btn")
-                    with ui.dropdown_button("ACTIONS", auto_close=True, **action).props("dense outline").classes(action_classes + " amber-btn") as actions_button:
+                        speed_slider = (
+                            ui.slider(
+                                min=10,
+                                max=100,
+                                step=5,
+                                value=round(max_mag * 100),
+                                on_change=lambda e: set_speed_limit(e.value),
+                            )
+                            .props('color=amber-8 track-size=4px thumb-size=16px thumb-path="M7,3 h6 v14 h-6 z"')
+                            .classes("grow")
+                        )
+                        ui.label().classes("w-9 text-right text-xs opacity-80").bind_text_from(
+                            speed_slider, "value", lambda v: f"{v:.0f}%"
+                        )
+                    chase_button = (
+                        ui.button(text="CHASE", on_click=toggle_chase, **action)
+                        .props("dense outline")
+                        .classes(action_classes + " amber-btn")
+                    )
+                    with (
+                        ui.dropdown_button("ACTIONS", auto_close=True, **action)
+                        .props("dense outline")
+                        .classes(action_classes + " amber-btn") as actions_button
+                    ):
                         with ui.item(on_click=lambda: run_robot_action("Get up", send_action, "get_up")):
                             ui.item_section("GET UP")
                         with ui.item(on_click=lambda: run_robot_action("Wave", toggle_wave)):
@@ -2144,35 +2436,54 @@ def index():
                             ui.item_section("DANCE")
                         dance_item.set_visibility(False)  # refresh() shows it once the bridge is up
                     with ui.element("div").classes("col-span-2 flex items-center gap-2 sm:col-span-1 sm:flex-1"):
-                        recording_button = ui.button(text="RECORD", on_click=toggle_recording_from_ui, **action).props("dense outline").classes(action_classes + " amber-btn rec-btn grow")
+                        recording_button = (
+                            ui.button(text="RECORD", on_click=toggle_recording_from_ui, **action)
+                            .props("dense outline")
+                            .classes(action_classes + " amber-btn rec-btn grow")
+                        )
                         with recording_button:
-                            rec_light = ui.element("span").classes("rec-light" + (" rec-on" if recording_active else ""))
-                        ui.button(icon="folder_open", on_click=open_recordings_folder).props("flat round dense color=white").classes("icon-btn").tooltip("Open recordings folder")
+                            rec_light = ui.element("span").classes(
+                                "rec-light" + (" rec-on" if recording_active else "")
+                            )
+                        ui.button(icon="folder_open", on_click=open_recordings_folder).props(
+                            "flat round dense color=white"
+                        ).classes("icon-btn").tooltip("Open recordings folder")
 
         with ui.element("div").classes("stage"):
             with ui.element("div").classes("panel video w-full flex flex-col gap-2") as video:
                 with ui.row().classes("w-full items-center justify-between gap-2"):
-                    ui.toggle(list(VIEWS), value=view["mode"], on_change=lambda e: view.update(mode=e.value)).props("dense unelevated color=transparent text-color=amber-8 toggle-color=amber-8 toggle-text-color=black").classes("amber-toggle")
-                    recording_display = ui.label(recording_status).classes("order-last w-full sm:order-none sm:w-auto sm:flex-1 truncate text-xs opacity-80 text-center")
+                    ui.toggle(list(VIEWS), value=view["mode"], on_change=lambda e: view.update(mode=e.value)).props(
+                        "dense unelevated color=transparent text-color=amber-8 toggle-color=amber-8 toggle-text-color=black"
+                    ).classes("amber-toggle")
+                    recording_display = ui.label(recording_status).classes(
+                        "order-last w-full sm:order-none sm:w-auto sm:flex-1 truncate text-xs opacity-80 text-center"
+                    )
                     recording_display.set_visibility(False)  # refresh() shows it for 10 s after a recording ends
-                    ui.button(icon="fullscreen", on_click=lambda: ui.run_javascript(f"getHtmlElement({video.id}).requestFullscreen()")).props("flat round dense color=white").classes("icon-btn")
+                    ui.button(
+                        icon="fullscreen",
+                        on_click=lambda: ui.run_javascript(f"getHtmlElement({video.id}).requestFullscreen()"),
+                    ).props("flat round dense color=white").classes("icon-btn")
                 with ui.element("div").classes("frames relative w-full flex gap-1"):
                     imgs = {cam: ui.interactive_image().classes("min-w-0 flex-1 cursor-pointer") for cam in CAMERAS}
                     for cam, img in imgs.items():
                         img.on("click", lambda _, cam=cam: toggle_focus(cam))
-                    with ui.element("div").classes("absolute inset-x-0 top-6 flex justify-center pointer-events-none") as no_video_bubble:
-                        with ui.row().classes("reason-bubble items-center no-wrap gap-2 px-4 py-2 rounded-lg shadow-lg") as reason_bubble:
+                    with ui.element("div").classes(
+                        "absolute inset-x-0 top-6 flex justify-center pointer-events-none"
+                    ) as no_video_bubble:
+                        with ui.row().classes(
+                            "reason-bubble items-center no-wrap gap-2 px-4 py-2 rounded-lg shadow-lg"
+                        ) as reason_bubble:
                             reason_icon = ui.icon("videocam_off", size="sm")
                             no_video_label = ui.label().classes("text-sm")
                     no_video_bubble.set_visibility(False)
             left_stick = ui.joystick(
-                color='#FFAE00',
-                mode='static',
+                color="#FFAE00",
+                mode="static",
                 size=200,
             ).classes("stick-left")
             right_stick = ui.joystick(
-                color='#FFAE00',
-                mode='static',
+                color="#FFAE00",
+                mode="static",
                 size=200,
             ).classes("stick-right")
 
@@ -2193,7 +2504,8 @@ def index():
     right_stick.on_move(lambda e: sender and sender.set_yaw(map_yaw(-e.x, max_yaw)))
     right_stick.on_end(lambda e: sender and sender.release_yaw())
 
-    ui.run_javascript("""
+    ui.run_javascript(
+        """
         // nipplejs knob; max travel is half the stick size (200 / 2)
         window.moveKnob = (i, x, y) => {
             const knob = document.querySelectorAll(".nipple .front")[i];
@@ -2230,7 +2542,8 @@ def index():
             beepBurst();
             window.lowBatteryTimer = setInterval(beepBurst, 10000);
         };
-    """)
+    """
+    )
 
     def show_pad():
         # mirror the physical controller onto the on-screen knobs
@@ -2243,9 +2556,11 @@ def index():
 
     ui.timer(1 / 30, refresh)
 
+
 @ui.page("/status")
 def status_page():
-    ui.add_css("""
+    ui.add_css(
+        """
         .nicegui-content { padding: 0.5rem; }
         @media (min-width: 640px) { .nicegui-content { padding: 1rem; } }
         .panel { background: #1a1a1a; border: 1px solid #2e2e2e; border-radius: 14px; padding: 0.75rem 1rem; }
@@ -2267,16 +2582,15 @@ def status_page():
         .battery-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
                         font-weight: 700; font-size: 1.1rem; color: #fff; text-shadow: 0 1px 3px #000; }
         .imu-dot { width: 14px; height: 14px; border-radius: 50%; }
-    """)
+    """
+    )
 
     NO_DATA = "<div class='opacity-60 text-sm'>No data</div>"
 
     def kv_table(fields):
         if not fields:
             return NO_DATA
-        rows = "".join(
-            f"<tr><td class='field'>{n}</td><td>{html.escape(format_value(v))}</td></tr>" for n, v in fields
-        )
+        rows = "".join(f"<tr><td class='field'>{n}</td><td>{html.escape(format_value(v))}</td></tr>" for n, v in fields)
         return f"<table class='kv'>{rows}</table>"
 
     def motors_table(motors):
@@ -2298,7 +2612,9 @@ def status_page():
 
     with ui.column().classes("page w-full mx-auto gap-3"):
         with ui.row().classes("panel w-full items-center gap-3 no-wrap"):
-            ui.button(icon="arrow_back", on_click=lambda: ui.navigate.to("/")).props("flat round dense color=grey-4").classes("icon-btn").tooltip("Back to NUmote")
+            ui.button(icon="arrow_back", on_click=lambda: ui.navigate.to("/")).props(
+                "flat round dense color=grey-4"
+            ).classes("icon-btn").tooltip("Back to NUmote")
             ui.label("Robot status").classes("text-lg font-medium")
             ui.label(robot_ip or "NO ROBOT").classes("text-xs opacity-70")
             age_label = ui.label().classes("ml-auto text-xs opacity-70")
@@ -2332,7 +2648,9 @@ def status_page():
     def refresh():
         s, at = state["status"], state["status_at"]
         age = time.monotonic() - at if at else None
-        age_label.text = "No status received" if age is None else f"Updated {age:.1f} s ago" + (" (stale)" if age > 5 else "")
+        age_label.text = (
+            "No status received" if age is None else f"Updated {age:.1f} s ago" + (" (stale)" if age > 5 else "")
+        )
         if at == last.get("at"):
             return
         last["at"] = at
@@ -2372,11 +2690,13 @@ def status_page():
     refresh()
     ui.timer(0.5, refresh)
 
+
 # a plain route rather than a ui.page: closing a NiceGUI client fires app.on_disconnect,
 # which would stop the robot while the main page is still driving it
 @app.get("/vr")
 def vr():
     return FileResponse(Path(__file__).with_name("vr.html"))
+
 
 @app.websocket("/vr/head")
 async def vr_head(ws: WebSocket):
@@ -2400,6 +2720,7 @@ async def vr_head(ws: WebSocket):
     finally:
         vr_head_follower.stop()
 
+
 @app.websocket("/vr/ws")
 async def vr_frames(ws: WebSocket):
     """Pull-based camera stream for vr.html. Each text message from the headset asks for the next
@@ -2421,6 +2742,7 @@ async def vr_frames(ws: WebSocket):
     except WebSocketDisconnect:
         pass
 
+
 def ensure_self_signed_cert():
     """Return (cert, key) paths, generating them on first run. WebXR needs HTTPS off localhost."""
     cert_dir = ROOT / "certs"
@@ -2428,15 +2750,38 @@ def ensure_self_signed_cert():
     if not (cert.exists() and key.exists()):
         cert_dir.mkdir(exist_ok=True)
         subprocess.run(
-            ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
-             "-keyout", str(key), "-out", str(cert), "-days", "3650", "-subj", "/CN=NUmote",
-             "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1"],
-            check=True, capture_output=True,
+            [
+                "openssl",
+                "req",
+                "-x509",
+                "-newkey",
+                "rsa:2048",
+                "-nodes",
+                "-keyout",
+                str(key),
+                "-out",
+                str(cert),
+                "-days",
+                "3650",
+                "-subj",
+                "/CN=NUmote",
+                "-addext",
+                "subjectAltName=DNS:localhost,IP:127.0.0.1",
+            ],
+            check=True,
+            capture_output=True,
         )
         key.chmod(0o600)
     return str(cert), str(key)
 
+
 ssl_certfile, ssl_keyfile = ensure_self_signed_cert()
-ui.run(port=int(os.environ.get("NUMOTE_WEB_PORT", "8080")), dark=True, title="NUmote", favicon=ASSETS / "fav.png",
-       ssl_certfile=ssl_certfile, ssl_keyfile=ssl_keyfile,
-       reload=False)  # reload re-imports sys.argv[0], which would skip this ui.run()
+ui.run(
+    port=int(os.environ.get("NUMOTE_WEB_PORT", "8080")),
+    dark=True,
+    title="NUmote",
+    favicon=ASSETS / "fav.png",
+    ssl_certfile=ssl_certfile,
+    ssl_keyfile=ssl_keyfile,
+    reload=False,
+)  # reload re-imports sys.argv[0], which would skip this ui.run()

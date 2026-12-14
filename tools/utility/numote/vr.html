@@ -1,64 +1,75 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NUmote VR</title>
-<style>
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    padding: 16px;
-    box-sizing: border-box;
-    background: #121212;
-    color: #eee;
-    font-family: system-ui, sans-serif;
-    text-align: center;
-  }
-  h1 { margin: 0; font-size: 1.5rem; }
-  p { margin: 0; max-width: 32rem; color: #aaa; }
-  button {
-    padding: 12px 24px;
-    border: 0;
-    border-radius: 4px;
-    background: #FFAE00;
-    color: #000;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  button:disabled { background: #444; color: #888; cursor: not-allowed; }
-</style>
-</head>
-<body>
-<h1>NUmote VR</h1>
-<button id="enter" disabled>Enter VR</button>
-<p id="status">Checking for WebXR support…</p>
-<p id="stream">Connecting to the camera stream…</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NUmote VR</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 16px;
+        box-sizing: border-box;
+        background: #121212;
+        color: #eee;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+      }
+      p {
+        margin: 0;
+        max-width: 32rem;
+        color: #aaa;
+      }
+      button {
+        padding: 12px 24px;
+        border: 0;
+        border-radius: 4px;
+        background: #ffae00;
+        color: #000;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled {
+        background: #444;
+        color: #888;
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>NUmote VR</h1>
+    <button id="enter" disabled>Enter VR</button>
+    <p id="status">Checking for WebXR support…</p>
+    <p id="stream">Connecting to the camera stream…</p>
 
-<script>
-// Stereo FPV: the robot's left camera goes to the left eye and the right camera to the
-// right eye, each drawn head-locked, the way FPV goggles work. Uses raw WebGL with no
-// external libraries, since the robot network may have no internet.
-//
-// URL options: ?fov=<degrees> sets the horizontal angle each image covers (default 90),
-// ?swap=1 swaps the eyes if the depth looks inside out.
-const params = new URLSearchParams(location.search);
-const FOV_DEGREES = Number(params.get("fov")) || 90;
-const SWAP_EYES = params.get("swap") === "1";
+    <script>
+      // Stereo FPV: the robot's left camera goes to the left eye and the right camera to the
+      // right eye, each drawn head-locked, the way FPV goggles work. Uses raw WebGL with no
+      // external libraries, since the robot network may have no internet.
+      //
+      // URL options: ?fov=<degrees> sets the horizontal angle each image covers (default 90),
+      // ?swap=1 swaps the eyes if the depth looks inside out.
+      const params = new URLSearchParams(location.search);
+      const FOV_DEGREES = Number(params.get("fov")) || 90;
+      const SWAP_EYES = params.get("swap") === "1";
 
-const enterButton = document.getElementById("enter");
-const statusText = document.getElementById("status");
-const streamText = document.getElementById("stream");
+      const enterButton = document.getElementById("enter");
+      const statusText = document.getElementById("status");
+      const streamText = document.getElementById("stream");
 
-// A quad at z = -1 in eye space, scaled to the camera's field of view. Only the projection
-// matrix is applied, so the image stays fixed in front of each eye as the head turns.
-const VERTEX_SHADER = `
+      // A quad at z = -1 in eye space, scaled to the camera's field of view. Only the projection
+      // matrix is applied, so the image stays fixed in front of each eye as the head turns.
+      const VERTEX_SHADER = `
   attribute vec2 corner;
   uniform mat4 projection;
   uniform vec2 halfSize;
@@ -68,238 +79,242 @@ const VERTEX_SHADER = `
     uv = vec2(corner.x * 0.5 + 0.5, 0.5 - corner.y * 0.5);
   }`;
 
-const FRAGMENT_SHADER = `
+      const FRAGMENT_SHADER = `
   precision mediump float;
   uniform sampler2D image;
   varying vec2 uv;
   void main() { gl_FragColor = texture2D(image, uv); }`;
 
-function compileShader(gl, type, source) {
-  const shader = gl.createShader(type);
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
-  return shader;
-}
+      function compileShader(gl, type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+        return shader;
+      }
 
-function createRenderer(gl) {
-  const program = gl.createProgram();
-  gl.attachShader(program, compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER));
-  gl.attachShader(program, compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
-  gl.useProgram(program);
+      function createRenderer(gl) {
+        const program = gl.createProgram();
+        gl.attachShader(program, compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER));
+        gl.attachShader(program, compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER));
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+        gl.useProgram(program);
 
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const corner = gl.getAttribLocation(program, "corner");
-  gl.enableVertexAttribArray(corner);
-  gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-  gl.clearColor(0, 0, 0, 1);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const corner = gl.getAttribLocation(program, "corner");
+        gl.enableVertexAttribArray(corner);
+        gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+        gl.clearColor(0, 0, 0, 1);
 
-  const makeTexture = () => {
-    const texture = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    // camera images are not powers of two, which WebGL 1 only allows without mipmaps or wrapping
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return { texture, aspect: 0 };  // aspect stays 0 until the first frame arrives
-  };
+        const makeTexture = () => {
+          const texture = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          // camera images are not powers of two, which WebGL 1 only allows without mipmaps or wrapping
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          return { texture, aspect: 0 }; // aspect stays 0 until the first frame arrives
+        };
 
-  return {
-    projection: gl.getUniformLocation(program, "projection"),
-    halfSize: gl.getUniformLocation(program, "halfSize"),
-    cameras: [makeTexture(), makeTexture()],  // index matches CAMERAS in web_viewer.py: left, right
-  };
-}
+        return {
+          projection: gl.getUniformLocation(program, "projection"),
+          halfSize: gl.getUniformLocation(program, "halfSize"),
+          cameras: [makeTexture(), makeTexture()], // index matches CAMERAS in web_viewer.py: left, right
+        };
+      }
 
-const gl = document.createElement("canvas").getContext("webgl", { xrCompatible: true });
-const renderer = createRenderer(gl);
-const frameCounts = [0, 0];
+      const gl = document.createElement("canvas").getContext("webgl", { xrCompatible: true });
+      const renderer = createRenderer(gl);
+      const frameCounts = [0, 0];
 
-function upload(index, bitmap) {
-  const camera = renderer.cameras[index];
-  gl.bindTexture(gl.TEXTURE_2D, camera.texture);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
-  camera.aspect = bitmap.width / bitmap.height;
-  bitmap.close();
-  frameCounts[index]++;
-}
+      function upload(index, bitmap) {
+        const camera = renderer.cameras[index];
+        gl.bindTexture(gl.TEXTURE_2D, camera.texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
+        camera.aspect = bitmap.width / bitmap.height;
+        bitmap.close();
+        frameCounts[index]++;
+      }
 
-// Each message is two u32 sizes (left, right) then those JPEGs; a size of 0 means no new
-// frame for that camera. The next request goes out only once this pair is decoded.
-function connectStream() {
-  const socket = new WebSocket(`wss://${location.host}/vr/ws`);
-  socket.binaryType = "arraybuffer";
-  socket.onopen = () => socket.send("next");
-  socket.onmessage = async ({ data }) => {
-    const sizes = new DataView(data);
-    let offset = 8;
-    const decodes = [0, 1].map((index) => {
-      const size = sizes.getUint32(index * 4, true);
-      const jpeg = new Blob([new Uint8Array(data, offset, size)], { type: "image/jpeg" });
-      offset += size;
-      return size ? createImageBitmap(jpeg).then((bitmap) => upload(index, bitmap)) : null;
-    });
-    try {
-      await Promise.all(decodes);
-    } catch (error) {
-      console.warn("Could not decode a camera frame", error);
-    }
-    if (socket.readyState === WebSocket.OPEN) socket.send("next");
-  };
-  socket.onclose = () => {
-    streamText.textContent = "Camera stream disconnected. Retrying…";
-    setTimeout(connectStream, 1000);
-  };
-}
-connectStream();
+      // Each message is two u32 sizes (left, right) then those JPEGs; a size of 0 means no new
+      // frame for that camera. The next request goes out only once this pair is decoded.
+      function connectStream() {
+        const socket = new WebSocket(`wss://${location.host}/vr/ws`);
+        socket.binaryType = "arraybuffer";
+        socket.onopen = () => socket.send("next");
+        socket.onmessage = async ({ data }) => {
+          const sizes = new DataView(data);
+          let offset = 8;
+          const decodes = [0, 1].map((index) => {
+            const size = sizes.getUint32(index * 4, true);
+            const jpeg = new Blob([new Uint8Array(data, offset, size)], { type: "image/jpeg" });
+            offset += size;
+            return size ? createImageBitmap(jpeg).then((bitmap) => upload(index, bitmap)) : null;
+          });
+          try {
+            await Promise.all(decodes);
+          } catch (error) {
+            console.warn("Could not decode a camera frame", error);
+          }
+          if (socket.readyState === WebSocket.OPEN) socket.send("next");
+        };
+        socket.onclose = () => {
+          streamText.textContent = "Camera stream disconnected. Retrying…";
+          setTimeout(connectStream, 1000);
+        };
+      }
+      connectStream();
 
-setInterval(() => {
-  const [left, right] = frameCounts;
-  frameCounts.fill(0);
-  streamText.textContent = `Cameras: left ${left} fps, right ${right} fps`;
-}, 1000);
+      setInterval(() => {
+        const [left, right] = frameCounts;
+        frameCounts.fill(0);
+        streamText.textContent = `Cameras: left ${left} fps, right ${right} fps`;
+      }, 1000);
 
-// Head angles for the robot, in radians: yaw positive turning left, pitch positive looking up,
-// pitch 0 level with the horizon. Pulling either trigger toggles following; yaw is zeroed to
-// wherever you look at that moment, so the robot's head starts from straight ahead.
-let headSocket = null;
-function connectHead() {
-  headSocket = new WebSocket(`wss://${location.host}/vr/head`);
-  headSocket.onclose = () => setTimeout(connectHead, 1000);
-}
-connectHead();
+      // Head angles for the robot, in radians: yaw positive turning left, pitch positive looking up,
+      // pitch 0 level with the horizon. Pulling either trigger toggles following; yaw is zeroed to
+      // wherever you look at that moment, so the robot's head starts from straight ahead.
+      let headSocket = null;
+      function connectHead() {
+        headSocket = new WebSocket(`wss://${location.host}/vr/head`);
+        headSocket.onclose = () => setTimeout(connectHead, 1000);
+      }
+      connectHead();
 
-function headAngles({ x, y, z, w }) {
-  // where the head's forward axis (-Z) points after rotating by the orientation quaternion
-  const forwardX = -2 * (x * z + w * y);
-  const forwardY = -2 * (y * z - w * x);
-  const forwardZ = -(1 - 2 * (x * x + y * y));
-  return {
-    yaw: Math.atan2(-forwardX, -forwardZ),
-    pitch: Math.asin(Math.max(-1, Math.min(1, forwardY))),
-  };
-}
+      function headAngles({ x, y, z, w }) {
+        // where the head's forward axis (-Z) points after rotating by the orientation quaternion
+        const forwardX = -2 * (x * z + w * y);
+        const forwardY = -2 * (y * z - w * x);
+        const forwardZ = -(1 - 2 * (x * x + y * y));
+        return {
+          yaw: Math.atan2(-forwardX, -forwardZ),
+          pitch: Math.asin(Math.max(-1, Math.min(1, forwardY))),
+        };
+      }
 
-const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+      const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-let following = false;
-let yawZero = 0;
-let latestHead = null;
-let headSentAt = 0;
+      let following = false;
+      let yawZero = 0;
+      let latestHead = null;
+      let headSentAt = 0;
 
-function sendHead() {
-  if (!latestHead || headSocket.readyState !== WebSocket.OPEN) return;
-  headSocket.send(JSON.stringify({
-    yaw: wrapAngle(latestHead.yaw - yawZero),
-    pitch: latestHead.pitch,
-    follow: following,
-  }));
-}
+      function sendHead() {
+        if (!latestHead || headSocket.readyState !== WebSocket.OPEN) return;
+        headSocket.send(
+          JSON.stringify({
+            yaw: wrapAngle(latestHead.yaw - yawZero),
+            pitch: latestHead.pitch,
+            follow: following,
+          }),
+        );
+      }
 
-function onHeadPose(time, pose) {
-  latestHead = headAngles(pose.transform.orientation);
-  if (time - headSentAt < 50) return;  // 20 Hz
-  headSentAt = time;
-  sendHead();
-}
+      function onHeadPose(time, pose) {
+        latestHead = headAngles(pose.transform.orientation);
+        if (time - headSentAt < 50) return; // 20 Hz
+        headSentAt = time;
+        sendHead();
+      }
 
-function setFollowing(on, inputSource) {
-  following = on;
-  if (on && latestHead) yawZero = latestHead.yaw;
-  sendHead();
-  statusText.textContent = on ? "VR session running. Robot head following." : "VR session running. Robot head still.";
-  // one strong buzz for on, one light buzz for off
-  inputSource?.gamepad?.hapticActuators?.[0]?.pulse(on ? 1.0 : 0.3, on ? 150 : 60);
-}
+      function setFollowing(on, inputSource) {
+        following = on;
+        if (on && latestHead) yawZero = latestHead.yaw;
+        sendHead();
+        statusText.textContent = on
+          ? "VR session running. Robot head following."
+          : "VR session running. Robot head still.";
+        // one strong buzz for on, one light buzz for off
+        inputSource?.gamepad?.hapticActuators?.[0]?.pulse(on ? 1.0 : 0.3, on ? 150 : 60);
+      }
 
-function drawEye(view, layer) {
-  let index = view.eye === "right" ? 1 : 0;
-  if (SWAP_EYES) index = 1 - index;
-  // show the other camera in both eyes rather than one black eye when only one is streaming
-  if (!renderer.cameras[index].aspect) index = 1 - index;
-  const camera = renderer.cameras[index];
-  if (!camera.aspect) return;
+      function drawEye(view, layer) {
+        let index = view.eye === "right" ? 1 : 0;
+        if (SWAP_EYES) index = 1 - index;
+        // show the other camera in both eyes rather than one black eye when only one is streaming
+        if (!renderer.cameras[index].aspect) index = 1 - index;
+        const camera = renderer.cameras[index];
+        if (!camera.aspect) return;
 
-  const viewport = layer.getViewport(view);
-  gl.viewport(viewport.x, viewport.y, viewport.width, viewport.height);
-  gl.uniformMatrix4fv(renderer.projection, false, view.projectionMatrix);
-  const halfWidth = Math.tan((FOV_DEGREES / 2) * Math.PI / 180);
-  gl.uniform2f(renderer.halfSize, halfWidth, halfWidth / camera.aspect);
-  gl.bindTexture(gl.TEXTURE_2D, camera.texture);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-}
+        const viewport = layer.getViewport(view);
+        gl.viewport(viewport.x, viewport.y, viewport.width, viewport.height);
+        gl.uniformMatrix4fv(renderer.projection, false, view.projectionMatrix);
+        const halfWidth = Math.tan(((FOV_DEGREES / 2) * Math.PI) / 180);
+        gl.uniform2f(renderer.halfSize, halfWidth, halfWidth / camera.aspect);
+        gl.bindTexture(gl.TEXTURE_2D, camera.texture);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
 
-async function startSession() {
-  enterButton.disabled = true;
-  try {
-    const session = await navigator.xr.requestSession("immersive-vr");
-    session.addEventListener("select", (event) => setFollowing(!following, event.inputSource));
-    session.addEventListener("end", () => {
-      setFollowing(false);
-      latestHead = null;
-      enterButton.disabled = false;
-      statusText.textContent = "VR session ended.";
-    });
-    session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
-    // local is fixed to where the head was at the start, so its pose gives head angles; rendering
-    // stays head-locked because drawEye uses only the projection, never the view transform
-    const space = await session.requestReferenceSpace("local");
+      async function startSession() {
+        enterButton.disabled = true;
+        try {
+          const session = await navigator.xr.requestSession("immersive-vr");
+          session.addEventListener("select", (event) => setFollowing(!following, event.inputSource));
+          session.addEventListener("end", () => {
+            setFollowing(false);
+            latestHead = null;
+            enterButton.disabled = false;
+            statusText.textContent = "VR session ended.";
+          });
+          session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
+          // local is fixed to where the head was at the start, so its pose gives head angles; rendering
+          // stays head-locked because drawEye uses only the projection, never the view transform
+          const space = await session.requestReferenceSpace("local");
 
-    const onFrame = (time, frame) => {
-      session.requestAnimationFrame(onFrame);
-      const pose = frame.getViewerPose(space);
-      if (!pose) return;
-      onHeadPose(time, pose);
-      const layer = session.renderState.baseLayer;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      for (const view of pose.views) drawEye(view, layer);
-    };
-    session.requestAnimationFrame(onFrame);
-    following = false;
-    statusText.textContent = "VR session running. Pull a trigger to make the robot's head follow yours.";
-  } catch (error) {
-    enterButton.disabled = false;
-    statusText.textContent = `Could not start VR: ${error.message}`;
-  }
-}
+          const onFrame = (time, frame) => {
+            session.requestAnimationFrame(onFrame);
+            const pose = frame.getViewerPose(space);
+            if (!pose) return;
+            onHeadPose(time, pose);
+            const layer = session.renderState.baseLayer;
+            gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            for (const view of pose.views) drawEye(view, layer);
+          };
+          session.requestAnimationFrame(onFrame);
+          following = false;
+          statusText.textContent = "VR session running. Pull a trigger to make the robot's head follow yours.";
+        } catch (error) {
+          enterButton.disabled = false;
+          statusText.textContent = `Could not start VR: ${error.message}`;
+        }
+      }
 
-let ready = false;
-let supportTimer = null;
+      let ready = false;
+      let supportTimer = null;
 
-async function checkSupport() {
-  try {
-    // Read navigator.xr fresh each time: emulators such as IWE replace it a while after page load
-    const supported = navigator.xr && await navigator.xr.isSessionSupported("immersive-vr");
-    if (ready) return;  // an older, slower check finished after a newer one succeeded
-    if (supported) {
-      ready = true;
-      clearInterval(supportTimer);
-      enterButton.disabled = false;
-      statusText.textContent = "Ready.";
-    } else {
-      statusText.textContent = navigator.xr
-        ? "No VR headset available in this browser. Still checking…"
-        : "This browser does not support WebXR. Still checking…";
-    }
-  } catch (error) {
-    if (!ready) statusText.textContent = `Could not check for VR support: ${error.message}`;
-  }
-}
+      async function checkSupport() {
+        try {
+          // Read navigator.xr fresh each time: emulators such as IWE replace it a while after page load
+          const supported = navigator.xr && (await navigator.xr.isSessionSupported("immersive-vr"));
+          if (ready) return; // an older, slower check finished after a newer one succeeded
+          if (supported) {
+            ready = true;
+            clearInterval(supportTimer);
+            enterButton.disabled = false;
+            statusText.textContent = "Ready.";
+          } else {
+            statusText.textContent = navigator.xr
+              ? "No VR headset available in this browser. Still checking…"
+              : "This browser does not support WebXR. Still checking…";
+          }
+        } catch (error) {
+          if (!ready) statusText.textContent = `Could not check for VR support: ${error.message}`;
+        }
+      }
 
-// Browsers hide navigator.xr on plain http unless the host is localhost
-if (window.isSecureContext) {
-  enterButton.addEventListener("click", startSession);
-  // On a timer rather than chained, so a check that never resolves can't stop later ones
-  supportTimer = setInterval(checkSupport, 1000);
-  checkSupport();
-} else {
-  statusText.textContent = "WebXR needs a secure connection. Open this page over HTTPS or via localhost.";
-}
-</script>
-</body>
+      // Browsers hide navigator.xr on plain http unless the host is localhost
+      if (window.isSecureContext) {
+        enterButton.addEventListener("click", startSession);
+        // On a timer rather than chained, so a check that never resolves can't stop later ones
+        supportTimer = setInterval(checkSupport, 1000);
+        checkSupport();
+      } else {
+        statusText.textContent = "WebXR needs a secure connection. Open this page over HTTPS or via localhost.";
+      }
+    </script>
+  </body>
 </html>

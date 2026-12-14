@@ -1,3 +1,29 @@
+#
+# MIT License
+#
+# Copyright (c) 2026 NUbots
+#
+# This file is part of the NUbots codebase.
+# See https://github.com/NUbots/NUbots for further info.
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
 """
 Robot helpers: video protobuf decoding, stick mapping, and SDK head control.
 
@@ -19,6 +45,7 @@ import math
 import threading
 import time
 
+
 # ---------- minimal protobuf reader ----------
 def varint(b, i):
     n = shift = 0
@@ -39,14 +66,14 @@ def parse(b):
         if wt == 0:
             v, i = varint(b, i)
         elif wt == 1:
-            v = b[i:i + 8]
+            v = b[i : i + 8]
             i += 8
         elif wt == 5:
-            v = b[i:i + 4]
+            v = b[i : i + 4]
             i += 4
         elif wt == 2:
             n, i = varint(b, i)
-            v = b[i:i + n]
+            v = b[i : i + n]
             i += n
         else:
             raise ValueError(f"bad wire type {wt}")
@@ -68,7 +95,7 @@ def extract_jpeg(msg: bytes):
     s = msg.find(b"\xff\xd8\xff")
     e = msg.rfind(b"\xff\xd9")
     if s != -1 and e > s:
-        return msg[s:e + 2]
+        return msg[s : e + 2]
     return None
 
 
@@ -100,6 +127,7 @@ class Head(threading.Thread):
     def __init__(self, domain_id=0, interface=""):
         super().__init__(daemon=True)
         import booster_robotics_sdk_python as sdk
+
         sdk.ChannelFactory.Instance().Init(domain_id, interface)
         self.client = sdk.B1LocoClient()
         self.client.Init()
