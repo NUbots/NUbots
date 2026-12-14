@@ -45,6 +45,7 @@
 #include "message/behaviour/state/Stability.hpp"
 #include "message/behaviour/state/WalkState.hpp"
 #include "message/booster/BoosterHeadRot.hpp"
+#include "message/booster/BoosterFallDownState.hpp"
 #include "message/booster/BoosterLowCmd.hpp"
 #include "message/booster/BoosterMode.hpp"
 #include "message/booster/BoosterModeState.hpp"
@@ -148,6 +149,7 @@ namespace module::skill {
         on<Configuration, Sync<Walk>>("Walk.yaml").then([this](const Configuration& config) {
             log_level = config["log_level"].as<NUClear::LogLevel>();
 
+            cfg.operator_controls_mode = config["operator_controls_mode"].as<bool>(false);
             cfg.model_path             = config["model_path"].as<std::string>();
             cfg.device                 = config["device"].as<std::string>();
             cfg.history_window         = config["history_window"].as<std::size_t>();
@@ -200,6 +202,7 @@ namespace module::skill {
         // Cached rather than a With<>, as BoosterModeState is not emitted in NUSim
         on<Trigger<BoosterModeState>, Sync<Walk>>().then([this](const BoosterModeState& state) {  //
             last_mode = int(state.mode);
+            mode_report_time = NUClear::clock::now();
         });
 
         // Cache the head target the look skills last asked for
@@ -219,9 +222,12 @@ namespace module::skill {
             walk_since = NUClear::clock::now();
 
             // Low-level joint commands are only honoured in CUSTOM mode
-            auto mode  = std::make_unique<BoosterMode>();
-            mode->mode = K1Mode::CUSTOM;
-            emit(std::move(mode));
+            awaiting_operator = true;
+            if (!cfg.operator_controls_mode) {
+                auto mode = std::make_unique<BoosterMode>();
+                mode->mode = K1Mode::CUSTOM;
+                emit(std::move(mode));
+            }
 
             emit(std::make_unique<WalkState>(WalkState::State::STOPPED, Eigen::Vector3d::Zero()));
             last_walk_state   = int(WalkState::State::STOPPED);
@@ -240,13 +246,15 @@ namespace module::skill {
            Every<50, Per<std::chrono::seconds>>,
            With<Sensors>,
            With<Stability>,
+           Optional<With<message::booster::BoosterFallDownState>>,
            Single,
            Sync<Walk>,
            Priority::HIGH>()
             .then([this](const WalkTask& walk,
                          const RunReason& run_reason,
                          const Sensors& sensors,
-                         const Stability& stability) {
+                         const Stability& stability,
+                         const std::shared_ptr<const message::booster::BoosterFallDownState>& fall_state) {
                 if (!model_loaded) {
                     return;
                 }
@@ -267,6 +275,21 @@ namespace module::skill {
                     return;
                 }
                 // The get-up skill owns the servos while fallen, and the history must not span a fall
+                if (cfg.operator_controls_mode) {
+                    const auto now = NUClear::clock::now();
+                    if (last_mode != int(K1Mode::CUSTOM) || now - mode_report_time > std::chrono::seconds(1)
+                        || now - sensors.timestamp > std::chrono::milliseconds(100) || !fall_state
+                        || fall_state->fall_down_state != message::booster::FallDownStateType::IS_READY
+                        || stability == Stability::FALLEN) {
+                        awaiting_operator = true;
+                        return;
+                    }
+                    if (awaiting_operator) {
+                        reset_policy_state();
+                        walk_since = now;
+                        awaiting_operator = false;
+                    }
+                }
                 if (stability == Stability::FALLEN) {
                     reset_policy_state();
                     return;
@@ -274,7 +297,7 @@ namespace module::skill {
 
                 // Re-request CUSTOM until the robot reports it, as the Walk task can start before the
                 // model has loaded, in which case Start<WalkTask> did not request it
-                if (last_mode != int(K1Mode::CUSTOM) && NUClear::clock::now() - last_mode_request > MODE_RETRY_PERIOD) {
+                if (!cfg.operator_controls_mode && last_mode != int(K1Mode::CUSTOM) && NUClear::clock::now() - last_mode_request > MODE_RETRY_PERIOD) {
                     last_mode_request = NUClear::clock::now();
                     auto mode         = std::make_unique<BoosterMode>();
                     mode->mode        = K1Mode::CUSTOM;

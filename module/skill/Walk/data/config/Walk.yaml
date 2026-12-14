@@ -14,6 +14,9 @@ history_window: 1
 # JointIndexK1 indices the policy observes and acts on, in policy order
 policy_joints: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
 
+# Wait for manually selected CUSTOM and fresh feedback in operator-controlled trials.
+operator_controls_mode: false
+
 # Time (s) to blend from the measured pose into the policy target after a walk starts
 handoff_blend: 0.3
 

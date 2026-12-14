@@ -114,7 +114,12 @@ def run_case(args, role, model, out):
     role_config = config / "bin/nusim" / role
     role_config.mkdir(parents=True, exist_ok=True)
     model_path = f"/policy/{model.name}"
-    (role_config / "Keep.yaml").write_text(yaml.safe_dump({"model_path": model_path}))
+    walk_baseline = role == "keeperwalk"
+    policy = "walk" if walk_baseline else "goalkeeper"
+    policy_config = "Walk.yaml" if walk_baseline else "Keep.yaml"
+    if args.walk_speed is not None:
+        update_yaml(config / "WalkKeeper.yaml", role_config / "WalkKeeper.yaml", max_speed=args.walk_speed)
+    (role_config / policy_config).write_text(yaml.safe_dump({"model_path": model_path}))
     update_yaml(
         config / "KeeperShotBenchmark.yaml",
         role_config / "KeeperShotBenchmark.yaml",
@@ -123,7 +128,7 @@ def run_case(args, role, model, out):
         csv_path="/out/shots.csv",
         perception_csv_path="/out/perception.csv",
     )
-    if role == "keeperball":
+    if role in ("keeperball", "keeperwalk"):
         update_yaml(role_config / "Yolo.yaml", role_config / "Yolo.yaml", device="cpu")
     sim_config = args.sim / "mujoco/config/simulation.yaml"
     update_yaml(sim_config, out / "simulation.yaml", foot_log="/out/feet.csv")
@@ -204,8 +209,8 @@ def run_case(args, role, model, out):
             log = docker("logs", keeper)
             if "BENCHMARK DONE:" in log:
                 break
-            if "Failed to load goalkeeper policy" in log:
-                raise RuntimeError("Keep could not load the policy")
+            if f"Failed to load {policy} policy" in log:
+                raise RuntimeError(f"Could not load the {policy} policy")
             for name in (sim, keeper):
                 if docker("inspect", "-f", "{{.State.Running}}", name).strip() != "true":
                     raise RuntimeError(f"{name} exited early")
@@ -223,7 +228,7 @@ def run_case(args, role, model, out):
             time.sleep(2)
         else:
             raise TimeoutError(f"No completed benchmark before timeout. See logs in {out}")
-        if not any("Loaded goalkeeper policy" in line and model_path in line for line in log.splitlines()):
+        if not any(f"Loaded {policy} policy" in line and model_path in line for line in log.splitlines()):
             raise RuntimeError("The role did not confirm loading the selected policy")
     finally:
         for name, label in ((keeper, "keeper"), (sim, "sim")):
@@ -238,7 +243,7 @@ def run_case(args, role, model, out):
     for artifact in ("perception.csv", "feet.csv", "replay.rcs"):
         if (out / artifact).stat().st_size < 256:
             raise ValueError(f"Missing or empty telemetry in {artifact}")
-    if role == "keeperball":
+    if role in ("keeperball", "keeperwalk"):
         with (out / "perception.csv").open() as file:
             if not any(int(r["raw_count"] or 0) > 0 for r in csv.DictReader(file)):
                 raise ValueError("Camera benchmark recorded zero ball detections")
@@ -297,7 +302,7 @@ def main():
     parser.add_argument("--controller-image", required=True, help="NUbots Docker image matching the runtime")
     parser.add_argument("--shots", type=int, default=40)
     parser.add_argument("--seed", type=int, default=1)
-    parser.add_argument("--role", choices=("keepershots", "keeperball"), default="keeperball")
+    parser.add_argument("--role", choices=("keepershots", "keeperball", "keeperwalk"), default="keeperball")
     parser.add_argument(
         "--model",
         action="append",
@@ -305,7 +310,12 @@ def main():
         help="ONNX file; repeat to compare policies",
     )
     parser.add_argument("--output", type=Path, help="New directory for this comparison")
+    parser.add_argument("--walk-speed", type=float, help="Lateral speed cap (m/s) for keeperwalk")
     args = parser.parse_args()
+    if args.walk_speed is not None and (args.role != "keeperwalk" or not math.isfinite(args.walk_speed) or args.walk_speed < 0):
+        parser.error("--walk-speed requires keeperwalk and a finite, nonnegative speed")
+    if args.role == "keeperwalk" and not args.model:
+        args.model = [REPO / "module/skill/Walk/data/k1_walk_mjlab.onnx"]
     models = [
         m.resolve(strict=True)
         for m in (

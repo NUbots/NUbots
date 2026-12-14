@@ -67,6 +67,7 @@ namespace module::skill {
     private:
         struct Config {
             std::string model_path;
+            bool operator_controls_mode = false;
             /// Inference device: "cpu", or "gpu" for TensorRT with a CPU fallback
             std::string device = "cpu";
             /// Number of frames in the observation window (1 = no history)
@@ -133,6 +134,8 @@ namespace module::skill {
 
         /// Tick counter and the robot's last reported mode, logged with every observation
         std::uint64_t tick = 0;
+        NUClear::clock::time_point mode_report_time{};
+        bool awaiting_operator = true;
         int last_mode      = -1;
 
         /// When CUSTOM mode was last requested from the tick loop

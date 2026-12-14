@@ -1,0 +1,9 @@
+# Maximum lateral command (m/s) and rate of change (m/s²).
+max_speed: 0.32
+max_acceleration: 1.2
+# React to incoming balls crossing the keeper plane within this many seconds.
+horizon: 2.0
+# Ignore older camera tracks (s), slow approaches (m/s), and crossings already covered (m).
+track_timeout: 0.35
+approach_speed: 0.25
+deadband: 0.10

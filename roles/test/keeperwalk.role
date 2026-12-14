@@ -1,0 +1,28 @@
+# Walk-only goalkeeper using a C++ intercept and the stock K1 velocity policy.
+nuclear_role(
+  extension::FileWatcher
+  support::SignalCatcher
+  support::logging::ConsoleLogHandler
+  support::configuration::SoccerConfig
+  network::NUClearNet
+  network::NetworkForwarder
+  output::Overview
+  output::ImageCompressor
+  input::Camera
+  input::Sensors
+  vision::Yolo
+  localisation::FieldLocalisationSRIF
+  localisation::BallLocalisation
+  extension::Director
+  actuation::Servos
+  strategy::FallRecovery
+  planning::GetUpPlanner
+  skill::GetUp
+  skill::WalkKeeper
+  skill::Walk
+  skill::Look
+  planning::PlanLook
+  strategy::StrategiseLook
+  purpose::Tester
+  platform::${SUBCONTROLLER}::HardwareIO
+)
