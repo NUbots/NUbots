@@ -1,0 +1,3 @@
+model,role,seed,shots,on_target,contested,save_rate,falls,saved,conceded,stopped,post,wide,base_height_p01_m,abs_trunk_pitch_p95_deg,on_target_lateral_m_s,on_target_depth_m_s
+k1_save_only_gait_m100.onnx,keeperball,1,40,35,32,0.5625,0,18,14,4,0,4,0.49977,7.677634454753032,0.2993030892596503,0.09995551769627466
+k1_goalkeeper_v3m1400.onnx,keeperball,1,40,35,31,0.3870967741935484,0,12,19,4,1,4,0.49678,6.445775195221762,0.2793103399016472,0.11177697244471028

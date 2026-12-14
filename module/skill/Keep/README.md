@@ -2,12 +2,9 @@
 
 ## Description
 
-Runs the booster_mjlab goalkeeper policy (task `Mjlab-Goalkeeper-Clear-Amp-Flat-DA-Booster-K1`) at 50 Hz while a
-`Keep` task is active, and streams its joint targets as a Director-arbitrated `Servos` subtask (CUSTOM mode), like
-`skill::Walk`. The policy is trained from the K1 mjlab walk (`skill::Walk`) with the walk's AMP style reward, so it
-keeps the walk's gait: it decides where to stand, how to shuffle across the goal, how to block and how to clear the
-ball out of the penalty area, from the ball and its own pose relative to the goal. It is trained to stay on its feet
-(no dives).
+Runs a booster_mjlab goalkeeper policy at 50 Hz while a `Keep` task is active and streams its joint targets
+as a Director-arbitrated `Servos` subtask in CUSTOM mode. The standalone goalkeeper test uses the m100
+save-only policy, trained from v3 to strafe into the path of an incoming shot.
 
 Look requests head yaw and pitch through a Director `actuation::Head` task. Keep fills the 20 arm and leg slots, and Servos adds head yaw and pitch to the CUSTOM joint packet. The policy still observes the head and its own previous raw actions.
 
@@ -36,13 +33,13 @@ calibration. Set `FieldDescription.yaml` to the field you are using. From the ro
 test/goalkeeper
 ```
 
-The test role uses the original K1 walk with a lateral intercept command capped at 0.32 m/s.
-Start facing the pitch near the goal centre. A tracked incoming shot can trigger a side step;
-the keeper holds position between shots. The model uses the existing Keep observation layout.
-For an existing install, copy `k1_goalkeeper_intercept.onnx` beside the other keeper models,
-set `model_path: k1_goalkeeper_intercept.onnx` in `config/test/goalkeeper/Keep.yaml`, and merge the
+The test role selects `k1_save_only_gait_m100.onnx`. Start facing the pitch near the goal centre.
+On an existing install, copy the model beside the other keeper models and set
+`model_path: k1_save_only_gait_m100.onnx` in `config/test/goalkeeper/Keep.yaml`. Merge the
 `fall_recovery_custom_only: true` and `tasks.fall_recovery_priority: 3` settings into
-`config/test/goalkeeper/Tester.yaml`. Perception m200 is available as `k1_goalkeeper_perception_m200.onnx` and ft m1200 as `k1_goalkeeper.onnx`.
+`config/test/goalkeeper/Tester.yaml`. For a comparison, select `k1_goalkeeper_v3m1400.onnx`
+for v3 or `k1_goalkeeper_intercept.onnx` for the frozen K1 walk with a lateral intercept command.
+The camera benchmark and measured gait results are in the [KeeperShotBenchmark guide](../../tools/KeeperShotBenchmark/README.md).
 
 Launch with that relative path so the configuration loader selects `config/test/goalkeeper/`. The role starts
 in PREP. Tester requests Keep and the match LookAtBall / LookAround tasks after its startup delay. Check for
