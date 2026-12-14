@@ -1,14 +1,16 @@
 # Maximum lateral command (m/s) and rate of change (m/s²).
-max_speed: 0.16
-max_acceleration: 1.2
+max_speed: 0.85
+max_acceleration: 3.0
 # React to incoming balls crossing the keeper plane within this many seconds.
 horizon: 2.0
 # Ignore older camera tracks (s), slow approaches (m/s), and crossings already covered (m).
-track_timeout: 0.35
+track_timeout: 0.50
 approach_speed: 0.25
 deadband: 0.10
-# Return toward the starting stance between shots (m/s), correct heading (rad/s),
-# and limit lateral targets about the starting stance (m).
-home_speed: 0.12
+# Return toward goal centre between shots (m/s), correct heading (rad/s),
+# and limit lateral targets about goal centre (m).
+home_speed: 0.55
 turn_speed: 0.40
-max_travel: 0.85
+max_travel: 0.95
+# Recover forward drift between shots without spending the intercept on a depth step (m/s).
+depth_speed: 0.45
