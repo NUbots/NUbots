@@ -330,7 +330,7 @@ RUN install-from-source https://github.com/libuv/libuv/archive/refs/tags/v1.44.2
     -DBUILD_TESTING=OFF
 
 # NUClear!
-RUN install-from-source https://github.com/Fastcode/NUClear/archive/925dca0f31484a7df64fd335de5a6c9335483c7f.tar.gz \
+RUN install-from-source https://github.com/Fastcode/NUClear/archive/822f0366120e5f9a448fbcb1874d4d46c392029e.tar.gz \
     --jobs $(nproc) \
     -DBUILD_TESTS=OFF
 
@@ -354,9 +354,9 @@ RUN . /root/.dep_env && \
 RUN install-package -p ${platform} alsa-utils
 
 # mio memory mapping library
-RUN install-from-source https://github.com/mandreyel/mio/archive/3f86a95c0784d73ce6815237ec33ed25f233b643.tar.gz \
+RUN install-from-source https://github.com/vimpunk/mio/archive/3f86a95c0784d73ce6815237ec33ed25f233b643.tar.gz \
     --jobs $(nproc) \
-    --patch https://patch-diff.githubusercontent.com/raw/mandreyel/mio/pull/93.patch
+    --patch https://github.com/vimpunk/mio/commit/d37d75dfeb7d5aeedf8ba781c248e27d14c0b450.patch
 
 # zstr header to have file streams that do zlib compression
 RUN . /root/.dep_env && \
