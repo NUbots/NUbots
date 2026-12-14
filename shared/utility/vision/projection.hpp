@@ -31,6 +31,7 @@
 // https://wiki.panotools.org/Fisheye_Projection
 
 #include <Eigen/Core>
+#include <algorithm>
 #include <cmath>
 
 #include "message/input/Image.hpp"
@@ -57,7 +58,8 @@ namespace utility::vision {
 
         template <typename T>
         inline T theta(const T& r, const T& f) {
-            return T(2.0) * std::asin(r / (T(2.0) * f));
+            // Saturate past r = 2f (the equisolid horizon) instead of returning nan
+            return T(2.0) * std::asin(std::clamp(r / (T(2.0) * f), T(-1.0), T(1.0)));
         }
     }  // namespace equisolid
 
@@ -178,9 +180,11 @@ namespace utility::vision {
         const Lens& lens,
         const Eigen::Matrix<T, 2, 1>& dimensions) {
 
-        const T f          = lens.focal_length;
-        const T theta      = std::acos(ray.x());
-        const T rsin_theta = T(1) / std::sqrt(T(1) - ray.x() * ray.x());
+        const T f = lens.focal_length;
+        // Clamp so rounding outside [-1, 1] cannot produce nan
+        const T x          = std::clamp(T(ray.x()), T(-1), T(1));
+        const T theta      = std::acos(x);
+        const T rsin_theta = T(1) / std::sqrt(T(1) - x * x);
         T r_u;
         switch (lens.projection.value) {
             case Lens::Projection::RECTILINEAR: r_u = rectilinear::r(theta, f); break;
@@ -195,8 +199,8 @@ namespace utility::vision {
         // Sometimes x is greater than one due to floating point error, this almost certainly means that we are
         // facing directly forward
         Eigen::Matrix<T, 2, 1> screen =
-            ray.x() >= T(1) ? Eigen::Matrix<T, 2, 1>::Zero()
-                            : Eigen::Matrix<T, 2, 1>(r_d * ray.y() * rsin_theta, r_d * ray.z() * rsin_theta);
+            x >= T(1) ? Eigen::Matrix<T, 2, 1>::Zero()
+                      : Eigen::Matrix<T, 2, 1>(r_d * ray.y() * rsin_theta, r_d * ray.z() * rsin_theta);
 
         // Apply our offset to move into image space (0 at top left, x to the right, y down)
         // Then apply the offset to the centre of our lens
