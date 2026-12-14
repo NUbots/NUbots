@@ -167,6 +167,9 @@ The yaml values were tuned on a K1 against lab motion capture and checked agains
   `Config::localised_pos_std` and `localised_yaw_std`
 - NUsight graphs for pose, uncertainty, cost and association count, at `DEBUG` log level
 
+NUsight's localisation view can draw the `(x, y)` covariance as a 3σ ellipse (**Debug → Uncertainty**, off
+by default).
+
 ## Dependencies
 
 - `utility::gaussian_filtering` (`shared/utility/gaussian_filtering`) — the generic estimator scaffolding, nothing localisation
