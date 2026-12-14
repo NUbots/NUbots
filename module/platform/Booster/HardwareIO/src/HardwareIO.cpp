@@ -29,11 +29,8 @@
 #include <booster/robot/b1/b1_api_const.hpp>
 #include <booster/robot/channel/channel_factory.hpp>
 #include <booster/robot/common/robot_shared.hpp>
-#include <limits>
 
 #include "extension/Configuration.hpp"
-
-#include "message/actuation/HeadLimits.hpp"
 
 #include "utility/math/comparison.hpp"
 #include "utility/platform/Booster/channel_factory.hpp"
@@ -46,7 +43,6 @@ namespace module::platform::Booster {
     using booster::robot::b1::JointIndexK1;
     using extension::Configuration;
     using extension::behaviour::RunReason;
-    using message::actuation::HeadLimits;
     using message::booster::BoosterFallDownState;
     using message::booster::BoosterGetUp;
     using message::booster::BoosterHeadRot;
@@ -171,29 +167,35 @@ namespace module::platform::Booster {
             }
         });
 
-        on<Trigger<BoosterHeadRot>, With<HeadLimits>, Single>().then(
-            [this](const BoosterHeadRot& head, const HeadLimits& limits) {
-                // In CUSTOM the low-level packet owns all joints. Send the firmware head RPC only in
-                // firmware-controlled modes, and re-send the target when handing control back.
-                const auto mode = current_mode.load();
-                if (mode == RobotMode::kCustom || mode == RobotMode::kPrepare || prep_pending) {
-                    last_head_rot.setConstant(std::numeric_limits<double>::quiet_NaN());
-                    return;
-                }
+        on<Trigger<BoosterHeadRot>>().then([this](const BoosterHeadRot& head) {
+            // The robot must not move in prep mode, so drop head/look commands while in (or entering)
+            // prep.
+            if (current_mode == RobotMode::kPrepare || prep_pending) {
+                return;
+            }
 
-                const Eigen::Vector2d rot = head.rot.cwiseMax(limits.lower).cwiseMin(limits.upper);
+            // Clamp to the Booster SDK RotateHead limits (radians):
+            //   pitch: downward positive, range [-0.3, 1.0]
+            //   yaw:   leftward positive, range [-0.785, 0.785]
+            constexpr double MIN_PITCH = -0.3;
+            constexpr double MAX_PITCH = 1.0;
+            constexpr double MIN_YAW   = -0.785;
+            constexpr double MAX_YAW   = 0.785;
 
-                if (rot.isApprox(last_head_rot)) {
-                    return;
-                }
-                last_head_rot = rot;
-                log<DEBUG>("Sending head rotation command with yaw=" + std::to_string(rot.x())
-                           + ", pitch=" + std::to_string(rot.y()));
-                int32_t res = booster_client.RotateHead(rot.y(), rot.x());
-                if (res != 0) {
-                    log<ERROR>("Failed to rotate head: " + res_code_to_string(res));
-                }
-            });
+            const Eigen::Vector2d rot(utility::math::clamp(MIN_YAW, head.rot.x(), MAX_YAW),
+                                      utility::math::clamp(MIN_PITCH, head.rot.y(), MAX_PITCH));
+
+            if (rot.isApprox(last_head_rot)) {
+                return;
+            }
+            last_head_rot = rot;
+            log<DEBUG>("Sending head rotation command with yaw=" + std::to_string(rot.x())
+                       + ", pitch=" + std::to_string(rot.y()));
+            int32_t res = booster_client.RotateHead(rot.y(), rot.x());
+            if (res != 0) {
+                log<ERROR>("Failed to rotate head: " + res_code_to_string(res));
+            }
+        });
 
         on<Trigger<BoosterVisualKick>>().then([this](const BoosterVisualKick& kick) {
             booster::robot::b1::VisualKickVersion version;
