@@ -1,5 +1,5 @@
 # Maximum lateral command (m/s) and rate of change (m/s²).
-max_speed: 0.32
+max_speed: 0.16
 max_acceleration: 1.2
 # React to incoming balls crossing the keeper plane within this many seconds.
 horizon: 2.0
@@ -7,3 +7,8 @@ horizon: 2.0
 track_timeout: 0.35
 approach_speed: 0.25
 deadband: 0.10
+# Return toward the starting stance between shots (m/s), correct heading (rad/s),
+# and limit lateral targets about the starting stance (m).
+home_speed: 0.12
+turn_speed: 0.40
+max_travel: 0.85

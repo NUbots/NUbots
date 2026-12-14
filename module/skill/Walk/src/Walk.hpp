@@ -134,9 +134,11 @@ namespace module::skill {
 
         /// Tick counter and the robot's last reported mode, logged with every observation
         std::uint64_t tick = 0;
+        int last_mode      = -1;
+
+        /// Reinitialise from fresh feedback when the operator hands the robot to the walk.
         NUClear::clock::time_point mode_report_time{};
         bool awaiting_operator = true;
-        int last_mode      = -1;
 
         /// When CUSTOM mode was last requested from the tick loop
         NUClear::clock::time_point last_mode_request{};

@@ -27,7 +27,9 @@
 #ifndef MODULE_SKILL_WALKKEEPER_HPP
 #define MODULE_SKILL_WALKKEEPER_HPP
 
+#include <Eigen/Geometry>
 #include <nuclear>
+#include <optional>
 
 #include "extension/Behaviour.hpp"
 
@@ -44,7 +46,12 @@ namespace module::skill {
         double track_timeout    = 0.0;
         double deadband         = 0.0;
         double approach_speed   = 0.0;
-        double lateral          = 0.0;
+        double home_speed       = 0.0;
+        double turn_speed       = 0.0;
+        double max_travel       = 0.0;
+        std::optional<Eigen::Isometry3d> home_in_world;
+        bool in_custom = false;
+        double lateral = 0.0;
         NUClear::clock::time_point last_tick{};
     };
 }  // namespace module::skill

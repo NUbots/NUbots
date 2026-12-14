@@ -44,8 +44,8 @@
 #include "message/actuation/Servos.hpp"
 #include "message/behaviour/state/Stability.hpp"
 #include "message/behaviour/state/WalkState.hpp"
-#include "message/booster/BoosterHeadRot.hpp"
 #include "message/booster/BoosterFallDownState.hpp"
+#include "message/booster/BoosterHeadRot.hpp"
 #include "message/booster/BoosterLowCmd.hpp"
 #include "message/booster/BoosterMode.hpp"
 #include "message/booster/BoosterModeState.hpp"
@@ -201,7 +201,7 @@ namespace module::skill {
 
         // Cached rather than a With<>, as BoosterModeState is not emitted in NUSim
         on<Trigger<BoosterModeState>, Sync<Walk>>().then([this](const BoosterModeState& state) {  //
-            last_mode = int(state.mode);
+            last_mode        = int(state.mode);
             mode_report_time = NUClear::clock::now();
         });
 
@@ -224,7 +224,7 @@ namespace module::skill {
             // Low-level joint commands are only honoured in CUSTOM mode
             awaiting_operator = true;
             if (!cfg.operator_controls_mode) {
-                auto mode = std::make_unique<BoosterMode>();
+                auto mode  = std::make_unique<BoosterMode>();
                 mode->mode = K1Mode::CUSTOM;
                 emit(std::move(mode));
             }
@@ -274,7 +274,7 @@ namespace module::skill {
                     emit<Task>(std::make_unique<Continue>());
                     return;
                 }
-                // The get-up skill owns the servos while fallen, and the history must not span a fall
+                // The operator selects CUSTOM after positioning the robot for the trial.
                 if (cfg.operator_controls_mode) {
                     const auto now = NUClear::clock::now();
                     if (last_mode != int(K1Mode::CUSTOM) || now - mode_report_time > std::chrono::seconds(1)
@@ -286,10 +286,11 @@ namespace module::skill {
                     }
                     if (awaiting_operator) {
                         reset_policy_state();
-                        walk_since = now;
+                        walk_since        = now;
                         awaiting_operator = false;
                     }
                 }
+                // The get-up skill owns the servos while fallen, and the history must not span a fall
                 if (stability == Stability::FALLEN) {
                     reset_policy_state();
                     return;
@@ -297,7 +298,8 @@ namespace module::skill {
 
                 // Re-request CUSTOM until the robot reports it, as the Walk task can start before the
                 // model has loaded, in which case Start<WalkTask> did not request it
-                if (!cfg.operator_controls_mode && last_mode != int(K1Mode::CUSTOM) && NUClear::clock::now() - last_mode_request > MODE_RETRY_PERIOD) {
+                if (!cfg.operator_controls_mode && last_mode != int(K1Mode::CUSTOM)
+                    && NUClear::clock::now() - last_mode_request > MODE_RETRY_PERIOD) {
                     last_mode_request = NUClear::clock::now();
                     auto mode         = std::make_unique<BoosterMode>();
                     mode->mode        = K1Mode::CUSTOM;

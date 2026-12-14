@@ -31,6 +31,7 @@
 
 #include "extension/Configuration.hpp"
 
+#include "message/booster/BoosterModeState.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/skill/Keep.hpp"
@@ -40,7 +41,7 @@ namespace module::skill {
     using extension::Configuration;
     using message::input::Sensors;
     using message::localisation::Ball;
-    using message::skill::Keep;
+    using KeepTask = message::skill::Keep;
     using WalkTask = message::skill::Walk;
 
     WalkKeeper::WalkKeeper(std::unique_ptr<NUClear::Environment> environment)
@@ -52,21 +53,37 @@ namespace module::skill {
             track_timeout    = config["track_timeout"].as<double>();
             deadband         = config["deadband"].as<double>();
             approach_speed   = config["approach_speed"].as<double>();
+            home_speed       = config["home_speed"].as<double>();
+            turn_speed       = config["turn_speed"].as<double>();
+            max_travel       = config["max_travel"].as<double>();
             if (!(max_speed >= 0 && max_acceleration > 0 && horizon > 0 && track_timeout > 0 && deadband >= 0
-                  && approach_speed > 0)
-                || !std::isfinite(max_speed + max_acceleration + horizon + track_timeout + deadband + approach_speed)) {
+                  && approach_speed > 0 && home_speed >= 0 && turn_speed >= 0 && max_travel > 0)
+                || !std::isfinite(max_speed + max_acceleration + horizon + track_timeout + deadband + approach_speed
+                                  + home_speed + turn_speed + max_travel)) {
                 log<ERROR>("Invalid WalkKeeper limits; holding position");
-                max_speed = lateral = 0.0;
-                max_acceleration    = 1.0;
+                max_speed = home_speed = turn_speed = lateral = 0.0;
+                max_acceleration                              = 1.0;
+                max_travel                                    = 0.0;
             }
         });
 
-        on<Start<Keep>, Sync<WalkKeeper>>().then([this] {
+        on<Trigger<message::booster::BoosterModeState>, Sync<WalkKeeper>>().then(
+            [this](const message::booster::BoosterModeState& mode) {
+                const bool custom = mode.mode == message::booster::K1Mode::CUSTOM;
+                if (custom != in_custom) {
+                    home_in_world.reset();
+                    lateral = 0.0;
+                }
+                in_custom = custom;
+            });
+
+        on<Start<KeepTask>, Sync<WalkKeeper>>().then([this] {
+            home_in_world.reset();
             lateral   = 0.0;
             last_tick = NUClear::clock::now();
         });
 
-        on<Provide<Keep>,
+        on<Provide<KeepTask>,
            Needs<WalkTask>,
            Every<50, Per<std::chrono::seconds>>,
            Optional<With<Ball>>,
@@ -77,17 +94,37 @@ namespace module::skill {
                     emit<Task>(std::make_unique<Continue>());
                     return;
                 }
-                const auto now   = NUClear::clock::now();
-                double requested = 0.0;
+                const auto now              = NUClear::clock::now();
+                const Eigen::Isometry3d Hrw = sensors.Hrw;
+                if (!Hrw.matrix().allFinite() || now - sensors.timestamp > std::chrono::milliseconds(100)) {
+                    lateral   = 0.0;
+                    last_tick = now;
+                    emit<Task>(std::make_unique<WalkTask>(Eigen::Vector3d::Zero()));
+                    return;
+                }
+                if (!home_in_world) {
+                    home_in_world = Hrw.inverse();
+                }
+                // Hrh expresses the starting stance in the current heading frame. Damping yaw drift keeps
+                // a lateral step parallel to the goal line. All positions use local odometry.
+                const Eigen::Isometry3d Hrh = Hrw * *home_in_world;
+                const double heading_error  = std::atan2(Hrh.linear()(1, 0), Hrh.linear()(0, 0));
+                const double yaw_rate       = max_speed > 0 && std::abs(heading_error) > 0.04
+                                                  ? std::clamp(heading_error, -turn_speed, turn_speed)
+                                                  : 0.0;
+                const double home_y         = Hrh.translation().y();
+                const double return_speed   = std::min(home_speed, max_speed);
+                double requested = std::abs(home_y) > deadband ? std::clamp(home_y, -return_speed, return_speed) : 0.0;
                 if (ball && ball->confidence > 0.0 && ball->rBWw.allFinite() && ball->vBw.allFinite()) {
                     const double age = std::chrono::duration<double>(now - ball->time_of_measurement).count();
-                    const Eigen::Isometry3d Hrw    = sensors.Hrw;
                     const Eigen::Vector3d position = Hrw * Eigen::Vector3d(ball->rBWw);
                     const Eigen::Vector3d velocity = Hrw.linear() * Eigen::Vector3d(ball->vBw);
                     if (age >= 0.0 && age <= track_timeout && position.x() > 0.0 && velocity.x() < -approach_speed) {
                         const double arrival = -position.x() / velocity.x();
                         if (arrival <= horizon) {
-                            const double crossing = position.y() + arrival * velocity.y();
+                            const double crossing = std::clamp(position.y() + arrival * velocity.y(),
+                                                               home_y - max_travel,
+                                                               home_y + max_travel);
                             const double distance = std::max(0.0, std::abs(crossing) - deadband);
                             requested             = std::copysign(std::min(max_speed, distance / arrival), crossing);
                         }
@@ -97,7 +134,7 @@ namespace module::skill {
                 last_tick         = now;
                 const double step = max_acceleration * dt;
                 lateral += std::clamp(requested - lateral, -step, step);
-                emit<Task>(std::make_unique<WalkTask>(Eigen::Vector3d(0.0, lateral, 0.0)));
+                emit<Task>(std::make_unique<WalkTask>(Eigen::Vector3d(0.0, lateral, yaw_rate)));
             });
     }
 }  // namespace module::skill

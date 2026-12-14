@@ -264,6 +264,12 @@ def run_case(args, role, model, out):
         shots_with_fall=sum(int(r["fell"]) for r in rows),
         gait=gait_metrics(out, rows),
     )
+    if walk_baseline:
+        settings = yaml.safe_load((config / "WalkKeeper.yaml").read_text())
+        override = role_config / "WalkKeeper.yaml"
+        if override.exists():
+            settings.update(yaml.safe_load(override.read_text()) or {})
+        result["walk_keeper"] = settings
     (out / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result), flush=True)
     launches = [(r["start_x"], r["start_y"], r["target_y"], r["speed"]) for r in rows]
@@ -312,7 +318,9 @@ def main():
     parser.add_argument("--output", type=Path, help="New directory for this comparison")
     parser.add_argument("--walk-speed", type=float, help="Lateral speed cap (m/s) for keeperwalk")
     args = parser.parse_args()
-    if args.walk_speed is not None and (args.role != "keeperwalk" or not math.isfinite(args.walk_speed) or args.walk_speed < 0):
+    if args.walk_speed is not None and (
+        args.role != "keeperwalk" or not math.isfinite(args.walk_speed) or args.walk_speed < 0
+    ):
         parser.error("--walk-speed requires keeperwalk and a finite, nonnegative speed")
     if args.role == "keeperwalk" and not args.model:
         args.model = [REPO / "module/skill/Walk/data/k1_walk_mjlab.onnx"]
