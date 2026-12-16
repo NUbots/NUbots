@@ -1,8 +1,8 @@
-log_level: INFO
+log_level: DEBUG
 
-# mjlab K1 get-up-from-front policy (task Mjlab-Get-Up-Front-Booster-K1, mjlab branch get-up-front, commit 79bc5df4,
-# W&B run mpunch-nubots/k1-rl-walk/le4eeu9i, checkpoint model_19999.pt). The ONNX takes one observation [1, 66] and gives [1, 20] actions, and normalises the observation
-# itself. The module refuses a graph whose sizes do not match the contract configured here, see README.md.
+# mjlab K1 get-up policy, trained on falls in any orientation (run 2026-12-14_11-58-00_getup_any). The ONNX takes one
+# observation [1, 66] and gives [1, 20] actions, and normalises the observation itself. The module refuses a graph
+# whose sizes do not match the contract configured here, see README.md.
 model_path: "k1_getup_mjlab.onnx"
 
 # Inference device: cpu, or gpu (TensorRT, falling back to cpu). The policy is a small MLP, so cpu is enough.
@@ -11,10 +11,7 @@ device: cpu
 # JointIndexK1 indices the policy observes and acts on, in policy order: everything but the head
 policy_joints: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
 
-# The policy was only trained face down. Projected gravity x (torso frame) is +1 lying face down, 0 upright.
-face_down_gravity_x: 0.7
-# Hand other falls to the firmware get-up. Turn off where there is no firmware get-up (NUSim), and the policy runs
-# for every fall.
+# Use the firmware get-up if the policy fails to load. Turn off where there is no firmware get-up (NUSim).
 firmware_fallback: true
 
 # Training episodes are 10 s. Past this without standing, the policy restarts from a fresh state.

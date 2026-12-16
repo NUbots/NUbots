@@ -2,12 +2,12 @@
 
 ## Description
 
-Runs an mjlab K1 get-up-from-front policy at 50 Hz and emits the resulting joint position targets as a
+Runs an mjlab K1 get-up policy at 50 Hz and emits the resulting joint position targets as a
 Director-arbitrated `message::actuation::Servos` subtask, which `platform::Booster::HardwareIO` forwards to the Booster
 SDK `rt/joint_ctrl` topic (honoured only in CUSTOM mode).
 
-The policy was only trained lying face down. A fall in any other orientation goes to the firmware get-up (the SDK's
-`GetUp()` RPC, as in `skill::GetUp`) when `firmware_fallback` is set.
+The policy is trained on falls in any orientation, so it runs for every fall. The firmware get-up (the SDK's `GetUp()`
+RPC, as in `skill::GetUp`) is only used if the policy fails to load and `firmware_fallback` is set.
 
 `skill::GetUp` (firmware only) and `skill::SimK1GetUp` (the older mujoco_playground policy, NUSim only) are
 alternatives. A role should include exactly one of the three.
@@ -28,7 +28,7 @@ Include this module in a role with `actuation::Servos` and emit a `message::skil
 
 - `message::actuation::Servos` Task (22 motors, SDK `JointIndexK1` serial order)
 - `message::booster::BoosterMode` (CUSTOM) when the policy get-up starts
-- `message::booster::BoosterGetUp` for the firmware get-up
+- `message::booster::BoosterGetUp` for the firmware get-up, if the policy failed to load
 - `message::behaviour::state::Stability`, FALLEN when the policy get-up starts and STANDING when either get-up
   finishes
 - `message::localisation::ResetFieldLocalisation` when either get-up finishes
@@ -41,11 +41,9 @@ Include this module in a role with `actuation::Servos` and emit a `message::skil
 
 ## Policy
 
-The shipped checkpoint (`data/k1_getup_mjlab.onnx`) is trained in mjlab, branch `get-up-front`, commit `79bc5df4`,
-task `Mjlab-Get-Up-Front-Booster-K1`, W&B run `mpunch-nubots/k1-rl-walk/le4eeu9i` (`2026-12-11_22-12-42_getup_front`),
-checkpoint `model_19999.pt` (the final iteration). It is the ONNX the task's runner exported and uploaded to that run,
-with `policy_joint_names` and `observation_joint_names` added to mjlab's metadata props, which
-`onnx.load(path).metadata_props` reads.
+The shipped checkpoint (`data/k1_getup_mjlab.onnx`) is trained in mjlab on falls in any orientation, run
+`2026-12-14_11-58-00_getup_any`. mjlab's metadata props, which `onnx.load(path).metadata_props` reads, record the run,
+gains, default pose and action scale.
 
 Training capped every joint's effort limit at 60 N·m (Booster's published peak torque) and penalised knee and hip
 torque above 30 N·m, hard ground impacts and leaving the ground. The action scale still comes from the uncapped model
@@ -97,7 +95,7 @@ action directly.
 
 ### Starting and finishing
 
-- Face down is projected gravity x above `face_down_gravity_x` (+1 lying face down, 0 upright).
+- The policy starts from whatever orientation the robot fell in, with no check of the fall direction.
 - The get-up is done once the robot is upright, both knees are flexed less than `knee_extended_angle` and the gyro is
   settled, all held for `upright_time`. Attitude alone would finish mid-rise.
 - Training episodes are 10 s. After `episode_timeout` without standing the policy restarts from a fresh state.
@@ -107,5 +105,8 @@ starting, with the torso turning at up to about 8 rad/s, and the standing check 
 
 ## Logging
 
-- `log_level: DEBUG` graphs the projected gravity and the standing check.
+- `log_level: DEBUG` graphs the projected gravity, the standing check and the estimated torque of each leg's joints
+  (`RLGetUp torque/left leg` and `RLGetUp torque/right leg`, where `s0` to `s5` are hip pitch, hip roll, hip yaw, knee,
+  ankle pitch and ankle roll). The torque is the SDK's `tau_est`, which reaches `Sensors` as the servo
+  `load`.
 - `log_level: TRACE` logs every tick as `GETUPOBS <tick>` followed by the observation.

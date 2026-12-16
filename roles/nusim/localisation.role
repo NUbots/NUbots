@@ -34,7 +34,7 @@ nuclear_role(
   actuation::Servos # Director-arbitrated sink for the K1 low-level channel (walk/getup subsumption)
   # Skills
   skill::SimK1Walk # ONNX walk inference -> LowCmd
-  skill::RLGetUp # mjlab get-up-from-front policy -> LowCmd
+  skill::RLGetUp # mjlab get-up policy (any fall) -> LowCmd
   skill::Look
   # Planners
   planning::GetUpPlanner

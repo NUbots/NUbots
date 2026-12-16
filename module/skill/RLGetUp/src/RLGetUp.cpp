@@ -136,7 +136,6 @@ namespace module::skill {
 
             cfg.model_path          = config["model_path"].as<std::string>();
             cfg.device              = config["device"].as<std::string>();
-            cfg.face_down_gravity_x = config["face_down_gravity_x"].as<double>();
             cfg.firmware_fallback   = config["firmware_fallback"].as<bool>();
             cfg.episode_timeout     = config["episode_timeout"].as<double>();
             cfg.upright_angle       = config["standing"]["upright_angle"].as<double>();
@@ -192,16 +191,9 @@ namespace module::skill {
 
                 const Eigen::Vector3d gravity = projected_gravity(sensors);
 
-                // Choose the get-up for this fall
+                // The policy handles every fall, the firmware get-up only covers a policy that failed to load
                 if (run_reason == RunReason::NEW_TASK) {
-                    const bool face_down = gravity.x() > cfg.face_down_gravity_x;
-                    if (model_loaded && (face_down || !cfg.firmware_fallback)) {
-                        if (!face_down) {
-                            log<WARN>("Not face down (projected gravity",
-                                      gravity.transpose(),
-                                      ") but running the",
-                                      "front get-up policy, as firmware_fallback is off");
-                        }
+                    if (model_loaded) {
                         log<INFO>("Getting up (policy)...");
                         mode = Mode::POLICY;
                         tick = 0;
@@ -214,9 +206,7 @@ namespace module::skill {
                         last_mode_request = NUClear::clock::now();
                     }
                     else if (cfg.firmware_fallback) {
-                        if (!model_loaded) {
-                            log<ERROR>("No get-up policy is loaded, using the firmware get-up");
-                        }
+                        log<ERROR>("No get-up policy is loaded, using the firmware get-up");
                         log<INFO>("Getting up (firmware)...");
                         mode = Mode::FIRMWARE;
                         if (fall_state != nullptr && fall_state->fall_down_state == FallDownStateType::HAS_FALLEN
@@ -342,6 +332,21 @@ namespace module::skill {
                 if (log_level <= DEBUG) {
                     emit(graph("RLGetUp projected gravity", gravity.x(), gravity.y(), gravity.z()));
                     emit(graph("RLGetUp upright", upright ? 1.0 : 0.0));
+                    // Servo load carries the SDK's estimated joint torque (tau_est) on the K1
+                    emit(graph("RLGetUp torque/left leg",
+                               servos[10]->load,    // hip pitch
+                               servos[11]->load,    // hip roll
+                               servos[12]->load,    // hip yaw
+                               servos[13]->load,    // knee
+                               servos[14]->load,    // ankle pitch
+                               servos[15]->load));  // ankle roll
+                    emit(graph("RLGetUp torque/right leg",
+                               servos[16]->load,    // hip pitch
+                               servos[17]->load,    // hip roll
+                               servos[18]->load,    // hip yaw
+                               servos[19]->load,    // knee
+                               servos[20]->load,    // ankle pitch
+                               servos[21]->load));  // ankle roll
                 }
 
                 if (upright && std::chrono::duration<double>(now - upright_since).count() > cfg.upright_time) {

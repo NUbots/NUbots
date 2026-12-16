@@ -41,15 +41,15 @@
 
 namespace module::skill {
 
-    /// Runs the mjlab K1 get-up-from-front policy at 50 Hz and emits the joint targets as a
+    /// Runs the mjlab K1 get-up policy at 50 Hz and emits the joint targets as a
     /// Director-arbitrated Servos subtask (honoured in CUSTOM mode).
     ///
     /// One observation frame, with no history, over the `policy_joints` joints:
     ///
     ///     gyro(3) | projected gravity(3) | q - default(N) | dq(N) | last action(N)
     ///
-    /// The policy was only trained face down. Falls in any other orientation go to the firmware
-    /// get-up when `firmware_fallback` is set. See README.md.
+    /// The policy is trained on falls in any orientation, so it runs for every fall. The firmware
+    /// get-up is only used if the policy fails to load and `firmware_fallback` is set. See README.md.
     class RLGetUp : public ::extension::behaviour::BehaviourReactor {
     public:
         /// All K1 joints, in the Booster SDK JointIndexK1 serial order
@@ -67,9 +67,7 @@ namespace module::skill {
             std::string device = "cpu";
             /// JointIndexK1 indices the policy observes and acts on, in policy order
             std::vector<std::size_t> policy_joints{};
-            /// Projected gravity x above which the robot counts as face down
-            double face_down_gravity_x = 0.7;
-            /// Hand falls the policy was not trained on to the firmware get-up
+            /// Use the firmware get-up if the policy fails to load
             bool firmware_fallback = true;
             /// Restart the policy from a fresh state after this long without standing (s)
             double episode_timeout = 10.0;
