@@ -164,6 +164,11 @@ namespace module::localisation {
         /// @brief List of tracked robots
         std::vector<TrackedRobot> tracked_robots{};
 
+        /// @brief Stood down while NUSim's ground truth provides the robots
+        ReactionHandle emit_reaction;
+        ReactionHandle comms_reaction;
+        ReactionHandle vision_reaction;
+
         /// @brief The next id to assign to a robot
         /// This variable will increase by one each time a new robot is added
         /// As it is unbounded, an unsigned long is used to store it

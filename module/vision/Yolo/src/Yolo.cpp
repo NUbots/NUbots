@@ -34,6 +34,7 @@
 #include "extension/Configuration.hpp"
 
 #include "message/input/Image.hpp"
+#include "message/localisation/GroundTruthMode.hpp"
 #include "message/support/FieldDescription.hpp"
 #include "message/vision/Ball.hpp"
 #include "message/vision/BoundingBoxes.hpp"
@@ -52,6 +53,7 @@ namespace module::vision {
     using extension::Configuration;
 
     using message::input::Image;
+    using message::localisation::GroundTruthMode;
     using message::support::FieldDescription;
     using message::vision::Ball;
     using message::vision::Balls;
@@ -101,7 +103,11 @@ namespace module::vision {
             }
         });
 
-        on<Trigger<Image>, With<FieldDescription>, Single>().then(
+        // Skip inference while NUSim's ground truth replaces everything Yolo's detections are used for
+        on<Trigger<GroundTruthMode>>().then(
+            [this](const GroundTruthMode& mode) { main_loop.enable(!(mode.field && mode.ball && mode.robots)); });
+
+        main_loop = on<Trigger<Image>, With<FieldDescription>, Single>().then(
             "Yolo Main Loop",
             [this](const Image& img, const FieldDescription& field_description) {
                 if (!model_loaded) {

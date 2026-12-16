@@ -1,12 +1,20 @@
 log_level: INFO
 
-# Use NUSim's ground truth for the robot's field pose and the ball, instead of vision + localisation.
-# NUSim's match launcher writes this file per robot when "Perception: Ground truth" is chosen.
-ground_truth: false
+# Which perception channels come from NUSim's ground truth instead of vision + localisation. NUSim's match launcher
+# writes these per robot, and rewrites them when they are changed in its viewer during a game.
+ground_truth:
+  field: false # this robot's field pose, instead of field localisation
+  ball: false # the ball, instead of ball localisation
+  robots: false # the other robots, instead of robot localisation. Yolo stops once all three are on
+
+# A YAML file with the same ground_truth channels, which override the ones above while it exists. Checked every second,
+# so NUSim's match launcher can change the channels during a game. Empty for none.
+perception_file: ""
 
 # NUSim's ground truth topics (nav_msgs/Odometry, simulator world frame). See NUSim's SdkBridge/PROTOCOL.md.
 robot_topic: rt/nusim/gt/robot
 ball_topic: rt/nusim/gt/ball
+robots_topic: rt/nusim/gt/robots
 
 # Yaw from NUSim's world frame to this robot's field frame {f}. {f} has our own goal on +x. NUSim's first
 # team defends the -x goal, so its robots need half a turn and the second team's need none.
@@ -14,6 +22,9 @@ world_to_field_yaw: 3.14159265358979
 
 # Ground truth older than this (seconds) is treated as missing, and vision + localisation take over again
 timeout: 0.5
+
+# A teammate counts as active (with its purpose) for this long (seconds) after its last team message
+teammate_timeout: 2.0
 
 # While ground truth is on but missing, repeat the warning this often (seconds). Ground truth that has never arrived is
 # first reported this long after startup
