@@ -92,19 +92,23 @@ namespace module::localisation {
             cfg.merge_distance                = config["merge_distance"].as<double>();
             cfg.max_robot_tracks              = config["max_robot_tracks"].as<int>();
             cfg.max_missed_count              = config["max_missed_count"].as<int>();
+            cfg.teammate_comms_timeout        = config["teammate_comms_timeout"].as<double>();
             cfg.max_distance_from_field       = config["max_distance_from_field"].as<double>();
             cfg.max_localisation_cost         = config["max_localisation_cost"].as<double>();
             cfg.teammate_timeout              = config["teammate_timeout"].as<double>();
         });
 
         on<Every<UPDATE_RATE, Per<std::chrono::seconds>>,
-           With<Image>,
+           Optional<With<Image>>,
            With<Field>,
            With<FieldDescription>,
            Sync<RobotLocalisation>>()
-            .then([this](const Image& image, const Field& field, const FieldDescription& field_desc) {
-                // **Run maintenance step**
-                maintenance(image, field, field_desc);
+            .then([this](const std::shared_ptr<const Image>& image,
+                         const Field& field,
+                         const FieldDescription& field_desc) {
+                // **Run maintenance step**. Without a camera image (no camera yet, or none in this binary) teammates
+                // still come from their team messages.
+                maintenance(image.get(), field, field_desc);
 
                 // **Debugging output**
                 debug_info();
@@ -142,8 +146,11 @@ namespace module::localisation {
                 std::vector<Eigen::Vector3d> robots_rRWw{field.Hfw.inverse() * rRFf};
                 auto purpose = std::make_unique<Purpose>();
                 // Set the purpose message with the teammate's player id and whether they are going for the ball
-                purpose->player_id = robocup.current_pose.player_id;
-                purpose->purpose   = robocup.going_for_ball ? SoccerPosition::ATTACK : SoccerPosition::SUPPORT;
+                purpose->player_id   = robocup.current_pose.player_id;
+                purpose->purpose     = robocup.going_for_ball ? SoccerPosition::ATTACK : SoccerPosition::SUPPORT;
+                purpose->pass_target = robocup.nubots_pass_target;
+                purpose->ready_for   = robocup.nubots_ready_for;
+                purpose->has_ball    = robocup.nubots_has_ball;
                 // Teammates only count in strategy decisions if active, so mark them active unless penalised
                 purpose->active = robocup.state != PenaltyState::PENALISED;
 
@@ -308,7 +315,7 @@ namespace module::localisation {
         }
     }
 
-    void RobotLocalisation::maintenance(const Image& image, const Field& field, const FieldDescription& field_desc) {
+    void RobotLocalisation::maintenance(const Image* image, const Field& field, const FieldDescription& field_desc) {
         std::vector<TrackedRobot> new_tracked_robots{};
         const auto now = NUClear::clock::now();
 
@@ -328,18 +335,23 @@ namespace module::localisation {
                 // If a teammate has moved outside of the camera's field of view, keep it as seen so we don't
                 // lose it. Project its world position into the camera's pixel space and check whether it
                 // falls outside the image bounds.
-                Eigen::Vector3d rRCc = image.Hcw * Eigen::Vector3d(state.rRWw.x(), state.rRWw.y(), 0);
-
                 bool in_view = false;
-                if (rRCc.x() > 0.0) {  // in front of the camera
-                    Eigen::Vector2d dimensions      = Eigen::Vector2d(image.dimensions.x(), image.dimensions.y());
+                const Eigen::Vector3d rRCc =
+                    image != nullptr ? Eigen::Vector3d(image->Hcw * Eigen::Vector3d(state.rRWw.x(), state.rRWw.y(), 0))
+                                     : Eigen::Vector3d::Zero();
+                if (image != nullptr && rRCc.x() > 0.0) {  // in front of the camera
+                    Eigen::Vector2d dimensions      = Eigen::Vector2d(image->dimensions.x(), image->dimensions.y());
                     Eigen::Vector2d norm_dimensions = dimensions / dimensions.x();
-                    Eigen::Vector2d pixel           = project(rRCc.normalized(), image.lens, norm_dimensions);
+                    Eigen::Vector2d pixel           = project(rRCc.normalized(), image->lens, norm_dimensions);
                     in_view = pixel.x() >= 0.0 && pixel.x() < norm_dimensions.x() && pixel.y() >= 0.0
                               && pixel.y() < norm_dimensions.y();
                 }
 
-                if (!in_view) {
+                // Teammates tell us where they are: one heard from recently is kept whatever vision makes of it
+                const double comms_age =
+                    std::chrono::duration_cast<std::chrono::duration<double>>(now - tracked_robot.last_comms_time)
+                        .count();
+                if (!in_view || comms_age < cfg.teammate_comms_timeout) {
                     tracked_robot.seen = true;
                 }
 

@@ -81,6 +81,8 @@ namespace module::localisation {
             int max_robot_tracks = 0;
             /// @brief The maximum number of times a teammate can be missed consecutively before it is removed
             int max_missed_count = 0;
+            /// A teammate heard from within this long is kept even if vision misses it (s)
+            double teammate_comms_timeout = 0.0;
             /// @brief How long (seconds) without a comms message before a teammate is removed. Teammates are
             /// pruned on comms staleness rather than the vision-driven missed_count, since they are frequently
             /// outside camera view but still broadcasting - see prediction() and maintenance().
@@ -201,7 +203,7 @@ namespace module::localisation {
         /// @param image The most recent camera image, used to determine if a robot is within the camera's view
         /// @param field The field localisation, used to determine location of the tracked robot on field
         /// @param field_desc Field description, used to get the length and width of the field
-        void maintenance(const message::input::Image& image,
+        void maintenance(const message::input::Image* image,
                          const message::localisation::Field& field,
                          const message::support::FieldDescription& field_desc);
 

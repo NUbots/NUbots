@@ -1,0 +1,3 @@
+# Stand where the player with the ball can pass to, in open play
+pass_options:
+  enabled: true

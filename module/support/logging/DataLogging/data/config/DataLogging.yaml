@@ -27,6 +27,9 @@ messages:
   message.input.Sensors: true
   message.support.FieldDescription: true
   message.booster.BoosterOdometry: true
+  message.booster.BoosterLowCmd: true # joint targets, kp and kd sent to the motors (motor system identification)
+  message.booster.BoosterModeState: true
+  message.booster.BoosterFallDownState: true
   # Behaviour state
   message.behaviour.state.WalkState: true
   message.purpose.Purpose: true

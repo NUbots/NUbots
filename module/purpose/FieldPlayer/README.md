@@ -8,7 +8,16 @@ In the `READY` mode, the player will dynamically position based on the number of
 
 The FieldPlayer will find the ball if it can't see it, and it will look at the ball if it can.
 
-The closest robot to the ball will become an Attack player.
+The robot that can have the ball soonest becomes the Attack player: the earliest time each robot, walking at
+`estimated_walk_speed`, can be at the ball, a rolling one followed along its path as it slows (`ball_rolling_decel`).
+With dribbling and receiving the ball is ours once we are at it, from whichever side, so there is no walking round it to
+line up a kick. The robot that has the ball keeps it unless another can have it `ownership_switch_margin` sooner.
+Only one robot plays the ball: a teammate that says over the team message it is dribbling or kicking (`Purpose.has_ball`)
+and is at least as near the ball keeps it, and this robot supports instead. A robot that is playing the
+ball with `strategy::PlayBall` (the ball at its feet, a pass rolling in, or a kick under way) stays the attacker until it
+is done, and a teammate attacker with the ball at their feet is left to it. A robot a teammate has announced a pass to
+(`Purpose.pass_target`, within `pass_expect_time`) becomes an attacker straight away, so `strategy::PlayBall` gets it
+ready to receive.
 
 The closest robot to our own goal that isn't an Attack player will Defend. Any other player will Support.
 
@@ -31,6 +40,7 @@ Use this module by including it in the role and emitting a `message::purpose::Fi
 - `message::input::GameState::Phase` to know if it is the `READY` phase, or `PLAYING`, or another phase of the game.
 - `message::support::GlobalConfig` to get our own player ID.
 - `message::support::FieldDescription` to calculate ready positioning.
+- `message::strategy::PlayBallState` (optional) to keep attacking while playing the ball.
 
 ## Emits
 

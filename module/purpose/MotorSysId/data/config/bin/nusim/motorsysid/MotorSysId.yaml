@@ -1,0 +1,3 @@
+# NUSim test of the module: start by itself, quit when done
+autostart_after: 8.0
+exit_when_done: true

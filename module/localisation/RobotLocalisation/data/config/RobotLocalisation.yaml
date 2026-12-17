@@ -34,8 +34,10 @@ measurement:
 gate_chi2: 9.2103
 
 # Vision cannot tell teams apart, so a detection can only update a teammate track (from comms) if it is also within
-# this distance (m) of it. Stops opponents near a teammate being absorbed into the teammate's track.
-teammate_association_distance: 0.5
+# this distance (m) of it. Stops opponents near a teammate being absorbed into the teammate's track. Teammates report
+# their position at 2 Hz (and immediately on some changes), so one walking at 0.5 m/s can be a few tenths of a metre
+# from its last report: too tight, and the teammate is seen as a phantom opponent beside its own track.
+teammate_association_distance: 0.8
 
 # Opponent tracks that have gone this long (seconds) without a vision update are removed
 max_track_age: 3.0
@@ -44,12 +46,15 @@ max_track_age: 3.0
 merge_distance: 0.5
 
 # Maximum number of non-teammate tracks. Keeps the tracks with the most vision updates. 0 disables the limit
-# (set it to the number of opponents on the field to enable)
-max_robot_tracks: 0
+# (set it to the number of opponents on the field). 4: an HSL team fields at most four players
+max_robot_tracks: 4
 
 # Teammates only: a teammate seen as out of the camera view is kept; one in view that is not detected is removed
 # after this many consecutive misses
 max_missed_count: 25
+# A teammate heard from over the team messages within this long is kept even when vision misses it in view: its
+# position is its own estimate (s)
+teammate_comms_timeout: 2.0
 
 # How long (seconds) without a comms message before a teammate is considered gone. Teammates broadcast
 # at 2 Hz (see RobotCommunication.yaml), so this allows for a handful of dropped packets.

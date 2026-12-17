@@ -34,6 +34,7 @@
 #include "message/planning/KickTo.hpp"
 #include "message/purpose/Player.hpp"
 #include "message/strategy/FindBall.hpp"
+#include "message/strategy/PlayBall.hpp"
 #include "message/strategy/WalkToBall.hpp"
 #include "message/support/FieldDescription.hpp"
 
@@ -46,6 +47,7 @@ namespace module::purpose {
     using message::localisation::Field;
     using message::planning::KickTo;
     using message::strategy::FindBall;
+    using message::strategy::PlayBall;
     using message::strategy::WalkToKickBall;
     using message::support::FieldDescription;
 
@@ -55,12 +57,18 @@ namespace module::purpose {
             // Use configuration here from file Attack.yaml
             this->log_level = config["log_level"].as<NUClear::LogLevel>();
             cfg.kick_when   = config["kick_when"].as<std::string>();
+            cfg.ball_skills = config["ball_skills"].as<bool>();
         });
 
         on<Provide<AttackMsg>, With<Ball>, With<Field>, With<FieldDescription>>().then(
             [this](const Ball& ball, const Field& field, const FieldDescription& fd) {
                 // Find the ball if we don't have it
                 emit<Task>(std::make_unique<FindBall>(), 4);  // Need to know where the ball is
+                // The ball-skill policies walk to, receive, dribble, pass and shoot the ball themselves
+                if (cfg.ball_skills) {
+                    emit<Task>(std::make_unique<PlayBall>(), 1);
+                    return;
+                }
                 // Always request a kick task
                 if (cfg.kick_when == "Always") {
                     emit<Task>(std::make_unique<KickTo>(), 1);

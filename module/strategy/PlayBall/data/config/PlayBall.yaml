@@ -1,0 +1,169 @@
+# Controls the minimum log level that NUClear log will display
+log_level: INFO
+
+# A ball estimate older than this (s) is not used: the robot walks to where it was last seen
+ball_timeout: 2.0
+
+# Walking to the ball. The walk aims `offset` behind the ball, coming at it from between the robot's own direction and
+# the goal's (goal_weight 0: straight at the ball). A ball at rest this close, in front and inside the cone hands over to
+# the receive policy (walk -> receive is a trained hand-over).
+approach:
+  offset: 0.3 # m
+  goal_weight: 0.6
+  pickup_distance: 0.7 # m
+  pickup_cone: 0.6 # rad off the heading
+  pickup_max_ball_speed: 1.0 # m/s
+
+# A pass rolling in: faster than min_speed, coming closer, passing within `radius` of the robot within `horizon` s, from
+# no further than max_distance. The robot stands and receives it. A pass that will pass further away, but within
+# intercept_reach, is walked to first: the robot goes to where the ball's path passes nearest (or where it will stop, if
+# sooner), facing it. Passes miss their receiver by about 0.5 m (8 degrees) in NUSim.
+incoming:
+  min_speed: 0.6 # m/s
+  radius: 0.5 # m
+  intercept_reach: 2.5 # m
+  horizon: 6.0 # s
+  max_distance: 9.0 # m: the receive policy was trained to 9 m
+
+# Receive hands over to dribble once the ball has stayed within zone_radius of `zone` (robot yaw frame) and slower than
+# trap_speed for settle_time, or, with nothing rolling in, is within takeover_distance and slower than takeover_speed
+# after takeover_time, and in front of the robot (within takeover_angle of its heading). It gives up and walks when the
+# ball is further than miss_distance and closing slower than miss_closing_speed (after miss_grace), or after `timeout`.
+receive:
+  zone: [0.18, 0.0] # m
+  zone_radius: 0.22 # m
+  trap_speed: 0.3 # m/s
+  settle_time: 0.4 # s
+  takeover_distance: 0.6 # m
+  takeover_speed: 0.5 # m/s
+  takeover_time: 0.8 # s
+  takeover_angle: 0.6 # rad
+  miss_distance: 1.0 # m
+  miss_closing_speed: 0.15 # m/s
+  miss_grace: 0.5 # s
+  timeout: 5.0 # s
+
+# Dribbling: the ball velocity asked of the dribble policy (0.4 to 1.8 m/s), fast_speed with no opponent within
+# fast_clearance of the ball, and the distance at which the ball counts as lost and the robot walks after it. The
+# direction is chosen every step from a fan of `fan` either side of the goal's direction every fan_step, each scored
+# `horizon` ahead (see `decide`), kept field_margin inside the lines. The current direction gets `stickiness` added so
+# it does not flick between near-equal ones.
+dribble:
+  speed: 0.8 # m/s
+  fast_speed: 1.2 # m/s
+  fast_clearance: 2.5 # m
+  lost_distance: 1.0 # m
+  horizon: 1.5 # m
+  fan: 1.57 # rad
+  fan_step: 0.26 # rad
+  field_margin: 0.4 # m
+  stickiness: 0.03
+
+# Kicks: the ball must be within `reach` and `cone` of the heading. No kick further than max_angle off the heading, none
+# faster than power_speed beyond power_angle (the kick policy's trained range). Kicks off the heading are scored as
+# less accurate: the direction error grows by off_heading_error per radian off it. After a kick the robot stands for
+# `lockout` while the policy finishes its swing.
+kick:
+  reach: 0.45 # m
+  cone: 0.7 # rad
+  max_angle: 2.356 # rad
+  power_speed: 4.5 # m/s
+  power_angle: 0.785 # rad
+  off_heading_error: 0.5
+  lockout: 1.2 # s
+
+# Deciding, every step of the dribble (utility/strategy/play_evaluation.hpp). Each option is worth its chance of
+# working times the value of where the ball ends up, less loss_weight times the chance of losing it times what that
+# would give the other team (the value of a place counts the shot the opponents, keeper included, leave open). Passes
+# and dribbles are discounted (what they lead to is later and less certain). No shot is taken with less chance than
+# shot_min, nor one worth less than the best pass; within shoot_distance of the goal (about the penalty area) any other
+# shot is taken, and further out one worth shot_take or more than the best dribble. Otherwise the best option, a pass only if it beats the best dribble by
+# pass_gain. Nothing is kicked before min_possession s of dribbling. Teammates are passed to only from
+# pass_min_distance to pass_max_distance away.
+decide:
+  shot_take: 0.5
+  shot_min: 0.15
+  shoot_distance: 3.5 # m
+  pass_discount: 0.95
+  dribble_discount: 0.9
+  loss_weight: 0.6
+  pass_gain: 0.05
+  min_possession: 0.6 # s
+  pass_min_distance: 1.5 # m
+  pass_max_distance: 8.0 # m
+
+# Our restarts (kick-off, throw-in, corner, goal kick, free kick) are one scripted kick, as the HSL rules let the
+# kicker touch the ball only once until another player has. The ball is held until a teammate at least min_distance
+# away is known, then passed to the nearest one (aimed, whatever its chance). From a direct restart (corner, goal kick,
+# direct free kick) a shot worth decide.shot_take is taken instead; a goal cannot be scored directly from a kick-off
+# or throw-in. After max_wait with no teammate (field players may hold the ball 5 s at most) the usual decision takes
+# over. After the kick the kicker keeps off the ball until another robot has been within other_touch_distance of it,
+# or for no_touch_timeout. A direct restart lasts until the ball moves ball_radius from where it was. A kick-off or
+# indirect one (no goal until another player has played the ball) lasts until the ball is kicked (faster than
+# kicked_speed), another robot comes within other_touch_distance of it, or it is dribbled dribble_radius from its spot.
+restart:
+  ball_radius: 0.5 # m
+  kicked_speed: 1.0 # m/s
+  # Another robot near the ball only counts as touching it once the ball has moved this far from its spot
+  touch_moved: 0.15 # m
+  dribble_radius: 2.0 # m
+  min_distance: 1.0 # m
+  max_wait: 4.0 # s
+  other_touch_distance: 0.4 # m
+  no_touch_timeout: 10.0 # s
+
+# Aiming a pass: the robot turns with the ball to face the receiver at `speed` (the slowest dribble), so the pass is
+# accurate and it is clear who it is for (the receiver is told, and stops to face the ball). It kicks once within
+# `tolerance` of the pass direction, or after `timeout` if the kick can be played from there, and gives the pass up if
+# its chance of arriving falls below abandon_probability.
+aim:
+  speed: 0.4 # m/s
+  tolerance: 0.2 # rad
+  timeout: 2.5 # s
+  abandon_probability: 0.35
+  # The pass waits for the receiver to say (team message) it is ready in the receive policy, for up to this long (s)
+  ready_timeout: 4.0
+
+# Receiving an announced pass: told by the team message that a teammate is about to pass to it, the robot turns on the
+# spot to face the ball (within face_tolerance), then waits in the receive policy, telling the passer it is ready. It
+# gives up expect_grace after the passer stops announcing the pass with nothing rolling in.
+receive_pass:
+  face_tolerance: 0.3 # rad
+  # Into the receive policy after this long turning, facing or not, so the passer is not kept waiting
+  face_timeout: 2.5 # s
+  # Waiting, it turns to the ball again if the passer moves it this far off its heading
+  reface_angle: 0.7 # rad
+  expect_grace: 1.0 # s
+
+# The models the decisions are made with
+model:
+  # The ball, measured in NUSim: it rolls out at about 0.5 m/s^2
+  rolling_decel: 0.5 # m/s^2
+  # Kick speeds the kick policy plays, the speed a pass should arrive at, and the shot speed
+  kick_speed_min: 2.0 # m/s
+  kick_speed_max: 7.0 # m/s
+  pass_arrival_speed: 1.5 # m/s: the kick comes out slower than asked (about 85% in NUSim), so aim to arrive brisk
+  shot_speed: 6.0 # m/s
+  # Kick direction error (measured in NUSim: a mean error of 8 degrees, so about 10 degrees standard deviation), how
+  # far a receiver reaches for a pass that is off standing, and how fast it walks to meet one after a reaction time
+  kick_direction_sd: 0.17 # rad
+  receive_reach: 0.6 # m
+  receiver_speed: 0.3 # m/s
+  receiver_reaction: 0.5 # s
+  # Opponents: walking speed, reaction time after a kick, and how close to the ball they must get to touch it
+  opponent_speed: 0.6 # m/s
+  opponent_reaction: 0.3 # s
+  opponent_reach: 0.35 # m
+  # The opponent nearest the goal we attack, within keeper_zone of its centre, is the keeper: it reaches further and
+  # reacts sooner (against HTWK about 30% of shots from 1 to 4 m went in)
+  keeper_zone: 1.5 # m
+  keeper_reach: 0.7 # m
+  keeper_reaction: 0.15 # s
+  # Logistic scale turning a time margin (ours over theirs) into a probability
+  margin_scale: 0.35 # s
+  # The value of having the ball somewhere: its shot (falling off beyond free_shot_distance over shot_distance_scale,
+  # for the ball slowing and the keeper's time to get across; with nobody in the way about 90% of shots from 2 to 4 m
+  # went in), mixed with progress up the field by progress_weight
+  free_shot_distance: 4.5 # m
+  shot_distance_scale: 4.0 # m
+  progress_weight: 0.3

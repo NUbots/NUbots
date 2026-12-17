@@ -6,3 +6,44 @@ log_level: INFO
 # starts looking at the ball.
 stop_threshold: 0.3
 stopped_threshold: 0.6
+
+# In open play (PLAYING, no set play), stand where the player with the ball can pass to instead of in the normal_play
+# formation: two spots `ahead` of the ball towards the goal we attack and `wide` to either side, and a safety `behind`
+# it while the ball is further towards our own goal than safety_from_x. The players without the ball share the spots
+# out by least total walking distance. Spots are kept field_margin inside the field, goal_area_margin outside the
+# goal area we attack and min_ball_distance from the ball. Lengths in metres.
+# At a kick-off, until the ball is in play (moved ball_moved off the centre spot, or ball_free_time after play started,
+# as in the HSL rules), stay half_margin inside our own half, and outside the centre circle at the other team's
+# kick-off. Lengths in metres, times in seconds.
+kick_off:
+  ball_free_time: 10.0
+  ball_moved: 0.3
+  half_margin: 0.3
+
+pass_options:
+  enabled: false
+  ahead: 2.5
+  wide: 2.2
+  behind: 2.5
+  safety_from_x: 0.0
+  field_margin: 0.6
+  goal_area_margin: 0.4
+  min_ball_distance: 1.5
+  # Each robot then moves its own spot, within search_radius, to where a pass would do the most good: the chance a pass
+  # from the ball gets there past the opponents times the value of the ball there, plus space_weight for room from
+  # the nearest opponent (up to space_range), less crowd_weight for each other spot within crowd_range, less
+  # anchor_weight per metre from the spot. A search_radius of 0 keeps the spots as they are.
+  search_radius: 1.5
+  search_step: 0.25
+  space_weight: 0.15
+  space_range: 2.0
+  crowd_weight: 0.3
+  crowd_range: 2.0
+  anchor_weight: 0.08
+  # When the opponents will get to the ball cover_margin (s) sooner than we can (time to be at the ball, a rolling one
+  # followed along its path), the players without it cover instead: between the ball and our goal, cover_fraction and
+  # then cover_fraction_deep of the way from the ball, cover_offset to either side of the line
+  cover_margin: 0.5
+  cover_fraction: 0.4
+  cover_fraction_deep: 0.7
+  cover_offset: 0.8
