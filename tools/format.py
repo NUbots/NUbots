@@ -29,6 +29,7 @@
 import datetime
 import multiprocessing
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -38,12 +39,8 @@ from functools import partial
 from subprocess import DEVNULL, PIPE, STDOUT, CalledProcessError
 from subprocess import run as sp_run
 
-import pygit2
-
 import b
 from utility.dockerise import run_on_docker
-
-repo = pygit2.Repository(b.project_dir)
 
 # The extensions that are handled by the various formatters
 formatters = OrderedDict()
@@ -112,57 +109,38 @@ formatters["prettier"] = {
 }
 
 
-def _get_history_dates(path):
-    years = []
+# Matches the copyright line of an existing NUbots licence header, capturing the year it was first added
+# e.g. " * Copyright (c) 2020 NUbots" or "# Copyright (c) 2020-2024 NUbots"
+_copyright_re = re.compile(r"Copyright \(c\) (\d{4})(?:\s*-\s*\d{4})? NUbots")
 
-    # Keep track of the name of the file we are looking for for each commit
-    path_for_commit = {repo[repo.head.target].id: path}
+# How many lines into a file to look for an existing licence header
+_header_search_lines = 50
 
-    for commit in (walker := repo.walk(repo[repo.head.target].id, pygit2.GIT_SORT_TOPOLOGICAL)):
-        if commit.id not in path_for_commit:
-            continue
 
-        search_path = path_for_commit[commit.id]
-        relevant = len(commit.parents) == 0
+# Get the year that should go in the licence header of a file.
+# If the file already has a NUbots licence header then its year is kept, otherwise the current year is used.
+# Previously this was derived from git history, but git's rename detection mistakes unrelated small files for
+# renames of each other (the shared licence header makes them look similar), and squash merges change the result,
+# so the expected year could differ from the one that was committed.
+def _get_licence_year(path):
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            for i, line in enumerate(f):
+                if i >= _header_search_lines:
+                    break
+                match = _copyright_re.search(line)
+                if match:
+                    return match.group(1)
+    except OSError:
+        pass
 
-        for p in commit.parents:
-            # Initially keep the path the same
-            path_for_commit[p.id] = search_path
-
-            diff = p.tree.diff_to_tree(commit.tree)
-
-            # Only bother doing a similarity search if the file was modified
-            if any(delta.new_file.path == search_path for delta in diff.deltas):
-                diff.find_similar(
-                    flags=pygit2.GIT_DIFF_FIND_RENAMES
-                    | pygit2.GIT_DIFF_FIND_RENAMES_FROM_REWRITES
-                    | pygit2.GIT_DIFF_FIND_IGNORE_WHITESPACE
-                )
-                for delta in diff.deltas:
-                    if delta.new_file.path == search_path:
-                        relevant = True
-
-                    # The file was added here, stop looking
-                    if delta.status == pygit2.GIT_DELTA_ADDED and delta.new_file.path == search_path:
-                        del path_for_commit[p.id]
-                        walker.hide(p.id)
-                    # The file was renamed, update where we are looking
-                    elif delta.status == pygit2.GIT_DELTA_RENAMED and delta.new_file.path == search_path:
-                        path_for_commit[p.id] = delta.old_file.path
-
-        if relevant:
-            tzinfo = datetime.timezone(datetime.timedelta(minutes=commit.author.offset))
-            dt = datetime.datetime.fromtimestamp(float(commit.author.time), tzinfo)
-            years.append(dt.year)
-
-    return max(years), min(years)
+    return str(datetime.date.today().year)
 
 
 # This function is used to get details of a file that might be needed in the arguments of a formatter
-# For example the year the file was added and the year it was last modified for a licence header
+# For example the year to put in a licence header
 def _get_args(path):
-    modified, added = _get_history_dates(path)
-    return {"added": f"{added}", "modified": f"{modified}"}
+    return {"added": _get_licence_year(path)}
 
 
 # Format or check the file
