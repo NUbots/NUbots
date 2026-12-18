@@ -31,8 +31,10 @@
 #include <arpa/inet.h>
 #include <cerrno>
 #include <chrono>
+#include <cstddef>
 #include <cstring>
 #include <fmt/format.h>
+#include <fstream>
 #include <numeric>
 
 #include "Parse.hpp"
@@ -45,111 +47,146 @@ namespace module::input {
 
     using message::input::MotionCapture;
 
+    namespace {
+        constexpr auto RETRY_PERIOD  = std::chrono::seconds(2);
+        constexpr auto DATA_TIMEOUT  = std::chrono::seconds(2);
+        constexpr size_t HEADER_SIZE = offsetof(NatNet::Packet, data);
+    }  // namespace
+
     NatNet::NatNet(std::unique_ptr<NUClear::Environment> environment) : Reactor(std::move(environment)) {
-
-        on<Configuration>("NatNet.yaml").then([this](const Configuration& config) {
-            this->log_level = config["log_level"].as<NUClear::LogLevel>();
-            // We are updating to a new multicast address
-            if (cfg.multicast_address != config["multicast_address"].as<std::string>()
-                || cfg.data_port != config["data_port"].as<uint32_t>()
-                || cfg.command_port != config["command_port"].as<uint32_t>()) {
-
-                if (command_handle) {
-                    command_handle.unbind();
-                }
-                if (data_handle) {
-                    data_handle.unbind();
-                }
-
-                // TODO: Convert this so that it uses the cfg struct
-                // Set our new variables
-                cfg.multicast_address = config["multicast_address"].as<std::string>();
-                cfg.data_port         = config["data_port"].as<uint16_t>();
-                cfg.command_port      = config["command_port"].as<uint16_t>();
-
-                log<INFO>("Connecting to NatNet network", cfg.multicast_address);
-
-                // Create a listening UDP port for commands
-                std::tie(command_handle, std::ignore, commandFd) =
-                    on<UDP>().then("NatNet Command", [this](const UDP::Packet& packet) { process(packet.payload); });
-
-                // Create a listening UDP port for data
-                std::tie(data_handle, std::ignore, std::ignore) =
-                    on<UDP::Broadcast>(cfg.data_port).then("NatNet Data", [this](const UDP::Packet& packet) {
-                        // Test if we are "connected" to this remote
-                        // And if we are we can use the data
-                        // inet_pton needs a numeric IP even when reverse DNS resolves a hostname.
-                        const auto address = packet.remote.address(true).first;
-                        if (remote == address && version != 0) {
-                            process(packet.payload);
-                        }
-                        // We have started connecting but haven't received a return ping
-                        else if (remote == address && version == 0) {
-                            // TODO(HardwareTeam): maybe set a timeout here to try again
-                        }
-                        // We haven't connected to anything yet
-                        else if (remote.empty()) {
-                            // This is now our remote
-                            remote = address;
-
-                            // Send a ping command
-                            send_command(Packet::Type::PING);
-                        }
-                        else if (remote != address) {
-                            log<WARN>("There is more than one NatNet server running on this network");
-                        }
-                    });
-            }
+        on<Configuration, Sync<NatNet>>("NatNet.yaml").then([this](const Configuration& config) {
+            this->log_level       = config["log_level"].as<NUClear::LogLevel>();
             cfg.dump_packets      = config["dump_packets"].as<bool>();
             cfg.MAX_DELAY_SAMPLES = config["max_delay_samples"].as<size_t>();
+
+            const auto data_port    = config["data_port"].as<uint16_t>();
+            const auto command_port = config["command_port"].as<uint16_t>();
+            if (data_handle && cfg.data_port == data_port && cfg.command_port == command_port) {
+                return;
+            }
+            if (command_handle) {
+                command_handle.unbind();
+            }
+            if (data_handle) {
+                data_handle.unbind();
+            }
+            disconnect();
+            cfg.data_port    = data_port;
+            cfg.command_port = command_port;
+
+            std::tie(command_handle, std::ignore, commandFd) =
+                on<UDP, Sync<NatNet>>().then("NatNet Command", [this](const UDP::Packet& packet) {
+                    if (!remote.empty() && packet.remote.address(true).first == remote) {
+                        process(packet.payload);
+                    }
+                });
+
+            std::tie(data_handle, std::ignore, std::ignore) =
+                on<UDP::Broadcast, Sync<NatNet>>(cfg.data_port).then("NatNet Data", [this](const UDP::Packet& packet) {
+                    // inet_pton needs a numeric IP even when reverse DNS resolves a hostname.
+                    const auto address = packet.remote.address(true).first;
+                    if (remote.empty()) {
+                        remote = address;
+                        log<INFO>("Found NatNet server at", remote);
+                        send_command(Packet::Type::PING);
+                    }
+                    if (remote != address) {
+                        if (!warned_other_server) {
+                            log<WARN>("Ignoring additional NatNet server at", address);
+                            warned_other_server = true;
+                        }
+                        return;
+                    }
+                    last_data = NUClear::clock::now();
+                    if (version != 0) {
+                        process(packet.payload);
+                    }
+                });
+            log<INFO>("Listening for NatNet broadcasts on UDP port", cfg.data_port);
+        });
+
+        on<Every<250, std::chrono::milliseconds>, Sync<NatNet>>().then([this] {
+            if (remote.empty()) {
+                return;
+            }
+            const auto now = NUClear::clock::now();
+            if (now - last_data >= DATA_TIMEOUT) {
+                log<WARN>("Lost NatNet server at", remote);
+                disconnect();
+            }
+            else if (version == 0 && now - last_request >= RETRY_PERIOD) {
+                log<WARN>("Retrying unanswered NatNet ping to", remote);
+                send_command(Packet::Type::PING);
+            }
+        });
+
+        on<Every<5, std::chrono::seconds>, Sync<NatNet>>().then([this] {
+            if (frames_received > 0) {
+                log<DEBUG>(fmt::format("NatNet: {:.1f} frames/s, {} dropped in 5 s",
+                                       frames_emitted / 5.0,
+                                       frames_received - frames_emitted));
+                if (!delay_samples.empty()) {
+                    const auto sum = std::accumulate(delay_samples.begin(), delay_samples.end(), 0.0);
+                    log<DEBUG>(fmt::format("Mean NatNet delay: {:.2f} ms", 1000.0 * sum / delay_samples.size()));
+                }
+                frames_received = 0;
+                frames_emitted  = 0;
+            }
         });
     }
 
-    void NatNet::send_command(Packet::Type type, std::vector<char> data) {
-        if (!remote.empty()) {
-            // Make a vector to hold our packet
-            std::vector<char> packet(sizeof(Packet) - 1);
+    void NatNet::disconnect() {
+        remote.clear();
+        version             = 0;
+        warned_other_server = false;
+        received_frame      = false;
+        frames_received     = 0;
+        frames_emitted      = 0;
+        marker_set_models.clear();
+        rigid_body_models.clear();
+        skeleton_models.clear();
+        force_plate_models.clear();
+        device_models.clear();
+        camera_models.clear();
+        clock_offset_initialized = false;
+        delay_samples.clear();
+    }
 
-            // Fill in the header
-            auto* header   = reinterpret_cast<Packet*>(packet.data());
-            header->type   = type;
-            header->length = data.size();
-
-            // Fill in the data
-            packet.insert(packet.end(), data.begin(), data.end());
-
-            // Work out our remotes address
-            sockaddr_in address{};
-            memset(&address, 0, sizeof(sockaddr_in));
-            address.sin_family = AF_INET;
-            address.sin_port   = htons(cfg.command_port);
-
-            // Convert IP address from string to binary form
-            if (inet_pton(AF_INET, remote.c_str(), &address.sin_addr) <= 0) {
-                log<ERROR>("Invalid remote IP address");
-                return;
-            }
-
-            // Send to our remote server
-            if (::sendto(commandFd,
-                         packet.data(),
-                         packet.size(),
-                         0,
-                         reinterpret_cast<sockaddr*>(&address),
-                         sizeof(address))
-                < 0) {
-                log<ERROR>(fmt::format("Failed to send NatNet command to {}:{}: {}",
-                                       remote,
-                                       cfg.command_port,
-                                       std::strerror(errno)));
-            }
+    void NatNet::request_models() {
+        // Several frames may arrive while the previous request is in flight.
+        if (NUClear::clock::now() - last_request >= RETRY_PERIOD) {
+            log<WARN>("Missing NatNet model definitions, requesting an update");
+            send_command(Packet::Type::REQUEST_MODEL_DEFINITIONS);
         }
-        else {
-            log<WARN>("NatNet is not yet connected to a remote server");
+    }
+
+    void NatNet::send_command(Packet::Type type) {
+        last_request = NUClear::clock::now();
+        // Both ping and model requests have empty payloads. Exclude the data field and tail padding.
+        Packet packet{};
+        packet.type = type;
+
+        sockaddr_in address{};
+        address.sin_family = AF_INET;
+        address.sin_port   = htons(cfg.command_port);
+
+        // Convert IP address from string to binary form
+        if (inet_pton(AF_INET, remote.c_str(), &address.sin_addr) <= 0) {
+            log<ERROR>("Invalid remote IP address");
+            return;
+        }
+
+        // Send to our remote server
+        if (::sendto(commandFd, &packet, HEADER_SIZE, 0, reinterpret_cast<sockaddr*>(&address), sizeof(address)) < 0) {
+            log<ERROR>(fmt::format("Failed to send NatNet command to {}:{}: {}",
+                                   remote,
+                                   cfg.command_port,
+                                   std::strerror(errno)));
         }
     }
 
     void NatNet::process_frame(const Packet& packet) {
+        ++frames_received;
         // Record when we received this packet
         auto receive_time = std::chrono::steady_clock::now();
 
@@ -246,13 +283,7 @@ namespace module::input {
             }
             // We need to update our models
             else {
-                // Inform that we are updating our models
-                log<INFO>("NatNet models are out of date, updating before resuming data");
-
-                // Request model definitions
-                send_command(Packet::Type::REQUEST_MODEL_DEFINITIONS);
-
-                // Stop processing
+                request_models();
                 return;
             }
         }
@@ -280,13 +311,7 @@ namespace module::input {
             }
             // We need to update our models
             else {
-                // Inform that we are updating our models
-                log<INFO>("NatNet models are out of date, updating before resuming data");
-
-                // Request model definitions
-                send_command(Packet::Type::REQUEST_MODEL_DEFINITIONS);
-
-                // Stop processing
+                request_models();
                 return;
             }
         }
@@ -326,26 +351,14 @@ namespace module::input {
                     }
                     // We need to update our models
                     else {
-                        // Inform that we are updating our models
-                        log<INFO>("NatNet models are out of date, updating before resuming data");
-
-                        // Request model definitions
-                        send_command(Packet::Type::REQUEST_MODEL_DEFINITIONS);
-
-                        // Stop processing
+                        request_models();
                         return;
                     }
                 }
             }
             // We need to update our models
             else {
-                // Inform that we are updating our models
-                log<INFO>("NatNet models are out of date, updating before resuming data");
-
-                // Request model definitions
-                send_command(Packet::Type::REQUEST_MODEL_DEFINITIONS);
-
-                // Stop processing
+                request_models();
                 return;
             }
 
@@ -358,7 +371,11 @@ namespace module::input {
             }
         }
 
-        // Emit our frame
+        if (!received_frame) {
+            log<INFO>("Receiving NatNet frames");
+            received_frame = true;
+        }
+        ++frames_emitted;
         emit(std::move(mocap));
     }
 
@@ -373,7 +390,6 @@ namespace module::input {
             clock_offset_initialized = true;
             last_frame_receive_time  = receive_time;
             last_natnet_timestamp    = natnet_timestamp;
-            log<INFO>("Initialized clock offset estimation: {} seconds", estimated_clock_offset);
             return;
         }
 
@@ -390,29 +406,6 @@ namespace module::input {
             // Keep only the most recent samples
             if (delay_samples.size() > cfg.MAX_DELAY_SAMPLES) {
                 delay_samples.erase(delay_samples.begin());
-            }
-
-            // Calculate statistics every 50 frames
-            if (delay_samples.size() % 50 == 0) {
-                double sum  = std::accumulate(delay_samples.begin(), delay_samples.end(), 0.0);
-                double mean = sum / delay_samples.size();
-
-                // Calculate standard deviation
-                double sq_sum =
-                    std::inner_product(delay_samples.begin(), delay_samples.end(), delay_samples.begin(), 0.0);
-                double stdev = std::sqrt(sq_sum / delay_samples.size() - mean * mean);
-
-                // Find min and max
-                auto minmax = std::minmax_element(delay_samples.begin(), delay_samples.end());
-
-                log<DEBUG>("Network delay stats - Mean: ",
-                           double(mean * 1000),
-                           " ms, StdDev: ",
-                           double(stdev * 1000),
-                           "ms, Min: ",
-                           double(*minmax.first * 1000),
-                           "ms, Max: ",
-                           double(*minmax.second * 1000));
             }
         }
 
@@ -431,8 +424,6 @@ namespace module::input {
     }
 
     void NatNet::process_model(const Packet& packet) {
-
-        log<INFO>("Updating model definitions");
 
         // Our pointer as we move through the data
         const char* ptr = &packet.data;
@@ -489,12 +480,13 @@ namespace module::input {
                 } break;
             }
         }
+        log<INFO>("Received NatNet model definitions:", n_models);
     }
 
     void NatNet::process_ping(const Packet& packet) {
 
         // Extract the information from the packet
-        std::string name(&packet.data);
+        std::string name(&packet.data, strnlen(&packet.data, 256));
         const char* app_version     = &packet.data + 256;
         const char* nat_net_version = app_version + 4;
 
@@ -538,6 +530,10 @@ namespace module::input {
 
 
     void NatNet::process(const std::vector<uint8_t>& input) {
+        if (input.size() < HEADER_SIZE) {
+            log<ERROR>("Incomplete NatNet header");
+            return;
+        }
         // Get our packet
         const Packet& packet = *reinterpret_cast<const Packet*>(input.data());
 
@@ -547,9 +543,20 @@ namespace module::input {
             output.write(reinterpret_cast<const char*>(input.data()), input.size());
         }
 
-        // Work out it's type
+        // Only a ping response can establish the protocol version.
+        if (version == 0 && packet.type != Packet::Type::PING_RESPONSE) {
+            return;
+        }
+        log<TRACE>("NatNet packet type", static_cast<uint16_t>(packet.type), "bytes", input.size());
         switch (packet.type) {
-            case Packet::Type::PING_RESPONSE: process_ping(packet); break;
+            case Packet::Type::PING_RESPONSE:
+                if (input.size() < HEADER_SIZE + 256 + 4 + 4) {
+                    log<ERROR>("Incomplete NatNet ping response");
+                }
+                else if (version == 0) {
+                    process_ping(packet);
+                }
+                break;
 
             case Packet::Type::RESPONSE: process_response(packet); break;
 

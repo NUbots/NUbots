@@ -51,7 +51,6 @@ Install `module::input::NatNet` and configure `NatNet.yaml`.
 
 Default configuration values:
 
-- `multicast_address: 239.255.42.99`
 - `command_port: 1510`
 - `data_port: 1511`
 - `dump_packets: false`
@@ -61,9 +60,19 @@ At runtime the module:
 
 - Binds UDP sockets for NatNet command and data traffic
 - Detects the active NatNet server from incoming broadcast packets
-- Sends a NatNet ping and reads the remote protocol version
+- Retries unanswered pings every two seconds while broadcasts continue
+- Returns to discovery after two seconds without data from the selected server
 - Requests model definitions when needed
 - Estimates and logs network delay statistics
+
+### Troubleshooting
+
+At `INFO`, look for server discovery, the negotiated NatNet version, model definitions and the first frame.
+If discovery stalls, check that Motive is broadcasting on the configured data port.
+If pings keep timing out, check that Motive can reply to the robot's ephemeral UDP command socket.
+
+Use `DEBUG` for frame rate, dropped frames and mean delay every five seconds while frames arrive.
+Use `TRACE` for individual packet types and sizes.
 
 ## Consumes
 

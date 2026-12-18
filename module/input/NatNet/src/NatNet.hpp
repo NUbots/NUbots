@@ -39,8 +39,6 @@ namespace module::input {
         /// @brief Stores configuration values
         struct Config {
             Config() = default;
-            /// @brief Motive Multicast Address
-            std::string multicast_address = "";
             /// @brief UDP Command port for communicating with motive
             uint32_t command_port = 0;
             /// @brief UDP Data port for communicating with motive
@@ -164,8 +162,18 @@ namespace module::input {
         ReactionHandle data_handle;
         int commandFd = 0;
 
+        // Pings and model requests are sent in successive phases of the handshake.
+        NUClear::clock::time_point last_request{};
+        NUClear::clock::time_point last_data{};
+        bool warned_other_server = false;
+        bool received_frame      = false;
+        uint32_t frames_received = 0;
+        uint32_t frames_emitted  = 0;
+
+        void disconnect();
+        void request_models();
+        void send_command(Packet::Type type);
         void process_frame(const Packet& packet);
-        void send_command(Packet::Type type, std::vector<char> data = std::vector<char>());
         void process_model(const Packet& packet);
         void process_ping(const Packet& packet);
         void process_response(const Packet& packet);
