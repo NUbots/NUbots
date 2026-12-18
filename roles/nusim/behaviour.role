@@ -33,7 +33,7 @@ nuclear_role(
   # Skills
   skill::SimK1Walk # ONNX walk inference -> LowCmd
   skill::SimK1Kick # ONNX kick inference -> LowCmd (provides skill::Kick)
-  skill::SimK1GetUp # ONNX get-up inference -> LowCmd
+  skill::RLGetUp # ONNX get-up inference -> LowCmd
   skill::Look
   # Planners
   planning::PlanWalkPath
