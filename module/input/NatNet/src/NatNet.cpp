@@ -29,7 +29,9 @@
 
 #include <algorithm>
 #include <arpa/inet.h>
+#include <cerrno>
 #include <chrono>
+#include <cstring>
 #include <fmt/format.h>
 #include <numeric>
 
@@ -76,7 +78,8 @@ namespace module::input {
                     on<UDP::Broadcast>(cfg.data_port).then("NatNet Data", [this](const UDP::Packet& packet) {
                         // Test if we are "connected" to this remote
                         // And if we are we can use the data
-                        std::string address = packet.remote.address().first;
+                        // inet_pton needs a numeric IP even when reverse DNS resolves a hostname.
+                        const auto address = packet.remote.address(true).first;
                         if (remote == address && version != 0) {
                             process(packet.payload);
                         }
@@ -128,12 +131,18 @@ namespace module::input {
             }
 
             // Send to our remote server
-            ::sendto(commandFd,
-                     packet.data(),
-                     packet.size(),
-                     0,
-                     reinterpret_cast<sockaddr*>(&address),
-                     sizeof(sockaddr));
+            if (::sendto(commandFd,
+                         packet.data(),
+                         packet.size(),
+                         0,
+                         reinterpret_cast<sockaddr*>(&address),
+                         sizeof(address))
+                < 0) {
+                log<ERROR>(fmt::format("Failed to send NatNet command to {}:{}: {}",
+                                       remote,
+                                       cfg.command_port,
+                                       std::strerror(errno)));
+            }
         }
         else {
             log<WARN>("NatNet is not yet connected to a remote server");
