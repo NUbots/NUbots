@@ -54,6 +54,8 @@ namespace module::support::logging {
 
         /// This receives every DataLog message as a Sync operation (one at a time) and writes it to the file
         on<Trigger<DataLog>, Sync<DataLog>>().then([this](const DataLog& data) {
+            const std::lock_guard<std::mutex> lock(encoder_mutex);
+
             // NBS File Format
             // Name      | Type               |  Description
             // ------------------------------------------------------------
@@ -128,6 +130,7 @@ namespace module::support::logging {
         });
 
         on<Shutdown>().then([this] {
+            const std::lock_guard<std::mutex> lock(encoder_mutex);
             if (encoder == nullptr) {
                 return;
             }
@@ -137,6 +140,8 @@ namespace module::support::logging {
 
         on<Configuration, Trigger<CommandLineArguments>, Sync<DataLog>>("DataLogging.yaml")
             .then([this](const Configuration& cfg, const CommandLineArguments& argv) {
+                const std::lock_guard<std::mutex> lock(encoder_mutex);
+
                 // Get the details we need to generate a log file name
                 config.output.directory  = cfg["output"]["directory"].as<std::string>();
                 config.output.split_size = uint64_t(cfg["output"]["split_size"].as<Expression>());

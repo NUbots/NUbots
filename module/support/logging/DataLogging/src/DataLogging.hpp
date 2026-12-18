@@ -29,6 +29,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <mutex>
 #include <nuclear>
 
 #include "utility/nbs/Encoder.hpp"
@@ -79,6 +80,10 @@ namespace module::support::logging {
         /// The encoder that writes the files
         /// Using a unique pointer as Encoder does not have a default constructor
         std::unique_ptr<utility::nbs::Encoder> encoder;
+        /// Guards the encoder and output config. Sync<DataLog> should be enough, but the NUClear pinned in
+        /// docker/Dockerfile (822f036) sometimes runs two tasks of one Sync group at once, which interleaved writes
+        /// and corrupted packets in the .nbs and .idx files
+        std::mutex encoder_mutex;
 
         /// The reaction handles for types we have currently bound that we are recording
         std::map<std::string, ReactionHandle> handles;
