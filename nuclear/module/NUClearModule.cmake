@@ -17,7 +17,7 @@ function(NUCLEAR_MODULE)
   # Keep our modules path for grouping later
   set(module_path "module/${module_target_name}")
 
-  # Stip out slashes to make it a valid target name
+  # Strip out slashes to make it a valid target name
   string(REPLACE "/" "" module_target_name "${module_target_name}")
 
   # Parse our input arguments
@@ -49,7 +49,7 @@ function(NUCLEAR_MODULE)
     # Python Code
   elseif(MODULE_LANGUAGE STREQUAL "PYTHON")
 
-    find_package(PythonInterp 3 REQUIRED)
+    find_package(Python3 REQUIRED)
     find_package(pybind11 REQUIRED)
     find_package(PythonLibsNew 3 REQUIRED)
 
@@ -86,7 +86,7 @@ function(NUCLEAR_MODULE)
       OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/src/${module_name}.hpp" "${CMAKE_CURRENT_BINARY_DIR}/src/${module_name}.cpp"
       COMMAND
         ${CMAKE_COMMAND} ARGS -E env PYTHONPATH="${PROJECT_BINARY_DIR}/python/nuclear/"
-        NUCLEAR_MODULE_DIR="${PROJECT_SOURCE_DIR}/${NUCLEAR_MODULE_DIR}" ${PYTHON_EXECUTABLE}
+        NUCLEAR_MODULE_DIR="${PROJECT_SOURCE_DIR}/${NUCLEAR_MODULE_DIR}" ${Python3_EXECUTABLE}
         "${CMAKE_CURRENT_SOURCE_DIR}/src/${module_name}.py"
       WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/src"
       DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/${module_name}.py" nuclear::message
@@ -174,13 +174,14 @@ function(NUCLEAR_MODULE)
 
   if(NUCLEAR_LINK_TYPE STREQUAL "SHARED")
     add_library(${module_target_name} SHARED ${sources})
-    set_target_properties(${module_target_name} PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin/lib")
+    set_property(TARGET ${module_target_name} PROPERTY LIBRARY_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin/lib")
   else()
     add_library(${module_target_name} ${NUCLEAR_LINK_TYPE} ${sources})
   endif()
 
-  # Our source dir is our include path
+  # Our source dir and binary dir are our include paths
   target_include_directories(${module_target_name} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+  target_include_directories(${module_target_name} PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/src")
 
   # Link to the target libraries
   target_link_libraries(${module_target_name} PUBLIC Threads::Threads)
@@ -188,8 +189,8 @@ function(NUCLEAR_MODULE)
   target_link_libraries(${module_target_name} PUBLIC nuclear::utility nuclear::message nuclear::extension)
   target_link_libraries(${module_target_name} PUBLIC ${MODULE_LIBRARIES})
 
-  # Put it in an IDE group for the module's directory
-  set_target_properties(${module_target_name} PROPERTIES FOLDER ${module_path})
+  # Put it in an IDE group for shared
+  set_property(TARGET ${module_target_name} PROPERTY FOLDER ${module_path})
 
   # ####################################################################################################################
   # Testing #
@@ -197,6 +198,8 @@ function(NUCLEAR_MODULE)
 
   # If we are doing tests then build the tests for this
   if(BUILD_TESTS)
+    find_package(Catch2 REQUIRED)
+
     # Set a different name for our test module
     set(test_module_target_name "Test${module_target_name}")
 
@@ -212,10 +215,41 @@ function(NUCLEAR_MODULE)
       "tests/**.h"
     )
     if(test_src)
-      add_executable(${test_module_target_name} ${test_src})
-      target_link_libraries(${test_module_target_name} ${module_target_name})
+      # Check for module test data
+      file(GLOB_RECURSE test_data_files "${CMAKE_CURRENT_SOURCE_DIR}/tests/data/**")
+      foreach(test_data_file ${test_data_files})
+        # Calculate the Output Directory
+        file(RELATIVE_PATH output_file "${CMAKE_CURRENT_SOURCE_DIR}/tests/data" ${test_data_file})
+        set(output_file "${PROJECT_BINARY_DIR}/tests/${output_file}")
 
-      set_target_properties(${test_module_target_name} PROPERTIES FOLDER "modules/tests")
+        # Add the file we will generate to our output
+        list(APPEND test_data "${output_file}")
+
+        # Create the required folder
+        get_filename_component(output_folder ${output_file} DIRECTORY)
+        file(MAKE_DIRECTORY ${output_folder})
+
+        # Copy across the files
+        add_custom_command(
+          OUTPUT ${output_file}
+          COMMAND ${CMAKE_COMMAND} -E copy ${test_data_file} ${output_file}
+          DEPENDS ${test_data_file}
+          COMMENT "Copying updated test data file ${test_data_file}"
+        )
+      endforeach(test_data_file)
+
+      add_executable(${test_module_target_name} ${test_src} ${test_data})
+
+      # Our source dir and binary dir are our include paths
+      target_include_directories(${test_module_target_name} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+      target_include_directories(${test_module_target_name} PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/src")
+      target_include_directories(${test_module_target_name} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/tests")
+      target_include_directories(${test_module_target_name} PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/tests")
+
+      target_link_libraries(${test_module_target_name} ${module_target_name})
+      target_link_libraries(${test_module_target_name} Catch2::Catch2WithMain)
+
+      set_property(TARGET ${test_module_target_name} PROPERTY FOLDER "modules/tests")
 
       # Add the test
       add_test(

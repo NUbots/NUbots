@@ -1,26 +1,31 @@
+# This module is used to manually move the real robot with the keyboard. It is commonly used for motion testing and
+# tuning. It is commonly used during outreach events.
 nuclear_role(
-  # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First. KinematicsConfiguration usually goes after these
-  # and without it many roles do not run
-  extension::FileWatcher
-  # This must come first as it emits config which many roles depend on (e.g. SensorFilter, WalkEngine)
-  motion::KinematicsConfiguration
-  # Support and Configuration
-  support::configuration::GlobalConfig
-  support::configuration::SoccerConfig
+  # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First and without it many roles do not run
+  extension::FileWatcher # Watches configuration files for changes
+  support::SignalCatcher # Allows for graceful shutdown
+  # Configuration Network
   network::NUClearNet
-  support::NUsight
-  # Hardware Interface
-  platform::darwin::HardwareIO
-  platform::darwin::SensorFilter
-  # Motion
-  motion::QuinticWalk
-  motion::ScriptEngine
-  motion::HeadController
-  # Behaviour
-  behaviour::Controller
-  behaviour::skills::Stand
-  # behaviour::skills::FallingRelax behaviour::skills::Getup
-  behaviour::skills::KickScript
-  behaviour::skills::DirectWalkController
-  behaviour::strategy::KeyboardWalk
+  network::NetworkForwarder
+  network::PlotJuggler
+  # Sensors
+  input::Sensors
+  # Director
+  extension::Director
+  # Servos
+  actuation::Servos
+  # Skills
+  skill::Walk
+  skill::GetUp
+  skill::Look
+  # Planners
+  planning::GetUpPlanner
+  # Strategies
+  strategy::FallRecovery
+  strategy::StandStill
+  # Purpose
+  purpose::KeyboardWalk
+  output::Overview
+  # Platform
+  platform::${SUBCONTROLLER}::HardwareIO
 )

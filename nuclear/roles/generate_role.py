@@ -1,6 +1,31 @@
 #!/usr/bin/env python3
+#
+# MIT License
+#
+# Copyright (c) 2013 NUbots
+#
+# This file is part of the NUbots codebase.
+# See https://github.com/NUbots/NUbots for further info.
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
 
-import itertools
 import os
 import re
 import sys
@@ -13,10 +38,15 @@ banner_file = sys.argv[2]
 module_path = sys.argv[3]
 role_modules = sys.argv[4:]
 
+
+def set_indent(text, indent=0):
+    return textwrap.indent(textwrap.dedent(text), " " * indent)
+
+
 # Open our output role file
 with open(role_name, "w", encoding="utf-8") as role_file:
-
     # We use our NUClear header
+    role_file.write("#include <iostream>\n")
     role_file.write("#include <nuclear>\n\n")
 
     # Add our module headers
@@ -51,6 +81,7 @@ with open(role_name, "w", encoding="utf-8") as role_file:
     # Add our main function and include headers
     main = textwrap.dedent(
         """\
+        // NOLINTNEXTLINE(bugprone-exception-escape) who cares
         int main(int argc, char** argv) {"""
     )
     role_file.write(main)
@@ -66,24 +97,48 @@ with open(role_name, "w", encoding="utf-8") as role_file:
     role_file.write("\n    // Print the name of the role in big letters\n")
 
     # Insert banner for the name of the executing role
-    role_banner_lines = bigtext(os.path.splitext(os.path.basename(role_name))[0]).split("\n")[:-1]
+    role_banner_lines = bigtext(os.path.splitext(os.path.basename(role_name).split("-")[-1])[0]).split("\n")[:-1]
     for l in role_banner_lines:
         role_file.write('    std::cerr << R"({})" << std::endl;\n'.format(l))
 
-    start = """\
+    # Install the tracing module and activate it based on an environment variable
+    role_file.write(
+        set_indent(
+            """
+            NUClear::Configuration config;
+            int concurrency = int(std::thread::hardware_concurrency() + 2);
+            config.default_pool_concurrency = concurrency >= 4 ? concurrency : 4;
 
-    NUClear::PowerPlant::Configuration config;
-    unsigned int nThreads = std::thread::hardware_concurrency() + 2;
-    config.thread_count = nThreads >= 4 ? nThreads : 4;
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+            NUClear::PowerPlant plant(config, argc, const_cast<const char**>(argv));
 
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
-    NUClear::PowerPlant plant(config, argc, const_cast<const char**>(argv));"""
+            // Install the tracing module and activate it based on an environment variable
+            std::cerr << "Installing NUClear::extension::TraceController" << std::endl;
+            plant.install<NUClear::extension::TraceController>();
+            if (std::getenv("NUCLEAR_TRACE_FILE") != nullptr) {
+                std::string trace_file = std::getenv("NUCLEAR_TRACE_FILE");
+                bool logs = std::getenv("NUCLEAR_TRACE_LOGS") != nullptr;
+                std::cerr << "Tracing to " << trace_file << (logs ? " with " : " without ") << "logs" << std::endl;
+                auto msg = std::make_unique<NUClear::message::BeginTrace>(trace_file, logs);
+                plant.emit<NUClear::dsl::word::emit::Inline>(msg);
+            }
 
-    role_file.write(start)
+            """,
+            4,
+        )
+    )
+
+    role_modules = ["module::{0}".format(m) for m in role_modules]
+    role_modules = [
+        "NUClear::extension::ChronoController",
+        "NUClear::extension::IOController",
+        "NUClear::extension::NetworkController",
+        *role_modules,
+    ]
 
     for module in role_modules:
         role_file.write('    std::cerr << "Installing " << "{0}" << std::endl;\n'.format(module))
-        role_file.write("    plant.install<module::{0}>();\n".format(module))
+        role_file.write("    plant.install<{0}>();\n".format(module))
 
     end = """
     plant.start();

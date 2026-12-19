@@ -1,20 +1,28 @@
 /*
- * This file is part of the NUbots Codebase.
+ * MIT License
  *
- * The NUbots Codebase is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Copyright (c) 2013 NUbots
  *
- * The NUbots Codebase is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
  *
- * You should have received a copy of the GNU General Public License
- * along with the NUbots Codebase.  If not, see <http://www.gnu.org/licenses/>.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
  *
- * Copyright 2013 NUbots <nubots@nubots.net>
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 #ifndef MODULES_SUPPORT_LOGGING_CONSOLELOGHANDLER_HPP
@@ -22,26 +30,49 @@
 
 #include <mutex>
 #include <nuclear>
+#include <string>
+#include <vector>
+#include <yaml-cpp/yaml.h>
 
-namespace module {
-    namespace support {
-        namespace logging {
+#include "utility/support/evil/pure_evil.hpp"
 
-            /**
-             * Handles the logging of log messages to the console in a thread safe manner.
-             *
-             * @author Jake Woods
-             */
-            class ConsoleLogHandler : public NUClear::Reactor {
-            private:
-                std::mutex mutex;
+namespace module::support::logging {
 
-            public:
-                explicit ConsoleLogHandler(std::unique_ptr<NUClear::Environment> environment);
-            };
+    /**
+     * Handles the logging of log messages to the console in a thread safe manner.
+     *
+     * @author Trent Houliston
+     */
+    class ConsoleLogHandler : public NUClear::Reactor {
+    public:
+        explicit ConsoleLogHandler(std::unique_ptr<NUClear::Environment> environment);
 
-        }  // namespace logging
-    }      // namespace support
-}  // namespace module
+    private:
+        struct Config {
+            bool display_timestamp = true;
+        } cfg;
+
+        /**
+         * Print a log to the console in a thread safe manner.
+         *
+         * @param level         the log level of the message
+         * @param reactor       the name of the reactor that emitted the message
+         * @param name          the name of the reaction that emitted the message
+         * @param message       the message that was emitted
+         * @param stack_trace   the stack trace of the message
+         * @param time            the time the message was emitted
+         */
+        void print_log(const NUClear::LogLevel& level,
+                       const std::string& reactor,
+                       const std::string& name,
+                       const std::string& message,
+                       const NUClear::clock::time_point& time,
+                       const std::vector<utility::support::evil::StackFrame>& stack_trace);
+
+        /// A mutex for accessing the std::cerr stream
+        std::mutex mutex;
+    };
+
+}  // namespace module::support::logging
 
 #endif  // MODULES_SUPPORT_LOGGING_CONSOLELOGHANDLER_HPP

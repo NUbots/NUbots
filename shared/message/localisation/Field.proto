@@ -1,31 +1,69 @@
-/*
- * This file is part of the NUbots Codebase.
- *
- * The NUbots Codebase is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * The NUbots Codebase is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with the NUbots Codebase.  If not, see <http://www.gnu.org/licenses/>.
- *
- * Copyright 2017 NUbots <nubots@nubots.net>
- */
+// MIT License
+//
+// Copyright (c) 2014 NUbots
+//
+// This file is part of the NUbots codebase.
+// See https://github.com/NUbots/NUbots for further info.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
 syntax = "proto3";
 
 package message.localisation;
 
-import "Vector.proto";
 import "Matrix.proto";
+import "Vector.proto";
+import "Transform.proto";
+
+message Line {
+    vec3 start = 1;
+    vec3 end   = 2;
+}
+
+message RobotPoseGroundTruth {
+    /// Homogeneous transformation matrix from field to torso space
+    iso3 Hft = 1;
+    /// Velocity of the robot torso in the field space
+    vec3 vTf = 2;
+}
 
 message Field {
-    /// Measures the position of the field centre in world space: position[0,1] = (rFWw)
-    /// and measures the orientation of the field from the world: position[2] = (thetafw)
-    mat3 position   = 1;
+    /// Homogeneous transformation matrix from world to field space
+    iso3 Hfw = 1;
+    /// Covariance of (x, y, theta)
     mat3 covariance = 2;
+    /// Sum of the covariance matrix diagonals to quantify the filters uncertainty as a single value
+    double uncertainty = 3;
+    /// Cost of the field localisation hypothesis
+    double cost = 4;
+    /// Pose hypotheses (x, y, theta)
+    repeated vec3 hypotheses = 5;
+    /// Association lines between observations and landmarks
+    repeated Line association_lines = 6;
+    /// True once localisation has accepted enough measurements since the last reset to be trusted
+    bool localised = 7;
+}
+
+message ResetFieldLocalisation {}
+message UncertaintyResetFieldLocalisation {}
+message FinishReset {}
+message PenaltyReset {
+    /// The penalty kick position in field space
+    vec3 penalty_kick_position = 1;
 }

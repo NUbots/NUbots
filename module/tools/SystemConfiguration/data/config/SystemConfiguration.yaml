@@ -1,0 +1,59 @@
+# Change this to debug or lower to see the files getting checked
+log_level: INFO
+
+# Username
+user: booster
+
+# File permissions that need to be set
+permissions:
+  /etc/sudoers.d/insults: 0440
+  /etc/sudoers.d/wheel: 0440
+
+# Pacman packages that should be installed and updated
+apt:
+  - linux-headers
+  - screen
+  - network-manager
+  - wpa_supplicant
+  - openssh
+  - vim
+  - nano
+  - wget
+  - htop
+  - gdb
+  - bluez
+  - bluez-utils
+  - rsync
+  - fzf
+  - git
+
+# The connection profile to set using nmcli (must exist in system folder!)
+connection: wifi-epsilon-x
+
+# Systemd units that should be enabled
+systemd:
+  - NetworkManager.service
+  - systemd-resolved.service
+  - systemd-timesyncd.service
+  - sshd.service
+
+# Groups that should exist and that the user should be a member of
+groups:
+  - wheel
+  - lp
+  - u3v
+  - uucp
+  - audio
+
+# Necessary symlinks
+# target: name
+# will create a link to target with name
+links:
+  /run/systemd/resolve/stub-resolv.conf: /etc/resolv.conf
+  /usr/share/zoneinfo/Australia/Sydney: /etc/localtime
+
+# Generate locale
+generate_locale: True
+
+# Path to the Booster robot info file
+robot_info_path: /opt/booster/robot_info.txt

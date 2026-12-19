@@ -1,0 +1,38 @@
+# Controls the minimum log level that NUClear log will display
+log_level: INFO
+
+head_pose:
+  topic: rt/head_pose
+
+# Deadband (metres for x/y, radians for theta) below which normalized odometry components are
+# snapped to zero, avoiding tiny floating-point residuals (~1e-10) being treated as real motion
+odometry_deadband: 1.0e-6
+
+# Oldest odometry twist (rt/odom, published at the controller's rate) used for Sensors.vTw, in
+# seconds. Without one this recent, vTw is left unmeasured (NaN).
+odometry_twist_max_age: 0.1
+
+# Twists faster than this [m/s] are not physical and are discarded (vTw is NaN)
+odometry_twist_max_speed: 3.0
+
+# The controller's twist can latch a non-zero value while the robot stands. A twist faster than speed is reported as
+# zero while no leg joint moved more than stationary_joint_range over stationary_window.
+stuck_twist:
+  speed: 0.2 # [m/s]
+  stationary_joint_range: 0.1 # [rad]
+  stationary_window: 0.25 # [s]
+
+# Configurable transform from head frame to pitch frame
+# translation: [x, y, z] in metres
+# rotation_rpy: [roll, pitch, yaw] in radians
+Hhp:
+  translation: [0.0, 0.0, -0.08]
+  rotation_rpy: [0.0, 0.0, 0.0]
+
+# Transform from pitch frame to camera optical frame. Default for robots without a per-robot
+# calibration (config/<hostname>/Sensors.yaml) and for NUSim
+# translation: [x, y, z] in metres
+# rotation_rpy: [roll, pitch, yaw] in radians
+Hpc:
+  translation: [0.065, 0.035, 0.0915]
+  rotation_rpy: [0.0, 0.0, 0.0]

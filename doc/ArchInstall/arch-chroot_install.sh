@@ -1,4 +1,31 @@
 #! /bin/bash
+##
+## MIT License
+##
+## Copyright (c) 2019 NUbots
+##
+## This file is part of the NUbots codebase.
+## See https://github.com/NUbots/NUbots for further info.
+##
+## Permission is hereby granted, free of charge, to any person obtaining a copy
+## of this software and associated documentation files (the "Software"), to deal
+## in the Software without restriction, including without limitation the rights
+## to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+## copies of the Software, and to permit persons to whom the Software is
+## furnished to do so, subject to the following conditions:
+##
+## The above copyright notice and this permission notice shall be included in all
+## copies or substantial portions of the Software.
+##
+## THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+## IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+## FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+## AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+## LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+## OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+## SOFTWARE.
+##
+
 
 # Prepare useful variables
 USER="nubots"
@@ -7,8 +34,9 @@ HOME="/home/${USER}"
 HOST="nugus"
 HOSTNAME="${HOST}${ROBOT_NUMBER}"
 IP_ADDR="10.1.1.${ROBOT_NUMBER}"
-ETHERNET_INTERFACE="eno1"
-WIFI_INTERFACE=$(udevadm test-builtin net_id /sys/class/net/wlan0 2>/dev/null | grep ID_NET_NAME_PATH | cut -d = -f2)
+ETHERNET_INTERFACE=${ETHERNET_INTERFACE:-"enp86s0"}
+WIFI_INTERFACE=${WIFI_INTERFACE:-"wlan0"}
+WIFI_INTERFACE=$(udevadm test-builtin net_id /sys/class/net/${WIFI_INTERFACE} 2>/dev/null | grep ID_NET_NAME_PATH | cut -d = -f2)
 
 # Setup timezone information
 ln -sf /usr/share/zoneinfo/Australia/Sydney /etc/localtime
@@ -39,7 +67,8 @@ EOF
 pacman -S --noconfirm --needed sudo
 
 # Setup users of the wheel group to be able to execute sudo commands with no password
-sed --in-place 's/^#\s*\(%wheel\s\+ALL=(ALL)\s\+NOPASSWD:\s\+ALL\)/\1/' /etc/sudoers
+echo "%wheel ALL=(ALL:ALL) NOPASSWD: ALL" > /etc/sudoers.d/wheel_sudo
+chmod 440 /etc/sudoers.d/wheel_sudo
 
 # Get sudo to insult users when they type a password wrong
 echo "Defaults insults" > /etc/sudoers.d/insults
@@ -75,16 +104,11 @@ pacman -Syu
 pacman -S --noconfirm --needed \
 	wpa_supplicant \
 	openssh \
+	wget \
+	linux-headers \
 	vim \
 	nano \
-	wget \
-	screen \
-	htop \
-	gdb \
-	linux-headers \
-	bluez \
-	bluez-utils \
-	rsync
+	rsync \
 
 ##############
 # NETWORKING #
@@ -93,23 +117,13 @@ pacman -S --noconfirm --needed \
 # Enable the ssh server
 systemctl enable sshd.service
 
-# Setup the ssh issue file
-mkdir banner
-wget https://raw.githubusercontent.com/NUbots/NUbots/master/nuclear/roles/banner/bigtext.py -O bigtext.py
-wget https://raw.githubusercontent.com/NUbots/NUbots/master/cmake/banner.png -O banner.png
-wget https://raw.githubusercontent.com/NUbots/NUbots/master/doc/ArchInstall/motd -O /etc/motd
-cat << EOF > generate_banner.py
-import bigtext
-
-with open("/etc/motd", "a") as f:
-    f.write(bigtext.bigtext("NUgus ${ROBOT_NUMBER}"))
-
+# Setup a simple version of the MOTD file
+cat << EOF > /etc/motd
+NUgus ${ROBOT_NUMBER}
 EOF
-python ./generate_banner.py
-rm -rf banner.png bigtext.py generate_banner.py
 
 # Setup the fallback ethernet static connection
-cat << EOF > /etc/systemd/network/99-${ETHERNET_INTERFACE}-static.network
+cat << EOF > /etc/systemd/network/99-ethernet-static.network
 [Match]
 Name=${ETHERNET_INTERFACE}
 
@@ -121,7 +135,7 @@ DNS=8.8.8.8
 EOF
 
 # Setup the fallback wireless static connection
-cat << EOF > /etc/systemd/network/99-${WIFI_INTERFACE}-static.network
+cat << EOF > /etc/systemd/network/99-wifi-static.network
 [Match]
 Name=${WIFI_INTERFACE}
 
@@ -130,6 +144,16 @@ Address=${IP_ADDR}/16
 Gateway=10.1.3.1
 DNS=10.1.3.1
 DNS=8.8.8.8
+EOF
+
+# Provide udevd configuration for network interfaces
+cat << EOF > /etc/systemd/network/99-default.link
+[Match]
+OriginalName=*
+
+[Link]
+NamePolicy=path
+MACAddressPolicy=persistent
 EOF
 
 # Setup wpa_supplicant networks
@@ -149,51 +173,9 @@ network={
 network={
 	ssid="epsilon-x"
 	#psk="9181918191"
-	psk=cf34016f6c385ae99246e5213cca8194f4b0aad498326ee1fb4f787271b84b8f
+	psk=16b94ff6df37aa31d74bf1cafb60d091a3e70806ea9584af4562c6244c175bea
     priority=1
 }
-EOF
-
-# Create the bond interface
-cat << EOF > /etc/systemd/network/10-bond0.netdev
-[NetDev]
-Name=bond0
-Kind=bond
-
-[Bond]
-Mode=active-backup
-MIIMonitorSec=1s
-EOF
-
-# Configure the bond
-cat << EOF > /etc/systemd/network/10-bond0.network
-[Match]
-Name=bond0
-
-[Network]
-Address=${IP_ADDR}/16
-Gateway=10.1.3.1
-DNS=10.1.3.1
-DNS=8.8.8.8
-EOF
-
-# Setup the bond ethernet connection
-cat << EOF > /etc/systemd/network/20-${ETHERNET_INTERFACE}.network
-[Match]
-Name=${ETHERNET_INTERFACE}
-
-[Network]
-Bond=bond0
-PrimarySlave=true
-EOF
-
-# Setup the bond wireless connection
-cat << EOF > /etc/systemd/network/30-${WIFI_INTERFACE}.network
-[Match]
-Name=${WIFI_INTERFACE}
-
-[Network]
-Bond=bond0
 EOF
 
 # Enable and start both networking and dns services
@@ -202,97 +184,12 @@ systemctl enable systemd-resolved.service
 systemctl enable wpa_supplicant
 systemctl enable wpa_supplicant@${WIFI_INTERFACE}
 
-# Populate udev rules.
-cat << EOF > /etc/udev/rules.d/10-nubots.rules
-# Set permissions for ttyUSB0 (CM740) and video* (webcam) devices
-KERNEL=="ttyUSB*", MODE="0666"
-KERNEL=="video*", MODE="0666"
-
-# Symlink the CM740 device to /dev/CM740
-KERNEL=="ttyUSB*", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", MODE="0666", SYMLINK+="CM740"
-
-# Make sure FLIR cameras end up in the u3v group
-SUBSYSTEM=="usb", ATTRS{idVendor}=="1e10", GROUP="u3v"
-EOF
-
-# Install robocup.service to allow robocup to autostart
-cat << EOF > /etc/systemd/system/robocup.service
-[Unit]
-Description="RoboCup auto-start unit"
-Wants=network.target
-After=network.target
-RequiresMountsFor=${HOME}
-
-[Service]
-Type=simple
-Restart=always
-WorkingDirectory=${HOME}
-User=${USER}
-Environment=HOME="${HOME}/"
-PassEnvironment=HOME
-ExecStart=${HOME}/robocup
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-# Make sure the system checks /usr/local for libraries
-echo -e "/usr/local/lib\n/usr/local/lib64" > /etc/ld.so.conf.d/usrlocal.conf
-ldconfig
-
-# Make sure python checks /usr/local for packages
-echo $(python -c "import site; print(site.getsitepackages()[0].replace('/usr', '/usr/local'))") \
-    > $(python -c "import site; print(site.getsitepackages()[0])")/local.pth
-wget https://raw.githubusercontent.com/NUbots/NUbots/master/docker/etc/pip.conf -O /etc/pip.conf
-
 #############
-# ZSH SHELL #
+# LIBRARIES #
 #############
 
-# Install zsh and git
-pacman -S --noconfirm --needed zsh zsh-completions git
-
-# Download zprezto to the user home directory
-cd ${HOME}
-git clone --recursive https://github.com/sorin-ionescu/prezto.git .zprezto
-for f in .zprezto/runcoms/z*; do
-    ln -s $f .$(basename $f)
-done
-
-# Change user shell to zsh
-chsh -s /usr/bin/zsh ${USER}
-
-# Get fuzzy find and install it
-pacman -S --noconfirm --needed fzf
-cat << EOF >> ${HOME}/.zshrc
-
-# Source the fuzzy find scripts
-source /usr/share/fzf/key-bindings.zsh
-source /usr/share/fzf/completion.zsh
-EOF
-
-############
-# SSH KEYS #
-############
-
-# Create user ssh directory
-mkdir -p ${HOME}/.ssh
-
-# Register docker client as an authorized user
-wget https://raw.githubusercontent.com/NUbots/NUbots/master/docker/home/nubots/.ssh/id_rsa.pub \
-    -O ${HOME}/.ssh/authorized_keys
-
-# Fix permissions so ssh will accept our authorized keys
-chmod 600 ${HOME}/.ssh/authorized_keys
-
-##########
-# OpenCL #
-##########
-
-# Install the OpenCL icd file
-mkdir -p /etc/OpenCL/vendors
-wget https://raw.githubusercontent.com/NUbots/NUbots/master/docker/etc/OpenCL/vendors/intel.icd \
-    -O /etc/OpenCL/vendors/intel.icd
+# Use local user libraries so systemconfiguration can run
+echo "/usr/local/lib" > /etc/ld.so.conf.d/usrlocal.conf
 
 ###############
 # PERMISSIONS #
@@ -309,7 +206,7 @@ chown -R ${USER}:${USER} /usr/local
 ################
 
 # Download the post-install script into chroot drive
-wget https://raw.githubusercontent.com/NUbots/NUbots/master/doc/ArchInstall/arch-post_install.sh \
+wget https://raw.githubusercontent.com/NUbots/NUbots/main/doc/ArchInstall/arch-post_install.sh \
     -O /arch-post_install.sh
 chmod +x /arch-post_install.sh
 

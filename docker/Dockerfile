@@ -1,3 +1,34 @@
+##
+## MIT License
+##
+## Copyright (c) 2019 NUbots
+##
+## This file is part of the NUbots codebase.
+## See https://github.com/NUbots/NUbots for further info.
+##
+## Permission is hereby granted, free of charge, to any person obtaining a copy
+## of this software and associated documentation files (the "Software"), to deal
+## in the Software without restriction, including without limitation the rights
+## to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+## copies of the Software, and to permit persons to whom the Software is
+## furnished to do so, subject to the following conditions:
+##
+## The above copyright notice and this permission notice shall be included in all
+## copies or substantial portions of the Software.
+##
+## THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+## IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+## FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+## AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+## LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+## OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+## SOFTWARE.
+##
+
+# syntax=docker/dockerfile:1.3
+# For information on "RUN --mount ..." syntax
+# See https://github.com/moby/buildkit/blob/master/frontend/dockerfile/docs/syntax.md
+
 ##############################################
 #   ___  ____    ____       _                #
 #  / _ \/ ___|  / ___|  ___| |_ _   _ _ __   #
@@ -6,20 +37,12 @@
 #  \___/|____/  |____/ \___|\__|\__,_| .__/  #
 #                                    |_|     #
 ##############################################
-### The following two commands are paired
-### The date in the Server command must either match, or be more recent than,
-### the date in the FROM command
-### Date format is ISO year/month/day
-FROM archlinux:base-20210110.0.13332
+FROM ubuntu:jammy-20260322.1
 
-# ↓↓↓ UPDATE MIRRORS HERE ↓↓↓
-RUN echo -e "Server=http://host.docker.internal:7878/\$repo/os/\$arch\nServer=https://archive.archlinux.org/repos/2021/01/10/\$repo/os/\$arch" | tee /etc/pacman.d/mirrorlist
+ARG platform=generic
 
-# Arch recommends running this as the first command of the docker image
-# Use "yyuu" to allow for downgrades
-# There wont be any downgrades provided the date in Server line above is the same
-# or newer than the arch image date
-RUN pacman -Syyuu --noconfirm --needed --overwrite \*
+# Prevent interactive prompts during apt-get installs (e.g. tzdata, keyboard-configuration)
+ENV DEBIAN_FRONTEND=noninteractive
 
 # Add a script that installs packages
 COPY usr/local/bin/install-package /usr/local/bin/install-package
@@ -29,18 +52,34 @@ COPY usr/local/bin/install-package /usr/local/bin/install-package
 RUN install-package \
     wget \
     sudo \
-    python \
-    python-pip \
-    base-devel \
-    ninja \
+    python3 \
+    python3-pip \
+    python3-tqdm \
+    python3-venv \
+    python3-requests \
+    build-essential \
+    clang \
+    clang-format \
+    ccache \
+    ninja-build \
+    unzip \
     cmake \
+    cmake-curses-gui \
     meson \
-    git
+    git \
+    zlib1g-dev \
+    openssh-client \
+    rsync \
+    gdb \
+    colordiff \
+    parallel \
+    vim \
+    nano \
+    libmagic1 \
+    libmagic-dev
 
-# Get python to look in /usr/local for packages
-RUN echo $(python -c "import site; print(site.getsitepackages()[0].replace('/usr', '/usr/local'))") \
-    > $(python -c "import site; print(site.getsitepackages()[0])")/local.pth
-COPY etc/xdg/pip/pip.conf /etc/xdg/pip/pip.conf
+COPY usr/local/bin/container_setup.sh /usr/local/bin/container_setup.sh
+RUN /usr/local/bin/container_setup.sh ${platform}
 
 # Make sure /usr/local is checked for libraries and binaries
 COPY etc/ld.so.conf.d/usrlocal.conf /etc/ld.so.conf.d/usrlocal.conf
@@ -49,30 +88,18 @@ RUN ldconfig
 # Make a symlink from /usr/local/lib to /usr/local/lib64 so library install location is irrelevant
 RUN cd /usr/local && ln -sf lib lib64
 
-# Generate toolchain files for the generic platform
-COPY usr/local/toolchain/generate_toolchains.py /usr/local/generate_toolchains.py
-COPY usr/local/toolchain/generate_generic_toolchain.py /usr/local/generate_toolchain.py
-RUN python /usr/local/generate_toolchain.py --prefix /usr
-
 # Copy over a tool to install simple standard conforming libraries from source
-COPY usr/local/bin/download-and-extract /usr/local/bin/download-and-extract
-COPY usr/local/bin/install-from-source /usr/local/bin/install-from-source
-RUN ln -s /usr/local/bin/install-from-source /usr/local/bin/install-header-from-source \
-    && ln -s /usr/local/bin/install-from-source /usr/local/bin/install-cmake-from-source \
-    && ln -s /usr/local/bin/install-from-source /usr/local/bin/install-autotools-from-source \
-    && ln -s /usr/local/bin/install-from-source /usr/local/bin/install-bjam-from-source \
-    && ln -s /usr/local/bin/install-from-source /usr/local/bin/install-make-from-source \
-    && ln -s /usr/local/bin/install-from-source /usr/local/bin/install-meson-from-source \
-    && ln -s /usr/local/bin/install-from-source /usr/local/bin/install-python-from-source \
-    && ln -s /usr/local/bin/install-from-source /usr/local/bin/install-from-source-with-patches
+COPY usr/local/bin/install-from-source.py /usr/local/bin/install-from-source.py
+RUN ln -s /usr/local/bin/install-from-source.py /usr/local/bin/install-from-source
+
+COPY usr/local/toolchain /usr/local/toolchain
 
 # Generate toolchain files for generic
-COPY usr/local/toolchain/generate_generic_toolchain.py /usr/local/generate_toolchain.py
-RUN python /usr/local/generate_toolchain.py --prefix /usr
+RUN python3 /usr/local/toolchain/generate_generic_toolchain.py --prefix /usr
 
-#############################################
-### ADD NEW SYTEM PROGRAMS/LIBRARIES HERE ###
-#############################################
+##############################################
+### ADD NEW SYSTEM PROGRAMS/LIBRARIES HERE ###
+##############################################
 
 ################################################
 #  _____           _      _           _        #
@@ -81,122 +108,187 @@ RUN python /usr/local/generate_toolchain.py --prefix /usr
 #   | | (_) | (_) | | (__| | | | (_| | | | | | #
 #   |_|\___/ \___/|_|\___|_| |_|\__,_|_|_| |_| #
 ################################################
-ARG platform=generic
+ARG prefix=/usr/local
+
+# Install prefix/toolchain-dir for source-built dependencies below, computed once per platform
+RUN if [ "${platform}" = "orinnx" ]; then \
+    echo "DEP_PREFIX=/l4t/targetfs${prefix}" > /root/.dep_env && \
+    echo "DEP_TOOLCHAIN='--toolchain-dir /usr/local'" >> /root/.dep_env; \
+    else \
+    echo "DEP_PREFIX=/usr/local" > /root/.dep_env && \
+    echo "DEP_TOOLCHAIN=''" >> /root/.dep_env; \
+    fi
+
+# Create a python virtual environment at ${PREFIX} to decouple python packages from the system
+RUN python3 -m venv ${prefix}
+
+# Install python dependencies for the install-from-source script
+RUN pip3 install \
+    python-magic==0.4.27 \
+    requests==2.32.3 \
+    termcolor==2.5.0 \
+    tqdm==4.62.3
 
 # Generate toolchain files for the current platform
-COPY usr/local/toolchain/generate_${platform}_toolchain.py /usr/local/generate_toolchain.py
-RUN python /usr/local/generate_toolchain.py --prefix /usr/local
+RUN python3 /usr/local/toolchain/generate_${platform}_toolchain.py --prefix ${prefix}
 
-# zlib
-RUN install-from-source https://www.zlib.net/zlib-1.2.11.tar.gz
 
-# LLVM and Clang
-RUN BUILD_FILE_DIR='llvm' install-cmake-from-source https://github.com/llvm/llvm-project/archive/llvmorg-11.0.1.tar.gz \
-    -DLLVM_ENABLE_PROJECTS="clang;clang-tools-extra" \
-    -DLLVM_ENABLE_SPHINX=OFF \
-    -DLLVM_BUILD_LLVM_DYLIB=ON \
-    -DLLVM_LINK_LLVM_DYLIB=ON
+# We install ncurses rather than building it as it's used by many of the build tools and they don't like it when it changes
+RUN install-package -p ${platform} libncurses-dev libncurses6 libtinfo6 libc6-dev && \
+    if [ "${platform}" != "generic" ]; then \
+    ln -sf libncursesw.so.6 /l4t/targetfs/usr/lib/aarch64-linux-gnu/libncursesw.so && \
+    ln -sf libtinfo.so.6    /l4t/targetfs/usr/lib/aarch64-linux-gnu/libtinfo.so; \
+    fi
 
-# SPIRV LLVM Translator
-RUN install-cmake-from-source https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/v11.0.0.tar.gz \
-    -DLLVM_INCLUDE_TESTS=OFF
+RUN pip3 install pyyaml mako
 
-# opencl-clang
-COPY usr/local/package/opencl-clang.sh /usr/local/package/opencl-clang.sh
-RUN /usr/local/package/opencl-clang.sh https://github.com/intel/opencl-clang/archive/v11.0.0.tar.gz
+# Install OpenCL C Headers
+RUN . /root/.dep_env && \
+    install-from-source https://github.com/KhronosGroup/OpenCL-Headers/archive/refs/tags/v2022.05.18.tar.gz \
+    --jobs $(nproc) \
+    --prefix ${DEP_PREFIX} \
+    ${DEP_TOOLCHAIN}
 
-# ncurses - dependency for IGC. Flags are from the arch PKGBUILD for ncurses
-RUN install-from-source https://ftp.gnu.org/pub/gnu/ncurses/ncurses-6.2.tar.gz \
-    --with-shared --with-normal --without-debug --without-ada \
-    --enable-widec --enable-pc-files --with-cxx-binding --with-cxx-shared
-
-# intel graphics compiler
-COPY usr/local/package/intel-graphics-compiler.sh /usr/local/package/intel-graphics-compiler.sh
-RUN /usr/local/package/intel-graphics-compiler.sh https://github.com/intel/intel-graphics-compiler/archive/igc-1.0.5435.tar.gz \
-    -DIGC_OPTION__ARCHITECTURE_TARGET='Linux64' \
-    -DIGC_PREFERRED_LLVM_VERSION='11.0.0' \
-    -DVC_INTRINSICS_SRC="../../vc-intrinsics" \
-    -DINSTALL_SPIRVDLL=0
-
-# intel compute runtime dependencies
-# gmmlib
-RUN install-cmake-from-source https://github.com/intel/gmmlib/archive/intel-gmmlib-20.4.1.tar.gz \
-    -DRUN_TEST_SUITE=OFF
-# libpciaccess and libdrm help communicate with graphics hardware
-RUN install-from-source https://xorg.freedesktop.org/releases/individual/lib/libpciaccess-0.16.tar.bz2
-RUN install-meson-from-source https://dri.freedesktop.org/libdrm/libdrm-2.4.104.tar.xz \
-    -Dudev=false \
-    -Dvalgrind=false
-# libva
-RUN install-from-source https://github.com/intel/libva/releases/download/2.10.0/libva-2.10.0.tar.bz2 \
-    -DENABLE_VA_MESSAGING=ON
-
-# intel media driver
-RUN install-cmake-from-source https://github.com/intel/media-driver/archive/intel-media-20.4.5.tar.gz \
-    -DINSTALL_DRIVER_SYSCONF=OFF \
-    -DLIBVA_DRIVERS_PATH="/usr/local/lib/dri" \
-    -DMEDIA_RUN_TEST_SUITE=OFF \
-    -DBUILD_TESTING=OFF \
-    -DBUILD_KERNELS=ON \
-    -DENABLE_KERNELS=ON \
-    -DENABLE_NONFREE_KERNELS=ON
-
-# Install intel compute runtime (OpenCL implementation)
-COPY --chown=root:root etc/OpenCL/vendors/intel.icd /etc/OpenCL/vendors/intel.icd
-COPY usr/local/package/intel-compute-runtime.sh /usr/local/package/intel-compute-runtime.sh
-RUN /usr/local/package/intel-compute-runtime.sh https://github.com/intel/compute-runtime/archive/20.48.18558.tar.gz \
-    -DSKIP_UNIT_TESTS=ON \
-    -DIGC_DIR=/usr/local
-
-# Install OpenCL C and C++ headers
-COPY usr/local/package/opencl-headers.sh /usr/local/package/opencl-headers.sh
-RUN /usr/local/package/opencl-headers.sh https://github.com/KhronosGroup/OpenCL-Headers/archive/v2020.12.18.tar.gz
-RUN install-from-source https://github.com/KhronosGroup/OpenCL-CLHPP/archive/master.tar.gz \
-    -DOPENCL_INCLUDE_DIR=/usr/local/include/CL \
-    -DOPENCL_LIB_DIR=/usr/local/lib \
-    -DBUILD_DOCS=OFF \
-    -DBUILD_EXAMPLES=OFF \
-    -DBUILD_TESTS=OFF
 
 # OpenCL loader library
-RUN install-package ruby
-RUN install-from-source https://github.com/OCL-dev/ocl-icd/archive/v2.2.14.tar.gz
+RUN install-package ruby autotools-dev automake libtool
+RUN . /root/.dep_env && \
+    install-from-source https://github.com/OCL-dev/ocl-icd/archive/refs/tags/v2.3.1.tar.gz \
+    --jobs $(nproc) \
+    --prefix ${DEP_PREFIX} \
+    ${DEP_TOOLCHAIN}
 
-# OpenBLAS
-RUN install-package gcc-fortran
-COPY usr/local/package/openblas/${platform}.sh /usr/local/package/openblas.sh
-RUN /usr/local/package/openblas.sh https://github.com/xianyi/OpenBLAS/archive/v0.3.13.tar.gz
+RUN if [ "${platform}" != "generic" ]; then \
+    ln -sf libm.so.6      /l4t/targetfs/usr/lib/aarch64-linux-gnu/libm.so && \
+    ln -sf libpthread.so.0 /l4t/targetfs/usr/lib/aarch64-linux-gnu/libpthread.so && \
+    ln -sf libdl.so.2      /l4t/targetfs/usr/lib/aarch64-linux-gnu/libdl.so && \
+    ln -sf librt.so.1      /l4t/targetfs/usr/lib/aarch64-linux-gnu/librt.so; \
+    fi
 
-# Armadillo
-COPY usr/local/package/armadillo/armadillo.sh /usr/local/package/armadillo.sh
-COPY usr/local/package/armadillo/config.hpp /usr/local/package/armadillo_config.hpp
-RUN /usr/local/package/armadillo.sh https://downloads.sourceforge.net/project/arma/armadillo-9.800.3.tar.xz \
-    /usr/local/package/armadillo_config.hpp \
-    -DDETECT_HDF5=OFF \
-    -DBUILD_SHARED_LIBS=ON
+# OpenCV
+RUN install-from-source https://github.com/opencv/opencv/archive/refs/tags/4.9.0.tar.gz \
+    --jobs $(nproc)
 
-# Eigen3
-COPY usr/local/package/eigen3/deprecated-copy.patch /usr/local/package/deprecated-copy.patch
-COPY usr/local/package/eigen3/cxx17-overalign.patch /usr/local/package/cxx17-overalign.patch
-RUN install-from-source-with-patches https://gitlab.com/libeigen/eigen/-/archive/3.3.7/eigen-3.3.7.tar.bz2 \
-    /usr/local/package/deprecated-copy.patch \
-    /usr/local/package/cxx17-overalign.patch --
-
-# tcmalloc
-RUN install-from-source \
-    https://github.com/gperftools/gperftools/releases/download/gperftools-2.7/gperftools-2.7.tar.gz \
-    --with-tcmalloc-pagesize=64 \
-    --enable-minimal
+RUN wget -nv https://github.com/protocolbuffers/protobuf/releases/download/v21.4/protoc-21.4-linux-x86_64.zip -O protoc-21.4-linux-x86_64.zip && \
+    unzip protoc-21.4-linux-x86_64.zip -d /usr/ && \
+    rm protoc-21.4-linux-x86_64.zip
 
 # Protobuf
-RUN install-package protobuf
-RUN install-autotools-from-source https://github.com/protocolbuffers/protobuf/releases/download/v3.11.2/protobuf-cpp-3.11.2.tar.gz \
-    --with-zlib=/usr/local \
-    --with-protoc=/usr/sbin/protoc
+RUN install-from-source https://github.com/protocolbuffers/protobuf/releases/download/v21.4/protobuf-cpp-3.21.4.tar.gz \
+    --jobs $(nproc) \
+    -Dprotobuf_PROTOC_EXECUTABLE="/usr/bin/protoc" \
+    -Dprotobuf_BUILD_TESTS=OFF \
+    -Dprotobuf_BUILD_LIBPROTOC=ON \
+    -DBUILD_SHARED_LIBS=OFF
+
+# Install natively for Jetson as well, and also install protoc for host
+RUN if [ "${platform}" != "generic" ]; then \
+    wget -nv https://github.com/protocolbuffers/protobuf/releases/download/v21.4/protoc-21.4-linux-aarch_64.zip -O protoc-21.4-linux-aarch_64.zip && \
+    unzip protoc-21.4-linux-aarch_64.zip -d /l4t/targetfs/usr/ && \
+    rm protoc-21.4-linux-aarch_64.zip && \
+    install-from-source https://github.com/protocolbuffers/protobuf/releases/download/v21.4/protobuf-cpp-3.21.4.tar.gz \
+    --jobs $(nproc) \
+    --toolchain-dir /usr \
+    -Dprotobuf_PROTOC_EXECUTABLE="/usr/bin/protoc" \
+    -Dprotobuf_BUILD_TESTS=OFF \
+    -Dprotobuf_BUILD_LIBPROTOC=ON \
+    -DBUILD_SHARED_LIBS=OFF; \
+    fi
+
+# Build dependencies
+RUN install-package \
+    shellcheck \
+    scons \
+    pkgconf \
+    patchelf \
+    fdupes \
+    ca-certificates \
+    file
+
+
+RUN install-from-source https://github.com/uxlfoundation/oneTBB/archive/refs/tags/v2021.13.0.tar.gz \
+    --jobs $(nproc) \
+    --build-system cmake \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DTBB_TEST:BOOL='OFF' \
+    -DTBB_BENCH:BOOL='OFF'
+
+# CUDA Toolkit
+COPY usr/local/bin/install-cuda.sh /usr/local/bin/install-cuda.sh
+RUN /usr/local/bin/install-cuda.sh ${platform}
+
+RUN install-package -p ${platform} \
+    cuda-cudart-12-5 \
+    cuda-cudart-dev-12-5 \
+    cuda-compat-12-5 \
+    cuda-driver-dev-12-5 \
+    cuda-nvcc-12-5 \
+    cuda-crt-12-5 \
+    libcublas-12-5 \
+    libcublas-dev-12-5 \
+    libnvjitlink-12-5 \
+    libnvjitlink-dev-12-5 \
+    cuda-nvrtc-12-5 \
+    cuda-nvrtc-dev-12-5
+
+# Pin TensorRT to v10 as ONNXRuntime needs v10 and not v11
+RUN printf 'Package: libnvinfer* libnvonnxparsers*\nPin: version 10.3.0.26-1+cuda12.5\nPin-Priority: 1001\n' \
+    > /etc/apt/preferences.d/tensorrt
+
+# TensorRT - install binary packages from NVIDIA CUDA repository
+RUN install-package -p ${platform} \
+    libnvinfer-dev \
+    libnvonnxparsers-dev
+
+# Runtime libraries the x64 GPU ONNXRuntime build links its CUDA and TensorRT providers against
+# (the TensorRT provider also loads the CUDA provider). On Jetson these come from JetPack on the device instead
+RUN if [ "${platform}" = "generic" ]; then \
+        install-package \
+            libcudnn9-cuda-12 \
+            libcurand-12-5 \
+            libcufft-12-5 ;\
+    fi
+
+
+# ONNXRuntime (headers + libs); on Jetson the libs are replaced by the GPU wheel's below
+RUN . /root/.dep_env && \
+    if [ "${platform}" = "generic" ]; then \
+        ONNXRUNTIME_ARCHIVE=onnxruntime-linux-x64-gpu-1.24.1.tgz ;\
+    else \
+        ONNXRUNTIME_ARCHIVE=onnxruntime-linux-aarch64-1.24.1.tgz ;\
+    fi && \
+    install-from-source https://github.com/microsoft/onnxruntime/releases/download/v1.24.1/${ONNXRUNTIME_ARCHIVE} \
+        --prefix ${DEP_PREFIX} \
+        --no-toolchain
+
+# ONNXRuntime (Jetson); to update, see:
+# https://pypi.jetson-ai-lab.io/
+RUN . /root/.dep_env && \
+    if [ "${platform}" != "generic" ]; then \
+        wget -nv https://pypi.jetson-ai-lab.io/jp6/cu128/+f/d98/0b934b9a29c1a/onnxruntime_gpu-1.24.0-cp310-cp310-linux_aarch64.whl#sha256=d980b934b9a29c1a9d6f39751edd7662b69fadd75556a10ff363773a58ce0950 -O /tmp/onnxruntime_tensorrt.whl && \
+        unzip /tmp/onnxruntime_tensorrt.whl -d /tmp/onnxruntime_tensorrt && \
+        cd /tmp/onnxruntime_tensorrt/onnxruntime/capi && \
+        mv libonnxruntime* ${DEP_PREFIX}/lib/ && \
+        # Change current symlinks to point to the copied fi;es
+        rm -f ${DEP_PREFIX}/lib/libonnxruntime.so.1.24.1 && \
+        ln -sf libonnxruntime.so.1.24.0 ${DEP_PREFIX}/lib/libonnxruntime.so.1 && \
+        ln -sf libonnxruntime.so.1 ${DEP_PREFIX}/lib/libonnxruntime.so && \
+        # Get TensorRT EP header
+        install-from-source https://raw.githubusercontent.com/microsoft/onnxruntime/refs/tags/v1.24.1/include/onnxruntime/core/providers/tensorrt/tensorrt_provider_options.h \
+            --prefix ${DEP_PREFIX} \
+            --no-toolchain \
+            --header-path include/onnxruntime/core/providers/tensorrt; \
+    fi
+
+
+# Eigen3
+RUN install-from-source https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz \
+    --jobs $(nproc)
 
 # Libjpeg
 RUN install-package yasm
-RUN install-from-source https://github.com/libjpeg-turbo/libjpeg-turbo/archive/2.0.4.tar.gz \
+RUN install-from-source https://github.com/libjpeg-turbo/libjpeg-turbo/archive/refs/tags/2.0.7-esr.tar.gz \
+    --jobs $(nproc) \
     -DWITH_SIMD=ON \
     -DFORCE_INLINE=ON \
     -DINLINE_WORKS=1 \
@@ -209,95 +301,171 @@ RUN install-from-source https://github.com/libjpeg-turbo/libjpeg-turbo/archive/2
     -DFLOATTEST="sse"
 
 # yaml-cpp
-RUN install-from-source https://github.com/jbeder/yaml-cpp/archive/yaml-cpp-0.6.3.tar.gz \
+RUN install-from-source https://github.com/jbeder/yaml-cpp/archive/refs/tags/yaml-cpp-0.7.0.tar.gz \
+    --jobs $(nproc) \
     -DYAML_CPP_BUILD_TESTS=OFF \
     -DBUILD_SHARED_LIBS=OFF
 
 # fmt formatting library
-RUN  install-from-source https://github.com/fmtlib/fmt/archive/6.1.2.tar.gz \
+RUN install-from-source https://github.com/fmtlib/fmt/archive/refs/tags/9.0.0.tar.gz \
+    --jobs $(nproc) \
     -DFMT_DOC=OFF \
     -DFMT_TEST=OFF
 
 # Catch unit testing library
-RUN install-header-from-source https://github.com/catchorg/Catch2/releases/download/v2.11.1/catch.hpp
-
-# libusb - a dependency of aravis
-RUN install-from-source https://github.com/libusb/libusb/archive/v1.0.24.tar.gz
-# Aravis
-RUN install-from-source http://xmlsoft.org/sources/libxml2-2.9.10.tar.gz --with-zlib=/usr/local --without-python
-RUN install-from-source https://github.com/libffi/libffi/releases/download/v3.3/libffi-3.3.tar.gz
-RUN install-from-source https://gitlab.gnome.org/GNOME/glib/-/archive/2.63.3/glib-2.63.3.tar.bz2 \
-    -Ddefault_library=both \
-    -Dinternal_pcre=true \
-    && cp /usr/local/lib/glib-2.0/include/glibconfig.h /usr/local/include/glibconfig.h
-RUN install-meson-from-source https://github.com/AravisProject/aravis/archive/ARAVIS_0_7_3.tar.gz \
-    -Ddefault_library=both \
-    -Dviewer=false \
-    -Dgst-plugin=false \
-    -Dusb=true \
-    -Ddocumentation=false \
-    -Dintrospection=false
+RUN install-from-source https://github.com/catchorg/Catch2/archive/refs/tags/v3.8.0.tar.gz \
+    --jobs $(nproc) \
+    -DCATCH_CONFIG_CONSOLE_WIDTH=120 \
+    -DCATCH_CONFIG_CPP11_TO_STRING=ON \
+    -DCATCH_CONFIG_CPP17_UNCAUGHT_EXCEPTIONS=ON \
+    -DCATCH_CONFIG_CPP17_STRING_VIEW=ON \
+    -DCATCH_CONFIG_CPP17_VARIANT=ON \
+    -DCATCH_CONFIG_CPP17_OPTIONAL=ON \
+    -DCATCH_CONFIG_CPP17_BYTE=ON
 
 # LibUV
-RUN install-cmake-from-source https://github.com/libuv/libuv/archive/v1.34.1.tar.gz \
+RUN install-from-source https://github.com/libuv/libuv/archive/refs/tags/v1.44.2.tar.gz \
+    --jobs $(nproc) \
     -Dlibuv_buildtests=OFF \
     -DBUILD_TESTING=OFF
 
 # NUClear!
-RUN install-from-source https://github.com/Fastcode/NUClear/archive/153ccdb9a13dbc88f3c448e07a3048d67235116e.tar.gz \
+RUN install-from-source https://github.com/Fastcode/NUClear/archive/822f0366120e5f9a448fbcb1874d4d46c392029e.tar.gz \
+    --jobs $(nproc) \
     -DBUILD_TESTS=OFF
 
 # Backtrace
-RUN install-from-source https://github.com/ianlancetaylor/libbacktrace/archive/master.tar.gz \
+RUN . /root/.dep_env && \
+    install-from-source https://github.com/ianlancetaylor/libbacktrace/archive/8602fda64e78f1f46563220f2ee9f7e70819c51d.tar.gz \
+    --jobs $(nproc) \
+    --prefix ${DEP_PREFIX} \
+    ${DEP_TOOLCHAIN} \
     --without-system-libunwind \
     --enable-shared \
     --enable-static
 
 # Alsa and espeak
-RUN install-from-source ftp://ftp.alsa-project.org/pub/lib/alsa-lib-1.2.1.2.tar.bz2 \
+RUN . /root/.dep_env && \
+    install-from-source https://github.com/alsa-project/alsa-lib/archive/refs/tags/v1.2.7.2.tar.gz \
+    --jobs $(nproc) \
+    --prefix ${DEP_PREFIX} \
+    ${DEP_TOOLCHAIN} \
     --without-debug
-RUN install-from-source https://github.com/espeak-ng/pcaudiolib/archive/1.1.tar.gz
-COPY usr/local/package/espeak.sh /usr/local/package/espeak.sh
-RUN /usr/local/package/espeak.sh https://github.com/espeak-ng/espeak-ng/releases/download/1.50/espeak-ng-1.50.tgz
+RUN install-package -p ${platform} alsa-utils
+
+# mio memory mapping library
+RUN install-from-source https://github.com/vimpunk/mio/archive/3f86a95c0784d73ce6815237ec33ed25f233b643.tar.gz \
+    --jobs $(nproc) \
+    --patch https://github.com/vimpunk/mio/commit/d37d75dfeb7d5aeedf8ba781c248e27d14c0b450.patch
 
 # zstr header to have file streams that do zlib compression
-RUN mkdir -p /usr/local/include/zstr \
-    && wget https://raw.githubusercontent.com/mateidavid/zstr/v1.0.4/src/zstr.hpp -O /usr/local/include/zstr.hpp \
-    && wget https://raw.githubusercontent.com/mateidavid/zstr/v1.0.4/src/strict_fstream.hpp -O /usr/local/include/strict_fstream.hpp \
-    && wget https://raw.githubusercontent.com/mateidavid/zstr/v1.0.4/src/zstr_make_unique_polyfill.h -O /usr/local/include/zstr_make_unique_polyfill.h
+RUN . /root/.dep_env && \
+    install-from-source https://raw.githubusercontent.com/mateidavid/zstr/v1.0.6/src/zstr.hpp \
+    --prefix ${DEP_PREFIX} --no-toolchain \
+    --header-path include/zstr && \
+    install-from-source https://raw.githubusercontent.com/mateidavid/zstr/v1.0.6/src/strict_fstream.hpp \
+    --prefix ${DEP_PREFIX} --no-toolchain \
+    --header-path include/zstr
+
+# JSON for modern C++ (https://github.com/nlohmann/json)
+RUN . /root/.dep_env && \
+    install-from-source https://github.com/nlohmann/json/releases/download/v3.10.5/json.hpp \
+    --prefix ${DEP_PREFIX} --no-toolchain
+
+# TinyXML
+RUN install-from-source https://github.com/leethomason/tinyxml2/archive/refs/tags/9.0.0.tar.gz \
+    --jobs $(nproc)
+
+# NLopt
+RUN install-from-source https://github.com/stevengj/nlopt/archive/refs/tags/v2.7.1.tar.gz \
+    --jobs $(nproc)
+
+# tinyrobotics
+RUN install-from-source https://github.com/Tom0Brien/tinyrobotics/archive/refs/tags/0.0.1.tar.gz \
+    --jobs $(nproc) \
+    -DBUILD_TESTS=OFF
+
+# lame
+RUN . /root/.dep_env && \
+    install-from-source https://downloads.sourceforge.net/lame/lame-3.100.tar.gz \
+    --jobs $(nproc) \
+    --prefix ${DEP_PREFIX} \
+    ${DEP_TOOLCHAIN}
+
+# autodiff
+RUN install-from-source https://github.com/autodiff/autodiff/archive/refs/tags/v1.1.2.tar.gz \
+    --jobs $(nproc) \
+    -DAUTODIFF_BUILD_PYTHON=OFF \
+    -DAUTODIFF_BUILD_TESTS=OFF \
+    -DAUTODIFF_BUILD_EXAMPLES=OFF \
+    -DAUTODIFF_BUILD_DOCS=OFF
+
+# Install Booster Robotics SDK
+
+RUN install-package curl lsb-release
+
+RUN curl -L https://github.com/BoosterRobotics/booster_robotics_sdk/archive/d5d8f7ae76d3e9f8cc224e682216f4681003ca46.tar.gz \
+    -o /tmp/booster_robotics_sdk.tar.gz && \
+    cd /tmp && tar -xzf booster_robotics_sdk.tar.gz && \
+    mv booster_robotics_sdk-d5d8f7ae76d3e9f8cc224e682216f4681003ca46 booster_robotics_sdk && \
+    rm /tmp/booster_robotics_sdk.tar.gz
+
+WORKDIR /tmp/booster_robotics_sdk
+RUN curl -L https://gist.githubusercontent.com/ZeoNyph/69e4ec80b66cc083191522de7eb4f43b/raw/e0cf865742fcdcbc9d09592b42c9ab5af6f450ef/install_script.patch \
+    -o install_script.patch && \
+    patch -p1 < install_script.patch
+
+RUN BOOSTER_ARG=$([ "${platform}" = "orinnx" ] && echo "aarch64" || echo "x86_64") && \
+    /tmp/booster_robotics_sdk/install.sh ${BOOSTER_ARG:+$BOOSTER_ARG} && \
+    rm -rf /tmp/booster_robotics_sdk
+
+RUN install-package -p ${platform} libusb-1.0-0-dev libcurl4-openssl-dev zlib1g-dev libboost-dev
 
 #######################################
 ### ADD NEW PROGRAMS/LIBRARIES HERE ###
 #######################################
 
-# Install python libraries
-RUN pip install \
-    xxhash \
-    pylint \
-    termcolor \
-    stringcase \
-    Pillow \
-    protobuf==3.11.2 \
-    tqdm
-
 # Install tools needed for building individual modules as well as development tools
 RUN install-package \
-    arm-none-eabi-gcc \
-    arm-none-eabi-newlib \
-    openssh \
-    rsync \
-    gdb \
-    valgrind \
-    colordiff \
-    parallel \
-    vim \
-    nano
+    doxygen \
+    gcc-12 \
+    g++-12
 
-# Install formatters as last step so if they change the image is easy to update
-RUN pip install --upgrade \
-    cmake-format==0.6.13 \
-    isort==5.7.0 \
-    black==20.8b1
+# qemu lets ctest run the cross compiled test binaries, see CMAKE_CROSSCOMPILING_EMULATOR in the toolchain
+RUN if [ "${platform}" != "generic" ]; then install-package qemu-user-static; fi
+
+
+# Node tools
+RUN wget -nv https://nodejs.org/dist/v20.13.1/node-v20.13.1-linux-x64.tar.xz -O - \
+    | tar --extract --xz --strip-components=1 --directory /usr --file - \
+    node-v20.13.1-linux-x64/bin/ node-v20.13.1-linux-x64/include/ node-v20.13.1-linux-x64/lib/
+RUN npm install -g \
+    yarn@1.22.19 \
+    prettier@3.4.1 \
+    eslint@8.57.0
+
+# Install uv for python package management and set it to use the build directory for storage
+RUN pip3 install uv==0.7.2
+
+# When in the docker image uv will use a separate volume for the cache and venv
+# Virtual environments are on the same volume as the uv cache to allow hard linking for ~speed~
+ENV UV_CACHE_DIR=/home/booster/python/uv-cache
+ENV UV_PROJECT_ENVIRONMENT=/home/booster/python/.venv
+
+# Enable all the driver capabilities so we can use OpenCL in the container
+ENV NVIDIA_VISIBLE_DEVICES=all
+ENV NVIDIA_DRIVER_CAPABILITIES=all
+RUN install-package clinfo
+
+# Copy the nvidia OpenCL vendorfile into the container so we can also use OpenCL on nvidia GPUs
+COPY --chown=root:root etc/OpenCL/vendors/nvidia.icd /etc/OpenCL/vendors/nvidia.icd
+
+# Creates symlink for librt since CUDAToolkit CMake module can't find it
+# See: https://notes.rdu.im/howtos/fix-librt-not-found-in-jammy/
+RUN ln -s /lib/x86_64-linux-gnu/librt.so.1 /usr/lib/x86_64-linux-gnu/librt.so
+
+# Re-run ldconfig to make sure the database is up to date
+RUN ldconfig
 
 ##############################
 ### SETUP THE USER ACCOUNT ###
@@ -307,22 +475,36 @@ RUN pip install --upgrade \
 COPY etc/sudoers.d/user /etc/sudoers.d/user
 RUN chmod 440 /etc/sudoers.d/user
 
-# Create the user, and setup sudo so no password is required
+# Create the user and setup sudo so no password is required
 ARG user_uid=1000
 ARG user_gid=$user_uid
-RUN groupadd --gid $user_gid nubots \
-    && useradd --uid $user_uid --gid $user_gid -m nubots
-USER nubots
+ARG render_gid=110
 
-# Copy ssh keys over to the system
-RUN install -d -m 0755 -o nubots -g nubots /home/nubots/.ssh
-COPY --chown=nubots:nubots home/nubots/.ssh/id_rsa /home/nubots/.ssh/id_rsa
-COPY --chown=nubots:nubots home/nubots/.ssh/id_rsa.pub /home/nubots/.ssh/id_rsa.pub
-COPY --chown=nubots:nubots home/nubots/.ssh/config /home/nubots/.ssh/config
-COPY --chown=nubots:nubots home/nubots/.gdbinit /home/nubots/.gdbinit
-RUN chmod 600 /home/nubots/.ssh/id_rsa /home/nubots/.ssh/config
+# useradd -G is not sufficient to add the booster user to the dialout
+# group as docker manages to lose supplementary groups when changing
+# to the booster user.
+# Also need to add "--group-add dialout" to the docker run command in run.py
+# Add user to uucp as well so people can directly test with arch/ubuntu/pop devices
+RUN groupadd --gid $render_gid render_host \
+    && groupadd --gid $user_gid booster \
+    && useradd --uid $user_uid --gid booster -G audio,dialout,uucp,video,render_host -m booster
+
+USER booster
+
+# Without this git gets very angry and confused about the state of the user
+RUN git config --global --add safe.directory '*'
+
+# Copy over GDB alias'
+COPY --chown=booster:booster home/booster/.gdbinit /home/booster/.gdbinit
+
 
 # Setup the locations where we will mount our folders
-RUN install -d -m 0755 /home/nubots/NUbots
-RUN install -d -m 0777 /home/nubots/build
-WORKDIR /home/nubots/NUbots
+RUN install -d -m 0755 /home/booster/NUbots \
+    && install -d -m 0777 /home/booster/build \
+    && install -d -m 0777 /home/booster/python \
+    && install -d -m 0777 /home/booster/NUbots/nusight2/node_modules
+
+# Configure the cache directories
+ENV CCACHE_DIR=/home/booster/build/ccache
+
+WORKDIR /home/booster/NUbots

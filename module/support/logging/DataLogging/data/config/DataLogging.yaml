@@ -1,10 +1,38 @@
+log_level: INFO
+
 output:
-  directory: log
+  directory: recordings
   split_size: 5 * GiB
 
 # You can put any messages that is emitted in the system here and it will be logged
 # The below ones are just the most common and here as an example
+# You can put any messages that is emitted in the system here and it will be logged
 messages:
-  message.output.CompressedImage: false
-  message.input.Sensors: false
-  message.platform.darwin.DarwinSensors: false
+  # Input
+  message.platform.RawSensors: true
+  message.input.Image: false
+  message.output.CompressedImage: true
+  message.input.RoboCup: true
+  message.input.GameState: true
+  # Vision
+  message.vision.Balls: true
+  message.vision.Goals: true
+  message.vision.FieldLines: false
+  message.vision.FieldIntersections: true
+  message.vision.BoundingBoxes: true
+  # Odometry and Localisation
+  message.localisation.Ball: true
+  message.localisation.Field: true
+  message.localisation.Robot: true
+  message.input.Sensors: true
+  message.support.FieldDescription: true
+  message.booster.BoosterOdometry: true
+  # Behaviour state
+  message.behaviour.state.WalkState: true
+  message.purpose.Purpose: true
+  message.strategy.TimeToBall: true
+  # Logging and Support
+  message.support.nusight.Overview: true
+  message.eye.DataPoint: true
+  message.nuclear.LogMessage: true
+  message.nuclear.ReactionStatistics: true

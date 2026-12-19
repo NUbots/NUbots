@@ -1,0 +1,19 @@
+# This role is for testing connection with the sensors and visualising the kinematics in NUsight
+nuclear_role(
+  # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First and without it many roles do not run
+  extension::FileWatcher # Watches configuration files for changes
+  support::SignalCatcher # Allows for graceful shutdown
+  support::logging::ConsoleLogHandler # `log()` calls show in the console filtered for log level
+  # Configuration Network
+  network::NetworkForwarder
+  network::NUClearNet
+  network::PlotJuggler
+  output::Overview
+  # Sensors
+  input::NatNet
+  input::Sensors
+  localisation::Mocap
+  localisation::FieldLocalisationSRIF
+  # Platform
+  platform::${SUBCONTROLLER}::HardwareIO
+)

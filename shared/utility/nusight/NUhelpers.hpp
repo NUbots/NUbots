@@ -1,90 +1,76 @@
 /*
- * This file is part of the NUbots Codebase.
+ * MIT License
  *
- * The NUbots Codebase is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Copyright (c) 2013 NUbots
  *
- * The NUbots Codebase is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
  *
- * You should have received a copy of the GNU General Public License
- * along with the NUbots Codebase.  If not, see <http://www.gnu.org/licenses/>.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
  *
- * Copyright 2013 NUbots <nubots@nubots.net>
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 #ifndef NUHELPERS_HPP
 #define NUHELPERS_HPP
 
-#include <armadillo>
 #include <nuclear>
+#include <utility>
 
-#include "message/support/nusight/DataPoint.hpp"
+#include "message/eye/DataPoint.hpp"
 
-namespace utility {
-    namespace nusight {
+#include "utility/type_traits/is_iterable.hpp"
 
-        namespace {
+namespace utility::nusight {
 
-            using message::support::nusight::DataPoint;
+    using message::eye::DataPoint;
 
-            constexpr float TIMEOUT = 2.5;
+    namespace helpers {
+        using message::eye::DataPoint;
+        using utility::type_traits::is_iterable;
 
-            template <typename T>
-            struct is_iterable {
-            private:
-                typedef std::true_type yes;
-                typedef std::false_type no;
+        inline void buildGraph(DataPoint& /*dataPoint*/) {}
 
-                template <typename U>
-                static auto test_begin(int) -> decltype(std::declval<U>().begin(), yes());
-                template <typename>
-                static no test_begin(...);
-
-                template <typename U>
-                static auto test_end(int) -> decltype(std::declval<U>().end(), yes());
-                template <typename>
-                static no test_end(...);
-
-            public:
-                static constexpr bool value = std::is_same<decltype(test_begin<T>(0)), yes>::value
-                                              && std::is_same<decltype(test_end<T>(0)), yes>::value;
-            };
-
-            inline void buildGraph(DataPoint&) {}
-
-            template <typename First, typename... Remainder>
-            typename std::enable_if<!is_iterable<First>::value>::type buildGraph(DataPoint& dataPoint,
-                                                                                 First first,
-                                                                                 Remainder... remainder) {
-                dataPoint.value.push_back(first);
-                buildGraph(dataPoint, remainder...);
-            }
-
-            template <typename First, typename... Remainder>
-            typename std::enable_if<is_iterable<First>::value>::type buildGraph(DataPoint& dataPoint,
-                                                                                First first,
-                                                                                Remainder... remainder) {
-                for (const auto& value : first) {
-                    dataPoint.value.push_back(value);
-                }
-                buildGraph(dataPoint, remainder...);
-            }
-        }  // namespace
-
-        template <typename... Values>
-        inline std::unique_ptr<message::support::nusight::DataPoint> graph(std::string label, Values... values) {
-            auto dataPoint   = std::make_unique<DataPoint>();
-            dataPoint->label = label;
-            buildGraph(*dataPoint, values...);
-            return dataPoint;
+        template <typename First, typename... Remainder>
+        typename std::enable_if<!is_iterable<First>::value>::type buildGraph(DataPoint& dataPoint,
+                                                                             First first,
+                                                                             Remainder... remainder) {
+            dataPoint.value.push_back(first);
+            buildGraph(dataPoint, remainder...);
         }
 
-    }  // namespace nusight
-}  // namespace utility
+        template <typename First, typename... Remainder>
+        typename std::enable_if<is_iterable<First>::value>::type buildGraph(DataPoint& dataPoint,
+                                                                            First first,
+                                                                            Remainder... remainder) {
+            for (const auto& value : first) {
+                dataPoint.value.push_back(value);
+            }
+            buildGraph(dataPoint, remainder...);
+        }
+    }  // namespace helpers
 
+    template <typename... Values>
+    inline std::unique_ptr<message::eye::DataPoint> graph(std::string label, Values... values) {
+        auto dataPoint   = std::make_unique<DataPoint>();
+        dataPoint->label = std::move(label);
+        helpers::buildGraph(*dataPoint, values...);
+        return dataPoint;
+    }
+
+}  // namespace utility::nusight
 #endif

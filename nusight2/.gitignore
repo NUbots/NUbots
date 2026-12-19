@@ -5,6 +5,7 @@
 .eslintcache
 /build
 /dist
+_del
 
 # IntelliJ IDEA
 /.idea/workspace.xml
@@ -13,19 +14,24 @@
 # Sublime Text
 NUsight2.sublime-workspace
 
-# Jest coverage report
-/coverage
+# Test reports
+/reports
 
 # Log files
-logs
+/logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Generated protocol buffer files
-/src/shared/messages.js
-/src/shared/messages.d.ts
+# Generated protobuf message types (protobuf-es)
+src/shared/proto/*
+
+# Generated files for working with messages
+src/shared/messages/generated
 
 # NBS recordings
-/recordings
+recordings
+
+# Generated tailwind output
+src/client/tailwind.css

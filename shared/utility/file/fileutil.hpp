@@ -1,20 +1,28 @@
 /*
- * This file is part of the NUbots Codebase.
+ * MIT License
  *
- * The NUbots Codebase is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Copyright (c) 2013 NUbots
  *
- * The NUbots Codebase is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
  *
- * You should have received a copy of the GNU General Public License
- * along with the NUbots Codebase.  If not, see <http://www.gnu.org/licenses/>.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
  *
- * Copyright 2013 NUbots <nubots@nubots.net>
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 #ifndef UTILITY_FILEUTIL_HPP
@@ -26,57 +34,54 @@
 #include <string>
 #include <vector>
 
-namespace utility {
+/**
+ * @author Jake Woods
+ * @author Trent Houliston
+ */
+namespace utility::file {
+    std::string loadFromFile(const std::string& path);
+    std::vector<uint8_t> readFile(const std::string& path);
+
+    template <typename TData>
+    void writeToFile(const std::string& path, const TData& data, bool append = false) {
+        std::ofstream file(path, append ? std::ios::out | std::ios::app : std::ios::out | std::ios::trunc);
+        file << data;
+    }
+
+    bool exists(const std::string& path);
+
+    std::chrono::system_clock::time_point getModificationTime(const std::string& path);
+
+    bool isDir(const std::string& path);
+    void makeDir(const std::string& path);
+
+    std::vector<std::string> listDir(const std::string& path);
+
     /**
-     * TODO document
+     * @brief Splits a path into it's basename and dirname components.
      *
-     * @author Jake Woods
-     * @author Trent Houliston
+     * @param input the input string
+     *
+     * @return the dirname and basename in the posix style
      */
-    namespace file {
-        std::string loadFromFile(const std::string& path);
+    std::pair<std::string, std::string> pathSplit(const std::string& input);
 
-        template <typename TData>
-        void writeToFile(const std::string& path, const TData& data, bool append = false) {
-            std::ofstream file(path, append ? std::ios::out | std::ios::app : std::ios::out | std::ios::trunc);
-            file << data;
-        }
+    /**
+     * @author Monica Olejniczak
+     * @author Trent Houliston
+     *
+     * Finds and returns a list of file paths given a specified directory. This function is able to include any
+     * sub-directories and their file paths if recursive is set to true.
+     *
+     * @param directory The directory to base the search off.
+     * @param recursive Whether the directories within the specified directory is searched or not.
+     * @return The list of file paths within a specified directory.
+     */
+    std::vector<std::string> listFiles(const std::string& directory, bool recursive = false);
 
-        bool exists(const std::string& path);
+    bool makeDirectory(const std::string& directory, bool parent = false);
 
-        std::chrono::system_clock::time_point getModificationTime(const std::string& path);
+    void touch(const std::string& file);
 
-        bool isDir(const std::string& path);
-        void makeDir(const std::string& path);
-
-        std::vector<std::string> listDir(const std::string& path);
-
-        /**
-         * @brief Splits a path into it's basename and dirname components.
-         *
-         * @param input the input string
-         *
-         * @return the dirname and basename in the posix style
-         */
-        std::pair<std::string, std::string> pathSplit(const std::string& input);
-
-        /**
-         * @author Monica Olejniczak
-         * @author Trent Houliston
-         *
-         * Finds and returns a list of file paths given a specified directory. This function is able to include any
-         * sub-directories and their file paths if recursive is set to true.
-         *
-         * @param directory The directory to base the search off.
-         * @param recursive Whether the directories within the specified directory is searched or not.
-         * @return The list of file paths within a specified directory.
-         */
-        std::vector<std::string> listFiles(const std::string& directory, bool recursive = false);
-
-        bool makeDirectory(const std::string& directory, bool parent = false);
-
-        void touch(const std::string& file);
-
-    }  // namespace file
-}  // namespace utility
+}  // namespace utility::file
 #endif

@@ -1,5 +1,34 @@
 #!/usr/bin/env python3
+#
+# MIT License
+#
+# Copyright (c) 2017 NUbots
+#
+# This file is part of the NUbots codebase.
+# See https://github.com/NUbots/NUbots for further info.
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
 
+#!/usr/bin/env python3
+
+import importlib
 import os
 import pkgutil
 import sys
@@ -27,7 +56,11 @@ if __name__ == "__main__":
                     includes.append(include)
 
                 # Load our protobuf module
-                loader.find_module(module_name).load_module(module_name)
+                fqdn = os.path.normpath(os.path.join(os.path.relpath(dir_name, shared_folder), module_name)).replace(
+                    os.sep, "."
+                )
+                if fqdn not in sys.modules:
+                    importlib.import_module(fqdn)
 
     # Now that we've imported them all get all the subclasses of protobuf message
     messages = set()
@@ -47,6 +80,9 @@ if __name__ == "__main__":
         """\
         #include "DataLogging.hpp"
 
+        #include "utility/nbs/get_timestamp.hpp"
+        #include "utility/nbs/get_id.hpp"
+
         #include <nuclear>
         #include <fmt/format.h>
 
@@ -59,14 +95,14 @@ if __name__ == "__main__":
 
                 auto log = std::make_unique<DataLogging::DataLog>();
 
-                // We get the timestamp here from the time the message was emitted
+                // We get the timestamp here from the time the message was created
                 // (or now if we can't access the current reaction)
                 const auto* task = NUClear::threading::ReactionTask::get_current_task();
-                log->timestamp = task ? task->stats ? task->stats->emitted : NUClear::clock::now() : NUClear::clock::now();
+                log->timestamp = task ? task->statistics ? task->statistics->created.nuclear_time : NUClear::clock::now() : NUClear::clock::now();
 
                 // Get the data from the message to be used in the index
-                log->message_timestamp = get_timestamp(log->timestamp, data);
-                log->id                = get_id(data);
+                log->message_timestamp = utility::nbs::get_timestamp(log->timestamp, data);
+                log->subtype = utility::nbs::get_subtype(data);
 
                 // Serialise the data and get the hash for it
                 log->data = NUClear::util::serialise::Serialise<T>::serialise(data);

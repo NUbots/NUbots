@@ -1,5 +1,5 @@
 interface Element {
-    requestPointerLock(): void;
+  requestPointerLock(): void;
 }
 
 interface Document {

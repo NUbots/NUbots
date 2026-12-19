@@ -1,611 +1,711 @@
 /*
- * This file is part of the NUbots Codebase.
+ * MIT License
  *
- * The NUbots Codebase is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Copyright (c) 2014 NUbots
  *
- * The NUbots Codebase is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
  *
- * You should have received a copy of the GNU General Public License
- * along with the NUbots Codebase.  If not, see <http://www.gnu.org/licenses/>.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
  *
- * Copyright 2013 NUbots <nubots@nubots.net>
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 #include "GameController.hpp"
 
+#include <Eigen/Geometry>
 #include <atomic>
 
 #include "extension/Configuration.hpp"
 
-#include "message/platform/darwin/DarwinSensors.hpp"
+#include "message/behaviour/state/Stability.hpp"
+#include "message/input/Sensors.hpp"
+#include "message/localisation/Ball.hpp"
+#include "message/localisation/Field.hpp"
 #include "message/support/GlobalConfig.hpp"
 
-namespace module {
-    namespace input {
+#include "utility/math/angle.hpp"
+#include "utility/math/euler.hpp"
 
-        using extension::Configuration;
-        using gamecontroller::GameControllerPacket;
-        using gamecontroller::GameControllerReplyPacket;
-        using gamecontroller::ReplyMessage;
-        using gamecontroller::Team;
-        using message::input::GameEvents;
-        using message::input::GameState;
-        using message::support::GlobalConfig;
-        using TeamColour      = message::input::GameEvents::TeamColour::Value;
-        using Score           = GameEvents::Score;
-        using GoalScored      = GameEvents::GoalScored;
-        using Penalisation    = GameEvents::Penalisation;
-        using Unpenalisation  = GameEvents::Unpenalisation;
-        using CoachMessage    = GameEvents::CoachMessage;
-        using HalfTime        = GameEvents::HalfTime;
-        using BallKickedOut   = GameEvents::BallKickedOut;
-        using KickOffTeam     = GameEvents::KickOffTeam;
-        using GamePhase       = GameEvents::GamePhase;
-        using GameMode        = GameEvents::GameMode;
-        using PenaltyReason   = GameState::Data::PenaltyReason;
-        using TeamColourEvent = message::input::GameEvents::TeamColour;
-        using message::platform::darwin::ButtonLeftDown;
-        using message::platform::darwin::ButtonMiddleDown;
+namespace module::input {
 
-        GameController::GameController(std::unique_ptr<NUClear::Environment> environment)
-            : Reactor(std::move(environment))
-            , recieve_port(0)
-            , send_port(0)
-            , TEAM_ID(0)
-            , PLAYER_ID(0)
-            , listenHandle()
-            , packet()
-            , mode() {
+    using extension::Configuration;
+    using gamecontroller::GameControllerPacket;
+    using gamecontroller::GameControllerReplyPacket;
+    using gamecontroller::Team;
+    using message::behaviour::state::Stability;
+    using message::input::GameEvents;
+    using message::input::GameState;
+    using message::input::Sensors;
+    using message::localisation::Ball;
+    using message::localisation::Field;
+    using message::support::GlobalConfig;
+    using utility::math::angle::normalise_angle;
+    using utility::math::euler::mat_to_rpy_intrinsic;
+    using Score          = GameEvents::Score;
+    using GoalScored     = GameEvents::GoalScored;
+    using Penalisation   = GameEvents::Penalisation;
+    using Unpenalisation = GameEvents::Unpenalisation;
+    using HalfTime       = GameEvents::HalfTime;
+    using KickOffTeam    = GameEvents::KickOffTeam;
+    using GameEventPhase = GameEvents::GamePhase;
+    using GameMode       = GameEvents::GameMode;
+    using PenaltyReason  = GameState::PenaltyReason;
+    using TeamColour     = GameState::TeamColour::Value;
 
-            // Configure
-            on<Configuration, Trigger<GlobalConfig>>("GameController.yaml")
-                .then("GameController Configuration",
-                      [this](const Configuration& config, const GlobalConfig& globalConfig) {
-                          PLAYER_ID = globalConfig.playerId;
-                          TEAM_ID   = globalConfig.teamId;
-                          send_port = config["send_port"].as<uint>();
+    GameController::GameController(std::unique_ptr<NUClear::Environment> environment)
+        : Reactor(std::move(environment)) {
 
-                          // If we are changing ports (the port starts at 0 so this should start it the first time)
-                          if (config["recieve_port"].as<uint>() != recieve_port) {
+        // Configure
+        on<Configuration, Trigger<GlobalConfig>>("GameController.yaml")
+            .then("GameController Configuration",
+                  [this](const Configuration& config, const GlobalConfig& global_config) {
+                      log_level = config["log_level"].as<NUClear::LogLevel>();
 
-                              // If we have an old binding, then unbind it
-                              // The port starts at 0 so this should work
-                              if (recieve_port != 0) {
-                                  listenHandle.unbind();
-                              }
+                      PLAYER_ID = global_config.player_id;
+                      TEAM_ID   = global_config.team_id;
+                      send_port = config["send_port"].as<uint>();
 
-                              // Update our port
-                              recieve_port = config["recieve_port"].as<uint>();
+                      udp_filter_address = config["udp_filter_address"].as<std::string>("");
 
-                              // Bind our new handle
-                              std::tie(listenHandle, std::ignore, std::ignore) =
-                                  on<UDP::Broadcast, With<GameState>>(recieve_port)
-                                      .then([this](const UDP::Packet& p, const GameState& gameState) {
-                                          // Get our packet contents
-                                          const GameControllerPacket& newPacket =
-                                              *reinterpret_cast<const GameControllerPacket*>(p.payload.data());
+                      // If we are changing ports (the port starts at 0 so this should start it the first time)
+                      if (config["receive_port"].as<uint>() != receive_port) {
 
-                                          // Get the IP we are getting this packet from
-                                          // Store it and use it to send back to the game controller using emit UDP
-                                          BROADCAST_IP = p.local.address;
-
-                                          if (newPacket.version == SUPPORTED_VERSION) {
-                                              try {
-                                                  process(gameState, packet, newPacket);
-                                              }
-                                              catch (std::runtime_error& err) {
-                                                  log(err.what());
-                                              }
-
-                                              packet = newPacket;
-                                          }
-                                      });
+                          // If we have an old binding, then unbind it
+                          // The port starts at 0 so this should work
+                          if (receive_port != 0) {
+                              listen_handle.unbind();
                           }
 
-                          resetState();
-                      });
+                          // Update our port
+                          receive_port = config["receive_port"].as<uint>();
 
-            on<Every<2, Per<std::chrono::seconds>>>().then("GameController Reply",
-                                                           [this] { sendReplyMessage(ReplyMessage::ALIVE); });
+                          // Bind our new handle
+                          std::tie(listen_handle, std::ignore, std::ignore) =
+                              on<UDP::Broadcast, With<GameState>, Single>(receive_port)
+                                  .then([this](const UDP::Packet& p, const GameState& game_state) {
+                                      std::string remote_addr = p.remote.address().first;
+
+                                      // Apply filtering of packets if udp_filter_address is set in config
+                                      if (!udp_filter_address.empty() && remote_addr != udp_filter_address) {
+                                          if (std::find(ignored_ip_addresses.begin(),
+                                                        ignored_ip_addresses.end(),
+                                                        remote_addr)
+                                              == ignored_ip_addresses.end()) {
+                                              ignored_ip_addresses.insert(remote_addr);
+                                              log<INFO>("Ignoring UDP packet from",
+                                                        remote_addr,
+                                                        "as it doesn't match configured filter address",
+                                                        udp_filter_address);
+                                          }
+
+                                          return;
+                                      }
+
+                                      if (game_controller_address != remote_addr) {
+                                          game_controller_address = remote_addr;
+                                          log<INFO>("Game controller address", game_controller_address);
+                                      }
+
+                                      // Get our packet contents
+                                      const GameControllerPacket& new_packet =
+                                          *reinterpret_cast<const GameControllerPacket*>(p.payload.data());
+
+                                      if (new_packet.version == SUPPORTED_VERSION) {
+                                          try {
+                                              process(game_state, packet, new_packet);
+                                          }
+                                          catch (std::runtime_error& err) {
+                                              log(err.what());
+                                          }
+
+                                          packet = new_packet;
+                                      }
+                                  });
+                      }
+
+                      reset_state();
+                  });
+
+        on<Every<2, Per<std::chrono::seconds>>>().then("GameController Reply", [this] { send_reply_message(); });
+
+        on<Trigger<Sensors>>().then([this](const Sensors& sensors) {
+            latest_Htw   = Eigen::Isometry3d(sensors.Htw);
+            have_sensors = true;
+        });
+
+        on<Trigger<Field>>().then([this](const Field& field) {
+            latest_Hfw = Eigen::Isometry3d(field.Hfw);
+            have_field = true;
+        });
+
+        on<Trigger<Ball>>().then([this](const Ball& ball) {
+            latest_rBWw      = ball.rBWw;
+            latest_ball_time = ball.time_of_measurement;
+            have_ball        = true;
+        });
+
+        on<Trigger<Stability>>().then(
+            [this](const Stability& stability) { is_fallen = stability <= Stability::FALLING; });
+    }
+
+    void GameController::send_reply_message() {
+        auto packet     = std::make_unique<GameControllerReplyPacket>();
+        packet->header  = {gamecontroller::RETURN_HEADER[0],
+                           gamecontroller::RETURN_HEADER[1],
+                           gamecontroller::RETURN_HEADER[2],
+                           gamecontroller::RETURN_HEADER[3]};
+        packet->version = gamecontroller::RETURN_VERSION;
+        packet->team    = TEAM_ID;
+        packet->player  = PLAYER_ID;
+
+        // 1 = fallen, 0 = upright; drawn as lying down / standing in the visualiser
+        packet->fallen = is_fallen ? 1 : 0;
+
+        if (have_sensors && have_field) {
+            // Robot's torso pose in field space
+            const Eigen::Isometry3d Hft = latest_Hfw * latest_Htw.inverse();
+            const Eigen::Vector3d rTFf  = Hft.translation();
+            const double yaw            = mat_to_rpy_intrinsic(Hft.rotation()).z();
+
+            // GameController convention: 0,0 is the centre of the field and +ve x-axis points towards the goal
+            // we are attempting to score on. This is our internal field frame rotated 180 degrees about the
+            // centre, so negate x and y and rotate the yaw by pi. Convert metres to the millimetres
+            // GameController expects.
+            packet->pose[0] = static_cast<float>(-rTFf.x() * 1000.0);
+            packet->pose[1] = static_cast<float>(-rTFf.y() * 1000.0);
+            packet->pose[2] = static_cast<float>(normalise_angle(yaw + M_PI));
+        }
+        else {
+            packet->pose[0] = 0.f;
+            packet->pose[1] = 0.f;
+            packet->pose[2] = 0.f;
         }
 
-        void GameController::sendReplyMessage(const ReplyMessage& message) {
-            auto packet     = std::make_unique<GameControllerReplyPacket>();
-            packet->header  = {gamecontroller::RETURN_HEADER[0],
-                              gamecontroller::RETURN_HEADER[1],
-                              gamecontroller::RETURN_HEADER[2],
-                              gamecontroller::RETURN_HEADER[3]};
-            packet->version = gamecontroller::RETURN_VERSION;
-            packet->team    = TEAM_ID;
-            packet->player  = PLAYER_ID;
-            packet->message = message;
-
-            emit<Scope::UDP>(packet, BROADCAST_IP, send_port);
+        if (have_ball && have_sensors) {
+            // Ball position relative to the robot in millimetres: +x forward, +y to the robot's left
+            const Eigen::Vector3d rBTt = latest_Htw * latest_rBWw;
+            packet->ball_age           = std::chrono::duration<float>(NUClear::clock::now() - latest_ball_time).count();
+            packet->ball[0]            = static_cast<float>(rBTt.x() * 1000.0);
+            packet->ball[1]            = static_cast<float>(rBTt.y() * 1000.0);
+        }
+        else {
+            packet->ball_age = -1.f;
+            packet->ball[0]  = 0.f;
+            packet->ball[1]  = 0.f;
         }
 
-        void GameController::resetState() {
-
-            mode = static_cast<gamecontroller::Mode>(-1);
-
-            std::copy(std::begin(gamecontroller::RECEIVE_HEADER),
-                      std::end(gamecontroller::RECEIVE_HEADER),
-                      std::begin(packet.header));
-            packet.version        = SUPPORTED_VERSION;
-            packet.packetNumber   = 0;
-            packet.playersPerTeam = PLAYERS_PER_TEAM;
-            packet.state          = static_cast<gamecontroller::State>(-1);
-            packet.firstHalf      = true;
-            packet.kickOffTeam    = static_cast<gamecontroller::TeamColour>(-1);
-            packet.mode           = static_cast<gamecontroller::Mode>(-1);
-            packet.dropInTeam     = static_cast<gamecontroller::TeamColour>(-1);
-            packet.dropInTime     = -1;
-            packet.secsRemaining  = 0;
-            packet.secondaryTime  = 0;
-            for (uint i = 0; i < NUM_TEAMS; i++) {
-                auto& ownTeam       = packet.teams[i];
-                ownTeam.teamId      = (i == 0 ? TEAM_ID : 0);
-                ownTeam.teamColour  = static_cast<gamecontroller::TeamColour>(-1);
-                ownTeam.score       = 0;
-                ownTeam.penaltyShot = 0;
-                ownTeam.singleShots = 0;
-                ownTeam.coachMessage.fill(0);
-                auto& coach             = ownTeam.coach;
-                coach.penaltyState      = gamecontroller::PenaltyState::UNPENALISED;
-                coach.penalisedTimeLeft = 0;
-                for (uint i = 0; i < gamecontroller::MAX_NUM_PLAYERS; i++) {
-                    auto& player = ownTeam.players[i];
-                    if (i <= ACTIVE_PLAYERS_PER_TEAM) {
-                        player.penaltyState      = gamecontroller::PenaltyState::UNPENALISED;
-                        player.penalisedTimeLeft = 0;
-                    }
-                    else {
-                        player.penaltyState      = gamecontroller::PenaltyState::SUBSTITUTE;
-                        player.penalisedTimeLeft = 0;
-                    }
-                }
-            }
-
-            auto initialState = std::make_unique<GameState>();
-            // default to reasonable values for initial state
-            initialState->data.phase            = GameState::Data::Phase::INITIAL;
-            initialState->data.mode             = GameState::Data::Mode::NORMAL;
-            initialState->data.first_half       = true;
-            initialState->data.kicked_out_by_us = false;
-            initialState->data.our_kick_off     = false;
-
-            initialState->data.team.team_id     = TEAM_ID;
-            initialState->data.opponent.team_id = 0;
-
-            emit(std::move(initialState));
-            emit(std::make_unique<GameState::Data::Phase>(GameState::Data::Phase::INITIAL));
+        if (game_controller_address != "") {
+            emit<Scope::UDP>(packet, game_controller_address, send_port);
         }
+    }
 
-        void GameController::process(const GameState& oldGameState,
-                                     const GameControllerPacket& oldPacket,
-                                     const GameControllerPacket& newPacket) {
+    void GameController::reset_state() {
 
-            auto state = std::make_unique<GameState>(oldGameState);
+        game_phase = static_cast<gamecontroller::GamePhase>(-1);
+        set_play   = static_cast<gamecontroller::SetPlay>(-1);
 
-            std::vector<std::function<void()>> stateChanges;
-
-            // game score
-            auto& oldOwnTeam = getOwnTeam(oldPacket);
-            auto& newOwnTeam = getOwnTeam(newPacket);
-
-            auto& oldOpponentTeam = getOpponentTeam(oldPacket);
-            auto& newOpponentTeam = getOpponentTeam(newPacket);
-
-            /*******************************************************************************************
-             * Process score updates
-             ******************************************************************************************/
-            if (oldOwnTeam.score != newOwnTeam.score || oldOpponentTeam.score != newOpponentTeam.score) {
-                // score update
-                emit(std::make_unique<GameEvents::Score>(GameEvents::Score{newOwnTeam.score, newOpponentTeam.score}));
-
-
-                if (oldOwnTeam.score > newOwnTeam.score) {
-                    // we scored! :D
-
-                    // Set the team scores in the state packet
-                    state->data.team.score = newOwnTeam.score;
-                    stateChanges.push_back([this, newOwnTeam] {
-                        emit(std::make_unique<GoalScored>(
-                            GoalScored{GameEvents::Context::Value::TEAM, newOwnTeam.score}));
-                    });
-                }
-
-                if (oldOpponentTeam.score > newOpponentTeam.score) {
-                    // they scored :( boo
-
-                    // Set the team scores in the state packet
-                    state->data.opponent.score = newOpponentTeam.score;
-                    stateChanges.push_back([this, newOpponentTeam] {
-                        emit(std::make_unique<GoalScored>(
-                            GoalScored{GameEvents::Context::Value::OPPONENT, newOpponentTeam.score}));
-                    });
-                }
-            }
-
-            /*******************************************************************************************
-             * Process penalty updates
-             ******************************************************************************************/
-            // Clear our player state (easier to just rebuild)
-            state->data.team.players.clear();
-            state->data.opponent.players.clear();
-
-            // Note: assumes playersPerTeam never changes
-            for (uint i = 0; i < newPacket.playersPerTeam; i++) {
-                uint playerId      = i + 1;
-                auto& oldOwnPlayer = oldOwnTeam.players[i];
-                auto& newOwnPlayer = newOwnTeam.players[i];
-
-                auto& oldOpponentPlayer = oldOpponentTeam.players[i];
-                auto& newOpponentPlayer = newOpponentTeam.players[i];
-
-                // Update our state
-                GameState::Data::Robot ownPlayer = GameState::Data::Robot(
-                    playerId,
-                    getPenaltyReason(newOwnPlayer.penaltyState),
-                    NUClear::clock::now() + std::chrono::seconds(newOwnPlayer.penalisedTimeLeft));
-                state->data.team.players.push_back(ownPlayer);
-                if (playerId == PLAYER_ID) {
-                    state->data.self = ownPlayer;
-                }
-
-                state->data.opponent.players.push_back(
-                    {playerId,
-                     getPenaltyReason(newOpponentPlayer.penaltyState),
-                     NUClear::clock::now() + std::chrono::seconds(newOpponentPlayer.penalisedTimeLeft)});
-
-                // check if player on own team is penalised
-                if (newOwnPlayer.penaltyState != oldOwnPlayer.penaltyState
-                    && newOwnPlayer.penaltyState != gamecontroller::PenaltyState::UNPENALISED) {
-
-                    auto unpenalisedTime = NUClear::clock::now() + std::chrono::seconds(newOwnPlayer.penalisedTimeLeft);
-                    auto reason          = getPenaltyReason(newOwnPlayer.penaltyState);
-                    stateChanges.push_back([this, playerId, unpenalisedTime, reason] {
-                        if (playerId == PLAYER_ID) {
-                            // self penalised :@
-                            emit(std::make_unique<Penalisation>(
-                                Penalisation{GameEvents::Context::Value::SELF, playerId, unpenalisedTime, reason}));
-                            sendReplyMessage(ReplyMessage::PENALISED);
-                            selfPenalised   = true;
-                            penaltyOverride = false;
-                        }
-                        else {
-                            // team mate penalised :'(
-                            emit(std::make_unique<Penalisation>(
-                                Penalisation{GameEvents::Context::Value::TEAM, playerId, unpenalisedTime, reason}));
-                        }
-                    });
-                }
-                else if (newOwnPlayer.penaltyState == gamecontroller::PenaltyState::UNPENALISED
-                         && oldOwnPlayer.penaltyState != gamecontroller::PenaltyState::UNPENALISED) {
-                    stateChanges.push_back([this, playerId] {
-                        if (playerId == PLAYER_ID) {
-                            // self unpenalised :)
-                            emit(std::make_unique<Unpenalisation>(
-                                Unpenalisation{GameEvents::Context::Value::SELF, playerId}));
-                            sendReplyMessage(ReplyMessage::UNPENALISED);
-                            selfPenalised   = false;
-                            penaltyOverride = false;
-                        }
-                        else {
-                            // team mate unpenalised :)
-                            emit(std::make_unique<Unpenalisation>(
-                                Unpenalisation{GameEvents::Context::Value::TEAM, playerId}));
-                        }
-                    });
-                }
-
-                if (newOpponentPlayer.penaltyState != oldOpponentPlayer.penaltyState
-                    && newOpponentPlayer.penaltyState != gamecontroller::PenaltyState::UNPENALISED) {
-                    auto unpenalisedTime =
-                        NUClear::clock::now() + std::chrono::seconds(newOpponentPlayer.penalisedTimeLeft);
-                    auto reason = getPenaltyReason(newOpponentPlayer.penaltyState);
-                    // opponent penalised :D
-                    stateChanges.push_back([this, playerId, unpenalisedTime, reason] {
-                        emit(std::make_unique<Penalisation>(
-                            Penalisation{GameEvents::Context::Value::OPPONENT, playerId, unpenalisedTime, reason}));
-                    });
-                }
-                else if (newOpponentPlayer.penaltyState == gamecontroller::PenaltyState::UNPENALISED
-                         && oldOpponentPlayer.penaltyState != gamecontroller::PenaltyState::UNPENALISED) {
-                    // opponent unpenalised D:
-                    stateChanges.push_back([this, playerId] {
-                        emit(std::make_unique<Unpenalisation>(
-                            Unpenalisation{GameEvents::Context::Value::OPPONENT, playerId}));
-                    });
-                }
-            }
-
-
-            /*******************************************************************************************
-             * Process coach messages
-             ******************************************************************************************/
-            if (oldOwnTeam.coachMessage != newOwnTeam.coachMessage) {
-
-                // Update the coach message in the state
-                state->data.team.coach_message = newOwnTeam.coachMessage.data();
-
-                // listen to the coach? o_O
-                stateChanges.push_back([this, newOwnTeam] {
-                    emit(std::make_unique<CoachMessage>(
-                        CoachMessage{GameEvents::Context::Value::TEAM, newOwnTeam.coachMessage.data()}));
-                });
-            }
-
-            if (oldOpponentTeam.coachMessage != newOpponentTeam.coachMessage) {
-
-                // Update the opponent coach message in the state
-                state->data.opponent.coach_message = newOpponentTeam.coachMessage.data();
-
-                // listen in on the enemy! >:D
-                stateChanges.push_back([this, newOpponentTeam] {
-                    emit(std::make_unique<CoachMessage>(
-                        CoachMessage{GameEvents::Context::Value::OPPONENT, newOpponentTeam.coachMessage.data()}));
-                });
-            }
-
-
-            /*******************************************************************************************
-             * Process half changes
-             ******************************************************************************************/
-            if (oldPacket.firstHalf != newPacket.firstHalf) {
-
-                // Update the half time in the state
-                state->data.first_half = newPacket.firstHalf;
-
-                // half time
-                stateChanges.push_back(
-                    [this, newPacket] { emit(std::make_unique<HalfTime>(HalfTime{newPacket.firstHalf})); });
-            }
-
-            /*******************************************************************************************
-             * Process ball kicked out
-             ******************************************************************************************/
-            // Woo boolean algebra!
-            if ((newPacket.dropInTime != -1
-                 && ((newPacket.dropInTime < oldPacket.dropInTime) == (oldPacket.dropInTime != -1)))
-                || newPacket.dropInTeam != oldPacket.dropInTeam) {
-
-                // ball was kicked out by dropInTeam
-                auto time = NUClear::clock::now() - std::chrono::seconds(newPacket.dropInTime);
-
-                // Update the ball kicked out time and player in the state
-                state->data.kicked_out_by_us = newPacket.dropInTeam == newOwnTeam.teamColour;
-                state->data.kicked_out_time  = time;
-
-                if (newPacket.dropInTeam == newOwnTeam.teamColour) {
-                    // we kicked the ball out :S
-                    stateChanges.push_back([this, time] {
-                        emit(std::make_unique<BallKickedOut>(BallKickedOut{GameEvents::Context::Value::TEAM, time}));
-                    });
+        std::copy(std::begin(gamecontroller::RECEIVE_HEADER),
+                  std::end(gamecontroller::RECEIVE_HEADER),
+                  std::begin(packet.header));
+        packet.version          = SUPPORTED_VERSION;
+        packet.packet_number    = 0;
+        packet.players_per_team = PLAYERS_PER_TEAM;
+        packet.state            = static_cast<gamecontroller::State>(-1);
+        packet.first_half       = true;
+        packet.kicking_team     = 0;
+        packet.game_phase       = static_cast<gamecontroller::GamePhase>(-1);
+        packet.set_play         = static_cast<gamecontroller::SetPlay>(-1);
+        packet.secs_remaining   = 0;
+        packet.secondary_time   = 0;
+        for (uint i = 0; i < NUM_TEAMS; i++) {
+            auto& own_team               = packet.teams[i];
+            own_team.team_id             = (i == 0 ? TEAM_ID : 0);
+            own_team.field_player_colour = static_cast<gamecontroller::TeamColour>(-1);
+            own_team.score               = 0;
+            own_team.penalty_shot        = 0;
+            own_team.single_shots        = 0;
+            for (uint i = 0; i < gamecontroller::MAX_NUM_PLAYERS; i++) {
+                auto& player = own_team.players[i];
+                if (i <= ACTIVE_PLAYERS_PER_TEAM) {
+                    player.penalty_state       = gamecontroller::PenaltyState::UNPENALISED;
+                    player.penalised_time_left = 0;
                 }
                 else {
-                    // they kicked the ball out! ^_^
-                    stateChanges.push_back([this, time] {
-                        emit(
-                            std::make_unique<BallKickedOut>(BallKickedOut{GameEvents::Context::Value::OPPONENT, time}));
-                    });
+                    player.penalty_state       = gamecontroller::PenaltyState::SUBSTITUTE;
+                    player.penalised_time_left = 0;
                 }
             }
+        }
+
+        auto initial_state = std::make_unique<GameState>();
+        // default to reasonable values for initial state
+        initial_state->phase            = GameState::Phase::INITIAL;
+        initial_state->mode             = GameState::Mode::NORMAL;
+        initial_state->first_half       = true;
+        initial_state->kicked_out_by_us = false;
+        initial_state->our_kick_off     = false;
+
+        initial_state->team.team_id         = TEAM_ID;
+        initial_state->team.team_colour     = TeamColour::UNKNOWN;
+        initial_state->opponent.team_id     = 0;
+        initial_state->opponent.team_colour = TeamColour::UNKNOWN;
+
+        emit(std::move(initial_state));
+        emit(std::make_unique<GameState::Phase>(GameState::Phase::INITIAL));
+    }
+
+    void GameController::process(const GameState& old_game_state,
+                                 const GameControllerPacket& old_packet,
+                                 const GameControllerPacket& new_packet) {
+
+        auto state = std::make_unique<GameState>(old_game_state);
+
+        std::vector<std::function<void()>> state_changes;
+
+        // Stopped play
+        if (old_packet.stopped != new_packet.stopped) {
+            state_changes.emplace_back(
+                [this, new_packet] { log<DEBUG>("Stopped state changed:", uint(new_packet.stopped)); });
+        }
+        state->stopped = new_packet.stopped;
+
+        // Game score
+        const auto& old_own_team = get_own_team(old_packet);
+        const auto& new_own_team = get_own_team(new_packet);
+
+        const auto& old_opponent_team = get_opponent_team(old_packet);
+        const auto& new_opponent_team = get_opponent_team(new_packet);
+
+        // Team colours
+        state->team.team_colour     = get_team_colour(new_own_team.field_player_colour);
+        state->opponent.team_colour = get_team_colour(new_opponent_team.field_player_colour);
+
+        // Log message budget for cross-checking against local counter
+        log<DEBUG>("GameController message budget remaining:", new_own_team.message_budget);
+
+        /*******************************************************************************************
+         * Process score updates
+         ******************************************************************************************/
+        if (old_own_team.score != new_own_team.score || old_opponent_team.score != new_opponent_team.score) {
+            // score update
+            emit(std::make_unique<GameEvents::Score>(GameEvents::Score{new_own_team.score, new_opponent_team.score}));
 
 
-            /*******************************************************************************************
-             * Process kick off team
-             ******************************************************************************************/
-            if (oldPacket.kickOffTeam != newPacket.kickOffTeam) {
+            if (old_own_team.score < new_own_team.score) {
+                // we scored! :D
 
-                // Update the kickoff team (us or them)
-                state->data.our_kick_off = newPacket.kickOffTeam == newOwnTeam.teamColour;
-
-                // new kick off team? :/
-                GameEvents::Context team = newPacket.kickOffTeam == newOwnTeam.teamColour
-                                               ? GameEvents::Context::Value::TEAM
-                                               : GameEvents::Context::Value::OPPONENT;
-                stateChanges.push_back([this, team] { emit(std::make_unique<KickOffTeam>(KickOffTeam{team})); });
-            }
-
-
-            /*******************************************************************************************
-             * Process our team colour
-             ******************************************************************************************/
-            if (oldOwnTeam.teamColour != newOwnTeam.teamColour) {
-                TeamColour colour =
-                    newOwnTeam.teamColour == gamecontroller::TeamColour::CYAN ? TeamColour::CYAN : TeamColour::MAGENTA;
-                stateChanges.push_back([this, colour] { emit(std::make_unique<TeamColour>(colour)); });
-            }
-
-
-            /*******************************************************************************************
-             * Process state/mode changes
-             ******************************************************************************************/
-            if (newPacket.mode != mode && oldPacket.mode != gamecontroller::Mode::TIMEOUT
-                && newPacket.mode != gamecontroller::Mode::TIMEOUT) {
-
-                mode = newPacket.mode;
-
-                // Changed modes but not to timeout
-                switch (newPacket.mode) {
-                    case gamecontroller::Mode::NORMAL:
-                        state->data.mode = GameState::Data::Mode::NORMAL;
-                        stateChanges.push_back(
-                            [this] { emit(std::make_unique<GameMode>(GameState::Data::Mode::Value::NORMAL)); });
-                        break;
-                    case gamecontroller::Mode::PENALTY_SHOOTOUT:
-                        state->data.mode = GameState::Data::Mode::PENALTY_SHOOTOUT;
-                        stateChanges.push_back([this] {
-                            emit(std::make_unique<GameMode>(GameState::Data::Mode::Value::PENALTY_SHOOTOUT));
-                        });
-                        break;
-                    case gamecontroller::Mode::OVERTIME:
-                        state->data.mode = GameState::Data::Mode::OVERTIME;
-                        stateChanges.push_back(
-                            [this] { emit(std::make_unique<GameMode>(GameState::Data::Mode::Value::OVERTIME)); });
-                        break;
-                    default:
-                        throw std::runtime_error("Invalid mode change");
-                        emit(std::make_unique<GameState::Data::Mode>(state->data.mode));
-                }
-            }
-
-            if (oldPacket.mode != gamecontroller::Mode::TIMEOUT && newPacket.mode == gamecontroller::Mode::TIMEOUT) {
-
-                // Change the game state to timeout
-                auto time = NUClear::clock::now() + std::chrono::seconds(newPacket.secondaryTime);
-
-                state->data.phase          = GameState::Data::Phase::Value::TIMEOUT;
-                state->data.secondary_time = time;
-
-                stateChanges.push_back([this, time] {
-                    auto msg   = std::make_unique<GamePhase>();
-                    msg->phase = GameState::Data::Phase::Value::TIMEOUT;
-                    msg->ends  = time;
-                    emit(msg);
+                // Set the team scores in the state packet
+                state->team.score = new_own_team.score;
+                state_changes.emplace_back([this, new_own_team] {
+                    emit(
+                        std::make_unique<GoalScored>(GoalScored{GameEvents::Context::Value::TEAM, new_own_team.score}));
                 });
             }
-            else if (oldPacket.state != newPacket.state
-                     || (oldPacket.mode == gamecontroller::Mode::TIMEOUT
-                         && newPacket.mode != gamecontroller::Mode::TIMEOUT)) {
 
-                // State has changed, process it
+            if (old_opponent_team.score < new_opponent_team.score) {
+                // they scored :( boo
 
-                switch (newPacket.state) {
-                    case gamecontroller::State::INITIAL: {
-
-                        state->data.phase = GameState::Data::Phase::Value::INITIAL;
-
-                        stateChanges.push_back([this] {
-                            auto msg   = std::make_unique<GamePhase>();
-                            msg->phase = GameState::Data::Phase::Value::INITIAL;
-                            emit(msg);
-                        });
-                        break;
-                    }
-                    case gamecontroller::State::READY: {
-                        /* Note: It was concluded that a specific 'dropped ball' event
-                         * was not needed, but in the case that it is, this is how and
-                         * where you would emit it:
-                         */
-                        // if (oldPacket.state == State::PLAYING) {
-                        //     // DROPPED BALL
-                        // }
-                        auto time = NUClear::clock::now() + std::chrono::seconds(newPacket.secondaryTime);
-
-                        state->data.phase          = GameState::Data::Phase::Value::READY;
-                        state->data.secondary_time = time;
-
-                        stateChanges.push_back([this, time] {
-                            auto msg       = std::make_unique<GamePhase>();
-                            msg->phase     = GameState::Data::Phase::Value::READY;
-                            msg->readyTime = time;
-                            emit(msg);
-                        });
-                        break;
-                    }
-                    case gamecontroller::State::SET: {
-
-                        state->data.phase = GameState::Data::Phase::Value::SET;
-
-                        stateChanges.push_back([this] {
-                            auto msg   = std::make_unique<GamePhase>();
-                            msg->phase = GameState::Data::Phase::Value::SET;
-                            emit(msg);
-                        });
-                        break;
-                    }
-                    case gamecontroller::State::PLAYING: {
-                        auto endHalf  = NUClear::clock::now() + std::chrono::seconds(newPacket.secsRemaining);
-                        auto ballFree = NUClear::clock::now() + std::chrono::seconds(newPacket.secondaryTime);
-
-                        state->data.primary_time   = endHalf;
-                        state->data.secondary_time = ballFree;
-                        state->data.phase          = GameState::Data::Phase::Value::PLAYING;
-
-                        stateChanges.push_back([this, endHalf, ballFree] {
-                            auto msg      = std::make_unique<GamePhase>();
-                            msg->phase    = GameState::Data::Phase::Value::PLAYING;
-                            msg->endHalf  = endHalf;
-                            msg->ballFree = ballFree;
-                            emit(msg);
-                        });
-                        break;
-                    }
-                    case gamecontroller::State::FINISHED: {
-
-                        auto nextHalf = NUClear::clock::now() + std::chrono::seconds(newPacket.secsRemaining);
-
-                        state->data.primary_time = nextHalf;
-                        state->data.phase        = GameState::Data::Phase::Value::FINISHED;
-
-                        stateChanges.push_back([this, nextHalf] {
-                            auto msg      = std::make_unique<GamePhase>();
-                            msg->phase    = GameState::Data::Phase::Value::FINISHED;
-                            msg->nextHalf = nextHalf;
-                            emit(msg);
-                        });
-                        break;
-                    }
-                }
-
-                emit(std::make_unique<GameState::Data::Phase>(state->data.phase));
-            }
-
-            if (!stateChanges.empty()) {
-                // emit new state
-                emit(std::move(state));
-
-                // emit individual state change events
-                for (auto& change : stateChanges) {
-                    change();
-                }
+                // Set the team scores in the state packet
+                state->opponent.score = new_opponent_team.score;
+                state_changes.emplace_back([this, new_opponent_team] {
+                    emit(std::make_unique<GoalScored>(
+                        GoalScored{GameEvents::Context::Value::OPPONENT, new_opponent_team.score}));
+                });
             }
         }
 
-        PenaltyReason GameController::getPenaltyReason(const gamecontroller::PenaltyState& penaltyState) const {
-            // ugly incoming
-            switch (penaltyState) {
-                case gamecontroller::PenaltyState::UNPENALISED: return PenaltyReason::UNPENALISED;
-                case gamecontroller::PenaltyState::BALL_MANIPULATION: return PenaltyReason::BALL_MANIPULATION;
-                case gamecontroller::PenaltyState::PHYSICAL_CONTACT: return PenaltyReason::PHYSICAL_CONTACT;
-                case gamecontroller::PenaltyState::ILLEGAL_ATTACK: return PenaltyReason::ILLEGAL_ATTACK;
-                case gamecontroller::PenaltyState::ILLEGAL_DEFENSE: return PenaltyReason::ILLEGAL_DEFENSE;
-                case gamecontroller::PenaltyState::REQUEST_FOR_PICKUP: return PenaltyReason::REQUEST_FOR_PICKUP;
-                case gamecontroller::PenaltyState::REQUEST_FOR_SERVICE: return PenaltyReason::REQUEST_FOR_SERVICE;
-                case gamecontroller::PenaltyState::SUBSTITUTE: return PenaltyReason::SUBSTITUTE;
-                case gamecontroller::PenaltyState::MANUAL: return PenaltyReason::MANUAL;
-                case gamecontroller::PenaltyState::PLAYER_PUSHING: return PenaltyReason::PLAYER_PUSHING;
-                default: throw std::runtime_error("Invalid Penalty State");
+        /*******************************************************************************************
+         * Process penalty updates
+         ******************************************************************************************/
+        // Clear our player state (easier to just rebuild)
+        state->team.players.clear();
+        state->opponent.players.clear();
+
+        // Note: assumes players_per_team never changes
+        for (uint i = 0; i < new_packet.players_per_team; i++) {
+            uint player_id             = i + 1;
+            const auto& old_own_player = old_own_team.players[i];
+            const auto& new_own_player = new_own_team.players[i];
+
+            const auto& old_opponent_player = old_opponent_team.players[i];
+            const auto& new_opponent_player = new_opponent_team.players[i];
+
+            // Update our state
+            GameState::Robot own_player =
+                GameState::Robot(player_id,
+                                 get_penalty_reason(new_own_player.penalty_state),
+                                 NUClear::clock::now() + std::chrono::seconds(new_own_player.penalised_time_left),
+                                 new_own_team.goalkeeper == player_id);
+            state->team.players.push_back(own_player);
+            if (player_id == PLAYER_ID) {
+                state->self = own_player;
+            }
+
+            state->opponent.players.emplace_back(
+                player_id,
+                get_penalty_reason(new_opponent_player.penalty_state),
+                NUClear::clock::now() + std::chrono::seconds(new_opponent_player.penalised_time_left));
+
+            // Check if player on own team is penalised
+            if (new_own_player.penalty_state != old_own_player.penalty_state
+                && new_own_player.penalty_state != gamecontroller::PenaltyState::UNPENALISED) {
+
+                auto unpenalised_time =
+                    NUClear::clock::now() + std::chrono::seconds(new_own_player.penalised_time_left);
+                auto reason = get_penalty_reason(new_own_player.penalty_state);
+                state_changes.emplace_back([this, player_id, unpenalised_time, reason] {
+                    if (player_id == PLAYER_ID) {
+                        // Self penalised :@
+                        emit(std::make_unique<Penalisation>(
+                            Penalisation{GameEvents::Context::Value::SELF, player_id, unpenalised_time, reason}));
+                        send_reply_message();
+                        self_penalised = true;
+                    }
+                    else {
+                        // Team mate penalised :'(
+                        emit(std::make_unique<Penalisation>(
+                            Penalisation{GameEvents::Context::Value::TEAM, player_id, unpenalised_time, reason}));
+                    }
+                });
+            }
+            else if (new_own_player.penalty_state == gamecontroller::PenaltyState::UNPENALISED
+                     && old_own_player.penalty_state != gamecontroller::PenaltyState::UNPENALISED) {
+                state_changes.emplace_back([this, player_id] {
+                    if (player_id == PLAYER_ID) {
+                        // Self unpenalised :)
+                        emit(std::make_unique<Unpenalisation>(
+                            Unpenalisation{GameEvents::Context::Value::SELF, player_id}));
+                        send_reply_message();
+                        self_penalised = false;
+                    }
+                    else {
+                        // Team mate unpenalised :)
+                        emit(std::make_unique<Unpenalisation>(
+                            Unpenalisation{GameEvents::Context::Value::TEAM, player_id}));
+                    }
+                });
+            }
+
+            if (new_opponent_player.penalty_state != old_opponent_player.penalty_state
+                && new_opponent_player.penalty_state != gamecontroller::PenaltyState::UNPENALISED) {
+                auto unpenalised_time =
+                    NUClear::clock::now() + std::chrono::seconds(new_opponent_player.penalised_time_left);
+                auto reason = get_penalty_reason(new_opponent_player.penalty_state);
+                // Opponent penalised :D
+                state_changes.emplace_back([this, player_id, unpenalised_time, reason] {
+                    emit(std::make_unique<Penalisation>(
+                        Penalisation{GameEvents::Context::Value::OPPONENT, player_id, unpenalised_time, reason}));
+                });
+            }
+            else if (new_opponent_player.penalty_state == gamecontroller::PenaltyState::UNPENALISED
+                     && old_opponent_player.penalty_state != gamecontroller::PenaltyState::UNPENALISED) {
+                // Opponent unpenalised D:
+                state_changes.emplace_back([this, player_id] {
+                    emit(std::make_unique<Unpenalisation>(
+                        Unpenalisation{GameEvents::Context::Value::OPPONENT, player_id}));
+                });
             }
         }
 
-        const Team& GameController::getOwnTeam(const GameControllerPacket& state) const {
+        /*******************************************************************************************
+         * Process half changes
+         ******************************************************************************************/
+        if (old_packet.first_half != new_packet.first_half) {
 
-            for (auto& team : state.teams) {
-                if (team.teamId == TEAM_ID) {
-                    return team;
+            // Update the half time in the state
+            state->first_half = new_packet.first_half;
+
+            // Half time
+            state_changes.emplace_back(
+                [this, new_packet] { emit(std::make_unique<HalfTime>(HalfTime{new_packet.first_half})); });
+        }
+
+        /*******************************************************************************************
+         * Process kick off team
+         ******************************************************************************************/
+        if (old_packet.kicking_team != new_packet.kicking_team) {
+
+            // Update the kickoff team (us or them)
+            state->our_kick_off = new_packet.kicking_team == new_own_team.team_id;
+
+            // Get the new kick off team to emit the team change
+            GameEvents::Context team = new_packet.kicking_team == new_own_team.team_id
+                                           ? GameEvents::Context::Value::TEAM
+                                           : GameEvents::Context::Value::OPPONENT;
+
+            state_changes.emplace_back([this, team] { emit(std::make_unique<KickOffTeam>(KickOffTeam{team})); });
+        }
+
+
+        /*******************************************************************************************
+         * Process our team colour
+         ******************************************************************************************/
+        if (old_own_team.field_player_colour != new_own_team.field_player_colour) {
+            TeamColour colour = get_team_colour(new_own_team.field_player_colour);
+            state_changes.emplace_back([this, colour] { emit(std::make_unique<TeamColour>(colour)); });
+        }
+
+
+        /*******************************************************************************************
+         * Process game phase changes
+         ******************************************************************************************/
+
+        if (old_packet.game_phase != gamecontroller::GamePhase::TIMEOUT
+            && new_packet.game_phase == gamecontroller::GamePhase::TIMEOUT) {
+
+            // Change the game state to timeout
+            auto time = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
+
+            state->phase          = GameState::Phase::Value::TIMEOUT;
+            state->secondary_time = time;
+
+            state_changes.emplace_back([this, time] {
+                auto msg   = std::make_unique<GameEventPhase>();
+                msg->phase = GameState::Phase::Value::TIMEOUT;
+                msg->ends  = time;
+                emit(msg);
+            });
+        }
+        else if (old_packet.state != new_packet.state
+                 || (old_packet.game_phase == gamecontroller::GamePhase::TIMEOUT
+                     && new_packet.game_phase != gamecontroller::GamePhase::TIMEOUT)) {
+
+            // State has changed, process it
+            switch (new_packet.state) {
+                case gamecontroller::State::INITIAL: {
+
+                    state->phase = GameState::Phase::Value::INITIAL;
+
+                    state_changes.emplace_back([this] {
+                        auto msg   = std::make_unique<GameEventPhase>();
+                        msg->phase = GameState::Phase::Value::INITIAL;
+                        emit(msg);
+                    });
+                    break;
+                }
+                case gamecontroller::State::READY: {
+                    /* Note: It was concluded that a specific 'dropped ball' event
+                     * was not needed, but in the case that it is, this is how and
+                     * where you would emit it:
+                     */
+                    // if (old_packet.state == State::PLAYING) {
+                    //     // DROPPED BALL
+                    // }
+                    auto time = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
+
+                    state->phase          = GameState::Phase::Value::READY;
+                    state->secondary_time = time;
+
+                    state_changes.emplace_back([this, time] {
+                        auto msg        = std::make_unique<GameEventPhase>();
+                        msg->phase      = GameState::Phase::Value::READY;
+                        msg->ready_time = time;
+                        emit(msg);
+                    });
+                    break;
+                }
+                case gamecontroller::State::SET: {
+
+                    state->phase = GameState::Phase::Value::SET;
+
+                    state_changes.emplace_back([this] {
+                        auto msg   = std::make_unique<GameEventPhase>();
+                        msg->phase = GameState::Phase::Value::SET;
+                        emit(msg);
+                    });
+                    break;
+                }
+                case gamecontroller::State::PLAYING: {
+                    auto end_half  = NUClear::clock::now() + std::chrono::seconds(new_packet.secs_remaining);
+                    auto ball_free = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
+
+                    // technically, the game phase being set to PLAYING is done by the whistle detector, but this is a
+                    // backup for when it doesn't detect properly.
+                    // if the game state is already PLAYING, don't emit a new PLAYING event.
+
+                    if (state->phase == GameState::Phase::Value::PLAYING) {
+                        break;
+                    }
+
+                    state->primary_time   = end_half;
+                    state->secondary_time = ball_free;
+                    state->phase          = GameState::Phase::Value::PLAYING;
+
+                    state_changes.emplace_back([this, end_half, ball_free] {
+                        auto msg       = std::make_unique<GameEventPhase>();
+                        msg->phase     = GameState::Phase::Value::PLAYING;
+                        msg->end_half  = end_half;
+                        msg->ball_free = ball_free;
+                        emit(msg);
+                    });
+                    break;
+                }
+                case gamecontroller::State::FINISHED: {
+
+                    auto next_half = NUClear::clock::now() + std::chrono::seconds(new_packet.secs_remaining);
+
+                    state->primary_time = next_half;
+                    state->phase        = GameState::Phase::Value::FINISHED;
+
+                    state_changes.emplace_back([this, next_half] {
+                        auto msg       = std::make_unique<GameEventPhase>();
+                        msg->phase     = GameState::Phase::Value::FINISHED;
+                        msg->next_half = next_half;
+                        emit(msg);
+                    });
+                    break;
                 }
             }
 
-            throw std::runtime_error("Own team not found");
+            emit(std::make_unique<GameState::Phase>(state->phase));
         }
 
-        const Team& GameController::getOpponentTeam(const GameControllerPacket& state) const {
-            for (auto& team : state.teams) {
-                if (team.teamId != TEAM_ID) {
-                    return team;
-                }
+        /*******************************************************************************************
+         * Process set play changes
+         ******************************************************************************************/
+        if (old_packet.set_play != new_packet.set_play) {
+            set_play = new_packet.set_play;
+            switch (new_packet.set_play) {
+                case gamecontroller::SetPlay::DIRECT_FREE_KICK:
+                    state->mode = GameState::Mode::DIRECT_FREEKICK;
+                    state_changes.emplace_back(
+                        [this] { emit(std::make_unique<GameMode>(GameState::Mode::Value::DIRECT_FREEKICK)); });
+                    break;
+                case gamecontroller::SetPlay::INDIRECT_FREE_KICK:
+                    state->mode = GameState::Mode::INDIRECT_FREEKICK;
+                    state_changes.emplace_back(
+                        [this] { emit(std::make_unique<GameMode>(GameState::Mode::Value::INDIRECT_FREEKICK)); });
+                    break;
+                case gamecontroller::SetPlay::PENALTY_KICK:
+                    state->mode = GameState::Mode::PENALTYKICK;
+                    state_changes.emplace_back(
+                        [this] { emit(std::make_unique<GameMode>(GameState::Mode::Value::PENALTYKICK)); });
+                    break;
+                case gamecontroller::SetPlay::CORNER_KICK:
+                    state->mode = GameState::Mode::CORNER_KICK;
+                    state_changes.emplace_back(
+                        [this] { emit(std::make_unique<GameMode>(GameState::Mode::Value::CORNER_KICK)); });
+                    break;
+                case gamecontroller::SetPlay::GOAL_KICK:
+                    state->mode = GameState::Mode::GOAL_KICK;
+                    state_changes.emplace_back(
+                        [this] { emit(std::make_unique<GameMode>(GameState::Mode::Value::GOAL_KICK)); });
+                    break;
+                case gamecontroller::SetPlay::THROW_IN:
+                    state->mode = GameState::Mode::THROW_IN;
+                    state_changes.emplace_back(
+                        [this] { emit(std::make_unique<GameMode>(GameState::Mode::Value::THROW_IN)); });
+                    break;
+                case gamecontroller::SetPlay::NONE:
+                    state->mode = GameState::Mode::NORMAL;
+                    state_changes.emplace_back(
+                        [this] { emit(std::make_unique<GameMode>(GameState::Mode::Value::NORMAL)); });
+                    break;
             }
-
-            throw std::runtime_error("No opponent teams not found");  // should never happen!
         }
 
-    }  // namespace input
-}  // namespace module
+        if (old_packet.game_phase != new_packet.game_phase) {
+            game_phase = new_packet.game_phase;
+            switch (new_packet.game_phase) {
+                case gamecontroller::GamePhase::PENALTY_SHOOTOUT:
+                    state->mode = GameState::Mode::PENALTY_SHOOTOUT;
+                    state_changes.emplace_back(
+                        [this] { emit(std::make_unique<GameMode>(GameState::Mode::Value::PENALTY_SHOOTOUT)); });
+                    break;
+                case gamecontroller::GamePhase::EXTRA_TIME:
+                    state->mode = GameState::Mode::OVERTIME;
+                    state_changes.emplace_back(
+                        [this] { emit(std::make_unique<GameMode>(GameState::Mode::Value::OVERTIME)); });
+                    break;
+                case gamecontroller::GamePhase::NORMAL:
+                    state->mode = GameState::Mode::NORMAL;
+                    state_changes.emplace_back(
+                        [this] { emit(std::make_unique<GameMode>(GameState::Mode::Value::NORMAL)); });
+                    break;
+                default: break;
+            }
+        }
+
+        if (!state_changes.empty()) {
+            // emit new state
+            emit(std::move(state));
+
+            // emit individual state change events
+            for (auto& change : state_changes) {
+                change();
+            }
+        }
+    }
+
+    PenaltyReason GameController::get_penalty_reason(const gamecontroller::PenaltyState& penalty_state) {
+        switch (penalty_state) {
+            case gamecontroller::PenaltyState::UNPENALISED: return PenaltyReason::UNPENALISED;
+            case gamecontroller::PenaltyState::ILLEGAL_POSITIONING: return PenaltyReason::ILLEGAL_POSITIONING;
+            case gamecontroller::PenaltyState::MOTION_IN_SET: return PenaltyReason::MOTION_IN_SET;
+            case gamecontroller::PenaltyState::MOTION_IN_STOP: return PenaltyReason::MOTION_IN_STOP;
+            case gamecontroller::PenaltyState::LOCAL_GAME_STUCK: return PenaltyReason::LOCAL_GAME_STUCK;
+            case gamecontroller::PenaltyState::INCAPABLE_ROBOT: return PenaltyReason::INCAPABLE_ROBOT;
+            case gamecontroller::PenaltyState::PICK_UP: return PenaltyReason::PICK_UP;
+            case gamecontroller::PenaltyState::BALL_HOLDING: return PenaltyReason::BALL_HOLDING;
+            case gamecontroller::PenaltyState::LEAVING_THE_FIELD: return PenaltyReason::LEAVING_THE_FIELD;
+            case gamecontroller::PenaltyState::PLAYING_WITH_ARMS_HANDS: return PenaltyReason::PLAYING_WITH_ARMS_HANDS;
+            case gamecontroller::PenaltyState::PLAYER_PUSHING: return PenaltyReason::PLAYER_PUSHING;
+            case gamecontroller::PenaltyState::CAUTIONED: return PenaltyReason::CAUTIONED;
+            case gamecontroller::PenaltyState::SENT_OFF: return PenaltyReason::SENT_OFF;
+            case gamecontroller::PenaltyState::SUBSTITUTE: return PenaltyReason::SUBSTITUTE;
+            default: throw std::runtime_error("Invalid Penalty State");
+        }
+    }
+
+    const Team& GameController::get_own_team(const GameControllerPacket& state) const {
+
+        for (const auto& team : state.teams) {
+            if (team.team_id == TEAM_ID) {
+                return team;
+            }
+        }
+
+        throw std::runtime_error("Own team not found");
+    }
+
+    const Team& GameController::get_opponent_team(const GameControllerPacket& state) const {
+        for (const auto& team : state.teams) {
+            if (team.team_id != TEAM_ID) {
+                return team;
+            }
+        }
+
+        throw std::runtime_error("No opponent teams not found");  // should never happen!
+    }
+
+    GameState::TeamColour::Value GameController::get_team_colour(const gamecontroller::TeamColour& colour) {
+        switch (colour) {
+            case gamecontroller::TeamColour::BLUE: return TeamColour::BLUE;
+            case gamecontroller::TeamColour::RED: return TeamColour::RED;
+            case gamecontroller::TeamColour::YELLOW: return TeamColour::YELLOW;
+            case gamecontroller::TeamColour::BLACK: return TeamColour::BLACK;
+            case gamecontroller::TeamColour::WHITE: return TeamColour::WHITE;
+            case gamecontroller::TeamColour::GREEN: return TeamColour::GREEN;
+            case gamecontroller::TeamColour::ORANGE: return TeamColour::ORANGE;
+            case gamecontroller::TeamColour::PURPLE: return TeamColour::PURPLE;
+            case gamecontroller::TeamColour::BROWN: return TeamColour::BROWN;
+            case gamecontroller::TeamColour::GRAY: return TeamColour::GRAY;
+            default: return TeamColour::UNKNOWN;
+        }
+    }
+}  // namespace module::input

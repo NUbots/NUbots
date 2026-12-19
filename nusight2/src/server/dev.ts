@@ -1,111 +1,82 @@
-import compression from 'compression'
-import history from 'connect-history-api-fallback'
-import express from 'express'
-import http from 'http'
-import minimist from 'minimist'
-import favicon from 'serve-favicon'
-import sio from 'socket.io'
-import webpack from 'webpack'
-import webpackDevMiddleware from 'webpack-dev-middleware'
-import * as path from 'path'
+import fs from "node:fs";
+import path from "node:path";
 
-import { getClientConfig } from '../../webpack.config'
-import faviconPath from '../assets/favicon.ico'
-import * as NUClearNetProxyParser from '../shared/nuclearnet/nuclearnet_proxy_parser'
-import { VirtualRobots } from '../virtual_robots/virtual_robots'
+import compression from "compression";
+import express from "express";
+import http from "http";
+import minimist from "minimist";
+import favicon from "serve-favicon";
+import { Server } from "socket.io";
+import { createServer as createViteServer } from "vite";
 
-import { NBSPlayer } from './nbs/mmap_nbs_player/nbs_player'
-import { NBSPacket } from './nbs/mmap_nbs_player/nbs_player'
-import { DirectNUClearNetClient } from './nuclearnet/direct_nuclearnet_client'
-import { FakeNUClearNetClient } from './nuclearnet/fake_nuclearnet_client'
-import { WebSocketProxyNUClearNetServer } from './nuclearnet/web_socket_proxy_nuclearnet_server'
-import { WebSocketServer } from './nuclearnet/web_socket_server'
+import faviconPath from "../assets/favicon.ico";
+import * as NUClearNetProxyParser from "../shared/nuclearnet/nuclearnet_proxy_parser";
+import { VirtualRobots } from "../virtual_robots/virtual_robots";
 
-const args = minimist(process.argv.slice(2))
-const compiler = webpack(
-  getClientConfig({
-    mode: 'development',
-    context: args.context || undefined,
-    transpileOnly: args.t || args.transpileOnly || false,
-    rootDir: path.join(__dirname, '..'),
-  }),
-)
+import { NUsightServer } from "./nusight_server";
+import { WebSocketServer } from "./web_socket/web_socket_server";
 
-const withVirtualRobots = args['virtual-robots'] || false
-const nbsFile = args.play
-const nuclearnetAddress = args.address || '10.1.255.255'
+const args = minimist(process.argv.slice(2));
 
-const app = express()
-const server = http.createServer(app)
-const sioNetwork = sio(server, { parser: NUClearNetProxyParser } as any)
+const withVirtualRobots = args["virtual-robots"] || false;
+const nuclearnetAddress = args.address || "239.226.152.162";
+const nuclearnetPort = Number(args.port ?? 7467);
 
-// Initialize socket.io namespace immediately to catch reconnections.
-WebSocketProxyNUClearNetServer.of(WebSocketServer.of(sioNetwork.of('/nuclearnet')), {
-  fakeNetworking: withVirtualRobots,
-  connectionOpts: { name: 'nusight', address: nuclearnetAddress },
-})
+async function main() {
+  const app = express();
+  const server = http.createServer(app);
+  const sioNetwork = new Server(server, { parser: NUClearNetProxyParser });
 
-const devMiddleware = webpackDevMiddleware(compiler, {
-  publicPath: '/',
-  index: 'index.html',
-  stats: {
-    colors: true,
-  },
-})
+  // Initialize socket.io namespace immediately to catch reconnections.
+  NUsightServer.of(WebSocketServer.of(sioNetwork.of("/nuclearnet")), {
+    fakeNetworking: withVirtualRobots,
+    connectionOpts: { name: "nusight", address: nuclearnetAddress, port: nuclearnetPort },
+  });
 
-app.use(compression())
-// We need to wrap the fallback history API with two instances of the dev middleware to handle the initial raw request
-// and the following rewritten request.
-// Refer to: https://github.com/webpack/webpack-dev-middleware/pull/44#issuecomment-170462282
-app.use(devMiddleware)
-app.use(history())
-app.use(devMiddleware)
-app.use(favicon(faviconPath))
+  const viteDevServer = await createViteServer({
+    server: {
+      middlewareMode: true,
+    },
+  });
 
-const port = process.env.PORT || 3000
-server.listen(port, () => {
-  // tslint:disable-next-line no-console
-  console.log(`NUsight server started at http://localhost:${port}`)
-})
+  app.use(compression());
+  app.use(favicon(faviconPath));
 
-function init() {
+  // Configure extra client entry points in addition to the main `index.html`.
+  // Entries specified here should also be configured in `vite.config.ts` and in `prod.ts`.
+  const additionalEntryPoints = {
+    "/standalone": path.resolve("standalone.html"),
+  } as const;
+
+  for (const [url, htmlFilePath] of Object.entries(additionalEntryPoints)) {
+    app.use(url, async (_req, res, next) => {
+      try {
+        const template = await fs.promises.readFile(htmlFilePath, "utf-8");
+        const html = await viteDevServer.transformIndexHtml(url, template);
+        res.status(200).set({ "Content-Type": "text/html" }).end(html);
+      } catch (e) {
+        next(e);
+      }
+    });
+  }
+
+  app.use(viteDevServer.middlewares);
+
+  const port = process.env.PORT || 3000;
+
+  server.listen(port, () => {
+    // tslint:disable-next-line no-console
+    console.log(`NUsight server started at http://localhost:${port}`);
+  });
+
   if (withVirtualRobots) {
     const virtualRobots = VirtualRobots.of({
       fakeNetworking: true,
       nuclearnetAddress,
       numRobots: 3,
-    })
-    virtualRobots.start()
-  }
-
-  if (nbsFile) {
-    const nuclearnetClient = withVirtualRobots
-      ? FakeNUClearNetClient.of()
-      : DirectNUClearNetClient.of()
-    nuclearnetClient.connect({ name: nbsFile })
-
-    const player = NBSPlayer.of({
-      file: nbsFile,
-    })
-
-    player.onPacket((packet: NBSPacket) => {
-      nuclearnetClient.send({
-        type: packet.hash,
-        payload: packet.payload,
-      })
-    })
-
-    player.onEnd(() => {
-      // tslint:disable-next-line no-console
-      console.log('Restarting NBS playback')
-      player.restart()
-      player.play()
-    })
-
-    // tslint:disable-next-line no-console
-    console.log(`Playing NBS file: ${nbsFile}`)
-    player.play()
+    });
+    virtualRobots.start();
   }
 }
 
-devMiddleware.waitUntilValid(init)
+main();

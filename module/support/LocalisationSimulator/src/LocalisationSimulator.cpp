@@ -1,3 +1,29 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2021 NUbots
+ *
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
 #include "LocalisationSimulator.hpp"
 
 #include "extension/Configuration.hpp"
@@ -14,20 +40,11 @@ namespace module::support {
 
         on<Configuration>("LocalisationSimulator.yaml").then([this](const Configuration& cfg) {
             // Use configuration here from file LocalisationSimulator.yaml
-
-            // clang-format off
-        auto lvl = cfg["log_level"].as<std::string>();
-        if (lvl == "TRACE") { this->log_level = NUClear::TRACE; }
-        else if (lvl == "DEBUG") { this->log_level = NUClear::DEBUG; }
-        else if (lvl == "INFO") { this->log_level = NUClear::INFO; }
-        else if (lvl == "WARN") { this->log_level = NUClear::WARN; }
-        else if (lvl == "ERROR") { this->log_level = NUClear::ERROR; }
-        else if (lvl == "FATAL") { this->log_level = NUClear::FATAL; }
-            // clang-format on
+            this->log_level = cfg["log_level"].as<NUClear::LogLevel>();
         });
 
         on<Every<3, Per<std::chrono::seconds>>, With<Field>>().then("Heart Beat",
-                                                                    [this](const Field& f) { log(f.position); });
+                                                                    [this](const Field& f) { log(f.Hfw.matrix()); });
     }
 
 }  // namespace module::support

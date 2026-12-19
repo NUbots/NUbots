@@ -1,110 +1,120 @@
 /*
- * This file is part of the NUbots Codebase.
+ * MIT License
  *
- * The NUbots Codebase is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Copyright (c) 2017 NUbots
  *
- * The NUbots Codebase is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
  *
- * You should have received a copy of the GNU General Public License
- * along with the NUbots Codebase.  If not, see <http://www.gnu.org/licenses/>.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
  *
- * Copyright 2013 NUbots <nubots@nubots.net>
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 #ifndef UTILITY_INPUT_LIMBID_HPP
 #define UTILITY_INPUT_LIMBID_HPP
 
+#include <cstdint>
 #include <set>
 
 #include "utility/input/ServoID.hpp"
 
-namespace utility {
-    namespace input {
-        // LimbID is a higher level of ServoID (see ServoID.h),
-        // which contains all the constituent servos (e.g. An arm contains shoulder (pitch + roll)) and elbow.
-        using ServoID = utility::input::ServoID;
+namespace utility::input {
+    // LimbID is a higher level of ServoID (see ServoID.h),
+    // which contains all the constituent servos (e.g. An arm contains shoulder (pitch + roll)) and elbow.
+    using ServoID = utility::input::ServoID;
 
-        struct LimbID {
-            enum Value { UNKNOWN = 0, LEFT_LEG = 1, RIGHT_LEG = 2, LEFT_ARM = 3, RIGHT_ARM = 4, HEAD = 5 };
-            Value value;
+    struct LimbID {
+        enum Value { UNKNOWN = 0, LEFT_LEG = 1, RIGHT_LEG = 2, LEFT_ARM = 3, RIGHT_ARM = 4, HEAD = 5 };
+        Value value = Value::UNKNOWN;
 
-            // Constructors
-            LimbID() : value(Value::UNKNOWN) {}
-            LimbID(uint8_t const& v) : value(static_cast<Value>(v)) {}
-            LimbID(uint32_t const& v) : value(static_cast<Value>(v)) {}
-            LimbID(uint64_t const& v) : value(static_cast<Value>(v)) {}
-            LimbID(int const& v) : value(static_cast<Value>(v)) {}
-            LimbID(Value const& value) : value(value) {}
-            LimbID(std::string const& str);
+        // Constructors
+        LimbID() = default;
+        LimbID(uint8_t const& v) : value(static_cast<Value>(v)) {}
+        LimbID(uint32_t const& v) : value(static_cast<Value>(v)) {}
+        LimbID(uint64_t const& v) : value(static_cast<Value>(v)) {}
+        LimbID(int const& v) : value(static_cast<Value>(v)) {}
+        LimbID(Value const& v) : value(v) {}
+        LimbID(std::string const& str);
 
-            // Operators
-            bool operator<(LimbID const& other) const {
-                return value < other.value;
-            }
-            bool operator>(LimbID const& other) const {
-                return value > other.value;
-            }
-            bool operator<=(LimbID const& other) const {
-                return value <= other.value;
-            }
-            bool operator>=(LimbID const& other) const {
-                return value >= other.value;
-            }
-            bool operator==(LimbID const& other) const {
-                return value == other.value;
-            }
-            bool operator!=(LimbID const& other) const {
-                return value != other.value;
-            }
-            bool operator<(LimbID::Value const& other) const {
-                return value < other;
-            }
-            bool operator>(LimbID::Value const& other) const {
-                return value > other;
-            }
-            bool operator<=(LimbID::Value const& other) const {
-                return value <= other;
-            }
-            bool operator>=(LimbID::Value const& other) const {
-                return value >= other;
-            }
-            bool operator==(LimbID::Value const& other) const {
-                return value == other;
-            }
-            bool operator!=(LimbID::Value const& other) const {
-                return value != other;
-            }
+        // Operators
+        bool operator<(LimbID const& other) const {
+            return value < other.value;
+        }
+        bool operator>(LimbID const& other) const {
+            return value > other.value;
+        }
+        bool operator<=(LimbID const& other) const {
+            return value <= other.value;
+        }
+        bool operator>=(LimbID const& other) const {
+            return value >= other.value;
+        }
+        bool operator==(LimbID const& other) const {
+            return value == other.value;
+        }
+        bool operator!=(LimbID const& other) const {
+            return value != other.value;
+        }
+        bool operator<(LimbID::Value const& other) const {
+            return value < other;
+        }
+        bool operator>(LimbID::Value const& other) const {
+            return value > other;
+        }
+        bool operator<=(LimbID::Value const& other) const {
+            return value <= other;
+        }
+        bool operator>=(LimbID::Value const& other) const {
+            return value >= other;
+        }
+        bool operator==(LimbID::Value const& other) const {
+            return value == other;
+        }
+        bool operator!=(LimbID::Value const& other) const {
+            return value != other;
+        }
 
-            // Conversions
-            operator Value() const {
-                return value;
-            }
-            operator uint8_t() const {
-                return value;
-            }
-            operator uint32_t() const {
-                return value;
-            }
-            operator uint64_t() const {
-                return value;
-            }
-            operator int() const {
-                return value;
-            }
-            operator std::string() const;
+        // Conversions
+        operator Value() const {
+            return value;
+        }
+        operator uint8_t() const {
+            return value;
+        }
+        operator uint32_t() const {
+            return value;
+        }
+        operator uint64_t() const {
+            return value;
+        }
+        operator int() const {
+            return value;
+        }
+        operator std::string() const;
 
-            static std::set<ServoID> servosForLimb(const LimbID& limb);
-            static LimbID limbForServo(const ServoID& servo);
+        static std::set<ServoID> servos_for_limb(const LimbID& limb);
+        static std::set<ServoID> servos_for_legs();
+        static std::set<ServoID> servos_for_arms();
+        static LimbID limb_for_servo(const ServoID& servo);
 
-            friend std::ostream& operator<<(std::ostream& out, const LimbID& val);
-        };
-    }  // namespace input
-}  // namespace utility
+        friend std::ostream& operator<<(std::ostream& out, const LimbID& val);
+    };
+
+}  // namespace utility::input
 
 #endif

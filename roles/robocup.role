@@ -1,44 +1,63 @@
+# This role is used for running the full autonomous soccer set up with a real robot. It should be used with a computer
+# on the network running GameController, or set force_playing to true in Soccer.yaml to play without GameController.
+# This is used at the RoboCup competition for real games.
 nuclear_role(
-  # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First. KinematicsConfiguration usually goes after these
-  # and without it many roles do not run
-  extension::FileWatcher
-  support::SignalCatcher
-  support::logging::ConsoleLogHandler
-  # This must come first as it emits config which many roles depend on (e.g. SensorFilter, WalkEngine)
-  motion::KinematicsConfiguration
-  # Support
+  # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First
+  extension::FileWatcher # Watches configuration files for changes
+  support::SignalCatcher # Allows for graceful shutdown
+  support::logging::ConsoleLogHandler # `log()` calls show in the console filtered for log level
+  # support::logging::MessageLogHandler Configuration
+  support::configuration::SoccerConfig # Field description
   support::configuration::GlobalConfig
+  # Network
   network::NUClearNet
-  support::NUsight
-  support::configuration::SoccerConfig
-  # input
-  input::GameController
-  # Sensors
+  network::NetworkForwarder
+  network::PlotJuggler
+  output::Overview
+  output::ImageCompressor
+  # Sensors and network (input)
+  input::Sensors
   input::Camera
-  platform::darwin::HardwareIO
-  platform::darwin::SensorFilter
+  input::GameController
+  input::WhistleDetection
+  network::RobotCommunication
   # Vision
-  vision::VisualMesh
-  vision::GreenHorizonDetector
-  vision::GoalDetector
-  vision::BallDetector
+  vision::Yolo
   # Localisation
+  localisation::FieldLocalisationSRIF
   localisation::BallLocalisation
-  localisation::RobotParticleLocalisation
-  # Behaviour
-  behaviour::Controller
-  behaviour::skills::Stand
-  behaviour::skills::FallingRelax
-  behaviour::skills::Getup
-  behaviour::skills::KickScript
-  behaviour::skills::HeadBehaviourSoccer
-  behaviour::planning::KickPlanner
-  behaviour::planning::SimpleWalkPathPlanner # Creates WalkPaths. behaviour::planning::BezierWalkPathPlanner  # Creates
-                                             # WalkPaths.
-  behaviour::strategy::SoccerStrategy
-  behaviour::skills::Nod
-  # Motion
-  motion::ScriptEngine
-  motion::QuinticWalk
-  motion::HeadController
+  localisation::RobotLocalisation
+  # Director
+  extension::Director
+  # Servos
+  actuation::Servos
+  # Skills
+  skill::Walk
+  # skill::KickWalk
+  skill::VisualKick
+  skill::GetUp
+  skill::Look
+  # Planners
+  planning::PlanWalkPath
+  planning::PlanLook
+  planning::PlanKick
+  planning::GetUpPlanner
+  # Strategies
+  strategy::FallRecovery
+  strategy::StandStill
+  strategy::WalkToFieldPosition
+  strategy::StrategiseLook
+  strategy::WalkToBall
+  strategy::FindObject
+  # Purposes
+  purpose::Soccer
+  purpose::FieldPlayer
+  purpose::Goalie
+  purpose::Attack
+  purpose::ReadyAttack
+  purpose::Defend
+  purpose::Support
+  # Platform
+  platform::${SUBCONTROLLER}::HardwareIO
+  # support::logging::DataLogging
 )

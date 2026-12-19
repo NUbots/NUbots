@@ -1,140 +1,104 @@
 /*
- * This file is part of the NUbots Codebase.
+ * MIT License
  *
- * The NUbots Codebase is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Copyright (c) 2013 NUbots
  *
- * The NUbots Codebase is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
  *
- * You should have received a copy of the GNU General Public License
- * along with the NUbots Codebase.  If not, see <http://www.gnu.org/licenses/>.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
  *
- * Copyright 2013 NUbots <nubots@nubots.net>
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 #ifndef UTILITY_MATH_COORDINATES_HPP
 #define UTILITY_MATH_COORDINATES_HPP
 
 #include <Eigen/Core>
-#include <armadillo>
 #include <cmath>
 
-namespace utility {
-    namespace math {
 
-        /**
-         * Functions to convert between coordinate representations.
-         *
-         * (r,phi,theta) represent radial distance, bearing (counter-clockwise from x-axis in xy-plane) and elevation
-         * (measured from the xy plane) (in radians)
-         * @author Alex Biddulph
-         */
-        namespace coordinates {
-            inline arma::vec3 sphericalToCartesian(const arma::vec3& sphericalCoordinates) {
-                double distance  = sphericalCoordinates[0];
-                double cos_theta = cos(sphericalCoordinates[1]);
-                double sin_theta = sin(sphericalCoordinates[1]);
-                double cos_phi   = cos(sphericalCoordinates[2]);
-                double sin_phi   = sin(sphericalCoordinates[2]);
-                arma::vec3 result;
+/**
+ * Functions to convert between coordinate representations.
+ *
+ * (r,phi,theta) represent radial distance, bearing (counter-clockwise from x-axis in xy-plane) and elevation
+ * (measured from the xy plane) (in radians)
+ * @author Alex Biddulph
+ */
+namespace utility::math::coordinates {
 
-                result[0] = distance * cos_theta * sin_phi;
-                result[1] = distance * sin_theta * sin_phi;
-                result[2] = distance * cos_phi;
+    template <typename T, typename U = typename T::Scalar>
+    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> sphericalToCartesian(const Eigen::MatrixBase<T>& sphericalCoordinates) {
+        double distance  = sphericalCoordinates.x();
+        double cos_theta = std::cos(sphericalCoordinates.y());
+        double sin_theta = std::sin(sphericalCoordinates.y());
+        double cos_phi   = std::cos(sphericalCoordinates.z());
+        double sin_phi   = std::sin(sphericalCoordinates.z());
+        Eigen::Matrix<U, 3, 1> result;
 
-                return result;
-            }
+        result.x() = distance * cos_theta * cos_phi;
+        result.y() = distance * sin_theta * cos_phi;
+        result.z() = distance * sin_phi;
 
-            template <typename T, typename U = typename T::Scalar>
-            inline Eigen::Matrix<U, 3, 1> sphericalToCartesian(const Eigen::MatrixBase<T>& sphericalCoordinates) {
-                double distance  = sphericalCoordinates.x();
-                double cos_theta = std::cos(sphericalCoordinates.y());
-                double sin_theta = std::sin(sphericalCoordinates.y());
-                double cos_phi   = std::cos(sphericalCoordinates.z());
-                double sin_phi   = std::sin(sphericalCoordinates.z());
-                Eigen::Matrix<U, 3, 1> result;
+        return result;
+    }
 
-                result.x() = distance * cos_theta * cos_phi;
-                result.y() = distance * sin_theta * cos_phi;
-                result.z() = distance * sin_phi;
+    template <typename T, typename U = typename T::Scalar>
+    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> cartesianToSpherical(const Eigen::MatrixBase<T>& cartesianCoordinates) {
+        const U x = cartesianCoordinates.x();
+        const U y = cartesianCoordinates.y();
+        const U z = cartesianCoordinates.z();
+        Eigen::Matrix<U, 3, 1> result;
 
-                return result;
-            }
+        result.x() = std::sqrt(x * x + y * y + z * z);                                                     // r
+        result.y() = std::atan2(y, x);                                                                     // theta
+        result.z() = (result.x() == static_cast<U>(0)) ? static_cast<U>(0) : std::asin(z / (result.x()));  // phi
 
-            inline arma::vec3 cartesianToSpherical(const arma::vec3& cartesianCoordinates) {
-                double x = cartesianCoordinates[0];
-                double y = cartesianCoordinates[1];
-                double z = cartesianCoordinates[2];
-                arma::vec3 result;
+        return result;
+    }
 
-                result[0] = sqrt(x * x + y * y + z * z);  // r
-                result[1] = atan2(y, x);                  // theta
-                if (result[0] == 0) {
-                    result[2] = 0;
-                }
-                else {
-                    result[2] = asin(z / (result[0]));  // phi
-                }
+    template <typename T, typename U = typename T::Scalar>
+    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> cartesianToReciprocalSpherical(
+        const Eigen::MatrixBase<T>& cartesianCoordinates) {
+        const Eigen::Matrix<U, 3, 1> sphericalCoordinates = cartesianToSpherical(cartesianCoordinates);
+        return {U(1) / sphericalCoordinates.x(), sphericalCoordinates.y(), sphericalCoordinates.z()};
+    }
 
-                return result;
-            }
+    template <typename T, typename U = typename T::Scalar>
+    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> reciprocalSphericalToCartesian(
+        const Eigen::MatrixBase<T>& reciprocalSphericalCoordinates) {
+        Eigen::Matrix<U, 3, 1> sphericalCoordinates;
+        sphericalCoordinates.x()                          = U(1) / reciprocalSphericalCoordinates.x();
+        sphericalCoordinates.y()                          = reciprocalSphericalCoordinates.y();
+        sphericalCoordinates.z()                          = reciprocalSphericalCoordinates.z();
+        const Eigen::Matrix<U, 3, 1> cartesianCoordinates = sphericalToCartesian(sphericalCoordinates);
+        return cartesianCoordinates;
+    }
 
-            template <typename T, typename U = typename T::Scalar>
-            inline Eigen::Matrix<U, 3, 1> cartesianToSpherical(const Eigen::MatrixBase<T>& cartesianCoordinates) {
-                U x = cartesianCoordinates.x();
-                U y = cartesianCoordinates.y();
-                U z = cartesianCoordinates.z();
-                Eigen::Matrix<U, 3, 1> result;
+    /// @brief Converts the given vector from a cartesian direction vector to a 2d screen angular coordinates
+    /// @tparam T scalar template for the vectors
+    /// @param v The cartesian direction vector
+    /// @return The screen angular coordinates
+    template <typename T>
+    [[nodiscard]] inline Eigen::Matrix<T, 2, 1> screen_angular_from_object_direction(const Eigen::Matrix<T, 3, 1>& v) {
+        return {std::atan2(v.y(), v.x()), std::atan2(v.z(), v.x())};
+    }
 
-                result.x() = std::sqrt(x * x + y * y + z * z);  // r
-                result.y() = std::atan2(y, x);                  // theta
-                if (result.x() == static_cast<U>(0)) {
-                    result.z() = static_cast<U>(0);
-                }
-                else {
-                    result.z() = std::asin(z / (result.x()));  // phi
-                }
-
-                return result;
-            }
-
-            inline arma::vec4 sphericalToCartesian4(const arma::vec3& sphericalCoordinates) {
-                arma::vec3 p = sphericalToCartesian(sphericalCoordinates);
-                return arma::vec4({p[0], p[1], p[2], 1});
-            }
-
-            inline arma::vec4 cartesianToSpherical4(const arma::vec3& cartesianCoordinates) {
-                arma::vec3 p = cartesianToSpherical(cartesianCoordinates);
-                return arma::vec4({p[0], p[1], p[2], 1});
-            }
-
-
-            inline arma::vec2 cartesianToRadial(const arma::vec2& cartesianCoordinates) {
-                double x = cartesianCoordinates[0];
-                double y = cartesianCoordinates[1];
-
-                return {sqrt(x * x + y * y), atan2(y, x)};
-            }
-
-            inline arma::vec2 spherical2Radial(const arma::vec3& sphericalCoordinates) {
-                double dist          = sphericalCoordinates(0);
-                double declination   = sphericalCoordinates(2);
-                double flat_distance = dist * std::cos(declination);
-
-                arma::vec2 result;
-                result[0] = flat_distance;
-                result[1] = sphericalCoordinates(1);
-
-                return result;
-            }
-        }  // namespace coordinates
-    }      // namespace math
-}  // namespace utility
+}  // namespace utility::math::coordinates
 
 
 #endif  // UTILITY_MATH_COORDINATES_HPP
