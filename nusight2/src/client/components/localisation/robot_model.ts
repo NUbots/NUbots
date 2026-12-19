@@ -142,20 +142,6 @@ export class Line {
   }
 }
 
-export class BoundingBox {
-  @observable minX: number;
-  @observable minY: number;
-  @observable maxX: number;
-  @observable maxY: number;
-
-  constructor({ minX, minY, maxX, maxY }: { minX: number; minY: number; maxX: number; maxY: number }) {
-    this.minX = minX;
-    this.minY = minY;
-    this.maxX = maxX;
-    this.maxY = maxY;
-  }
-}
-
 /** A camera image along with everything needed to project it out into the world */
 export interface CameraImage {
   bitmap: ImageBitmap;
@@ -211,7 +197,6 @@ export class LocalisationRobotModel {
   @observable minAngleError: number;
   @observable maxAngleError: number;
   @observable velocityTarget: Vector3;
-  @observable boundingBox?: BoundingBox;
   @observable playerId: number;
   @observable teamColour: "red" | "blue" = "blue";
   @observable torsoTrajectory: Matrix4[];
@@ -255,7 +240,6 @@ export class LocalisationRobotModel {
     minAngleError,
     maxAngleError,
     velocityTarget,
-    boundingBox,
     playerId,
     teamColour,
     torsoTrajectory,
@@ -292,7 +276,6 @@ export class LocalisationRobotModel {
     minAngleError: number;
     maxAngleError: number;
     velocityTarget: Vector3;
-    boundingBox?: BoundingBox;
     playerId: number;
     teamColour?: "red" | "blue";
     torsoTrajectory: Matrix4[];
@@ -336,7 +319,6 @@ export class LocalisationRobotModel {
     this.minAngleError = minAngleError;
     this.maxAngleError = maxAngleError;
     this.velocityTarget = velocityTarget;
-    this.boundingBox = boundingBox;
     this.playerId = playerId;
     this.torsoTrajectory = torsoTrajectory;
     this.swingFootTrajectory = swingFootTrajectory;
