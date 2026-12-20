@@ -316,6 +316,4 @@ namespace module::input {
         });
     }
 
-    Sensors::~Sensors() = default;
-
 }  // namespace module::input
