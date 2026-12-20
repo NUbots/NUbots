@@ -48,41 +48,41 @@ namespace {
 
             on<Provide<SimpleTask>>().then([this] {
                 // Task has been executed!
-                events.push_back("simple task executed");
+                events.emplace_back("simple task executed");
                 emit<Task>(std::make_unique<SubTask<1, 0>>());
                 emit<Task>(std::make_unique<SubTask<2, 0>>());
                 emit<Task>(std::make_unique<SubTask<3, 0>>());
             });
 
             on<Provide<SubTask<1, 0>>>().then([this] {
-                events.push_back("subtask 1,0 executed");
+                events.emplace_back("subtask 1,0 executed");
                 emit<Task>(std::make_unique<SubTask<1, 1>>());
                 emit<Task>(std::make_unique<SubTask<1, 2>>());
             });
-            on<Provide<SubTask<1, 1>>>().then([this] { events.push_back("subtask 1,1 executed"); });
-            on<Provide<SubTask<1, 2>>>().then([this] { events.push_back("subtask 1,2 executed"); });
+            on<Provide<SubTask<1, 1>>>().then([this] { events.emplace_back("subtask 1,1 executed"); });
+            on<Provide<SubTask<1, 2>>>().then([this] { events.emplace_back("subtask 1,2 executed"); });
 
             on<Provide<SubTask<2, 0>>>().then([this] {
-                events.push_back("subtask 2,0 executed");
+                events.emplace_back("subtask 2,0 executed");
                 emit<Task>(std::make_unique<SubTask<2, 1>>());
                 emit<Task>(std::make_unique<SubTask<2, 2>>());
             });
-            on<Provide<SubTask<2, 1>>>().then([this] { events.push_back("subtask 2,1 executed"); });
-            on<Provide<SubTask<2, 2>>>().then([this] { events.push_back("subtask 2,2 executed"); });
+            on<Provide<SubTask<2, 1>>>().then([this] { events.emplace_back("subtask 2,1 executed"); });
+            on<Provide<SubTask<2, 2>>>().then([this] { events.emplace_back("subtask 2,2 executed"); });
 
             on<Provide<SubTask<3, 0>>>().then([this] {
-                events.push_back("subtask 3,0 executed");
+                events.emplace_back("subtask 3,0 executed");
                 emit<Task>(std::make_unique<SubTask<3, 1>>());
                 emit<Task>(std::make_unique<SubTask<3, 2>>());
             });
-            on<Provide<SubTask<3, 1>>>().then([this] { events.push_back("subtask 3,1 executed"); });
-            on<Provide<SubTask<3, 2>>>().then([this] { events.push_back("subtask 3,2 executed"); });
+            on<Provide<SubTask<3, 1>>>().then([this] { events.emplace_back("subtask 3,1 executed"); });
+            on<Provide<SubTask<3, 2>>>().then([this] { events.emplace_back("subtask 3,2 executed"); });
 
             /**************
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting task");
+                events.emplace_back("emitting task");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
         }

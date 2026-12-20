@@ -78,22 +78,22 @@ namespace {
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
                 // Emit a task with low priority
-                events.push_back("Starting low priority provider");
+                events.emplace_back("Starting low priority provider");
                 emit<Task>(std::make_unique<UniqueProvider<1>>("low"), 1);
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
                 // Emit a task with high priority
-                events.push_back("Starting high priority provider");
+                events.emplace_back("Starting high priority provider");
                 emit<Task>(std::make_unique<UniqueProvider<2>>("high"), 100);
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
                 // Emit a third task with middling priority that should't displace the high priority task
-                events.push_back("Starting middling priority provider");
+                events.emplace_back("Starting middling priority provider");
                 emit<Task>(std::make_unique<UniqueProvider<3>>("middling"), 50);
             });
             on<Trigger<Step<4>>, Priority::LOW>().then([this] {
                 // Emit a fourth task with very high priority that should't displace the high priority task
-                events.push_back("Starting very high priority provider");
+                events.emplace_back("Starting very high priority provider");
                 emit<Task>(std::make_unique<UniqueProvider<4>>("very high"), 200);
             });
         }

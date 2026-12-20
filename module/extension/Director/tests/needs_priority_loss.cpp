@@ -51,13 +51,13 @@ namespace {
 
             // First complex task needs both simple tasks
             on<Provide<ComplexTask<1>>, Needs<SimpleTask<1>>, Needs<SimpleTask<2>>>().then([this] {
-                events.push_back("emitting complex task 1");
+                events.emplace_back("emitting complex task 1");
                 emit<Task>(std::make_unique<SimpleTask<1>>("complex 1"));
                 emit<Task>(std::make_unique<SimpleTask<2>>("complex 1"));
             });
             // Second complex task only needs one
             on<Provide<ComplexTask<2>>, Needs<SimpleTask<1>>>().then([this] {
-                events.push_back("emitting complex task 2");
+                events.emplace_back("emitting complex task 2");
                 emit<Task>(std::make_unique<SimpleTask<1>>("complex 2"));
             });
 
@@ -68,22 +68,22 @@ namespace {
             on<Start<SimpleTask<2>>>().then([this](const SimpleTask<2>& t) { events.push_back("start 2: " + t.msg); });
             on<Stop<SimpleTask<1>>>().then([this](const SimpleTask<1>& t) { events.push_back("stop 1: " + t.msg); });
             on<Stop<SimpleTask<2>>>().then([this](const SimpleTask<2>& t) { events.push_back("stop 2: " + t.msg); });
-            on<Start<ComplexTask<1>>>().then([this] { events.push_back("start complex 1"); });
-            on<Start<ComplexTask<2>>>().then([this] { events.push_back("start complex 2"); });
-            on<Stop<ComplexTask<1>>>().then([this] { events.push_back("stop complex 1"); });
-            on<Stop<ComplexTask<2>>>().then([this] { events.push_back("stop complex 2"); });
+            on<Start<ComplexTask<1>>>().then([this] { events.emplace_back("start complex 1"); });
+            on<Start<ComplexTask<2>>>().then([this] { events.emplace_back("start complex 2"); });
+            on<Stop<ComplexTask<1>>>().then([this] { events.emplace_back("stop complex 1"); });
+            on<Stop<ComplexTask<2>>>().then([this] { events.emplace_back("stop complex 2"); });
 
             /**************
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
                 // Emit a complex task that uses both simple tasks
-                events.push_back("requesting complex task 1");
+                events.emplace_back("requesting complex task 1");
                 emit<Task>(std::make_unique<ComplexTask<1>>(), 50);
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
                 // Emit a higher priority complex task that just uses one
-                events.push_back("requesting complex task 2");
+                events.emplace_back("requesting complex task 2");
                 emit<Task>(std::make_unique<ComplexTask<2>>(), 100);
             });
         }

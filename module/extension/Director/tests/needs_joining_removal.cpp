@@ -56,17 +56,17 @@ namespace {
             });
 
             on<Provide<ComplexTask<1>>, Needs<SimpleTask>>().then([this] {
-                events.push_back("emitting tasks from complex task 1");
+                events.emplace_back("emitting tasks from complex task 1");
                 emit<Task>(std::make_unique<SimpleTask>("complex task 1"));
             });
 
             on<Provide<ComplexTask<2>>, Needs<SimpleTask>>().then([this] {
-                events.push_back("emitting tasks from complex task 2");
+                events.emplace_back("emitting tasks from complex task 2");
                 emit<Task>(std::make_unique<SimpleTask>("complex task 2"));
             });
 
             on<Provide<VeryComplexTask>, Needs<ComplexTask<2>>>().then([this] {
-                events.push_back("emitting tasks from very complex task");
+                events.emplace_back("emitting tasks from very complex task");
                 emit<Task>(std::make_unique<ComplexTask<2>>());
             });
 
@@ -74,15 +74,15 @@ namespace {
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting complex task 1");
+                events.emplace_back("emitting complex task 1");
                 emit<Task>(std::make_unique<ComplexTask<1>>(), 50);
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
-                events.push_back("emitting very complex task");
+                events.emplace_back("emitting very complex task");
                 emit<Task>(std::make_unique<VeryComplexTask>(), 40);
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
-                events.push_back("removing complex task 1");
+                events.emplace_back("removing complex task 1");
                 emit<Task>(std::unique_ptr<ComplexTask<1>>(nullptr));
             });
         }

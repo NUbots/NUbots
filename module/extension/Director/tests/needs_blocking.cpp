@@ -61,17 +61,17 @@ namespace {
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
                 // Emit a simple task with middling priority (should run)
-                events.push_back("requesting simple task");
+                events.emplace_back("requesting simple task");
                 emit<Task>(std::make_unique<SimpleTask>("simple task"), 50);
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
                 // Emit a complex task with low priority (should be blocked by the needs)
-                events.push_back("requesting low priority complex task");
+                events.emplace_back("requesting low priority complex task");
                 emit<Task>(std::make_unique<ComplexTask>("low priority complex task"), 1);
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
                 // Emit a complex task with high priority (should run)
-                events.push_back("requesting high priority complex task");
+                events.emplace_back("requesting high priority complex task");
                 emit<Task>(std::make_unique<ComplexTask>("high priority complex task"), 100);
             });
         }

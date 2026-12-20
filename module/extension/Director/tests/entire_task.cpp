@@ -62,7 +62,7 @@ namespace {
             });
 
             on<Provide<BlockerTask>>().then([this] {
-                events.push_back("emitting blocker simple task");
+                events.emplace_back("emitting blocker simple task");
                 emit<Task>(std::make_unique<SimpleTask<0>>("from blocker"));
             });
 
@@ -71,17 +71,17 @@ namespace {
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
                 // Emit a blocker task that will use SimpleTask<0> to block the complex task
-                events.push_back("emitting blocker task");
+                events.emplace_back("emitting blocker task");
                 emit<Task>(std::make_unique<BlockerTask>(), 50);
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
                 // Emit the complex task that should be blocked by the blocker task
-                events.push_back("emitting low priority complex task");
+                events.emplace_back("emitting low priority complex task");
                 emit<Task>(std::make_unique<ComplexTask>("low priority"), 10);
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
                 // Emit another complex task that should have high enough priority to execute over the blocker
-                events.push_back("emitting high priority complex task");
+                events.emplace_back("emitting high priority complex task");
                 emit<Task>(std::make_unique<ComplexTask>("high priority"), 100);
             });
         }

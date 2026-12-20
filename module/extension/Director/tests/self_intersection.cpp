@@ -57,9 +57,9 @@ namespace {
 
             on<Provide<MainTask>>().then([this] {
                 // Emit optional tasks with one blocking the other
-                events.push_back("emitting task 1");
+                events.emplace_back("emitting task 1");
                 emit<Task>(std::make_unique<SubTask<1>>(), 0, true);
-                events.push_back("emitting task 2");
+                events.emplace_back("emitting task 2");
                 emit<Task>(std::make_unique<SubTask<2>>(), 0, true);
             });
 
@@ -87,19 +87,19 @@ namespace {
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting main task");
+                events.emplace_back("emitting main task");
                 emit<Task>(std::make_unique<MainTask>());
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
-                events.push_back("removing main task");
+                events.emplace_back("removing main task");
                 emit<Task>(std::unique_ptr<MainTask>(nullptr));
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
-                events.push_back("emitting main task");
+                events.emplace_back("emitting main task");
                 emit<Task>(std::make_unique<MainTask>());
             });
             on<Trigger<Step<4>>, Priority::LOW>().then([this] {
-                events.push_back("removing main task");
+                events.emplace_back("removing main task");
                 emit<Task>(std::unique_ptr<MainTask>(nullptr));
             });
         }

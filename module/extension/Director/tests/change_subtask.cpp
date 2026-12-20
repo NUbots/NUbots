@@ -54,11 +54,11 @@ namespace {
 
             on<Provide<ParentTask>>().then([this](const ParentTask& task) {
                 if (task.subtask == 1) {
-                    events.push_back("parent task with subtask 1");
+                    events.emplace_back("parent task with subtask 1");
                     emit<Task>(std::make_unique<SubTask<1>>("from parent task"));
                 }
                 else {
-                    events.push_back("parent task with subtask 2");
+                    events.emplace_back("parent task with subtask 2");
                     emit<Task>(std::make_unique<SubTask<2>>("from parent task"));
                 }
             });
@@ -76,12 +76,12 @@ namespace {
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting parent task with subtask 1");
+                events.emplace_back("emitting parent task with subtask 1");
                 emit<Task>(std::make_unique<ParentTask>(1));
             });
 
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
-                events.push_back("emitting parent task with subtask 2");
+                events.emplace_back("emitting parent task with subtask 2");
                 emit<Task>(std::make_unique<ParentTask>(2));
             });
         }

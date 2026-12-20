@@ -54,12 +54,12 @@ namespace {
             });
 
             on<Provide<Runner<'a'>>>().then([this] {
-                events.push_back("runner a");
+                events.emplace_back("runner a");
                 emit<Task>(std::make_unique<SimpleTask>("a"));
             });
 
             on<Provide<Runner<'b'>>>().then([this] {
-                events.push_back("runner b");
+                events.emplace_back("runner b");
                 emit<Task>(std::make_unique<SimpleTask>("b"));
             });
 
@@ -67,19 +67,19 @@ namespace {
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("starting a");
+                events.emplace_back("starting a");
                 emit<Task>(std::make_unique<Runner<'a'>>(), 10);
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
-                events.push_back("starting b");
+                events.emplace_back("starting b");
                 emit<Task>(std::make_unique<Runner<'b'>>(), 10);
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
-                events.push_back("upping b priority");
+                events.emplace_back("upping b priority");
                 emit<Task>(std::make_unique<Runner<'b'>>(), 20);
             });
             on<Trigger<Step<4>>, Priority::LOW>().then([this] {
-                events.push_back("upping a priority");
+                events.emplace_back("upping a priority");
                 emit<Task>(std::make_unique<Runner<'a'>>(), 20);
             });
         }

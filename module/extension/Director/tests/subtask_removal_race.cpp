@@ -51,34 +51,34 @@ namespace {
             });
 
             // Subtask 1 simply records its execution
-            on<Provide<Subtask1>>().then([this] { events.push_back("subtask1 executed"); });
+            on<Provide<Subtask1>>().then([this] { events.emplace_back("subtask1 executed"); });
 
             // When Subtask 1 is stopped it tries to re-add Subtask 2 (this used to break removal)
             on<Stop<Subtask1>>().then([this] {
-                events.push_back("subtask1 stopped");
+                events.emplace_back("subtask1 stopped");
                 emit<Task>(std::make_unique<Subtask2>());
             });
 
             // Subtask 2 only runs when Ping is emitted so we can check if it is still alive
-            on<Provide<Subtask2>, Trigger<Ping>>().then([this] { events.push_back("subtask2 executed"); });
+            on<Provide<Subtask2>, Trigger<Ping>>().then([this] { events.emplace_back("subtask2 executed"); });
 
             /**************
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting parent task");
+                events.emplace_back("emitting parent task");
                 emit<Task>(std::make_unique<ParentTask>());
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
-                events.push_back("emitting ping");
+                events.emplace_back("emitting ping");
                 emit(std::make_unique<Ping>());
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
-                events.push_back("removing parent task");
+                events.emplace_back("removing parent task");
                 emit<Task>(std::unique_ptr<ParentTask>(nullptr));
             });
             on<Trigger<Step<4>>, Priority::LOW>().then([this] {
-                events.push_back("emitting ping after removal");
+                events.emplace_back("emitting ping after removal");
                 emit(std::make_unique<Ping>());
             });
         }

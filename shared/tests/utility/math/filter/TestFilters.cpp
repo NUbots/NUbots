@@ -80,7 +80,7 @@ TEST_CASE("Test the UKF", "[utility][math][filter][UKF]") {
         model_filter.measure(measurement, measurement_noise);
         model_filter.time(deltaT);
         innovations.push_back(measurement.x() - model_filter.get_state().x());
-        actual_state.push_back(std::make_pair(model_filter.get_state(), model_filter.get_covariance()));
+        actual_state.emplace_back(model_filter.get_state(), model_filter.get_covariance());
     }
 
     INFO("Calculating statistics");
@@ -166,7 +166,7 @@ TEST_CASE("Test the ParticleFilter", "[utility][math][filter][ParticleFilter]") 
         model_filter.measure(measurement, measurement_noise);
         model_filter.time(deltaT);
         innovations.push_back(measurement.x() - model_filter.get_state().x());
-        actual_state.push_back(std::make_pair(model_filter.get_state(), model_filter.get_covariance()));
+        actual_state.emplace_back(model_filter.get_state(), model_filter.get_covariance());
     }
 
     INFO("Calculating statistics");
