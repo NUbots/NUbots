@@ -460,10 +460,10 @@ namespace module::tools {
                         input.erase(cursor_pos - 1, 1);
                         cursor_pos--;
                         // Redraw the input
-                        move(getcury(stdscr), display.C1_SEL_POS);
+                        move(getcury(stdscr), Display::C1_SEL_POS);
                         clrtoeol();
                         addstr(input.c_str());
-                        move(getcury(stdscr), display.C1_SEL_POS + cursor_pos);
+                        move(getcury(stdscr), Display::C1_SEL_POS + cursor_pos);
                     }
                     break;
                 default:
@@ -536,31 +536,31 @@ namespace module::tools {
         attroff(A_BOLD);
 
         attron(A_ITALIC);
-        mvprintw(2, display.C1_PAD, "Networking");
+        mvprintw(2, Display::C1_PAD, "Networking");
         attroff(A_ITALIC);
-        mvprintw(4, display.C1_PAD, "%s", ("Hostname        : " + hostname).c_str());
-        mvprintw(5, display.C1_PAD, "%s", ("Robot Name      : " + robot_name).c_str());
-        mvprintw(6, display.C1_PAD, "%s", ("Wifi Interface  : " + wifi_interface).c_str());
-        mvprintw(7, display.C1_PAD, "%s", ("Use DHCP        : " + std::string(use_dhcp ? "True" : "False")).c_str());
+        mvprintw(4, Display::C1_PAD, "%s", ("Hostname        : " + hostname).c_str());
+        mvprintw(5, Display::C1_PAD, "%s", ("Robot Name      : " + robot_name).c_str());
+        mvprintw(6, Display::C1_PAD, "%s", ("Wifi Interface  : " + wifi_interface).c_str());
+        mvprintw(7, Display::C1_PAD, "%s", ("Use DHCP        : " + std::string(use_dhcp ? "True" : "False")).c_str());
         mvprintw(8,
-                 display.C1_PAD,
+                 Display::C1_PAD,
                  "%s",
                  ("IP Address      : " + (use_dhcp ? std::string("(automatic)") : ip_address)).c_str());
-        mvprintw(9, display.C1_PAD, "%s", ("SSID            : " + ssid).c_str());
-        mvprintw(10, display.C1_PAD, "%s", ("Password        : " + password).c_str());
+        mvprintw(9, Display::C1_PAD, "%s", ("SSID            : " + ssid).c_str());
+        mvprintw(10, Display::C1_PAD, "%s", ("Password        : " + password).c_str());
 
         attron(A_ITALIC);
-        mvprintw(2, display.C2_PAD, "Game Configuration");
+        mvprintw(2, Display::C2_PAD, "Game Configuration");
         attroff(A_ITALIC);
-        mvprintw(5, display.C2_PAD, "%s", ("Player ID: " + std::to_string(player_id)).c_str());
-        mvprintw(6, display.C2_PAD, "%s", ("Team ID  : " + std::to_string(team_id)).c_str());
-        mvprintw(7, display.C2_PAD, "%s", ("Goalie? : " + std::string(is_goalie ? "True" : "False")).c_str());
-        mvprintw(8, display.C2_PAD, "%s", ("Field Type: " + field_type).c_str());
+        mvprintw(5, Display::C2_PAD, "%s", ("Player ID: " + std::to_string(player_id)).c_str());
+        mvprintw(6, Display::C2_PAD, "%s", ("Team ID  : " + std::to_string(team_id)).c_str());
+        mvprintw(7, Display::C2_PAD, "%s", ("Goalie? : " + std::string(is_goalie ? "True" : "False")).c_str());
+        mvprintw(8, Display::C2_PAD, "%s", ("Field Type: " + field_type).c_str());
 
         // Print commands
         // Heading Commands
         attron(A_BOLD);
-        mvprintw(LINES - display.COMMAND_BOTTOM_PAD, display.C1_PAD, "Commands");
+        mvprintw(LINES - Display::COMMAND_BOTTOM_PAD, Display::C1_PAD, "Commands");
         attroff(A_BOLD);
 
         // Each Command
@@ -585,41 +585,44 @@ namespace module::tools {
         for (size_t i = 0; i < (sizeof(COMMANDS) / sizeof(COMMANDS[0])); i = i + 2) {
             attron(A_BOLD);
             attron(A_STANDOUT);
-            mvprintw(LINES - display.COMMAND_BOTTOM_PAD + 1,
-                     display.C1_PAD + (display.COMMAND_GAP * (i / 2)),
+            mvprintw(LINES - Display::COMMAND_BOTTOM_PAD + 1,
+                     Display::C1_PAD + (Display::COMMAND_GAP * (i / 2)),
                      "%s",
                      COMMANDS[i]);
             attroff(A_BOLD);
             attroff(A_STANDOUT);
             int gap = i == 0 ? 8 : 4;  // ENTER and SPACE are longer than the single-letter commands
-            mvprintw(LINES - display.COMMAND_BOTTOM_PAD + 1, gap + (display.COMMAND_GAP * (i / 2)), "%s", MEANINGS[i]);
+            mvprintw(LINES - Display::COMMAND_BOTTOM_PAD + 1,
+                     gap + (Display::COMMAND_GAP * (i / 2)),
+                     "%s",
+                     MEANINGS[i]);
         }
 
         // Print the second row
         for (size_t i = 1; i < (sizeof(COMMANDS) / sizeof(COMMANDS[0])); i = i + 2) {
             attron(A_BOLD);
             attron(A_STANDOUT);
-            mvprintw(LINES - display.COMMAND_BOTTOM_PAD + 2,
-                     display.C1_PAD + (display.COMMAND_GAP * ((i - 1) / 2)),
+            mvprintw(LINES - Display::COMMAND_BOTTOM_PAD + 2,
+                     Display::C1_PAD + (Display::COMMAND_GAP * ((i - 1) / 2)),
                      "%s",
                      COMMANDS[i]);
             attroff(A_BOLD);
             attroff(A_STANDOUT);
             int gap = i == 1 ? 8 : 4;  // ENTER and SPACE are longer than the single-letter commands
-            mvprintw(LINES - display.COMMAND_BOTTOM_PAD + 2,
-                     gap + (display.COMMAND_GAP * ((i - 1) / 2)),
+            mvprintw(LINES - Display::COMMAND_BOTTOM_PAD + 2,
+                     gap + (Display::COMMAND_GAP * ((i - 1) / 2)),
                      "%s",
                      MEANINGS[i]);
         }
 
         // Print any log_messages
         attron(A_BOLD);
-        mvprintw(LINES - display.LOG_BOTTOM_PAD, display.C1_PAD, "%s", display.log_message.c_str());
+        mvprintw(LINES - Display::LOG_BOTTOM_PAD, Display::C1_PAD, "%s", display.log_message.c_str());
         attroff(A_BOLD);
 
         // Highlight our selected point
-        int col_pos = display.column_selection == 0 ? display.C1_SEL_POS : display.C2_SEL_POS;
-        mvchgat(display.row_selection + 5, col_pos, display.SELECT_WIDTH, A_STANDOUT, 0, nullptr);
+        int col_pos = display.column_selection == 0 ? Display::C1_SEL_POS : Display::C2_SEL_POS;
+        mvchgat(display.row_selection + 5, col_pos, Display::SELECT_WIDTH, A_STANDOUT, 0, nullptr);
 
         refresh();
     }
