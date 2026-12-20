@@ -92,7 +92,7 @@ namespace utility::nbs {
             // Get the total size of all the nbs files that we are loading
             int64_t total_data = std::accumulate(std::begin(paths),
                                                  std::end(paths),
-                                                 int64_t(0),
+                                                 static_cast<int64_t>(0),
                                                  [](const int64_t& total, const std::filesystem::path& p) {
                                                      return total + std::filesystem::file_size(p);
                                                  });
@@ -165,8 +165,9 @@ namespace utility::nbs {
                     // Once sorted we can use this data to build a binary search tree later
                     int64_t sort_progress    = 0;
                     int64_t total_sort_steps = idx.end() - idx.begin();
-                    total_sort_steps         = int64_t(double(total_sort_steps) * std::log2(total_sort_steps));
-                    int64_t sort_step        = total_sort_steps / 10000;
+                    total_sort_steps =
+                        static_cast<int64_t>(static_cast<double>(total_sort_steps) * std::log2(total_sort_steps));
+                    int64_t sort_step = total_sort_steps / 10000;
 
                     std::optional<utility::support::ProgressBar> sort_progress_bar;
                     if (show_progress) {
@@ -240,7 +241,7 @@ namespace utility::nbs {
                             }
 
                             // We start with one element so the initial case of this recalc_point is 0
-                            int recalc_point = int(ranges.size()) - 1;
+                            int recalc_point = static_cast<int>(ranges.size()) - 1;
 
                             while (true) {
                                 // We still have elements to check
@@ -267,7 +268,7 @@ namespace utility::nbs {
                             }
 
                             // Recalculate from the point after the recalc_point to the end
-                            for (int i = recalc_point + 1; i < int(ranges.size()); ++i) {
+                            for (int i = recalc_point + 1; i < static_cast<int>(ranges.size()); ++i) {
                                 auto& prev = ranges[i - 1];
                                 ranges[i]  = {prev[0], prev[0] + ((prev[1] - prev[0]) / 2)};
                             }

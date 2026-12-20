@@ -230,7 +230,7 @@ namespace utility::support {
                 }
             }
 
-            T matrix(rows, std::max(cols, size_t(1)));
+            T matrix(rows, std::max(cols, static_cast<size_t>(1)));
 
             try {
                 for (size_t i = 0; i < rows; i++) {
@@ -287,7 +287,7 @@ namespace utility::support {
         std::array<T, N> result;
         size_t i = 0;
         for (auto& data : config.as<std::vector<Expression>>()) {
-            result[i++] = U(data);
+            result[i++] = static_cast<U>(data);
         }
 
         assert((fmt::format("We expected {} elements in the YAML file but {} were found", N, i), i == N));
@@ -299,7 +299,7 @@ namespace utility::support {
     inline std::vector<T> resolve_expression(const YAML::Node& config) {
         std::vector<T> result;
         for (auto& data : config.as<std::vector<Expression>>()) {
-            result.emplace_back(U(data));
+            result.emplace_back(static_cast<U>(data));
         }
         return result;
     }

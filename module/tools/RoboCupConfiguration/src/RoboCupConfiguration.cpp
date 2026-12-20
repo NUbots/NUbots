@@ -93,23 +93,25 @@ namespace module::tools {
             // Get the character the user has typed
             switch (getch()) {
                 case KEY_UP:  // Change row_selection up
-                    display.row_selection = display.row_selection != 0
-                                                ? display.row_selection - 1
-                                                : (display.column_selection ? size_t(Display::Column2::END) - 1
-                                                                            : size_t(Display::Column1::END) - 1);
+                    display.row_selection =
+                        display.row_selection != 0
+                            ? display.row_selection - 1
+                            : (display.column_selection ? static_cast<size_t>(Display::Column2::END) - 1
+                                                        : static_cast<size_t>(Display::Column1::END) - 1);
                     break;
                 case KEY_DOWN:  // Change row_selection down
-                    display.row_selection = display.column_selection
-                                                ? (display.row_selection + 1) % size_t(Display::Column2::END)
-                                                : (display.row_selection + 1) % size_t(Display::Column1::END);
+                    display.row_selection =
+                        display.column_selection
+                            ? (display.row_selection + 1) % static_cast<size_t>(Display::Column2::END)
+                            : (display.row_selection + 1) % static_cast<size_t>(Display::Column1::END);
                     break;
                 case KEY_LEFT:  // Network config
                     display.column_selection = 0;
                     break;
                 case KEY_RIGHT:  // Game config
                     display.column_selection = 1;
-                    display.row_selection    = display.row_selection > size_t(Display::Column2::END) - 1
-                                                   ? size_t(Display::Column2::END) - 1
+                    display.row_selection    = display.row_selection > static_cast<size_t>(Display::Column2::END) - 1
+                                                   ? static_cast<size_t>(Display::Column2::END) - 1
                                                    : display.row_selection;
                     break;
                 case '\n':       // Edit selected field
@@ -345,7 +347,7 @@ namespace module::tools {
     void RoboCupConfiguration::toggle_selection() {
         // Networking configuration column
         if (display.column_selection == 0) {
-            if (display.row_selection == int(Display::Column1::SSID) && !cfg.wifi_networks.empty()) {
+            if (display.row_selection == static_cast<int>(Display::Column1::SSID) && !cfg.wifi_networks.empty()) {
                 // See if the current SSID is in the cfg.wifi_networks map
                 auto it = cfg.wifi_networks.find(ssid);
                 if (it != cfg.wifi_networks.end()) {
@@ -361,12 +363,13 @@ namespace module::tools {
                 }
             }
 
-            if (display.row_selection == int(Display::Column1::USE_DHCP)) {
+            if (display.row_selection == static_cast<int>(Display::Column1::USE_DHCP)) {
                 use_dhcp = !use_dhcp;
                 return;
             }
 
-            if (display.row_selection == int(Display::Column1::IP_ADDRESS) && !use_dhcp && !cfg.common_ips.empty()) {
+            if (display.row_selection == static_cast<int>(Display::Column1::IP_ADDRESS) && !use_dhcp
+                && !cfg.common_ips.empty()) {
                 // Change the IPs to use the player_id in the "X" position
                 std::vector<std::string> player_ips{};
                 for (const auto& ip : cfg.common_ips) {
@@ -622,7 +625,7 @@ namespace module::tools {
     }
 
     void RoboCupConfiguration::draw_popup(const std::string& message) {
-        const int width  = std::max(int(message.size()) + 4, 20);
+        const int width  = std::max(static_cast<int>(message.size()) + 4, 20);
         const int height = 5;
         const int y      = (LINES - height) / 2;
         const int x      = (COLS - width) / 2;
@@ -630,7 +633,7 @@ namespace module::tools {
         WINDOW* popup = newwin(height, width, y, x);
         box(popup, 0, 0);
         wattron(popup, A_BOLD);
-        mvwprintw(popup, height / 2, (width - int(message.size())) / 2, "%s", message.c_str());
+        mvwprintw(popup, height / 2, (width - static_cast<int>(message.size())) / 2, "%s", message.c_str());
         wattroff(popup, A_BOLD);
         wrefresh(popup);
         delwin(popup);

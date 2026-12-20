@@ -84,7 +84,7 @@ namespace module::extension {
                     TaskList displaced_tasks;
 
                     // Loop through each pair of solutions and task
-                    for (int i = 0; i < int(tasks.size()); ++i) {
+                    for (int i = 0; i < static_cast<int>(tasks.size()); ++i) {
                         auto& sol                    = ok_solutions[i];
                         const auto& needed_providers = sol.requirements;
                         const auto& main_provider    = sol.provider;
@@ -111,7 +111,7 @@ namespace module::extension {
                                 // This is to reserve those tasks for when our child task executes
                                 // We skip this step however if we are a parent of the currently running task
                                 // That can happen if we just change providers within the same group (pushed etc)
-                                for (int j = 1; j < int(needed_providers.size()); ++j) {
+                                for (int j = 1; j < static_cast<int>(needed_providers.size()); ++j) {
                                     // TODO this happens after displacement?
                                     // TODO this also influences displacement in that if we displace a parent and a
                                     // child then we need to reevaluate them differently since challenge priority

@@ -217,7 +217,7 @@ namespace module::localisation::measurement {
     Scalar MeasurementFieldLandmarks::log_likelihood_impl(const Eigen::VectorX<Scalar>& x) const {
         const Eigen::Index n = u_meas_.cols();
         if (n == 0) {
-            return Scalar(0);
+            return static_cast<Scalar>(0);
         }
 
         Eigen::Matrix<Scalar, 3, Eigen::Dynamic> u_pred = predict_rays<Scalar>(x);
@@ -227,7 +227,7 @@ namespace module::localisation::measurement {
 
         using std::exp, std::log;
 
-        Scalar log_lik = Scalar(0);
+        Scalar log_lik = static_cast<Scalar>(0);
         for (Eigen::Index j = 0; j < n; ++j) {
             // Inlier Gaussian on the chordal residual, mixed with uniform clutter
             // over the unit sphere at density 1/(4 pi) per steradian
@@ -236,14 +236,15 @@ namespace module::localisation::measurement {
             const double log_clutter       = std::log(1.0 - w) - std::log(4.0 * M_PI);
 
             Eigen::Vector3<Scalar> e = u_meas_.col(j).cast<Scalar>() - u_pred.col(j);
-            Scalar a = Scalar(log_inlier_weight + log_norm_const) - Scalar(0.5) * e.squaredNorm() / Scalar(sigma2);
-            Scalar b = Scalar(log_clutter);
+            Scalar a                 = static_cast<Scalar>(log_inlier_weight + log_norm_const)
+                       - static_cast<Scalar>(0.5) * e.squaredNorm() / static_cast<Scalar>(sigma2);
+            Scalar b = static_cast<Scalar>(log_clutter);
             // Stable log-sum-exp of the two mixture components
             if (a > b) {
-                log_lik += a + log(Scalar(1) + exp(b - a));
+                log_lik += a + log(static_cast<Scalar>(1) + exp(b - a));
             }
             else {
-                log_lik += b + log(Scalar(1) + exp(a - b));
+                log_lik += b + log(static_cast<Scalar>(1) + exp(a - b));
             }
         }
         return log_lik;

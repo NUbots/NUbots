@@ -204,7 +204,7 @@ namespace module::platform::Booster {
                 version = booster::robot::b1::VisualKickVersion::kV1;
             }
             log<DEBUG>("Sending visual kick command: start=" + std::to_string(kick.start)
-                       + ", version=" + std::to_string(int(version)));
+                       + ", version=" + std::to_string(static_cast<int>(version)));
             int32_t res = booster_client.VisualKick(kick.start, version);
             if (res != 0) {
                 log<ERROR>("Failed to visual kick: " + res_code_to_string(res));

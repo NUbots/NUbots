@@ -87,9 +87,10 @@ namespace module::localisation::measurement {
             using std::sqrt;
             const Eigen::Vector4<Scalar> q = x.segment(srif::SystemLocalisation::i_quat, 4);
             const Scalar n                 = sqrt(q(0) * q(0) + q(1) * q(1) + q(2) * q(2) + q(3) * q(3));
-            const Scalar e                 = n - Scalar(1);
+            const Scalar e                 = n - static_cast<Scalar>(1);
             const double sigma2            = sigma_ * sigma_;
-            return Scalar(-0.5 * std::log(2.0 * M_PI * sigma2)) - Scalar(0.5) * e * e / Scalar(sigma2);
+            return static_cast<Scalar>(-0.5 * std::log(2.0 * M_PI * sigma2))
+                   - static_cast<Scalar>(0.5) * e * e / static_cast<Scalar>(sigma2);
         }
 
     protected:

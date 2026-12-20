@@ -85,7 +85,8 @@ namespace module::localisation::measurement {
                 + Eigen::Vector3<Scalar>(x.segment(srif::SystemLocalisation::i_gyro_bias, 3));
             const Eigen::Vector3<Scalar> e = y_.cast<Scalar>() - yhat;
             const double sigma2            = sigma_ * sigma_;
-            return Scalar(-1.5 * std::log(2.0 * M_PI * sigma2)) - Scalar(0.5) * e.squaredNorm() / Scalar(sigma2);
+            return static_cast<Scalar>(-1.5 * std::log(2.0 * M_PI * sigma2))
+                   - static_cast<Scalar>(0.5) * e.squaredNorm() / static_cast<Scalar>(sigma2);
         }
 
     protected:
@@ -131,7 +132,8 @@ namespace module::localisation::measurement {
             const Eigen::Vector3<Scalar> e =
                 y_.cast<Scalar>() - Eigen::Vector3<Scalar>(x.segment(srif::SystemLocalisation::i_vel, 3));
             const double sigma2 = sigma_ * sigma_;
-            return Scalar(-1.5 * std::log(2.0 * M_PI * sigma2)) - Scalar(0.5) * e.squaredNorm() / Scalar(sigma2);
+            return static_cast<Scalar>(-1.5 * std::log(2.0 * M_PI * sigma2))
+                   - static_cast<Scalar>(0.5) * e.squaredNorm() / static_cast<Scalar>(sigma2);
         }
 
     protected:

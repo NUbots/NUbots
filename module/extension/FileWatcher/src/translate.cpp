@@ -100,7 +100,7 @@ namespace module::extension {
                     result << pattern.substr(j, closing - j) << "])";
 
                     // Increment to the end of the current sequence
-                    i = ssize_t(closing);
+                    i = static_cast<ssize_t>(closing);
 
                     // Check for a quantifier immediately after the closing bracket
                     if (pattern[i + 1] == '*' || pattern[i + 1] == '+') {

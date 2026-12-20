@@ -121,7 +121,7 @@ namespace module::skill {
                            walk.velocity_target.x(),
                            walk.velocity_target.y(),
                            walk.velocity_target.z()));
-                emit(graph("Walk state", int(state)));
+                emit(graph("Walk state", static_cast<int>(state)));
             }
         });
     }

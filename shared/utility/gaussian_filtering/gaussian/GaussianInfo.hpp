@@ -366,7 +366,7 @@ namespace utility::gaussian_filtering::gaussian {
             Eigen::MatrixX<Scalar> Y  = Xi_ * Jp;
 
             Scalar sigma_max_ub = std::sqrt(X.array().square().sum() + Y.array().square().sum());
-            Scalar kappa        = Scalar(1e7) * sigma_max_ub;
+            Scalar kappa        = static_cast<Scalar>(1e7) * sigma_max_ub;
 
             std::size_t total_rows    = n + (m - r);
             std::size_t total_cols    = (n - r) + m + 1;

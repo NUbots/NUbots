@@ -178,7 +178,7 @@ namespace module::localisation::srif {
         template <typename Scalar>
         static Eigen::Matrix3<Scalar> camera_bias_rotation(const Eigen::VectorX<Scalar>& x) {
             Eigen::Vector3<Scalar> rpy;
-            rpy << x(i_bias), x(i_bias + 1), Scalar(0);
+            rpy << x(i_bias), x(i_bias + 1), static_cast<Scalar>(0);
             return rpy_intrinsic_to_mat(rpy);
         }
 
