@@ -199,7 +199,7 @@ namespace utility::gaussian_filtering::gaussian {
          *
          * @return The dimension of the distribution.
          */
-        virtual Eigen::Index dim() const override {
+        [[nodiscard]] virtual Eigen::Index dim() const override {
             return Xi_.cols();
         }
 
@@ -208,7 +208,7 @@ namespace utility::gaussian_filtering::gaussian {
          *
          * @return The mean vector of the distribution.
          */
-        virtual Eigen::VectorX<Scalar> mean() const override {
+        [[nodiscard]] virtual Eigen::VectorX<Scalar> mean() const override {
             // Solve Xi*mu = nu for mu
             return Xi_.template triangularView<Eigen::Upper>().solve(nu_);
         }
@@ -221,7 +221,7 @@ namespace utility::gaussian_filtering::gaussian {
          *
          * @return The upper triangular square root of the covariance matrix.
          */
-        virtual Eigen::MatrixX<Scalar> sqrt_cov() const override {
+        [[nodiscard]] virtual Eigen::MatrixX<Scalar> sqrt_cov() const override {
             // S = qr(Xi^{-T})
             Eigen::MatrixX<Scalar> S = Xi_.template triangularView<Eigen::Upper>().transpose().solve(
                 Eigen::MatrixX<Scalar>::Identity(Xi_.cols(), Xi_.cols()));
@@ -238,7 +238,7 @@ namespace utility::gaussian_filtering::gaussian {
          *
          * @return The covariance matrix of the distribution.
          */
-        virtual Eigen::MatrixX<Scalar> cov() const override {
+        [[nodiscard]] virtual Eigen::MatrixX<Scalar> cov() const override {
             const Eigen::MatrixX<Scalar>& S = sqrt_cov();
             return S.transpose() * S;
         }
@@ -251,7 +251,7 @@ namespace utility::gaussian_filtering::gaussian {
          *
          * @return The square root of the information matrix.
          */
-        virtual Eigen::MatrixX<Scalar> sqrt_info_mat() const override {
+        [[nodiscard]] virtual Eigen::MatrixX<Scalar> sqrt_info_mat() const override {
             return Xi_;
         }
 
@@ -334,7 +334,7 @@ namespace utility::gaussian_filtering::gaussian {
          * @return A new Gaussian distribution representing p(y).
          */
         template <typename Func>
-        GaussianInfo affine_transform(Func h) const {
+        [[nodiscard]] GaussianInfo affine_transform(Func h) const {
             Eigen::MatrixX<Scalar> J;
             Eigen::VectorX<Scalar> mux = mean();
             Eigen::VectorX<Scalar> muy = h(mux, J);  // Evaluate function at mean value
@@ -402,7 +402,7 @@ namespace utility::gaussian_filtering::gaussian {
          * @param x The input vector for which to compute the log-likelihood.
          * @return The log-likelihood value.
          */
-        virtual Scalar log(const Eigen::VectorX<Scalar>& x) const override {
+        [[nodiscard]] virtual Scalar log(const Eigen::VectorX<Scalar>& x) const override {
             assert(x.cols() == 1);
             assert(x.size() == dim());
             using std::abs;
@@ -465,7 +465,7 @@ namespace utility::gaussian_filtering::gaussian {
          * @param other The other GaussianInfo object to join with.
          * @return A new GaussianInfo object representing the joint distribution.
          */
-        GaussianInfo join(const GaussianInfo& other) const {
+        [[nodiscard]] GaussianInfo join(const GaussianInfo& other) const {
             const Eigen::Index& n1 = dim();
             const Eigen::Index& n2 = other.dim();
             GaussianInfo out(n1 + n2);

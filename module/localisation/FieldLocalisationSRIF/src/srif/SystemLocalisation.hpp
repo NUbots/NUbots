@@ -146,16 +146,16 @@ namespace module::localisation::srif {
         static constexpr Eigen::Index i_bias      = 16;  ///< First camera-bias index
 
         explicit SystemLocalisation(const GaussianInfo<double>& density);
-        virtual SystemLocalisation* clone() const;
+        [[nodiscard]] virtual SystemLocalisation* clone() const;
 
         virtual void predict(double time) override;
         virtual Eigen::VectorXd dynamics(double t,
                                          const Eigen::VectorXd& x,
                                          const Eigen::VectorXd& u,
                                          Eigen::MatrixXd& J) const override;
-        virtual Eigen::VectorXd input(double t, const Eigen::VectorXd& x) const override;
-        virtual GaussianInfo<double> process_noise_density(double dt) const override;
-        virtual std::vector<Eigen::Index> process_noise_index() const override;
+        [[nodiscard]] virtual Eigen::VectorXd input(double t, const Eigen::VectorXd& x) const override;
+        [[nodiscard]] virtual GaussianInfo<double> process_noise_density(double dt) const override;
+        [[nodiscard]] virtual std::vector<Eigen::Index> process_noise_index() const override;
 
         /**
          * @brief Torso pose in field frame from a state vector.

@@ -78,7 +78,7 @@ namespace utility::gaussian_filtering::system {
          * @param X The augmented state matrix.
          * @return Eigen::MatrixXd The augmented dynamics.
          */
-        Eigen::MatrixXd augmented_dynamics_est(double t, const Eigen::MatrixXd& X) const;
+        [[nodiscard]] Eigen::MatrixXd augmented_dynamics_est(double t, const Eigen::MatrixXd& X) const;
 
         /**
          * @brief Helper function for Runge-Kutta 4th order method for SDEs.
@@ -94,13 +94,13 @@ namespace utility::gaussian_filtering::system {
          * @param dt The time step.
          * @return The process noise density.
          */
-        virtual gaussian::GaussianInfo<double> process_noise_density(double dt) const = 0;
+        [[nodiscard]] virtual gaussian::GaussianInfo<double> process_noise_density(double dt) const = 0;
 
         /**
          * @brief Get the indices of state variables affected by process noise.
          * @return The indices of affected state variables.
          */
-        virtual std::vector<Eigen::Index> process_noise_index() const = 0;
+        [[nodiscard]] virtual std::vector<Eigen::Index> process_noise_index() const = 0;
 
         double dt_max_est = 1e-2;  ///< Maximum time step for process model prediction
     };

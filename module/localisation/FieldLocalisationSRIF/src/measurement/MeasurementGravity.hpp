@@ -68,8 +68,10 @@ namespace module::localisation::measurement {
         /// @brief Standard gravity [m/s^2]
         static constexpr double STANDARD_GRAVITY = 9.80665;
 
-        virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        [[nodiscard]] virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x,
+                                                       const SystemEstimator& system) const override;
+        [[nodiscard]] virtual double log_likelihood(const Eigen::VectorXd& x,
+                                                    const SystemEstimator& system) const override;
         virtual double log_likelihood(const Eigen::VectorXd& x,
                                       const SystemEstimator& system,
                                       Eigen::VectorXd& g) const override;

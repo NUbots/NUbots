@@ -65,11 +65,13 @@ namespace module::localisation::measurement {
             update_method_ = UpdateMethod::NEWTONTRUSTEIG;
         }
 
-        virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& /*system*/) const override {
+        [[nodiscard]] virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x,
+                                                       const SystemEstimator& /*system*/) const override {
             return Eigen::VectorXd::Constant(1, x.segment<4>(srif::SystemLocalisation::i_quat).norm());
         }
 
-        virtual double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& /*system*/) const override {
+        [[nodiscard]] virtual double log_likelihood(const Eigen::VectorXd& x,
+                                                    const SystemEstimator& /*system*/) const override {
             return log_likelihood_impl<double>(x);
         }
 
@@ -83,7 +85,7 @@ namespace module::localisation::measurement {
 
         /// @brief Templated log-likelihood for autodiff.
         template <typename Scalar>
-        Scalar log_likelihood_impl(const Eigen::VectorX<Scalar>& x) const {
+        [[nodiscard]] Scalar log_likelihood_impl(const Eigen::VectorX<Scalar>& x) const {
             using std::sqrt;
             const Eigen::Vector4<Scalar> q = x.segment(srif::SystemLocalisation::i_quat, 4);
             const Scalar n                 = sqrt(q(0) * q(0) + q(1) * q(1) + q(2) * q(2) + q(3) * q(3));

@@ -118,8 +118,10 @@ namespace module::localisation::measurement {
                                   const FieldMap& map,
                                   const SystemLocalisation& system);
 
-        virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        [[nodiscard]] virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x,
+                                                       const SystemEstimator& system) const override;
+        [[nodiscard]] virtual double log_likelihood(const Eigen::VectorXd& x,
+                                                    const SystemEstimator& system) const override;
         virtual double log_likelihood(const Eigen::VectorXd& x,
                                       const SystemEstimator& system,
                                       Eigen::VectorXd& g) const override;
@@ -140,10 +142,10 @@ namespace module::localisation::measurement {
         template <typename Scalar>
         Eigen::Matrix<Scalar, 3, Eigen::Dynamic> predict_rays(const Eigen::VectorX<Scalar>& x) const;
 
-        std::size_t num_associated() const {
+        [[nodiscard]] std::size_t num_associated() const {
             return static_cast<std::size_t>(u_meas_.cols());
         }
-        const Eigen::Matrix<double, 3, Eigen::Dynamic>& measured_rays() const {
+        [[nodiscard]] const Eigen::Matrix<double, 3, Eigen::Dynamic>& measured_rays() const {
             return u_meas_;
         }
 

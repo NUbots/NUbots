@@ -60,8 +60,10 @@ namespace module::localisation::measurement {
          */
         MeasurementKinematicHeight(double time, double height, double sigma = 0.02);
 
-        virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        [[nodiscard]] virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x,
+                                                       const SystemEstimator& system) const override;
+        [[nodiscard]] virtual double log_likelihood(const Eigen::VectorXd& x,
+                                                    const SystemEstimator& system) const override;
         virtual double log_likelihood(const Eigen::VectorXd& x,
                                       const SystemEstimator& system,
                                       Eigen::VectorXd& g) const override;
