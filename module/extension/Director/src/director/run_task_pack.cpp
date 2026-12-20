@@ -241,7 +241,7 @@ namespace module::extension {
 
                     // Skip the chrono controller if we already passed the time and directly say the wait finished
                     if (target <= now) {
-                        emit(std::make_unique<WaitFinished>(provider));
+                        emit(std::make_unique<WaitFinished>(WaitFinished{provider}));
                     }
                     else {
                         // Otherwise, send it to the ChronoController to handle
@@ -251,7 +251,7 @@ namespace module::extension {
                             [this, provider, weak_task](const NUClear::clock::time_point&) {
                                 // Check if the task still exists
                                 if (weak_task.lock() != nullptr) {
-                                    emit(std::make_unique<WaitFinished>(provider));
+                                    emit(std::make_unique<WaitFinished>(WaitFinished{provider}));
                                 }
                                 // Don't do anything else with this task
                                 return false;

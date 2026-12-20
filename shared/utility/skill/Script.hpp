@@ -206,7 +206,7 @@ namespace utility::skill {
         // Convert the vector of strings into a vector of ScriptRequests
         std::vector<ScriptRequest> script_requests;
         for (const auto& script : scripts) {
-            script_requests.emplace_back(script);
+            script_requests.push_back(ScriptRequest{script});
         }
 
         // Call the function above
@@ -220,7 +220,7 @@ namespace utility::skill {
     template <typename Sequence>
     static std::unique_ptr<Sequence> load_script(const std::string script,
                                                  NUClear::clock::time_point start = NUClear::clock::now()) {
-        return load_script<Sequence>(std::vector{ScriptRequest(script)}, start);
+        return load_script<Sequence>(std::vector{ScriptRequest{script}}, start);
     }
 
     /// @brief Creates sequences of servos from the Script given
