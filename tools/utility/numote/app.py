@@ -226,6 +226,10 @@ raw_mode_buttons = {10, 11}
 controller_mode_buttons = {pygame.CONTROLLER_BUTTON_BACK, pygame.CONTROLLER_BUTTON_START}
 buttons_down = set()
 head_dir = (0, 0)  # d-pad hat (x, y), each -1/0/1
+# Set by E-STOP: the pad and the VR headset move nothing until WALK or STAND re-enables them,
+# so a stick still held when E-STOP was pressed can't start the robot again
+motion_halted = False
+HALT_ALLOWED_ACTIONS = {"Y", "Get up"}  # getting up off the floor is how a robot recovers from an E-STOP
 head = None
 record_combo_stage = 0
 left_trigger_was_pressed = False
@@ -952,12 +956,15 @@ def poll_pad():
         if recording_combo and i == pygame.CONTROLLER_BUTTON_LEFTSTICK:
             asyncio.create_task(asyncio.to_thread(toggle_video_recording))
             continue
+        mode_buttons = controller_mode_buttons if controller else raw_mode_buttons
+        if motion_halted and i not in mode_buttons and name not in HALT_ALLOWED_ACTIONS:
+            print(f"{name or 'button'} ignored: E-STOP is on; press WALK or STAND to re-enable")
+            continue
         if controller and i == pygame.CONTROLLER_BUTTON_RIGHTSHOULDER:
             asyncio.create_task(toggle_chase(notify_user=False))
             continue
         if not action or not robot_ip:
             continue
-        mode_buttons = controller_mode_buttons if controller else raw_mode_buttons
         if i in mode_buttons and any(pad_axes):
             print("ignored: sticks are deflected")  # don't change mode mid-walk
             continue
@@ -980,7 +987,9 @@ def poll_pad():
     if hat != head_dir:
         head_dir = hat
         print(f"d-pad (head): yaw={hat[0]} pitch={hat[1]}")
-        if vr_head_follower.active():
+        if motion_halted:
+            print("d-pad (head) ignored: E-STOP is on; press WALK or STAND to re-enable")
+        elif vr_head_follower.active():
             print("d-pad (head) ignored: the VR headset is steering the head")
         elif head:
             head.set_dir(*hat)
@@ -1005,6 +1014,9 @@ def poll_pad():
         print(f"sticks: left=({lx:.2f}, {ly:.2f}) right=({rx:.2f}, {ry:.2f})")
         last_axis_log_at = now
     if not sender:
+        return
+    if motion_halted:
+        sender.release()
         return
     if lx or ly:
         sender.set(*map_stick(-ly, -lx, max_mag))
@@ -1214,6 +1226,7 @@ class VrHeadFollower(threading.Thread):
         self.conn_ip = None
         self.commanded = None  # last (yaw, pitch) sent this stream
         self.retry_at = 0.0
+        self.halted = False  # set by E-STOP; cleared once the headset turns following off
 
     def update(self, follow, yaw, pitch):
         """From the headset: yaw positive left, pitch positive up, radians from straight ahead."""
@@ -1225,14 +1238,23 @@ class VrHeadFollower(threading.Thread):
             )
             self.updated_at = time.monotonic()
             self.follow = follow
+            if not follow:
+                self.halted = False
 
     def stop(self):
         with self.lock:
             self.follow = False
 
+    def halt(self):
+        """E-STOP: stop following, and stay stopped until the headset turns following off and on again."""
+        with self.lock:
+            self.follow = False
+            self.halted = True
+
     def active(self):
         with self.lock:
-            return self.follow and time.monotonic() - self.updated_at < self.STALE_AFTER
+            fresh = time.monotonic() - self.updated_at < self.STALE_AFTER
+            return self.follow and fresh and not self.halted and not motion_halted
 
     def _close(self, reason):
         if self.conn:
@@ -1296,34 +1318,51 @@ vr_head_follower = VrHeadFollower()
 vr_head_follower.start()
 
 
-def send_relay_command(command):
-    label = {"shoot": "Strong Kick", "dance": "Random Dance", "dangerous_dance": "Dangerous Dance"}[command]
+RELAY_LABELS = {
+    "shoot": "Strong Kick",
+    "dance": "Random Dance",
+    "dangerous_dance": "Dangerous Dance",
+    "estop": "Emergency Stop",
+    "diagnostics": "Passive Diagnostics",
+    "active_diagnostics": "Active Diagnostics",
+}
+RELAY_TIMEOUTS = {"active_diagnostics": 30}  # s; the head sweep takes several seconds to answer
+
+
+def relay_request(command):
+    """Send a command to the bridge's robot-action port. Always returns a dict; check its "success"."""
+    label = RELAY_LABELS[command]
     if not robot_ip:
-        print(f"{label} failed: no robot selected")
-        return None
-    if not STRONG_KICK_TOKEN:
-        print(f"{label} disabled: set NUMOTE_STRONG_KICK_TOKEN on the app and robot")
-        return None
+        error = "no robot selected"
+    elif not STRONG_KICK_TOKEN:
+        error = "set NUMOTE_STRONG_KICK_TOKEN on the app and robot"
+    else:
+        request = signed_relay_request(command)
+        try:
+            timeout = RELAY_TIMEOUTS.get(command, 5)
+            with socket.create_connection((robot_ip, STRONG_KICK_PORT), timeout=timeout) as conn:
+                conn.sendall(json.dumps(request, separators=(",", ":")).encode() + b"\n")
+                with conn.makefile("rb") as response_stream:
+                    response_line = response_stream.readline(1 << 20)  # diagnostics reports run to tens of KB
+            if not response_line:
+                raise ConnectionError("robot-action relay closed without a response")
+            response = json.loads(response_line)
+            if not isinstance(response, dict):
+                raise ValueError("robot-action relay sent an invalid response")
+        except Exception as e:
+            error = str(e)
+        else:
+            if response.get("success") is not True:
+                print(f"{label} rejected: {response.get('error', 'relay request failed')}")
+            return response
+    print(f"{label} failed: {error}")
+    return {"success": False, "error": error}
 
-    request = signed_relay_request(command)
-    try:
-        with socket.create_connection((robot_ip, STRONG_KICK_PORT), timeout=5) as conn:
-            conn.sendall(json.dumps(request, separators=(",", ":")).encode() + b"\n")
-            with conn.makefile("rb") as response_stream:
-                response_line = response_stream.readline(4097)
-        if not response_line:
-            raise ConnectionError("robot-action relay closed without a response")
-        response = json.loads(response_line)
-        succeeded = response.get("success") is True
-        if not succeeded:
-            print(f"{label} rejected: {response.get('error', 'relay request failed')}")
-    except Exception as e:
-        print(f"{label} request failed: {e}")
-        succeeded = False
 
-    if not succeeded:
-        return None
-    return response
+def send_relay_command(command):
+    """The bridge's response if it succeeded, otherwise None."""
+    response = relay_request(command)
+    return response if response.get("success") is True else None
 
 
 def send_strong_kick():
@@ -1331,6 +1370,186 @@ def send_strong_kick():
         return False
     print("Strong Kick accepted")
     return True
+
+
+def release_motion_halt():
+    """WALK or STAND after an E-STOP hands the pad and headset back. A stick still held stays ignored
+    until it has been let go, and the headset must turn following off and on again."""
+    global motion_halted, axes_armed
+    if motion_halted:
+        motion_halted = False
+        axes_armed = False
+        print("E-STOP released: controls re-enabled")
+
+
+def stand_down_behaviours():
+    """After E-STOP, turn off the agent toggles NUmote started. Returns the ones that would not turn off."""
+    failed = []
+    stop_soccer_kick()  # cancels its release timer too; falls back to leaving the soccer agent
+    for key, label, action, agent in (
+        ("chasing", "Chase", "chase_ball", SOCCER_AGENT_ID),
+        ("waving", "Wave", "wave", DEFAULT_AGENT_ID),
+    ):
+        if not state[key]:
+            continue
+        try:
+            stopped = send_action(action, 1, agent)  # 1: the toggle is on, so this turns it off
+        except Exception as e:
+            print(f"E-STOP: couldn't stop {label}: {e}")
+            stopped = False
+        if stopped:
+            state[key] = False
+        else:
+            failed.append(label)  # left showing as on, so it can be stopped again by hand
+    return failed
+
+
+async def emergency_stop():
+    """Software E-STOP: stop everything NUmote is moving, then ask the robot to release joint torque.
+
+    Not a substitute for cutting power or a hardware emergency stop."""
+    global motion_halted
+    motion_halted = True  # first, so neither the pad nor the headset can send anything new
+    vr_head_follower.halt()
+    if sender:
+        sender.release()
+    if head:
+        await asyncio.to_thread(head.emergency_stop)
+    response = await asyncio.to_thread(relay_request, "estop")
+    damped = response.get("success") is True
+    if damped:
+        state["walking"] = False
+    print(f"E-STOP: local motion stopped, damping {'on' if damped else 'FAILED: ' + response.get('error', '')}")
+    if damped:
+        notify("E-STOP: joints damping. Press WALK or STAND to re-enable controls", type="warning", timeout=8000)
+    else:
+        notify(
+            f"E-STOP: NUmote's own commands stopped, but the robot did NOT enter damping: {response.get('error')}",
+            type="negative",
+            timeout=0,
+            close_button=True,
+        )
+    if robot_ip:
+        failed = await asyncio.to_thread(stand_down_behaviours)
+        if failed:
+            notify(f"E-STOP: couldn't turn off {', '.join(failed)}", type="negative")
+
+
+def diagnostics_html(report):
+    def line(name, check):
+        return (
+            f"<div><strong>{html.escape(name.replace('_', ' ').title())}</strong>: "
+            f"<b>{html.escape(check.get('status', '?').upper())}</b> - {html.escape(str(check.get('message', '')))}</div>"
+        )
+
+    rows = [line(name, report[name]) for name in ("robot", "topics", "actuators", "battery") if name in report]
+    joints = report.get("actuators", {}).get("joints", [])
+    if joints:
+        rows.append("<h3>Joints</h3>")
+    for joint in joints:
+        motor = joint.get("motor") or {}
+        motor_details = (
+            f"; temp={motor['temperature_c']:.1f} C, tau={motor['tau_est_nm']:.3f} Nm, lost={str(motor['lost']).lower()}"
+            if motor
+            else ""
+        )
+        rows.append(
+            f"<div>{html.escape(joint['name'])}: position={joint['position_rad']:.4f} rad, "
+            f"velocity={joint['velocity_rps']:.4f} rad/s, effort={joint['effort_nm']:.3f} Nm"
+            f"{html.escape(motor_details)} [{html.escape(joint['status'].upper())}]</div>"
+        )
+    for section in ("sensors", "streams"):
+        if report.get(section):
+            rows.append(f"<h3>{section.title()}</h3>")
+            rows.extend(line(name, check) for name, check in report[section].items())
+    if report.get("issues"):
+        rows.append("<h3>Issues</h3><ul>")
+        rows.extend(f"<li>{html.escape(issue)}</li>" for issue in report["issues"])
+        rows.append("</ul>")
+    return "".join(rows)
+
+
+def show_report_dialog(title, headline, timestamp, body_html, report, filename):
+    json_text = json.dumps(report, indent=2)
+    with ui.dialog() as dialog, ui.card().classes("w-full").style("max-width: 760px"):
+        with ui.row().classes("w-full items-center justify-between"):
+            ui.label(title).classes("text-lg font-bold")
+            ui.button(icon="close", on_click=dialog.close).props("flat round dense")
+        ui.label(headline).classes("text-base font-bold")
+        ui.label(timestamp).classes("text-xs opacity-70")
+        ui.html(body_html, sanitize=False).classes("w-full")
+        ui.textarea("JSON report", value=json_text).props("readonly").classes("w-full")
+        ui.button(
+            "DOWNLOAD JSON", on_click=lambda: ui.download(json_text.encode(), filename, "application/json")
+        ).props("color=amber-8")
+    dialog.open()
+
+
+def report_filename(kind, timestamp):
+    return f"numote-{kind}-{timestamp.replace(':', '-').replace('.', '-')}.json"
+
+
+async def run_passive_diagnostics():
+    """Read the robot's health without moving anything."""
+    notify("Running passive diagnostics...")
+    response = await asyncio.to_thread(relay_request, "diagnostics")
+    if response.get("success") is not True:
+        notify(f"Passive diagnostics failed: {response.get('error')}", type="negative")
+        return
+    report = response["diagnostics"]
+    print(f"Passive diagnostics: {report['overall_status']}; issues: {report['issues'] or 'none'}")
+    show_report_dialog(
+        "Passive Robot Diagnostics",
+        f"Overall: {report['overall_status'].upper()}",
+        report["timestamp"],
+        diagnostics_html(report),
+        report,
+        report_filename("diagnostics", report["timestamp"]),
+    )
+
+
+def confirm_active_diagnostics():
+    if motion_halted:
+        notify("E-STOP is on: press WALK or STAND before running active diagnostics", type="negative")
+        return
+    with ui.dialog() as dialog, ui.card().classes("gap-3").style("max-width: 620px"):
+        ui.label("Active Servo Diagnostics").classes("text-lg font-bold")
+        ui.label(
+            "This sweeps the head yaw servo slowly, about 20 degrees each way. The robot is put into "
+            "walking mode for the test and returned to its previous mode afterwards, so it must be "
+            "powered, securely suspended, and clear of people and objects. E-STOP ends the test."
+        ).classes("text-red-4")
+        confirmed = ui.checkbox("I have suspended the robot and made the area safe")
+        with ui.row().classes("w-full justify-end gap-2"):
+            ui.button("CANCEL", on_click=dialog.close).props("flat")
+            run_button = ui.button("RUN ACTIVE TEST", on_click=lambda: run_active_diagnostics(dialog)).props(
+                "color=red-8"
+            )
+            run_button.bind_enabled_from(confirmed, "value")
+    dialog.open()
+
+
+async def run_active_diagnostics(dialog):
+    dialog.close()
+    if motion_halted:  # an E-STOP came in while the dialog was open
+        notify("E-STOP is on: active diagnostics not started", type="negative")
+        return
+    notify("Running active diagnostics: keep clear of the robot", type="warning")
+    response = await asyncio.to_thread(relay_request, "active_diagnostics")
+    timestamp = datetime.now().astimezone().isoformat()
+    report = {"timestamp": timestamp, "report_type": "active", **response}
+    passed = report.get("success") is True
+    message = report.get("message") if passed else report.get("error", "Active diagnostics failed")
+    print(f"Active diagnostics {'passed' if passed else 'failed'}: {message}")
+    show_report_dialog(
+        "Active Servo Diagnostics",
+        "Result: " + ("PASSED" if passed else "FAILED"),
+        timestamp,
+        f"<div>{html.escape(str(message))}</div>",
+        report,
+        report_filename("active-diagnostics", timestamp),
+    )
+    notify(message, type="positive" if passed else "negative")
 
 
 def confirm_bridge_with_robot(robot_ip):
@@ -1618,7 +1837,17 @@ def send_dangerous_dance():
     return send_random_dance("dangerous_dance")
 
 
+def refuse_while_halted(label):
+    """True (and tells the user) if E-STOP is on, so label must not move the robot."""
+    if motion_halted:
+        print(f"{label} ignored: E-STOP is on")
+        notify(f"E-STOP is on: press WALK or STAND before {label}", type="negative")
+    return motion_halted
+
+
 async def random_dance_from_ui():
+    if refuse_while_halted("Dance"):
+        return
     dance_name = await asyncio.to_thread(send_random_dance)
     if dance_name:
         notify(f"Playing {dance_name}")
@@ -1628,6 +1857,8 @@ async def random_dance_from_ui():
 
 async def run_robot_action(label, action, *args):
     """Run a blocking robot request off the event loop and report the outcome."""
+    if action is not toggle_robot_mode and label not in HALT_ALLOWED_ACTIONS and refuse_while_halted(label):
+        return
     try:
         succeeded = await asyncio.to_thread(action, *args)
     except Exception as e:
@@ -1747,6 +1978,7 @@ def send_robot_mode(mode: int):
     succeeded = _send_robot_request(msg, f"robot mode {mode}")
     if succeeded:
         state["walking"] = mode == 2  # only flip once the robot has the command
+        release_motion_halt()
     return succeeded
 
 
@@ -1792,6 +2024,9 @@ async def toggle_chase(notify_user: bool = True):
     # same toggle as wave, but chase_ball lives on the soccer agent
     if not robot_ip:
         report("No robot selected", "warning")
+        return
+    if not state["chasing"] and motion_halted:
+        report("E-STOP is on: press WALK or STAND before chasing", "negative")
         return
     if not state["chasing"]:
         # starting an already running agent replies just_started false, so this is safe to send every time
@@ -2062,6 +2297,8 @@ def index():
         if dance_ready != last.get("dance"):
             last["dance"] = dance_ready
             dance_item.set_visibility(dance_ready)
+            diagnostics_item.set_visibility(dance_ready)
+            active_diagnostics_item.set_visibility(dance_ready)
 
         if state["chasing"] != last.get("chasing"):
             last["chasing"] = state["chasing"]
@@ -2231,6 +2468,8 @@ def index():
 
         .amber-btn { color: #FFAE00 !important; }
         .amber-btn.btn-on { background: #FFAE00 !important; color: #1a1a1a !important; }
+        .estop-btn { background: #c10015 !important; color: #fff !important; border: 2px solid #ff4d5a !important; font-weight: 800 !important; letter-spacing: 0.05em; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+        .estop-btn:hover { background: #e00019 !important; }
         .amber-toggle { border: 1px solid #FFAE00; }
         .amber-toggle .q-btn { border-radius: 0; }
 
@@ -2389,6 +2628,10 @@ def index():
                 ):
                     action = dict(color="#FFAE00")
                     action_classes = "min-w-0 h-9 px-1 text-xs sm:flex-1 sm:min-w-24 sm:px-3 sm:text-sm"
+                    # always shown: even with no bridge, it still stops NUmote's own walking and head commands
+                    ui.button("E-STOP", color=None, on_click=emergency_stop).props(
+                        'dense aria-label="Emergency stop"'
+                    ).classes(action_classes + " estop-btn col-span-2 sm:col-span-1")
                     mode_button = (
                         ui.button(
                             text="WALK",
@@ -2435,6 +2678,12 @@ def index():
                         with ui.item(on_click=random_dance_from_ui) as dance_item:
                             ui.item_section("DANCE")
                         dance_item.set_visibility(False)  # refresh() shows it once the bridge is up
+                        with ui.item(on_click=run_passive_diagnostics) as diagnostics_item:
+                            ui.item_section("DIAGNOSTICS")
+                        with ui.item(on_click=confirm_active_diagnostics) as active_diagnostics_item:
+                            ui.item_section("ACTIVE DIAGNOSTICS")
+                        diagnostics_item.set_visibility(False)  # like DANCE, these go through the bridge
+                        active_diagnostics_item.set_visibility(False)
                     with ui.element("div").classes("col-span-2 flex items-center gap-2 sm:col-span-1 sm:flex-1"):
                         recording_button = (
                             ui.button(text="RECORD", on_click=toggle_recording_from_ui, **action)

@@ -370,6 +370,15 @@ class GrpcHead(threading.Thread):
         with self.lock:
             self.dir = (x, y)
 
+    def emergency_stop(self):
+        """Stop the head now with a direct zero command, rather than on the next loop tick."""
+        with self.lock:
+            self.dir = (0, 0)
+        try:
+            self.call(head_message(0, 0, self.yaw_field), timeout=self.timeout)
+        except Exception as e:
+            print(f"head emergency stop error: {e}")
+
     def _send(self, d):
         x, y = d
         msg = head_message(x * self.yaw_sign, y * self.pitch_sign, self.yaw_field)
