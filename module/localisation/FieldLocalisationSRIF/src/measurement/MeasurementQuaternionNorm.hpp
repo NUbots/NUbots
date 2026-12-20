@@ -65,23 +65,23 @@ namespace module::localisation::measurement {
             update_method_ = UpdateMethod::NEWTONTRUSTEIG;
         }
 
-        [[nodiscard]] virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x,
-                                                       const SystemEstimator& /*system*/) const override {
+        [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x,
+                                               const SystemEstimator& /*system*/) const override {
             return Eigen::VectorXd::Constant(1, x.segment<4>(srif::SystemLocalisation::i_quat).norm());
         }
 
-        [[nodiscard]] virtual double log_likelihood(const Eigen::VectorXd& x,
-                                                    const SystemEstimator& /*system*/) const override {
+        [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x,
+                                            const SystemEstimator& /*system*/) const override {
             return log_likelihood_impl<double>(x);
         }
 
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g,
-                                      Eigen::MatrixXd& H) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g,
+                              Eigen::MatrixXd& H) const override;
 
         /// @brief Templated log-likelihood for autodiff.
         template <typename Scalar>

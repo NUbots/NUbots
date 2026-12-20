@@ -52,13 +52,13 @@ namespace utility::gaussian_filtering::system {
         /**
          * @brief Destroy the SystemEstimator object.
          */
-        virtual ~SystemEstimator() override;
+        ~SystemEstimator() override;
 
         /**
          * @brief Predict the system state at a given time.
          * @param time The time to predict the system state for.
          */
-        virtual void predict(double time) override;
+        void predict(double time) override;
 
         gaussian::GaussianInfo<double> density;  ///< The current state density estimate.
 

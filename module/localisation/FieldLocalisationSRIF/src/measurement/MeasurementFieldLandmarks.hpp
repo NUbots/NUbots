@@ -118,17 +118,15 @@ namespace module::localisation::measurement {
                                   const FieldMap& map,
                                   const SystemLocalisation& system);
 
-        [[nodiscard]] virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x,
-                                                       const SystemEstimator& system) const override;
-        [[nodiscard]] virtual double log_likelihood(const Eigen::VectorXd& x,
-                                                    const SystemEstimator& system) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g,
-                                      Eigen::MatrixXd& H) const override;
+        [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g,
+                              Eigen::MatrixXd& H) const override;
 
         /**
          * @brief Templated log-likelihood for autodiff.
@@ -154,7 +152,7 @@ namespace module::localisation::measurement {
          * @brief MAP update, re-associating at the posterior mean and re-running the
          * optimisation from the prior if the association set changed.
          */
-        virtual void update(SystemBase& system) override;
+        void update(SystemBase& system) override;
 
         /**
          * @brief Extract the measurement ray and landmark class for a detection.

@@ -57,7 +57,7 @@ namespace utility::gaussian_filtering::measurement {
         /**
          * @brief Destroy the Measurement object.
          */
-        virtual ~Measurement() override;
+        ~Measurement() override;
 
         /**
          * @brief Simulate a measurement given a state and system.
@@ -158,7 +158,7 @@ namespace utility::gaussian_filtering::measurement {
          * @brief Update the system based on this measurement.
          * @param system The system to update.
          */
-        virtual void update(SystemBase& system) override;
+        void update(SystemBase& system) override;
 
         /**
          * @brief Enumeration of update methods.

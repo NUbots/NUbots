@@ -68,17 +68,15 @@ namespace module::localisation::measurement {
         /// @brief Standard gravity [m/s^2]
         static constexpr double STANDARD_GRAVITY = 9.80665;
 
-        [[nodiscard]] virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x,
-                                                       const SystemEstimator& system) const override;
-        [[nodiscard]] virtual double log_likelihood(const Eigen::VectorXd& x,
-                                                    const SystemEstimator& system) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g,
-                                      Eigen::MatrixXd& H) const override;
+        [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g,
+                              Eigen::MatrixXd& H) const override;
 
         /**
          * @brief Templated log-likelihood for autodiff.

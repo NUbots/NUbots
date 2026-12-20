@@ -47,7 +47,7 @@ namespace utility::gaussian_filtering::gaussian {
         /**
          * @brief Virtual destructor.
          */
-        virtual ~GaussianBase() override = default;
+        ~GaussianBase() override = default;
 
         /**
          * @brief Returns the dimension of the Gaussian distribution.

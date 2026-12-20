@@ -67,17 +67,15 @@ namespace module::localisation::measurement {
          */
         MeasurementGyroscope(double time, const Eigen::Vector3d& gyroscope, double sigma = 0.02);
 
-        [[nodiscard]] virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x,
-                                                       const SystemEstimator& system) const override;
-        [[nodiscard]] virtual double log_likelihood(const Eigen::VectorXd& x,
-                                                    const SystemEstimator& system) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g,
-                                      Eigen::MatrixXd& H) const override;
+        [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g,
+                              Eigen::MatrixXd& H) const override;
 
         /// @brief Templated log-likelihood for autodiff.
         template <typename Scalar>
@@ -118,17 +116,15 @@ namespace module::localisation::measurement {
             return MeasurementBodyVelocity(time, Eigen::Vector3d::Zero(), sigma);
         }
 
-        [[nodiscard]] virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x,
-                                                       const SystemEstimator& system) const override;
-        [[nodiscard]] virtual double log_likelihood(const Eigen::VectorXd& x,
-                                                    const SystemEstimator& system) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g,
-                                      Eigen::MatrixXd& H) const override;
+        [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g,
+                              Eigen::MatrixXd& H) const override;
 
         /// @brief Templated log-likelihood for autodiff.
         template <typename Scalar>

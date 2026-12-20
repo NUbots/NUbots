@@ -48,7 +48,7 @@ namespace utility::gaussian_filtering::gaussian {
     template <typename Scalar = double>
     class GaussianInfo : public GaussianBase<Scalar> {
     public:
-        virtual ~GaussianInfo() override = default;
+        ~GaussianInfo() override = default;
 
     protected:
         /**
@@ -199,7 +199,7 @@ namespace utility::gaussian_filtering::gaussian {
          *
          * @return The dimension of the distribution.
          */
-        [[nodiscard]] virtual Eigen::Index dim() const override {
+        [[nodiscard]] Eigen::Index dim() const override {
             return Xi_.cols();
         }
 
@@ -208,7 +208,7 @@ namespace utility::gaussian_filtering::gaussian {
          *
          * @return The mean vector of the distribution.
          */
-        [[nodiscard]] virtual Eigen::VectorX<Scalar> mean() const override {
+        [[nodiscard]] Eigen::VectorX<Scalar> mean() const override {
             // Solve Xi*mu = nu for mu
             return Xi_.template triangularView<Eigen::Upper>().solve(nu_);
         }
@@ -221,7 +221,7 @@ namespace utility::gaussian_filtering::gaussian {
          *
          * @return The upper triangular square root of the covariance matrix.
          */
-        [[nodiscard]] virtual Eigen::MatrixX<Scalar> sqrt_cov() const override {
+        [[nodiscard]] Eigen::MatrixX<Scalar> sqrt_cov() const override {
             // S = qr(Xi^{-T})
             Eigen::MatrixX<Scalar> S = Xi_.template triangularView<Eigen::Upper>().transpose().solve(
                 Eigen::MatrixX<Scalar>::Identity(Xi_.cols(), Xi_.cols()));
@@ -238,7 +238,7 @@ namespace utility::gaussian_filtering::gaussian {
          *
          * @return The covariance matrix of the distribution.
          */
-        [[nodiscard]] virtual Eigen::MatrixX<Scalar> cov() const override {
+        [[nodiscard]] Eigen::MatrixX<Scalar> cov() const override {
             const Eigen::MatrixX<Scalar>& S = sqrt_cov();
             return S.transpose() * S;
         }
@@ -251,7 +251,7 @@ namespace utility::gaussian_filtering::gaussian {
          *
          * @return The square root of the information matrix.
          */
-        [[nodiscard]] virtual Eigen::MatrixX<Scalar> sqrt_info_mat() const override {
+        [[nodiscard]] Eigen::MatrixX<Scalar> sqrt_info_mat() const override {
             return Xi_;
         }
 
@@ -402,7 +402,7 @@ namespace utility::gaussian_filtering::gaussian {
          * @param x The input vector for which to compute the log-likelihood.
          * @return The log-likelihood value.
          */
-        [[nodiscard]] virtual Scalar log(const Eigen::VectorX<Scalar>& x) const override {
+        [[nodiscard]] Scalar log(const Eigen::VectorX<Scalar>& x) const override {
             assert(x.cols() == 1);
             assert(x.size() == dim());
             using std::abs;

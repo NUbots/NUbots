@@ -148,14 +148,14 @@ namespace module::localisation::srif {
         explicit SystemLocalisation(const GaussianInfo<double>& density);
         [[nodiscard]] virtual SystemLocalisation* clone() const;
 
-        virtual void predict(double time) override;
-        virtual Eigen::VectorXd dynamics(double t,
-                                         const Eigen::VectorXd& x,
-                                         const Eigen::VectorXd& u,
-                                         Eigen::MatrixXd& J) const override;
-        [[nodiscard]] virtual Eigen::VectorXd input(double t, const Eigen::VectorXd& x) const override;
-        [[nodiscard]] virtual GaussianInfo<double> process_noise_density(double dt) const override;
-        [[nodiscard]] virtual std::vector<Eigen::Index> process_noise_index() const override;
+        void predict(double time) override;
+        Eigen::VectorXd dynamics(double t,
+                                 const Eigen::VectorXd& x,
+                                 const Eigen::VectorXd& u,
+                                 Eigen::MatrixXd& J) const override;
+        [[nodiscard]] Eigen::VectorXd input(double t, const Eigen::VectorXd& x) const override;
+        [[nodiscard]] GaussianInfo<double> process_noise_density(double dt) const override;
+        [[nodiscard]] std::vector<Eigen::Index> process_noise_index() const override;
 
         /**
          * @brief Torso pose in field frame from a state vector.
