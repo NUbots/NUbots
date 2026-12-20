@@ -79,9 +79,8 @@ namespace {
                 emit<Task>(std::make_unique<Dependency>(t.subtask_id));
             });
 
-            on<Provide<Dependency>>().then([this](const Dependency& t) {
-                events.push_back(fmt::format("dependency from subtask {}", t.subtask_id));
-            });
+            on<Provide<Dependency>>().then(
+                [](const Dependency& t) { events.push_back(fmt::format("dependency from subtask {}", t.subtask_id)); });
 
             /**************
              * TEST STEPS *

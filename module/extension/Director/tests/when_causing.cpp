@@ -59,12 +59,12 @@ namespace {
     public:
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
-            on<Provide<SimpleTask>, When<Condition, std::equal_to, Condition::ALLOW>>().then([this] {
+            on<Provide<SimpleTask>, When<Condition, std::equal_to, Condition::ALLOW>>().then([] {
                 // Task has been executed!
                 events.emplace_back("task executed");
             });
 
-            on<Provide<Helper>>().then([this] {
+            on<Provide<Helper>>().then([] {
                 // Task has been executed!
                 events.emplace_back("helper waiting");
             });

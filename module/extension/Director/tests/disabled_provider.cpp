@@ -43,11 +43,11 @@ namespace {
     public:
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
-            a_handle = on<Provide<SimpleTask>>().then([this] {  //
+            a_handle = on<Provide<SimpleTask>>().then([] {  //
                 events.emplace_back("version a");
             });
 
-            on<Provide<SimpleTask>>().then([this] {  //
+            on<Provide<SimpleTask>>().then([] {  //
                 events.emplace_back("version b");
             });
 

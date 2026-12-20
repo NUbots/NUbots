@@ -43,9 +43,9 @@ namespace {
     public:
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
-            on<Start<SimpleTask>>().then([this] { events.emplace_back("start"); });
-            on<Provide<SimpleTask>>().then([this] { events.emplace_back("provide"); });
-            on<Stop<SimpleTask>>().then([this] { events.emplace_back("stop"); });
+            on<Start<SimpleTask>>().then([] { events.emplace_back("start"); });
+            on<Provide<SimpleTask>>().then([] { events.emplace_back("provide"); });
+            on<Stop<SimpleTask>>().then([] { events.emplace_back("stop"); });
 
             /**************
              * TEST STEPS *

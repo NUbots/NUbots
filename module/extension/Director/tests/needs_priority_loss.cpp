@@ -62,16 +62,16 @@ namespace {
             });
 
             // Monitor which events run and by who
-            on<Provide<SimpleTask<1>>>().then([this](const SimpleTask<1>& t) { events.push_back("p1: " + t.msg); });
-            on<Provide<SimpleTask<2>>>().then([this](const SimpleTask<2>& t) { events.push_back("p2: " + t.msg); });
-            on<Start<SimpleTask<1>>>().then([this](const SimpleTask<1>& t) { events.push_back("start 1: " + t.msg); });
-            on<Start<SimpleTask<2>>>().then([this](const SimpleTask<2>& t) { events.push_back("start 2: " + t.msg); });
-            on<Stop<SimpleTask<1>>>().then([this](const SimpleTask<1>& t) { events.push_back("stop 1: " + t.msg); });
-            on<Stop<SimpleTask<2>>>().then([this](const SimpleTask<2>& t) { events.push_back("stop 2: " + t.msg); });
-            on<Start<ComplexTask<1>>>().then([this] { events.emplace_back("start complex 1"); });
-            on<Start<ComplexTask<2>>>().then([this] { events.emplace_back("start complex 2"); });
-            on<Stop<ComplexTask<1>>>().then([this] { events.emplace_back("stop complex 1"); });
-            on<Stop<ComplexTask<2>>>().then([this] { events.emplace_back("stop complex 2"); });
+            on<Provide<SimpleTask<1>>>().then([](const SimpleTask<1>& t) { events.push_back("p1: " + t.msg); });
+            on<Provide<SimpleTask<2>>>().then([](const SimpleTask<2>& t) { events.push_back("p2: " + t.msg); });
+            on<Start<SimpleTask<1>>>().then([](const SimpleTask<1>& t) { events.push_back("start 1: " + t.msg); });
+            on<Start<SimpleTask<2>>>().then([](const SimpleTask<2>& t) { events.push_back("start 2: " + t.msg); });
+            on<Stop<SimpleTask<1>>>().then([](const SimpleTask<1>& t) { events.push_back("stop 1: " + t.msg); });
+            on<Stop<SimpleTask<2>>>().then([](const SimpleTask<2>& t) { events.push_back("stop 2: " + t.msg); });
+            on<Start<ComplexTask<1>>>().then([] { events.emplace_back("start complex 1"); });
+            on<Start<ComplexTask<2>>>().then([] { events.emplace_back("start complex 2"); });
+            on<Stop<ComplexTask<1>>>().then([] { events.emplace_back("stop complex 1"); });
+            on<Stop<ComplexTask<2>>>().then([] { events.emplace_back("stop complex 2"); });
 
             /**************
              * TEST STEPS *

@@ -56,10 +56,10 @@ namespace {
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
             // Store the tasks we are given to run
-            on<Provide<SimpleTask<1>>>().then([this](const SimpleTask<1>& t) {  //
+            on<Provide<SimpleTask<1>>>().then([](const SimpleTask<1>& t) {  //
                 events.push_back("simple task 1 from " + t.msg);
             });
-            on<Provide<SimpleTask<2>>>().then([this](const SimpleTask<2>& t) {  //
+            on<Provide<SimpleTask<2>>>().then([](const SimpleTask<2>& t) {  //
                 events.push_back("simple task 2 from " + t.msg);
             });
 

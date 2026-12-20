@@ -68,10 +68,10 @@ namespace {
 
             // These will alternate on and off depending on the state of simple task
             // Some of the time the providers won't be active and shouldn't be able to run
-            on<Provide<DependentTask<1>>, Trigger<TriggerTest>>().then([this](const DependentTask<1>& d) {  //
+            on<Provide<DependentTask<1>>, Trigger<TriggerTest>>().then([](const DependentTask<1>& d) {  //
                 events.push_back("A: " + std::to_string(d.id));
             });
-            on<Provide<DependentTask<2>>, Trigger<TriggerTest>>().then([this](const DependentTask<2>& d) {  //
+            on<Provide<DependentTask<2>>, Trigger<TriggerTest>>().then([](const DependentTask<2>& d) {  //
                 events.push_back("B: " + std::to_string(d.id));
             });
 

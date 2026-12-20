@@ -54,7 +54,7 @@ namespace {
                 events.push_back("emitting tasks from complex: " + task.msg);
                 emit<Task>(std::make_unique<SimpleTask>(task.msg));
             });
-            on<Provide<SimpleTask>>().then([this](const SimpleTask& t) { events.push_back(t.msg); });
+            on<Provide<SimpleTask>>().then([](const SimpleTask& t) { events.push_back(t.msg); });
 
             /**************
              * TEST STEPS *

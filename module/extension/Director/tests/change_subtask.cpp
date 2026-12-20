@@ -68,7 +68,7 @@ namespace {
                 emit<Task>(std::make_unique<SubTask<2>>("from subtask 1"));
             });
 
-            on<Provide<SubTask<2>>>().then([this](const SubTask<2>& t) {  //
+            on<Provide<SubTask<2>>>().then([](const SubTask<2>& t) {  //
                 events.push_back("subtask 2 " + t.msg);
             });
 

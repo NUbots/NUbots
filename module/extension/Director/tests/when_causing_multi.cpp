@@ -72,21 +72,21 @@ namespace {
             });
 
 
-            on<Provide<Subtask<1>>, When<Condition<1>, std::equal_to, Condition<1>::ALLOW>>().then([this] {  //
+            on<Provide<Subtask<1>>, When<Condition<1>, std::equal_to, Condition<1>::ALLOW>>().then([] {  //
                 events.emplace_back("subtask 1 executed");
             });
-            on<Provide<Subtask<2>>, When<Condition<2>, std::equal_to, Condition<2>::ALLOW>>().then([this] {  //
+            on<Provide<Subtask<2>>, When<Condition<2>, std::equal_to, Condition<2>::ALLOW>>().then([] {  //
                 events.emplace_back("subtask 1 executed");
             });
 
 
-            on<Provide<Helper<1>>>().then([this] { events.emplace_back("helper 1 waiting"); });
+            on<Provide<Helper<1>>>().then([] { events.emplace_back("helper 1 waiting"); });
             on<Provide<Helper<1>>, Causing<Condition<1>, Condition<1>::ALLOW>>().then([this] {
                 events.emplace_back("helper 1 causing allow 1");
                 emit(std::make_unique<Condition<1>>(Condition<1>::ALLOW));
             });
 
-            on<Provide<Helper<2>>>().then([this] { events.emplace_back("helper 2 waiting"); });
+            on<Provide<Helper<2>>>().then([] { events.emplace_back("helper 2 waiting"); });
             on<Provide<Helper<2>>, Causing<Condition<2>, Condition<2>::ALLOW>>().then([this] {
                 events.emplace_back("helper 2 causing allow 2");
                 emit(std::make_unique<Condition<2>>(Condition<2>::ALLOW));

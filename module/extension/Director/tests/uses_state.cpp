@@ -69,7 +69,7 @@ namespace {
                 emit<Task>(std::make_unique<SubTask>());
             });
 
-            on<Provide<SubTask>>().then([this] { events.emplace_back("subtask executed"); });
+            on<Provide<SubTask>>().then([] { events.emplace_back("subtask executed"); });
 
             /**************
              * TEST STEPS *

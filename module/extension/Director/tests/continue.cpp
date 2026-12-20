@@ -81,7 +81,7 @@ namespace {
 
             // These will alternate on and off depending on the state of simple task
             // Some of the time the providers won't be active and shouldn't be able to run
-            on<Provide<DependentTask>, Trigger<TriggerTest>>().then([this](const DependentTask& d) {  //
+            on<Provide<DependentTask>, Trigger<TriggerTest>>().then([](const DependentTask& d) {  //
                 events.push_back("dependent run with " + std::to_string(d.id));
             });
 

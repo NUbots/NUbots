@@ -53,7 +53,7 @@ namespace {
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
             // Store the tasks we are given to run
-            on<Provide<SimpleTask>>().then([this](const SimpleTask& t) { events.push_back(t.msg); });
+            on<Provide<SimpleTask>>().then([](const SimpleTask& t) { events.push_back(t.msg); });
 
             // Unique providers to be siblings of each other in terms of priority
             on<Provide<UniqueProvider<1>>>().then([this](const UniqueProvider<1>& t) {  //

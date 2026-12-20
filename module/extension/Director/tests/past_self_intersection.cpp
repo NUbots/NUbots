@@ -76,7 +76,7 @@ namespace {
                 emit<Task>(std::make_unique<CommonDependency>("from subtask 2"));
             });
 
-            on<Provide<CommonDependency>>().then([this](const CommonDependency& t) {  //
+            on<Provide<CommonDependency>>().then([](const CommonDependency& t) {  //
                 events.push_back("running common dependency from " + t.msg);
             });
 

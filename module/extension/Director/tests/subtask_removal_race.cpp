@@ -51,7 +51,7 @@ namespace {
             });
 
             // Subtask 1 simply records its execution
-            on<Provide<Subtask1>>().then([this] { events.emplace_back("subtask1 executed"); });
+            on<Provide<Subtask1>>().then([] { events.emplace_back("subtask1 executed"); });
 
             // When Subtask 1 is stopped it tries to re-add Subtask 2 (this used to break removal)
             on<Stop<Subtask1>>().then([this] {
@@ -60,7 +60,7 @@ namespace {
             });
 
             // Subtask 2 only runs when Ping is emitted so we can check if it is still alive
-            on<Provide<Subtask2>, Trigger<Ping>>().then([this] { events.emplace_back("subtask2 executed"); });
+            on<Provide<Subtask2>, Trigger<Ping>>().then([] { events.emplace_back("subtask2 executed"); });
 
             /**************
              * TEST STEPS *

@@ -316,7 +316,7 @@ namespace extension::behaviour {
                                      ? RunState::RUNNING
                                      : (std::any_of(group_info->watchers.begin(),
                                                     group_info->watchers.end(),
-                                                    [&t](const auto& watcher) { return watcher.root; })
+                                                    [](const auto& watcher) { return watcher.root; })
                                             ? RunState::QUEUED
                                             : RunState::NO_TASK);
 

@@ -52,8 +52,8 @@ namespace {
     public:
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
-            on<Provide<SimpleTask<0>>>().then([this](const SimpleTask<0>& t) { events.push_back(t.msg); });
-            on<Provide<SimpleTask<1>>>().then([this](const SimpleTask<1>& t) { events.push_back(t.msg); });
+            on<Provide<SimpleTask<0>>>().then([](const SimpleTask<0>& t) { events.push_back(t.msg); });
+            on<Provide<SimpleTask<1>>>().then([](const SimpleTask<1>& t) { events.push_back(t.msg); });
 
             on<Provide<ComplexTask>>().then([this](const ComplexTask& t) {
                 events.push_back("emitting tasks from complex " + t.msg);

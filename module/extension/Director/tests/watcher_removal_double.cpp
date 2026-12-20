@@ -60,7 +60,7 @@ namespace {
             on<Provide<SubTask>, Needs<SubSubTask>>().then(
                 [this](const SubTask& t) { emit<Task>(std::make_unique<SubSubTask>(t.msg)); });
 
-            on<Provide<SubSubTask>>().then([this](const SubSubTask& t) { events.push_back(t.msg); });
+            on<Provide<SubSubTask>>().then([](const SubSubTask& t) { events.push_back(t.msg); });
 
             on<Provide<SecondaryTask>, Needs<SubTask>>().then(
                 [this] { emit<Task>(std::make_unique<SubTask>("secondary task")); });
