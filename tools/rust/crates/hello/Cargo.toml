@@ -1,0 +1,11 @@
+[package]
+name = "hello"
+version = "0.1.0"
+description = "Example Rust tool showing the environment it runs in"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true

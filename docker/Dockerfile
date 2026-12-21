@@ -452,6 +452,21 @@ RUN pip3 install uv==0.7.2
 ENV UV_CACHE_DIR=/home/booster/python/uv-cache
 ENV UV_PROJECT_ENVIRONMENT=/home/booster/python/.venv
 
+# Rust toolchain for the tools in tools/rust (run with `./b rust <tool>`)
+# The toolchain is installed read-only in /usr/local; the cargo registry cache and build output live on the build
+# volume so they persist between containers
+ARG rust_version=1.100.1
+ENV RUSTUP_HOME=/usr/local/rustup
+ENV PATH=/usr/local/cargo/bin:$PATH
+RUN wget -nv https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init -O /tmp/rustup-init \
+    && chmod +x /tmp/rustup-init \
+    && CARGO_HOME=/usr/local/cargo /tmp/rustup-init -y --no-modify-path --profile minimal \
+    --default-toolchain ${rust_version} --component rustfmt,clippy \
+    && rm /tmp/rustup-init \
+    && chmod -R a+rX /usr/local/rustup /usr/local/cargo
+ENV CARGO_HOME=/home/booster/build/cargo
+ENV CARGO_TARGET_DIR=/home/booster/build/cargo-target
+
 # Enable all the driver capabilities so we can use OpenCL in the container
 ENV NVIDIA_VISIBLE_DEVICES=all
 ENV NVIDIA_DRIVER_CAPABILITIES=all
