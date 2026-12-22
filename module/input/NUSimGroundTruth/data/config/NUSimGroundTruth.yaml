@@ -20,3 +20,6 @@ timeout: 0.5
 # While ground truth is on but missing, repeat the warning this often (seconds). Ground truth that has never arrived is
 # first reported this long after startup
 warning_period: 5.0
+
+# Log the true robot and ball positions as GTPROBE lines at 10 Hz, for analysing a run
+log_probe: false
