@@ -538,6 +538,30 @@ TEST_CASE("A direct restart near the goal is shot, a throw-in there is passed", 
     REQUIRE(d.pass_target == 4);
 }
 
+TEST_CASE("A penalty is one kick from standing at the side the keeper leaves open", "[PlayBall]") {
+    // Not yet at the ball: walked up to behind it, never dribbled
+    World w = world_with_ball(Vec2(-1.0, 0), M_PI, Vec2(-2.5, 0));
+    w.teammates.push_back({4, Vec2(-1.0, 2.5)});
+    w.opponents.push_back(Vec2(-4.4, 0.4));
+    w.restart = World::Restart::PENALTY;
+    Logic logic;
+    Decision d = logic.tick(w, 0.04);
+    REQUIRE(d.phase == Phase::APPROACH);
+    REQUIRE(d.walk_position.x() > w.ball.x());
+    REQUIRE(d.pass_target == 0);
+    // Behind the ball, facing where it is to go: stands first, then shoots
+    const double face = d.walk_heading;
+    w.yaw             = face;
+    w.robot           = w.ball - 0.25 * Vec2(std::cos(face), std::sin(face));
+    d                 = run(logic, w, 0.5 * logic.config().kick_stand_time);
+    REQUIRE(d.phase == Phase::APPROACH);
+    REQUIRE((d.walk_position - w.robot).norm() == Approx(0.0).margin(1e-9));
+    d = run(logic, w, logic.config().kick_stand_time);
+    REQUIRE(d.phase == Phase::KICK);
+    REQUIRE(d.shot);
+    REQUIRE(d.command_field.y() < 0.0);
+}
+
 TEST_CASE("Told a pass is coming, the robot faces the ball, then waits ready in the receive policy", "[PlayBall]") {
     Logic logic;
     // The ball 3 m away at the passer's feet; this robot faces away from it

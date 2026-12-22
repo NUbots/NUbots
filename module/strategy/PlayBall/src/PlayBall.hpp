@@ -27,6 +27,7 @@
 #ifndef MODULE_STRATEGY_PLAYBALL_HPP
 #define MODULE_STRATEGY_PLAYBALL_HPP
 
+#include <atomic>
 #include <nuclear>
 
 #include "play_ball.hpp"
@@ -80,6 +81,9 @@ namespace module::strategy {
         message::input::GameState::Mode::Value taken_mode = message::input::GameState::Mode::UNKNOWN_MODE;
         /// The mode the restart under way was called in
         message::input::GameState::Mode::Value restart_mode = message::input::GameState::Mode::UNKNOWN_MODE;
+        /// Play has stopped since the last step. Noted apart from the steps, as they only run while this robot is the
+        /// one going to the ball: the taker of the last restart may not be running while play is stopped
+        std::atomic<bool> play_stopped{false};
         /// Receiver last logged as aimed at
         unsigned int last_aiming_at = 0;
         /// Passer last logged as ready for

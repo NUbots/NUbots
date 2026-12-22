@@ -181,6 +181,7 @@ namespace module::strategy {
             cfg.restart_dribble_radius  = rs["dribble_radius"].as<double>();
             c.restart_min_distance      = rs["min_distance"].as<double>();
             c.restart_max_wait          = rs["max_wait"].as<double>();
+            c.penalty_patience          = rs["penalty_patience"].as<double>();
             c.other_touch_distance      = rs["other_touch_distance"].as<double>();
             c.no_touch_timeout          = rs["no_touch_timeout"].as<double>();
 
@@ -244,6 +245,12 @@ namespace module::strategy {
             logic.configure(c);
         });
 
+        on<Trigger<GameState>>().then([this](const GameState& game_state) {
+            if (game_state.phase != GameState::Phase::PLAYING) {
+                play_stopped = true;
+            }
+        });
+
         on<Start<PlayBallTask>>().then([this] {
             logic.reset();
             last_step.reset();
@@ -301,9 +308,14 @@ namespace module::strategy {
                     const Mode::Value mode = game_state != nullptr ? game_state->mode.value : Mode::UNKNOWN_MODE;
                     const bool set_play    = mode == Mode::DIRECT_FREEKICK || mode == Mode::INDIRECT_FREEKICK
                                           || mode == Mode::CORNER_KICK || mode == Mode::GOAL_KICK
-                                          || mode == Mode::THROW_IN;
+                                          || mode == Mode::THROW_IN || mode == Mode::PENALTYKICK;
                     using Restart = play_ball::World::Restart;
-                    // A set play is taken once: the mode can outlast the kick
+                    // A set play is taken once: the mode can outlast the kick. Once play has stopped it is another one,
+                    // such as a penalty taken again
+                    if (play_stopped.exchange(false) || !playing) {
+                        restart    = Restart::NONE;
+                        taken_mode = Mode::UNKNOWN_MODE;
+                    }
                     if (mode == Mode::NORMAL) {
                         taken_mode = Mode::UNKNOWN_MODE;
                     }
@@ -317,10 +329,12 @@ namespace module::strategy {
                             restart = Restart::KICK_OFF;
                         }
                         else if (set_play) {
-                            restart = mode == Mode::INDIRECT_FREEKICK || mode == Mode::THROW_IN ? Restart::INDIRECT
-                                                                                                : Restart::DIRECT;
+                            restart = mode == Mode::PENALTYKICK                                   ? Restart::PENALTY
+                                      : mode == Mode::INDIRECT_FREEKICK || mode == Mode::THROW_IN ? Restart::INDIRECT
+                                                                                                  : Restart::DIRECT;
                         }
                         restart_spot = w.ball;
+                        restart_age  = 0.0;
                     }
                     // A direct restart is over once the ball leaves its spot. A kick-off or indirect one is not
                     // over until it is kicked, another robot touches it, or it is dribbled well away: no goal can
@@ -332,7 +346,7 @@ namespace module::strategy {
                         restart_spot = w.ball;
                     }
                     const double moved = (w.ball - restart_spot).norm();
-                    if (restart == Restart::DIRECT) {
+                    if (restart == Restart::DIRECT || restart == Restart::PENALTY) {
                         restart_over = restart_over || moved > cfg.restart_ball_radius;
                     }
                     else if (restart != Restart::NONE) {
@@ -392,7 +406,7 @@ namespace module::strategy {
                     last_waiting = decision.waiting;
                 }
                 if (w.restart != last_restart) {
-                    const char* names[] = {"none", "kick-off", "indirect", "direct"};
+                    const char* names[] = {"none", "kick-off", "indirect", "direct", "penalty"};
                     log<INFO>(
                         fmt::format("Restart {} (our_kick_off {}, phase {}, mode {}, ball {:.2f} m from centre, "
                                     "{} teammates, {} opponents)",

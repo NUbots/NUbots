@@ -255,6 +255,9 @@ namespace module::strategy::play_ball {
         /// for no_touch_timeout.
         double restart_min_distance = 1.5;
         double restart_max_wait     = 4.0;
+        /// Our penalty is one kick from standing, once the ball is well placed, or after this long at the ball (s) from
+        /// wherever it can be kicked
+        double penalty_patience = 5.0;
         /// How much likelier (chance of arriving) a pass to another teammate must be to change receiver
         double restart_switch_margin = 0.25;
         /// The receiver is told of the pass once the kicker is this near the ball. Told sooner, it would stop where it
@@ -358,7 +361,7 @@ namespace module::strategy::play_ball {
         /// The teammate about to pass to this robot (0: none): it gets ready to receive instead of going to the ball
         unsigned int expect_from = 0;
         /// Our restart under way, the ball not yet played
-        enum class Restart { NONE, KICK_OFF, INDIRECT, DIRECT } restart = Restart::NONE;
+        enum class Restart { NONE, KICK_OFF, INDIRECT, DIRECT, PENALTY } restart = Restart::NONE;
 
         /// Centre of the goal we attack
         [[nodiscard]] Vec2 goal() const {
@@ -451,6 +454,7 @@ namespace module::strategy::play_ball {
             restart_mate  = 0;
             restart_time  = 0.0;
             stand_time    = 0.0;
+            penalty_aim.reset();
             dribble_heading.reset();
         }
 
@@ -902,7 +906,7 @@ namespace module::strategy::play_ball {
         /// straight to (the likeliest to get it, at least restart_min_distance from the ball; the one already chosen
         /// unless another is clearly likelier), or 0 for none
         [[nodiscard]] unsigned int direct_restart_target(const World& w) const {
-            if (w.restart == World::Restart::NONE
+            if (w.restart == World::Restart::NONE || w.restart == World::Restart::PENALTY
                 || (w.restart == World::Restart::DIRECT
                     && eval::best_shot(w.ball, w.opponents, model(w)).probability >= cfg.shot_take)
                 || no_touch) {
@@ -954,6 +958,31 @@ namespace module::strategy::play_ball {
                     restart_time = w.restart == World::Restart::NONE                   ? 0.0
                                    : w.ball_distance() < cfg.restart_announce_distance ? restart_time + dt
                                                                                        : restart_time;
+                    // Our penalty: one kick at the goal from standing, lined up on the corner chosen on the way
+                    if (w.restart != World::Restart::PENALTY) {
+                        penalty_aim.reset();
+                    }
+                    else {
+                        if (!penalty_aim) {
+                            penalty_aim = eval::best_shot(w.ball, w.opponents, model(w)).aim;
+                        }
+                        const Vec2 d     = *penalty_aim - w.ball;
+                        const bool lined = std::abs(wrap(bearing(d) - w.yaw)) < cfg.shot_aim_tolerance;
+                        // (after penalty_patience, from wherever it can be kicked)
+                        const bool placed = well_placed(w) || (restart_time > cfg.penalty_patience && kickable(w));
+                        stand_time        = lined && placed ? stand_time + dt : 0.0;
+                        if (stand_time >= cfg.kick_stand_time) {
+                            Choice c{};
+                            c.kind          = Choice::Kind::SHOOT;
+                            c.shoot_value   = eval::best_shot(w.ball, w.opponents, model(w)).probability;
+                            c.kick_velocity = d.normalized() * model(w).shot_speed;
+                            c.shot_velocity = c.kick_velocity;
+                            kick_choice     = c;
+                            kick_restart    = true;
+                            enter(Phase::KICK);
+                        }
+                        break;
+                    }
                     restart_mate = direct_restart_target(w);
                     if (restart_mate != 0) {
                         const auto mate = std::find_if(w.teammates.begin(), w.teammates.end(), [&](const Teammate& t) {
@@ -1287,6 +1316,14 @@ namespace module::strategy::play_ball {
                         out.waiting       = true;
                         break;
                     }
+                    if (penalty_aim) {
+                        // Walking up behind the ball on the line to the corner, then standing, ready to kick
+                        const double face = bearing(*penalty_aim - w.ball);
+                        out.walk_position =
+                            stand_time > 0.0 ? w.robot : round_ball(w, w.ball - cfg.approach_offset * heading(face));
+                        out.walk_heading = stand_time > 0.0 ? w.yaw : face;
+                        break;
+                    }
                     if (restart_mate != 0) {
                         // Walking up behind the ball on the line to the receiver, which is told of the pass
                         const auto mate = std::find_if(w.teammates.begin(), w.teammates.end(), [&](const Teammate& t) {
@@ -1482,6 +1519,8 @@ namespace module::strategy::play_ball {
         /// been on
         unsigned int restart_mate = 0;
         double restart_time       = 0.0;
+        /// APPROACH: where in the goal our penalty is aimed
+        std::optional<Vec2> penalty_aim{};
         /// How long it has been turning to face the ball for an announced pass
         double facing_time = 0.0;
     };

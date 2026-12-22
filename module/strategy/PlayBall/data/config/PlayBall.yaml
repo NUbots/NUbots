@@ -172,6 +172,9 @@ restart:
   dribble_radius: 2.0 # m
   min_distance: 1.5 # m: the receive policy was trained on passes from this far
   max_wait: 4.0 # s
+  # Our penalty is one kick at the goal from standing, once the ball is well placed (kick.good_*), or after this long at
+  # the ball from wherever it can be kicked. In NUSim 10 of 12 went straight in this way, 1 of 8 when dribbled as in open play
+  penalty_patience: 5.0 # s
   other_touch_distance: 0.4 # m
   no_touch_timeout: 10.0 # s
   # How much likelier (chance of arriving) a pass to another teammate must be to change receiver

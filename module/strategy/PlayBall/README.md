@@ -60,6 +60,7 @@ give the other team (`decide`):
   would close the robot down before that, or it is otherwise worth clearly more, and it is likely enough to work. The
   options are compared by the measured chances in the config. The policy can only send the ball within 90° of where the
   pass came from. Chosen, it is kept to, and the teammate it goes to is told as for any pass.
+- **Penalties**: ours is one kick at the goal from standing, lined up on the corner with the most room from the keeper.
 - **Restarts**: our kick-off, throw-in, corner, goal kick and free kick are one scripted kick (`restart`), following
   the HSL rules. From a kick-off or indirect restart the ball is passed straight away: the kicker
   walks up behind the ball lined up on the teammate at least `restart.min_distance` away that it is likeliest to reach,
