@@ -1,0 +1,4 @@
+# Walk, KickWalk and the get-up provider share the CUSTOM serial joint channel.
+firmware_soccer_mode: false
+# Leave the robot in PREP until the operator starts the match role.
+operator_start: true

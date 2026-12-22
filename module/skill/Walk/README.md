@@ -13,7 +13,7 @@ mujoco_playground policy, NUSim only) are legacy alternatives. A role should inc
 
 Include this module in a role with `actuation::Servos` and emit a `message::skill::Walk` Task.
 
-The `nusim/bracerecovery` role selects a walk actor with a learned hand brace. With `recovery_handoff` enabled, Walk resets its history after a get-up and blends its body targets from the last serial command. [Role configuration, model provenance and walking-push replay](../SimK1GetUp/README.md)
+The `k1/robocup`, `nusim/robocup`, `nusim/behaviour` and `nusim/bracerecovery` roles select a walk actor with a learned hand brace. With `recovery_handoff` enabled, Walk resets its history after a get-up and blends its body targets from the last driven serial command. With `external_mode_control`, Soccer owns the PREP/CUSTOM transition and Walk supplies a zero command during the handoff to PREP. [Role configuration, model provenance and walking-push replay](../SimK1GetUp/README.md)
 
 ## Consumes
 

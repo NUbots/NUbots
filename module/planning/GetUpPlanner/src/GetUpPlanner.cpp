@@ -91,6 +91,7 @@ namespace module::planning {
                     }
                 }
                 auto task       = std::make_unique<GetUp>();
+                task->settled   = wait_for_settle;
                 task->face_down = wait_for_settle && gravity.x() > 0.44;
                 settled_since.reset();
                 emit<Task>(std::move(task));

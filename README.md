@@ -34,7 +34,7 @@ We also have generated documentation from the code available at [codedocs](https
 ./b configure -i # This runs CCMake, a TUI interface for CMake that lets you choose which roles to build for and which build type to use (Release, Debug, etc.)
 ```
 
-The important role for a game will be `ROLE_robocup`; make sure that role remains ON and disable any others.
+Select `ROLE_robocup` for firmware motion or `ROLE_k1-robocup` for the K1 player with learned bracing and settled get-up. Run the latter as `./k1/robocup` from the robot’s install root. [Policy setup, controls and simulation results](module/skill/SimK1GetUp/README.md)
 
 4. Build the code
 

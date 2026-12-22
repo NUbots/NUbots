@@ -39,12 +39,8 @@
 
 namespace module::skill {
 
-    /// Runs the mujoco_playground K1Getup fall-recovery policy (72-obs / 22-action ONNX)
-    /// at 50 Hz and streams joint targets to the platform as BoosterLowCmd, the same
-    /// low-level path skill::SimK1Walk uses. NUSim's counterpart to skill::GetUp, whose
-    /// GetUpWithMode() RPC NUSim ignores. Unlike the walk policy, actions are offsets on the
-    /// *current* joint configuration (the Go1Getup convention the task was trained with), and
-    /// the policy owns the head.
+    /// Serial K1 recovery provider for CUSTOM mode. The original module name is retained
+    /// for existing NUSim roles. The match roles use the same DDS inputs and servo output.
     class SimK1GetUp : public ::extension::behaviour::BehaviourReactor {
     public:
         static constexpr std::size_t JOINT_COUNT = 22;  // SDK JointIndexK1 serial order
@@ -55,6 +51,7 @@ namespace module::skill {
     private:
         struct Config {
             std::string model_path;
+            std::chrono::duration<double> recovery_timeout{12.0};
             /// Inference device: "cpu", or "gpu" for ONNX Runtime's TensorRT EP (fp16). gpu falls
             /// back to cpu when it cannot load (no CUDA device, driver mismatch, ...).
             std::string device = "cpu";
@@ -79,10 +76,14 @@ namespace module::skill {
         bool model_loaded = false;
         std::unique_ptr<utility::onnx::ONNXRuntime> forward_model;
         using Joints = std::array<double, JOINT_COUNT>;
+        void send_targets(const Joints& targets, const Joints& kp, const Joints& kd);
+        void damp(const char* reason);
         Joints forward_kp{}, forward_kd{}, lower{}, upper{}, last_sent{}, anchor{}, previous_target{};
         NUClear::clock::time_point last_sent_at{}, phase_start{};
-        bool have_command       = false;
-        bool first_forward_tick = true;
+        bool have_command = false;
+        bool first_tick   = true;
+        bool holding      = false;
+        bool completed    = false;
         /// Blend from the last executed walk target into the torque-matched B-Human policy.
         Joints forward_targets(const Joints& q,
                                const Joints& dq,

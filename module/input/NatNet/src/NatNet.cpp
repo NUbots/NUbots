@@ -37,6 +37,8 @@
 
 #include "extension/Configuration.hpp"
 
+#include "utility/network/remote_address.hpp"
+
 namespace module::input {
 
     using extension::Configuration;
@@ -76,7 +78,7 @@ namespace module::input {
                     on<UDP::Broadcast>(cfg.data_port).then("NatNet Data", [this](const UDP::Packet& packet) {
                         // Test if we are "connected" to this remote
                         // And if we are we can use the data
-                        std::string address = packet.remote.address().first;
+                        std::string address = utility::network::remote_address(packet.remote);
                         if (remote == address && version != 0) {
                             process(packet.payload);
                         }

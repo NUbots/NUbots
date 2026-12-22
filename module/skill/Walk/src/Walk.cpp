@@ -42,6 +42,7 @@
 #include "extension/Configuration.hpp"
 
 #include "message/actuation/Servos.hpp"
+#include "message/behaviour/state/MotionPolicyStatus.hpp"
 #include "message/behaviour/state/Stability.hpp"
 #include "message/behaviour/state/WalkState.hpp"
 #include "message/booster/BoosterHeadRot.hpp"
@@ -61,6 +62,7 @@ namespace module::skill {
 
     using message::actuation::Servos;
     using message::behaviour::state::Stability;
+    using message::behaviour::state::WalkPolicyReady;
     using message::behaviour::state::WalkState;
     using message::booster::BoosterHeadRot;
     using message::booster::BoosterLowCmd;
@@ -151,6 +153,7 @@ namespace module::skill {
             cfg.model_path             = config["model_path"].as<std::string>();
             cfg.device                 = config["device"].as<std::string>();
             cfg.history_window         = config["history_window"].as<std::size_t>();
+            cfg.external_mode_control  = config["external_mode_control"].as<bool>(false);
             cfg.recovery_handoff       = config["recovery_handoff"].as<bool>(false);
             cfg.handoff_blend          = config["handoff_blend"].as<double>();
             cfg.head_policy_controlled = config["head"]["policy_controlled"].as<bool>();
@@ -194,6 +197,7 @@ namespace module::skill {
             last_action.assign(cfg.policy_joints.size(), 0.0f);
             reset_policy_state();
             load_model();
+            emit(std::make_unique<WalkPolicyReady>(model_loaded));
 
             emit(std::make_unique<Stability>(Stability::UNKNOWN));
         });
@@ -202,6 +206,13 @@ namespace module::skill {
             if (!cfg.recovery_handoff || low.cmd_type != BoosterLowCmd::CmdType::SERIAL
                 || low.motor_cmd.size() != JOINT_COUNT)
                 return;
+            // A damping command has no position target. Re-anchor on measurements when walking resumes.
+            if (std::any_of(low.motor_cmd.begin() + 2, low.motor_cmd.end(), [](const auto& m) {
+                    return !(m.kp > 0.0f) || !std::isfinite(m.q);
+                })) {
+                have_sent_target = false;
+                return;
+            }
             for (std::size_t j = 0; j < JOINT_COUNT; ++j)
                 latest_target[j] = low.motor_cmd[j].q;
             latest_target_time = NUClear::clock::now();
@@ -212,7 +223,10 @@ namespace module::skill {
                 recovery_pending = true;
         });
 
-        // Cached rather than a With<>, as BoosterModeState is not emitted in NUSim
+        on<Trigger<BoosterMode>, Sync<Walk>>().then(
+            [this](const BoosterMode& mode) { requested_mode = int(mode.mode); });
+
+        // Legacy walk roles can run without an initial mode report.
         on<Trigger<BoosterModeState>, Sync<Walk>>().then([this](const BoosterModeState& state) {  //
             last_mode = int(state.mode);
         });
@@ -234,9 +248,11 @@ namespace module::skill {
             walk_since = NUClear::clock::now();
 
             // Low-level joint commands are only honoured in CUSTOM mode
-            auto mode  = std::make_unique<BoosterMode>();
-            mode->mode = K1Mode::CUSTOM;
-            emit(std::move(mode));
+            if (!cfg.external_mode_control) {
+                auto mode  = std::make_unique<BoosterMode>();
+                mode->mode = K1Mode::CUSTOM;
+                emit(std::move(mode));
+            }
 
             emit(std::make_unique<WalkState>(WalkState::State::STOPPED, Eigen::Vector3d::Zero()));
             last_walk_state   = int(WalkState::State::STOPPED);
@@ -289,16 +305,26 @@ namespace module::skill {
 
                 // Re-request CUSTOM until the robot reports it, as the Walk task can start before the
                 // model has loaded, in which case Start<WalkTask> did not request it
-                if (last_mode != int(K1Mode::CUSTOM) && NUClear::clock::now() - last_mode_request > MODE_RETRY_PERIOD) {
+                if (!cfg.external_mode_control && last_mode != int(K1Mode::CUSTOM)
+                    && NUClear::clock::now() - last_mode_request > MODE_RETRY_PERIOD) {
                     last_mode_request = NUClear::clock::now();
                     auto mode         = std::make_unique<BoosterMode>();
                     mode->mode        = K1Mode::CUSTOM;
                     emit(std::move(mode));
                 }
 
+                // Keep balance with a zero velocity command during the firmware's delayed PREP transition.
+                // Once the operator leaves CUSTOM the policy yields until Soccer explicitly restarts it.
+                const bool settling_to_prep = cfg.external_mode_control && requested_mode == int(K1Mode::PREP);
+                if (cfg.external_mode_control
+                    && (last_mode != int(K1Mode::CUSTOM)
+                        || (!settling_to_prep && requested_mode != int(K1Mode::CUSTOM)))) {
+                    return;
+                }
+
                 // The policy has no kick, so emulate one as a velocity burst held for kick_duration
-                Eigen::Vector3d cmd = walk.velocity_target;
-                if (walk.kick) {
+                Eigen::Vector3d cmd = settling_to_prep ? Eigen::Vector3d::Zero() : walk.velocity_target;
+                if (walk.kick && !settling_to_prep) {
                     if (NUClear::clock::now() - kick_start_time > cfg.kick_duration) {
                         log<INFO>("Walk in-walk kick complete");
                         emit<Task>(std::make_unique<Done>());
@@ -409,6 +435,12 @@ namespace module::skill {
 
                 // Inference
                 const std::vector<float> action = onnx_rt->infer(input);
+                if (action.size() != last_action.size()
+                    || !std::all_of(action.begin(), action.end(), [](float v) { return std::isfinite(v); })) {
+                    log<ERROR>("Invalid walk policy output");
+                    reset_policy_state();
+                    return;
+                }
                 std::copy_n(action.begin(), last_action.size(), last_action.begin());
 
                 // Observation trace, with the tick, mode and time to segment a capture on

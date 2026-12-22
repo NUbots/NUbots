@@ -299,10 +299,34 @@ namespace NUClear::dsl {
                 store::DataStore<message::CommandLineArguments>::get();
 
             // args is effectively a shared_ptr<std::vector<std::string>>
-            if (!args->empty()) {
+            if (args && !args->empty()) {
                 return (*args)[0];
             }
             return std::string{};  // Empty string
+        }
+
+        /// ./b run uses bin/<role>, while ./b install places <role> beside the config directory.
+        [[nodiscard]] inline fs::path binary_config_directory() {
+            fs::path role(get_first_command_line_arg());
+            if (role.is_absolute())
+                role = role.lexically_relative(fs::current_path());
+            role = role.lexically_normal();
+            if (role.empty() || *role.begin() == "..")
+                return {};
+            if (!fs::is_directory(fs::path("config") / role) && fs::is_directory(fs::path("config/bin") / role)) {
+                return fs::path("bin") / role;
+            }
+            return role;
+        }
+
+        /// Strip a whole override directory, including multi-component role names, from a watched file.
+        [[nodiscard]] inline fs::path config_file_under(const fs::path& relative, const fs::path& directory) {
+            if (directory.empty())
+                return relative;
+            const auto file = relative.lexically_relative(directory);
+            if (file.empty() || *file.begin() == ".." || file == ".")
+                return relative;
+            return file;
         }
 
         template <>
@@ -371,7 +395,7 @@ namespace NUClear::dsl {
 
                 // If there were command line arguments, we can get the binary name, and check for a binary config
                 // If not, we don't bother checking for a binary config to bind
-                const auto binary_name = get_first_command_line_arg();
+                const auto binary_name = binary_config_directory().string();
                 if (!binary_name.empty()) {
                     fs::path binary_config = fs::path("config") / binary_name / file_name;
                     // Bind our binary specific config file if it exists
@@ -401,34 +425,15 @@ namespace NUClear::dsl {
                 // Get hostname, platform and binary name to check if this is not a default configuration file
                 const std::string hostname = utility::support::get_hostname();
                 const std::string platform(::extension::Configuration::get_platform(hostname));
-                const auto binary_name       = get_first_command_line_arg();
+                const auto binary_name       = binary_config_directory().string();
                 const std::string robot_name = utility::platform::get_robot_alias(hostname);
 
-                // Get the components of the path
-                auto c = utility::strutil::split(watch.path, '/');
-
-                // Remove the yaml file name from the vector since we don't care what it is
-                c.pop_back();
-
-                // Returns true if the string exists in the vector
-                auto str_exists = [&](const std::string& key) {
-                    if (key.empty()) {
-                        return false;
-                    }
-                    return std::find(c.begin(), c.end(), key) != c.end();
-                };
-
-                // Remove all parts of the path before and including config since we don't care about them
-                while (str_exists("config")) {
-                    c.erase(c.begin());
-                }
-
-                // If it's the installation phase, and the path contains anything indicating it is not default config,
-                // then don't let the reaction run
-                bool is_not_default = robot_name.empty()
-                                          ? (str_exists(hostname) || str_exists(platform) || str_exists(binary_name))
-                                          : (str_exists(hostname) || str_exists(platform) || str_exists(binary_name)
-                                             || str_exists(robot_name));
+                const auto relative =
+                    fs::absolute(watch.path).lexically_normal().lexically_relative(fs::absolute("config"));
+                const bool is_not_default = config_file_under(relative, binary_name) != relative
+                                            || config_file_under(relative, hostname) != relative
+                                            || config_file_under(relative, platform) != relative
+                                            || config_file_under(relative, robot_name) != relative;
                 if (watch.events == ::extension::FileWatch::Event::NO_OP && is_not_default) {
                     return false;
                 }
@@ -453,25 +458,17 @@ namespace NUClear::dsl {
                     // Get hostname so we can find the correct per-robot config directory.
                     const std::string hostname = utility::support::get_hostname();
                     const std::string platform(::extension::Configuration::get_platform(hostname));
-                    const auto binary_name = get_first_command_line_arg();
+                    const auto binary_name = binary_config_directory().string();
                     std::string robot_name = utility::platform::get_robot_alias(hostname);
                     robot_name             = robot_name.empty() ? hostname : robot_name;
 
-                    // Get relative path to config file.
-                    const auto components = utility::strutil::split(watch.path, '/');
-                    fs::path relative_path{};
-                    bool flag = false;
-                    for (const auto& component : components) {
-                        // Ignore the hostname/binary name if they are present.
-                        if (flag && (component != hostname) && (component != binary_name) && (component != platform)
-                            && (component != robot_name)) {
-                            relative_path = relative_path / component;
-                        }
-
-                        // Want paths relative to the config folder.
-                        if (component == "config") {
-                            flag = true;
-                        }
+                    const auto relative =
+                        fs::absolute(watch.path).lexically_normal().lexically_relative(fs::absolute("config"));
+                    auto relative_path = relative;
+                    for (const auto& prefix : {binary_name, hostname, platform, robot_name}) {
+                        relative_path = config_file_under(relative, prefix);
+                        if (relative_path != relative)
+                            break;
                     }
                     return std::make_shared<::extension::Configuration>(relative_path, hostname, binary_name, platform);
                 }

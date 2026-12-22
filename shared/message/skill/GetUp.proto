@@ -33,4 +33,6 @@ package message.skill;
 message GetUp {
     // Select the face-down recovery policy when the planner observes a settled forward fall.
     bool face_down = 1;
+    // The planner observed a quiet landing. Use bounded commands for other orientations as well.
+    bool settled = 2;
 }

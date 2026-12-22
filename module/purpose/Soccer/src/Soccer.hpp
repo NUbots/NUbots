@@ -27,6 +27,8 @@
 #ifndef MODULE_SOCCER_HPP
 #define MODULE_SOCCER_HPP
 
+#include <atomic>
+#include <cstdint>
 #include <nuclear>
 
 #include "extension/Behaviour.hpp"
@@ -36,7 +38,9 @@
 namespace module::purpose {
 
     struct EnableIdle {};
-    struct DisableIdle {};
+    struct DisableIdle {
+        uint64_t generation = 0;
+    };
 
     class Soccer : public ::extension::behaviour::BehaviourReactor {
     private:
@@ -46,6 +50,7 @@ namespace module::purpose {
             bool force_playing = false;
             /// @brief Delay in seconds before the robot starts playing after button press
             int disable_idle_delay = 0;
+            bool operator_start    = false;
             /// @brief Delay in seconds before the robot can start playing after startup
             int startup_delay = 0;
             /// @brief Whether the robot moves in the Booster firmware's soccer mode. False when walking and kicking
@@ -57,11 +62,13 @@ namespace module::purpose {
         } cfg;
 
         /// @brief Idle state of the robot
-        bool idle = false;
+        std::atomic_bool idle{false};
+        bool configured = false;
+        std::atomic<uint64_t> resume_generation{0};
 
         /// @brief Whether a brief stop ("Stop Play") is currently in effect. Used to detect transitions so the
         /// robot ceases all motion when a stop is called and resumes when it is cleared.
-        bool stopped = false;
+        std::atomic_bool stopped{false};
 
         /// @brief The last observed game phase, used to detect transitions (e.g. leaving READY so the
         /// robot can switch the Booster into soccer/movement mode)

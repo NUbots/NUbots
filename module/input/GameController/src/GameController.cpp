@@ -41,6 +41,8 @@
 #include "utility/math/angle.hpp"
 #include "utility/math/euler.hpp"
 
+#include "utility/network/remote_address.hpp"
+
 namespace module::input {
 
     using extension::Configuration;
@@ -98,7 +100,7 @@ namespace module::input {
                           std::tie(listen_handle, std::ignore, std::ignore) =
                               on<UDP::Broadcast, With<GameState>, Single>(receive_port)
                                   .then([this](const UDP::Packet& p, const GameState& game_state) {
-                                      std::string remote_addr = p.remote.address().first;
+                                      std::string remote_addr = utility::network::remote_address(p.remote);
 
                                       // Apply filtering of packets if udp_filter_address is set in config
                                       if (!udp_filter_address.empty() && remote_addr != udp_filter_address) {
