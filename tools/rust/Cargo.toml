@@ -13,6 +13,7 @@ publish = false
 [workspace.dependencies]
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
+prost = "0.14.6"
 
 [profile.release]
 # Tools are rebuilt often and are rarely hot enough to need fat LTO; keep release builds quick
