@@ -118,7 +118,7 @@ decide:
 
 # Our restarts (kick-off, throw-in, corner, goal kick, free kick) are one scripted kick, as the HSL rules let the
 # kicker touch the ball only once until another player has. The ball is held until a teammate at least min_distance
-# away is known, then passed to the nearest one (aimed, whatever its chance). From a direct restart (corner, goal kick,
+# away is known, then passed to the one likeliest to get it (aimed, whatever its chance). From a direct restart (corner, goal kick,
 # direct free kick) a shot worth decide.shot_take is taken instead; a goal cannot be scored directly from a kick-off
 # or throw-in. After max_wait with no teammate (field players may hold the ball 5 s at most) the usual decision takes
 # over. After the kick the kicker keeps off the ball until another robot has been within other_touch_distance of it,
@@ -137,6 +137,12 @@ restart:
   max_wait: 4.0 # s
   other_touch_distance: 0.4 # m
   no_touch_timeout: 10.0 # s
+  # How much likelier (chance of arriving) a pass to another teammate must be to change receiver
+  switch_margin: 0.25
+  # The receiver is told of the pass once the kicker is this near the ball. Told sooner, it would stop where it is rather
+  # than get to where it can be passed to. Waiting for it (aim.ready_timeout, and max_wait more with nobody in range)
+  # is counted from then too
+  announce_distance: 1.5 # m
 
 # Aiming a pass: the robot turns with the ball to face the receiver at `speed` (the slowest dribble), so the pass is
 # accurate and it is clear who it is for (the receiver is told, and stops to face the ball). It kicks once it has been
@@ -173,6 +179,28 @@ receive_pass:
   # Waiting, it turns to the ball again if the passer moves it this far off its heading
   reface_angle: 0.7 # rad
   expect_grace: 1.0 # s
+
+# Playing a pass on first time, to a teammate or at the goal, with the first-time pass policy instead of trapping it.
+# Decided while the pass rolls in, at least `lead` before it arrives, and kept to. It has to be worth `gain` more than
+# trapping, and have min_probability of working: one touch is less reliable than trapping the ball and kicking it, so it
+# is for when an opponent would be there before that, or the goal is open.
+first_time:
+  enabled: true
+  lead: 0.6 # s
+  gain: 0.05
+  min_probability: 0.6
+  # What the policy was trained to do: ball speed off the foot (m/s), and direction (rad) either side of where the pass
+  # came from
+  speed: [2.0, 4.0]
+  max_angle: 1.4
+  # How often it gets the ball away, and its direction error (rad)
+  success: 0.8
+  direction_sd: 0.2
+  # Trapping it instead: how often that works, and how long after the pass arrives the ball can be played on
+  trap_success: 0.92
+  trapped_time: 2.0 # s
+  # The policy finishes for this long after the ball has left
+  lockout: 0.5 # s
 
 # The models the decisions are made with
 model:

@@ -10,7 +10,7 @@ walk and the ball skills, so only one policy steps at a time:
 | Phase      | Runs                                      | Leaves for                                                                          |
 | ---------- | ----------------------------------------- | ----------------------------------------------------------------------------------- |
 | `APPROACH` | the walk, to just behind the ball         | `DRIBBLE` when the ball is close, in front and slow; `RECEIVE` when a pass rolls in |
-| `RECEIVE`  | the receive policy (traps and holds)      | `DRIBBLE` once the ball has settled at the feet; `APPROACH` if it got away          |
+| `RECEIVE`  | the receive policy (traps and holds), or the first-time pass policy | `DRIBBLE` once the ball has settled at the feet; `APPROACH` if it got away or was played on |
 | `DRIBBLE`  | the dribble policy, towards the goal      | `KICK` for a shot or a pass; `APPROACH` if the ball is lost                         |
 | `KICK`     | the kick policy, at a fixed ball velocity | `APPROACH` after the kick lockout, while the policy finishes the swing and stands   |
 
@@ -55,10 +55,16 @@ give the other team (`decide`):
   opponent gets to the ball first and the value of the place it leads to (counting the shot the keeper leaves open).
   Faster with nobody near. It is careful of opponents, which count as able to take the ball from
   `model.dribble_clearance` away, so it turns away from them early, and passes before it is closed down.
+- **First-time passes and shots** (`first_time`): a pass rolling in can be played on to a teammate, or at the goal,
+  without trapping it. It is less reliable than trapping the ball and kicking it, so it is only chosen when an opponent
+  would close the robot down before that, or it is otherwise worth clearly more, and it is likely enough to work. The
+  options are compared by the measured chances in the config. The policy can only send the ball within 90° of where the
+  pass came from. Chosen, it is kept to, and the teammate it goes to is told as for any pass.
 - **Restarts**: our kick-off, throw-in, corner, goal kick and free kick are one scripted kick (`restart`), following
-  the HSL rules. From a kick-off or indirect restart the ball is passed straight away: the nearest teammate at least
-  `restart.min_distance` away is told of the pass from the start, and the kicker walks up behind the ball lined up on
-  it, stands, and kicks once the receiver says it is ready (or after `aim.ready_timeout`). Failing that (or from
+  the HSL rules. From a kick-off or indirect restart the ball is passed straight away: the kicker
+  walks up behind the ball lined up on the teammate at least `restart.min_distance` away that it is likeliest to reach,
+  tells it of the pass once within `restart.announce_distance` of the ball, stands, and kicks once the receiver says it
+  is ready (or after `aim.ready_timeout`). Failing that (or from
   a direct restart) the ball is held (at most `restart.max_wait`, inside the 5 s ball-holding limit) until a teammate
   is at least `restart.min_distance` away, then passed to the nearest one, aimed as any pass is. A goal cannot be scored
   directly from a kick-off or throw-in; from a corner, goal kick or direct free kick a shot worth `decide.shot_take`

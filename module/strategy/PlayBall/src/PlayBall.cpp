@@ -45,6 +45,7 @@
 #include "message/support/GlobalConfig.hpp"
 
 #include "utility/math/euler.hpp"
+#include "utility/strategy/soccer_strategy.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::strategy {
@@ -60,6 +61,7 @@ namespace module::strategy {
     using message::localisation::Robots;
     using message::planning::DribbleTo;
     using message::skill::Dribble;
+    using message::skill::FirstPass;
     using message::skill::GroundKick;
     using message::skill::Receive;
     using message::strategy::PlayBallState;
@@ -148,16 +150,18 @@ namespace module::strategy {
             c.pass_min_distance    = dc["pass_min_distance"].as<double>();
             c.pass_max_distance    = dc["pass_max_distance"].as<double>();
 
-            const auto& rs             = config["restart"];
-            cfg.restart_ball_radius    = rs["ball_radius"].as<double>();
-            cfg.restart_kicked_speed   = rs["kicked_speed"].as<double>();
-            cfg.restart_place_time     = rs["place_time"].as<double>();
-            cfg.restart_touch_moved    = rs["touch_moved"].as<double>();
-            cfg.restart_dribble_radius = rs["dribble_radius"].as<double>();
-            c.restart_min_distance     = rs["min_distance"].as<double>();
-            c.restart_max_wait         = rs["max_wait"].as<double>();
-            c.other_touch_distance     = rs["other_touch_distance"].as<double>();
-            c.no_touch_timeout         = rs["no_touch_timeout"].as<double>();
+            const auto& rs              = config["restart"];
+            cfg.restart_ball_radius     = rs["ball_radius"].as<double>();
+            cfg.restart_kicked_speed    = rs["kicked_speed"].as<double>();
+            cfg.restart_place_time      = rs["place_time"].as<double>();
+            c.restart_switch_margin     = rs["switch_margin"].as<double>();
+            c.restart_announce_distance = rs["announce_distance"].as<double>();
+            cfg.restart_touch_moved     = rs["touch_moved"].as<double>();
+            cfg.restart_dribble_radius  = rs["dribble_radius"].as<double>();
+            c.restart_min_distance      = rs["min_distance"].as<double>();
+            c.restart_max_wait          = rs["max_wait"].as<double>();
+            c.other_touch_distance      = rs["other_touch_distance"].as<double>();
+            c.no_touch_timeout          = rs["no_touch_timeout"].as<double>();
 
             const auto& aim           = config["aim"];
             c.aim_speed               = aim["speed"].as<double>();
@@ -178,6 +182,20 @@ namespace module::strategy {
             c.face_timeout   = rc["face_timeout"].as<double>();
             c.reface_angle   = rc["reface_angle"].as<double>();
             c.expect_grace   = rc["expect_grace"].as<double>();
+
+            const auto& ft               = config["first_time"];
+            c.first_time                 = ft["enabled"].as<bool>();
+            c.first_time_lead            = ft["lead"].as<double>();
+            c.first_time_gain            = ft["gain"].as<double>();
+            c.first_time_min_probability = ft["min_probability"].as<double>();
+            c.first_time_speed_min       = ft["speed"][0].as<double>();
+            c.first_time_speed_max       = ft["speed"][1].as<double>();
+            c.first_time_max_angle       = ft["max_angle"].as<double>();
+            c.first_time_success         = ft["success"].as<double>();
+            c.first_time_direction_sd    = ft["direction_sd"].as<double>();
+            c.trap_success               = ft["trap_success"].as<double>();
+            c.trapped_time               = ft["trapped_time"].as<double>();
+            c.first_time_lockout         = ft["lockout"].as<double>();
 
             const auto& mo                 = config["model"];
             c.model.rolling_decel          = mo["rolling_decel"].as<double>();
@@ -327,7 +345,8 @@ namespace module::strategy {
                                                    robot.purpose.pass_target,
                                                    robot.purpose.ready_for,
                                                    robot.purpose.has_ball});
-                            if (robot.purpose.pass_target == global_config.player_id) {
+                            if (robot.purpose.pass_target == global_config.player_id
+                                && utility::strategy::can_be_passer((position - w.ball).norm(), w.ball_distance())) {
                                 w.expect_from = robot.purpose.player_id;
                             }
                         }
@@ -389,6 +408,19 @@ namespace module::strategy {
                     last_intercepting = decision.intercepting;
                 }
 
+                if (decision.first_time && !last_first_time) {
+                    log<INFO>(
+                        decision.shot ? std::string("First-time shot")
+                                      : fmt::format("First-time pass to {}", decision.pass_target),
+                        fmt::format("at {:.1f} m/s (value {:.2f}, p {:.2f}, ball {:.1f} m away at {:.1f} m/s)",
+                                    decision.command_field.norm(),
+                                    decision.shot ? decision.choice.shoot_value : decision.choice.pass_value,
+                                    decision.shot ? decision.choice.shoot_value : decision.choice.pass_probability,
+                                    w.ball_distance(),
+                                    w.ball_vel.norm()));
+                }
+                last_first_time = decision.first_time;
+
                 if (decision.phase != last_phase) {
                     std::string why{};
                     const auto& c = decision.choice;
@@ -433,7 +465,14 @@ namespace module::strategy {
                             false));
                         break;
                     }
-                    case play_ball::Phase::RECEIVE: emit<Task>(std::make_unique<Receive>()); break;
+                    case play_ball::Phase::RECEIVE:
+                        if (decision.first_time) {
+                            emit<Task>(std::make_unique<FirstPass>(decision.command_local));
+                        }
+                        else {
+                            emit<Task>(std::make_unique<Receive>());
+                        }
+                        break;
                     case play_ball::Phase::DRIBBLE:
                         if (planned_dribble) {
                             auto task   = std::make_unique<DribbleTo>();

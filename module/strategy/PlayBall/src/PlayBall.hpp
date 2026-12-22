@@ -82,6 +82,7 @@ namespace module::strategy {
         unsigned int last_ready_for = 0;
         /// Teammate last logged as about to pass to this robot
         unsigned int last_expect_from = 0;
+        bool last_first_time          = false;
 
     public:
         /// @brief Called by the powerplant to build and setup the PlayBall reactor.

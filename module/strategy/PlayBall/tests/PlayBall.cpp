@@ -603,3 +603,115 @@ TEST_CASE("A pass is given up when its receiver comes too close", "[PlayBall]") 
     REQUIRE_FALSE(run(logic, w, 0.2).aiming);
     REQUIRE(logic.phase() == Phase::DRIBBLE);
 }
+
+namespace {
+
+    /// A pass rolling in from ahead of a robot facing the goal at -x, that has started receiving it
+    World pass_from_ahead(const Vec2& robot) {
+        World w = world_with_ball(robot, M_PI, robot + Vec2(-4.0, 0.0), Vec2(2.8, 0.0));
+        return w;
+    }
+
+    Config first_time_config() {
+        Config c;
+        c.first_time = true;
+        return c;
+    }
+
+}  // namespace
+
+TEST_CASE("With nobody near, a pass is trapped rather than played on first time", "[PlayBall]") {
+    Logic logic(first_time_config());
+    World w = pass_from_ahead(Vec2(0.0, 0.0));
+    w.teammates.push_back({3, Vec2(-2.5, 2.5)});
+    const Decision d = run(logic, w, 0.2);
+    REQUIRE(d.phase == Phase::RECEIVE);
+    REQUIRE_FALSE(d.first_time);
+    REQUIRE(d.command_field.norm() == Approx(0.0));
+}
+
+TEST_CASE("About to be closed down, a pass is played on first time to a free teammate", "[PlayBall]") {
+    Logic logic(first_time_config());
+    World w = pass_from_ahead(Vec2(0.0, 0.0));
+    w.teammates.push_back({3, Vec2(-2.0, 2.0)});
+    w.opponents.push_back(Vec2(0.9, -0.6));
+    Decision d = run(logic, w, 0.2);
+    REQUIRE(d.phase == Phase::RECEIVE);
+    REQUIRE(d.first_time);
+    REQUIRE_FALSE(d.shot);
+    REQUIRE(d.pass_target == 3);
+    // Within what the policy was trained on
+    REQUIRE(d.command_field.norm() > logic.config().first_time_speed_min - 1e-9);
+    REQUIRE(d.command_field.norm() < logic.config().first_time_speed_max + 1e-9);
+
+    // Kept to as the ball arrives, though the opponent has gone
+    w.opponents.clear();
+    w.ball = Vec2(-0.6, 0.0);
+    d      = logic.tick(w, 0.04);
+    REQUIRE(d.first_time);
+
+    // The ball has left: walking again shortly after
+    w.ball     = Vec2(-0.8, 0.8);
+    w.ball_vel = Vec2(-1.8, 1.8);
+    d          = run(logic, w, logic.config().first_time_lockout + 0.1);
+    REQUIRE(d.phase == Phase::APPROACH);
+}
+
+TEST_CASE("A pass is not played on first time where the policy can't send it", "[PlayBall]") {
+    Logic logic(first_time_config());
+    World w = pass_from_ahead(Vec2(0.0, 0.0));
+    w.opponents.push_back(Vec2(0.9, -0.6));
+    // Straight on, away from where the pass came from
+    w.teammates.push_back({3, Vec2(3.5, 0.0)});
+    REQUIRE_FALSE(run(logic, w, 0.2).first_time);
+}
+
+TEST_CASE("A first-time pass that stayed at the feet is dribbled as a trapped one is", "[PlayBall]") {
+    Logic logic(first_time_config());
+    World w = pass_from_ahead(Vec2(0.0, 0.0));
+    w.teammates.push_back({3, Vec2(-2.0, 2.0)});
+    w.opponents.push_back(Vec2(0.9, -0.6));
+    REQUIRE(run(logic, w, 0.2).first_time);
+    w.ball     = Vec2(-0.2, 0.0);
+    w.ball_vel = Vec2::Zero();
+    REQUIRE(run(logic, w, 1.0).phase == Phase::DRIBBLE);
+}
+
+TEST_CASE("Our restart goes to the teammate a pass is likeliest to reach, not one out of range", "[PlayBall]") {
+    Logic logic;
+    World w   = world_with_ball(Vec2(5.0, 0.0), M_PI, Vec2(4.0, 0.0));
+    w.self_id = 2;
+    w.restart = World::Restart::DIRECT;
+    w.teammates.push_back({3, Vec2(-6.0, 0.0)});  // 10 m away
+    // Nobody to pass to yet: it is left to come nearer, and the ball isn't kicked to it or dribbled
+    Decision d = run(logic, w, logic.config().ready_timeout + 1.0);
+    REQUIRE(d.phase == Phase::APPROACH);
+    REQUIRE(d.pass_target == 0);
+    w.teammates.push_back({1, Vec2(-1.0, 2.0)});
+    REQUIRE(logic.tick(w, 0.04).pass_target == 1);
+    // The nearest one, with an opponent on it, is not the best
+    w.teammates.push_back({4, Vec2(1.5, -2.0)});
+    w.opponents.push_back(Vec2(1.9, -1.6));
+    REQUIRE(logic.tick(w, 0.04).pass_target == 1);
+}
+
+TEST_CASE("Walking up to our restart, the receiver is told of the pass only once we are at the ball", "[PlayBall]") {
+    Logic logic;
+    World w   = world_with_ball(Vec2(0.0, 0.0), M_PI, Vec2(-7.0, 4.5));
+    w.self_id = 1;
+    w.restart = World::Restart::DIRECT;
+    w.teammates.push_back({3, Vec2(-4.0, 1.0)});
+    // However long the walk takes
+    Decision d = run(logic, w, 15.0);
+    REQUIRE(d.phase == Phase::APPROACH);
+    REQUIRE(d.pass_target == 0);
+    w.robot = Vec2(-7.1, 4.8);
+    w.yaw   = bearing(Vec2(-4.0, 1.0) - w.ball);
+    d       = logic.tick(w, 0.04);
+    REQUIRE(d.phase == Phase::APPROACH);
+    REQUIRE(d.pass_target == 3);
+    // And it is waited for
+    REQUIRE(run(logic, w, 1.0).phase == Phase::APPROACH);
+    w.teammates[0].ready_for = 1;
+    REQUIRE(run(logic, w, 0.2).phase == Phase::KICK);
+}
