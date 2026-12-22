@@ -166,15 +166,17 @@ namespace module::purpose {
         if (t.kind == Kind::STRAIGHT) {
             const double along = (ball.dot(direction) - along_start) / (STRAIGHT_S - STRAIGHT_FROM);
             const bool full    = phase_t >= STRAIGHT_S - 1e-6;
-            results["straight"].push_back({t.value, double(fell), double(lost), full ? along : NAN});
+            results["straight"].push_back(
+                {t.value, static_cast<double>(fell), static_cast<double>(lost), full ? along : NAN});
             log<INFO>(fmt::format("BENCH RESULT straight {:.1f} m/s: ball speed along {:.2f} m/s, fell {}, lost {}",
                                   t.value,
                                   full ? along : NAN,
-                                  int(fell),
-                                  int(lost)));
+                                  static_cast<int>(fell),
+                                  static_cast<int>(lost)));
         }
         else if (t.kind == Kind::FIGURE8) {
-            results["figure8"].push_back({t.value, double(circles_done), double(fell), err_max});
+            results["figure8"].push_back(
+                {t.value, static_cast<double>(circles_done), static_cast<double>(fell), err_max});
             log<INFO>(fmt::format("BENCH RESULT figure8 {:.1f} m: {} of 2 circles, max line error {:.2f} m{}",
                                   t.value,
                                   circles_done,
@@ -184,11 +186,12 @@ namespace module::purpose {
         else {
             const bool reached = phase == Phase::RUN;
             const double along = reached && !fell ? (ball.dot(direction) - along_start) / WALK_DRIB_S : NAN;
-            results["walk_to_dribble"].push_back({double(reached), double(fell), double(lost), along});
+            results["walk_to_dribble"].push_back(
+                {static_cast<double>(reached), static_cast<double>(fell), static_cast<double>(lost), along});
             log<INFO>(fmt::format("BENCH RESULT walk->dribble: reached {}, fell {}, lost {}, ball speed {:.2f} m/s{}",
-                                  int(reached),
-                                  int(fell),
-                                  int(lost),
+                                  static_cast<int>(reached),
+                                  static_cast<int>(fell),
+                                  static_cast<int>(lost),
                                   along,
                                   why.empty() ? "" : ", " + why));
         }
@@ -366,8 +369,8 @@ namespace module::purpose {
                     continue;
                 }
                 ++n;
-                fell_n += int(r[1]);
-                lost_n += int(r[2]);
+                fell_n += static_cast<int>(r[1]);
+                lost_n += static_cast<int>(r[2]);
                 if (!r[1] && !r[2] && !std::isnan(r[3])) {
                     along += r[3];
                     ++ok;
@@ -388,9 +391,9 @@ namespace module::purpose {
                     continue;
                 }
                 ++n;
-                circles += int(r[1]);
+                circles += static_cast<int>(r[1]);
                 full += r[1] >= 2 ? 1 : 0;
-                fell_n += int(r[2]);
+                fell_n += static_cast<int>(r[2]);
             }
             log<INFO>(
                 fmt::format("BENCH SUMMARY figure8 {:.1f} m: circles {}/{} ({:.0f}%), full figures {}/{}, fell {}",
@@ -406,8 +409,8 @@ namespace module::purpose {
         double along = 0.0;
         for (const auto& r : results["walk_to_dribble"]) {
             ++n;
-            reached += int(r[0]);
-            fell_n += int(r[1]);
+            reached += static_cast<int>(r[0]);
+            fell_n += static_cast<int>(r[1]);
             if (r[0] && !r[1] && !r[2]) {
                 ++kept;
                 along += r[3];
