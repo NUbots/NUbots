@@ -63,6 +63,49 @@ receive:
   miss_grace: 0.5 # s
   timeout: 5.0 # s
 
+# Striking the ball straight from the walk up to it, with no dribble or standing first. Measured (1000s of trials in
+# mjlab, and NUSim): with the ball 0.4 to 1.2 m ahead within 0.3 rad, 90% go within 15 degrees of where they are asked,
+# median 3 degrees, in any direction; walking flat out 65 to 75%. A ball rolling faster than 0.5 m/s is often missed.
+strike:
+  near: 0.35 # m
+  far: 0.0 # m (0: never)
+  cone: 0.3 # rad
+  max_ball_speed: 0.5 # m/s
+  max_angle: 2.2 # rad off the heading
+  # An opponent this near the ball (m) leaves no time to dribble: it is always struck, if there is anything on
+  pressure: 2.0
+  # The least chance of scoring a shot is struck with
+  shot_min: 0.2
+  # ...and of one of us getting to it first when it is struck into space
+  space_min_probability: 0.5
+  # How long it has to reach the ball, and how long the robot stands once the ball has gone (s)
+  timeout: 2.5
+  finish: 0.4
+  # The receiver is told of the pass once this near the ball (m), so it is ready or on its way. 0: when it is struck
+  announce_distance: 0.0
+
+# Through balls: played into space for a teammate to run on to, if it would get there before any opponent
+through:
+  enabled: false
+  min_probability: 0.7
+  # How much more it must be worth than the best pass to feet
+  gain: 0.0
+  # How fast a teammate runs on to it (m/s), and how long after the kick it sets off (s)
+  run_speed: 0.8
+  run_reaction: 0.5
+  # The kicks tried: their speeds (m/s), and how far either side of the teammate (rad). One must stop field_margin inside
+  # the lines (m)
+  speed_min: 2.0
+  speed_max: 4.0
+  fan: 1.0
+  field_margin: 0.5
+  # A rolling ball is walked to where it can first be reached at this speed (m/s). 0: to where it is now
+  chase_speed: 0.0
+  # No ball is played past an opponent nearer its line than this (m), plus lane_spread for each metre it has rolled.
+  # 0: judged only by who gets to it first
+  lane_clearance: 0.0
+  lane_spread: 0.1
+
 # Dribbling: the ball velocity asked of the dribble policy (0.4 to 1.8 m/s), fast_speed with no opponent within
 # fast_clearance of the ball, and the distance at which the ball counts as lost and the robot walks after it. The
 # direction is chosen every step from a fan of `fan` either side of the goal's direction every fan_step, each scored

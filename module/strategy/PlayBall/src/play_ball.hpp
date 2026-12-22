@@ -209,6 +209,24 @@ namespace module::strategy::play_ball {
         double kick_max_ball_speed = 1.2;
         double kick_stand_cone     = 0.4;
         double kick_stand_time     = 0.5;
+        /// Striking the ball straight from the walk up to it, with no dribble or standing first: once it is strike_near
+        /// to strike_far (m) away, within strike_cone (rad) of the heading and rolling slower than
+        /// strike_max_ball_speed (m/s), in any direction up to strike_max_angle off the heading. strike_far 0: never.
+        /// An opponent within strike_pressure (m) of the ball leaves no time to dribble: then the ball is always struck
+        /// if it can be.
+        double strike_near           = 0.35;
+        double strike_far            = 0.0;
+        double strike_cone           = 0.3;
+        double strike_max_ball_speed = 0.5;
+        double strike_max_angle      = 2.2;
+        double strike_pressure       = 2.0;
+        /// The least chance of scoring a strike at goal is taken with
+        double strike_shot_min = 0.2;
+        /// ...and of one of us getting to it first when it is struck into space
+        double space_min_probability = 0.5;
+        /// How long a strike is given to reach the ball (s), and how long after it has gone the robot stands (s)
+        double strike_timeout = 2.5;
+        double strike_finish  = 0.4;
         /// After a kick the robot stands this long (the kick policy finishes its swing and stands) before walking
         double kick_lockout = 1.2;
         /// The kick policy takes its time over some strikes, so after the lockout it carries on until the ball is
@@ -241,6 +259,16 @@ namespace module::strategy::play_ball {
         /// pressed_possession, a shot from further out need only beat the best dribble, and it is kicked once faced
         double pressure_distance  = 0.8;
         double pressed_possession = 0.4;
+        /// Through balls: played for a teammate to run on to, if at least through_min_probability likely to be ours,
+        /// and worth through_gain more than the best pass to its feet
+        bool through                   = false;
+        double through_min_probability = 0.7;
+        double through_gain            = 0.0;
+        /// A rolling ball is walked to where it can first be reached, rather than to where it is, at this speed (m/s).
+        /// 0: to where it is
+        double chase_speed = 0.0;
+        /// The pass a strike will be is told to its receiver once this near the ball (m), so it can set off
+        double strike_announce_distance = 0.0;
         /// Teammates are passed to only from pass_min_distance to pass_max_distance away
         double pass_min_distance = 2.0;
         double pass_max_distance = 8.0;
@@ -342,6 +370,10 @@ namespace module::strategy::play_ball {
         unsigned int ready_for   = 0;
         /// It says it has the ball (dribbling or kicking it)
         bool has_ball = false;
+        /// Where the pass it is about to play is to be run on to, if it is a through ball
+        std::optional<Vec2> pass_spot{};
+        /// It keeps goal, so it doesn't run on to through balls
+        bool goalie = false;
     };
 
     struct World {
@@ -360,6 +392,8 @@ namespace module::strategy::play_ball {
         unsigned int self_id = 0;
         /// The teammate about to pass to this robot (0: none): it gets ready to receive instead of going to the ball
         unsigned int expect_from = 0;
+        /// ...and where to run on to it, if it is a through ball
+        std::optional<Vec2> expect_spot{};
         /// Our restart under way, the ball not yet played
         enum class Restart { NONE, KICK_OFF, INDIRECT, DIRECT, PENALTY } restart = Restart::NONE;
 
@@ -382,8 +416,8 @@ namespace module::strategy::play_ball {
 
     /// What to do with the ball, and what each option was worth
     struct Choice {
-        enum class Kind { SHOOT, PASS, DRIBBLE, CLEAR } kind = Kind::DRIBBLE;
-        /// SHOOT / PASS / CLEAR: the ball velocity to kick at, and the teammate passed to
+        enum class Kind { SHOOT, PASS, DRIBBLE, CLEAR, SPACE } kind = Kind::DRIBBLE;
+        /// SHOOT / PASS / CLEAR / SPACE: the ball velocity to kick at, and the teammate passed to
         Vec2 kick_velocity       = Vec2::Zero();
         unsigned int pass_target = 0;
         /// The direction to dribble in, and how fast
@@ -395,6 +429,10 @@ namespace module::strategy::play_ball {
         double dribble_value = -1.0;
         /// The best pass's chance of arriving
         double pass_probability = 0.0;
+        /// Where the best pass is run on to, if it is a through ball
+        std::optional<Vec2> pass_spot{};
+        /// The ball velocity of the best pass, whichever option was chosen
+        Vec2 pass_velocity = Vec2::Zero();
         /// The ball velocity of the best shot, whichever option was chosen
         Vec2 shot_velocity = Vec2::Zero();
     };
@@ -423,9 +461,13 @@ namespace module::strategy::play_ball {
         unsigned int ready_for = 0;
         /// DRIBBLE or KICK: this robot has the ball, which teammates are told so only one plays it
         bool has_ball = false;
+        /// KICK: straight from the walk up to the ball
+        bool striking = false;
         /// KICK: a shot at goal, or the teammate passed to (0 for a shot)
         bool shot                = false;
         unsigned int pass_target = 0;
+        /// Where pass_target should run on to the pass, if it is a through ball
+        std::optional<Vec2> pass_spot{};
         /// DRIBBLE and KICK: the choice that was made, with the values of the options
         Choice choice{};
     };
@@ -608,6 +650,23 @@ namespace module::strategy::play_ball {
                     c.pass_probability = pass.probability;
                     c.pass_target      = mate.id;
                     c.kick_velocity    = velocity;
+                    c.pass_velocity    = velocity;
+                    c.pass_spot.reset();
+                }
+            }
+            // ...or into space for one of them to run on to
+            if (cfg.through) {
+                for (const auto& mate : w.teammates) {
+                    const auto t = through_ball(w, mate);
+                    if (t && cfg.pass_discount * t->value > pass_worth + cfg.through_gain) {
+                        pass_worth         = cfg.pass_discount * t->value;
+                        c.pass_value       = pass_worth;
+                        c.pass_probability = t->probability;
+                        c.pass_target      = mate.id;
+                        c.kick_velocity    = t->velocity;
+                        c.pass_velocity    = t->velocity;
+                        c.pass_spot        = t->meet;
+                    }
                 }
             }
 
@@ -673,6 +732,34 @@ namespace module::strategy::play_ball {
             return c;
         }
 
+        /// The best ball for `mate` to run on to, that could not go in our own goal
+        [[nodiscard]] std::optional<eval::Through> through_ball(const World& w, const Teammate& mate) const {
+            const double d = (mate.position - w.ball).norm();
+            if (mate.goalie || d < 1.0 || d > cfg.pass_max_distance) {
+                return std::nullopt;
+            }
+            const auto t = eval::best_through(w.ball,
+                                              mate.position,
+                                              w.opponents,
+                                              model(w),
+                                              cfg.through_min_probability,
+                                              cfg.loss_weight);
+            return t && safe_at_the_back(w, w.ball, w.ball + t->velocity, t->velocity.norm()) ? t : std::nullopt;
+        }
+
+        /// Where a rolling ball is first got to, going to meet it at chase_speed
+        [[nodiscard]] Vec2 catch_point(const World& w) const {
+            constexpr double ROLLING = 0.3;  // m/s
+            if (cfg.chase_speed <= 0.0 || w.ball_vel.norm() < ROLLING) {
+                return w.ball;
+            }
+            const double t =
+                eval::ownership_time(w.robot, w.ball, w.ball_vel, cfg.chase_speed, cfg.model.rolling_decel);
+            const Vec2 p = eval::ball_at(w.ball, w.ball_vel, t, cfg.model.rolling_decel);
+            return {std::clamp(p.x(), -w.field_length / 2.0, w.field_length / 2.0),
+                    std::clamp(p.y(), -w.field_width / 2.0, w.field_width / 2.0)};
+        }
+
         /// Getting the ball away from our goal with an opponent at it: the kick, of those that can be made without
         /// turning first, that is clearest of the opponents and goes most up the field. std::nullopt if there is no
         /// need, or none that gets past them and could not go in our own goal.
@@ -715,6 +802,102 @@ namespace module::strategy::play_ball {
                 }
             }
             return best;
+        }
+
+        /// The ball played into space: the kick, of those in any direction and of a few speeds, whose ball one of us is
+        /// likeliest to get to first, somewhere worth having it. std::nullopt if none gets past the opponents.
+        [[nodiscard]] std::optional<Choice> into_space(const World& w) const {
+            const eval::Model m      = model(w);
+            constexpr int DIRECTIONS = 32;
+            constexpr double INSIDE  = 0.5;  // m: it has to stop this far inside the lines
+            const double walk        = cfg.model.opponent_speed;
+            std::optional<Choice> best{};
+            double best_value = -std::numeric_limits<double>::infinity();
+            for (int i = 0; i < DIRECTIONS; ++i) {
+                const Vec2 dir = heading(2.0 * M_PI * i / DIRECTIONS);
+                if (std::abs(wrap(bearing(dir) - w.yaw)) > cfg.strike_max_angle) {
+                    continue;
+                }
+                for (const double speed : {2.5, 3.0, 3.5, 4.5}) {
+                    const Vec2 rest = rest_point(w.ball, dir * speed, m.rolling_decel);
+                    if (!eval::on_field(rest, m, INSIDE) || !safe_at_the_back(w, w.ball, rest, speed)) {
+                        continue;
+                    }
+                    // Past the opponents near its start
+                    const double past =
+                        eval::margin_probability(eval::interception_margin(w.ball, rest, speed, w.opponents, m), m);
+                    // Then whoever gets to where it stops first: this robot sets off once it has kicked
+                    double ours   = (w.robot - rest).norm() / walk + cfg.strike_finish;
+                    double theirs = std::numeric_limits<double>::infinity();
+                    for (const auto& mate : w.teammates) {
+                        ours = std::min(ours, (mate.position - rest).norm() / walk);
+                    }
+                    for (const auto& o : w.opponents) {
+                        theirs = std::min(theirs, (o - rest).norm() / walk);
+                    }
+                    constexpr double SCALE = 1.0;  // s
+                    const double first     = std::isinf(theirs) ? 1.0 : 1.0 / (1.0 + std::exp((ours - theirs) / SCALE));
+                    const double p         = past * first;
+                    const double value     = cfg.pass_discount * p * eval::position_value(rest, w.opponents, m)
+                                         - cfg.loss_weight * (1.0 - p) * eval::loss_cost(rest, m);
+                    if (value > best_value) {
+                        best_value             = value;
+                        best                   = Choice{};
+                        best->kind             = Choice::Kind::SPACE;
+                        best->kick_velocity    = dir * speed;
+                        best->pass_value       = value;
+                        best->pass_probability = p;
+                    }
+                }
+            }
+            return best;
+        }
+
+        /// The ball can be struck from here, straight from the walk
+        [[nodiscard]] bool strikeable(const World& w) const {
+            const double d = w.ball_distance();
+            return w.ball_valid && d > cfg.strike_near && d < cfg.strike_far
+                   && std::abs(bearing(w.ball_local())) < cfg.strike_cone
+                   && w.ball_vel.norm() < cfg.strike_max_ball_speed;
+        }
+
+        /// What to strike the ball at, straight from the walk up to it, or std::nullopt to dribble it instead
+        [[nodiscard]] std::optional<Choice> strike(const World& w) const {
+            if (!strikeable(w)) {
+                return std::nullopt;
+            }
+            const Choice c       = choose(w, std::numeric_limits<double>::infinity());
+            const auto reachable = [&](const Vec2& v) {
+                return v.norm() > 1e-3 && std::abs(wrap(bearing(v) - w.yaw)) < cfg.strike_max_angle;
+            };
+            const bool no_time = std::any_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
+                return (o - w.ball).norm() < cfg.strike_pressure;
+            });
+            const bool pass    = c.pass_target != 0 && reachable(c.pass_velocity);
+            const bool shot    = c.shoot_value >= cfg.strike_shot_min && reachable(c.shot_velocity);
+            Choice out         = c;
+            if (shot && (!pass || c.shoot_value >= c.pass_value)
+                && (no_time || c.shoot_value >= cfg.shot_take || c.shoot_value >= c.dribble_value)) {
+                out.kind          = Choice::Kind::SHOOT;
+                out.kick_velocity = c.shot_velocity;
+                out.pass_target   = 0;
+                return out;
+            }
+            const auto space = into_space(w);
+            if (pass && (no_time || c.pass_value + cfg.pass_free_bonus > c.dribble_value)
+                && (!space || c.pass_value + cfg.pass_free_bonus > space->pass_value)) {
+                out.kind          = Choice::Kind::PASS;
+                out.kick_velocity = c.pass_velocity;
+                return out;
+            }
+            if (space && no_time && space->pass_probability >= cfg.space_min_probability
+                && space->pass_value > c.dribble_value) {
+                Choice s        = *space;
+                s.shoot_value   = c.shoot_value;
+                s.dribble_value = c.dribble_value;
+                return s;
+            }
+            return std::nullopt;
         }
 
         /// The chance an opponent does not get to p within t seconds
@@ -801,6 +984,14 @@ namespace module::strategy::play_ball {
             const double trap =
                 cfg.pass_discount * keep * after - cfg.loss_weight * (1.0 - keep) * eval::loss_cost(from, trapped);
             return best_value > trap + cfg.first_time_gain ? std::make_optional(best) : std::nullopt;
+        }
+
+        /// Told of a through ball that is still to be kicked, and not yet where it is to be run on to
+        [[nodiscard]] bool running_on(const World& w) const {
+            constexpr double THERE   = 0.4;  // m
+            constexpr double ROLLING = 0.6;  // m/s
+            return w.expect_from != 0 && w.expect_spot && w.ball_vel.norm() < ROLLING
+                   && (*w.expect_spot - w.robot).norm() > THERE;
         }
 
         /// A teammate says it has the ball and is at least as near it as this robot: only one robot plays the ball,
@@ -1000,7 +1191,9 @@ namespace module::strategy::play_ball {
                         const bool at_ball =
                             lined && kickable(w) && std::abs(bearing(w.ball_local())) < cfg.kick_stand_cone;
                         stand_time = at_ball ? stand_time + dt : 0.0;
-                        if (at_ball && ready && stand_time >= cfg.kick_stand_time) {
+                        const bool strike_it =
+                            std::abs(wrap(bearing(d) - w.yaw)) < cfg.restart_max_angle && strikeable(w);
+                        if (ready && ((at_ball && stand_time >= cfg.kick_stand_time) || strike_it)) {
                             Choice c{};
                             c.kind        = Choice::Kind::PASS;
                             c.pass_target = restart_mate;
@@ -1014,6 +1207,7 @@ namespace module::strategy::play_ball {
                             kick_restart = true;
                             restart_mate = 0;
                             enter(Phase::KICK);
+                            striking = strike_it;
                         }
                         break;  // not picked up and dribbled: kicked from the walk
                     }
@@ -1022,7 +1216,11 @@ namespace module::strategy::play_ball {
                         enter(Phase::RECEIVE);
                         incoming = true;
                     }
-                    else if (w.expect_from != 0) {
+                    else if (running_on(w)) {
+                        // Told of a through ball: on the way to where it will be (see below)
+                        running = true;
+                    }
+                    else if (w.expect_from != 0 && !(running && w.ball_vel.norm() > cfg.incoming_min_speed)) {
                         // Told a pass is coming: face the ball, then wait for it in the receive policy (after
                         // face_timeout, facing or not, so the passer is not kept waiting)
                         facing_time += dt;
@@ -1034,9 +1232,15 @@ namespace module::strategy::play_ball {
                     }
                     else {
                         const Vec2 b = w.ball_local();
-                        if (w.ball_valid && b.x() > 0.0 && b.norm() < cfg.pickup_distance
-                            && std::abs(bearing(b)) < cfg.pickup_cone && w.ball_vel.norm() < cfg.pickup_max_ball_speed
-                            && !would_push_out(w)) {
+                        if (const auto c = w.restart == World::Restart::NONE ? strike(w) : std::nullopt) {
+                            // One touch, straight from the walk
+                            kick_choice = *c;
+                            enter(Phase::KICK);
+                            striking = true;
+                        }
+                        else if (w.ball_valid && b.x() > 0.0 && b.norm() < cfg.pickup_distance
+                                 && std::abs(bearing(b)) < cfg.pickup_cone
+                                 && w.ball_vel.norm() < cfg.pickup_max_ball_speed && !would_push_out(w)) {
                             // Straight into the dribble, without stopping: it was trained to take a still or slow ball
                             // over from the walk, the receive policy only to trap one rolling in
                             enter(Phase::DRIBBLE);
@@ -1214,11 +1418,17 @@ namespace module::strategy::play_ball {
                         const auto mate = std::find_if(w.teammates.begin(), w.teammates.end(), [&](const Teammate& t) {
                             return t.id == aim_target;
                         });
+                        const auto through = cfg.through && !scripted_pass && mate != w.teammates.end()
+                                                     && choice.pass_target == aim_target && choice.pass_spot
+                                                 ? choice.pass_spot
+                                                 : std::nullopt;
                         const double p =
                             mate == w.teammates.end()
                                 ? 0.0
-                                : eval::evaluate_pass(w.ball, mate->position, w.opponents, model(w)).probability;
-                        if (mate == w.teammates.end() || !safe_pass(w, mate->position)
+                                : (through ? choice.pass_probability
+                                           : eval::evaluate_pass(w.ball, mate->position, w.opponents, model(w))
+                                                 .probability);
+                        if (mate == w.teammates.end() || (!through && !safe_pass(w, mate->position))
                             || (!scripted_pass
                                 && (p < cfg.aim_abandon_probability
                                     || (mate->position - w.ball).norm() < 0.75 * cfg.pass_min_distance))) {
@@ -1227,19 +1437,21 @@ namespace module::strategy::play_ball {
                             break;
                         }
                         aim_time += dt;
-                        const Vec2 d            = mate->position - w.ball;
+                        const Vec2 d            = through ? choice.pass_velocity : Vec2(mate->position - w.ball);
                         const double off        = std::abs(wrap(bearing(d) - w.yaw));
                         choice.kind             = Choice::Kind::PASS;
                         choice.pass_target      = aim_target;
                         choice.pass_probability = p;
-                        choice.kick_velocity    = d.normalized() * eval::pass_speed(d.norm(), model(w));
-                        choice.dribble_heading  = bearing(d);
-                        choice.dribble_speed    = cfg.aim_speed;
-                        aim_faced               = off < cfg.aim_tolerance ? aim_faced + dt : 0.0;
-                        const bool hurried      = !scripted_pass && pressed(w);
-                        const bool aimed = aim_faced >= cfg.aim_settle || (hurried && off < cfg.pressed_tolerance)
+                        choice.kick_velocity =
+                            through ? d : Vec2(d.normalized() * eval::pass_speed(d.norm(), model(w)));
+                        choice.pass_spot       = through;
+                        choice.dribble_heading = bearing(d);
+                        choice.dribble_speed   = cfg.aim_speed;
+                        aim_faced              = off < cfg.aim_tolerance ? aim_faced + dt : 0.0;
+                        const bool hurried     = !scripted_pass && pressed(w);
+                        const bool aimed       = aim_faced >= cfg.aim_settle || (hurried && off < cfg.pressed_tolerance)
                                            || (aim_time > cfg.aim_timeout && off < cfg.kick_max_angle);
-                        const bool ready = mate->ready_for == w.self_id || hurried
+                        const bool ready = mate->ready_for == w.self_id || hurried || through
                                            || aim_time > (scripted_pass ? cfg.ready_timeout : cfg.pass_ready_timeout);
                         placing = aimed && ready ? placing + dt : 0.0;
                         if (aimed && ready && kickable(w)
@@ -1262,8 +1474,14 @@ namespace module::strategy::play_ball {
                         kick_from = w.ball;
                     }
                     constexpr double MOVED = 0.15;  // m
-                    kick_gone              = kick_gone || !w.ball_valid || w.ball_distance() > cfg.kick_gone_distance;
-                    if (phase_time > cfg.kick_lockout && (kick_gone || phase_time > cfg.kick_timeout)) {
+                    // A strike starts some way from the ball, so it has gone once it has been hit
+                    constexpr double HIT = 1.5;  // m/s
+                    kick_gone            = kick_gone || !w.ball_valid
+                                || (striking ? w.ball_vel.norm() > HIT || w.ball_distance() > cfg.strike_far + 0.4
+                                             : w.ball_distance() > cfg.kick_gone_distance);
+                    gone_time = kick_gone ? gone_time + dt : 0.0;
+                    if (striking ? gone_time > cfg.strike_finish || phase_time > cfg.strike_timeout
+                                 : phase_time > cfg.kick_lockout && (kick_gone || phase_time > cfg.kick_timeout)) {
                         if (kick_restart) {
                             // Missed altogether, the restart is still ours to take
                             no_touch      = !w.ball_valid || (w.ball - *kick_from).norm() > MOVED;
@@ -1348,7 +1566,13 @@ namespace module::strategy::play_ball {
                             break;
                         }
                     }
-                    if (w.expect_from != 0 && !pass_incoming(w)) {
+                    if (running_on(w)) {
+                        out.walk_position = *w.expect_spot;
+                        out.walk_heading  = bearing(*w.expect_spot - w.robot);
+                        break;
+                    }
+                    if (w.expect_from != 0 && !pass_incoming(w)
+                        && !(running && w.ball_vel.norm() > cfg.incoming_min_speed)) {
                         // Turning on the spot to face the ball the pass will come from
                         out.walk_position = w.robot;
                         out.walk_heading  = bearing(w.ball - w.robot);
@@ -1377,8 +1601,9 @@ namespace module::strategy::play_ball {
                     }
                     // Come at the ball from between the robot's direction and the goal's, so the dribble starts
                     // roughly goalward without a long walk round the ball
-                    const Vec2 to_ball = w.ball - w.robot;
-                    const Vec2 to_goal = w.goal() - w.ball;
+                    const Vec2 ball    = catch_point(w);
+                    const Vec2 to_ball = ball - w.robot;
+                    const Vec2 to_goal = w.goal() - ball;
                     Vec2 u             = Vec2::Zero();
                     if (to_ball.norm() > 1e-3) {
                         u += to_ball.normalized();
@@ -1399,13 +1624,24 @@ namespace module::strategy::play_ball {
                         u = to_ball.norm() > 1e-3 ? to_ball.normalized() : heading(w.yaw);
                     }
                     u.normalize();
-                    out.walk_position = w.ball - u * cfg.approach_offset;
+                    out.walk_position = ball - u * cfg.approach_offset;
                     if (would_push_out(w) && to_ball.norm() < 1.0) {
                         // Round to the outside of it, not through it
                         out.walk_position = round_ball(w, out.walk_position);
                     }
                     // Face the ball once close; before that, the direction of approach
                     out.walk_heading = to_ball.norm() > 1e-3 && to_ball.norm() < 1.5 ? bearing(to_ball) : bearing(u);
+                    // About to strike it as a pass: tell the receiver, so it is ready, or on its way
+                    if (w.restart == World::Restart::NONE && w.ball_distance() < cfg.strike_announce_distance) {
+                        World at = w;
+                        at.robot =
+                            w.ball - heading(bearing(w.ball - w.robot)) * 0.5 * (cfg.strike_near + cfg.strike_far);
+                        at.yaw = bearing(w.ball - w.robot);
+                        if (const auto c = strike(at); c && c->kind == Choice::Kind::PASS) {
+                            out.pass_target = c->pass_target;
+                            out.pass_spot   = c->pass_spot;
+                        }
+                    }
                     break;
                 }
                 case Phase::RECEIVE: {
@@ -1424,12 +1660,15 @@ namespace module::strategy::play_ball {
                     out.choice        = choice;
                     out.aiming        = aim_target != 0 || shot_aiming;
                     out.pass_target   = aim_target;
+                    out.pass_spot     = aim_target != 0 ? choice.pass_spot : std::nullopt;
                     break;
                 }
                 case Phase::KICK: {
                     out.command_field = kick_choice.kick_velocity;
                     out.shot          = kick_choice.kind == Choice::Kind::SHOOT;
                     out.pass_target   = out.shot ? 0 : kick_choice.pass_target;
+                    out.pass_spot     = out.pass_target != 0 ? kick_choice.pass_spot : std::nullopt;
+                    out.striking      = striking;
                     out.choice        = kick_choice;
                     break;
                 }
@@ -1468,6 +1707,9 @@ namespace module::strategy::play_ball {
             first_time  = false;
             kick_from.reset();
             kick_gone = false;
+            gone_time = 0.0;
+            striking  = false;
+            running   = next == Phase::APPROACH && running;
         }
 
         Config cfg;
@@ -1486,6 +1728,9 @@ namespace module::strategy::play_ball {
         Choice kick_choice{};
         std::optional<Vec2> kick_from{};
         bool kick_gone = false;
+        /// It is a strike straight from the walk, and how long ago the ball went (s)
+        bool striking    = false;
+        double gone_time = 0.0;
         /// The receiver being aimed at (0: none), and for how long
         unsigned int aim_target = 0;
         double aim_time         = 0.0;
@@ -1523,6 +1768,8 @@ namespace module::strategy::play_ball {
         std::optional<Vec2> penalty_aim{};
         /// How long it has been turning to face the ball for an announced pass
         double facing_time = 0.0;
+        /// APPROACH: told of a through ball, and running on to it
+        bool running = false;
     };
 
 }  // namespace module::strategy::play_ball

@@ -211,6 +211,10 @@ namespace module::network {
                 msg->nubots_pass_target = pass_target;
                 msg->nubots_ready_for   = ready_for;
                 msg->nubots_has_ball    = has_ball;
+                if (pass_target != 0 && play_ball->through_ball) {
+                    msg->nubots_through_ball = true;
+                    msg->nubots_pass_spot    = play_ball->pass_spot.cast<float>();
+                }
 
                 // Timestamp
                 msg->timestamp = NUClear::clock::now();

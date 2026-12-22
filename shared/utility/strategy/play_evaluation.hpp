@@ -88,6 +88,21 @@ namespace utility::strategy::evaluation {
         double margin_scale = 0.35;
         /// Spacing (m) of the points along a ball path checked for interceptions
         double path_step = 0.25;
+        /// A ball is never played past an opponent nearer its line than this (m), and lane_spread more for every metre
+        /// it has rolled, as it may be off line. 0: judged only by who gets to it first
+        double lane_clearance = 0.0;
+        double lane_spread    = 0.1;
+
+        /// Through balls: the ball is played into space for a teammate to run on to. How fast it runs (m/s), and how
+        /// long after the kick it sets off (s)
+        double run_speed    = 0.8;
+        double run_reaction = 0.5;
+        /// The kick speeds tried (m/s), and how far either side of the teammate (rad)
+        double through_speed_min = 2.0;
+        double through_speed_max = 4.0;
+        double through_fan       = 1.0;
+        /// Where the ball stops has to be this far inside the lines (m), so it stays in play if nobody gets to it
+        double through_margin = 0.5;
 
         /// Position value: shots fall off beyond free_shot_distance over shot_distance_scale (m); the value mixes the
         /// shot with progress up the field by progress_weight
@@ -170,6 +185,23 @@ namespace utility::strategy::evaluation {
         return 1.0 / (1.0 + std::exp(-margin / m.margin_scale));
     }
 
+    /// No opponent stands in the way of a ball rolling from `from` to `to` (see Model::lane_clearance)
+    inline bool lane_clear(const Vec2& from, const Vec2& to, const std::vector<Vec2>& opponents, const Model& m) {
+        const double total = (to - from).norm();
+        if (m.lane_clearance <= 0.0 || total < 1e-6) {
+            return true;
+        }
+        const Vec2 dir = (to - from) / total;
+        return std::none_of(opponents.begin(), opponents.end(), [&](const Vec2& o) {
+            const double along = (o - from).dot(dir);
+            if (along <= 0.0 || along > total + m.lane_clearance) {
+                return false;
+            }
+            const double off = std::abs((o - from).x() * dir.y() - (o - from).y() * dir.x());
+            return off < m.lane_clearance + m.lane_spread * along;
+        });
+    }
+
     /// The smallest time margin by which a ball kicked from `from` towards `to` at v0 beats every opponent to the
     /// points of its path up to `to`. Positive: the ball is there first. Infinity with no opponents.
     inline double interception_margin(const Vec2& from,
@@ -183,6 +215,9 @@ namespace utility::strategy::evaluation {
             return margin;
         }
         const Vec2 dir = (to - from) / total;
+        if (!lane_clear(from, to, opponents, m)) {
+            return -std::numeric_limits<double>::infinity();
+        }
         for (double s = m.path_step; s <= total + 1e-9; s += m.path_step) {
             const Vec2 p       = from + dir * std::min(s, total);
             const double t_bal = ball_time(v0, std::min(s, total), m.rolling_decel);
@@ -272,6 +307,7 @@ namespace utility::strategy::evaluation {
         Model keeper_model             = m;
         keeper_model.opponent_reach    = m.keeper_reach;
         keeper_model.opponent_reaction = m.keeper_reaction;
+        keeper_model.lane_clearance    = 0.0;
         for (int i = 0; i < AIMS; ++i) {
             const Vec2 aim(g.x(), -half + 2.0 * half * i / (AIMS - 1));
             margins[i] = std::min(interception_margin(p, aim, m.shot_speed, field_players, m),
@@ -404,6 +440,100 @@ namespace utility::strategy::evaluation {
         pass.safety      = margin_probability(interception_margin(from, to, pass.speed, opponents, m), m);
         pass.probability = pass.accuracy * pass.safety;
         return pass;
+    }
+
+    struct Through {
+        /// The kick, and where the runner gets to the ball
+        Vec2 velocity = Vec2::Zero();
+        Vec2 meet     = Vec2::Zero();
+        /// When (s after the kick), and the chance it is ours
+        double time        = 0.0;
+        double probability = 0.0;
+        double value       = -std::numeric_limits<double>::infinity();
+    };
+
+    /// The race for a ball kicked from `from` at `velocity`: how much sooner the runner has it than any opponent (s),
+    /// and when. Everyone goes to the earliest point of its path they can reach.
+    inline std::pair<double, double> race(const Vec2& from,
+                                          const Vec2& velocity,
+                                          const Vec2& runner,
+                                          const std::vector<Vec2>& opponents,
+                                          const Model& m) {
+        constexpr double STEP    = 0.1;   // s
+        constexpr double HORIZON = 12.0;  // s
+        const double speed       = velocity.norm();
+        const Vec2 dir           = speed > 1e-6 ? Vec2(velocity / speed) : Vec2(Vec2::Zero());
+        const double stops       = m.rolling_decel > 0.0 ? speed / m.rolling_decel : HORIZON;
+        const auto first         = [&](const Vec2& r, double walk, double reaction, double reach) {
+            for (double t = STEP; t < HORIZON; t += STEP) {
+                const double tt   = std::min(t, stops);
+                const Vec2 b      = from + dir * (speed * tt - 0.5 * m.rolling_decel * tt * tt);
+                const double free = reach + walk * std::max(0.0, t - reaction);
+                if ((b - r).squaredNorm() <= free * free) {
+                    return t;
+                }
+            }
+            return HORIZON;
+        };
+        const double ours = first(runner, m.run_speed, m.run_reaction, 0.2);
+        double theirs     = HORIZON + 5.0;
+        for (const auto& o : opponents) {
+            theirs = std::min(theirs, first(o, m.opponent_speed, m.opponent_reaction, m.opponent_reach));
+        }
+        return {theirs - ours, ours};
+    }
+
+    /// The best ball to play for a teammate at `mate` to run on to: of a fan of directions about it and a few speeds,
+    /// the one worth most, by the chance it gets there first (with the kick's direction error either way) times what
+    /// having the ball there is worth, less what losing it costs. It never passes an opponent within lane_clearance.
+    /// std::nullopt if none has at least min_probability.
+    inline std::optional<Through> best_through(const Vec2& from,
+                                               const Vec2& mate,
+                                               const std::vector<Vec2>& opponents,
+                                               const Model& m,
+                                               double min_probability,
+                                               double loss_weight,
+                                               int fan_steps   = 6,
+                                               int speed_steps = 5) {
+        const Vec2 to_mate = mate - from;
+        const double at    = std::atan2(to_mate.y(), to_mate.x());
+        std::optional<Through> best{};
+        for (int i = -fan_steps; i <= fan_steps; ++i) {
+            const double a = at + m.through_fan * i / std::max(fan_steps, 1);
+            const Vec2 dir(std::cos(a), std::sin(a));
+            for (int j = 0; j < speed_steps; ++j) {
+                const double speed = m.through_speed_min
+                                     + (m.through_speed_max - m.through_speed_min) * j / std::max(speed_steps - 1, 1);
+                const Vec2 velocity = dir * speed;
+                const Vec2 rest     = from + dir * roll_distance(speed, m.rolling_decel);
+                if (!on_field(rest, m, m.through_margin)) {
+                    break;  // harder goes further out
+                }
+                const auto [margin, time] = race(from, velocity, mate, opponents, m);
+                if (margin_probability(margin, m) < min_probability) {
+                    continue;
+                }
+                const Vec2 meet = ball_at(from, velocity, time, m.rolling_decel);
+                if (!lane_clear(from, meet, opponents, m)) {
+                    continue;
+                }
+                double p = 2.0 * margin_probability(margin, m);
+                for (const double off : {-m.kick_direction_sd, m.kick_direction_sd}) {
+                    const Vec2 stray(speed * std::cos(a + off), speed * std::sin(a + off));
+                    p += margin_probability(race(from, stray, mate, opponents, m).first, m);
+                }
+                p /= 4.0;
+                if (p < min_probability) {
+                    continue;
+                }
+                const double value = p * position_value(meet, opponents, m)
+                                     - loss_weight * (1.0 - p) * loss_cost((from + meet) / 2.0, m);
+                if (!best || value > best->value) {
+                    best = Through{velocity, meet, time, p, value};
+                }
+            }
+        }
+        return best;
     }
 
     /// Whether a ball kicked from `from` towards `to` at `speed` could end up in our own goal if nobody stops it,

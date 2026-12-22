@@ -38,7 +38,7 @@ def play_ball_settings(path=os.path.join(PLAY_BALL, "data/config/PlayBall.yaml")
     for field, node, key, index in re.findall(
         r'\bc\.([\w.]+)\s*=\s*(\w+)\["(\w+)"\](?:\[(\d)\])?\.as<(?:double|bool)>', source
     ):
-        if key not in config[nodes[node]]:
+        if key not in config.get(nodes[node], {}):
             continue  # a setting an older file doesn't have
         value = config[nodes[node]][key]
         settings[field] = number(value[int(index)] if index else value)

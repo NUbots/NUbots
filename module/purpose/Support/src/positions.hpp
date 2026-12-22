@@ -81,6 +81,11 @@ namespace module::purpose::positions {
         double crowd_weight  = 0.3;
         double crowd_range   = 2.0;
         double anchor_weight = 0.08;
+        /// What a through ball from the ball for a robot there to run on to is worth, against a pass to its feet: the
+        /// better of the two counts. 0: only passes to feet
+        double through_weight = 0.0;
+        /// No nearer an opponent than this (m), where standing would mean bumping into them. 0: anywhere
+        double opponent_clearance = 0.0;
 
         /// Blocking passes: stand block_distance (m) in front of the opponent that could be passed to, on the line from
         /// the ball. Opponents more than block_behind (m) further from our goal than the ball are left alone. Which
@@ -237,11 +242,18 @@ namespace module::purpose::positions {
         namespace eval        = utility::strategy::evaluation;
         const eval::Pass pass = eval::evaluate_pass(ball, p, opponents, model);
         double score          = pass.probability * eval::position_value(p, model);
-        double room           = cfg.space_range;
+        if (cfg.through_weight > 0.0) {
+            constexpr double LEAST = 0.6, LOSS = 0.3;
+            if (const auto t = eval::best_through(ball, p, opponents, model, LEAST, LOSS, 3, 3)) {
+                score = std::max(score, cfg.through_weight * t->value);
+            }
+        }
+        double room = cfg.space_range;
         for (const auto& o : opponents) {
             room = std::min(room, (o - p).norm());
         }
         score += cfg.space_weight * room / cfg.space_range;
+        score -= room < cfg.opponent_clearance ? 1.0 : 0.0;
         double nearest = cfg.crowd_range;
         for (const auto& o : others) {
             nearest = std::min(nearest, (o - p).norm());

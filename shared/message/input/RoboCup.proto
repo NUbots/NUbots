@@ -159,6 +159,11 @@ message RoboCup {
     /// 1 + 2 tag = 3 Bytes
     bool nubots_has_ball = 103;
 
+    /// NUbots: the pass to nubots_pass_target is a through ball, and where to run on to it (m, our field frame)
+    /// 1 + 2 tag = 3 Bytes, 8 + 2 tag + 1 length + 2 tags = 13 Bytes
+    bool  nubots_through_ball = 104;
+    fvec2 nubots_pass_spot    = 105;
+
     // Team specific data to be set in tag number equal to 100 + GC number
     // This should not exceed 128 Bytes (tag and length will add 2 Bytes of overhead)
     // eg

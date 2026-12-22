@@ -57,6 +57,9 @@ using Vec2     = Eigen::Vector2d;
 
 namespace {
 
+    /// Every pass and what became of it, if SOCCER2D_PASSES names a file
+    std::FILE* pass_log = nullptr;
+
     constexpr double DT = 0.04, LENGTH = 14.0, WIDTH = 9.0, GOAL = 2.5, AREA_L = 3.0, AREA_W = 6.0, CIRCLE = 1.5;
 
     /// The field, for the shared positions
@@ -77,6 +80,11 @@ namespace {
         double kick_sd = 0.09, kick_speed_sd = 0.10, kick_delay = 0.5, kick_miss = 0.04;
         double kick_gain = 1.05, kick_gain_drop = 0.06;  ///< ball speed over command at 3 m/s, and less per m/s above
         double kick_wild = 0.08, kick_wild_sd = 0.8;     ///< some kicks go anywhere
+        double kick_fast = 0.35;                         ///< and this many more per m/s of dribble above 0.6
+        /// Struck straight from the walk: direction, those that miss or go anywhere (walking slowly, and more at full
+        /// speed), falls at full speed, and how long it takes, plus so long a metre
+        double strike_sd = 0.11, strike_bad = 0.03, strike_bad_fast = 0.1, strike_fall = 0.02, strike_delay = 0.35,
+               strike_pace = 0.95;
         double trap = 0.95, trap_reach = 0.35, trap_speed = 3.7;
         double first = 0.78, first_sd = 0.08, first_gain = 1.1;  ///< first-time passes that come off, out of receive
         double decel      = 0.5;
@@ -96,6 +104,8 @@ namespace {
                defend_depth = 3.0, defend_gap = 1.0, goalie_out = 1.0, goalie_saves = 1.0;
         double planner_radius = 1.0;
         double first_time     = 0.0;  ///< play_ball::Config::first_time
+        double through        = 0.0;  ///< play_ball::Config::through
+        double follow         = 0.0;  ///< a pass stays its receiver's while it rolls, up to this long (s)
         /// Plays like the scripted opponent instead: straight at the ball, then a hard kick at the goal
         double chaser = 0.0, chaser_kick = 2.6, chaser_sd = 0.4, chaser_prep = 1.0, chaser_walk = 1.0;
     };
@@ -119,6 +129,32 @@ namespace {
         #name, [](Tactics & t) -> double& { return t.name; } \
     }
         static const Setters all{{"first_time", [](Tactics& t) -> double& { return t.first_time; }},
+                                 {"through", [](Tactics& t) -> double& { return t.through; }},
+                                 T(follow),
+                                 P(through_min_probability),
+                                 P(through_gain),
+                                 P(chase_speed),
+                                 P(strike_announce_distance),
+                                 P(strike_near),
+                                 P(strike_far),
+                                 P(strike_cone),
+                                 P(strike_max_ball_speed),
+                                 P(strike_max_angle),
+                                 P(strike_pressure),
+                                 P(strike_shot_min),
+                                 P(space_min_probability),
+                                 P(strike_timeout),
+                                 P(strike_finish),
+                                 M(lane_clearance),
+                                 M(lane_spread),
+                                 M(run_speed),
+                                 M(run_reaction),
+                                 M(through_speed_min),
+                                 M(through_speed_max),
+                                 M(through_fan),
+                                 M(through_margin),
+                                 S(through_weight),
+                                 S(opponent_clearance),
                                  P(kick_max_angle),
                                  P(power_speed),
                                  P(power_angle),
@@ -211,6 +247,7 @@ namespace {
                                  P(restart_clearance),
                                  P(restart_min_distance),
                                  P(restart_max_wait),
+                                 P(penalty_patience),
                                  P(other_touch_distance),
                                  P(no_touch_timeout),
                                  P(aim_speed),
@@ -257,6 +294,7 @@ namespace {
                                  S(goal_area_margin),
                                  S(min_ball_distance),
                                  S(search_radius),
+                                 S(search_step),
                                  S(space_weight),
                                  S(space_range),
                                  S(crowd_weight),
@@ -293,13 +331,16 @@ namespace {
     std::map<std::string, double*> skill_names(Skills& s) {
 #define K(name) \
     { #name, &s.name }
-        return {K(walk_speed),     K(walk_lag),       K(turn_speed),   K(turn_lag),     K(dribble_lag),
-                K(dribble_gain),   K(dribble_radius), K(dribble_spin), K(dribble_loss), K(kick_sd),
-                K(kick_gain),      K(kick_speed_sd),  K(kick_delay),   K(kick_miss),    K(trap),
-                K(kick_gain_drop), K(dribble_tackle), K(kick_wild),    K(kick_wild_sd), K(first),
-                K(first_sd),       K(first_gain),     K(trap_reach),   K(trap_speed),   K(decel),
-                K(body),           K(fall_speed),     K(fall_rate),    K(down_time),    K(see_noise),
-                K(latency),        K(save_reach)};
+        return {K(walk_speed),     K(walk_lag),     K(turn_speed),     K(turn_lag),
+                K(dribble_lag),    K(dribble_gain), K(dribble_radius), K(dribble_spin),
+                K(dribble_loss),   K(kick_sd),      K(kick_gain),      K(kick_speed_sd),
+                K(kick_delay),     K(kick_miss),    K(trap),           K(kick_gain_drop),
+                K(dribble_tackle), K(kick_wild),    K(kick_wild_sd),   K(first),
+                K(first_sd),       K(first_gain),   K(trap_reach),     K(trap_speed),
+                K(decel),          K(body),         K(fall_speed),     K(fall_rate),
+                K(down_time),      K(see_noise),    K(latency),        K(save_reach),
+                K(kick_fast),      K(strike_sd),    K(strike_bad),     K(strike_bad_fast),
+                K(strike_fall),    K(strike_delay), K(strike_pace)};
     }
 
     struct Stats {
@@ -337,10 +378,13 @@ namespace {
         pb::Logic logic{};
         pb::Decision d{};
         bool playing = false, attacking = false, owner = false, lone = false, their_ball = false, was_committed = false;
-        double expect_until = -1.0;
-        Vec2 dribble_v      = Vec2::Zero();
+        double told_at = -99.0, passed_at = -99.0;
+        Vec2 dribble_v = Vec2::Zero();
         // The team message, as it was `latency` ago
         unsigned int pass_target = 0, ready_for = 0;
+        std::optional<Vec2> pass_spot{};
+        double strike_speed = 0.0, lane_then = 0.0;
+        bool striking = false;
         bool has_ball = false;
     };
 
@@ -359,6 +403,7 @@ namespace {
                     r.id                    = i + 1;
                     r.goalie                = i == 1;
                     t[team].play.first_time = t[team].first_time > 0.5;
+                    t[team].play.through    = t[team].through > 0.5;
                     r.logic.configure(t[team].play);
                     robots.push_back(r);
                 }
@@ -388,6 +433,25 @@ namespace {
         bool kickoff = false, direct = false, goal_kick = false;
         Vec2 restart_spot = Vec2::Zero();
         std::map<std::pair<int, int>, double> contact_until{};
+        /// The pass on its way, for pass_log
+        struct {
+            int kind = 0, to = 0, striking = 0;
+            double p = 0.0, at = 0.0, speed = 0.0, nearest = 0.0, lane_then = 0.0, lane_now = 0.0, off = 0.0;
+            Vec2 from = Vec2::Zero();
+        } kicked;
+
+        /// How near an opponent of `team` is to the line of the first 2 m of a kick along dir
+        double lane(int team, const Vec2& dir) const {
+            double best = 9.0;
+            for (const auto& o : robots) {
+                if (o.team == team || o.down > 0.0) {
+                    continue;
+                }
+                const double s = std::clamp((o.p - ball).dot(dir), 0.0, 2.0);
+                best           = std::min(best, (o.p - ball - dir * s).norm());
+            }
+            return best;
+        }
         Stats stats{};
 
         double normal(double sd) {
@@ -435,6 +499,24 @@ namespace {
 
         void touch(int i) {
             const int team = robots[i].team;
+            if (pass_log != nullptr && pass_from >= 0 && now > kicked.at) {
+                std::fprintf(pass_log,
+                             "%d %d %.2f %d %.2f %.2f %.2f %.2f %.2f %.2f %d %d %.2f %d\n",
+                             robots[pass_from].team,
+                             kicked.kind,
+                             kicked.p,
+                             pass_from == i ? 2 : robots[pass_from].team == team,
+                             now - kicked.at,
+                             (ball - kicked.from).norm(),
+                             kicked.speed,
+                             kicked.nearest,
+                             kicked.lane_then,
+                             kicked.lane_now,
+                             kicked.to,
+                             static_cast<int>(robots[i].id),
+                             kicked.off,
+                             kicked.striking);
+            }
             if (pass_from >= 0 && pass_from != i) {
                 if (robots[pass_from].team == team) {
                     stats.completed[team] += 1;
@@ -493,7 +575,7 @@ namespace {
                     mate_has_ball = true;
                 }
                 if (&o != &r && o.pass_target == r.id && (p - b).norm() < (me - b).norm()) {
-                    r.expect_until = now + 3.0;
+                    r.told_at = now;
                 }
                 if (!o.goalie || goalie_plays || o.has_ball) {
                     times.emplace_back(o.id, time);
@@ -507,11 +589,16 @@ namespace {
             }
             const unsigned int fastest = module::purpose::roles::choose_attacker(times, owners, c.switch_margin, c.tie);
             const bool restart = restart_team >= 0, our_restart = restart_team == r.team;
-            bool attack = now < r.expect_until || (!mate_has_ball && (r.was_committed || fastest == r.id));
+            const bool expecting =
+                module::purpose::roles::pass_on_its_way(now - r.told_at, vball.norm(), 3.0, std::max(c.follow, 3.0));
+            const bool passed =
+                c.follow > 0.0 && !expecting
+                && module::purpose::roles::pass_on_its_way(now - r.passed_at, vball.norm(), 0.0, c.follow);
+            bool attack = expecting || (!mate_has_ball && (r.was_committed || (fastest == r.id && !passed)));
             if (r.goalie && !goalie_plays) {
                 attack = false;
             }
-            if (set_play && goal_kick && goalie_up && now >= r.expect_until) {
+            if (set_play && goal_kick && goalie_up && !expecting) {
                 attack = r.goalie;
             }
             r.attacking = attack;
@@ -526,6 +613,7 @@ namespace {
             }
             r.has_ball = r.was_committed = false;
             r.pass_target = r.ready_for = 0;
+            r.pass_spot.reset();
             r.logic.reset();
 
             Vec2 to = me;
@@ -647,9 +735,11 @@ namespace {
                 if (o.team != r.team || o.id == r.id || o.down > 0.0) {
                     continue;
                 }
-                w.teammates.push_back({o.id, view(o.p, r.team), o.pass_target, o.ready_for, o.has_ball});
+                w.teammates.push_back(
+                    {o.id, view(o.p, r.team), o.pass_target, o.ready_for, o.has_ball, o.pass_spot, o.goalie});
                 if (o.pass_target == r.id && (o.p - ball).norm() < (r.p - ball).norm()) {
                     w.expect_from = o.id;
+                    w.expect_spot = o.pass_spot;
                 }
             }
             if (our_restart && w.expect_from == 0) {
@@ -663,6 +753,7 @@ namespace {
             r.has_ball             = r.d.has_ball;
             r.pass_target          = r.d.pass_target;
             r.ready_for            = r.d.ready_for;
+            r.pass_spot            = r.d.pass_spot;
             switch (r.d.phase) {
                 case pb::Phase::APPROACH:
                     walk(r, view(r.d.walk_position, r.team), view(r.d.walk_heading, r.team), 0.0);
@@ -671,7 +762,19 @@ namespace {
                 case pb::Phase::DRIBBLE: dribble(r); break;
                 case pb::Phase::KICK:
                     if (before != pb::Phase::KICK) {
-                        r.kick_at = now + k.kick_delay;
+                        const double d = (ball - r.p).norm();
+                        r.striking     = r.d.striking;
+                        r.lane_then    = lane(r.team, view(r.d.command_field, r.team).normalized());
+                        r.strike_speed = r.v.norm();
+                        r.kick_at      = now + (r.striking ? k.strike_delay + k.strike_pace * d : k.kick_delay);
+                        r.trap_retry   = r.kick_at + 0.1;
+                    }
+                    if (r.striking && r.kick_at > now) {  // on to the ball, at the pace it was walking
+                        const Vec2 to_ball = ball - r.p;
+                        const double gap   = to_ball.norm() - 0.25;
+                        r.v = gap > 0.0 ? Vec2(to_ball.normalized() * std::min(0.8, 2.0 * gap)) : Vec2(Vec2::Zero());
+                        r.w = std::clamp(2.0 * wrap(pb::bearing(to_ball) - r.yaw), -k.turn_speed, k.turn_speed);
+                        break;
                     }
                     walk(r, r.p, r.yaw, 0.05);
                     break;
@@ -767,16 +870,23 @@ namespace {
                 if (r.kick_at < 0.0 || now < r.kick_at) {
                     continue;
                 }
-                r.kick_at = -1.0;
-                if ((ball - r.p).norm() > 0.6 || uniform() < k.kick_miss) {
+                r.kick_at         = -1.0;
+                const double fast = std::clamp((r.strike_speed - 0.45) / 0.45, 0.0, 1.0);
+                const double bad  = r.striking ? k.strike_bad + k.strike_bad_fast * fast
+                                               : k.kick_wild + k.kick_fast * std::max(0.0, r.v.norm() - 0.6);
+                if (r.striking && uniform() < k.strike_fall * fast) {
+                    fall(r);
+                    continue;
+                }
+                if ((ball - r.p).norm() > 0.6 || uniform() < (r.striking ? bad / 2 : k.kick_miss)) {
                     continue;
                 }
                 const Vec2 c       = view(r.d.command_field, r.team);
                 const double gain  = k.kick_gain - k.kick_gain_drop * std::max(0.0, c.norm() - 3.0);
                 const double speed = c.norm() * gain * std::max(0.3, 1.0 + normal(k.kick_speed_sd));
-                const double sd    = uniform() < k.kick_wild ? k.kick_wild_sd : k.kick_sd;
+                const double sd    = uniform() < bad ? k.kick_wild_sd : r.striking ? k.strike_sd : k.kick_sd;
                 const double off   = std::abs(wrap(pb::bearing(c) - r.yaw));
-                vball              = pb::heading(pb::bearing(c) + normal(sd * (1.0 + 0.5 * off))) * speed;
+                vball = pb::heading(pb::bearing(c) + normal(sd * (r.striking ? 1.0 : 1.0 + 0.5 * off))) * speed;
                 ball += vball * DT;
                 touch(index(r));
                 r.trap_retry = now + 1.0;
@@ -785,7 +895,23 @@ namespace {
                 }
                 else {
                     stats.passes[r.team] += 1;
-                    pass_from = index(r);
+                    pass_from        = index(r);
+                    r.passed_at      = r.d.pass_target != 0 ? now : -99.0;
+                    kicked.kind      = static_cast<int>(r.d.choice.kind) + (r.d.pass_spot ? 10 : 0);
+                    kicked.p         = r.d.choice.pass_probability;
+                    kicked.at        = now;
+                    kicked.from      = ball;
+                    kicked.speed     = speed;
+                    kicked.to        = static_cast<int>(r.d.pass_target);
+                    kicked.lane_then = r.lane_then;
+                    kicked.lane_now  = lane(r.team, c.normalized());
+                    kicked.off       = std::abs(wrap(pb::bearing(vball) - pb::bearing(c)));
+                    kicked.striking  = r.striking;
+                    kicked.nearest   = 9.0;
+                    for (const auto& o : robots) {
+                        kicked.nearest =
+                            o.team != r.team ? std::min(kicked.nearest, (o.p - ball).norm()) : kicked.nearest;
+                    }
                 }
                 if (restart_team == r.team) {
                     restart_team = -1;
@@ -922,9 +1048,9 @@ namespace {
             }
             for (auto& r : robots) {
                 r.logic.reset();
-                r.kick_at       = -1.0;
-                r.expect_until  = -1.0;
-                r.was_committed = false;
+                r.kick_at = -1.0;
+                r.told_at = r.passed_at = -99.0;
+                r.was_committed         = false;
             }
         }
 
@@ -981,6 +1107,10 @@ namespace {
 }  // namespace
 
 int main(int argc, char** argv) {
+    if (const char* path = std::getenv("SOCCER2D_PASSES")) {
+        pass_log = std::fopen(path, "a");
+        std::setvbuf(pass_log, nullptr, _IOLBF, 4096);  // whole lines, as several processes may share it
+    }
     Skills skills;
     Tactics tactics[2];
     int games = 100, n = 3;

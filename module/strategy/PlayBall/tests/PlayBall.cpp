@@ -981,3 +981,86 @@ TEST_CASE("The ball is never passed where a miss would put it in our own goal", 
     // (what stops it is the rule: it is a likely enough pass)
     REQUIRE(passed_back(-4.0));
 }
+
+namespace {
+    /// Strikes from the walk and through balls on
+    Config striker() {
+        Config c;
+        c.strike_far              = 0.9;
+        c.through                 = true;
+        c.chase_speed             = 0.8;
+        c.model.lane_clearance    = 0.6;
+        c.model.opponent_reaction = -0.5;
+        return c;
+    }
+}  // namespace
+
+TEST_CASE("A shot is struck straight from the walk up to the ball", "[PlayBall]") {
+    Logic logic(striker());
+    const World w    = world_with_ball(Vec2(-4.0, 0.3), M_PI, Vec2(-4.7, 0.3));
+    const Decision d = logic.tick(w, 0.04);
+    REQUIRE(d.phase == Phase::KICK);
+    REQUIRE(d.striking);
+    REQUIRE(d.shot);
+    // It walks again soon after the ball has gone, rather than standing out the kick's lockout
+    World gone    = w;
+    gone.ball_vel = Vec2(-5.0, 0.0);
+    REQUIRE(run(logic, gone, logic.config().strike_finish + 0.1).phase != Phase::KICK);
+}
+
+TEST_CASE("A ball that is rolling fast, or off to one side, is not struck from the walk", "[PlayBall]") {
+    Logic logic(striker());
+    REQUIRE_FALSE(logic.strike(world_with_ball(Vec2(-4.0, 0.3), M_PI, Vec2(-4.7, 0.3), Vec2(0.0, 0.9))));
+    REQUIRE_FALSE(logic.strike(world_with_ball(Vec2(-4.0, 0.3), M_PI - 0.6, Vec2(-4.7, 0.3))));
+}
+
+TEST_CASE("A through ball is played into space ahead of a teammate that gets there first", "[PlayBall]") {
+    Logic logic(striker());
+    World w   = world_with_ball(Vec2(2.5, 0.0), M_PI, Vec2(2.0, 0.0));
+    w.self_id = 1;
+    w.teammates.push_back({3, Vec2(-0.5, 2.0)});
+    w.opponents.emplace_back(-1.0, -2.5);
+    const auto t = logic.through_ball(w, w.teammates[0]);
+    REQUIRE(t);
+    // Further up the field than the teammate is, and stopping on the field
+    REQUIRE(t->meet.x() < -0.5);
+    const Vec2 rest = rest_point(w.ball, t->velocity, logic.config().model.rolling_decel);
+    REQUIRE(eval::on_field(rest, logic.model(w), 0.4));
+    REQUIRE(eval::race(w.ball, t->velocity, w.teammates[0].position, w.opponents, logic.model(w)).first > 0.0);
+    // The goalie is not asked to run on to one
+    w.teammates[0].goalie = true;
+    REQUIRE_FALSE(logic.through_ball(w, w.teammates[0]));
+}
+
+TEST_CASE("No pass is played through an opponent", "[PlayBall]") {
+    Logic logic(striker());
+    World w   = world_with_ball(Vec2(2.5, 0.0), M_PI, Vec2(2.0, 0.0));
+    w.self_id = 1;
+    w.teammates.push_back({3, Vec2(-2.0, 0.0)});
+    w.opponents.emplace_back(1.0, 0.2);  // in the way of every pass straight to it
+    const eval::Model m = logic.model(w);
+    REQUIRE(eval::evaluate_pass(w.ball, w.teammates[0].position, w.opponents, m).probability < 0.01);
+    if (const auto t = logic.through_ball(w, w.teammates[0])) {
+        REQUIRE(eval::lane_clear(w.ball, t->meet, w.opponents, m));
+        const Vec2 dir = t->velocity.normalized(), o = w.opponents[0] - w.ball;
+        REQUIRE(std::abs(o.x() * dir.y() - o.y() * dir.x()) > m.lane_clearance);
+    }
+}
+
+TEST_CASE("Told of a through ball, a robot runs to where it will be and then after the ball", "[PlayBall]") {
+    Logic logic(striker());
+    World w       = world_with_ball(Vec2(-0.5, 2.0), M_PI, Vec2(2.0, 0.0));
+    w.self_id     = 3;
+    w.expect_from = 1;
+    w.expect_spot = Vec2(-3.0, 2.0);
+    Decision d    = run(logic, w, 1.0);
+    REQUIRE(d.phase == Phase::APPROACH);
+    REQUIRE((d.walk_position - *w.expect_spot).norm() < 1e-6);
+    REQUIRE(d.committed);
+    // It has been kicked, and rolls past: to where it can be caught, not to where it is
+    w.ball     = Vec2(0.5, 1.0);
+    w.ball_vel = Vec2(-2.2, 0.4);
+    d          = logic.tick(w, 0.04);
+    REQUIRE(d.phase == Phase::APPROACH);
+    REQUIRE(d.walk_position.x() < w.robot.x());
+}

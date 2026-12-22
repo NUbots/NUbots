@@ -39,8 +39,10 @@ namespace module::purpose {
 
     class FieldPlayer : public ::extension::behaviour::BehaviourReactor {
     private:
-        /// Until when a pass announced to this robot is expected
-        NUClear::clock::time_point expecting_pass_until{};
+        /// When a teammate last announced a pass to this robot
+        NUClear::clock::time_point told_of_pass{};
+        /// When this robot last kicked a pass to a teammate
+        NUClear::clock::time_point passed{};
         /// This robot was the one going for the ball last step
         bool last_owner_self = false;
         /// The opponents will have the ball, as of the last step
@@ -88,6 +90,8 @@ namespace module::purpose {
             double committed_timeout = 0.0;
             /// How long after a teammate last announced a pass to this robot it still expects it (s)
             double pass_expect_time = 0.0;
+            /// ...and at most, while the ball rolls: until then it is the receiver's, and not the passer's (s)
+            double pass_follow_time = 0.0;
             /// The robot that has the ball keeps it unless another can have it this much sooner (s)
             double ownership_switch_margin = 0.0;
             /// @brief Rank who attacks by who can have the ball soonest, and keep one robot on it until it is done with

@@ -147,6 +147,33 @@ namespace module::strategy {
             c.kick_gone_distance   = k["gone_distance"].as<double>();
             c.kick_timeout         = k["timeout"].as<double>();
 
+            const auto& st             = config["strike"];
+            c.strike_near              = st["near"].as<double>();
+            c.strike_far               = st["far"].as<double>();
+            c.strike_cone              = st["cone"].as<double>();
+            c.strike_max_ball_speed    = st["max_ball_speed"].as<double>();
+            c.strike_max_angle         = st["max_angle"].as<double>();
+            c.strike_pressure          = st["pressure"].as<double>();
+            c.strike_shot_min          = st["shot_min"].as<double>();
+            c.space_min_probability    = st["space_min_probability"].as<double>();
+            c.strike_timeout           = st["timeout"].as<double>();
+            c.strike_finish            = st["finish"].as<double>();
+            c.strike_announce_distance = st["announce_distance"].as<double>();
+
+            const auto& th            = config["through"];
+            c.through                 = th["enabled"].as<bool>();
+            c.through_min_probability = th["min_probability"].as<double>();
+            c.through_gain            = th["gain"].as<double>();
+            c.model.run_speed         = th["run_speed"].as<double>();
+            c.model.run_reaction      = th["run_reaction"].as<double>();
+            c.model.through_speed_min = th["speed_min"].as<double>();
+            c.model.through_speed_max = th["speed_max"].as<double>();
+            c.model.through_fan       = th["fan"].as<double>();
+            c.model.through_margin    = th["field_margin"].as<double>();
+            c.chase_speed             = th["chase_speed"].as<double>();
+            c.model.lane_clearance    = th["lane_clearance"].as<double>();
+            c.model.lane_spread       = th["lane_spread"].as<double>();
+
             const auto& dc         = config["decide"];
             c.shot_take            = dc["shot_take"].as<double>();
             c.shot_min             = dc["shot_min"].as<double>();
@@ -380,14 +407,27 @@ namespace module::strategy {
                             w.opponents.push_back(position);
                         }
                         else if (robot.purpose.player_id != global_config.player_id && robot.purpose.active) {
+                            // (team messages don't say who keeps goal, the game controller does)
+                            const bool is_goalie =
+                                game_state != nullptr
+                                && std::any_of(game_state->team.players.begin(),
+                                               game_state->team.players.end(),
+                                               [&](const auto& player) {
+                                                   return player.goalie && player.id == robot.purpose.player_id;
+                                               });
                             w.teammates.push_back({robot.purpose.player_id,
                                                    position,
                                                    robot.purpose.pass_target,
                                                    robot.purpose.ready_for,
-                                                   robot.purpose.has_ball});
+                                                   robot.purpose.has_ball,
+                                                   {},
+                                                   is_goalie});
                             if (robot.purpose.pass_target == global_config.player_id
                                 && utility::strategy::can_be_passer((position - w.ball).norm(), w.ball_distance())) {
                                 w.expect_from = robot.purpose.player_id;
+                                if (robot.purpose.through_ball) {
+                                    w.expect_spot = robot.purpose.pass_spot;
+                                }
                             }
                         }
                     }
@@ -431,7 +471,12 @@ namespace module::strategy {
 
                 if (w.expect_from != last_expect_from) {
                     if (w.expect_from != 0) {
-                        log<INFO>("Told a pass is coming from", w.expect_from);
+                        log<INFO>(w.expect_spot
+                                      ? fmt::format("Told of a through ball from {}, running on to ({:.1f}, {:.1f})",
+                                                    w.expect_from,
+                                                    w.expect_spot->x(),
+                                                    w.expect_spot->y())
+                                      : fmt::format("Told a pass is coming from {}", w.expect_from));
                     }
                     last_expect_from = w.expect_from;
                 }
@@ -474,10 +519,15 @@ namespace module::strategy {
                         }
                         why = c.kind == play_ball::Choice::Kind::CLEAR
                                   ? fmt::format(" (clearing at {:.1f} m/s", decision.command_field.norm())
+                              : c.kind == play_ball::Choice::Kind::SPACE
+                                  ? fmt::format(" (into space at {:.1f} m/s, p {:.2f}",
+                                                decision.command_field.norm(),
+                                                c.pass_probability)
                               : decision.shot ? fmt::format(" (shot at {:.1f} m/s, {:.1f} m from goal",
                                                             decision.command_field.norm(),
                                                             (w.goal() - w.ball).norm())
-                                              : fmt::format(" (pass to {} at {:.1f} m/s over {:.1f} m, p {:.2f}",
+                                              : fmt::format(" ({} to {} at {:.1f} m/s over {:.1f} m, p {:.2f}",
+                                                            decision.pass_spot ? "through ball" : "pass",
                                                             decision.pass_target,
                                                             decision.command_field.norm(),
                                                             pass_distance,
@@ -505,6 +555,7 @@ namespace module::strategy {
                             ball_vel.y(),
                             std::atan2(aim.y(), aim.x()) * 180.0 / M_PI,
                             nearest);
+                        why += decision.striking ? " struck from the walk" : "";
                         kick_ball_speed = 0.0;
                     }
                     else if (last_phase == play_ball::Phase::KICK) {
@@ -562,6 +613,10 @@ namespace module::strategy {
                 state->command     = decision.command_field;
                 state->ready_for   = decision.ready_for;
                 state->has_ball    = decision.has_ball;
+                if (decision.pass_spot) {
+                    state->through_ball = true;
+                    state->pass_spot    = *decision.pass_spot;
+                }
                 emit(state);
             });
     }

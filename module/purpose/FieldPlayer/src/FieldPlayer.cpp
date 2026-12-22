@@ -105,6 +105,7 @@ namespace module::purpose {
             cfg.ball_rolling_decel                = config["ball_rolling_decel"].as<double>();
             cfg.ball_rolling_min_speed            = config["ball_rolling_min_speed"].as<double>();
             cfg.pass_expect_time                  = config["pass_expect_time"].as<double>();
+            cfg.pass_follow_time                  = config["pass_follow_time"].as<double>();
             cfg.ownership_switch_margin           = config["ownership_switch_margin"].as<double>();
             cfg.committed_timeout                 = config["committed_timeout"].as<double>();
             cfg.attack_by_ownership               = config["attack_by_ownership"].as<bool>();
@@ -387,19 +388,33 @@ namespace module::purpose {
                         if (robot.teammate && robot.purpose.pass_target == global_config.player_id
                             && utility::strategy::can_be_passer((robot.rRWw - ball->rBWw).head<2>().norm(),
                                                                 my_ball_distance)) {
-                            expecting_pass_until = NUClear::clock::now()
-                                                   + std::chrono::duration_cast<NUClear::clock::duration>(
-                                                       std::chrono::duration<double>(cfg.pass_expect_time));
+                            told_of_pass = NUClear::clock::now();
                         }
                     }
                 }
                 // Told a pass is coming: get ready for it now, in strategy::PlayBall's receive mode
-                const bool pass_coming = NUClear::clock::now() < expecting_pass_until;
+                // A through ball can roll for longer than that before it is reached: it stays the receiver's while it
+                // does
+                const auto on_its_way = [&](const NUClear::clock::time_point& since, double least) {
+                    return roles::pass_on_its_way(std::chrono::duration<double>(NUClear::clock::now() - since).count(),
+                                                  ball->vBw.head<2>().norm(),
+                                                  least,
+                                                  std::max(cfg.pass_follow_time, least));
+                };
+                const bool pass_coming = on_its_way(told_of_pass, cfg.pass_expect_time);
+                // ...and is not chased by the robot that played it, which supports the receiver instead
+                if (play_ball_state != nullptr && play_ball_state->phase == PlayBallState::Phase::KICK
+                    && play_ball_state->pass_target != 0
+                    && NUClear::clock::now() - play_ball_state->timestamp < std::chrono::milliseconds(200)) {
+                    passed = NUClear::clock::now();
+                }
+                const bool passed_on = !pass_coming && on_its_way(passed, 0.0);
                 // (an announced receiver stays, waiting in the receive policy while the passer has the ball)
                 if (cfg.attack_by_ownership) {
                     is_fastest_to_ball =
                         pass_coming
-                        || (!teammate_dribbling && (committed || (is_fastest_to_ball && !teammate_has_ball)));
+                        || (!teammate_dribbling
+                            && (committed || (is_fastest_to_ball && !teammate_has_ball && !passed_on)));
                 }
                 last_owner_self = is_fastest_to_ball;
                 if (log_level <= NUClear::LogLevel::DEBUG) {
