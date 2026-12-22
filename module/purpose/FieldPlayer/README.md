@@ -8,18 +8,22 @@ In the `READY` mode, the player will dynamically position based on the number of
 
 The FieldPlayer will find the ball if it can't see it, and it will look at the ball if it can.
 
-The robot that can have the ball soonest becomes the Attack player: the earliest time each robot, walking at
-`estimated_walk_speed`, can be at the ball, a rolling one followed along its path as it slows (`ball_rolling_decel`).
-With dribbling and receiving the ball is ours once we are at it, from whichever side, so there is no walking round it to
-line up a kick. The robot that has the ball keeps it unless another can have it `ownership_switch_margin` sooner.
-Only one robot plays the ball: a teammate that says over the team message it is dribbling or kicking (`Purpose.has_ball`)
-and is at least as near the ball keeps it, and this robot doesn't challenge for it. A robot that is playing the
-ball with `strategy::PlayBall` (the ball at its feet, a pass rolling in, or a kick under way) stays the attacker until it
-is done, and a teammate attacker with the ball at their feet is left to it. A robot a teammate has announced a pass to
-(`Purpose.pass_target`, within `pass_expect_time`) becomes an attacker straight away, so `strategy::PlayBall` gets it
-ready to receive.
+In open play it picks one of these, worked out in `src/roles.hpp`:
 
-The closest robot to our own goal that isn't an Attack player will Defend. Any other player takes their place in the Formation.
+- **Attack**: go for the ball. One robot at a time.
+- **Defend**: stay between the ball and our goal. The robot closest to our own goal, leaving out the attacker and the goalie.
+- **Support**: everyone else. Offer a pass up the field while we have the ball, and block passes while the opponents do. With `support_in_open_play` off they hold the `normal_play` **Formation** instead.
+
+With only one robot left besides the attacker and the goalie (3v3), it defends when the opponents have the ball or it is in our third of the field, and supports otherwise.
+
+The opponents have the ball when they can be at it `opponents_first_margin` sooner than we can.
+
+Set pieces are played from the **Formation**: at ours the attacker takes it, at theirs the robot closest to our own goal defends, and everyone else takes their place. At a kick-off everyone but the kicker holds the kick-off formation until it is taken.
+
+Who attacks depends on `attack_by_ownership`:
+
+- Off: the robot that can line up a kick behind the ball soonest.
+- On, for `strategy::PlayBall`: the robot that can have the ball soonest, a rolling one followed along its path, from whichever side it comes. The robot that has the ball keeps it unless another can have it `ownership_switch_margin` sooner, a robot in the middle of playing it stays the attacker until it is done, and a teammate that says it has the ball (`Purpose.has_ball`) and is at least as near is left to it. A robot a teammate has announced a pass to (`Purpose.pass_target`, within `pass_expect_time`) becomes an attacker straight away, to get ready to receive it.
 
 If it's the other team's kick off and the kick off time isn't up and ball hasn't moved enough yet, the robot will wait.
 
@@ -49,7 +53,8 @@ Use this module by including it in the role and emitting a `message::purpose::Fi
 - `message::strategy::Attack` tells the robot to act as the attacking player.
 - `message::strategy::ReadyAttack` tells the robot to get ready to attack, but something is preventing it from actually attacking (penalty positioning, kick off).
 - `message::strategy::Defend` tells the robot to hang back near the goals to defend.
-- `message::purpose::Formation` tells the robot it's not the attacking or defending player, it should instead take its place in the formation.
+- `message::purpose::Support` tells the robot to help the attacker from a good position, and whether the opponents have the ball.
+- `message::purpose::Formation` tells the robot to take its place in the formation, for a set piece or as the fallback.
 - `message::strategy::WalkToFieldPosition` task to walk to the calculated ready position.
 
 ## Dependencies

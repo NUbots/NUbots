@@ -133,6 +133,7 @@ export class LocalisationModel {
   @observable purposeLabelVisible = true;
   @observable timeToBallVisible = true;
   @observable formationPositionVisible = false;
+  @observable supportPositionVisible = false;
   @observable teammatesVisible = false;
   @observable teammateBallVisible = false;
 

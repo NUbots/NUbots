@@ -149,12 +149,13 @@ namespace module::purpose {
            With<GameState>,
            With<GlobalConfig>,
            With<FieldDescription>>()
-            .then([this](const std::shared_ptr<const Ball>& ball,
+            .then([this](const FormationMsg& formation,
+                         const std::shared_ptr<const Ball>& ball,
                          const Field& field,
                          const GameState& game_state,
                          const GlobalConfig& global_config,
                          const FieldDescription& fd) {
-                auto position = calculate_formation_position(ball, field, game_state, global_config, fd);
+                auto position = calculate_formation_position(ball, field, game_state, global_config, fd, formation);
                 if (!position)
                     return;  // no slot for this robot (or config not yet loaded)
 
@@ -189,7 +190,8 @@ namespace module::purpose {
                          const GameState& game_state,
                          const GlobalConfig& global_config,
                          const FieldDescription& fd) {
-                auto position = calculate_formation_position(ball, field, game_state, global_config, fd);
+                auto position =
+                    calculate_formation_position(ball, field, game_state, global_config, fd, FormationMsg{});
                 if (!position)
                     return;  // no slot for this robot (or config not yet loaded)
 
@@ -206,7 +208,8 @@ namespace module::purpose {
                                                                            const Field& field,
                                                                            const GameState& game_state,
                                                                            const GlobalConfig& global_config,
-                                                                           const FieldDescription& fd) const {
+                                                                           const FieldDescription& fd,
+                                                                           const FormationMsg& formation) const {
         // Select the formation mode matching the current set play, with the kicking team
         // (our_kick_off tracks the GameController's kicking_team) picking the us/them variant
         const std::string suffix = game_state.our_kick_off ? "_us" : "_them";
@@ -219,8 +222,15 @@ namespace module::purpose {
             case GameState::Mode::GOAL_KICK: mode_name = "goal_kick" + suffix; break;
             case GameState::Mode::THROW_IN: mode_name = "throw_in" + suffix; break;
             default:
-                // No set play: kickoff formation while positioning in ready, normal play otherwise
-                mode_name = game_state.phase.value == GameState::Phase::READY ? "kickoff" + suffix : "normal_play";
+                // No set play: kickoff formation while positioning in ready and until it is taken, normal play
+                // otherwise. The game controller stops saying a kick-off is ours a moment into playing, so then the
+                // task says.
+                if (formation.kick_off) {
+                    mode_name = formation.our_kick_off ? "kickoff_us" : "kickoff_them";
+                }
+                else {
+                    mode_name = game_state.phase.value == GameState::Phase::READY ? "kickoff" + suffix : "normal_play";
+                }
                 break;
         }
 

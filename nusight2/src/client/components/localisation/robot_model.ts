@@ -186,6 +186,8 @@ export class LocalisationRobotModel {
   // Desired position when in formation. Already in field space (unlike most
   // fields on this model, which store world-space data and expose field-space via a computed).
   @observable desiredFormationPosition?: Vector2;
+  // Position to help the attacker from, sent while the robot is supporting. Also in field space.
+  @observable desiredSupportPosition?: Vector2;
   @observable associationLines?: Line[];
   // Covariance of the localisation (x, y, theta) estimate; undefined until a Field message arrives
   @observable covariance?: Matrix3;
@@ -230,6 +232,7 @@ export class LocalisationRobotModel {
     robots,
     purpose,
     desiredFormationPosition,
+    desiredSupportPosition,
     associationLines,
     covariance,
     maxAlignRadius,
@@ -266,6 +269,7 @@ export class LocalisationRobotModel {
     robots: { id: number; rRWw: Vector3; color: string }[];
     purpose: string;
     desiredFormationPosition?: Vector2;
+    desiredSupportPosition?: Vector2;
     associationLines?: Line[];
     covariance?: Matrix3;
     maxAlignRadius: number;
@@ -308,6 +312,7 @@ export class LocalisationRobotModel {
     this.robots = robots;
     this.purpose = purpose;
     this.desiredFormationPosition = desiredFormationPosition;
+    this.desiredSupportPosition = desiredSupportPosition;
     this.teamColour = teamColour || "blue";
     this.associationLines = associationLines;
     this.covariance = covariance;

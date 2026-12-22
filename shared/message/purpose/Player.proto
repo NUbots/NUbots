@@ -47,11 +47,22 @@ message Defend {}
 
 /// To be used as a Director Task to request the robot stands in its slot of the formation in Formation.yaml, for a set
 /// piece or as a fallback
-message Formation {}
+message Formation {
+    /// Hold the kick-off formation while playing, until the kick-off is taken
+    bool kick_off = 1;
+    /// Whose kick-off it is, when kick_off is set
+    bool our_kick_off = 2;
+}
 /// Debug information: this robot's calculated desired position when in formation
 message FormationPosition {
     /// Player ID of the robot this position belongs to
     uint32 player_id = 1;
     /// Desired position on the field (x, y), from Formation.yaml logic
     vec2 position = 2;
+}
+
+/// To be used as a Director Task to request the robot helps the attacker from a good position in open play
+message Support {
+    /// The opponents have the ball: block their passes instead of offering one
+    bool opponents_have_ball = 1;
 }

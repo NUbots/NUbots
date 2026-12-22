@@ -43,6 +43,10 @@ namespace module::purpose {
         NUClear::clock::time_point expecting_pass_until{};
         /// This robot was the one going for the ball last step
         bool last_owner_self = false;
+        /// The opponents will have the ball, as of the last step
+        bool opponents_have_ball = false;
+        /// The only player besides the attacker and goalie should defend, as of the last step
+        bool lone_defending = false;
         /// The kick-off is ours, as the game controller said in ready and set
         bool kick_off_ours = false;
 
@@ -73,8 +77,7 @@ namespace module::purpose {
             bool search_when_lost = false;
             /// @brief Maximum time to stand still and look around waiting for localisation to converge
             std::chrono::seconds localise_timeout{0};
-            /// @brief Rolling deceleration of the ball (m/s^2). Who attacks is ranked by time to where a rolling ball
-            /// will come to rest, so the robot a pass is played to takes over from the passer. 0 ranks by where it is
+            /// @brief Rolling deceleration of the ball (m/s^2), to follow a rolling ball to where a robot can meet it
             double ball_rolling_decel = 0.0;
             /// @brief A ball slower than this (m/s) is ranked by where it is
             double ball_rolling_min_speed = 0.0;
@@ -85,9 +88,18 @@ namespace module::purpose {
             double pass_expect_time = 0.0;
             /// The robot that has the ball keeps it unless another can have it this much sooner (s)
             double ownership_switch_margin = 0.0;
-            /// @brief Whether the furthest-back player without the ball defends in open play. Off when Support's
-            /// pass options are on, which keep a safety behind the ball themselves
-            bool defend_in_open_play = true;
+            /// @brief Rank who attacks by who can have the ball soonest, and keep one robot on it until it is done with
+            /// it (for strategy::PlayBall). Otherwise by who can line up a kick soonest.
+            bool attack_by_ownership = false;
+            /// @brief Players that are not attacking or defending Support in open play. Otherwise they hold the
+            /// Formation.
+            bool support_in_open_play = false;
+            /// @brief How long (s) opponents take to react, added to their time to the ball
+            double opponent_reaction = 0.0;
+            /// @brief The opponents have the ball when they can be at it this much sooner than we can (s)
+            double opponents_first_margin = 0.0;
+            /// @brief A lone defender keeps defending until the ball is this far out of our third (m)
+            double lone_defend_hysteresis = 0.0;
         } cfg;
 
         /// @brief Whether the last purpose decision was formation, so moving into formation is only logged once

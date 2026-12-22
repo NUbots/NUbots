@@ -26,6 +26,8 @@
  */
 #include "FieldPlayer.hpp"
 
+#include "roles.hpp"
+
 #include "extension/Behaviour.hpp"
 #include "extension/Configuration.hpp"
 
@@ -70,6 +72,7 @@ namespace module::purpose {
     using message::purpose::Purpose;
     using message::purpose::ReadyAttack;
     using message::purpose::SoccerPosition;
+    using message::purpose::Support;
     using message::strategy::FindBall;
     using message::strategy::LookAtBall;
     using message::strategy::LookForStaleFeatures;
@@ -103,7 +106,11 @@ namespace module::purpose {
             cfg.pass_expect_time                  = config["pass_expect_time"].as<double>();
             cfg.ownership_switch_margin           = config["ownership_switch_margin"].as<double>();
             cfg.committed_timeout                 = config["committed_timeout"].as<double>();
-            cfg.defend_in_open_play               = config["defend_in_open_play"].as<bool>();
+            cfg.attack_by_ownership               = config["attack_by_ownership"].as<bool>();
+            cfg.support_in_open_play              = config["support_in_open_play"].as<bool>();
+            cfg.opponent_reaction                 = config["opponent_reaction"].as<double>();
+            cfg.opponents_first_margin            = config["opponents_first_margin"].as<double>();
+            cfg.lone_defend_hysteresis            = config["lone_defend_hysteresis"].as<double>();
         });
 
         on<Configuration>("Formation.yaml").then([this](const Configuration& config) {
@@ -116,7 +123,6 @@ namespace module::purpose {
             }
         });
 
-        // PLAYING state
         // Whose kick-off it is, as the game controller says while the teams get ready
         on<Trigger<GameState>>().then([this](const GameState& game_state) {
             if (game_state.phase == GameState::Phase::READY || game_state.phase == GameState::Phase::SET) {
@@ -124,6 +130,7 @@ namespace module::purpose {
             }
         });
 
+        // PLAYING state
         on<Provide<FieldPlayerMsg>,
            Optional<With<Ball>>,
            Optional<With<Robots>>,
@@ -261,11 +268,9 @@ namespace module::purpose {
                         }
                     }
                 }
-                // Who on the team can have the ball soonest: the earliest time each robot can be at the ball, a
-                // rolling one followed along its path. With dribbling and receiving the ball is ours once we are at
-                // it, from whichever side, so there is no walking round it to line up a kick. The robot that has the
-                // ball now (attacking, by the team messages, or this one) keeps it unless another beats it by
-                // ownership_switch_margin; near-equal times go to the higher player id, as every robot agrees on that.
+                // How soon a robot can be at the ball, a rolling one followed along its path. With dribbling and
+                // receiving the ball is ours once we are at it, from whichever side, so there is no walking round it to
+                // line up a kick.
                 namespace eval              = utility::strategy::evaluation;
                 const Eigen::Vector2d ballF = (field->Hfw * ball->rBWw).head<2>();
                 const Eigen::Vector2d vballF =
@@ -278,38 +283,53 @@ namespace module::purpose {
                         cfg.estimated_walk_speed,
                         cfg.ball_rolling_decel);
                 };
-                std::vector<std::pair<unsigned int, double>> times_to_ball{
-                    {global_config.player_id, own_time((field->Hfw * sensors.Hrw.inverse()).translation().head<2>())}};
+                const Eigen::Vector2d rRFf = (field->Hfw * sensors.Hrw.inverse()).translation().head<2>();
+
+                std::vector<std::pair<unsigned int, double>> times_to_ball{};
                 std::vector<unsigned int> owners{};
-                if (last_owner_self) {
-                    owners.push_back(global_config.player_id);
-                }
-                if (robots) {
-                    for (const auto& robot : robots->robots) {
-                        const unsigned int id = robot.purpose.player_id;
-                        if (!robot.teammate || id == global_config.player_id
-                            || std::find(ignore_ids.begin(), ignore_ids.end(), id) != ignore_ids.end()) {
-                            continue;
-                        }
-                        times_to_ball.emplace_back(id, own_time((field->Hfw * robot.rRWw).head<2>()));
-                        if (robot.purpose.purpose == SoccerPosition::ATTACK) {
-                            owners.push_back(id);
+                unsigned int fastest_to_ball = global_config.player_id;
+                if (cfg.attack_by_ownership) {
+                    // Whoever can have the ball soonest. The robot that has the ball now (attacking, by the team
+                    // messages, or this one) keeps it unless another is clearly quicker.
+                    times_to_ball.emplace_back(global_config.player_id, own_time(rRFf));
+                    if (last_owner_self) {
+                        owners.push_back(global_config.player_id);
+                    }
+                    if (robots) {
+                        for (const auto& robot : robots->robots) {
+                            const unsigned int id = robot.purpose.player_id;
+                            if (!robot.teammate || id == global_config.player_id
+                                || std::find(ignore_ids.begin(), ignore_ids.end(), id) != ignore_ids.end()) {
+                                continue;
+                            }
+                            times_to_ball.emplace_back(id, own_time((field->Hfw * robot.rRWw).head<2>()));
+                            if (robot.purpose.purpose == SoccerPosition::ATTACK) {
+                                owners.push_back(id);
+                            }
                         }
                     }
+                    fastest_to_ball = roles::choose_attacker(times_to_ball,
+                                                             owners,
+                                                             cfg.ownership_switch_margin,
+                                                             cfg.attack_equidistant_time_threshold);
                 }
-                auto effective = [&](const std::pair<unsigned int, double>& c) {
-                    const bool owner = std::find(owners.begin(), owners.end(), c.first) != owners.end();
-                    return c.second - (owner ? cfg.ownership_switch_margin : 0.0);
-                };
-                double best_time = std::numeric_limits<double>::infinity();
-                for (const auto& c : times_to_ball) {
-                    best_time = std::min(best_time, effective(c));
-                }
-                unsigned int fastest_to_ball = 0;
-                for (const auto& c : times_to_ball) {
-                    if (effective(c) - best_time < cfg.attack_equidistant_time_threshold && c.first > fastest_to_ball) {
-                        fastest_to_ball = c.first;
-                    }
+                else if (robots) {
+                    // Whoever could get kick-ready (behind the ball, facing goal) soonest - covers the "teammate
+                    // already going for the ball" case too, since their head start shows up as a shorter estimated
+                    // time.
+                    const Eigen::Vector2d goal_rFf(-fd.dimensions.field_length / 2.0, 0.0);
+                    fastest_to_ball = utility::strategy::fastest_to_ball_on_team(ball->rBWw,
+                                                                                 goal_rFf,
+                                                                                 cfg.approach_distance_behind_ball,
+                                                                                 *robots,
+                                                                                 field->Hfw,
+                                                                                 sensors.Hrw,
+                                                                                 cfg.estimated_walk_speed,
+                                                                                 cfg.estimated_turn_speed,
+                                                                                 cfg.attack_equidistant_time_threshold,
+                                                                                 global_config.player_id,
+                                                                                 ignore_ids,
+                                                                                 &times_to_ball);
                 }
                 bool is_fastest_to_ball = fastest_to_ball == global_config.player_id;
 
@@ -359,23 +379,27 @@ namespace module::purpose {
                 // Told a pass is coming: get ready for it now, in strategy::PlayBall's receive mode
                 const bool pass_coming = NUClear::clock::now() < expecting_pass_until;
                 // (an announced receiver stays, waiting in the receive policy while the passer has the ball)
-                is_fastest_to_ball =
-                    pass_coming || (!teammate_dribbling && (committed || (is_fastest_to_ball && !teammate_has_ball)));
+                if (cfg.attack_by_ownership) {
+                    is_fastest_to_ball =
+                        pass_coming
+                        || (!teammate_dribbling && (committed || (is_fastest_to_ball && !teammate_has_ball)));
+                }
                 last_owner_self = is_fastest_to_ball;
                 if (log_level <= NUClear::LogLevel::DEBUG) {
                     std::string times{};
                     for (const auto& [id, time] : times_to_ball) {
                         times += fmt::format(" {}:{:.1f}s", id, time);
                     }
-                    log<DEBUG>(fmt::format("Times to ball{} (fastest {}, owners {}); pass coming {}, teammate "
-                                           "dribbling {}, committed {}, teammate has ball {}",
-                                           times,
-                                           fastest_to_ball,
-                                           owners.size(),
-                                           pass_coming,
-                                           teammate_dribbling,
-                                           committed,
-                                           teammate_has_ball));
+                    log<DEBUG>(
+                        fmt::format("Times to ball{} (fastest {}, owners {}); pass coming {}, teammate "
+                                    "dribbling {}, committed {}, teammate has ball {}",
+                                    times,
+                                    fastest_to_ball,
+                                    owners.size(),
+                                    pass_coming,
+                                    teammate_dribbling,
+                                    committed,
+                                    teammate_has_ball));
                 }
 
                 // Report every candidate's estimated time to ball for debugging/visualisation in NUsight
@@ -392,26 +416,37 @@ namespace module::purpose {
                 bool ball_moved = (field->Hfw * ball->rBWw).norm() > cfg.ball_off_center_threshold;
                 // Whose kick-off it is is taken from ready and set: the game controller stops saying it is ours a
                 // moment into playing, before the ball has moved
-                bool kickoff_wait =
-                    !ball_moved && !kick_off_ours && (game_state.secondary_time - NUClear::clock::now()).count() > 0;
+                const bool kick_off_pending =
+                    !ball_moved && (game_state.secondary_time - NUClear::clock::now()).count() > 0;
+                const bool kickoff_wait = kick_off_pending && !kick_off_ours;
 
                 // Only wait if the opponent hasn't kicked off yet
                 bool allowed_to_attack = !kickoff_wait;
                 log<DEBUG>("Allowed to attack:", allowed_to_attack, "is fastest to ball:", is_fastest_to_ball);
 
-                // Furthest back calculation
-                bool furthest_back = robots ? utility::strategy::furthest_back(*robots,
-                                                                               field->Hfw,
-                                                                               sensors.Hrw,
-                                                                               cfg.equidistant_threshold,
-                                                                               global_config.player_id,
-                                                                               ignore_ids)
-                                            : true;
+                // Whether this robot is the closest to our own goal, leaving the goalie and those in `leave_out` out of
+                // it. If there's no robots, assume we are alone and are the furthest back
+                auto furthest_back = [&](std::vector<unsigned int> leave_out) {
+                    if (!robots) {
+                        return true;
+                    }
+                    for (const auto& robot : robots->robots) {
+                        if (robot.teammate && is_goalie(robot)) {
+                            leave_out.push_back(robot.purpose.player_id);
+                        }
+                    }
+                    return utility::strategy::furthest_back(*robots,
+                                                            field->Hfw,
+                                                            sensors.Hrw,
+                                                            cfg.equidistant_threshold,
+                                                            global_config.player_id,
+                                                            leave_out);
+                };
 
                 // If it's the opponent's set play, position defensively
                 if (set_play && !game_state.our_kick_off) {
                     log<DEBUG>("Opponent set play, defending.");
-                    if (furthest_back) {
+                    if (furthest_back(ignore_ids)) {
                         in_formation = false;
                         emit(std::make_unique<Purpose>(global_config.player_id,
                                                        SoccerPosition::DEFEND,
@@ -492,22 +527,72 @@ namespace module::purpose {
                     return;
                 }
 
-                // If we can't attack, eg another robot is attacking, we don't want to get in the way.
-                // If we are closest to our goals (ignoring the attacking player), then stand back to defend.
-                // If there's no robots, assume we are alone and are the furthest back
-                // Shouldn't happen, as that should make us the attacker
-                // Ignore the attacker so it isn't considered for furthest back
-                ignore_ids.push_back(fastest_to_ball);
-                // Add goalies to the ignore list so we don't consider them as the furthest back
+                // Until a kick-off is taken, everyone but the kicker holds the kick-off formation, which keeps them to
+                // our own half
+                if (kick_off_pending) {
+                    if (!in_formation) {
+                        log<INFO>("Holding the kick-off formation.");
+                        in_formation = true;
+                    }
+                    emit<Task>(std::make_unique<Formation>(true, kick_off_ours));
+                    emit(std::make_unique<Purpose>(global_config.player_id,
+                                                   SoccerPosition::FORMATION,
+                                                   true,
+                                                   true,
+                                                   game_state.team.team_colour));
+                    return;
+                }
+
+                // Whether the opponents will have the ball, by who can be at it first
+                double our_time   = own_time(rRFf);
+                double their_time = std::numeric_limits<double>::infinity();
                 if (robots) {
                     for (const auto& robot : robots->robots) {
-                        if (robot.purpose.purpose == SoccerPosition::GOALIE) {
-                            ignore_ids.push_back(robot.purpose.player_id);
+                        const double time = own_time((field->Hfw * robot.rRWw).head<2>());
+                        if (!robot.teammate) {
+                            their_time = std::min(their_time, time + cfg.opponent_reaction);
+                        }
+                        else if (robot.purpose.active) {
+                            our_time = std::min(our_time, time);
+                        }
+                    }
+                }
+                opponents_have_ball =
+                    !teammate_has_ball && !teammate_dribbling
+                    && roles::opponents_first(our_time, their_time, cfg.opponents_first_margin, opponents_have_ball);
+
+                // If we can't attack, eg another robot is attacking, we don't want to get in the way.
+                // Leave the attacker out from here on, so it isn't considered for furthest back
+                ignore_ids.push_back(fastest_to_ball);
+                bool others_spare = false;
+                if (robots) {
+                    for (const auto& robot : robots->robots) {
+                        const unsigned int id = robot.purpose.player_id;
+                        if (!robot.teammate || id == global_config.player_id) {
+                            continue;
+                        }
+                        if (robot.purpose.purpose == SoccerPosition::ATTACK || robot.purpose.has_ball) {
+                            ignore_ids.push_back(id);
+                        }
+                        // Anyone else to share defending and supporting with
+                        else if (robot.purpose.active && !is_goalie(robot)
+                                 && std::find(ignore_ids.begin(), ignore_ids.end(), id) == ignore_ids.end()) {
+                            others_spare = true;
                         }
                     }
                 }
 
-                if (furthest_back && cfg.defend_in_open_play) {
+                // The robot closest to our goals stands back to defend. If it is the only one besides the attacker and
+                // the goalie, it only defends when it has to and supports otherwise.
+                lone_defending = roles::lone_player_defends(rBFf.x(),
+                                                            fd.dimensions.field_length,
+                                                            opponents_have_ball,
+                                                            cfg.lone_defend_hysteresis,
+                                                            lone_defending);
+                const bool defend =
+                    furthest_back(ignore_ids) && (others_spare || !cfg.support_in_open_play || lone_defending);
+
+                if (defend) {
                     log<DEBUG>("Defend!");
                     in_formation = false;
                     emit(std::make_unique<Purpose>(global_config.player_id,
@@ -521,6 +606,19 @@ namespace module::purpose {
 
                 // If we're not the attacker, nor are we the robot hanging back to protect in case the opponent takes
                 // the ball up towards our goal, we should help out the attacker however makes sense in the situation
+                if (cfg.support_in_open_play) {
+                    log<DEBUG>("Support!");
+                    in_formation = false;
+                    emit<Task>(std::make_unique<Support>(opponents_have_ball));
+                    emit(std::make_unique<Purpose>(global_config.player_id,
+                                                   SoccerPosition::SUPPORT,
+                                                   true,
+                                                   true,
+                                                   game_state.team.team_colour));
+                    return;
+                }
+
+                // Otherwise fall back to the formation
                 if (!in_formation) {
                     log<INFO>("Moving into formation.");
                     in_formation = true;
