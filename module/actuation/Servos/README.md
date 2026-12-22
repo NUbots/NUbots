@@ -14,13 +14,17 @@ Other modules request servo movement by emitting a `message::actuation::Servos` 
 passed through unchanged, so any joint limiting or smoothing needs to happen before the task is emitted. The
 `Provide` runs at `Priority::HIGH` so commands reach the robot with minimal delay.
 
+Look submits yaw and pitch as a Director `message::actuation::Head` task. Servos forwards the
+winning target as `BoosterHeadRot` to the existing K1 head controllers.
+
 ## Consumes
 
-- `message::actuation::Servos` as a Director task (via `Provide`)
+- `message::actuation::Servos` and `message::actuation::Head` as Director tasks
 
 ## Emits
 
 - `message::booster::BoosterLowCmd`
+- `message::booster::BoosterHeadRot`
 
 ## Dependencies
 

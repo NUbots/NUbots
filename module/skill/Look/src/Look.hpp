@@ -38,15 +38,18 @@ namespace module::skill {
     private:
         /// @brief Stores configuration values
         struct Config {
-            float smoothing_factor = 0.0;
+            /// @brief Fraction of the remaining angular error applied per nominal update.
+            double smoothing_factor = 0.0;
+            /// @brief Maximum combined yaw and pitch speed for smooth requests (rad/s).
+            double max_speed = 0.0;
         } cfg;
 
-        /// @brief Store whether we are smoothing the head movements from the previous run, to help with transitioning
-        /// between smoothing and not smoothing. Smoothing is given by the message.
-        bool smooth = false;
-
-        /// @brief Last goal vector, used for smoothing
-        Eigen::Vector3d uPCt = Eigen::Vector3d::Zero();
+        /// @brief Most recently commanded yaw and pitch (rad).
+        Eigen::Vector2d commanded = Eigen::Vector2d::Zero();
+        /// @brief Time of the last command in the active Look task.
+        NUClear::clock::time_point last_update{};
+        /// @brief Whether the active task has sampled its initial head position.
+        bool initialised = false;
 
     public:
         /// @brief Called by the powerplant to build and setup the Look reactor.

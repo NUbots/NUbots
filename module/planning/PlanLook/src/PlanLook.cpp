@@ -26,67 +26,95 @@
  */
 #include "PlanLook.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 #include "extension/Behaviour.hpp"
 #include "extension/Configuration.hpp"
 
+#include "message/input/Sensors.hpp"
 #include "message/planning/LookAround.hpp"
 #include "message/skill/Look.hpp"
 
+#include "utility/input/ServoID.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::planning {
 
     using extension::Configuration;
+    using extension::behaviour::RunState;
+    using message::input::Sensors;
     using message::planning::LookAround;
     using message::skill::Look;
-    using utility::support::Expression;
+    using utility::input::ServoID;
+    using utility::support::resolve_expression;
 
     PlanLook::PlanLook(std::unique_ptr<NUClear::Environment> environment) : BehaviourReactor(std::move(environment)) {
 
-        on<Configuration>("PlanLook.yaml").then([this](const Configuration& config) {
-            // Use configuration here from file PlanLook.yaml
-            this->log_level          = config["log_level"].as<NUClear::LogLevel>();
-            cfg.search_fixation_time = config["search_fixation_time"].as<float>();
-
-            // Create vector of search positions
-            for (const auto& search_position : config["search_positions"].config) {
-                cfg.search_positions.push_back(search_position.as<Expression>());
+        on<Configuration, Sync<PlanLook>>("PlanLook.yaml").then([this](const Configuration& config) {
+            log_level = config["log_level"].as<NUClear::LogLevel>();
+            cfg       = {.search_fixation_time = config["search_fixation_time"].as<double>(),
+                         .max_speed            = config["max_speed"].as<double>(2.0),
+                         .search_positions     = resolve_expression<Eigen::Vector2d>(config["search_positions"].config)};
+            searching = false;
+            if (cfg.search_positions.empty() || !std::isfinite(cfg.max_speed) || cfg.max_speed <= 0.0
+                || !std::isfinite(cfg.search_fixation_time) || cfg.search_fixation_time < 0.0
+                || !std::all_of(cfg.search_positions.begin(), cfg.search_positions.end(), [](const auto& position) {
+                       return position.allFinite();
+                   })) {
+                log<WARN>("Head search disabled until valid waypoints, speed and fixation time are configured");
+                cfg.search_positions.clear();
             }
         });
 
-        on<Provide<LookAround>>().then([this] {
-            // How long the look has lingered - will move to the next position if long enough
-            float time_since_last_search_moved =
-                std::chrono::duration_cast<std::chrono::duration<float>>(NUClear::clock::now() - search_last_moved)
-                    .count();
+        on<Start<LookAround>, Sync<PlanLook>>().then([this] { searching = false; });
 
-            // Robot will move through the search positions, and linger for search_fixation_time. Once
-            // search_fixation_time time has passed, send a new head command for the next position in the list
-            // of cfg.search_positions
-            if (time_since_last_search_moved > cfg.search_fixation_time) {
-                // Send command for look position
-                double yaw   = cfg.search_positions[search_idx][0];
-                double pitch = cfg.search_positions[search_idx][1];
-
-                // Make a vector pointing straight forwards and rotate it by the pitch and yaw
-                Eigen::Vector3d uPCt = (Eigen::AngleAxisd(yaw, Eigen::Vector3d::UnitZ())
-                                        * Eigen::AngleAxisd(pitch, Eigen::Vector3d::UnitY()))
-                                           .toRotationMatrix()
-                                       * Eigen::Vector3d::UnitX();
-                emit<Task>(std::make_unique<Look>(uPCt, false));
-
-                // Move to next search position in list
-                search_last_moved = NUClear::clock::now();
-                // Increase the index and wrap around if we have reached the end of the list
-                search_idx = (search_idx + 1) % cfg.search_positions.size();
-            }
-            else {
-                emit<Task>(std::make_unique<Continue>());
-            }
-        });
-
-        // Start from the first search position
-        on<Start<LookAround>>().then([this] { search_idx = 0; });
+        on<Provide<LookAround>,
+           Every<50, Per<std::chrono::seconds>>,
+           Optional<With<Sensors>>,
+           Uses<Look>,
+           Sync<PlanLook>>()
+            .then([this](const std::shared_ptr<const Sensors>& sensors, const Uses<Look>& look) {
+                if (cfg.search_positions.empty()) {
+                    return;
+                }
+                if (look.run_state == RunState::QUEUED) {
+                    // Tracking the ball owns the head. Resume from its measured angles when it releases Look.
+                    searching = false;
+                    emit<Task>(std::make_unique<Continue>());
+                    return;
+                }
+                const auto now = NUClear::clock::now();
+                if (!searching) {
+                    start_angles.setZero();
+                    if (sensors && sensors->servo.size() > std::max(ServoID::HEAD_YAW, ServoID::HEAD_PITCH)) {
+                        start_angles = {sensors->servo[ServoID::HEAD_YAW].present_position,
+                                        sensors->servo[ServoID::HEAD_PITCH].present_position};
+                    }
+                    const auto nearest =
+                        std::min_element(cfg.search_positions.begin(),
+                                         cfg.search_positions.end(),
+                                         [this](const auto& a, const auto& b) {
+                                             return (a - start_angles).squaredNorm() < (b - start_angles).squaredNorm();
+                                         });
+                    search_idx = static_cast<std::size_t>(nearest - cfg.search_positions.begin());
+                    leg_start  = now;
+                    searching  = true;
+                }
+                const auto& target = cfg.search_positions[search_idx];
+                // Cubic easing starts and ends at zero speed and peaks at 1.5 times the mean speed.
+                const double duration        = std::max(0.2, 1.5 * (target - start_angles).norm() / cfg.max_speed);
+                const double elapsed         = std::chrono::duration<double>(now - leg_start).count();
+                const double t               = std::clamp(elapsed / duration, 0.0, 1.0);
+                const Eigen::Vector2d angles = start_angles + (target - start_angles) * (t * t * (3.0 - 2.0 * t));
+                // Look maps a direction to atan2(y,x) and -atan2(z,x), respectively.
+                const Eigen::Vector3d direction(1.0, std::tan(angles.x()), -std::tan(angles.y()));
+                emit<Task>(std::make_unique<Look>(direction.normalized(), true));
+                if (elapsed >= duration + cfg.search_fixation_time) {
+                    start_angles = target;
+                    search_idx   = (search_idx + 1) % cfg.search_positions.size();
+                    leg_start    = now;
+                }
+            });
     }
-
 }  // namespace module::planning

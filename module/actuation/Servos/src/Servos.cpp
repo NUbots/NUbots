@@ -29,19 +29,38 @@
 
 #include "extension/Configuration.hpp"
 
+#include "message/actuation/Limbs.hpp"
 #include "message/actuation/Servos.hpp"
+#include "message/booster/BoosterHeadRot.hpp"
 #include "message/booster/BoosterLowCmd.hpp"
+
+#include "utility/input/ServoID.hpp"
 
 namespace module::actuation {
 
     using extension::Configuration;
+    using message::actuation::Head;
+    using message::booster::BoosterHeadRot;
     using message::booster::BoosterLowCmd;
+    using utility::input::ServoID;
     using ServosTask = message::actuation::Servos;
 
     Servos::Servos(std::unique_ptr<NUClear::Environment> environment) : BehaviourReactor(std::move(environment)) {
 
         on<Configuration>("Servos.yaml").then([this](const Configuration& config) {
             log_level = config["log_level"].as<NUClear::LogLevel>();
+        });
+
+        on<Provide<Head>>().then([this](const Head& head) {
+            const auto yaw   = head.servos.find(ServoID::HEAD_YAW);
+            const auto pitch = head.servos.find(ServoID::HEAD_PITCH);
+            if (yaw == head.servos.end() || pitch == head.servos.end()) {
+                return;
+            }
+            const Eigen::Vector2d target(yaw->second.position, pitch->second.position);
+            if (target.allFinite()) {
+                emit(std::make_unique<BoosterHeadRot>(target));
+            }
         });
 
         on<Provide<ServosTask>, Priority::HIGH>().then(
