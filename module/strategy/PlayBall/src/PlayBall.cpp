@@ -153,6 +153,9 @@ namespace module::strategy {
             c.pass_min_distance    = dc["pass_min_distance"].as<double>();
             c.pass_max_distance    = dc["pass_max_distance"].as<double>();
             c.own_goal_spread      = dc["own_goal_spread"].as<double>();
+            c.clear_distance       = dc["clear_distance"].as<double>();
+            c.clear_pressure       = dc["clear_pressure"].as<double>();
+            c.clear_speed          = dc["clear_speed"].as<double>();
 
             const auto& rs              = config["restart"];
             cfg.restart_ball_radius     = rs["ball_radius"].as<double>();
@@ -442,14 +445,16 @@ namespace module::strategy {
                                 pass_distance = (mate.position - w.ball).norm();
                             }
                         }
-                        why = decision.shot ? fmt::format(" (shot at {:.1f} m/s, {:.1f} m from goal",
-                                                          decision.command_field.norm(),
-                                                          (w.goal() - w.ball).norm())
-                                            : fmt::format(" (pass to {} at {:.1f} m/s over {:.1f} m, p {:.2f}",
-                                                          decision.pass_target,
-                                                          decision.command_field.norm(),
-                                                          pass_distance,
-                                                          c.pass_probability);
+                        why = c.kind == play_ball::Choice::Kind::CLEAR
+                                  ? fmt::format(" (clearing at {:.1f} m/s", decision.command_field.norm())
+                              : decision.shot ? fmt::format(" (shot at {:.1f} m/s, {:.1f} m from goal",
+                                                            decision.command_field.norm(),
+                                                            (w.goal() - w.ball).norm())
+                                              : fmt::format(" (pass to {} at {:.1f} m/s over {:.1f} m, p {:.2f}",
+                                                            decision.pass_target,
+                                                            decision.command_field.norm(),
+                                                            pass_distance,
+                                                            c.pass_probability);
                         why += fmt::format("; values shoot {:.2f} pass {:.2f} dribble {:.2f}, {} opponents)",
                                            c.shoot_value,
                                            c.pass_value,

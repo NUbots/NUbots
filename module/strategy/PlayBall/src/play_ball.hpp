@@ -239,6 +239,11 @@ namespace module::strategy::play_ball {
         double restart_announce_distance = 1.5;
         /// No pass that could go in our own goal if the receiver misses it, kicked up to this far off (rad)
         double own_goal_spread = 0.3;
+        /// With the ball within clear_distance (m) of our goal and an opponent within clear_pressure (m) of the ball,
+        /// it is kicked clear at clear_speed (m/s), rather than turned with to aim a pass. clear_distance 0: never
+        double clear_distance = 4.0;
+        double clear_pressure = 1.2;
+        double clear_speed    = 5.0;
         /// A restart is kicked up to this far off the heading (rad), so there is less to walk round the ball
         double restart_max_angle = 0.5;
         /// Walking round the ball to take a restart, this far is kept from it (m)
@@ -351,8 +356,8 @@ namespace module::strategy::play_ball {
 
     /// What to do with the ball, and what each option was worth
     struct Choice {
-        enum class Kind { SHOOT, PASS, DRIBBLE } kind = Kind::DRIBBLE;
-        /// SHOOT / PASS: the ball velocity to kick at, and the teammate passed to
+        enum class Kind { SHOOT, PASS, DRIBBLE, CLEAR } kind = Kind::DRIBBLE;
+        /// SHOOT / PASS / CLEAR: the ball velocity to kick at, and the teammate passed to
         Vec2 kick_velocity       = Vec2::Zero();
         unsigned int pass_target = 0;
         /// The direction to dribble in, and how fast
@@ -631,6 +636,50 @@ namespace module::strategy::play_ball {
                 c.kind = Choice::Kind::DRIBBLE;
             }
             return c;
+        }
+
+        /// Getting the ball away from our goal with an opponent at it: the kick, of those that can be made without
+        /// turning first, that is clearest of the opponents and goes most up the field. std::nullopt if there is no
+        /// need, or none that gets past them and could not go in our own goal.
+        [[nodiscard]] std::optional<Choice> clearance(const World& w) const {
+            const eval::Model m = model(w);
+            const Vec2 own_goal(m.field_length / 2.0, 0.0);
+            const bool under_pressure = std::any_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
+                return (o - w.ball).norm() < cfg.clear_pressure;
+            });
+            if (!under_pressure || (w.ball - own_goal).norm() > cfg.clear_distance || !kickable(w)) {
+                return std::nullopt;
+            }
+            constexpr int DIRECTIONS = 32;
+            constexpr double REACH   = 3.0;  // m: how far it has to get past them
+            constexpr double FORWARD = 0.6;  // s of margin that straight up the field is worth
+            constexpr double TURN    = 0.3;  // ...a radian off the heading costs
+            constexpr double OFF     = 0.4;  // ...and going out of play, which gives the ball away
+            double best_score        = -std::numeric_limits<double>::infinity();
+            std::optional<Choice> best{};
+            for (int i = 0; i < DIRECTIONS; ++i) {
+                const Vec2 dir = heading(2.0 * M_PI * i / DIRECTIONS);
+                const auto k   = kick(w, dir, cfg.clear_speed);
+                // (never back towards our goal line)
+                if (!k || dir.x() > 0.1) {
+                    continue;
+                }
+                const double speed  = k->first.norm();
+                const double margin = eval::interception_margin(w.ball, w.ball + dir * REACH, speed, w.opponents, m);
+                if (margin <= 0.0 || !safe_at_the_back(w, w.ball, w.ball + dir * REACH, speed)) {
+                    continue;
+                }
+                const bool stays   = eval::on_field(rest_point(w.ball, k->first, m.rolling_decel), m);
+                const double score = std::min(margin, 1.0) - FORWARD * dir.x()
+                                     - TURN * std::abs(wrap(bearing(dir) - w.yaw)) - (stays ? 0.0 : OFF);
+                if (score > best_score) {
+                    best_score          = score;
+                    best                = Choice{};
+                    best->kind          = Choice::Kind::CLEAR;
+                    best->kick_velocity = k->first;
+                }
+            }
+            return best;
         }
 
         /// The chance an opponent does not get to p within t seconds
@@ -957,6 +1006,14 @@ namespace module::strategy::play_ball {
                     }
                     choice          = choose(w, possession);
                     dribble_heading = choice.dribble_heading;
+                    // Trouble in front of our goal: get rid of it, whatever was being lined up
+                    if (w.restart == World::Restart::NONE) {
+                        if (const auto away = clearance(w)) {
+                            kick_choice = *away;
+                            enter(Phase::KICK);
+                            break;
+                        }
+                    }
                     // Our restart, scripted: one kick. A good enough shot from a direct one; otherwise a pass to the
                     // nearest teammate far enough away, holding the ball until there is one
                     if (w.restart != World::Restart::NONE && w.expect_from == 0 && phase_time < cfg.restart_max_wait

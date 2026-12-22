@@ -250,6 +250,38 @@ TEST_CASE("A ball that beats the robot to the nearest point is met further along
     REQUIRE((*logic.meeting_point(early) - Vec2(4.0, 0.0)).norm() < 1e-6);
 }
 
+TEST_CASE("With an opponent at the ball by our goal it is kicked clear, not lined up", "[PlayBall]") {
+    // As in NUSim: turning by our goal to aim a short pass at a teammate beside us, with an opponent on the ball
+    World w = world_with_ball(Vec2(6.0, -0.4), M_PI, Vec2(5.8, -0.4), Vec2(0, 0));
+    w.teammates.push_back({1, Vec2(5.8, -2.2)});
+    w.opponents     = {Vec2(5.4, -0.9)};
+    const auto away = Logic{}.clearance(w);
+    REQUIRE(away.has_value());
+    REQUIRE(away->kind == Choice::Kind::CLEAR);
+    REQUIRE(away->kick_velocity.x() < 0.0);
+    REQUIRE(away->kick_velocity.norm() > 3.0);
+
+    Logic logic;
+    bool kicked = false;
+    for (int i = 0; i < 40 && !kicked; ++i) {
+        kicked = logic.tick(w, 0.04).phase == Phase::KICK;
+    }
+    REQUIRE(kicked);
+
+    // Not without an opponent there, nor up the field, nor facing our own goal
+    World alone     = w;
+    alone.opponents = {Vec2(0.0, 0.0)};
+    REQUIRE_FALSE(Logic{}.clearance(alone).has_value());
+    World upfield     = world_with_ball(Vec2(-1.8, 0.0), M_PI, Vec2(-2.0, 0.0));
+    upfield.opponents = {Vec2(-2.4, 0.5)};
+    REQUIRE_FALSE(Logic{}.clearance(upfield).has_value());
+    World facing_in     = world_with_ball(Vec2(5.0, 0.0), 0.0, Vec2(5.2, 0.0));
+    facing_in.opponents = {Vec2(5.0, 1.0)};
+    if (const auto kick = Logic{}.clearance(facing_in)) {
+        REQUIRE(kick->kick_velocity.x() <= 0.1 * kick->kick_velocity.norm() + 1e-9);
+    }
+}
+
 TEST_CASE("At our kick-off the ball is passed, even sideways, and never shot", "[PlayBall]") {
     Logic logic;
     // On the centre spot facing the goal, a teammate out to the side and level with the ball

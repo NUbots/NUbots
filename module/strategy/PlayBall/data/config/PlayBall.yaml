@@ -123,6 +123,11 @@ decide:
   # No pass that could roll into our own goal if the receiver misses it, kicked up to this far off: passes back to the
   # goalie were how nearly every goal against us went in
   own_goal_spread: 0.3 # rad
+  # With the ball within clear_distance of our goal and an opponent within clear_pressure of the ball, kick it clear at
+  # clear_speed in whichever direction gets past them, rather than turn with it to aim a pass (clear_distance 0: never)
+  clear_distance: 4.0 # m
+  clear_pressure: 1.2 # m
+  clear_speed: 5.0 # m/s
 
 # Our restarts (kick-off, throw-in, corner, goal kick, free kick) are one scripted kick, as the HSL rules let the
 # kicker touch the ball only once until another player has. The ball is held until a teammate at least min_distance

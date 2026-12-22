@@ -36,6 +36,8 @@ RANGES = {
     "dribble_fast_speed": (0.8, 1.4),
     "dribble_stickiness": (0.02, 0.15),
     "first_time_gain": (0.0, 0.2),
+    "clear_distance": (2.0, 8.0),
+    "clear_pressure": (0.8, 2.0),
     "model.progress_weight": (0.15, 0.6),
     "model.dribble_clearance": (0.3, 0.9),
     "spots.ahead": (1.0, 4.0),

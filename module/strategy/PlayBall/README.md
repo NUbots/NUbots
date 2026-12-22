@@ -76,6 +76,8 @@ give the other team (`decide`):
   heading so it has less far to go.
 - **Our own goal**: no pass is played which, kicked up to `decide.own_goal_spread` off and missed by its receiver, could
   roll into our goal. That was how most goals against us went in. It holds for passes, first-time passes and restarts.
+- **Clearing**: with the ball within `decide.clear_distance` of our goal and an opponent within `decide.clear_pressure` of
+  it, the robot kicks it clear, up the field and past them, without turning with it first to aim a pass.
 - **A contested ball**: with an opponent within `approach.opponent_distance` of it, the robot comes at the ball from the
   other side, rather than into them.
 - **One robot on the ball**: a robot dribbling or kicking says so over the team message (`PlayBallState.has_ball`).
