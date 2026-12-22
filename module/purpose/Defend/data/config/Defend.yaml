@@ -1,2 +1,5 @@
 # Controls the minimum log level that NUClear log will display
 log_level: INFO
+
+# The defender stands at least this far (m) on our goal's side of the ball
+ball_gap: 1.0

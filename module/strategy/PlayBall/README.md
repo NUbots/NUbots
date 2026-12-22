@@ -71,12 +71,19 @@ give the other team (`decide`):
   is taken instead. The kicker may not touch the ball again until another player has, so it keeps off it until
   another robot has been within `restart.other_touch_distance` of it. A direct restart is over once the ball leaves its spot
   (`restart.ball_radius`); a kick-off or indirect one lasts until the ball is kicked, another robot touches it, or it
-  is dribbled `restart.dribble_radius` away, so the taker can turn with the ball to aim its pass.
+  is dribbled `restart.dribble_radius` away, so the taker can turn with the ball to aim its pass. The taker never
+  walks through the ball: it goes round it, `restart.clearance` clear, and may kick up to `restart.max_angle` off its
+  heading so it has less far to go.
+- **Our own goal**: no pass is played which, kicked up to `decide.own_goal_spread` off and missed by its receiver, could
+  roll into our goal. That was how most goals against us went in. It holds for passes, first-time passes and restarts.
+- **A contested ball**: with an opponent within `approach.opponent_distance` of it, the robot comes at the ball from the
+  other side, rather than into them.
 - **One robot on the ball**: a robot dribbling or kicking says so over the team message (`PlayBallState.has_ball`).
   A teammate at least as near the ball that says it has it is left to it: this robot stands off, watching, and gives
   the ball up if it was dribbling too.
 - **Receiving**: a ball rolling at the robot (closing, passing within `incoming.radius`) is received standing; one that
-  would pass further away, within `incoming.intercept_reach`, is walked to. `purpose::FieldPlayer` ranks the attacker
+  would pass further away, within `incoming.intercept_reach`, is walked to. It is met at the nearest point
+  of its path, or further on if the ball would be past there before the robot (`incoming.intercept_speed`). `purpose::FieldPlayer` ranks the attacker
   by where a rolling ball will come to rest, so the robot a pass is played to becomes the attacker and runs this.
 
 Everything is in the field frame {f}, where the goal we attack is at -x.

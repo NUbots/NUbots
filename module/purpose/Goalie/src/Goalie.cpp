@@ -46,6 +46,7 @@
 #include "message/support/GlobalConfig.hpp"
 
 #include "utility/math/euler.hpp"
+#include "utility/strategy/play_evaluation.hpp"
 #include "utility/strategy/soccer_strategy.hpp"
 
 namespace module::purpose {
@@ -82,7 +83,7 @@ namespace module::purpose {
             cfg.ball_threshold             = config["ball_threshold"].as<double>();
             cfg.waiting_distance_from_line = config["waiting_distance_from_line"].as<double>();
             cfg.goal_post_clearance        = config["goal_post_clearance"].as<double>();
-            cfg.strafe_curve_depth         = config["strafe_curve_depth"].as<double>();
+            cfg.distance_out               = config["distance_out"].as<double>();
             cfg.play_hysteresis            = config["play_hysteresis"].as<double>();
             cfg.localise_timeout           = std::chrono::seconds(config["localise_timeout"].as<int>());
         });
@@ -181,12 +182,26 @@ namespace module::purpose {
                                                game_state.team.team_colour));
 
                 Eigen::Vector3d rBFf = field.Hfw * ball->rBWw;
+
+                // Where we defend the goal from: out towards the ball, between it and the middle of our goal, where we
+                // cover more of the goal than on its line, facing the ball
+                utility::strategy::evaluation::Model model{};
+                model.field_length          = fd.dimensions.field_length;
+                model.field_width           = fd.dimensions.field_width;
+                model.goal_width            = fd.dimensions.goal_width;
+                const Eigen::Vector2d spot  = utility::strategy::evaluation::goalie_spot(rBFf.head<2>(),
+                                                                                        cfg.distance_out,
+                                                                                        cfg.waiting_distance_from_line,
+                                                                                        cfg.goal_post_clearance,
+                                                                                        model);
+                const Eigen::Isometry3d Hfg = pos_rpy_to_transform(
+                    Eigen::Vector3d(spot.x(), spot.y(), 0.0),
+                    Eigen::Vector3d(0.0, 0.0, std::atan2(rBFf.y() - spot.y(), rBFf.x() - spot.x())));
+
                 if (rBFf.x() < 0.0) {
                     // Not in our half, just stay in spot and keep looking
-                    Eigen::Vector3d rPFf(fd.dimensions.field_length / 2.0 - cfg.waiting_distance_from_line, 0.0, 0.0);
-                    Eigen::Isometry3d Hfr = pos_rpy_to_transform(rPFf, Eigen::Vector3d(0.0, 0.0, -M_PI));
-                    emit<Task>(std::make_unique<WalkToFieldPosition>(Hfr, true));
-                    log<DEBUG>("Ball not in our half, waiting in middle of goals.");
+                    emit<Task>(std::make_unique<WalkToFieldPosition>(Hfg, true));
+                    log<DEBUG>("Ball not in our half, minding the goal.");
 
                     return;
                 }
@@ -255,14 +270,7 @@ namespace module::purpose {
                 }
 
                 // We are not the closest, but the ball is in our half, so we should defend the goals.
-                // To do this we stay within the goals, following the ball's y position but bowing forward off the
-                // line in a parabola as we approach the posts, and staying cfg.goal_post_clearance away from them
-                double y_max      = fd.dimensions.goal_width / 2.0 - cfg.goal_post_clearance;
-                double y_position = std::clamp(rBFf.y(), -y_max, y_max);
-                double x_offset   = cfg.strafe_curve_depth * (y_position / y_max) * (y_position / y_max);
-                Eigen::Vector3d rPFf(fd.dimensions.field_length / 2.0 - x_offset, y_position, 0.0);
-                Eigen::Isometry3d Hfr = pos_rpy_to_transform(rPFf, Eigen::Vector3d(0.0, 0.0, -M_PI));
-                emit<Task>(std::make_unique<WalkToFieldPosition>(Hfr, true));
+                emit<Task>(std::make_unique<WalkToFieldPosition>(Hfg, true));
             });
 
         on<Provide<GoalieTask>,

@@ -46,10 +46,10 @@ namespace module::purpose {
             double ball_threshold = 0.0;
             /// @brief The distance in front of the goal line the goalie waits at by default
             double waiting_distance_from_line = 0.0;
-            /// @brief The minimum distance to keep from the goal posts while strafing along the goal line
+            /// @brief The minimum distance to keep inside the goal posts
             double goal_post_clearance = 0.0;
-            /// @brief How far forward of the goal line the goalie bows at the widest point of its strafe
-            double strafe_curve_depth = 0.0;
+            /// @brief How far out from the middle of the goal, towards the ball, the goalie stands
+            double distance_out = 0.0;
             /// @brief How far (m) out of our third the goalie keeps playing a ball it is already playing
             double play_hysteresis = 0.0;
             /// @brief Maximum time to stand still and look around waiting for localisation to converge

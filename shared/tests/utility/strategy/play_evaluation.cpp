@@ -137,3 +137,34 @@ TEST_CASE("Which kicks could go in our own goal", "[play_evaluation]") {
     REQUIRE_FALSE(could_go_in_own_goal(from, Vec2(2.0, 0.0), 2.2, 0.3, m));
     REQUIRE_FALSE(could_go_in_own_goal(Vec2(-3.0, 0.0), Vec2(-1.0, 0.0), 2.0, 0.3, m));
 }
+
+TEST_CASE("The last defender stands between the ball and our goal, on the field", "[PlayEvaluation]") {
+    Model m;
+    m.field_length = 14.0;
+    m.field_width  = 9.0;
+    // The ball up the field: `depth` out, on the line to it
+    const Vec2 far = defend_spot(Vec2(-1.0, 2.0), 3.0, 1.0, m);
+    REQUIRE(far.x() == Approx(4.0));
+    REQUIRE(far.y() == Approx(2.0 * 3.0 / 8.0));
+    // The ball beside our penalty area: still our goal's side of it, not out past the touchline
+    for (const Vec2 ball : {Vec2(5.0, 4.0), Vec2(6.9, 4.4), Vec2(7.0, -4.4), Vec2(6.5, 0.2), Vec2(7.0, 0.0)}) {
+        const Vec2 p = defend_spot(ball, 3.0, 1.0, m);
+        REQUIRE(on_field(p, m));
+        REQUIRE((p - Vec2(7.0, 0.0)).norm() <= (ball - Vec2(7.0, 0.0)).norm());
+    }
+}
+
+TEST_CASE("The goalie stands out from its line towards the ball, between the posts", "[PlayEvaluation]") {
+    Model m;
+    m.field_length    = 14.0;
+    m.goal_width      = 2.5;
+    const Vec2 middle = goalie_spot(Vec2(0.0, 0.0), 0.8, 0.2, 0.35, m);
+    REQUIRE(middle.x() == Approx(6.2));
+    REQUIRE(middle.y() == Approx(0.0).margin(1e-9));
+    // By the goal line the goalie is at the post, not beside it or behind the line
+    const Vec2 post = goalie_spot(Vec2(7.0, 4.0), 1.5, 0.2, 0.35, m);
+    REQUIRE(post.x() == Approx(6.8));
+    REQUIRE(post.y() == Approx(0.9));
+    // Not past a ball that is close
+    REQUIRE(goalie_spot(Vec2(6.0, 0.0), 1.5, 0.2, 0.35, m).x() == Approx(6.5));
+}

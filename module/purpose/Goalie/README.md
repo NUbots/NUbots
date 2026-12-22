@@ -6,7 +6,7 @@ Play soccer in the goalie position.
 
 In the ready state, walks to the goals.
 
-In the playing state, the goalie will typically stay within the goals. With the ball in our half it stays between the ball and the goals, and with the ball in our third of the field it plays it if it is the closest player and no teammate says it has the ball. A ball it is playing is kept until it is `play_hysteresis` out of our third, so a ball on the edge doesn't start and stop its attack every step. The field players count the goalie when choosing who goes for the ball under the same rule (`utility::strategy::goalie_plays_ball`). It takes our goal kicks (`utility::strategy::goalie_takes_restart`), so that the field players are up the field to be passed to. It minds the goal at every other set play, ours or theirs.
+In the playing state, the goalie stands `distance_out` out from the middle of the goal towards the ball, where it covers more of the goal than on its line (`utility::strategy::evaluation::goalie_spot`), and with the ball in our third of the field it plays it if it is the closest player and no teammate says it has the ball. A ball it is playing is kept until it is `play_hysteresis` out of our third, so a ball on the edge doesn't start and stop its attack every step. The field players count the goalie when choosing who goes for the ball under the same rule (`utility::strategy::goalie_plays_ball`). It takes our goal kicks (`utility::strategy::goalie_takes_restart`), so that the field players are up the field to be passed to. It minds the goal at every other set play, ours or theirs.
 
 If there are no teammates, it will act as a normal FieldPlayer.
 

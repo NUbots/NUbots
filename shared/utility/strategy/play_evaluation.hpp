@@ -311,6 +311,40 @@ namespace utility::strategy::evaluation {
     }
 
     // ---------------------------------------------------------------------------------------------------------------
+    // Defending our goal
+
+    /// Where the last defender stands: between the ball and the middle of our goal, `depth` out from the goal line, but
+    /// always on the goal's side of the ball, `gap` from it (or half way, if the ball is nearer the goal than twice
+    /// that)
+    inline Vec2 defend_spot(const Vec2& ball, double depth, double gap, const Model& m) {
+        const Vec2 g(m.field_length / 2.0, 0.0);
+        const Vec2 out    = ball - g;
+        const double dist = out.norm();
+        if (dist < 1e-3) {
+            return g;
+        }
+        const Vec2 u = out / dist;
+        // Distance from the goal along that line at which it is `depth` out. Never, for a ball by the goal line
+        const double along = -u.x() > 1e-3 ? depth / -u.x() : std::numeric_limits<double>::infinity();
+        return g + u * std::min(along, std::max(dist - gap, dist / 2.0));
+    }
+
+    /// Where the goalie stands: on the line from the ball to the middle of our goal, `out` from it, where it covers
+    /// more of the goal than on the goal line. No nearer the goal line than `line`, nor the posts than
+    /// `post_clearance`, and no more than half way to the ball.
+    inline Vec2 goalie_spot(const Vec2& ball, double out, double line, double post_clearance, const Model& m) {
+        const Vec2 g(m.field_length / 2.0, 0.0);
+        const Vec2 to_ball = ball - g;
+        const double dist  = to_ball.norm();
+        Vec2 spot          = g;
+        if (dist > 1e-3) {
+            spot += to_ball / dist * std::min(out, dist / 2.0);
+        }
+        const double y_max = std::max(m.goal_width / 2.0 - post_clearance, 0.0);
+        return {std::min(spot.x(), g.x() - line), std::clamp(spot.y(), -y_max, y_max)};
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
     // Passes and dribbles
 
     /// Whether p is on the field, `margin` inside the lines
