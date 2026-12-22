@@ -199,7 +199,7 @@ namespace module::skill {
 
         // Cached rather than a With<>, as BoosterModeState is not emitted in NUSim
         on<Trigger<BoosterModeState>, Sync<Walk>>().then([this](const BoosterModeState& state) {  //
-            last_mode = int(state.mode);
+            last_mode = static_cast<int>(state.mode);
         });
 
         // Cache the head target the look skills last asked for
@@ -224,13 +224,13 @@ namespace module::skill {
             emit(std::move(mode));
 
             emit(std::make_unique<WalkState>(WalkState::State::STOPPED, Eigen::Vector3d::Zero()));
-            last_walk_state   = int(WalkState::State::STOPPED);
+            last_walk_state   = static_cast<int>(WalkState::State::STOPPED);
             last_walk_command = Eigen::Vector3d::Zero();
         });
 
         on<Stop<WalkTask>, Sync<Walk>>().then([this] {
             emit(std::make_unique<WalkState>(WalkState::State::STOPPED, Eigen::Vector3d::Zero()));
-            last_walk_state   = int(WalkState::State::STOPPED);
+            last_walk_state   = static_cast<int>(WalkState::State::STOPPED);
             last_walk_command = Eigen::Vector3d::Zero();
         });
 
@@ -251,7 +251,10 @@ namespace module::skill {
                     return;
                 }
                 if (sensors.servo.size() < ServoID::NUMBER_OF_SERVOS) {
-                    log<WARN>("Sensors has", sensors.servo.size(), "servos, expected", int(ServoID::NUMBER_OF_SERVOS));
+                    log<WARN>("Sensors has",
+                              sensors.servo.size(),
+                              "servos, expected",
+                              static_cast<int>(ServoID::NUMBER_OF_SERVOS));
                     return;
                 }
 
@@ -274,7 +277,8 @@ namespace module::skill {
 
                 // Re-request CUSTOM until the robot reports it, as the Walk task can start before the
                 // model has loaded, in which case Start<WalkTask> did not request it
-                if (last_mode != int(K1Mode::CUSTOM) && NUClear::clock::now() - last_mode_request > MODE_RETRY_PERIOD) {
+                if (last_mode != static_cast<int>(K1Mode::CUSTOM)
+                    && NUClear::clock::now() - last_mode_request > MODE_RETRY_PERIOD) {
                     last_mode_request = NUClear::clock::now();
                     auto mode         = std::make_unique<BoosterMode>();
                     mode->mode        = K1Mode::CUSTOM;
@@ -452,9 +456,9 @@ namespace module::skill {
                 const auto state = cmd.isZero() ? WalkState::State::STOPPED : WalkState::State::WALKING;
 
                 // Emit on a command change too, as others report WalkState's velocity as the walk command
-                if (int(state) != last_walk_state || cmd != last_walk_command) {
+                if (static_cast<int>(state) != last_walk_state || cmd != last_walk_command) {
                     emit(std::make_unique<WalkState>(state, cmd));
-                    last_walk_state   = int(state);
+                    last_walk_state   = static_cast<int>(state);
                     last_walk_command = cmd;
                 }
             });
