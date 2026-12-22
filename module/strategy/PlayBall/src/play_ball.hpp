@@ -259,17 +259,17 @@ namespace module::strategy::play_ball {
         enum class Restart { NONE, KICK_OFF, INDIRECT, DIRECT } restart = Restart::NONE;
 
         /// Centre of the goal we attack
-        Vec2 goal() const {
+        [[nodiscard]] Vec2 goal() const {
             return {-field_length / 2.0, 0.0};
         }
-        double ball_distance() const {
+        [[nodiscard]] double ball_distance() const {
             return (ball - robot).norm();
         }
-        Vec2 ball_local() const {
+        [[nodiscard]] Vec2 ball_local() const {
             return to_local(ball - robot, yaw);
         }
         /// How fast the ball comes towards the robot (negative: going away)
-        double ball_closing() const {
+        [[nodiscard]] double ball_closing() const {
             const Vec2 d = robot - ball;
             return d.norm() < 1e-6 ? 0.0 : ball_vel.dot(d.normalized());
         }
@@ -328,10 +328,10 @@ namespace module::strategy::play_ball {
         void configure(const Config& config) {
             cfg = config;
         }
-        const Config& config() const {
+        [[nodiscard]] const Config& config() const {
             return cfg;
         }
-        Phase phase() const {
+        [[nodiscard]] Phase phase() const {
             return state;
         }
 
@@ -348,7 +348,7 @@ namespace module::strategy::play_ball {
         }
 
         /// The models, with this world's field
-        eval::Model model(const World& w) const {
+        [[nodiscard]] eval::Model model(const World& w) const {
             eval::Model m  = cfg.model;
             m.field_length = w.field_length;
             m.field_width  = w.field_width;
@@ -358,7 +358,7 @@ namespace module::strategy::play_ball {
 
         /// Where a ball rolling towards the robot is best met: the point of its path nearest the robot, or where it
         /// stops if that comes first. std::nullopt if the ball is not coming this way.
-        std::optional<Vec2> meeting_point(const World& w) const {
+        [[nodiscard]] std::optional<Vec2> meeting_point(const World& w) const {
             if (!w.ball_valid || w.ball_vel.norm() < cfg.incoming_min_speed || w.ball_closing() <= 0.0
                 || w.ball_distance() > cfg.incoming_max_distance) {
                 return std::nullopt;
@@ -374,16 +374,16 @@ namespace module::strategy::play_ball {
         }
 
         /// Whether a pass is rolling in to within `radius` of the robot
-        bool pass_incoming(const World& w, double radius) const {
+        [[nodiscard]] bool pass_incoming(const World& w, double radius) const {
             const auto meet = meeting_point(w);
             return meet && (*meet - w.robot).norm() < radius;
         }
-        bool pass_incoming(const World& w) const {
+        [[nodiscard]] bool pass_incoming(const World& w) const {
             return pass_incoming(w, cfg.incoming_radius);
         }
 
         /// The ball is close enough, and far enough in front, to kick
-        bool kickable(const World& w) const {
+        [[nodiscard]] bool kickable(const World& w) const {
             const Vec2 b = w.ball_local();
             return w.ball_valid && b.x() > 0.0 && b.norm() < cfg.kick_reach && std::abs(bearing(b)) < cfg.kick_cone;
         }
@@ -391,7 +391,9 @@ namespace module::strategy::play_ball {
         /// The kick that sends the ball along `dir` (field) at up to `speed`, within what the kick policy was
         /// trained on, or std::nullopt if the direction is too far off the heading. Also gives the model with the
         /// kick's direction error for that angle.
-        std::optional<std::pair<Vec2, eval::Model>> kick(const World& w, const Vec2& dir, double speed) const {
+        [[nodiscard]] std::optional<std::pair<Vec2, eval::Model>> kick(const World& w,
+                                                                       const Vec2& dir,
+                                                                       double speed) const {
             const double angle = std::abs(wrap(bearing(dir) - w.yaw));
             if (angle > cfg.kick_max_angle) {
                 return std::nullopt;
@@ -405,7 +407,7 @@ namespace module::strategy::play_ball {
         }
 
         /// What to do with the ball, `possession` seconds after taking it
-        Choice choose(const World& w, double possession) const {
+        [[nodiscard]] Choice choose(const World& w, double possession) const {
             const eval::Model m = model(w);
             Choice c;
 
@@ -447,7 +449,7 @@ namespace module::strategy::play_ball {
             }
             c.dribble_speed        = nearest > cfg.fast_clearance ? cfg.dribble_fast_speed : cfg.dribble_speed;
             const double to_goal   = bearing(w.goal() - w.ball);
-            const int steps        = int(std::round(cfg.dribble_fan / cfg.dribble_fan_step));
+            const int steps        = static_cast<int>(std::round(cfg.dribble_fan / cfg.dribble_fan_step));
             double best_preference = -std::numeric_limits<double>::infinity();
             for (int i = -steps; i <= steps; ++i) {
                 const double a = to_goal + i * cfg.dribble_fan_step;
@@ -516,7 +518,7 @@ namespace module::strategy::play_ball {
         /// Our kick-off or indirect restart, with time left to take it: the teammate to pass straight to (the
         /// nearest at least restart_min_distance from the ball; the one already chosen while it is still there), or
         /// 0 for none
-        unsigned int direct_restart_target(const World& w) const {
+        [[nodiscard]] unsigned int direct_restart_target(const World& w) const {
             if ((w.restart != World::Restart::KICK_OFF && w.restart != World::Restart::INDIRECT)
                 || restart_time > cfg.restart_max_wait + cfg.ready_timeout || no_touch) {
                 return 0;
@@ -860,7 +862,7 @@ namespace module::strategy::play_ball {
         }
 
         /// Seconds since the current phase began
-        double time_in_phase() const {
+        [[nodiscard]] double time_in_phase() const {
             return phase_time;
         }
 

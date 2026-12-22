@@ -319,8 +319,8 @@ namespace module::strategy {
                                     "{} teammates, {} opponents)",
                                     names[static_cast<int>(w.restart)],
                                     ours,
-                                    game_state ? std::string(game_state->phase) : std::string("none"),
-                                    game_state ? std::string(game_state->mode) : std::string("none"),
+                                    game_state ? static_cast<std::string>(game_state->phase) : std::string("none"),
+                                    game_state ? static_cast<std::string>(game_state->mode) : std::string("none"),
                                     w.ball.norm(),
                                     w.teammates.size(),
                                     w.opponents.size()));

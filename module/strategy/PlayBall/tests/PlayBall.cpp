@@ -149,7 +149,7 @@ TEST_CASE("A pass is not played through another robot", "[PlayBall]") {
     Logic logic;
     World w = world_with_ball(Vec2(1.0, 0), M_PI, Vec2(0.8, 0));
     w.teammates.push_back({3, Vec2(-2.5, 0.0)});
-    w.opponents.push_back(Vec2(-1.0, 0.1));
+    w.opponents.emplace_back(-1.0, 0.1);
     run(logic, w, 2.0);
     REQUIRE(logic.phase() == Phase::DRIBBLE);
 }
@@ -157,7 +157,7 @@ TEST_CASE("A pass is not played through another robot", "[PlayBall]") {
 TEST_CASE("A dribble goes round an opponent in the way", "[PlayBall]") {
     Logic logic;
     World w = world_with_ball(Vec2(1.0, 0), M_PI, Vec2(0.8, 0));
-    w.opponents.push_back(Vec2(-0.5, 0.0));  // straight between the ball and the goal
+    w.opponents.emplace_back(-0.5, 0.0);  // straight between the ball and the goal
     const Decision d = run(logic, w, 0.6);
     REQUIRE(d.phase == Phase::DRIBBLE);
     REQUIRE(std::abs(wrap(bearing(d.command_field) - M_PI)) > 0.2);
@@ -168,7 +168,7 @@ TEST_CASE("A shot at a blocked goal is worth little", "[PlayBall]") {
     World w = world_with_ball(Vec2(-3.8, 0.0), M_PI, Vec2(-4.0, 0.0));
     // A wall of opponents across the goal mouth
     for (double y = -1.2; y <= 1.21; y += 0.4) {
-        w.opponents.push_back(Vec2(-6.3, y));
+        w.opponents.emplace_back(-6.3, y);
     }
     REQUIRE(logic.choose(w, 2.0).shoot_value < 0.05);
     w.opponents.clear();
@@ -240,7 +240,7 @@ TEST_CASE("At our kick-off the ball is passed, even sideways, and never shot", "
     World w   = world_with_ball(Vec2(0.2, 0), M_PI, Vec2(0.0, 0));
     w.restart = World::Restart::KICK_OFF;
     w.teammates.push_back({4, Vec2(0.0, 2.5)});
-    w.opponents.push_back(Vec2(-1.8, 0.5));  // outside the centre circle
+    w.opponents.emplace_back(-1.8, 0.5);  // outside the centre circle
     w.self_id = 5;
     // It walks round to line up on the receiver, telling everyone who the pass is for
     const Decision lining_up = logic.tick(w, 0.04);
@@ -272,7 +272,7 @@ TEST_CASE("A pass is aimed: kicked once the robot faces the receiver", "[PlayBal
     // Facing the goal, a teammate out to the left side
     World w = world_with_ball(Vec2(0.2, 0), M_PI, Vec2(0.0, 0));
     w.teammates.push_back({4, Vec2(-2.0, -2.8)});
-    w.opponents.push_back(Vec2(-1.0, 0.0));  // pressing: dribbling on is risky
+    w.opponents.emplace_back(-1.0, 0.0);  // pressing: dribbling on is risky
     Decision d = run(logic, w, 1.5);
     REQUIRE(d.phase == Phase::DRIBBLE);
     REQUIRE(d.aiming);
@@ -290,7 +290,7 @@ TEST_CASE("Near the goal a fair shot is taken rather than dribbling closer", "[P
     Logic logic;
     // 3.2 m out, a keeper on the line covering one side
     World w = world_with_ball(Vec2(-3.6, 0.0), M_PI, Vec2(-3.8, 0.0));
-    w.opponents.push_back(Vec2(-6.8, 0.4));
+    w.opponents.emplace_back(-6.8, 0.4);
     const Choice c = logic.choose(w, 2.0);
     REQUIRE(c.shoot_value >= logic.config().shot_min);
     REQUIRE(c.kind == Choice::Kind::SHOOT);
@@ -299,7 +299,7 @@ TEST_CASE("Near the goal a fair shot is taken rather than dribbling closer", "[P
 TEST_CASE("A hopeless long shot is not taken just because nothing else is better", "[PlayBall]") {
     Logic logic;
     World w = world_with_ball(Vec2(5.0, 4.0), 0.0, Vec2(5.2, 4.0));
-    w.opponents.push_back(Vec2(4.0, 3.5));
+    w.opponents.emplace_back(4.0, 3.5);
     const Choice c = logic.choose(w, 2.0);
     REQUIRE(c.kind != Choice::Kind::SHOOT);
 }
