@@ -53,17 +53,17 @@ at a time (remove the other with a null task), as both drive the servos.
 ## Ball skills
 
 `data/config/BallSkills.yaml` configures them. The ONNX files are in `data/ball_skills/`, copied from mjlab's
-`policies/` (branch `brooker/jogaMIT`, commit `8237c75`), the re-exported `model_<n>.onnx` of each with the real
+`policies/` (branch `brooker/jogaMIT`, commit `c239eb9`), the re-exported `model_<n>.onnx` of each with the real
 robot's gains in its metadata:
 
-| `BallSkill::Type` | File               | mjlab folder / checkpoint                          | Command (m/s, robot yaw frame)                      |
-| ----------------- | ------------------ | -------------------------------------------------- | --------------------------------------------------- |
-| `RECEIVE`         | `receive.onnx`     | `k1_receive_walk_v5_stable` / `model_19500`        | ignored, always `(0, 0)`                            |
-| `DRIBBLE`         | `dribble.onnx`     | `k1_dribble_v13b_arms_low` / `model_33700`         | ball velocity, 0.4 to 1.8, or `(0, 0)` to hold      |
-| `KICK`            | `kick.onnx`        | `k1_kick_v10_handover` / `model_40493`             | ball exit velocity, 2 to 7, within 135° (45° > 4.5) |
-| `KICK_AIR`        | `kick_air.onnx`    | `k1_kick_air_v6_handover` / `model_43292`          | as `KICK`, ground part; the ball rises at 30°       |
-| `FIRST_TOUCH`     | `first_touch.onnx` | `k1_first_touch_v5_aim` / `model_26999`            | ball velocity off the touch, 0.5 to 1.2             |
-| `FIRST_PASS`      | `first_pass.onnx`  | `k1_first_touch_pass_v6_long_more` / `model_34290` | ball velocity off the touch, 2 to 4                 |
+| `BallSkill::Type` | File               | mjlab folder / checkpoint                    | Command (m/s, robot yaw frame)                      |
+| ----------------- | ------------------ | -------------------------------------------- | --------------------------------------------------- |
+| `RECEIVE`         | `receive.onnx`     | `k1_receive_walk_v8_pam` / `model_20000`     | ignored, always `(0, 0)`                            |
+| `DRIBBLE`         | `dribble.onnx`     | `k1_dribble_v22_pam` / `model_35100`         | ball velocity, 0.4 to 1.8, or `(0, 0)` to hold      |
+| `KICK`            | `kick.onnx`        | `k1_kick_v12_pam` / `model_41292`            | ball exit velocity, 2 to 7, within 135° (45° > 4.5) |
+| `KICK_AIR`        | `kick_air.onnx`    | `k1_kick_air_v8_pam` / `model_44091`         | as `KICK`, ground part; the ball rises at 30°       |
+| `FIRST_TOUCH`     | `first_touch.onnx` | `k1_first_touch_v6_pam` / `model_27798`      | ball velocity off the touch, 0.5 to 1.2             |
+| `FIRST_PASS`      | `first_pass.onnx`  | `k1_first_touch_pass_v8_pam` / `model_35089` | ball velocity off the touch, 2 to 4                 |
 
 Commands are clamped to these ranges (`limits`). For the first touch and first-time pass the direction must also be
 within 90° of the direction the pass came from, which the caller has to keep to.
