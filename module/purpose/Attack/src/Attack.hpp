@@ -39,6 +39,9 @@ namespace module::purpose {
         struct Config {
             /// @brief When to kick the ball - "Never", "Always", "AttackingThird"
             std::string kick_when = "";  // Default to kicking in the attacking third
+            /// Play the ball with the mjlab ball-skill policies (strategy::PlayBall) instead of walking into it and
+            /// kicking with the kick skill
+            bool ball_skills = false;
         } cfg;
 
     public:
