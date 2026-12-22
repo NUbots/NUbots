@@ -32,7 +32,6 @@
 
 #include "RobotModel.hpp"
 
-#include "message/input/Image.hpp"
 #include "message/localisation/Field.hpp"
 #include "message/purpose/Purpose.hpp"
 #include "message/support/FieldDescription.hpp"
@@ -79,13 +78,9 @@ namespace module::localisation {
             double merge_distance = 0.0;
             /// @brief Maximum number of non-teammate tracks (0 = unlimited)
             int max_robot_tracks = 0;
-            /// @brief The maximum number of times a teammate can be missed consecutively before it is removed
-            int max_missed_count = 0;
-            /// A teammate heard from within this long is kept even if vision misses it (s)
-            double teammate_comms_timeout = 0.0;
             /// @brief How long (seconds) without a comms message before a teammate is removed. Teammates are
-            /// pruned on comms staleness rather than the vision-driven missed_count, since they are frequently
-            /// outside camera view but still broadcasting - see prediction() and maintenance().
+            /// pruned on comms staleness rather than on vision, since they are frequently outside camera view but
+            /// still broadcasting
             double teammate_timeout = 0.0;
             /// @brief The maximum distance a robot can be outside the field before it is ignored
             double max_distance_from_field = 0.0;
@@ -99,10 +94,6 @@ namespace module::localisation {
             NUClear::clock::time_point last_time_update = NUClear::clock::now();
             /// @brief Unscented Kalman Filter for this robot
             utility::math::filter::UKF<double, RobotModel> ukf{};
-            /// @brief Whether the robot was and should have been seen in the last vision update
-            bool seen = true;
-            /// @brief The number of times the robot has been undetected in a row
-            long missed_count = 0;
             /// @brief Capture time of the image behind the last vision update (or creation time for comms tracks)
             NUClear::clock::time_point last_vision_time = NUClear::clock::now();
             /// @brief The number of vision updates applied to this robot
@@ -199,12 +190,11 @@ namespace module::localisation {
         [[nodiscard]] Eigen::Matrix2d vision_covariance(const Eigen::Vector3d& rRWw, const Eigen::Vector3d& rCWw) const;
 
         /// @brief Run maintenance on the tracked robots
-        /// This will remove any viewable robots that have been missed too many times or are too close to another robot
-        /// @param image The most recent camera image, used to determine if a robot is within the camera's view
+        /// This will remove opponents not seen recently, teammates not heard from recently, robots too close to another
+        /// robot, and robots off the field
         /// @param field The field localisation, used to determine location of the tracked robot on field
         /// @param field_desc Field description, used to get the length and width of the field
-        void maintenance(const message::input::Image* image,
-                         const message::localisation::Field& field,
+        void maintenance(const message::localisation::Field& field,
                          const message::support::FieldDescription& field_desc);
 
         /// @brief Print out the current state of the tracked robots

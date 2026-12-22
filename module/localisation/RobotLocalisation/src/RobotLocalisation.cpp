@@ -34,14 +34,12 @@
 #include "extension/Configuration.hpp"
 
 #include "message/input/GameState.hpp"
-#include "message/input/Image.hpp"
 #include "message/input/RoboCup.hpp"
 #include "message/localisation/Robot.hpp"
 #include "message/vision/Robot.hpp"
 
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/support/yaml_expression.hpp"
-#include "utility/vision/projection.hpp"
 
 namespace module::localisation {
 
@@ -55,7 +53,6 @@ namespace module::localisation {
 
     using message::eye::DataPoint;
     using message::input::GameState;
-    using message::input::Image;
     using message::input::RoboCup;
     using message::localisation::Field;
     using message::purpose::Purpose;
@@ -64,7 +61,6 @@ namespace module::localisation {
 
     using utility::nusight::graph;
     using utility::support::Expression;
-    using utility::vision::project;
 
     RobotLocalisation::RobotLocalisation(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)) {
@@ -91,24 +87,18 @@ namespace module::localisation {
             cfg.max_track_age                 = config["max_track_age"].as<double>();
             cfg.merge_distance                = config["merge_distance"].as<double>();
             cfg.max_robot_tracks              = config["max_robot_tracks"].as<int>();
-            cfg.max_missed_count              = config["max_missed_count"].as<int>();
-            cfg.teammate_comms_timeout        = config["teammate_comms_timeout"].as<double>();
             cfg.max_distance_from_field       = config["max_distance_from_field"].as<double>();
             cfg.max_localisation_cost         = config["max_localisation_cost"].as<double>();
             cfg.teammate_timeout              = config["teammate_timeout"].as<double>();
         });
 
         on<Every<UPDATE_RATE, Per<std::chrono::seconds>>,
-           Optional<With<Image>>,
            With<Field>,
            With<FieldDescription>,
            Sync<RobotLocalisation>>()
-            .then([this](const std::shared_ptr<const Image>& image,
-                         const Field& field,
-                         const FieldDescription& field_desc) {
-                // **Run maintenance step**. Without a camera image (no camera yet, or none in this binary) teammates
-                // still come from their team messages.
-                maintenance(image.get(), field, field_desc);
+            .then([this](const Field& field, const FieldDescription& field_desc) {
+                // **Run maintenance step**
+                maintenance(field, field_desc);
 
                 // **Debugging output**
                 debug_info();
@@ -183,14 +173,6 @@ namespace module::localisation {
                 std::chrono::duration_cast<std::chrono::duration<double>>(now - tracked_robot.last_time_update).count();
             tracked_robot.last_time_update = now;
             tracked_robot.ukf.time(dt);
-
-            // Vision runs far more often than teammates broadcast (every camera frame vs 2 Hz), so resetting
-            // seen here would almost always clobber it again before the next comms message arrives while the
-            // teammate is outside camera view. Teammates are instead kept alive by comms staleness in
-            // maintenance(), so leave their seen/missed_count alone here.
-            if (!tracked_robot.teammate) {
-                tracked_robot.seen = false;
-            }
         }
     }
 
@@ -221,7 +203,6 @@ namespace module::localisation {
                 teammate_itr->ukf.measure(Eigen::Vector2d(rRWw.head<2>()),
                                           cfg.ukf.noise.measurement.position,
                                           MeasurementType::ROBOT_POSITION());
-                teammate_itr->seen            = true;
                 teammate_itr->purpose         = *purpose;
                 teammate_itr->last_comms_time = NUClear::clock::now();
 
@@ -293,7 +274,6 @@ namespace module::localisation {
             track.ukf.measure(Eigen::Vector2d(robots_rRWw[bj].head<2>()),
                               covariances[bj],
                               MeasurementType::ROBOT_POSITION());
-            track.seen             = true;
             track.last_vision_time = timestamp;
             track.vision_updates++;
             detection_used[bj] = true;
@@ -312,7 +292,7 @@ namespace module::localisation {
         }
     }
 
-    void RobotLocalisation::maintenance(const Image* image, const Field& field, const FieldDescription& field_desc) {
+    void RobotLocalisation::maintenance(const Field& field, const FieldDescription& field_desc) {
         std::vector<TrackedRobot> new_tracked_robots{};
         const auto now = NUClear::clock::now();
 
@@ -329,35 +309,13 @@ namespace module::localisation {
             auto state = RobotModel<double>::StateVec(tracked_robot.ukf.get_state());
 
             if (tracked_robot.teammate) {
-                // If a teammate has moved outside of the camera's field of view, keep it as seen so we don't
-                // lose it. Project its world position into the camera's pixel space and check whether it
-                // falls outside the image bounds.
-                bool in_view = false;
-                const Eigen::Vector3d rRCc =
-                    image != nullptr ? Eigen::Vector3d(image->Hcw * Eigen::Vector3d(state.rRWw.x(), state.rRWw.y(), 0))
-                                     : Eigen::Vector3d::Zero();
-                if (image != nullptr && rRCc.x() > 0.0) {  // in front of the camera
-                    Eigen::Vector2d dimensions      = Eigen::Vector2d(image->dimensions.x(), image->dimensions.y());
-                    Eigen::Vector2d norm_dimensions = dimensions / dimensions.x();
-                    Eigen::Vector2d pixel           = project(rRCc.normalized(), image->lens, norm_dimensions);
-                    in_view = pixel.x() >= 0.0 && pixel.x() < norm_dimensions.x() && pixel.y() >= 0.0
-                              && pixel.y() < norm_dimensions.y();
-                }
-
-                // Teammates tell us where they are: one heard from recently is kept whatever vision makes of it
+                // Teammates broadcast where they are, so they are kept for as long as they are heard from, whether or
+                // not vision sees them
                 const double comms_age =
                     std::chrono::duration_cast<std::chrono::duration<double>>(now - tracked_robot.last_comms_time)
                         .count();
-                if (!in_view || comms_age < cfg.teammate_comms_timeout) {
-                    tracked_robot.seen = true;
-                }
-
-                // If the tracked robot has not been seen, increment the consecutively missed count
-                tracked_robot.missed_count = tracked_robot.seen ? 0 : tracked_robot.missed_count + 1;
-
-                // Don't keep this robot if it has been missed too many times
-                if (tracked_robot.missed_count > cfg.max_missed_count) {
-                    log<DEBUG>(fmt::format("Removing robot {} due to missed count", tracked_robot.id));
+                if (comms_age > cfg.teammate_timeout) {
+                    log<DEBUG>(fmt::format("Removing teammate {} due to age without a team message", tracked_robot.id));
                     continue;
                 }
             }
