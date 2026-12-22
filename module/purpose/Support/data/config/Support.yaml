@@ -15,7 +15,7 @@ min_ball_distance: 1.5
 # While we have the ball: offer a pass, starting from `ahead` of the ball towards the goal we attack and `wide` to one
 # side (m)
 offer_pass:
-  ahead: 2.5
+  ahead: 2.9
   wide: 2.2
   # Then move, within search_radius (m), to where a pass would do the most good: the chance a pass from the ball gets
   # there past the opponents times the value of the ball there, plus space_weight for room from the nearest opponent (up

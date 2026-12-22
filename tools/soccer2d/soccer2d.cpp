@@ -131,6 +131,8 @@ namespace {
                                  P(first_time_lockout),
                                  P(approach_opponent_weight),
                                  P(approach_opponent_distance),
+                                 P(approach_line_weight),
+                                 P(approach_line_distance),
                                  P(own_goal_spread),
                                  P(clear_distance),
                                  P(clear_pressure),

@@ -282,6 +282,36 @@ TEST_CASE("With an opponent at the ball by our goal it is kicked clear, not line
     }
 }
 
+TEST_CASE("A ball on the line is come at from outside and not pushed out", "[PlayBall]") {
+    // As in NUSim: a ball left on the touchline, the robot coming from the field, facing out
+    Logic logic;
+    World w        = world_with_ball(Vec2(5.0, 4.0), M_PI / 2.0, Vec2(5.0, 4.45), Vec2(0, 0));
+    double nearest = 10.0;
+    bool dribbled  = false;
+    for (int i = 0; i < 400 && !dribbled; ++i) {
+        const Decision d = logic.tick(w, 0.04);
+        dribbled         = d.phase == Phase::DRIBBLE;
+        if (dribbled) {
+            break;
+        }
+        REQUIRE(d.phase == Phase::APPROACH);
+        const Vec2 step = d.walk_position - w.robot;
+        w.robot += step.normalized() * std::min(0.02, step.norm());
+        w.yaw   = wrap(w.yaw + std::clamp(wrap(d.walk_heading - w.yaw), -0.05, 0.05));
+        nearest = std::min(nearest, (w.robot - w.ball).norm());
+    }
+    // Picked up facing along the line or back in, not having walked through the ball
+    REQUIRE(dribbled);
+    REQUIRE(heading(w.yaw).y() < 0.31);
+    REQUIRE(nearest > 0.2);
+
+    // With an opponent at the ball it is taken as it is
+    World pressed     = world_with_ball(Vec2(5.0, 4.0), M_PI / 2.0, Vec2(5.0, 4.45), Vec2(0, 0));
+    pressed.opponents = {Vec2(5.5, 4.5)};
+    REQUIRE_FALSE(Logic{}.would_push_out(pressed));
+    REQUIRE(Logic{}.would_push_out(world_with_ball(Vec2(5.0, 4.0), M_PI / 2.0, Vec2(5.0, 4.45), Vec2(0, 0))));
+}
+
 TEST_CASE("At our kick-off the ball is passed, even sideways, and never shot", "[PlayBall]") {
     Logic logic;
     // On the centre spot facing the goal, a teammate out to the side and level with the ball

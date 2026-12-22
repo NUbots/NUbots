@@ -122,6 +122,10 @@ namespace module::strategy::play_ball {
         /// An opponent within approach_opponent_distance (m) of the ball: come at it from the other side, this much
         double approach_opponent_weight   = 1.0;
         double approach_opponent_distance = 0.8;
+        /// A ball within approach_line_distance (m) of a line is come at from outside, this much, and only picked up
+        /// facing back in, so it isn't pushed out
+        double approach_line_weight   = 2.0;
+        double approach_line_distance = 0.8;
         /// Walking up to a still or slow ball hands over to the dribble once it is this close, in front and inside this
         /// cone: the states the dribble was trained to take over from the walk in
         double pickup_distance       = 0.7;
@@ -781,6 +785,25 @@ namespace module::strategy::play_ball {
             return false;
         }
 
+        /// Which way is back onto the field from a ball near a line: 0 further than approach_line_distance from them
+        /// all, growing to 1 at a line. The goal we attack doesn't count: over that line is where it should go.
+        [[nodiscard]] Vec2 inward(const World& w) const {
+            const auto near = [&](double gap) { return std::clamp(1.0 - gap / cfg.approach_line_distance, 0.0, 1.0); };
+            const double half_l = w.field_length / 2.0;
+            const double half_w = w.field_width / 2.0;
+            const bool at_goal  = std::abs(w.ball.y()) < w.goal_width / 2.0;
+            return {(at_goal ? 0.0 : near(half_l + w.ball.x())) - near(half_l - w.ball.x()),
+                    near(half_w + w.ball.y()) - near(half_w - w.ball.y())};
+        }
+
+        /// Whether taking the ball now would push it out over a line. With an opponent at it there is no time to go
+        /// round.
+        [[nodiscard]] bool would_push_out(const World& w) const {
+            constexpr double OUTWARDS = -0.3;
+            const Vec2 in             = inward(w);
+            return in.norm() > 1e-3 && !pressed(w) && in.normalized().dot(heading(w.yaw)) < OUTWARDS;
+        }
+
         /// Where to walk next to get to `target`, close to the ball, without walking into the ball: round it at
         /// restart_clearance until the target is on this side of it
         [[nodiscard]] Vec2 round_ball(const World& w, const Vec2& target) const {
@@ -911,8 +934,8 @@ namespace module::strategy::play_ball {
                     else {
                         const Vec2 b = w.ball_local();
                         if (w.ball_valid && b.x() > 0.0 && b.norm() < cfg.pickup_distance
-                            && std::abs(bearing(b)) < cfg.pickup_cone
-                            && w.ball_vel.norm() < cfg.pickup_max_ball_speed) {
+                            && std::abs(bearing(b)) < cfg.pickup_cone && w.ball_vel.norm() < cfg.pickup_max_ball_speed
+                            && !would_push_out(w)) {
                             // Straight into the dribble, without stopping: it was trained to take a still or slow ball
                             // over from the walk, the receive policy only to trap one rolling in
                             enter(Phase::DRIBBLE);
@@ -1234,11 +1257,17 @@ namespace module::strategy::play_ball {
                             u += cfg.approach_opponent_weight * d.normalized();
                         }
                     }
+                    const Vec2 in = inward(w);
+                    u += cfg.approach_line_weight * in;
                     if (u.norm() < 0.2) {
                         u = to_ball.norm() > 1e-3 ? to_ball.normalized() : heading(w.yaw);
                     }
                     u.normalize();
                     out.walk_position = w.ball - u * cfg.approach_offset;
+                    if (would_push_out(w) && to_ball.norm() < 1.0) {
+                        // Round to the outside of it, not through it
+                        out.walk_position = round_ball(w, out.walk_position);
+                    }
                     // Face the ball once close; before that, the direction of approach
                     out.walk_heading = to_ball.norm() > 1e-3 && to_ball.norm() < 1.5 ? bearing(to_ball) : bearing(u);
                     break;

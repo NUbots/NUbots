@@ -14,6 +14,10 @@ approach:
   # With an opponent within opponent_distance (m) of the ball, come at it from the other side, by this much
   opponent_weight: 1.0
   opponent_distance: 0.8
+  # A ball within line_distance (m) of a line is come at from outside, by this much, and only picked up facing back in
+  # (unless an opponent is at it), so it isn't pushed out
+  line_weight: 2.0
+  line_distance: 0.8
   pickup_distance: 0.7 # m
   pickup_cone: 0.35 # rad off the heading
   pickup_max_ball_speed: 0.7 # m/s
@@ -58,15 +62,15 @@ receive:
 # `horizon` ahead (see `decide`), kept field_margin inside the lines. The current direction gets `stickiness` added so
 # it does not flick between near-equal ones.
 dribble:
-  speed: 0.8 # m/s
+  speed: 0.93 # m/s
   fast_speed: 1.2 # m/s
   fast_clearance: 2.5 # m
   lost_distance: 1.0 # m
   horizon: 1.5 # m
   fan: 1.83 # rad: wide enough to turn back from an opponent
   fan_step: 0.26 # rad
-  field_margin: 0.4 # m
-  stickiness: 0.06
+  field_margin: 0.7 # m
+  stickiness: 0.04
   # Dribble on the move through planning::MPCDribblePath (which must be in the role), so turns stay within what the
   # policy holds, rather than commanding the policy directly. The planner is asked to dribble planner_target_distance
   # ahead of the ball along the chosen direction.
@@ -103,22 +107,22 @@ kick:
 # enough, and a shot from further out need only be worth more than the best dribble. Teammates are passed to only from
 # pass_min_distance to pass_max_distance away (passes received in training and measured: 2 to 8 m).
 decide:
-  shot_take: 0.65
-  shot_min: 0.15
-  shoot_distance: 3.5 # m
-  pass_discount: 0.95
-  dribble_discount: 0.9
-  loss_weight: 0.6
+  shot_take: 0.55
+  shot_min: 0.05
+  shoot_distance: 4.1 # m
+  pass_discount: 0.8
+  dribble_discount: 0.88
+  loss_weight: 0.47
   pass_gain: 0.0
   # Added to a pass's value when choosing it over dribbling, if the receiver has no opponent within pass_free_distance
   pass_free_bonus: 0.12
   pass_free_distance: 1.5 # m
-  pass_min_probability: 0.5
-  pass_possession: 0.4 # s
+  pass_min_probability: 0.6
+  pass_possession: 0.5 # s
   min_possession: 1.0 # s
-  pressure_distance: 0.8 # m
+  pressure_distance: 0.95 # m
   pressed_possession: 0.4 # s
-  pass_min_distance: 2.0 # m
+  pass_min_distance: 2.5 # m
   pass_max_distance: 8.0 # m
   # No pass that could roll into our own goal if the receiver misses it, kicked up to this far off: passes back to the
   # goalie were how nearly every goal against us went in
@@ -126,7 +130,7 @@ decide:
   # With the ball within clear_distance of our goal and an opponent within clear_pressure of the ball, kick it clear at
   # clear_speed in whichever direction gets past them, rather than turn with it to aim a pass (clear_distance 0: never)
   clear_distance: 4.0 # m
-  clear_pressure: 1.2 # m
+  clear_pressure: 1.4 # m
   clear_speed: 5.0 # m/s
 
 # Our restarts (kick-off, throw-in, corner, goal kick, free kick) are one scripted kick, as the HSL rules let the
@@ -223,7 +227,7 @@ model:
   # The ball, measured in NUSim: it rolls out at about 0.5 m/s^2
   rolling_decel: 0.5 # m/s^2
   # Kick speeds the kick policy plays, the speed a pass should arrive at, and the shot speed
-  kick_speed_min: 2.0 # m/s
+  kick_speed_min: 2.5 # m/s
   kick_speed_max: 7.0 # m/s
   pass_arrival_speed: 1.5 # m/s: the kick comes out slower than asked (about 85% in NUSim), so aim to arrive brisk
   shot_speed: 6.0 # m/s
@@ -239,7 +243,7 @@ model:
   opponent_reach: 0.35 # m
   # Dribbling is judged more carefully than kicks: an opponent takes the ball if it can get within dribble_clearance of
   # it, walking at dribble_opponent_speed, so the robot keeps well clear and passes before it is closed down
-  dribble_clearance: 0.5 # m
+  dribble_clearance: 0.41 # m
   dribble_opponent_speed: 0.6 # m/s
   # The opponent nearest the goal we attack, within keeper_zone of its centre, is the keeper: it reaches further and
   # reacts sooner (against HTWK about 30% of shots from 1 to 4 m went in)
