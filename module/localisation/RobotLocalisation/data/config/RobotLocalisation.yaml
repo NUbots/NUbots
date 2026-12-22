@@ -34,10 +34,8 @@ measurement:
 gate_chi2: 9.2103
 
 # Vision cannot tell teams apart, so a detection can only update a teammate track (from comms) if it is also within
-# this distance (m) of it. Stops opponents near a teammate being absorbed into the teammate's track. Teammates report
-# their position at 2 Hz (and immediately on some changes), so one walking at 0.5 m/s can be a few tenths of a metre
-# from its last report: too tight, and the teammate is seen as a phantom opponent beside its own track.
-teammate_association_distance: 0.8
+# this distance (m) of it. Stops opponents near a teammate being absorbed into the teammate's track.
+teammate_association_distance: 0.5
 
 # Opponent tracks that have gone this long (seconds) without a vision update are removed
 max_track_age: 3.0
