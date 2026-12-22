@@ -147,6 +147,18 @@ message RoboCup {
     /// 1 + 1 tag = 2 Bytes
     bool going_for_ball = 8;
 
+    /// NUbots: the player id this robot is about to pass to (0: none), so the receiver can get ready
+    /// 1 + 2 tag = 3 Bytes
+    uint32 nubots_pass_target = 101;
+
+    /// NUbots: the player id this robot is ready to receive a pass from (0: none), so the passer knows to kick
+    /// 1 + 2 tag = 3 Bytes
+    uint32 nubots_ready_for = 102;
+
+    /// NUbots: this robot has the ball (dribbling or kicking it), so teammates keep off it
+    /// 1 + 2 tag = 3 Bytes
+    bool nubots_has_ball = 103;
+
     // Team specific data to be set in tag number equal to 100 + GC number
     // This should not exceed 128 Bytes (tag and length will add 2 Bytes of overhead)
     // eg

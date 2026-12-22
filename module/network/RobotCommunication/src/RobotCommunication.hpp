@@ -62,6 +62,11 @@ namespace module::network {
 
         /// @brief Count of messages sent during current game (Ready/Set/Playing states only)
         uint32_t messages_sent = 0;
+        /// When the last message went, and the pass target it last told teammates about
+        NUClear::clock::time_point last_sent{};
+        unsigned int last_pass_target = 0;
+        unsigned int last_ready_for   = 0;
+        bool last_has_ball            = false;
 
     public:
         /// @brief Called by the powerplant to build and setup the RobotCommunication reactor.
