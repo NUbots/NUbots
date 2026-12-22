@@ -127,7 +127,7 @@ namespace module::purpose {
         template <typename T>
         void write_floats(std::ofstream& file, const std::vector<T>& row) {
             std::vector<float> f(row.begin(), row.end());
-            file.write(reinterpret_cast<const char*>(f.data()), std::streamsize(f.size() * sizeof(float)));
+            file.write(reinterpret_cast<const char*>(f.data()), static_cast<std::streamsize>(f.size() * sizeof(float)));
         }
 
     }  // namespace
@@ -249,8 +249,9 @@ namespace module::purpose {
 
         on<Trigger<BoosterModeState>, Sync<MotorSysId>>().then([this](const BoosterModeState& mode) {
             const int previous = last_mode;
-            last_mode          = int(mode.mode);
-            if (state == State::RUNNING && previous == int(K1Mode::CUSTOM) && last_mode != int(K1Mode::CUSTOM)) {
+            last_mode          = static_cast<int>(mode.mode);
+            if (state == State::RUNNING && previous == static_cast<int>(K1Mode::CUSTOM)
+                && last_mode != static_cast<int>(K1Mode::CUSTOM)) {
                 pause(fmt::format("the robot left CUSTOM mode (now {}): commands are not reaching the motors",
                                   last_mode));
             }
@@ -319,7 +320,7 @@ namespace module::purpose {
             if (s != nullptr && is_test(s->name)) {
                 std::vector<std::size_t> tested;
                 if (s->joint >= 0) {
-                    tested.push_back(std::size_t(s->joint));
+                    tested.push_back(static_cast<std::size_t>(s->joint));
                 }
                 else if (s->name == "multisine") {
                     tested.assign(LEG_JOINTS.begin(), LEG_JOINTS.end());
@@ -330,8 +331,8 @@ namespace module::purpose {
                     auto& st          = stats[j];
                     st.sq_error += e * e;
                     st.max_error  = std::max(st.max_error, e);
-                    st.max_torque = std::max(st.max_torque, double(std::abs(servo.present_current)));
-                    st.max_speed  = std::max(st.max_speed, double(std::abs(servo.present_velocity)));
+                    st.max_torque = std::max(st.max_torque, static_cast<double>(std::abs(servo.present_current)));
+                    st.max_speed  = std::max(st.max_speed, static_cast<double>(std::abs(servo.present_velocity)));
                     ++st.samples;
                 }
             }
@@ -399,7 +400,7 @@ namespace module::purpose {
                         return;
 
                     case State::ENTERING:
-                        if (last_mode == int(K1Mode::CUSTOM)) {
+                        if (last_mode == static_cast<int>(K1Mode::CUSTOM)) {
                             log<INFO>("The robot is in CUSTOM mode: starting");
                             state = State::RUNNING;
                             start_segment();
@@ -462,7 +463,7 @@ namespace module::purpose {
                                 std::lock_guard<std::mutex> lock(file_mutex);
                                 if (segment_file.is_open()) {
                                     segment_file << fmt::format("{},{},{},{},{},{:.4f},{:.4f},{},\"{}\"\n",
-                                                                interlude ? -1 : int(seg),
+                                                                interlude ? -1 : static_cast<int>(seg),
                                                                 s.name,
                                                                 s.joint,
                                                                 s.joint >= 0 ? JOINT_NAMES[s.joint] : "",
@@ -605,7 +606,7 @@ namespace module::purpose {
             const double h = 0.5 * (cfg.test_range[j][1] - cfg.test_range[j][0]);
             Joints at_c    = home;
             at_c[j]        = c;
-            const int ji   = int(j);
+            const int ji   = static_cast<int>(j);
 
             add("move", ji, block, cfg.move, move(home, at_c, cfg.move));
             add("settle", ji, block, cfg.settle, hold(at_c));
@@ -628,10 +629,10 @@ namespace module::purpose {
                     "steps",
                     ji,
                     block,
-                    hold_t * double(levels.size()),
+                    hold_t * static_cast<double>(levels.size()),
                     [at_c, j, levels, hold_t](double t, Joints& q) {
                         q            = at_c;
-                        const auto i = std::min(std::size_t(std::max(t, 0.0) / hold_t), levels.size() - 1);
+                        const auto i = std::min(static_cast<std::size_t>(std::max(t, 0.0) / hold_t), levels.size() - 1);
                         q[j]         = levels[i];
                     },
                     cfg.step_gain_scales[k],
@@ -708,7 +709,7 @@ namespace module::purpose {
             const int K = cfg.multisine_components;
             std::vector<double> freqs(K);
             for (int k = 0; k < K; ++k) {
-                const double s = K == 1 ? 0.0 : double(k) / double(K - 1);
+                const double s = K == 1 ? 0.0 : static_cast<double>(k) / static_cast<double>(K - 1);
                 freqs[k]       = cfg.multisine_f0 * std::pow(cfg.multisine_f1 / cfg.multisine_f0, s);
             }
             std::mt19937 rng(cfg.multisine_seed);
@@ -993,11 +994,11 @@ namespace module::purpose {
         for (std::size_t j = 0; j < N; ++j) {
             auto& motor  = low->motor_cmd[j];
             motor.mode   = 1;
-            motor.q      = float(q[j]);
+            motor.q      = static_cast<float>(q[j]);
             motor.dq     = 0.0f;
             motor.tau    = 0.0f;
-            motor.kp     = float(kp[j]);
-            motor.kd     = float(kd[j]);
+            motor.kp     = static_cast<float>(kp[j]);
+            motor.kd     = static_cast<float>(kd[j]);
             motor.weight = 0.0f;
         }
         const auto now = NUClear::clock::now();
@@ -1010,7 +1011,7 @@ namespace module::purpose {
         std::vector<double> row;
         row.reserve(2 + 3 * N);
         row.push_back(seconds(now - t0));
-        row.push_back(interlude ? -1.0 : double(seg));
+        row.push_back(interlude ? -1.0 : static_cast<double>(seg));
         row.insert(row.end(), q.begin(), q.end());
         row.insert(row.end(), kp.begin(), kp.end());
         row.insert(row.end(), kd.begin(), kd.end());
@@ -1158,7 +1159,7 @@ namespace module::purpose {
                 }
                 summary[JOINT_NAMES[j]] = {
                     {"samples", st.samples},
-                    {"rms_error", st.samples > 0 ? std::sqrt(st.sq_error / double(st.samples)) : 0.0},
+                    {"rms_error", st.samples > 0 ? std::sqrt(st.sq_error / static_cast<double>(st.samples)) : 0.0},
                     {"max_error", st.max_error},
                     {"max_tau_est", st.max_torque},
                     {"max_speed", st.max_speed},
@@ -1193,7 +1194,7 @@ namespace module::purpose {
             text += fmt::format("{:<18} {:>8} {:>10.4f} {:>10.3f} {:>10.1f} {:>10.2f} {:>8.0f}\n",
                                 JOINT_NAMES[j],
                                 st.samples,
-                                std::sqrt(st.sq_error / double(st.samples)),
+                                std::sqrt(st.sq_error / static_cast<double>(st.samples)),
                                 st.max_error,
                                 st.max_torque,
                                 st.max_speed,
@@ -1201,7 +1202,7 @@ namespace module::purpose {
         }
         text += fmt::format("{} state samples ({:.0f} Hz), {} commands, {:.0f} s of the plan\n",
                             state_rows,
-                            run_time > 0 ? double(state_rows) / seconds(NUClear::clock::now() - t0) : 0.0,
+                            run_time > 0 ? static_cast<double>(state_rows) / seconds(NUClear::clock::now() - t0) : 0.0,
                             command_rows,
                             run_time);
         log<INFO>("Summary (rad, N m, rad/s, C), over each joint's own tests:\n" + text);
