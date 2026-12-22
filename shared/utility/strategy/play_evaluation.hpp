@@ -75,6 +75,10 @@ namespace utility::strategy::evaluation {
         double opponent_speed    = 0.6;
         double opponent_reaction = 0.3;
         double opponent_reach    = 0.35;
+        /// Dribbling is judged more carefully: how close an opponent need get to take the ball off a dribble, and how
+        /// fast it comes
+        double dribble_clearance      = 0.5;
+        double dribble_opponent_speed = 0.6;
         /// The opponent nearest the goal we attack, within keeper_zone of its centre, is its keeper: it reaches
         /// further (dives, stretches) and reacts sooner
         double keeper_zone     = 1.5;
@@ -275,18 +279,21 @@ namespace utility::strategy::evaluation {
             clear[i]   = margins[i] > 0.0;
             open += clear[i] ? 1 : 0;
         }
-        // Aim at the clear point whose neighbours are clearest, so a kick that strays still goes in
+        // Aim at the clear point whose neighbours are clearest, so a kick that strays still goes in. Between points
+        // about as clear, the one nearest the middle, furthest from the posts
+        constexpr double MIDDLE_PREFERENCE = 0.05;
         for (int i = 0; i < AIMS; ++i) {
             if (!clear[i]) {
                 continue;
             }
-            double score = std::min(margins[i], 2.0);
+            const Vec2 aim(g.x(), -half + 2.0 * half * i / (AIMS - 1));
+            double score = std::min(margins[i], 2.0) - MIDDLE_PREFERENCE * std::abs(aim.y());
             for (int j : {i - 1, i + 1}) {
                 score += j >= 0 && j < AIMS ? std::min(margins[j], 2.0) : -1.0;
             }
             if (score > best_margin) {
                 best_margin = score;
-                best_aim    = Vec2(g.x(), -half + 2.0 * half * i / (AIMS - 1));
+                best_aim    = aim;
             }
         }
         Shot shot;
@@ -355,7 +362,9 @@ namespace utility::strategy::evaluation {
             const double t_us = std::min(s, d) / dribble_speed;
             for (const auto& o : opponents) {
                 // An opponent standing in the way takes it: no reaction time when it just has to wait
-                margin = std::min(margin, std::max(0.0, (p - o).norm() - m.opponent_reach) / m.opponent_speed - t_us);
+                margin =
+                    std::min(margin,
+                             std::max(0.0, (p - o).norm() - m.dribble_clearance) / m.dribble_opponent_speed - t_us);
             }
         }
         return std::isinf(margin) ? 1.0 : margin_probability(margin + 0.5 * m.margin_scale, m);
