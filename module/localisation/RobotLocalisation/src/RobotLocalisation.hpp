@@ -28,6 +28,7 @@
 #define MODULE_LOCALISATION_ROBOTLOCALISATION_HPP
 
 #include <nuclear>
+#include <optional>
 #include <vector>
 
 #include "RobotModel.hpp"
@@ -76,8 +77,8 @@ namespace module::localisation {
             double max_track_age = 0.0;
             /// @brief Tracks closer than this (m) to an older track are removed as duplicates
             double merge_distance = 0.0;
-            /// @brief Maximum number of non-teammate tracks (0 = unlimited)
-            int max_robot_tracks = 0;
+            /// @brief How many opponent tracks to allow beyond the opponents the GameController has in the game
+            size_t spare_opponent_tracks = 0;
             /// @brief How long (seconds) without a comms message before a teammate is considered silent. A silent
             /// teammate is removed once vision has not seen it for this long either. Until then it stays a teammate,
             /// but inactive.
@@ -194,8 +195,10 @@ namespace module::localisation {
         /// close to another robot, and robots off the field
         /// @param field The field localisation, used to determine location of the tracked robot on field
         /// @param field_desc Field description, used to get the length and width of the field
+        /// @param max_opponents The most opponent tracks to keep, or nothing for no limit
         void maintenance(const message::localisation::Field& field,
-                         const message::support::FieldDescription& field_desc);
+                         const message::support::FieldDescription& field_desc,
+                         const std::optional<size_t>& max_opponents);
 
         /// @brief Print out the current state of the tracked robots
         void debug_info() const;

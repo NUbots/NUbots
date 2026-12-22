@@ -31,6 +31,8 @@
 #include <fmt/format.h>
 #include <limits>
 
+#include "opponent_limit.hpp"
+
 #include "extension/Configuration.hpp"
 
 #include "message/input/GameState.hpp"
@@ -86,7 +88,7 @@ namespace module::localisation {
             cfg.teammate_association_distance = config["teammate_association_distance"].as<double>();
             cfg.max_track_age                 = config["max_track_age"].as<double>();
             cfg.merge_distance                = config["merge_distance"].as<double>();
-            cfg.max_robot_tracks              = config["max_robot_tracks"].as<int>();
+            cfg.spare_opponent_tracks         = config["spare_opponent_tracks"].as<size_t>();
             cfg.max_distance_from_field       = config["max_distance_from_field"].as<double>();
             cfg.max_localisation_cost         = config["max_localisation_cost"].as<double>();
             cfg.teammate_timeout              = config["teammate_timeout"].as<double>();
@@ -95,10 +97,13 @@ namespace module::localisation {
         on<Every<UPDATE_RATE, Per<std::chrono::seconds>>,
            With<Field>,
            With<FieldDescription>,
+           Optional<With<GameState>>,
            Sync<RobotLocalisation>>()
-            .then([this](const Field& field, const FieldDescription& field_desc) {
+            .then([this](const Field& field,
+                         const FieldDescription& field_desc,
+                         const std::shared_ptr<const GameState>& game_state) {
                 // **Run maintenance step**
-                maintenance(field, field_desc);
+                maintenance(field, field_desc, opponent_limit(game_state.get(), cfg.spare_opponent_tracks));
 
                 // **Debugging output**
                 debug_info();
@@ -292,7 +297,9 @@ namespace module::localisation {
         }
     }
 
-    void RobotLocalisation::maintenance(const Field& field, const FieldDescription& field_desc) {
+    void RobotLocalisation::maintenance(const Field& field,
+                                        const FieldDescription& field_desc,
+                                        const std::optional<size_t>& max_opponents) {
         std::vector<TrackedRobot> new_tracked_robots{};
         const auto now = NUClear::clock::now();
 
@@ -369,20 +376,20 @@ namespace module::localisation {
             new_tracked_robots.push_back(tracked_robot);
         }
 
-        // Keep only the best confirmed non-teammate tracks when the number of robots on the field is limited
-        if (cfg.max_robot_tracks > 0) {
+        // Keep only the best confirmed non-teammate tracks when the number of opponents in the game is known
+        if (max_opponents) {
             std::vector<size_t> candidates{};
             for (size_t i = 0; i < new_tracked_robots.size(); ++i) {
                 if (!new_tracked_robots[i].teammate) {
                     candidates.push_back(i);
                 }
             }
-            if (candidates.size() > static_cast<size_t>(cfg.max_robot_tracks)) {
+            if (candidates.size() > *max_opponents) {
                 std::stable_sort(candidates.begin(), candidates.end(), [&](size_t a, size_t b) {
                     return new_tracked_robots[a].vision_updates > new_tracked_robots[b].vision_updates;
                 });
                 std::vector<bool> remove(new_tracked_robots.size(), false);
-                for (size_t k = cfg.max_robot_tracks; k < candidates.size(); ++k) {
+                for (size_t k = *max_opponents; k < candidates.size(); ++k) {
                     remove[candidates[k]] = true;
                 }
                 std::vector<TrackedRobot> limited{};
