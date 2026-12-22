@@ -25,4 +25,4 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ]]
 # Build our NUClear module
-nuclear_module(SOURCES src/Walk.cpp)
+nuclear_module()
