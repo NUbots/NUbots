@@ -283,6 +283,8 @@ namespace module::strategy::play_ball {
         bool through                   = false;
         double through_min_probability = 0.7;
         double through_gain            = 0.0;
+        /// ...and with no opponent within this of the ball (m), who would be in the way before it is kicked
+        double through_space = 0.0;
         /// A rolling ball is walked to where it can first be reached, rather than to where it is, at this speed (m/s).
         /// 0: to where it is
         double chase_speed = 0.0;
@@ -782,8 +784,11 @@ namespace module::strategy::play_ball {
 
         /// The best ball for `mate` to run on to, that could not go in our own goal
         [[nodiscard]] std::optional<eval::Through> through_ball(const World& w, const Teammate& mate) const {
-            const double d = (mate.position - w.ball).norm();
-            if (mate.goalie || d < 1.0 || d > cfg.pass_max_distance) {
+            const double d         = (mate.position - w.ball).norm();
+            const bool closed_down = std::any_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
+                return (o - w.ball).norm() < cfg.through_space;
+            });
+            if (mate.goalie || closed_down || d < 1.0 || d > cfg.pass_max_distance) {
                 return std::nullopt;
             }
             const auto t = eval::best_through(w.ball,
@@ -839,7 +844,7 @@ namespace module::strategy::play_ball {
                 if (margin <= 0.0 || !safe_at_the_back(w, w.ball, w.ball + dir * REACH, speed)) {
                     continue;
                 }
-                const bool stays   = eval::on_field(rest_point(w.ball, k->first, m.rolling_decel), m);
+                const bool stays   = eval::on_field(rest_point(w.ball, k->first * m.kick_roll, m.rolling_decel), m);
                 const double score = std::min(margin, 1.0) - FORWARD * dir.x()
                                      - TURN * std::abs(wrap(bearing(dir) - w.yaw)) - (stays ? 0.0 : OFF);
                 if (score > best_score) {
@@ -867,7 +872,7 @@ namespace module::strategy::play_ball {
                     continue;
                 }
                 for (const double speed : {2.5, 3.0, 3.5, 4.5}) {
-                    const Vec2 rest = rest_point(w.ball, dir * speed, m.rolling_decel);
+                    const Vec2 rest = rest_point(w.ball, dir * speed * m.kick_roll, m.rolling_decel);
                     if (!eval::on_field(rest, m, INSIDE) || !safe_at_the_back(w, w.ball, rest, speed)) {
                         continue;
                     }
@@ -1014,7 +1019,7 @@ namespace module::strategy::play_ball {
             const eval::Shot shot = eval::best_shot(from, w.opponents, m);
             // (the ball must get there: a first-time shot is no harder than the policy's hardest pass)
             if (const Vec2 d = shot.aim - from;
-                playable(d) && eval::roll_distance(m.shot_speed, m.rolling_decel) > 1.5 * d.norm()) {
+                playable(d) && eval::roll_distance(m.shot_speed * m.kick_roll, m.rolling_decel) > 1.5 * d.norm()) {
                 const double p = cfg.first_time_success * shot.probability;
                 if (p >= cfg.first_time_min_probability) {
                     best.kind          = Choice::Kind::SHOOT;

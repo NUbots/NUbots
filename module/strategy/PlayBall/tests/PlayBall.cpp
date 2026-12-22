@@ -1083,6 +1083,16 @@ TEST_CASE("The robot does not dribble into an opponent it can go round", "[PlayB
     World w = world_with_ball(Vec2(0.2, 0.0), M_PI, Vec2(0.0, 0.0));
     w.opponents.emplace_back(-1.0, 0.0);
     const Choice choice = logic.choose(w, 0.0);
-    const Vec2 dir      = heading(choice.dribble_heading), o = w.opponents[0] - w.ball;
+    const Vec2 dir = heading(choice.dribble_heading), o = w.opponents[0] - w.ball;
     REQUIRE((o.dot(dir) <= 0.0 || std::abs(o.x() * dir.y() - o.y() * dir.x()) > 0.6));
+}
+
+TEST_CASE("Passes are kicked hard enough for a ball that slides before it rolls", "[PlayBall]") {
+    eval::Model m;
+    m.rolling_decel    = 0.58;
+    m.kick_roll        = 0.79;
+    const double speed = eval::pass_speed(5.0, m);
+    // Still rolling at pass_arrival_speed once it is there
+    const double rolls = speed * m.kick_roll;
+    REQUIRE(rolls * rolls - 2.0 * m.rolling_decel * 5.0 == Approx(m.pass_arrival_speed * m.pass_arrival_speed));
 }

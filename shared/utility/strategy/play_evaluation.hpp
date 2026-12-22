@@ -58,6 +58,9 @@ namespace utility::strategy::evaluation {
     struct Model {
         /// The ball's rolling deceleration (m/s^2)
         double rolling_decel = 0.5;
+        /// A kicked ball slides before it rolls, and loses speed as it does: it goes on as if kicked at this much of
+        /// its speed. (A ball already rolling is not affected)
+        double kick_roll = 1.0;
         /// Kick speeds the kick policy can play (m/s), and the speed a pass should arrive at
         double kick_speed_min     = 2.0;
         double kick_speed_max     = 7.0;
@@ -170,7 +173,8 @@ namespace utility::strategy::evaluation {
     /// The kick speed that gets the ball `distance` away still rolling at `arrival`, within the kick's range
     inline double pass_speed(double distance, const Model& m) {
         return std::clamp(
-            std::sqrt(m.pass_arrival_speed * m.pass_arrival_speed + 2.0 * m.rolling_decel * std::max(distance, 0.0)),
+            std::sqrt(m.pass_arrival_speed * m.pass_arrival_speed + 2.0 * m.rolling_decel * std::max(distance, 0.0))
+                / m.kick_roll,
             m.kick_speed_min,
             m.kick_speed_max);
     }
@@ -220,7 +224,7 @@ namespace utility::strategy::evaluation {
         }
         for (double s = m.path_step; s <= total + 1e-9; s += m.path_step) {
             const Vec2 p       = from + dir * std::min(s, total);
-            const double t_bal = ball_time(v0, std::min(s, total), m.rolling_decel);
+            const double t_bal = ball_time(v0 * m.kick_roll, std::min(s, total), m.rolling_decel);
             for (const auto& o : opponents) {
                 margin = std::min(margin, opponent_time(o, p, m) - t_bal);
             }
@@ -428,10 +432,11 @@ namespace utility::strategy::evaluation {
         const double d = (to - from).norm();
         pass.speed     = pass_speed(d, m);
         // Stops short of the receiver: they have to walk to it, which counts against it like an opponent nearer
-        const double short_by = d - roll_distance(pass.speed, m.rolling_decel);
+        const double short_by = d - roll_distance(pass.speed * m.kick_roll, m.rolling_decel);
         const double lateral  = d * std::tan(m.kick_direction_sd);
         // The receiver walks to meet it while it rolls: the time to it, or until it stops if it stops short
-        const double travel = std::min(ball_time(pass.speed, d, m.rolling_decel), pass.speed / m.rolling_decel);
+        const double travel = std::min(ball_time(pass.speed * m.kick_roll, d, m.rolling_decel),
+                                       pass.speed * m.kick_roll / m.rolling_decel);
         const double reach  = m.receive_reach + m.receiver_speed * std::max(0.0, travel - m.receiver_reaction);
         pass.accuracy       = lateral < 1e-6 ? 1.0 : std::erf(reach / (lateral * std::sqrt(2.0)));
         if (short_by > reach) {
@@ -461,8 +466,8 @@ namespace utility::strategy::evaluation {
                                           const Model& m) {
         constexpr double STEP    = 0.1;   // s
         constexpr double HORIZON = 12.0;  // s
-        const double speed       = velocity.norm();
-        const Vec2 dir           = speed > 1e-6 ? Vec2(velocity / speed) : Vec2(Vec2::Zero());
+        const double speed       = velocity.norm() * m.kick_roll;
+        const Vec2 dir           = speed > 1e-6 ? Vec2(velocity.normalized()) : Vec2(Vec2::Zero());
         const double stops       = m.rolling_decel > 0.0 ? speed / m.rolling_decel : HORIZON;
         const auto first         = [&](const Vec2& r, double walk, double reaction, double reach) {
             for (double t = STEP; t < HORIZON; t += STEP) {
@@ -505,7 +510,7 @@ namespace utility::strategy::evaluation {
                 const double speed = m.through_speed_min
                                      + (m.through_speed_max - m.through_speed_min) * j / std::max(speed_steps - 1, 1);
                 const Vec2 velocity = dir * speed;
-                const Vec2 rest     = from + dir * roll_distance(speed, m.rolling_decel);
+                const Vec2 rest     = from + dir * roll_distance(speed * m.kick_roll, m.rolling_decel);
                 if (!on_field(rest, m, m.through_margin)) {
                     break;  // harder goes further out
                 }
@@ -513,7 +518,7 @@ namespace utility::strategy::evaluation {
                 if (margin_probability(margin, m) < min_probability) {
                     continue;
                 }
-                const Vec2 meet = ball_at(from, velocity, time, m.rolling_decel);
+                const Vec2 meet = ball_at(from, velocity * m.kick_roll, time, m.rolling_decel);
                 if (!lane_clear(from, meet, opponents, m)) {
                     continue;
                 }
@@ -547,7 +552,7 @@ namespace utility::strategy::evaluation {
             return false;
         }
         const double nearest_y = std::clamp(from.y(), -m.goal_width / 2.0, m.goal_width / 2.0);
-        return roll_distance(1.3 * speed, m.rolling_decel) > std::hypot(line, nearest_y - from.y());
+        return roll_distance(1.3 * speed * m.kick_roll, m.rolling_decel) > std::hypot(line, nearest_y - from.y());
     }
 
     /// The chance a dribble from `from` to `to` keeps the ball: we walk it there at dribble_speed, and the nearest

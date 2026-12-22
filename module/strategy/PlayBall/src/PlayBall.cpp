@@ -172,6 +172,7 @@ namespace module::strategy {
             c.through                 = th["enabled"].as<bool>();
             c.through_min_probability = th["min_probability"].as<double>();
             c.through_gain            = th["gain"].as<double>();
+            c.through_space           = th["space"].as<double>();
             c.model.run_speed         = th["run_speed"].as<double>();
             c.model.run_reaction      = th["run_reaction"].as<double>();
             c.model.through_speed_min = th["speed_min"].as<double>();
@@ -256,6 +257,7 @@ namespace module::strategy {
 
             const auto& mo                 = config["model"];
             c.model.rolling_decel          = mo["rolling_decel"].as<double>();
+            c.model.kick_roll              = mo["kick_roll"].as<double>();
             c.model.kick_speed_min         = mo["kick_speed_min"].as<double>();
             c.model.kick_speed_max         = mo["kick_speed_max"].as<double>();
             c.model.pass_arrival_speed     = mo["pass_arrival_speed"].as<double>();

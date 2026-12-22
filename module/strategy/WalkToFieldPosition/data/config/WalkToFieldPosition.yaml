@@ -8,8 +8,10 @@ stopped_threshold: 0.4
 # that we may play can they be this far outside (m), to stand behind it at a throw-in or corner
 field_border: 0.6
 
-# Standing at a target, a robot nearer than this (m, between centres) is made way for
+# Standing at a target, a robot nearer than this (m, between centres) is made way for,
+# unless the ball is nearer than hold_ground_distance (m): then the robot stays in the way
 make_way_distance: 0.75
+hold_ground_distance: 1.5
 
 # While the opponents take a restart (free kick, throw-in, corner, goal kick, penalty) the rules keep us a centre
 # circle's radius from the ball and out of some penalty areas. These are kept on top (m), for the robot's size and

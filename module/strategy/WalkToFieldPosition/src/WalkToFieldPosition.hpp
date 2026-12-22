@@ -45,6 +45,8 @@ namespace module::strategy {
             double field_border = 0.0;
             /// @brief Standing at a target, a robot nearer than this is made way for (m)
             double make_way_distance = 0.0;
+            /// @brief ...unless the ball is nearer than this (m)
+            double hold_ground_distance = 0.0;
             /// @brief Kept from the ball beyond the centre circle's radius while the opponents take a restart (m)
             double ball_margin = 0.0;
             /// @brief Kept outside a penalty area that is out of bounds then (m)

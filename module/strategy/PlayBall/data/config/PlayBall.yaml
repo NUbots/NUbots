@@ -91,10 +91,13 @@ through:
   enabled: true
   min_probability: 0.86
   # How much more it must be worth than the best pass to feet
-  gain: 0
+  gain: 0.1
+  # With an opponent this near the ball (m) it is not played: they are in the way before it is kicked. (In 2D, 41% get
+  # there with one within 0.8 m at the kick, and 90% without. Goals per 20 min: 10.0 with no limit, 12.4 with this one)
+  space: 2.5
   # How fast a teammate runs on to it (m/s), and how long after the kick it sets off (s)
   run_speed: 0.8
-  run_reaction: 0.5
+  run_reaction: 1.2
   # The kicks tried: their speeds (m/s), and how far either side of the teammate (rad). One must stop field_margin inside
   # the lines (m)
   speed_min: 2.0
@@ -306,7 +309,10 @@ first_time:
 # The models the decisions are made with
 model:
   # The ball, measured in NUSim: it rolls out at about 0.5 m/s^2
-  rolling_decel: 0.5 # m/s^2
+  # Measured over 419 free rolls in NUSim: a kicked ball goes on as if kicked at 0.79 of its speed, once it rolls rather
+  # than slides, and slows by 0.58 m/s^2. Kicked at v it stops after about 0.54 v^2 (m)
+  rolling_decel: 0.58 # m/s^2
+  kick_roll: 0.79
   # Kick speeds the kick policy plays, the speed a pass should arrive at, and the shot speed
   kick_speed_min: 2.5 # m/s
   kick_speed_max: 7.0 # m/s

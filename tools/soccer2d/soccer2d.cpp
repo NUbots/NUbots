@@ -91,7 +91,9 @@ namespace {
                strike_pace = 0.95;
         double trap = 0.95, trap_reach = 0.35, trap_speed = 3.7;
         double first = 0.78, first_sd = 0.08, first_gain = 1.1;  ///< first-time passes that come off, out of receive
-        double decel      = 0.5;
+        double decel      = 0.58;
+        double kick_roll  = 0.79;  ///< a kicked ball rolls on as if kicked at this much of its speed
+        double start      = 0.4;   ///< a robot that stands takes this long to walk off (s)
         double body       = 0.45;  ///< centres nearer than this touch
         double fall_speed = 0.9;   ///< chance of falling per contact, per m/s of closing speed
         double fall_rate = 0.0005, down_time = 3.0;
@@ -137,6 +139,7 @@ namespace {
                                  T(follow),
                                  P(through_min_probability),
                                  P(through_gain),
+                                 P(through_space),
                                  P(chase_speed),
                                  P(strike_announce_distance),
                                  P(strike_near),
@@ -280,6 +283,7 @@ namespace {
                                  P(expect_grace),
                                  P(off_heading_error),
                                  M(rolling_decel),
+                                 M(kick_roll),
                                  M(kick_speed_min),
                                  M(kick_speed_max),
                                  M(pass_arrival_speed),
@@ -352,8 +356,8 @@ namespace {
                 K(decel),          K(body),         K(fall_speed),     K(fall_rate),
                 K(down_time),      K(see_noise),    K(latency),        K(save_reach),
                 K(kick_fast),      K(strike_sd),    K(strike_bad),     K(strike_bad_fast),
-                K(strike_fall),    K(strike_delay), K(strike_pace),    K(blocked),
-                K(knocked)};
+                K(strike_fall),    K(strike_delay), K(strike_pace),    K(kick_roll),
+                K(start),          K(blocked),      K(knocked)};
     }
 
     struct Stats {
@@ -396,7 +400,7 @@ namespace {
         // The team message, as it was `latency` ago
         unsigned int pass_target = 0, ready_for = 0;
         std::optional<Vec2> pass_spot{};
-        double strike_speed = 0.0, lane_then = 0.0;
+        double standing = 0.0, strike_speed = 0.0, lane_then = 0.0;
         bool striking = false;
         bool has_ball = false;
     };
@@ -831,6 +835,10 @@ namespace {
             const double err   = wrap(heading - r.yaw);
             const double along = v.norm() > 1e-6 ? std::abs(wrap(std::atan2(v.y(), v.x()) - r.yaw)) : 0.0;
             v *= 1.0 - 0.35 * std::min(along / M_PI_2, 1.0);
+            r.standing = r.v.norm() > 0.1 || v.norm() < 0.2 ? 0.0 : r.standing + DT;
+            if (r.standing > 0.0 && r.standing < k.start) {
+                v.setZero();
+            }
             r.v += (v - r.v) * std::min(DT / k.walk_lag, 1.0);
             const double turn = std::clamp(2.0 * err, -k.turn_speed, k.turn_speed);
             r.w += (turn - r.w) * std::min(DT / k.turn_lag, 1.0);
@@ -905,7 +913,7 @@ namespace {
                 }
                 const Vec2 c       = view(r.d.command_field, r.team);
                 const double gain  = k.kick_gain - k.kick_gain_drop * std::max(0.0, c.norm() - 3.0);
-                const double speed = c.norm() * gain * std::max(0.3, 1.0 + normal(k.kick_speed_sd));
+                const double speed = c.norm() * gain * k.kick_roll * std::max(0.3, 1.0 + normal(k.kick_speed_sd));
                 const double sd    = uniform() < bad ? k.kick_wild_sd : r.striking ? k.strike_sd : k.kick_sd;
                 const double off   = std::abs(wrap(pb::bearing(c) - r.yaw));
                 vball = pb::heading(pb::bearing(c) + normal(sd * (r.striking ? 1.0 : 1.0 + 0.5 * off))) * speed;
@@ -1032,9 +1040,9 @@ namespace {
                     const Vec2 c = view(r.d.command_field, r.team);
                     touch(static_cast<int>(i));
                     stats.first[r.team] += 1;
-                    vball = uniform() < k.first
-                                ? Vec2(pb::heading(pb::bearing(c) + normal(k.first_sd)) * c.norm() * k.first_gain)
-                                : Vec2(pb::heading(pb::bearing(vball) + normal(1.2)) * speed * 0.6);
+                    vball = uniform() < k.first ? Vec2(pb::heading(pb::bearing(c) + normal(k.first_sd)) * c.norm()
+                                                       * k.first_gain * k.kick_roll)
+                                                : Vec2(pb::heading(pb::bearing(vball) + normal(1.2)) * speed * 0.6);
                     (r.d.shot ? stats.shots : stats.passes)[r.team] += 1;
                     pass_from    = r.d.shot ? -1 : static_cast<int>(i);
                     r.trap_retry = now + 1.0;

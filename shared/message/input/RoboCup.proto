@@ -164,6 +164,10 @@ message RoboCup {
     bool  nubots_through_ball = 104;
     fvec2 nubots_pass_spot    = 105;
 
+    /// NUbots: this robot has fallen and is not up yet, so teammates don't pass to it or leave the ball to it
+    /// 1 + 2 tag = 3 Bytes
+    bool nubots_down = 106;
+
     // Team specific data to be set in tag number equal to 100 + GC number
     // This should not exceed 128 Bytes (tag and length will add 2 Bytes of overhead)
     // eg

@@ -61,15 +61,16 @@ namespace module::strategy {
 
         on<Configuration>("WalkToFieldPosition.yaml").then([this](const Configuration& config) {
             // Use configuration here from file WalkToFieldPosition.yaml
-            this->log_level         = config["log_level"].as<NUClear::LogLevel>();
-            cfg.stop_threshold      = config["stop_threshold"].as<double>();
-            cfg.stopped_threshold   = config["stopped_threshold"].as<double>();
-            cfg.field_border        = config["field_border"].as<double>();
-            cfg.make_way_distance   = config["make_way_distance"].as<double>();
-            cfg.ball_margin         = config["keep_out"]["ball_margin"].as<double>();
-            cfg.area_margin         = config["keep_out"]["area_margin"].as<double>();
-            cfg.walk_on_entry       = config["walk_on"]["entry"].as<double>();
-            cfg.walk_on_goalie_wait = std::chrono::duration_cast<NUClear::clock::duration>(
+            this->log_level          = config["log_level"].as<NUClear::LogLevel>();
+            cfg.stop_threshold       = config["stop_threshold"].as<double>();
+            cfg.stopped_threshold    = config["stopped_threshold"].as<double>();
+            cfg.field_border         = config["field_border"].as<double>();
+            cfg.make_way_distance    = config["make_way_distance"].as<double>();
+            cfg.hold_ground_distance = config["hold_ground_distance"].as<double>();
+            cfg.ball_margin          = config["keep_out"]["ball_margin"].as<double>();
+            cfg.area_margin          = config["keep_out"]["area_margin"].as<double>();
+            cfg.walk_on_entry        = config["walk_on"]["entry"].as<double>();
+            cfg.walk_on_goalie_wait  = std::chrono::duration_cast<NUClear::clock::duration>(
                 std::chrono::duration<double>(config["walk_on"]["goalie_wait"].as<double>()));
         });
 
@@ -196,7 +197,9 @@ namespace module::strategy {
 
                 // Standing somewhere, rather than going for the ball: make way for a robot that comes too near. The
                 // goalie stays in its goal.
-                const bool make_way = walk_to_field_position.stop_at_target && !(game_state && game_state->self.goalie);
+                const bool at_ball = ball && (sensors.Hrw * ball->rBWw).head<2>().norm() < cfg.hold_ground_distance;
+                const bool make_way =
+                    walk_to_field_position.stop_at_target && !at_ball && !(game_state && game_state->self.goalie);
                 const bool crowded =
                     make_way && robots
                     && std::any_of(robots->robots.begin(), robots->robots.end(), [&](const auto& robot) {
