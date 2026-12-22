@@ -37,6 +37,7 @@
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
+#include "message/localisation/Robot.hpp"
 #include "message/planning/WalkPath.hpp"
 #include "message/skill/Walk.hpp"
 #include "message/strategy/WalkToFieldPosition.hpp"
@@ -49,6 +50,7 @@ namespace module::strategy {
     using message::input::Sensors;
     using message::localisation::Ball;
     using message::localisation::Field;
+    using message::localisation::Robots;
     using message::planning::WalkTo;
     using message::skill::Walk;
     using message::support::FieldDescription;
@@ -63,6 +65,7 @@ namespace module::strategy {
             cfg.stop_threshold      = config["stop_threshold"].as<double>();
             cfg.stopped_threshold   = config["stopped_threshold"].as<double>();
             cfg.field_border        = config["field_border"].as<double>();
+            cfg.make_way_distance   = config["make_way_distance"].as<double>();
             cfg.ball_margin         = config["keep_out"]["ball_margin"].as<double>();
             cfg.area_margin         = config["keep_out"]["area_margin"].as<double>();
             cfg.walk_on_entry       = config["walk_on"]["entry"].as<double>();
@@ -80,12 +83,14 @@ namespace module::strategy {
            With<Field>,
            With<Sensors>,
            Optional<With<Ball>>,
+           Optional<With<Robots>>,
            Optional<With<GameState>>,
            Optional<With<FieldDescription>>>()
             .then([this](const WalkToFieldPositionTask& walk_to_field_position,
                          const Field& field,
                          const Sensors& sensors,
                          const std::shared_ptr<const Ball>& ball,
+                         const std::shared_ptr<const Robots>& robots,
                          const std::shared_ptr<const GameState>& game_state,
                          const std::shared_ptr<const FieldDescription>& fd) {
                 // While the opponents take a restart, the rules keep us away from the ball
@@ -189,9 +194,18 @@ namespace module::strategy {
                 // Normalize the angle error to be within the range [-pi, pi]
                 angle_error = std::atan2(std::sin(angle_error), std::cos(angle_error));
 
+                // Standing somewhere, rather than going for the ball: make way for a robot that comes too near. The
+                // goalie stays in its goal.
+                const bool make_way = walk_to_field_position.stop_at_target && !(game_state && game_state->self.goalie);
+                const bool crowded =
+                    make_way && robots
+                    && std::any_of(robots->robots.begin(), robots->robots.end(), [&](const auto& robot) {
+                           return (sensors.Hrw * robot.rRWw).template head<2>().norm() < cfg.make_way_distance;
+                       });
+
                 // If the robot is close enough to the target and the angle error is small enough, stop the robot
                 if (translational_error < current_threshold && std::abs(angle_error) < current_threshold
-                    && walk_to_field_position.stop_at_target && !detour) {
+                    && walk_to_field_position.stop_at_target && !detour && !crowded) {
                     emit<Task>(std::make_unique<Walk>(Eigen::Vector3d::Zero()));
                     // Increase the threshold to the stopped threshold to prevent oscillations
                     current_threshold = walk_to_field_position.stopped_threshold_override > 0.0
@@ -201,7 +215,7 @@ namespace module::strategy {
                 }
                 else {
                     log<DEBUG>("Walking to field position");
-                    emit<Task>(std::make_unique<WalkTo>(Hrd));
+                    emit<Task>(std::make_unique<WalkTo>(Hrd, make_way));
                 }
             });
     }

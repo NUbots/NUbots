@@ -34,6 +34,9 @@ import "Transform.proto";
 message WalkTo {
     /// Transform from desired robot pose {d} to robot {r} space
     iso3 Hrd = 1;
+    /// Make way for other robots, even one beside the target: for standing somewhere, rather than going for a ball that
+    /// another robot may be at
+    bool make_way = 2;
 }
 
 message WalkProposal {

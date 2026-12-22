@@ -63,6 +63,7 @@ namespace module::planning::avoidance {
     /// @param beside How near a robot the target is for that (m)
     /// @param sidestep Speed round a robot straight in the way (m/s), always to the right, so two of ours that meet
     /// pass each other
+    /// @param back_off Speed away from a robot nearer than stop_distance that the target is not beside (m/s)
     inline Eigen::Vector2d limit_closing_speed(Eigen::Vector2d velocity,
                                                const std::vector<Eigen::Vector2d>& robots,
                                                const Eigen::Vector2d& target,
@@ -70,7 +71,8 @@ namespace module::planning::avoidance {
                                                double gain,
                                                double min_speed,
                                                double beside,
-                                               double sidestep) {
+                                               double sidestep,
+                                               double back_off = 0.0) {
         for (const auto& robot : robots) {
             const double distance = robot.norm();
             if (distance < 1e-3) {
@@ -79,7 +81,7 @@ namespace module::planning::avoidance {
             const Eigen::Vector2d towards = robot / distance;
             const double closing          = velocity.dot(towards);
             const bool at_target          = (target - robot).norm() < beside;
-            const double allowed          = std::max(at_target ? min_speed : 0.0, gain * (distance - stop_distance));
+            const double allowed = std::max(at_target ? min_speed : -back_off, gain * (distance - stop_distance));
             // Only for robots in the way: passing beside one is not closing on it for long. Unless it is right next to
             // us, when two that walk the same way drift into each other
             constexpr double NEXT_TO = 0.1;  // m beyond stop_distance

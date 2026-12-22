@@ -427,7 +427,7 @@ namespace {
         Stats run(double seconds) {
             for (now = 0.0; now < seconds; now += DT) {
                 step();
-                if (trace != nullptr && ++frame % 5 == 0) {
+                if (trace != nullptr && ++frame % 1 == 0) {
                     dump();
                 }
             }

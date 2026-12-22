@@ -79,3 +79,12 @@ TEST_CASE("Two robots walking the same way don't drift into each other", "[MPCWa
         limit_closing_speed({1.0, 0.3}, {{0.0, 0.75}}, Eigen::Vector2d(4.0, 0.0), 0.5, 0.1, 0.45, 1.0, 0.45);
     REQUIRE(past.y() == Approx(0.3));
 }
+
+TEST_CASE("A robot that comes too near is backed away from, unless we are going there", "[MPCWalkPath][Avoidance]") {
+    const Eigen::Vector2d still(0.0, 0.0), near(0.5, 0.0);
+    // Standing where we are
+    REQUIRE(limit_closing_speed(still, {near}, still, 0.75, 1.5, 0.45, 0.0, 0.45, 0.4).x() == Approx(-0.375));
+    REQUIRE(limit_closing_speed(still, {{0.3, 0.0}}, still, 0.75, 1.5, 0.45, 0.0, 0.45, 0.4).x() == Approx(-0.4));
+    // At a ball beside it
+    REQUIRE(limit_closing_speed({0.4, 0.0}, {near}, {0.4, 0.2}, 0.75, 1.5, 0.45, 0.8, 0.45, 0.4).x() == Approx(0.4));
+}

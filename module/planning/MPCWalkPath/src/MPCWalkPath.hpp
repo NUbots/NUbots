@@ -69,6 +69,8 @@ namespace module::planning {
             double beside_distance = 0.0;
             /// @brief Speed round a robot straight in the way (m/s)
             double sidestep_speed = 0.0;
+            /// @brief Speed away from a robot that is too near, unless we are going there (m/s)
+            double back_off_speed = 0.0;
 
             /// @brief Whether to shape the command with PlanWalkPath's dead zone before sending it
             bool dead_zone_compensation = true;
