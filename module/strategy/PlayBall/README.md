@@ -60,6 +60,14 @@ give the other team (`decide`):
 
 Everything is in the field frame {f}, where the goal we attack is at -x.
 
+### Inspired by
+
+The scoring isn't an implementation of any one paper, but is inspired by:
+
+- [Stone and McAllester, _An Architecture for Action Selection in Robotic Soccer_ (2001)](https://www.cs.utexas.edu/~pstone/Papers/bib2html-links/AA01-keepaway.pdf): the further ahead of the opponents a teammate gets to a pass, the more likely it is to work, and each option is scored by its chance of working and what it is worth if it does.
+- [Biswas et al., _CMDragons 2014 Extended Team Description_](https://ssl.robocup.org/wp-content/uploads/2019/01/2014_ETDP_CMDragons.pdf), section 3: choosing where to receive a pass by the chance it arrives times the chance of scoring from there, including whether an opponent can cut it off, how accurate it is and how open the goal is.
+- [Neves et al., _A New Approach for Dynamic Strategic Positioning in RoboCup Middle-Size League_ (2015)](https://doi.org/10.1007/978-3-319-23485-4_43): utility maps for finding the best place to receive a pass.
+
 ## Usage
 
 Include `skill::RLSkills` and this module in the role, and emit a `message::strategy::PlayBall` task. `purpose::Attack` does
