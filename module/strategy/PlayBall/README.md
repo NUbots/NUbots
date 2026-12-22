@@ -2,7 +2,7 @@
 
 ## Description
 
-Plays the ball with the mjlab K1 policies that `skill::Walk` runs: walks to the ball, receives it, dribbles it towards
+Plays the ball with the mjlab K1 policies that `skill::RLSkills` runs: walks to the ball, receives it, dribbles it towards
 the goal, passes it to a teammate and shoots, choosing between them by what each is worth. It is a small state machine
 (`src/play_ball.hpp`, free of NUClear and unit tested) that runs at 25 Hz and, each step, asks for exactly one of the
 walk and the ball skills, so only one policy steps at a time:
@@ -62,7 +62,7 @@ Everything is in the field frame {f}, where the goal we attack is at -x.
 
 ## Usage
 
-Include `skill::Walk` and this module in the role, and emit a `message::strategy::PlayBall` task. `purpose::Attack` does
+Include `skill::RLSkills` and this module in the role, and emit a `message::strategy::PlayBall` task. `purpose::Attack` does
 when `ball_skills` is on in `Attack.yaml` (the `robocup` and `nusim/robocup` roles).
 
 ## Consumes
@@ -88,4 +88,4 @@ when `ball_skills` is on in `Attack.yaml` (the `robocup` and `nusim/robocup` rol
 ## Dependencies
 
 - Director
-- `skill::Walk` with its ball-skill policies
+- `skill::RLSkills` with its ball-skill policies

@@ -37,8 +37,8 @@
 #include "utility/strategy/play_evaluation.hpp"
 
 /// The ball-playing state machine of strategy::PlayBall, free of NUClear so it can be tested on its own. It decides,
-/// one control step at a time, whether the robot walks (to the ball) or runs one of skill::Walk's ball-skill policies,
-/// and with what command. Only the hand-overs the policies were trained on are used where it can be helped:
+/// one control step at a time, whether the robot walks (to the ball) or runs one of skill::RLSkills' ball-skill
+/// policies, and with what command. Only the hand-overs the policies were trained on are used where it can be helped:
 ///
 ///   walk -> receive        walking up to a ball at rest, or a pass rolling in
 ///   receive -> dribble     once the ball has settled at the feet
