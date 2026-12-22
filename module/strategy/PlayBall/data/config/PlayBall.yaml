@@ -21,6 +21,10 @@ approach:
   # When an opponent has the ball and we are on the wrong side of it, go between the ball and our goal, this far ahead of
   # the ball per metre we are from it, as it can't be caught from behind (0: always straight at the ball)
   cut_off_lead: 1.0
+  # On our goal's side of an opponent that has the ball and is nearer it: stand this far from the ball, in the way of a
+  # shot, rather than walk into them (0: straight at the ball), until it comes loose or for hold_off_time
+  hold_off_distance: 0.0 # m
+  hold_off_time: 3.0 # s
   pickup_distance: 0.7 # m
   pickup_cone: 0.35 # rad off the heading
   pickup_max_ball_speed: 0.7 # m/s

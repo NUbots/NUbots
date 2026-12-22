@@ -379,6 +379,23 @@ TEST_CASE("A shot waits for the ball to be well placed, but not for long nor und
     REQUIRE(pressed < side);
 }
 
+TEST_CASE("An opponent that has the ball is stood off from for a while, then challenged", "[PlayBall]") {
+    Config cfg;
+    cfg.hold_off_distance = 0.8;
+    cfg.hold_off_time     = 1.5;
+    Logic logic(cfg);
+    // The opponent at the ball, us between it and our goal
+    World w         = world_with_ball(Vec2(2.0, 0.0), M_PI, Vec2(0, 0));
+    w.opponents     = {Vec2(-0.3, 0.0)};
+    const auto held = [&](const Decision& d) { return (d.walk_position - Vec2(0.8, 0.0)).norm() < 1e-6; };
+    REQUIRE(held(run(logic, w, 1.0)));
+    REQUIRE_FALSE(held(run(logic, w, 1.0)));
+    // Loose: gone for at once
+    Logic fresh(cfg);
+    w.opponents = {Vec2(-1.5, 0.0)};
+    REQUIRE_FALSE(held(run(fresh, w, 0.4)));
+}
+
 TEST_CASE("At our kick-off the ball is passed, even sideways, and never shot", "[PlayBall]") {
     Logic logic;
     // On the centre spot facing the goal, a teammate out to the side and level with the ball

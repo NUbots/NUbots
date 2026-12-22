@@ -129,6 +129,11 @@ namespace module::strategy::play_ball {
         /// An opponent taking the ball towards our goal can't be caught from behind: go to a point between the ball and
         /// our goal, this far ahead of the ball per metre we are from it. 0: always straight at the ball
         double cut_off_lead = 1.0;
+        /// An opponent that has the ball and is nearer it than us isn't walked into: from our goal's side we stand this
+        /// far (m) from the ball, in the way of a shot, until it comes loose or for hold_off_time (s). 0: straight at
+        /// it
+        double hold_off_distance = 0.0;
+        double hold_off_time     = 3.0;
         /// Walking up to a still or slow ball hands over to the dribble once it is this close, in front and inside this
         /// cone: the states the dribble was trained to take over from the walk in
         double pickup_distance       = 0.7;
@@ -825,6 +830,24 @@ namespace module::strategy::play_ball {
             return Vec2(w.ball + u * std::min(std::max(cfg.cut_off_lead * d, NEAREST), reach / 2.0));
         }
 
+        /// Where to stand off an opponent that has the ball when we are on our goal's side of it, or std::nullopt if
+        /// none has it or we are as near it
+        [[nodiscard]] std::optional<Vec2> hold_off(const World& w) const {
+            constexpr double HAS_BALL = 0.5;  // m
+            constexpr double NEARER   = 0.2;  // m
+            const Vec2 out            = Vec2(w.field_length / 2.0, 0.0) - w.ball;
+            const double reach        = out.norm();
+            const double d            = w.ball_distance();
+            const bool theirs         = std::any_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
+                const double od = (o - w.ball).norm();
+                return od < HAS_BALL && od < d - NEARER;
+            });
+            if (cfg.hold_off_distance <= 0.0 || w.restart != World::Restart::NONE || !theirs || reach < 1e-3) {
+                return std::nullopt;
+            }
+            return Vec2(w.ball + out / reach * std::min(cfg.hold_off_distance, reach / 2.0));
+        }
+
         /// Which way is back onto the field from a ball near a line: 0 further than approach_line_distance from them
         /// all, growing to 1 at a line. The goal we attack doesn't count: over that line is where it should go.
         [[nodiscard]] Vec2 inward(const World& w) const {
@@ -1297,6 +1320,14 @@ namespace module::strategy::play_ball {
                         out.walk_heading  = bearing(w.ball - w.robot);
                         break;
                     }
+                    // In front of an opponent that has it: in the way, but not into them, unless they just stand there
+                    const auto stand = hold_off(w);
+                    holding          = !stand ? std::max(0.0, holding - dt) : holding + dt;
+                    if (stand && holding < cfg.hold_off_time) {
+                        out.walk_position = *stand;
+                        out.walk_heading  = bearing(w.ball - w.robot);
+                        break;
+                    }
                     // Come at the ball from between the robot's direction and the goal's, so the dribble starts
                     // roughly goalward without a long walk round the ball
                     const Vec2 to_ball = w.ball - w.robot;
@@ -1415,6 +1446,8 @@ namespace module::strategy::play_ball {
         double shot_settle   = 0.0;
         /// How long a kick that is aimed has waited for the ball to be well placed
         double placing = 0.0;
+        /// How long we have stood off an opponent that has the ball
+        double holding = 0.0;
         /// How long the ball has been at the feet in this dribble
         double possession = 0.0;
         /// How long the robot has stood lined up at the ball for a restart kick
