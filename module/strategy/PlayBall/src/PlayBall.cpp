@@ -149,6 +149,7 @@ namespace module::strategy {
             c.pressed_possession   = dc["pressed_possession"].as<double>();
             c.pass_min_distance    = dc["pass_min_distance"].as<double>();
             c.pass_max_distance    = dc["pass_max_distance"].as<double>();
+            c.own_goal_spread      = dc["own_goal_spread"].as<double>();
 
             const auto& rs              = config["restart"];
             cfg.restart_ball_radius     = rs["ball_radius"].as<double>();
@@ -156,6 +157,8 @@ namespace module::strategy {
             cfg.restart_place_time      = rs["place_time"].as<double>();
             c.restart_switch_margin     = rs["switch_margin"].as<double>();
             c.restart_announce_distance = rs["announce_distance"].as<double>();
+            c.restart_max_angle         = rs["max_angle"].as<double>();
+            c.restart_clearance         = rs["clearance"].as<double>();
             cfg.restart_touch_moved     = rs["touch_moved"].as<double>();
             cfg.restart_dribble_radius  = rs["dribble_radius"].as<double>();
             c.restart_min_distance      = rs["min_distance"].as<double>();
@@ -286,7 +289,12 @@ namespace module::strategy {
                     if (mode == Mode::NORMAL) {
                         taken_mode = Mode::UNKNOWN_MODE;
                     }
+                    // Another set play called before the last restart was taken: that one instead
+                    if (restart != Restart::NONE && set_play && mode != restart_mode) {
+                        restart = Restart::NONE;
+                    }
                     if (playing && game_state->our_kick_off && restart == Restart::NONE && mode != taken_mode) {
+                        restart_mode = mode;
                         if (mode == Mode::NORMAL && w.ball.norm() < cfg.restart_ball_radius) {
                             restart = Restart::KICK_OFF;
                         }

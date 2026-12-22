@@ -70,3 +70,16 @@ TEST_CASE("At a penalty kick only the kicker is in the penalty area or in front 
     }
     REQUIRE((place(false, false, 1) - place(false, false, -1)).norm() > 2.0);
 }
+
+TEST_CASE("Formation slots are the player numbers in a full team, and fill from the front in a smaller one",
+          "[Strategy]") {
+    using utility::strategy::formation_slot;
+    for (const int id : {2, 3, 4, 5}) {
+        REQUIRE(formation_slot(id, {2, 3, 4, 5}) == id);
+        // The team isn't known
+        REQUIRE(formation_slot(id, {}) == id);
+    }
+    // Three players, number 2 the goalie: a kicker and a receiver
+    REQUIRE(formation_slot(3, {1, 3}) == 5);
+    REQUIRE(formation_slot(1, {1, 3}) == 4);
+}

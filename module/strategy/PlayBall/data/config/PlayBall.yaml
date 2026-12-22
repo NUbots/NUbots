@@ -115,6 +115,9 @@ decide:
   pressed_possession: 0.4 # s
   pass_min_distance: 2.0 # m
   pass_max_distance: 8.0 # m
+  # No pass that could roll into our own goal if the receiver misses it, kicked up to this far off: passes back to the
+  # goalie were how nearly every goal against us went in
+  own_goal_spread: 0.3 # rad
 
 # Our restarts (kick-off, throw-in, corner, goal kick, free kick) are one scripted kick, as the HSL rules let the
 # kicker touch the ball only once until another player has. The ball is held until a teammate at least min_distance
@@ -143,6 +146,9 @@ restart:
   # than get to where it can be passed to. Waiting for it (aim.ready_timeout, and max_wait more with nobody in range)
   # is counted from then too
   announce_distance: 1.5 # m
+  # Kicked up to this far off the heading, so there is less to walk round the ball, which is kept clearance from
+  max_angle: 0.5 # rad
+  clearance: 0.6 # m
 
 # Aiming a pass: the robot turns with the ball to face the receiver at `speed` (the slowest dribble), so the pass is
 # accurate and it is clear who it is for (the receiver is told, and stops to face the ball). It kicks once it has been
@@ -194,7 +200,7 @@ first_time:
   speed: [2.0, 4.0]
   max_angle: 1.4
   # How often it gets the ball away, and its direction error (rad)
-  success: 0.8
+  success: 0.78
   direction_sd: 0.2
   # Trapping it instead: how often that works, and how long after the pass arrives the ball can be played on
   trap_success: 0.92

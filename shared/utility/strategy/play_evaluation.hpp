@@ -347,6 +347,20 @@ namespace utility::strategy::evaluation {
         return pass;
     }
 
+    /// Whether a ball kicked from `from` towards `to` at `speed` could end up in our own goal if nobody stops it,
+    /// kicked up to `spread` (rad) off and a little too hard
+    inline bool could_go_in_own_goal(const Vec2& from, const Vec2& to, double speed, double spread, const Model& m) {
+        const double line = m.field_length / 2.0 - from.x();
+        const double a    = std::atan2(to.y() - from.y(), to.x() - from.x());
+        const double low  = std::atan2(-m.goal_width / 2.0 - from.y(), std::max(line, 0.01)) - spread;
+        const double high = std::atan2(m.goal_width / 2.0 - from.y(), std::max(line, 0.01)) + spread;
+        if (a < low || a > high) {
+            return false;
+        }
+        const double nearest_y = std::clamp(from.y(), -m.goal_width / 2.0, m.goal_width / 2.0);
+        return roll_distance(1.3 * speed, m.rolling_decel) > std::hypot(line, nearest_y - from.y());
+    }
+
     /// The chance a dribble from `from` to `to` keeps the ball: we walk it there at dribble_speed, and the nearest
     /// opponent has to get there first to take it
     inline double dribble_safety(const Vec2& from,

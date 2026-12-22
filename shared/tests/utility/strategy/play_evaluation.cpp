@@ -123,3 +123,17 @@ TEST_CASE("A shot at an empty goal is aimed at its middle", "[PlayEvaluation]") 
     const Vec2 p = goal_centre(m) + Vec2(3.0, 0.5);
     REQUIRE(best_shot(p, {}, m).aim.y() == Approx(0.0).margin(1e-9));
 }
+
+TEST_CASE("Which kicks could go in our own goal", "[play_evaluation]") {
+    Model m;
+    m.field_length = 14.0;
+    m.goal_width   = 2.5;
+    const Vec2 from(5.0, 2.5);
+    // At it, and just wide of it
+    REQUIRE(could_go_in_own_goal(from, Vec2(6.7, 0.7), 2.2, 0.3, m));
+    REQUIRE(could_go_in_own_goal(from, Vec2(7.0, 1.4), 2.2, 0.3, m));
+    // Along the goal line, away from it, and too far away to roll there
+    REQUIRE_FALSE(could_go_in_own_goal(from, Vec2(5.0, -2.5), 2.2, 0.3, m));
+    REQUIRE_FALSE(could_go_in_own_goal(from, Vec2(2.0, 0.0), 2.2, 0.3, m));
+    REQUIRE_FALSE(could_go_in_own_goal(Vec2(-3.0, 0.0), Vec2(-1.0, 0.0), 2.0, 0.3, m));
+}

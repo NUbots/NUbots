@@ -76,6 +76,8 @@ namespace module::strategy {
         double restart_age = 0.0;
         /// The set play mode whose restart has been taken (not taken again while it lasts)
         message::input::GameState::Mode::Value taken_mode = message::input::GameState::Mode::UNKNOWN_MODE;
+        /// The mode the restart under way was called in
+        message::input::GameState::Mode::Value restart_mode = message::input::GameState::Mode::UNKNOWN_MODE;
         /// Receiver last logged as aimed at
         unsigned int last_aiming_at = 0;
         /// Passer last logged as ready for

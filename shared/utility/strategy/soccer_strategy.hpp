@@ -436,6 +436,24 @@ namespace utility::strategy {
         return Eigen::Vector2d(ours ? -x : x, side * 1.5);
     }
 
+    /**
+     * @brief Which formation slot a field player takes. With a full team it is its own number. With fewer players, or a
+     * goalie that isn't number 1, the front slots are filled first, so there is always someone to take a kick-off and
+     * someone to pass it to. It depends on the game controller's team list only, not on where anyone is.
+     * @param self Our player number
+     * @param field_players The numbers of the players in the game besides the goalie (with or without ours). Empty if
+     * that isn't known, which gives our own number.
+     * @param slots The number of slots, the goalie's (1) included
+     */
+    inline int formation_slot(int self, const std::vector<int>& field_players, int slots = 5) {
+        if (field_players.empty()) {
+            return self;
+        }
+        const auto ahead =
+            std::count_if(field_players.begin(), field_players.end(), [&](const int id) { return id > self; });
+        return std::max(2, slots - static_cast<int>(ahead));
+    }
+
 }  // namespace utility::strategy
 
 #endif  // UTILITY_STRATEGY_SOCCER_STRATEGY_HPP

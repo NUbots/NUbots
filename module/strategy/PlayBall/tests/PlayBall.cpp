@@ -245,7 +245,8 @@ TEST_CASE("At our kick-off the ball is passed, even sideways, and never shot", "
     REQUIRE(lining_up.phase == Phase::APPROACH);
     REQUIRE(lining_up.aiming);
     REQUIRE(lining_up.pass_target == 4);
-    REQUIRE(lining_up.walk_heading == Approx(M_PI / 2.0).margin(1e-6));
+    // (no further round than it has to: a restart is kicked up to restart_max_angle off the heading)
+    REQUIRE(std::abs(wrap(lining_up.walk_heading - M_PI / 2.0)) < logic.config().restart_max_angle + 1e-6);
     // Lined up, the receiver ready: passed, not shot, once it has stood at the ball
     w.robot                  = Vec2(0.0, -logic.config().approach_offset);
     w.yaw                    = M_PI / 2.0;
@@ -714,4 +715,46 @@ TEST_CASE("Walking up to our restart, the receiver is told of the pass only once
     REQUIRE(run(logic, w, 1.0).phase == Phase::APPROACH);
     w.teammates[0].ready_for = 1;
     REQUIRE(run(logic, w, 0.2).phase == Phase::KICK);
+}
+
+TEST_CASE("Taking a corner, the robot walks round the ball, not through it", "[PlayBall]") {
+    Logic logic;
+    // The receiver is out in front of the goal, so the kicker's place is beyond the ball from where it comes
+    World w   = world_with_ball(Vec2(-5.5, 1.5), 0.0, Vec2(-7.0, 4.5));
+    w.self_id = 3;
+    w.restart = World::Restart::DIRECT;
+    w.teammates.push_back({1, Vec2(-4.5, 1.0)});
+    double nearest = 10.0;
+    for (int i = 0; i < 500 && (w.robot - w.ball).norm() > 0.01; ++i) {
+        const Decision d = logic.tick(w, 0.04);
+        if (d.phase == Phase::KICK || (d.walk_position - w.robot).norm() < 0.01) {
+            break;
+        }
+        const Vec2 step = d.walk_position - w.robot;
+        w.robot += step.normalized() * std::min(step.norm(), 0.7 * 0.04);
+        w.yaw   = d.walk_heading;
+        nearest = std::min(nearest, w.ball_distance());
+    }
+    REQUIRE(nearest > logic.config().approach_offset - 0.05);
+    // It got to where it can kick from, facing within what a restart is kicked at
+    REQUIRE(w.ball_distance() < 0.4);
+    REQUIRE(std::abs(wrap(bearing(Vec2(-4.5, 1.0) - w.ball) - w.yaw)) < logic.config().restart_max_angle + 0.1);
+}
+
+TEST_CASE("The ball is never passed where a miss would put it in our own goal", "[PlayBall]") {
+    // As goals went in against HTWK: under pressure near our corner, the goalie the only one free
+    const auto passed_back = [](const double spread) {
+        Logic logic;
+        Config c          = logic.config();
+        c.own_goal_spread = spread;
+        logic.configure(c);
+        World w   = world_with_ball(Vec2(5.3, 3.0), 0.0, Vec2(5.5, 3.0));
+        w.self_id = 3;
+        w.teammates.push_back({2, Vec2(6.7, 0.7)});
+        w.opponents.emplace_back(4.4, 2.6);
+        return logic.choose(w, 5.0).pass_target == 2;
+    };
+    REQUIRE_FALSE(passed_back(0.3));
+    // (what stops it is the rule: it is a likely enough pass)
+    REQUIRE(passed_back(-4.0));
 }

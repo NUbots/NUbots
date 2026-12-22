@@ -232,8 +232,14 @@ namespace module::strategy::play_ball {
         /// The receiver is told of the pass once the kicker is this near the ball. Told sooner, it would stop where it
         /// is rather than get to where it can be passed to.
         double restart_announce_distance = 1.5;
-        double other_touch_distance      = 0.4;
-        double no_touch_timeout          = 10.0;
+        /// No pass that could go in our own goal if the receiver misses it, kicked up to this far off (rad)
+        double own_goal_spread = 0.3;
+        /// A restart is kicked up to this far off the heading (rad), so there is less to walk round the ball
+        double restart_max_angle = 0.5;
+        /// Walking round the ball to take a restart, this far is kept from it (m)
+        double restart_clearance    = 0.6;
+        double other_touch_distance = 0.4;
+        double no_touch_timeout     = 10.0;
 
         /// Before passing, the robot turns with the ball to face the receiver at the slowest dribble speed, so the
         /// pass is aimed and everyone can see who it is for. It kicks once within aim_tolerance of the pass direction
@@ -521,7 +527,8 @@ namespace module::strategy::play_ball {
                     return (o - mate.position).norm() < cfg.pass_free_distance;
                 });
                 const double worth = value + (free ? cfg.pass_free_bonus : 0.0);
-                if (pass.probability >= cfg.pass_min_probability && worth > pass_worth) {
+                if (pass.probability >= cfg.pass_min_probability && worth > pass_worth
+                    && safe_at_the_back(w, w.ball, mate.position, pass.speed)) {
                     pass_worth         = worth;
                     c.pass_value       = value;
                     c.pass_probability = pass.probability;
@@ -661,7 +668,8 @@ namespace module::strategy::play_ball {
                 const eval::Pass pass = eval::evaluate_pass(from, mate.position, w.opponents, m);
                 const double p        = cfg.first_time_success * pass.probability;
                 const double value    = pass_value(mate.position, p, m);
-                if (playable(d) && p >= cfg.first_time_min_probability && value > best_value) {
+                if (playable(d) && p >= cfg.first_time_min_probability && value > best_value
+                    && safe_at_the_back(w, from, mate.position, pass.speed)) {
                     best                  = Choice{};
                     best.kind             = Choice::Kind::PASS;
                     best.pass_target      = mate.id;
@@ -690,6 +698,22 @@ namespace module::strategy::play_ball {
             return false;
         }
 
+        /// Where to walk next to get to `target`, close to the ball, without walking into the ball: round it at
+        /// restart_clearance until the target is on this side of it
+        [[nodiscard]] Vec2 round_ball(const World& w, const Vec2& target) const {
+            constexpr double STEP = 0.7;  // rad
+            const double at       = bearing(w.robot - w.ball);
+            const double turn     = wrap(bearing(target - w.ball) - at);
+            return std::abs(turn) < STEP
+                       ? target
+                       : Vec2(w.ball + cfg.restart_clearance * heading(at + std::copysign(STEP, turn)));
+        }
+
+        /// Whether a pass can't end up in our own goal if the receiver misses it
+        [[nodiscard]] bool safe_at_the_back(const World& w, const Vec2& from, const Vec2& to, double speed) const {
+            return !eval::could_go_in_own_goal(from, to, speed, cfg.own_goal_spread, model(w));
+        }
+
         /// Whether a pass to `mate` is of a length passes are received from
         [[nodiscard]] bool in_range(const World& w, const Teammate& mate) const {
             const double d = (mate.position - w.ball).norm();
@@ -713,7 +737,8 @@ namespace module::strategy::play_ball {
             double best_score   = -std::numeric_limits<double>::infinity();
             for (const auto& mate : w.teammates) {
                 const double d = (mate.position - w.ball).norm();
-                if (d < cfg.restart_min_distance) {
+                if (d < cfg.restart_min_distance
+                    || !safe_at_the_back(w, w.ball, mate.position, eval::pass_speed(d, m))) {
                     continue;
                 }
                 const double score =
@@ -753,11 +778,12 @@ namespace module::strategy::play_ball {
                                                                                        : restart_time;
                     restart_mate = direct_restart_target(w);
                     if (restart_mate != 0) {
-                        const auto mate  = std::find_if(w.teammates.begin(), w.teammates.end(), [&](const Teammate& t) {
+                        const auto mate = std::find_if(w.teammates.begin(), w.teammates.end(), [&](const Teammate& t) {
                             return t.id == restart_mate;
                         });
-                        const Vec2 d     = mate->position - w.ball;
-                        const bool lined = std::abs(wrap(bearing(d) - w.yaw)) < cfg.aim_tolerance;
+                        const Vec2 d    = mate->position - w.ball;
+                        const bool lined =
+                            std::abs(wrap(bearing(d) - w.yaw)) < cfg.restart_max_angle + 0.5 * cfg.aim_tolerance;
                         // With nobody in range, someone is waited for first
                         const bool ready = in_range(w, *mate)
                                                ? mate->ready_for == w.self_id || restart_time > cfg.ready_timeout
@@ -1070,8 +1096,15 @@ namespace module::strategy::play_ball {
                         if (mate != w.teammates.end()) {
                             const Vec2 u = (mate->position - w.ball).normalized();
                             // Lined up at the ball: stand, ready to kick
-                            out.walk_position = stand_time > 0.0 ? w.robot : Vec2(w.ball - u * cfg.approach_offset);
-                            out.walk_heading  = stand_time > 0.0 ? w.yaw : bearing(u);
+                            // (facing as far from the receiver as can be kicked, towards where we come from)
+                            const double off  = std::clamp(wrap(bearing(w.ball - w.robot) - bearing(u)),
+                                                          -cfg.restart_max_angle,
+                                                          cfg.restart_max_angle);
+                            const double face = wrap(bearing(u) + off);
+                            out.walk_position = stand_time > 0.0
+                                                    ? w.robot
+                                                    : round_ball(w, w.ball - cfg.approach_offset * heading(face));
+                            out.walk_heading  = stand_time > 0.0 ? w.yaw : face;
                             const bool announce =
                                 in_range(w, *mate) && w.ball_distance() < cfg.restart_announce_distance;
                             out.pass_target = announce ? restart_mate : 0;
