@@ -117,3 +117,9 @@ TEST_CASE("A keeper in the way makes a place near the goal worth less", "[PlayEv
     REQUIRE(position_value(p, {}, m) == Approx(position_value(p, m)).margin(0.02));
     REQUIRE(position_value(p, {Vec2(-6.6, 0.0)}, m) < position_value(p, {}, m));
 }
+
+TEST_CASE("A shot at an empty goal is aimed at its middle", "[PlayEvaluation]") {
+    const Model m;
+    const Vec2 p = goal_centre(m) + Vec2(3.0, 0.5);
+    REQUIRE(best_shot(p, {}, m).aim.y() == Approx(0.0).margin(1e-9));
+}
