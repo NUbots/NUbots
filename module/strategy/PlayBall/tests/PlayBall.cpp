@@ -74,7 +74,7 @@ TEST_CASE("Commands are turned into the robot's yaw frame", "[PlayBall]") {
     REQUIRE(v.y() == Approx(-1.0));
 }
 
-TEST_CASE("The robot walks to the ball, then receives it once it is close and in front", "[PlayBall]") {
+TEST_CASE("The robot walks to the ball, then dribbles it once it is close and in front", "[PlayBall]") {
     Logic logic;
     // Robot at the centre facing the goal (-x), ball 2 m ahead
     Decision d = logic.tick(world_with_ball(Vec2(0, 0), M_PI, Vec2(-2, 0)), 0.04);
@@ -85,9 +85,8 @@ TEST_CASE("The robot walks to the ball, then receives it once it is close and in
     REQUIRE(d.walk_position.x() < -1.0);
 
     d = logic.tick(world_with_ball(Vec2(-1.5, 0), M_PI, Vec2(-2, 0)), 0.04);
-    REQUIRE(d.phase == Phase::RECEIVE);
+    REQUIRE(d.phase == Phase::DRIBBLE);
     REQUIRE(d.committed);
-    REQUIRE(d.command_local.norm() == Approx(0.0));
 }
 
 TEST_CASE("A ball behind the robot is not picked up", "[PlayBall]") {
@@ -98,8 +97,7 @@ TEST_CASE("A ball behind the robot is not picked up", "[PlayBall]") {
 
 TEST_CASE("A settled ball is dribbled towards the goal", "[PlayBall]") {
     Logic logic;
-    const World w = world_with_ball(Vec2(0, 0), M_PI, Vec2(-0.18, 0));
-    REQUIRE(logic.tick(w, 0.04).phase == Phase::RECEIVE);
+    const World w    = world_with_ball(Vec2(0, 0), M_PI, Vec2(-0.18, 0));
     const Decision d = run(logic, w, 0.6);
     REQUIRE(d.phase == Phase::DRIBBLE);
     // Towards -x in the field, so straight ahead for a robot facing -x
@@ -248,11 +246,12 @@ TEST_CASE("At our kick-off the ball is passed, even sideways, and never shot", "
     REQUIRE(lining_up.aiming);
     REQUIRE(lining_up.pass_target == 4);
     REQUIRE(lining_up.walk_heading == Approx(M_PI / 2.0).margin(1e-6));
-    // Lined up, the receiver ready: passed, not shot
+    // Lined up, the receiver ready: passed, not shot, once it has stood at the ball
     w.robot                  = Vec2(0.0, -logic.config().approach_offset);
     w.yaw                    = M_PI / 2.0;
     w.teammates[0].ready_for = 5;
-    const Decision d         = logic.tick(w, 0.04);
+    REQUIRE(logic.tick(w, 0.04).phase == Phase::APPROACH);
+    const Decision d = run(logic, w, logic.config().kick_stand_time);
     REQUIRE(d.phase == Phase::KICK);
     REQUIRE_FALSE(d.shot);
     REQUIRE(d.pass_target == 4);
@@ -281,7 +280,7 @@ TEST_CASE("A pass is aimed: kicked once the robot faces the receiver", "[PlayBal
     // Now facing it: the pass goes
     w.yaw   = bearing(Vec2(-2.0, -2.8));
     w.robot = w.ball - heading(w.yaw) * 0.2;
-    d       = logic.tick(w, 0.04);
+    d       = run(logic, w, logic.config().aim_settle + 0.05);
     REQUIRE(d.phase == Phase::KICK);
     REQUIRE(d.pass_target == 4);
 }
@@ -475,10 +474,132 @@ TEST_CASE("Our kick-off is passed straight to a teammate, walking up already lin
     w.yaw   = std::atan2(u.y(), u.x());
     d       = logic.tick(w, 0.04);
     REQUIRE(d.phase == Phase::APPROACH);
-    // Ready: kicked from the walk, no pick up and dribble first
+    // Standing at the ball, which is what the kick was trained from
+    REQUIRE((d.walk_position - w.robot).norm() == Approx(0.0).margin(1e-6));
+    // Ready: kicked, no pick up and dribble first
     w.teammates[0].ready_for = 5;
-    d                        = logic.tick(w, 0.04);
+    d                        = run(logic, w, logic.config().kick_stand_time);
     REQUIRE(d.phase == Phase::KICK);
     REQUIRE(d.pass_target == 4);
     REQUIRE(d.command_field.normalized().dot(u) == Approx(1.0).margin(0.05));
+}
+
+TEST_CASE("A shot is turned to first, and kicked once the robot has faced it", "[PlayBall]") {
+    Logic logic;
+    // In range of the goal, the ball at the feet, but facing sideways
+    World w    = world_with_ball(Vec2(-4.2, 0.2), -M_PI / 2.0, Vec2(-4.2, 0.0));
+    Decision d = run(logic, w, 2.0);
+    REQUIRE(d.phase == Phase::DRIBBLE);
+    REQUIRE(d.aiming);
+    REQUIRE(d.pass_target == 0);
+    REQUIRE(d.command_field.norm() == Approx(logic.config().aim_speed));
+    REQUIRE(d.command_field.x() < 0.0);
+    // Facing the goal: not kicked at once, but after it has settled
+    w = world_with_ball(Vec2(-4.0, 0.0), M_PI, Vec2(-4.2, 0.0));
+    d = logic.tick(w, 0.04);
+    REQUIRE(d.phase == Phase::DRIBBLE);
+    d = run(logic, w, logic.config().shot_aim_settle);
+    REQUIRE(d.phase == Phase::KICK);
+    REQUIRE(d.shot);
+}
+
+TEST_CASE("Pressed by an opponent, a shot is taken as soon as it is faced", "[PlayBall]") {
+    const World open = world_with_ball(Vec2(-4.0, 0.0), M_PI, Vec2(-4.2, 0.0));
+    World pressed    = open;
+    pressed.opponents.emplace_back(-3.6, 0.4);  // behind the ball, out of the way of the shot
+    Logic patient;
+    Logic hurried;
+    REQUIRE(run(patient, open, 0.6).phase == Phase::DRIBBLE);
+    REQUIRE(run(hurried, pressed, 0.6).phase == Phase::KICK);
+}
+
+TEST_CASE("From further out the ball is dribbled closer rather than shot", "[PlayBall]") {
+    Logic logic;
+    World w = world_with_ball(Vec2(-0.6, 0.0), M_PI, Vec2(-0.8, 0.0));  // 6.2 m out
+    w.opponents.emplace_back(-6.8, 0.0);
+    const Choice c = logic.choose(w, 5.0);
+    REQUIRE(c.shoot_value < logic.config().shot_take);
+    REQUIRE(c.kind == Choice::Kind::DRIBBLE);
+}
+
+TEST_CASE("A dribble gives an opponent ahead a wide berth", "[PlayBall]") {
+    Logic logic;
+    World w = world_with_ball(Vec2(0.2, 0.0), M_PI, Vec2(0.0, 0.0));
+    w.opponents.emplace_back(-1.5, 0.1);
+    const Choice c = logic.choose(w, 0.1);
+    const Vec2 to  = w.ball + heading(c.dribble_heading) * logic.config().dribble_horizon;
+    REQUIRE((to - w.opponents[0]).norm() > 0.8);
+    REQUIRE(std::abs(wrap(c.dribble_heading - M_PI)) < M_PI / 2.0);  // round it, not back from it
+}
+
+TEST_CASE("The ball is not kicked while it rolls faster than the kick was trained for", "[PlayBall]") {
+    Logic logic;
+    World w = world_with_ball(Vec2(-4.0, 0.0), M_PI, Vec2(-4.2, 0.0));
+    REQUIRE(logic.kickable(w));
+    w.ball_vel = Vec2(-1.5, 0.0);
+    REQUIRE_FALSE(logic.kickable(w));
+}
+
+TEST_CASE("A pass the robot does not face is turned to before the receive policy takes over", "[PlayBall]") {
+    Logic logic;
+    // Rolling straight at the robot, which faces 90 degrees away from it
+    World w    = world_with_ball(Vec2(0.0, 0.0), M_PI / 2.0, Vec2(-3.0, 0.0), Vec2(2.0, 0.0));
+    Decision d = logic.tick(w, 0.04);
+    REQUIRE(d.phase == Phase::APPROACH);
+    REQUIRE(std::abs(wrap(d.walk_heading - M_PI)) < 0.01);
+    w.yaw = M_PI;
+    d     = logic.tick(w, 0.04);
+    REQUIRE(d.phase == Phase::RECEIVE);
+}
+
+TEST_CASE("Aiming with the ball where it can't be kicked is given up", "[PlayBall]") {
+    Logic logic;
+    World w = world_with_ball(Vec2(-1.0, 0), M_PI, Vec2(-1.3, 0));
+    w.teammates.push_back({3, Vec2(-4.0, 1.0)});
+    logic.tick(w, 0.04);
+    REQUIRE(logic.phase() == Phase::DRIBBLE);
+    // The ball slips beside the feet, and stays there
+    w.ball        = Vec2(-1.0, 0.2);
+    bool given_up = false;
+    for (double t = 0.0; t < logic.config().aim_give_up + 3.0; t += 0.04) {
+        logic.tick(w, 0.04);
+        given_up = given_up || logic.phase() == Phase::APPROACH;
+    }
+    REQUIRE(given_up);
+}
+
+TEST_CASE("A goal kick is walked up to lined up on the receiver, as a kick-off is", "[PlayBall]") {
+    Logic logic;
+    World w   = world_with_ball(Vec2(6.6, 0), M_PI, Vec2(6.0, 0));
+    w.restart = World::Restart::DIRECT;
+    w.teammates.push_back({3, Vec2(3.0, 0.0)});
+    const Decision d = logic.tick(w, 0.04);
+    REQUIRE(d.phase == Phase::APPROACH);
+    REQUIRE(d.pass_target == 3);
+}
+
+TEST_CASE("A free teammate is passed to sooner than one with an opponent near it", "[PlayBall]") {
+    // The same pass, worth the same: only the bonus for being free tells them apart
+    Config cfg;
+    cfg.pass_free_bonus = 5.0;
+    World w             = world_with_ball(Vec2(0, 0), M_PI, Vec2(-0.2, 0));
+    w.teammates.push_back({3, Vec2(3.0, 0.0)});  // behind: not worth a pass on value alone
+    REQUIRE(Logic(cfg).choose(w, 2.0).kind == Choice::Kind::PASS);
+    cfg.pass_free_bonus = 0.0;
+    REQUIRE(Logic(cfg).choose(w, 2.0).kind == Choice::Kind::DRIBBLE);
+    cfg.pass_free_bonus = 5.0;
+    w.opponents.push_back(Vec2(3.8, 0.8));  // marking it, out of the pass's way
+    REQUIRE(Logic(cfg).choose(w, 2.0).kind == Choice::Kind::DRIBBLE);
+}
+
+TEST_CASE("A pass is given up when its receiver comes too close", "[PlayBall]") {
+    Config cfg;
+    cfg.pass_free_bonus = 5.0;  // so that it is chosen
+    Logic logic(cfg);
+    World w = world_with_ball(Vec2(0, 0), M_PI, Vec2(-0.2, 0));
+    w.teammates.push_back({3, Vec2(0.5, 3.0)});
+    REQUIRE(run(logic, w, 0.8).aiming);
+    w.teammates[0].position = Vec2(-0.2, 0.7);
+    REQUIRE_FALSE(run(logic, w, 0.2).aiming);
+    REQUIRE(logic.phase() == Phase::DRIBBLE);
 }

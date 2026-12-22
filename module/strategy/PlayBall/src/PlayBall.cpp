@@ -82,6 +82,7 @@ namespace module::strategy {
             const auto& i           = config["incoming"];
             c.incoming_min_speed    = i["min_speed"].as<double>();
             c.incoming_radius       = i["radius"].as<double>();
+            c.incoming_cone         = i["cone"].as<double>();
             c.incoming_horizon      = i["horizon"].as<double>();
             c.incoming_max_distance = i["max_distance"].as<double>();
             c.intercept_reach       = i["intercept_reach"].as<double>();
@@ -111,30 +112,40 @@ namespace module::strategy {
             c.field_margin       = d["field_margin"].as<double>();
             c.dribble_stickiness = d["stickiness"].as<double>();
 
-            const auto& k       = config["kick"];
-            c.kick_reach        = k["reach"].as<double>();
-            c.kick_cone         = k["cone"].as<double>();
-            c.kick_max_angle    = k["max_angle"].as<double>();
-            c.power_speed       = k["power_speed"].as<double>();
-            c.power_angle       = k["power_angle"].as<double>();
-            c.off_heading_error = k["off_heading_error"].as<double>();
-            c.kick_lockout      = k["lockout"].as<double>();
+            const auto& k         = config["kick"];
+            c.kick_reach          = k["reach"].as<double>();
+            c.kick_cone           = k["cone"].as<double>();
+            c.kick_max_angle      = k["max_angle"].as<double>();
+            c.power_speed         = k["power_speed"].as<double>();
+            c.power_angle         = k["power_angle"].as<double>();
+            c.off_heading_error   = k["off_heading_error"].as<double>();
+            c.kick_max_ball_speed = k["max_ball_speed"].as<double>();
+            c.kick_stand_cone     = k["stand_cone"].as<double>();
+            c.kick_stand_time     = k["stand_time"].as<double>();
+            c.kick_lockout        = k["lockout"].as<double>();
 
-            const auto& dc      = config["decide"];
-            c.shot_take         = dc["shot_take"].as<double>();
-            c.shot_min          = dc["shot_min"].as<double>();
-            c.shoot_distance    = dc["shoot_distance"].as<double>();
-            c.pass_discount     = dc["pass_discount"].as<double>();
-            c.dribble_discount  = dc["dribble_discount"].as<double>();
-            c.loss_weight       = dc["loss_weight"].as<double>();
-            c.pass_gain         = dc["pass_gain"].as<double>();
-            c.min_possession    = dc["min_possession"].as<double>();
-            c.pass_min_distance = dc["pass_min_distance"].as<double>();
-            c.pass_max_distance = dc["pass_max_distance"].as<double>();
+            const auto& dc         = config["decide"];
+            c.shot_take            = dc["shot_take"].as<double>();
+            c.shot_min             = dc["shot_min"].as<double>();
+            c.shoot_distance       = dc["shoot_distance"].as<double>();
+            c.pass_discount        = dc["pass_discount"].as<double>();
+            c.dribble_discount     = dc["dribble_discount"].as<double>();
+            c.loss_weight          = dc["loss_weight"].as<double>();
+            c.pass_min_probability = dc["pass_min_probability"].as<double>();
+            c.pass_possession      = dc["pass_possession"].as<double>();
+            c.pass_gain            = dc["pass_gain"].as<double>();
+            c.pass_free_bonus      = dc["pass_free_bonus"].as<double>();
+            c.pass_free_distance   = dc["pass_free_distance"].as<double>();
+            c.min_possession       = dc["min_possession"].as<double>();
+            c.pressure_distance    = dc["pressure_distance"].as<double>();
+            c.pressed_possession   = dc["pressed_possession"].as<double>();
+            c.pass_min_distance    = dc["pass_min_distance"].as<double>();
+            c.pass_max_distance    = dc["pass_max_distance"].as<double>();
 
             const auto& rs             = config["restart"];
             cfg.restart_ball_radius    = rs["ball_radius"].as<double>();
             cfg.restart_kicked_speed   = rs["kicked_speed"].as<double>();
+            cfg.restart_place_time     = r["place_time"].as<double>();
             cfg.restart_touch_moved    = rs["touch_moved"].as<double>();
             cfg.restart_dribble_radius = rs["dribble_radius"].as<double>();
             c.restart_min_distance     = rs["min_distance"].as<double>();
@@ -146,8 +157,15 @@ namespace module::strategy {
             c.aim_speed               = aim["speed"].as<double>();
             c.aim_tolerance           = aim["tolerance"].as<double>();
             c.aim_timeout             = aim["timeout"].as<double>();
+            c.aim_settle              = aim["settle"].as<double>();
             c.aim_abandon_probability = aim["abandon_probability"].as<double>();
             c.ready_timeout           = aim["ready_timeout"].as<double>();
+            c.pass_ready_timeout      = aim["pass_ready_timeout"].as<double>();
+            c.shot_aim_tolerance      = aim["shot_tolerance"].as<double>();
+            c.shot_aim_settle         = aim["shot_settle"].as<double>();
+            c.aim_give_up             = aim["give_up"].as<double>();
+            c.shot_aim_timeout        = aim["shot_timeout"].as<double>();
+            c.pressed_tolerance       = aim["pressed_tolerance"].as<double>();
 
             const auto& rc   = config["receive_pass"];
             c.face_tolerance = rc["face_tolerance"].as<double>();
@@ -155,26 +173,28 @@ namespace module::strategy {
             c.reface_angle   = rc["reface_angle"].as<double>();
             c.expect_grace   = rc["expect_grace"].as<double>();
 
-            const auto& mo              = config["model"];
-            c.model.rolling_decel       = mo["rolling_decel"].as<double>();
-            c.model.kick_speed_min      = mo["kick_speed_min"].as<double>();
-            c.model.kick_speed_max      = mo["kick_speed_max"].as<double>();
-            c.model.pass_arrival_speed  = mo["pass_arrival_speed"].as<double>();
-            c.model.shot_speed          = mo["shot_speed"].as<double>();
-            c.model.kick_direction_sd   = mo["kick_direction_sd"].as<double>();
-            c.model.receive_reach       = mo["receive_reach"].as<double>();
-            c.model.receiver_speed      = mo["receiver_speed"].as<double>();
-            c.model.receiver_reaction   = mo["receiver_reaction"].as<double>();
-            c.model.opponent_speed      = mo["opponent_speed"].as<double>();
-            c.model.opponent_reaction   = mo["opponent_reaction"].as<double>();
-            c.model.opponent_reach      = mo["opponent_reach"].as<double>();
-            c.model.margin_scale        = mo["margin_scale"].as<double>();
-            c.model.keeper_zone         = mo["keeper_zone"].as<double>();
-            c.model.keeper_reach        = mo["keeper_reach"].as<double>();
-            c.model.keeper_reaction     = mo["keeper_reaction"].as<double>();
-            c.model.free_shot_distance  = mo["free_shot_distance"].as<double>();
-            c.model.shot_distance_scale = mo["shot_distance_scale"].as<double>();
-            c.model.progress_weight     = mo["progress_weight"].as<double>();
+            const auto& mo                 = config["model"];
+            c.model.rolling_decel          = mo["rolling_decel"].as<double>();
+            c.model.kick_speed_min         = mo["kick_speed_min"].as<double>();
+            c.model.kick_speed_max         = mo["kick_speed_max"].as<double>();
+            c.model.pass_arrival_speed     = mo["pass_arrival_speed"].as<double>();
+            c.model.shot_speed             = mo["shot_speed"].as<double>();
+            c.model.kick_direction_sd      = mo["kick_direction_sd"].as<double>();
+            c.model.receive_reach          = mo["receive_reach"].as<double>();
+            c.model.receiver_speed         = mo["receiver_speed"].as<double>();
+            c.model.receiver_reaction      = mo["receiver_reaction"].as<double>();
+            c.model.opponent_speed         = mo["opponent_speed"].as<double>();
+            c.model.opponent_reaction      = mo["opponent_reaction"].as<double>();
+            c.model.opponent_reach         = mo["opponent_reach"].as<double>();
+            c.model.dribble_clearance      = mo["dribble_clearance"].as<double>();
+            c.model.dribble_opponent_speed = mo["dribble_opponent_speed"].as<double>();
+            c.model.margin_scale           = mo["margin_scale"].as<double>();
+            c.model.keeper_zone            = mo["keeper_zone"].as<double>();
+            c.model.keeper_reach           = mo["keeper_reach"].as<double>();
+            c.model.keeper_reaction        = mo["keeper_reaction"].as<double>();
+            c.model.free_shot_distance     = mo["free_shot_distance"].as<double>();
+            c.model.shot_distance_scale    = mo["shot_distance_scale"].as<double>();
+            c.model.progress_weight        = mo["progress_weight"].as<double>();
 
             logic.configure(c);
         });
@@ -255,7 +275,12 @@ namespace module::strategy {
                     // A direct restart is over once the ball leaves its spot. A kick-off or indirect one is not
                     // over until it is kicked, another robot touches it, or it is dribbled well away: no goal can
                     // come from it until another player has played the ball, and the taker aims its pass with it
-                    bool restart_over  = !playing;
+                    bool restart_over = !playing;
+                    // The ball is placed after the restart is called, so its spot is only known once that has settled
+                    restart_age = restart == Restart::NONE ? 0.0 : restart_age + dt;
+                    if (set_play && restart_age < cfg.restart_place_time) {
+                        restart_spot = w.ball;
+                    }
                     const double moved = (w.ball - restart_spot).norm();
                     if (restart == Restart::DIRECT) {
                         restart_over = restart_over || moved > cfg.restart_ball_radius;
@@ -271,9 +296,12 @@ namespace module::strategy {
                         }
                         // (a touch moves the ball: a robot track near a ball still on its spot is not one, as tracks
                         // can be wrong, and phantom ones would end the restart before it is taken)
-                        touched      = touched && moved > cfg.restart_touch_moved;
-                        restart_over = restart_over || touched || w.ball_vel.norm() > cfg.restart_kicked_speed
-                                       || moved > cfg.restart_dribble_radius;
+                        touched = touched && moved > cfg.restart_touch_moved;
+                        // (nor is a ball that seems fast without having left its spot: that is the estimate catching up
+                        // with the referee placing it)
+                        const bool kicked =
+                            moved > cfg.restart_touch_moved && w.ball_vel.norm() > cfg.restart_kicked_speed;
+                        restart_over = restart_over || touched || kicked || moved > cfg.restart_dribble_radius;
                     }
                     if (restart != Restart::NONE && restart_over) {
                         restart    = Restart::NONE;

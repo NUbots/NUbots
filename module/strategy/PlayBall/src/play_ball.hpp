@@ -119,19 +119,22 @@ namespace module::strategy::play_ball {
         /// towards it)
         double approach_offset      = 0.3;
         double approach_goal_weight = 0.6;
-        /// Walking into a ball at rest hands over to receive once it is this close, in front and inside this cone
+        /// Walking up to a still or slow ball hands over to the dribble once it is this close, in front and inside this
+        /// cone: the states the dribble was trained to take over from the walk in
         double pickup_distance       = 0.7;
-        double pickup_cone           = 0.6;
-        double pickup_max_ball_speed = 1.0;
+        double pickup_cone           = 0.35;
+        double pickup_max_ball_speed = 0.7;
 
         /// A pass rolling in: faster than this, coming closer, passing within incoming_radius of the robot within
         /// incoming_horizon seconds, from no further than incoming_max_distance. A pass that will pass further away,
         /// but within intercept_reach, is walked to: the robot goes to where the ball's path passes closest (or where
-        /// it will stop, if sooner), facing the ball
+        /// it will stop, if sooner), facing the ball. One the robot does not face to within incoming_cone is turned to
+        /// first. The radius, cone and distance are about what the receive policy was trained on.
         double incoming_min_speed    = 0.6;
-        double incoming_radius       = 0.5;
+        double incoming_radius       = 0.35;
+        double incoming_cone         = 0.4;
         double incoming_horizon      = 6.0;
-        double incoming_max_distance = 9.0;
+        double incoming_max_distance = 7.0;
         double intercept_reach       = 2.5;
 
         /// Receive hands over to dribble once the ball has stayed within zone_radius of `zone` (robot yaw frame) and
@@ -161,7 +164,7 @@ namespace module::strategy::play_ball {
         /// looking dribble_horizon ahead, kept field_margin inside the lines. The direction being dribbled in gets
         /// dribble_stickiness added, so it does not flick between near-equal ones.
         double dribble_horizon    = 1.5;
-        double dribble_fan        = 1.57;
+        double dribble_fan        = 1.83;
         double dribble_fan_step   = 0.26;
         double field_margin       = 0.4;
         double dribble_stickiness = 0.03;
@@ -176,13 +179,19 @@ namespace module::strategy::play_ball {
         double power_speed       = 4.5;
         double power_angle       = 0.785;
         double off_heading_error = 0.5;
+        /// The states the kick was trained to start from: a dribble, the ball rolling no faster than
+        /// kick_max_ball_speed, or standing (not walking) with the ball within kick_stand_cone of the heading. So a
+        /// kick from the walk (our restarts) waits until the robot has stood for kick_stand_time.
+        double kick_max_ball_speed = 1.2;
+        double kick_stand_cone     = 0.4;
+        double kick_stand_time     = 0.5;
         /// After a kick the robot stands this long (the kick policy finishes its swing and stands) before walking
         double kick_lockout = 1.2;
 
         /// Deciding: a shot good enough to take whatever else is on, the discount on what a pass and a dribble lead
         /// to (later is less certain), how much what losing the ball costs counts, how much better than the best
         /// dribble a pass must be, and how long the ball must be held before passing or shooting
-        double shot_take = 0.5;
+        double shot_take = 0.65;
         /// A shot is never taken with less chance than shot_min; within shoot_distance of the goal (about the penalty
         /// area) it is taken whenever it has that much
         double shot_min         = 0.15;
@@ -190,10 +199,22 @@ namespace module::strategy::play_ball {
         double pass_discount    = 0.95;
         double dribble_discount = 0.9;
         double loss_weight      = 0.6;
-        double pass_gain        = 0.05;
-        double min_possession   = 0.6;
+        double pass_gain        = 0.0;
+        /// Added to a pass's value when choosing it over dribbling, if no opponent is within pass_free_distance of the
+        /// receiver: a free teammate is passed to a little sooner than the values alone say
+        double pass_free_bonus    = 0.12;
+        double pass_free_distance = 1.5;
+        /// A pass is not started with less chance of arriving than pass_min_probability. It needs the ball held only
+        /// for pass_possession, as it is aimed first anyway
+        double pass_min_probability = 0.5;
+        double pass_possession      = 0.4;
+        double min_possession       = 1.0;
+        /// An opponent within pressure_distance of the ball leaves no time: then the ball need only be held for
+        /// pressed_possession, a shot from further out need only beat the best dribble, and it is kicked once faced
+        double pressure_distance  = 0.8;
+        double pressed_possession = 0.4;
         /// Teammates are passed to only from pass_min_distance to pass_max_distance away
-        double pass_min_distance = 1.5;
+        double pass_min_distance = 2.0;
         double pass_max_distance = 8.0;
 
         /// Our restarts (kick-off, throw-in, corner, goal kick, free kick) are one scripted kick, as the HSL rules
@@ -204,7 +225,7 @@ namespace module::strategy::play_ball {
         /// restart_max_wait with no teammate (ball holding is 5 s at most) the usual choice takes over. After the
         /// kick, the kicker keeps off the ball until another robot has been within other_touch_distance of it, or
         /// for no_touch_timeout.
-        double restart_min_distance = 1.0;
+        double restart_min_distance = 1.5;
         double restart_max_wait     = 4.0;
         double other_touch_distance = 0.4;
         double no_touch_timeout     = 10.0;
@@ -213,12 +234,27 @@ namespace module::strategy::play_ball {
         /// pass is aimed and everyone can see who it is for. It kicks once within aim_tolerance of the pass direction
         /// (or after aim_timeout, if the kick can be played from there), and gives the pass up if its chance of
         /// arriving falls below aim_abandon_probability.
-        double aim_speed               = 0.4;
-        double aim_tolerance           = 0.2;
-        double aim_timeout             = 2.5;
+        double aim_speed     = 0.4;
+        double aim_tolerance = 0.2;
+        double aim_timeout   = 3.0;
+        /// It must have faced the receiver this long before it kicks, so that it has stopped turning
+        double aim_settle              = 0.2;
         double aim_abandon_probability = 0.35;
+        /// A shot is aimed too. Pressed, it is kicked as soon as the robot faces it to within pressed_tolerance. The
+        /// robot turns with the ball to face where it will shoot, and kicks once within shot_aim_tolerance of it for
+        /// shot_aim_settle, or after shot_aim_timeout
+        double shot_aim_tolerance = 0.17;
+        double shot_aim_settle    = 0.5;
+        double shot_aim_timeout   = 3.0;
+        double pressed_tolerance  = 0.4;
         /// The pass waits for the receiver to say it is ready (team message), for up to ready_timeout
         double ready_timeout = 4.0;
+        /// An open-play pass waits only this long, so it goes before it is closed down, and not at all when pressed.
+        /// (ready_timeout is for our restarts, which nobody can close down.)
+        double pass_ready_timeout = 1.2;
+        /// Aiming that has not led to a kick after this long is given up, and the ball walked up to again: it may have
+        /// ended up beside or behind the feet, where it can't be kicked
+        double aim_give_up = 6.0;
 
         /// Told a pass is coming, the receiver turns on the spot to face the ball (within face_tolerance), then
         /// waits in the receive policy for it. It gives up waiting expect_grace after the passer stops announcing
@@ -290,6 +326,8 @@ namespace module::strategy::play_ball {
         double dribble_value = -1.0;
         /// The best pass's chance of arriving
         double pass_probability = 0.0;
+        /// The ball velocity of the best shot, whichever option was chosen
+        Vec2 shot_velocity = Vec2::Zero();
     };
 
     struct Decision {
@@ -344,6 +382,7 @@ namespace module::strategy::play_ball {
             no_touch      = false;
             restart_mate  = 0;
             restart_time  = 0.0;
+            stand_time    = 0.0;
             dribble_heading.reset();
         }
 
@@ -382,10 +421,23 @@ namespace module::strategy::play_ball {
             return pass_incoming(w, cfg.incoming_radius);
         }
 
-        /// The ball is close enough, and far enough in front, to kick
+        /// The ball is close enough, far enough in front and slow enough to kick from the dribble
         [[nodiscard]] bool kickable(const World& w) const {
             const Vec2 b = w.ball_local();
-            return w.ball_valid && b.x() > 0.0 && b.norm() < cfg.kick_reach && std::abs(bearing(b)) < cfg.kick_cone;
+            return w.ball_valid && b.x() > 0.0 && b.norm() < cfg.kick_reach && std::abs(bearing(b)) < cfg.kick_cone
+                   && w.ball_vel.norm() < cfg.kick_max_ball_speed;
+        }
+
+        /// An opponent is close enough to the ball that there is no time to take over it
+        [[nodiscard]] bool pressed(const World& w) const {
+            return std::any_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
+                return (o - w.ball).norm() < cfg.pressure_distance;
+            });
+        }
+
+        /// The robot faces the ball, near enough to how the receive policy was trained to meet a pass
+        [[nodiscard]] bool facing_ball(const World& w) const {
+            return std::abs(wrap(bearing(w.ball - w.robot) - w.yaw)) < cfg.incoming_cone;
         }
 
         /// The kick that sends the ball along `dir` (field) at up to `speed`, within what the kick policy was
@@ -419,8 +471,10 @@ namespace module::strategy::play_ball {
                 const eval::Shot aimed = eval::best_shot(w.ball, w.opponents, k->second);
                 c.shoot_value          = aimed.probability;
                 shot_velocity          = k->first;
+                c.shot_velocity        = shot_velocity;
             }
 
+            double pass_worth = c.pass_value;  // with the bonus for a free receiver
             // Passes: the chance of arriving times the value at the receiver, less the cost of losing it on the way
             for (const auto& mate : w.teammates) {
                 const Vec2 d = mate.position - w.ball;
@@ -434,7 +488,12 @@ namespace module::strategy::play_ball {
                 const double value =
                     cfg.pass_discount * pass.probability * eval::position_value(mate.position, w.opponents, m)
                     - cfg.loss_weight * (1.0 - pass.probability) * eval::loss_cost((w.ball + mate.position) / 2.0, m);
-                if (value > c.pass_value) {
+                const bool free    = std::none_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
+                    return (o - mate.position).norm() < cfg.pass_free_distance;
+                });
+                const double worth = value + (free ? cfg.pass_free_bonus : 0.0);
+                if (pass.probability >= cfg.pass_min_probability && worth > pass_worth) {
+                    pass_worth         = worth;
                     c.pass_value       = value;
                     c.pass_probability = pass.probability;
                     c.pass_target      = mate.id;
@@ -487,13 +546,15 @@ namespace module::strategy::play_ball {
             const bool close = (w.goal() - w.ball).norm() < cfg.shoot_distance;
             // (never over a pass worth more: dribbling closer always looks better, which is what close and
             // shot_take are for, but a pass to a teammate better placed is better)
-            if (possession >= cfg.min_possession && c.shoot_value >= cfg.shot_min && c.shoot_value >= c.pass_value
-                && (close || c.shoot_value >= cfg.shot_take || c.shoot_value >= c.dribble_value)) {
+            const bool hurried = pressed(w);
+            const bool settled = possession >= (hurried ? cfg.pressed_possession : cfg.min_possession);
+            if (settled && c.shoot_value >= cfg.shot_min && c.shoot_value >= c.pass_value
+                && (close || c.shoot_value >= cfg.shot_take || (hurried && c.shoot_value >= c.dribble_value))) {
                 c.kind          = Choice::Kind::SHOOT;
                 c.kick_velocity = shot_velocity;
                 c.pass_target   = 0;
             }
-            else if (possession >= cfg.min_possession && c.pass_value > c.dribble_value + cfg.pass_gain) {
+            else if ((settled || possession >= cfg.pass_possession) && pass_worth > c.dribble_value + cfg.pass_gain) {
                 c.kind = Choice::Kind::PASS;
             }
             else {
@@ -515,11 +576,13 @@ namespace module::strategy::play_ball {
             return false;
         }
 
-        /// Our kick-off or indirect restart, with time left to take it: the teammate to pass straight to (the
-        /// nearest at least restart_min_distance from the ball; the one already chosen while it is still there), or
-        /// 0 for none
+        /// Our restart, with time left to take it and no shot worth taking directly from it: the teammate to pass
+        /// straight to (the nearest at least restart_min_distance from the ball; the one already chosen while it is
+        /// still there), or 0 for none
         [[nodiscard]] unsigned int direct_restart_target(const World& w) const {
-            if ((w.restart != World::Restart::KICK_OFF && w.restart != World::Restart::INDIRECT)
+            if (w.restart == World::Restart::NONE
+                || (w.restart == World::Restart::DIRECT
+                    && eval::best_shot(w.ball, w.opponents, model(w)).probability >= cfg.shot_take)
                 || restart_time > cfg.restart_max_wait + cfg.ready_timeout || no_touch) {
                 return 0;
             }
@@ -555,7 +618,7 @@ namespace module::strategy::play_ball {
                     if (yielding) {
                         break;
                     }
-                    // Our kick-off or indirect restart: pass straight to a teammate, walking up to the ball already
+                    // Our restart: pass straight to a teammate, walking up to the ball already
                     // lined up on it, the receiver told from the start so it is ready by the time the kicker is
                     restart_time = w.restart == World::Restart::NONE ? 0.0 : restart_time + dt;
                     restart_mate = direct_restart_target(w);
@@ -566,7 +629,12 @@ namespace module::strategy::play_ball {
                         const Vec2 d     = mate->position - w.ball;
                         const bool lined = std::abs(wrap(bearing(d) - w.yaw)) < cfg.aim_tolerance;
                         const bool ready = mate->ready_for == w.self_id || restart_time > cfg.ready_timeout;
-                        if (lined && ready && kickable(w)) {
+                        // The kick was trained from standing or from a dribble, not from the walk: stop at the ball
+                        // first, which can be done while the receiver gets ready
+                        const bool at_ball =
+                            lined && kickable(w) && std::abs(bearing(w.ball_local())) < cfg.kick_stand_cone;
+                        stand_time = at_ball ? stand_time + dt : 0.0;
+                        if (at_ball && ready && stand_time >= cfg.kick_stand_time) {
                             Choice c{};
                             c.kind        = Choice::Kind::PASS;
                             c.pass_target = restart_mate;
@@ -583,7 +651,8 @@ namespace module::strategy::play_ball {
                         }
                         break;  // not picked up and dribbled: kicked from the walk
                     }
-                    if (pass_incoming(w)) {
+                    // (a pass not faced yet is turned to first, by the walk: see meeting_point below)
+                    if (pass_incoming(w) && facing_ball(w)) {
                         enter(Phase::RECEIVE);
                         incoming = true;
                     }
@@ -602,7 +671,9 @@ namespace module::strategy::play_ball {
                         if (w.ball_valid && b.x() > 0.0 && b.norm() < cfg.pickup_distance
                             && std::abs(bearing(b)) < cfg.pickup_cone
                             && w.ball_vel.norm() < cfg.pickup_max_ball_speed) {
-                            enter(Phase::RECEIVE);
+                            // Straight into the dribble, without stopping: it was trained to take a still or slow ball
+                            // over from the walk, the receive policy only to trap one rolling in
+                            enter(Phase::DRIBBLE);
                         }
                     }
                     break;
@@ -657,7 +728,16 @@ namespace module::strategy::play_ball {
                         enter(Phase::APPROACH);
                         break;
                     }
-                    choice          = choose(w, phase_time);
+                    aiming_time = aim_target != 0 || shot_aiming ? aiming_time + dt : 0.0;
+                    if (aiming_time > cfg.aim_give_up) {
+                        enter(Phase::APPROACH);
+                        break;
+                    }
+                    // Held only once it is at the feet: a loose ball is dribbled up to first
+                    if (w.ball_distance() < cfg.kick_reach) {
+                        possession += dt;
+                    }
+                    choice          = choose(w, possession);
                     dribble_heading = choice.dribble_heading;
                     // Our restart, scripted: one kick. A good enough shot from a direct one; otherwise a pass to the
                     // nearest teammate far enough away, holding the ball until there is one
@@ -684,21 +764,47 @@ namespace module::strategy::play_ball {
                             break;
                         }
                         aim_time      = 0.0;
+                        aim_faced     = 0.0;
                         scripted_pass = true;
                     }
-                    if (choice.kind == Choice::Kind::SHOOT && kickable(w) && !scripted_pass
-                        && w.restart == World::Restart::NONE) {
+                    // A shot, turning to face it first unless pressed. Once turning, keep to it unless it has become
+                    // too poor or a pass clearly better, so the robot does not dither between the two
+                    const bool shot_on = choice.kind == Choice::Kind::SHOOT
+                                         || (shot_aiming && choice.shoot_value >= cfg.shot_min
+                                             && choice.shoot_value + cfg.pass_gain >= choice.pass_value);
+                    if (shot_on && !scripted_pass && w.restart == World::Restart::NONE) {
                         // (choose() only shoots over passes worth less, so this drops an aim only for a better shot)
-                        aim_target  = 0;
-                        kick_choice = choice;
-                        enter(Phase::KICK);
+                        aim_target = 0;
+                        if (!shot_aiming) {
+                            shot_aiming   = true;
+                            shot_aim_time = 0.0;
+                            shot_settle   = 0.0;
+                        }
+                        shot_aim_time += dt;
+                        const double off = std::abs(wrap(bearing(choice.shot_velocity) - w.yaw));
+                        shot_settle      = off < cfg.shot_aim_tolerance ? shot_settle + dt : 0.0;
+
+                        choice.kind            = Choice::Kind::SHOOT;
+                        choice.kick_velocity   = choice.shot_velocity;
+                        choice.pass_target     = 0;
+                        choice.dribble_heading = bearing(choice.shot_velocity);
+                        choice.dribble_speed   = cfg.aim_speed;
+                        const bool faced =
+                            pressed(w) ? off < cfg.pressed_tolerance
+                                       : shot_settle >= cfg.shot_aim_settle || shot_aim_time > cfg.shot_aim_timeout;
+                        if (kickable(w) && faced) {
+                            kick_choice = choice;
+                            enter(Phase::KICK);
+                        }
                         break;
                     }
+                    shot_aiming = false;
                     // A pass: aim it at the receiver first. Once aiming, keep to that receiver unless its pass has
                     // become too risky (a better shot still wins)
                     if (choice.kind == Choice::Kind::PASS && aim_target == 0) {
                         aim_target = choice.pass_target;
                         aim_time   = 0.0;
+                        aim_faced  = 0.0;
                     }
                     if (aim_target != 0) {
                         const auto mate = std::find_if(w.teammates.begin(), w.teammates.end(), [&](const Teammate& t) {
@@ -708,7 +814,10 @@ namespace module::strategy::play_ball {
                             mate == w.teammates.end()
                                 ? 0.0
                                 : eval::evaluate_pass(w.ball, mate->position, w.opponents, model(w)).probability;
-                        if (mate == w.teammates.end() || (!scripted_pass && p < cfg.aim_abandon_probability)) {
+                        if (mate == w.teammates.end()
+                            || (!scripted_pass
+                                && (p < cfg.aim_abandon_probability
+                                    || (mate->position - w.ball).norm() < 0.75 * cfg.pass_min_distance))) {
                             aim_target    = 0;
                             scripted_pass = false;
                             break;
@@ -722,9 +831,12 @@ namespace module::strategy::play_ball {
                         choice.kick_velocity    = d.normalized() * eval::pass_speed(d.norm(), model(w));
                         choice.dribble_heading  = bearing(d);
                         choice.dribble_speed    = cfg.aim_speed;
-                        const bool aimed =
-                            off < cfg.aim_tolerance || (aim_time > cfg.aim_timeout && off < cfg.kick_max_angle);
-                        const bool ready = mate->ready_for == w.self_id || aim_time > cfg.ready_timeout;
+                        aim_faced               = off < cfg.aim_tolerance ? aim_faced + dt : 0.0;
+                        const bool hurried      = !scripted_pass && pressed(w);
+                        const bool aimed = aim_faced >= cfg.aim_settle || (hurried && off < cfg.pressed_tolerance)
+                                           || (aim_time > cfg.aim_timeout && off < cfg.kick_max_angle);
+                        const bool ready = mate->ready_for == w.self_id || hurried
+                                           || aim_time > (scripted_pass ? cfg.ready_timeout : cfg.pass_ready_timeout);
                         if (aimed && ready && kickable(w)) {
                             // Within the kick's trained range for this angle
                             if (const auto k = kick(w, d, choice.kick_velocity.norm())) {
@@ -798,9 +910,10 @@ namespace module::strategy::play_ball {
                             return t.id == restart_mate;
                         });
                         if (mate != w.teammates.end()) {
-                            const Vec2 u      = (mate->position - w.ball).normalized();
-                            out.walk_position = w.ball - u * cfg.approach_offset;
-                            out.walk_heading  = bearing(u);
+                            const Vec2 u = (mate->position - w.ball).normalized();
+                            // Lined up at the ball: stand, ready to kick
+                            out.walk_position = stand_time > 0.0 ? w.robot : Vec2(w.ball - u * cfg.approach_offset);
+                            out.walk_heading  = stand_time > 0.0 ? w.yaw : bearing(u);
                             out.pass_target   = restart_mate;
                             out.aiming        = true;
                             break;
@@ -843,7 +956,7 @@ namespace module::strategy::play_ball {
                 case Phase::DRIBBLE: {
                     out.command_field = heading(choice.dribble_heading) * choice.dribble_speed;
                     out.choice        = choice;
-                    out.aiming        = aim_target != 0;
+                    out.aiming        = aim_target != 0 || shot_aiming;
                     out.pass_target   = aim_target;
                     break;
                 }
@@ -876,6 +989,10 @@ namespace module::strategy::play_ball {
                 scripted_pass = false;
             }
             state       = next;
+            possession  = 0.0;
+            shot_aiming = false;
+            aiming_time = 0.0;
+            stand_time  = 0.0;
             settle      = 0.0;
             waiting_for = 0;
             expect_lost = 0.0;
@@ -887,7 +1004,9 @@ namespace module::strategy::play_ball {
         Phase state       = Phase::APPROACH;
         double phase_time = 0.0;
         double settle     = 0.0;
-        bool incoming     = false;
+        /// How long the robot has been aiming a pass or shot without kicking
+        double aiming_time = 0.0;
+        bool incoming      = false;
         /// The direction being dribbled in, for stickiness
         std::optional<double> dribble_heading{};
         /// The kick under way
@@ -895,6 +1014,16 @@ namespace module::strategy::play_ball {
         /// The receiver being aimed at (0: none), and for how long
         unsigned int aim_target = 0;
         double aim_time         = 0.0;
+        /// How long the robot has faced the receiver
+        double aim_faced = 0.0;
+        /// Turning with the ball to face a shot, for how long, and how long it has faced it
+        bool shot_aiming     = false;
+        double shot_aim_time = 0.0;
+        double shot_settle   = 0.0;
+        /// How long the ball has been at the feet in this dribble
+        double possession = 0.0;
+        /// How long the robot has stood lined up at the ball for a restart kick
+        double stand_time = 0.0;
         /// The pass being aimed is the scripted restart pass: played whatever its chance
         bool scripted_pass = false;
         /// The kick under way is a restart's, and after it the kicker keeps off the ball (for how long so far)

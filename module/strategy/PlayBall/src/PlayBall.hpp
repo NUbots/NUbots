@@ -43,8 +43,10 @@ namespace module::strategy {
             /// A ball estimate older than this (s) is not used: the robot walks to where it was last seen
             double ball_timeout = 2.0;
             /// The ball is still where a restart is taken from within this distance of it (m)
-            double restart_kicked_speed   = 1.0;
-            double restart_touch_moved    = 0.15;
+            double restart_kicked_speed = 1.0;
+            double restart_touch_moved  = 0.15;
+            /// @brief A set play's spot is where the ball is this long after it is called, once it has been placed (s)
+            double restart_place_time     = 0.0;
             double restart_dribble_radius = 2.0;
             double restart_ball_radius    = 0.5;
         } cfg;
@@ -66,6 +68,8 @@ namespace module::strategy {
         /// Our restart under way, and where the ball was when it was called
         play_ball::World::Restart restart = play_ball::World::Restart::NONE;
         Eigen::Vector2d restart_spot      = Eigen::Vector2d::Zero();
+        /// @brief How long ago our restart was called (s)
+        double restart_age = 0.0;
         /// The set play mode whose restart has been taken (not taken again while it lasts)
         message::input::GameState::Mode::Value taken_mode = message::input::GameState::Mode::UNKNOWN_MODE;
         /// Receiver last logged as aimed at
