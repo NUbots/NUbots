@@ -455,17 +455,18 @@ namespace module::skill {
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
                     double blended = (1.0 - alpha) * servos[j]->present_position + alpha * target[j];
                     if (returning && j >= 2) {
-                        const double w         = alpha * alpha * (3.0 - 2.0 * alpha);
-                        const double goal      = std::clamp((1.0 - w) * release_anchor[j] + w * target[j],
-                                                       cfg.joint_lower[j],
-                                                       cfg.joint_upper[j]);
-                        const double delta     = goal - release_previous[j];
-                        constexpr double bound = 16.0 * 3.141592653589793 / 180.0;
+                        const double w           = alpha * alpha * (3.0 - 2.0 * alpha);
+                        const double walk_target = std::clamp(target[j], cfg.joint_lower[j], cfg.joint_upper[j]);
+                        const double goal        = (1.0 - w) * release_anchor[j] + w * walk_target;
+                        const double delta       = goal - release_previous[j];
+                        constexpr double bound   = 16.0 * 3.141592653589793 / 180.0;
                         limited_return |= std::abs(delta) > bound;
                         blended             = release_previous[j] + std::clamp(delta, -bound, bound);
                         release_previous[j] = blended;
                     }
-                    const double q = std::clamp(blended, cfg.joint_lower[j], cfg.joint_upper[j]);
+                    // A recovery hip target may be outside the walk envelope. Let it re-enter at the bounded rate.
+                    const double q =
+                        returning && j >= 2 ? blended : std::clamp(blended, cfg.joint_lower[j], cfg.joint_upper[j]);
                     clamped += q != blended ? 1 : 0;
 
                     auto& motor  = low->motor_cmd[j];
@@ -480,7 +481,10 @@ namespace module::skill {
                 }
                 if (returning && alpha >= 1.0 && !limited_return) {
                     returning = false;
-                    log<INFO>("Forward recovery: walk resumed");
+                    log<INFO>("Forward recovery: walk resumed",
+                              std::chrono::duration_cast<std::chrono::milliseconds>(
+                                  std::chrono::steady_clock::now().time_since_epoch())
+                                  .count());
                 }
                 if (clamped > 0) {
                     log<DEBUG>("Clamped", clamped, "joint targets to the joint limits");

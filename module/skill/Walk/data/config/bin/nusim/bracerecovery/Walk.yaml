@@ -1,2 +1,3 @@
+model_path: k1_walk_settle.onnx
 handoff_blend: 0.24
 recovery_handoff: true

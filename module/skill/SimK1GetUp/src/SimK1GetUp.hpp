@@ -79,18 +79,15 @@ namespace module::skill {
         bool model_loaded = false;
         std::unique_ptr<utility::onnx::ONNXRuntime> forward_model;
         using Joints = std::array<double, JOINT_COUNT>;
-        Joints forward_kp{}, forward_kd{}, lower{}, upper{}, last_sent{}, anchor{}, hold{}, previous_target{};
-        NUClear::clock::time_point last_sent_at{}, phase_start{}, settled_since{};
+        Joints forward_kp{}, forward_kd{}, lower{}, upper{}, last_sent{}, anchor{}, previous_target{};
+        NUClear::clock::time_point last_sent_at{}, phase_start{};
         bool have_command       = false;
         bool first_forward_tick = true;
-        bool bracing            = true;
-        bool settling           = false;
-        /// Advance the forward hand brace and the stateful, torque-matched B-Human specialist.
+        /// Blend from the last executed walk target into the torque-matched B-Human policy.
         Joints forward_targets(const Joints& q,
                                const Joints& dq,
                                const Eigen::Vector3d& gravity,
                                const Eigen::Vector3d& gyro,
-                               double acceleration,
                                NUClear::clock::time_point now);
 
         std::array<float, JOINT_COUNT> last_action{};

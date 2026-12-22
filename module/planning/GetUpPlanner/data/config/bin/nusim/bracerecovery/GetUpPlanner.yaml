@@ -1,1 +1,2 @@
-forward_brace: true
+# Require a continuous quiet interval while fallen before taking over from Walk.
+settle_time_ms: 120

@@ -73,7 +73,6 @@ namespace module::skill {
                                                    const Joints& dq,
                                                    const Eigen::Vector3d& gravity,
                                                    const Eigen::Vector3d& gyro,
-                                                   double acceleration,
                                                    NUClear::clock::time_point now) {
         auto smooth = [](double t) {
             t = std::clamp(t, 0.0, 1.0);
@@ -84,62 +83,31 @@ namespace module::skill {
             phase_start        = now;
             previous_target    = have_command && now - last_sent_at < std::chrono::milliseconds(120) ? last_sent : q;
             anchor             = previous_target;
-            hold               = q;
-            constexpr std::array<double, 4> arm{-1.54126441, -1.74, 1.4118638, -1.0550375};
-            for (int i = 0; i < 4; ++i) {
-                hold[2 + i] = arm[i];
-                hold[6 + i] = (i == 1 || i == 3) ? -arm[i] : arm[i];
-            }
-            for (const int hip : {10, 16}) {
-                hold[hip]     = -0.11168085;
-                hold[hip + 3] = 1.45872962;
-                hold[hip + 4] = -0.648734927;
-            }
-            hold[0] = anchor[0];
-            hold[1] = anchor[1];
-            log<INFO>("Forward recovery: hand brace",
-                      std::chrono::duration_cast<std::chrono::milliseconds>(
-                          std::chrono::steady_clock::now().time_since_epoch())
-                          .count());
-        }
-        // The DDS stream carries an IMU, without head/hand load cells. Use a tilted,
-        // quiet torso under approximately one g as the settled-support estimate.
-        const bool grounded = gravity.z() > -0.78 && gyro.norm() < 1.6 && acceleration > 7.0 && acceleration < 13.0;
-        if (bracing && grounded && !settling)
-            settled_since = now;
-        settling = bracing && grounded;
-        if (settling && now - settled_since >= std::chrono::milliseconds(120)) {
-            bracing     = false;
-            phase_start = now;
-            anchor      = previous_target;
             log<INFO>("Forward recovery: B-Human get-up",
                       std::chrono::duration_cast<std::chrono::milliseconds>(
                           std::chrono::steady_clock::now().time_since_epoch())
                           .count());
         }
         const double elapsed = std::chrono::duration<double>(now - phase_start).count();
-        Joints goal          = hold;
-        if (!bracing) {
-            std::vector<float> readings;
-            readings.reserve(OBS_DIM);
-            for (const auto& v : {gyro, gravity})
-                for (int i = 0; i < 3; ++i)
-                    readings.push_back(v[i]);
-            readings.insert(readings.end(), q.begin(), q.end());
-            readings.insert(readings.end(), dq.begin(), dq.end());
-            readings.insert(readings.end(), last_action.begin(), last_action.end());
-            auto result = forward_model->infer(readings);
-            if (result.size() != 2 * JOINT_COUNT
-                || !std::all_of(result.begin(), result.end(), [](float v) { return std::isfinite(v); })) {
-                throw std::runtime_error("Invalid B-Human motor targets or feedback");
-            }
-            std::copy_n(result.begin(), JOINT_COUNT, goal.begin());
-            std::copy_n(result.begin() + JOINT_COUNT, JOINT_COUNT, last_action.begin());
+        Joints goal{};
+        std::vector<float> readings;
+        readings.reserve(OBS_DIM);
+        for (const auto& v : {gyro, gravity})
+            for (int i = 0; i < 3; ++i)
+                readings.push_back(v[i]);
+        readings.insert(readings.end(), q.begin(), q.end());
+        readings.insert(readings.end(), dq.begin(), dq.end());
+        readings.insert(readings.end(), last_action.begin(), last_action.end());
+        auto result = forward_model->infer(readings);
+        if (result.size() != 2 * JOINT_COUNT
+            || !std::all_of(result.begin(), result.end(), [](float v) { return std::isfinite(v); })) {
+            throw std::runtime_error("Invalid B-Human motor targets or feedback");
         }
+        std::copy_n(result.begin(), JOINT_COUNT, goal.begin());
+        std::copy_n(result.begin() + JOINT_COUNT, JOINT_COUNT, last_action.begin());
         for (std::size_t j = 2; j < JOINT_COUNT; ++j) {
-            const double mix    = bracing ? smooth((elapsed + 0.02) / 0.0877547786)
-                                          : smooth((elapsed - (j < 10 ? 0.197751731 : 0.0)) / 0.16);
-            const double bound  = (bracing ? 18.0 : 16.0) * std::acos(-1.0) / 180.0;
+            const double mix    = smooth((elapsed - (j < 10 ? 0.198 : 0.0)) / 0.16);
+            const double bound  = 16.0 * std::acos(-1.0) / 180.0;
             const double target = std::clamp(anchor[j] + mix * (goal[j] - anchor[j]), lower[j], upper[j]);
             previous_target[j] += std::clamp(target - previous_target[j], -bound, bound);
         }
@@ -224,8 +192,6 @@ namespace module::skill {
             }
             log<INFO>("Getting up (policy)...");
             first_forward_tick = true;
-            bracing            = true;
-            settling           = false;
             last_action.fill(0.0f);
             was_upright = false;
             // Make sure other policy skills yield the low-level channel until we finish
@@ -238,7 +204,7 @@ namespace module::skill {
         // 50 Hz inference loop, matching the training control rate (ctrl_dt = 0.02 s)
         on<Provide<GetUpTask>, Every<50, Per<std::chrono::seconds>>, With<RawSensors>, Single, Sync<SimK1GetUp>>().then(
             [this](const GetUpTask& task, const RunReason& reason, const RawSensors& raw) {
-                if (task.forward_brace && reason != RunReason::OTHER_TRIGGER) {
+                if (task.face_down && reason != RunReason::OTHER_TRIGGER) {
                     emit<Task>(std::make_unique<Continue>());
                     return;
                 }
@@ -285,7 +251,7 @@ namespace module::skill {
                 }
 
                 // --- inference ---
-                const bool forward = task.forward_brace && forward_model;
+                const bool forward = task.face_down && forward_model;
                 Joints targets{};
                 if (forward) {
                     Joints q{}, dq{};
@@ -293,12 +259,7 @@ namespace module::skill {
                         q[j]  = servos[j]->present_position;
                         dq[j] = servos[j]->present_velocity;
                     }
-                    targets = forward_targets(q,
-                                              dq,
-                                              grav,
-                                              raw.gyroscope.cast<double>(),
-                                              raw.accelerometer.norm(),
-                                              NUClear::clock::now());
+                    targets = forward_targets(q, dq, grav, raw.gyroscope.cast<double>(), NUClear::clock::now());
                 }
                 else {
                     const std::vector<float> action = policy->infer(std::vector<float>(obs.begin(), obs.end()));
