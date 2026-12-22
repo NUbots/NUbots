@@ -51,6 +51,9 @@ namespace module::vision {
         /// @brief Whether the model backend initialised successfully
         bool model_loaded = false;
 
+        /// @brief Inference, disabled while NUSim's ground truth is on
+        ReactionHandle main_loop;
+
         /// @brief Object struct for storing name and colour
         struct Object {
             /// @brief Class name
