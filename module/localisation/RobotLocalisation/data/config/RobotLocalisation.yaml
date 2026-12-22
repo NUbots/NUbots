@@ -46,8 +46,8 @@ max_track_age: 3.0
 merge_distance: 0.5
 
 # Maximum number of non-teammate tracks. Keeps the tracks with the most vision updates. 0 disables the limit
-# (set it to the number of opponents on the field). 4: an HSL team fields at most four players
-max_robot_tracks: 4
+# (set it to the number of opponents on the field to enable)
+max_robot_tracks: 0
 
 # Teammates only: a teammate seen as out of the camera view is kept; one in view that is not detected is removed
 # after this many consecutive misses
