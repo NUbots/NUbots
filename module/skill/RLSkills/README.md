@@ -129,8 +129,9 @@ follow the walk blends in from the measured pose over `handoff_blend`.
 Within `handover_window` of the other policy's last targets, the walk and the ball skills continue from them with no
 blend: the new policy's previous action is `(last target - its default) / its scale`, and the ball skills' history
 starts from the current step (mjlab `CONTROLLER_INTERFACE.md` section 4). Switching between ball skills (changing the
-task's type) keeps the history and the previous action. The trained and tested hand-overs are walk → receive /
-first touch / first-time pass, receive → dribble (ball still, within 0.2 m), dribble → kick / air shot, and standing
+task's type, or another task taking over within the window, such as from the dribble planner's to a kick) keeps the
+history and the previous action. The trained and tested hand-overs are walk → receive /
+first touch / first-time pass, receive → dribble (ball still, within 0.2 m), walk → dribble (ball still, 0.45 to 1.1 m ahead), dribble → kick / air shot, and standing
 → kick. After a kick the robot stands and does not chase the ball.
 
 ## Logging

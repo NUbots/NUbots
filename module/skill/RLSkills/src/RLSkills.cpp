@@ -213,10 +213,26 @@ namespace module::skill {
             }
             const ball_skill::Policy& policy = **loaded;
 
+            ball_kind = -1;
+
+            // Straight on from a ball skill, asked for by another task (the dribble planner's, say): the policies were
+            // trained to follow each other with the history and the previous action kept, so carry on with both. The
+            // walk may have stepped once in between, in which case the previous action is its target.
+            if (NUClear::clock::now() - ball_last_step < handover_window) {
+                if (handing_over_from(TargetSource::WALK)) {
+                    for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
+                        ball_last_action[j] =
+                            k1::to_action(last_target[j], policy.default_pose[j], policy.action_scale[j]);
+                    }
+                }
+                log<INFO>("Ball skill carrying on from the last");
+                request_custom_mode();
+                return;
+            }
+
             ball_history.reset();
             ball_since = NUClear::clock::now();
             ball_tick  = 0;
-            ball_kind  = -1;
 
             // Straight on from the walk: no blend, and the previous action is the target the walk last sent, in the
             // ball skills' convention (mjlab CONTROLLER_INTERFACE.md section 4). Every ball skill shares one
@@ -269,8 +285,9 @@ namespace module::skill {
                 if (stability == Stability::FALLEN) {
                     ball_history.reset();
                     ball_last_action.fill(0.0f);
-                    ball_blend = true;
-                    ball_since = NUClear::clock::now();
+                    ball_blend     = true;
+                    ball_since     = NUClear::clock::now();
+                    ball_last_step = {};
                     return;
                 }
                 if (last_mode != static_cast<int>(message::booster::K1Mode::CUSTOM)
@@ -315,6 +332,7 @@ namespace module::skill {
                     obs.insert(obs.end(), track.begin(), track.end());
                 }
                 ball_last_action = policy.infer(obs);
+                ball_last_step   = now;
 
                 std::array<double, JOINT_COUNT> target{};
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {

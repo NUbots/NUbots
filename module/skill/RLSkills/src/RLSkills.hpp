@@ -105,6 +105,8 @@ namespace module::skill {
         int ball_kind = -1;
         /// When the current ball-skill task started, and whether it blends in from the measured pose
         NUClear::clock::time_point ball_since{};
+        /// When a ball skill last stepped: one starting soon after carries on with its history
+        NUClear::clock::time_point ball_last_step{};
         bool ball_blend = false;
         /// Ball-skill tick counter, for the trace
         std::uint64_t ball_tick = 0;
