@@ -80,6 +80,8 @@ give the other team (`decide`):
   it, the robot kicks it clear, up the field and past them, without turning with it first to aim a pass.
 - **A ball by a line**: within `approach.line_distance` of a line the robot goes round to the outside of the ball and
   plays it back in, unless an opponent is at it.
+- **Cutting off**: behind an opponent that has the ball, the robot goes to a point between the ball and our goal
+  (`approach.cut_off_lead`), rather than chase it.
 - **A contested ball**: with an opponent within `approach.opponent_distance` of it, the robot comes at the ball from the
   other side, rather than into them.
 - **One robot on the ball**: a robot dribbling or kicking says so over the team message (`PlayBallState.has_ball`).

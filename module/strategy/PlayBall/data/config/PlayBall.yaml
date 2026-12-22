@@ -18,6 +18,9 @@ approach:
   # (unless an opponent is at it), so it isn't pushed out
   line_weight: 2.0
   line_distance: 0.8
+  # When an opponent has the ball and we are on the wrong side of it, go between the ball and our goal, this far ahead of
+  # the ball per metre we are from it, as it can't be caught from behind (0: always straight at the ball)
+  cut_off_lead: 1.0
   pickup_distance: 0.7 # m
   pickup_cone: 0.35 # rad off the heading
   pickup_max_ball_speed: 0.7 # m/s

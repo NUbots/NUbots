@@ -85,6 +85,7 @@ namespace module::strategy {
             c.approach_opponent_distance = a["opponent_distance"].as<double>();
             c.approach_line_weight       = a["line_weight"].as<double>();
             c.approach_line_distance     = a["line_distance"].as<double>();
+            c.cut_off_lead               = a["cut_off_lead"].as<double>();
             c.pickup_distance            = a["pickup_distance"].as<double>();
             c.pickup_cone                = a["pickup_cone"].as<double>();
             c.pickup_max_ball_speed      = a["pickup_max_ball_speed"].as<double>();

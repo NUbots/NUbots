@@ -133,6 +133,7 @@ namespace {
                                  P(approach_opponent_distance),
                                  P(approach_line_weight),
                                  P(approach_line_distance),
+                                 P(cut_off_lead),
                                  P(own_goal_spread),
                                  P(clear_distance),
                                  P(clear_pressure),

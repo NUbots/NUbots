@@ -126,6 +126,9 @@ namespace module::strategy::play_ball {
         /// facing back in, so it isn't pushed out
         double approach_line_weight   = 2.0;
         double approach_line_distance = 0.8;
+        /// An opponent taking the ball towards our goal can't be caught from behind: go to a point between the ball and
+        /// our goal, this far ahead of the ball per metre we are from it. 0: always straight at the ball
+        double cut_off_lead = 1.0;
         /// Walking up to a still or slow ball hands over to the dribble once it is this close, in front and inside this
         /// cone: the states the dribble was trained to take over from the walk in
         double pickup_distance       = 0.7;
@@ -785,6 +788,28 @@ namespace module::strategy::play_ball {
             return false;
         }
 
+        /// Where to get in the way of an opponent that has the ball when we are on the wrong side of it, or
+        /// std::nullopt if none has, we are between it and our goal already, or it is far from our goal
+        [[nodiscard]] std::optional<Vec2> cut_off(const World& w) const {
+            const Vec2 out     = Vec2(w.field_length / 2.0, 0.0) - w.ball;
+            const double d     = w.ball_distance();
+            const double reach = out.norm();
+            const bool theirs  = std::any_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
+                const double od = (o - w.ball).norm();
+                return od < cfg.approach_opponent_distance && od < d;
+            });
+            if (cfg.cut_off_lead <= 0.0 || !theirs || reach < 1e-3 || w.ball.x() < -w.field_length / 6.0) {
+                return std::nullopt;
+            }
+            const Vec2 u               = out / reach;
+            constexpr double GOAL_SIDE = 0.3;  // m
+            constexpr double NEAREST   = 0.6;  // m
+            if ((w.robot - w.ball).dot(u) > GOAL_SIDE) {
+                return std::nullopt;
+            }
+            return Vec2(w.ball + u * std::min(std::max(cfg.cut_off_lead * d, NEAREST), reach / 2.0));
+        }
+
         /// Which way is back onto the field from a ball near a line: 0 further than approach_line_distance from them
         /// all, growing to 1 at a line. The goal we attack doesn't count: over that line is where it should go.
         [[nodiscard]] Vec2 inward(const World& w) const {
@@ -1246,6 +1271,12 @@ namespace module::strategy::play_ball {
                         out.walk_position = *meet;
                         out.walk_heading  = bearing(-w.ball_vel);
                         out.intercepting  = true;
+                        break;
+                    }
+                    // Behind an opponent running at our goal with it: get in its way, rather than chase it
+                    if (const auto between = cut_off(w)) {
+                        out.walk_position = *between;
+                        out.walk_heading  = bearing(w.ball - w.robot);
                         break;
                     }
                     // Come at the ball from between the robot's direction and the goal's, so the dribble starts

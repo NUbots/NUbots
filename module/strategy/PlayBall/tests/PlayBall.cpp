@@ -333,6 +333,25 @@ TEST_CASE("A restart's pass is dropped if the restart ends and it won't get ther
     }
 }
 
+TEST_CASE("Behind an opponent with the ball, the robot gets between it and our goal", "[PlayBall]") {
+    Logic logic;
+    // The opponent brings it at our goal (+x), us a metre behind
+    World w          = world_with_ball(Vec2(1.8, 0.5), 0.0, Vec2(3.0, 0.5), Vec2(0.6, 0.0));
+    w.opponents      = {Vec2(2.7, 0.5)};
+    const Decision d = logic.tick(w, 0.04);
+    REQUIRE(d.phase == Phase::APPROACH);
+    REQUIRE(d.walk_position.x() > w.ball.x() + 0.5);
+    REQUIRE(d.walk_position.x() < 7.0);
+
+    // On our goal's side of it already, or with nobody on the ball: to the ball
+    World between = w;
+    between.robot = Vec2(4.5, 0.4);
+    REQUIRE_FALSE(logic.cut_off(between).has_value());
+    World loose     = w;
+    loose.opponents = {};
+    REQUIRE_FALSE(logic.cut_off(loose).has_value());
+}
+
 TEST_CASE("At our kick-off the ball is passed, even sideways, and never shot", "[PlayBall]") {
     Logic logic;
     // On the centre spot facing the goal, a teammate out to the side and level with the ball
