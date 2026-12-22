@@ -65,6 +65,7 @@ namespace module::strategy {
             cfg.stop_threshold       = config["stop_threshold"].as<double>();
             cfg.stopped_threshold    = config["stopped_threshold"].as<double>();
             cfg.field_border         = config["field_border"].as<double>();
+            cfg.beside_ball          = config["beside_ball"].as<double>();
             cfg.make_way_distance    = config["make_way_distance"].as<double>();
             cfg.hold_ground_distance = config["hold_ground_distance"].as<double>();
             cfg.ball_margin          = config["keep_out"]["ball_margin"].as<double>();
@@ -179,6 +180,23 @@ namespace module::strategy {
                 }
                 else {
                     clearing = false;
+                }
+
+                // Over the line, and not to play a ball on it: come back in before anything else, as being out is a
+                // penalty
+                if (fd && !walking_on && !(game_state && game_state->self.goalie)) {
+                    const auto& d              = fd->dimensions;
+                    const Eigen::Vector2d rRFf = (field.Hfw * sensors.Hrw.inverse().translation()).head<2>();
+                    std::optional<Eigen::Vector2d> rBFf{};
+                    if (ball) {
+                        rBFf = (field.Hfw * ball->rBWw).head<2>();
+                    }
+                    const bool playing_it = !their_restart && rBFf && (rRFf - *rBFf).norm() < cfg.beside_ball;
+                    if (const auto in = keep_out::come_in(rRFf, rBFf, d.field_length, d.field_width);
+                        in && !playing_it) {
+                        detour                      = true;
+                        Hfd.translation().head<2>() = *in;
+                    }
                 }
 
                 // Transform from desired field position into robot space

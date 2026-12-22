@@ -78,7 +78,8 @@ give the other team (`decide`):
   the HSL rules. From a kick-off or indirect restart the ball is passed straight away: the kicker
   walks up behind the ball lined up on the teammate at least `restart.min_distance` away that it is likeliest to reach,
   tells it of the pass once within `restart.announce_distance` of the ball, stands, and kicks once the receiver says it
-  is ready (or after `aim.ready_timeout`). Failing that (or from
+  is ready (or after `aim.ready_timeout`). After `restart.max_wait` more it steps in closer and
+  kicks from as far off its line as the policy can, rather than wait to be lined up exactly. Failing that (or from
   a direct restart) the ball is held (at most `restart.max_wait`, inside the 5 s ball-holding limit) until a teammate
   is at least `restart.min_distance` away, then passed to the nearest one, aimed as any pass is. A goal cannot be scored
   directly from a kick-off or throw-in; from a corner, goal kick or direct free kick a shot worth `decide.shot_take`

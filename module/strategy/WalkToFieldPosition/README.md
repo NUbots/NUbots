@@ -4,7 +4,9 @@
 
 Walks to the field position using localisation information.
 
-Positions are kept on the field, so the robot never follows a ball that has gone out or waits outside the lines. Only beside a ball on the line that we may play can they be up to `field_border` outside, to stand behind it.
+Positions are kept on the field, so the robot never follows a ball that has gone out or waits outside the lines. Only beside a ball on the line that we may play can they be up to `field_border` outside, to stand behind it. A
+robot that is over a line for any other reason comes back in before it goes anywhere else, past the side of a ball that is
+in its way.
 
 While the opponents take a free kick, throw-in, corner, goal kick or penalty, the rules keep us a centre circle's radius
 from the ball. The position is then moved to the nearest legal one, and the robot walks around the ball to get there. It

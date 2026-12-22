@@ -169,6 +169,39 @@ namespace module::strategy::keep_out {
         return z.ball + distance * Eigen::Vector2d(std::cos(angle), std::sin(angle));
     }
 
+    /// @brief Where a robot that is outside the lines walks to come back in, or std::nullopt if it is on the field:
+    /// straight in, but from behind a ball by the line, sideways past it first, so as not to walk through it
+    /// @param ball The ball, if it is known
+    inline std::optional<Eigen::Vector2d> come_in(const Eigen::Vector2d& robot,
+                                                  const std::optional<Eigen::Vector2d>& ball,
+                                                  double field_length,
+                                                  double field_width) {
+        constexpr double OUT    = 0.05;  // (m) over the line before it counts
+        constexpr double INSIDE = 0.4;   // (m) how far in to come
+        constexpr double PAST   = 0.6;   // (m) how far to the side of the ball to come in
+        const Eigen::Vector2d half(field_length / 2.0, field_width / 2.0);
+        if (on_field(robot, field_length, field_width, OUT) == robot) {
+            return std::nullopt;
+        }
+        Eigen::Vector2d in = on_field(robot, field_length, field_width, -INSIDE);
+        if (ball && (robot - *ball).norm() < 2.0 * PAST) {
+            // Which line it is over, and which way along it to go: the side we are on, or away from a corner
+            const int over  = std::abs(robot.y()) - half.y() > std::abs(robot.x()) - half.x() ? 1 : 0;
+            const int along = 1 - over;
+            const double by = robot[along] - (*ball)[along];
+            double side     = by < 0.0 ? -1.0 : 1.0;
+            if (std::abs((*ball)[along] + side * PAST) > half[along] - INSIDE) {
+                side = (*ball)[along] > 0.0 ? -1.0 : 1.0;
+            }
+            // (a little further than it has to be, to be past it before turning in)
+            in[along] = (*ball)[along] + side * std::max(PAST, side * by);
+            if (side * by < PAST - 0.15) {
+                in[over] = robot[over];
+            }
+        }
+        return in;
+    }
+
 }  // namespace module::strategy::keep_out
 
 #endif  // MODULE_STRATEGY_WALKTOFIELDPOSITION_KEEP_OUT_HPP

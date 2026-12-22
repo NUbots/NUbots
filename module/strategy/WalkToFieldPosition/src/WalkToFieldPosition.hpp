@@ -43,6 +43,8 @@ namespace module::strategy {
             double stopped_threshold = 0.0;
             /// @brief How far outside the field's lines a target may be (m)
             double field_border = 0.0;
+            /// @brief A robot over a line comes straight back in, unless it is this near a ball it may play (m)
+            double beside_ball = 0.0;
             /// @brief Standing at a target, a robot nearer than this is made way for (m)
             double make_way_distance = 0.0;
             /// @brief ...unless the ball is nearer than this (m)

@@ -1255,25 +1255,30 @@ namespace module::strategy::play_ball {
                         }
                         break;
                     }
-                    restart_mate = direct_restart_target(w);
+                    restart_mate    = direct_restart_target(w);
+                    restart_patient = false;
                     if (restart_mate != 0) {
                         const auto mate = std::find_if(w.teammates.begin(), w.teammates.end(), [&](const Teammate& t) {
                             return t.id == restart_mate;
                         });
                         const Vec2 d    = mate->position - w.ball;
-                        const bool lined =
-                            std::abs(wrap(bearing(d) - w.yaw)) < cfg.restart_max_angle + 0.5 * cfg.aim_tolerance;
+                        // Waited long enough: a robot that has settled a little too far from the ball, or a little too
+                        // far off its line, kicks from as wide as the policy can rather than stand there
+                        restart_patient  = restart_time > cfg.ready_timeout + cfg.restart_max_wait;
+                        const double off = std::abs(wrap(bearing(d) - w.yaw));
+                        const bool lined = off < (restart_patient ? cfg.kick_max_angle
+                                                                  : cfg.restart_max_angle + 0.5 * cfg.aim_tolerance);
                         // With nobody in range, someone is waited for first
                         const bool ready = in_range(w, *mate)
                                                ? mate->ready_for == w.self_id || restart_time > cfg.ready_timeout
-                                               : restart_time > cfg.ready_timeout + cfg.restart_max_wait;
+                                               : restart_patient;
                         // The kick was trained from standing or from a dribble, not from the walk: stop at the ball
                         // first, which can be done while the receiver gets ready
                         const bool at_ball =
                             lined && kickable(w) && std::abs(bearing(w.ball_local())) < cfg.kick_stand_cone;
                         stand_time = at_ball ? stand_time + dt : 0.0;
                         const bool strike_it =
-                            std::abs(wrap(bearing(d) - w.yaw)) < cfg.restart_max_angle && strikeable(w);
+                            off < (restart_patient ? cfg.strike_max_angle : cfg.restart_max_angle) && strikeable(w);
                         if (ready && ((at_ball && stand_time >= cfg.kick_stand_time) || strike_it)) {
                             Choice c{};
                             c.kind        = Choice::Kind::PASS;
@@ -1653,10 +1658,13 @@ namespace module::strategy::play_ball {
                                                           -cfg.restart_max_angle,
                                                           cfg.restart_max_angle);
                             const double face = wrap(bearing(u) + off);
-                            out.walk_position = stand_time > 0.0
-                                                    ? w.robot
-                                                    : round_ball(w, w.ball - cfg.approach_offset * heading(face));
-                            out.walk_heading  = stand_time > 0.0 ? w.yaw : face;
+                            out.walk_position =
+                                stand_time > 0.0
+                                    ? w.robot
+                                    : round_ball(
+                                        w,
+                                        w.ball - (restart_patient ? 0.5 : 1.0) * cfg.approach_offset * heading(face));
+                            out.walk_heading = stand_time > 0.0 ? w.yaw : face;
                             const bool announce =
                                 in_range(w, *mate) && w.ball_distance() < cfg.restart_announce_distance;
                             out.pass_target = announce ? restart_mate : 0;
@@ -1861,7 +1869,9 @@ namespace module::strategy::play_ball {
         /// APPROACH: the teammate our restart will be passed straight to (0: none), and how long the restart has
         /// been on
         unsigned int restart_mate = 0;
-        double restart_time       = 0.0;
+        /// ...and it has been waited to line up on it for long enough
+        bool restart_patient = false;
+        double restart_time  = 0.0;
         /// APPROACH: where in the goal our penalty is aimed
         std::optional<Vec2> penalty_aim{};
         /// How long it has been turning to face the ball for an announced pass

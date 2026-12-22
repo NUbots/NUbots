@@ -444,6 +444,23 @@ TEST_CASE("A ball at our feet is left to an opponent that is on it, and taken on
     REQUIRE(run(logic, w, 1.0).phase == Phase::DRIBBLE);
 }
 
+TEST_CASE("A throw-in is still taken by a robot that has settled off its line", "[PlayBall]") {
+    Logic logic;
+    // Too far off the line to the receiver to kick at first, and not getting any nearer it
+    World w                 = world_with_ball(Vec2(0.35, 0.0), M_PI, Vec2(0, 0));
+    w.restart               = World::Restart::INDIRECT;
+    w.teammates             = {Teammate{}};
+    w.teammates[0].id       = 3;
+    w.teammates[0].position = Vec2(-1.5, 3.0);
+    REQUIRE(run(logic, w, 2.0).phase == Phase::APPROACH);
+    double kicked = 2.0;
+    while (kicked < 20.0 && logic.tick(w, 0.04).phase != Phase::KICK) {
+        kicked += 0.04;
+    }
+    const Config cfg;
+    REQUIRE(kicked == Approx(cfg.ready_timeout + cfg.restart_max_wait).margin(1.0));
+}
+
 TEST_CASE("At our kick-off the ball is passed, even sideways, and never shot", "[PlayBall]") {
     Logic logic;
     // On the centre spot facing the goal, a teammate out to the side and level with the ball

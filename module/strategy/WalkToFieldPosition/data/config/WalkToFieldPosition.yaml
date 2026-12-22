@@ -7,6 +7,8 @@ stopped_threshold: 0.4
 # Targets off the field are brought back to the lines, as leaving the field is a penalty. Only beside a ball on the line
 # that we may play can they be this far outside (m), to stand behind it at a throw-in or corner
 field_border: 0.6
+# A robot over a line comes back in before anything else, unless it is this near a ball it may play (m)
+beside_ball: 1.0
 
 # Standing at a target, a robot nearer than this (m, between centres) is made way for,
 # unless the ball is nearer than hold_ground_distance (m): then the robot stays in the way
