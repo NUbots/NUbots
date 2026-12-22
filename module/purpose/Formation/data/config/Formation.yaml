@@ -1,3 +1,13 @@
+# Controls the minimum log level that NUClear log will display
+log_level: INFO
+
+# Overrides WalkToFieldPosition's stop/stopped thresholds (metres) for Formation only, so this robot is
+# considered "arrived" sooner than other purposes would be. stop_threshold also gates when Formation
+# starts looking at the ball.
+stop_threshold: 0.3
+stopped_threshold: 0.6
+
+# The formation itself: a slot per player for each mode. Keep the settings above when replacing it.
 version: 1
 meta:
   name: Normal play 5 scalable

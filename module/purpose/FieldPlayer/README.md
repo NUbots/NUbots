@@ -10,7 +10,7 @@ The FieldPlayer will find the ball if it can't see it, and it will look at the b
 
 The closest robot to the ball will become an Attack player.
 
-The closest robot to our own goal that isn't an Attack player will Defend. Any other player will Support.
+The closest robot to our own goal that isn't an Attack player will Defend. Any other player takes their place in the Formation.
 
 If it's the other team's kick off and the kick off time isn't up and ball hasn't moved enough yet, the robot will wait.
 
@@ -39,7 +39,7 @@ Use this module by including it in the role and emitting a `message::purpose::Fi
 - `message::strategy::Attack` tells the robot to act as the attacking player.
 - `message::strategy::ReadyAttack` tells the robot to get ready to attack, but something is preventing it from actually attacking (penalty positioning, kick off).
 - `message::strategy::Defend` tells the robot to hang back near the goals to defend.
-- `message::strategy::Support` tells the robot it's not the attacking or defending player, it should instead act as support.
+- `message::purpose::Formation` tells the robot it's not the attacking or defending player, it should instead take its place in the formation.
 - `message::strategy::WalkToFieldPosition` task to walk to the calculated ready position.
 
 ## Dependencies

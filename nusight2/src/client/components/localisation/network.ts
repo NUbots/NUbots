@@ -7,7 +7,7 @@ import { Field } from "@proto/message/localisation/Field";
 import { Robots as LocalisationRobots } from "@proto/message/localisation/Robot";
 import { CompressedImage } from "@proto/message/output/CompressedImage";
 import { WalkToDebug } from "@proto/message/planning/WalkPath";
-import { SupportPosition } from "@proto/message/purpose/Player";
+import { FormationPosition } from "@proto/message/purpose/Player";
 import { Purpose, SoccerPositionFromEnum } from "@proto/message/purpose/Purpose";
 import { TimeToBall } from "@proto/message/strategy/TimeToBall";
 import { FieldDescription, IFieldDescription } from "@proto/message/support/FieldDescription";
@@ -53,7 +53,7 @@ export class LocalisationNetwork {
     this.network.on(WalkToDebug, this.onWalkToDebug);
     this.network.on(FieldIntersections, this.onFieldIntersections);
     this.network.on(Purpose, this.onPurpose);
-    this.network.on(SupportPosition, this.onSupportPosition);
+    this.network.on(FormationPosition, this.onFormationPosition);
     this.network.on(TimeToBall, this.onTimeToBall);
     this.network.on(RoboCup, this.onTeamCommunication);
     this.network.on(WalkState, this.onWalkState);
@@ -214,10 +214,10 @@ export class LocalisationNetwork {
   }
 
   @action.bound
-  private onSupportPosition(robotModel: RobotModel, supportPosition: SupportPosition) {
+  private onFormationPosition(robotModel: RobotModel, formationPosition: FormationPosition) {
     const robot = LocalisationRobotModel.of(robotModel);
 
-    robot.desiredSupportPosition = Vector2.from(supportPosition.position);
+    robot.desiredFormationPosition = Vector2.from(formationPosition.position);
   }
 
   @action.bound

@@ -58,7 +58,7 @@ namespace module::purpose {
             /// @brief The offset to the center circle for the ready position.
             /// Avoids being in the center circle during another team's kickoff
             double center_circle_offset = 0.0;
-            /// @brief Player IDs that have a formation slot per mode, used to check if Support can handle READY
+            /// @brief Player IDs that have a formation slot per mode, used to check if Formation can handle READY
             std::map<std::string, std::set<int>> formation_player_ids{};
             /// @brief The maximum cost for a localisation to be considered valid
             double max_localisation_cost = 0.0;
@@ -68,8 +68,8 @@ namespace module::purpose {
             std::chrono::seconds localise_timeout{0};
         } cfg;
 
-        /// @brief Whether the last purpose decision was support, so switching to support is only logged once
-        bool supporting = false;
+        /// @brief Whether the last purpose decision was formation, so moving into formation is only logged once
+        bool in_formation = false;
 
         /// @brief When the robot started standing still and looking around to localise, unset when localised
         std::optional<NUClear::clock::time_point> look_around_start{};

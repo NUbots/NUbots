@@ -24,7 +24,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "Support.hpp"
+#include "Formation.hpp"
+
+#include <fmt/format.h>
 
 #include "extension/Behaviour.hpp"
 #include "extension/Configuration.hpp"
@@ -44,12 +46,12 @@ namespace module::purpose {
 
     using extension::Configuration;
 
-    using SupportMsg = message::purpose::Support;
+    using FormationMsg = message::purpose::Formation;
 
     using message::input::GameState;
     using message::localisation::Ball;
     using message::localisation::Field;
-    using message::purpose::SupportPosition;
+    using message::purpose::FormationPosition;
     using message::strategy::LookAtBall;
     using message::strategy::WalkToFieldPosition;
     using message::support::FieldDescription;
@@ -57,17 +59,14 @@ namespace module::purpose {
 
     using utility::math::euler::pos_rpy_to_transform;
 
-    Support::Support(std::unique_ptr<NUClear::Environment> environment) : BehaviourReactor(std::move(environment)) {
-
-        on<Configuration>("Support.yaml").then([this](const Configuration& config) {
-            // Use configuration here from file Support.yaml
-            this->log_level       = config["log_level"].as<NUClear::LogLevel>();
-            cfg.stop_threshold    = config["stop_threshold"].as<double>();
-            cfg.stopped_threshold = config["stopped_threshold"].as<double>();
-        });
+    Formation::Formation(std::unique_ptr<NUClear::Environment> environment) : BehaviourReactor(std::move(environment)) {
 
         on<Configuration, With<FieldDescription>>("Formation.yaml")
             .then([this](const Configuration& config, const FieldDescription& fd) {
+                this->log_level       = config["log_level"].as<NUClear::LogLevel>();
+                cfg.stop_threshold    = config["stop_threshold"].as<double>();
+                cfg.stopped_threshold = config["stopped_threshold"].as<double>();
+
                 // Resolves a YAML coord node: scalar, { field, scale }, or { position[, offset] }
                 auto resolve = [&fd](const YAML::Node& n) -> double {
                     if (n.IsScalar())
@@ -144,7 +143,7 @@ namespace module::purpose {
                 }
             });
 
-        on<Provide<SupportMsg>,
+        on<Provide<FormationMsg>,
            Optional<With<Ball>>,
            With<Field>,
            With<GameState>,
@@ -155,7 +154,7 @@ namespace module::purpose {
                          const GameState& game_state,
                          const GlobalConfig& global_config,
                          const FieldDescription& fd) {
-                auto position = calculate_support_position(ball, field, game_state, global_config, fd);
+                auto position = calculate_formation_position(ball, field, game_state, global_config, fd);
                 if (!position)
                     return;  // no slot for this robot (or config not yet loaded)
 
@@ -176,9 +175,9 @@ namespace module::purpose {
                 emit<Task>(std::make_unique<LookAtBall>());
             });
 
-        // Continuously compute and emit what this robot's support position would be right now, even when
-        // it isn't currently assigned the Support purpose - lets NUsight show a live "what if" preview
-        // regardless of which robot is actually supporting.
+        // Continuously compute and emit what this robot's formation position would be right now, even when
+        // it isn't currently assigned the Formation purpose - lets NUsight show a live "what if" preview
+        // regardless of which robots are actually in formation.
         on<Every<10, Per<std::chrono::seconds>>,
            Optional<With<Ball>>,
            With<Field>,
@@ -190,24 +189,24 @@ namespace module::purpose {
                          const GameState& game_state,
                          const GlobalConfig& global_config,
                          const FieldDescription& fd) {
-                auto position = calculate_support_position(ball, field, game_state, global_config, fd);
+                auto position = calculate_formation_position(ball, field, game_state, global_config, fd);
                 if (!position)
                     return;  // no slot for this robot (or config not yet loaded)
 
-                log<TRACE>(fmt::format("Computed support position: x = {}, y = {}", position->x(), position->y()));
+                log<TRACE>(fmt::format("Computed formation position: x = {}, y = {}", position->x(), position->y()));
 
-                auto support_position       = std::make_unique<SupportPosition>();
-                support_position->player_id = global_config.player_id;
-                support_position->position  = position->head<2>();
-                emit(support_position);
+                auto formation_position       = std::make_unique<FormationPosition>();
+                formation_position->player_id = global_config.player_id;
+                formation_position->position  = position->head<2>();
+                emit(formation_position);
             });
     }
 
-    std::optional<Eigen::Vector3d> Support::calculate_support_position(const std::shared_ptr<const Ball>& ball,
-                                                                       const Field& field,
-                                                                       const GameState& game_state,
-                                                                       const GlobalConfig& global_config,
-                                                                       const FieldDescription& fd) const {
+    std::optional<Eigen::Vector3d> Formation::calculate_formation_position(const std::shared_ptr<const Ball>& ball,
+                                                                           const Field& field,
+                                                                           const GameState& game_state,
+                                                                           const GlobalConfig& global_config,
+                                                                           const FieldDescription& fd) const {
         // Select the formation mode matching the current set play, with the kicking team
         // (our_kick_off tracks the GameController's kicking_team) picking the us/them variant
         const std::string suffix = game_state.our_kick_off ? "_us" : "_them";
@@ -254,7 +253,7 @@ namespace module::purpose {
         return position;
     }
 
-    auto Support::find_slot(const std::string& mode_name, int player_id) const -> const RobotSlot* {
+    auto Formation::find_slot(const std::string& mode_name, int player_id) const -> const RobotSlot* {
         // Select the requested formation mode, falling back to normal_play when it is not defined
         auto mode_it = cfg.modes.find(mode_name);
         if (mode_it == cfg.modes.end())

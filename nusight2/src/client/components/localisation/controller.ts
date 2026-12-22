@@ -367,8 +367,8 @@ export class LocalisationController {
   };
 
   @action
-  toggleSupportPositionVisibility = (model: LocalisationModel) => {
-    model.supportPositionVisible = !model.supportPositionVisible;
+  toggleFormationPositionVisibility = (model: LocalisationModel) => {
+    model.formationPositionVisible = !model.formationPositionVisible;
   };
 
   @action
