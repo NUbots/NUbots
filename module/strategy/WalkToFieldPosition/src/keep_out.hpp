@@ -108,6 +108,22 @@ namespace module::strategy::keep_out {
         return p.cwiseMax(-half).cwiseMin(half);
     }
 
+    /// @brief Where to walk to from a touchline when the teams walk on: straight in until entry inside it, and only
+    /// then to the target, so robots that line up beside each other don't cross in front of one another
+    /// @param entry How far inside the touchline a robot goes before it turns off (m)
+    inline Eigen::Vector2d walk_on(const Eigen::Vector2d& robot,
+                                   const Eigen::Vector2d& target,
+                                   double field_width,
+                                   double entry) {
+        // (aimed at further in than where it turns off, so it doesn't slow down to stop there)
+        constexpr double BEYOND = 0.5;
+        const double turn_off   = field_width / 2.0 - entry;
+        if (std::abs(robot.y()) <= turn_off) {
+            return target;
+        }
+        return {robot.x(), std::copysign(turn_off - BEYOND, robot.y())};
+    }
+
     /// @brief How far outside the lines a target may be: border when it is beside a ball that is on the field, to stand
     /// behind it at a throw-in or corner. Any other target off the field is brought back inside the lines (negative),
     /// as leaving the field is a penalty and a robot sent to stand on the line wobbles over it. Those on the field are

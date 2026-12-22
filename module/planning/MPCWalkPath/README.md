@@ -63,7 +63,7 @@ autodiff's Hessians recompute the trigonometry for every pair of variables).
 
 Other robots are led by their velocity (`avoidance.lead_time`) before the MPC sees them. Its clearance from them is soft,
 and the fallback has none, so the command is also slowed towards any robot it closes on, the more the closer it is
-(`avoidance`). A little speed is left when the target is beside the other robot, so a ball there can still be reached; any other robot straight in the way is stepped round.
+(`avoidance`). A little speed is left when the target is beside the other robot, so a ball there can still be reached; any other robot straight in the way is stepped round. Robots right beside us are not drifted into either.
 
 ## Usage
 

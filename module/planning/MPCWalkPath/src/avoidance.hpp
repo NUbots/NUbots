@@ -80,11 +80,14 @@ namespace module::planning::avoidance {
             const double closing          = velocity.dot(towards);
             const bool at_target          = (target - robot).norm() < beside;
             const double allowed          = std::max(at_target ? min_speed : 0.0, gain * (distance - stop_distance));
-            // Only for robots in the way: passing beside one is not closing on it for long
-            if (closing > allowed && closing > 0.5 * velocity.norm()) {
+            // Only for robots in the way: passing beside one is not closing on it for long. Unless it is right next to
+            // us, when two that walk the same way drift into each other
+            constexpr double NEXT_TO = 0.1;  // m beyond stop_distance
+            const bool in_the_way    = closing > 0.5 * velocity.norm();
+            if (closing > allowed && (in_the_way || distance < stop_distance + NEXT_TO)) {
                 velocity -= (closing - allowed) * towards;
                 const Eigen::Vector2d right(towards.y(), -towards.x());
-                if (!at_target && std::abs(velocity.dot(right)) < sidestep) {
+                if (in_the_way && !at_target && std::abs(velocity.dot(right)) < sidestep) {
                     velocity += (std::copysign(sidestep, velocity.dot(right) + 0.1) - velocity.dot(right)) * right;
                 }
             }

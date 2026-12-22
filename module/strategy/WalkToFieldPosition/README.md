@@ -11,6 +11,9 @@ from the ball. The position is then moved to the nearest legal one, and the robo
 also leaves our penalty area if the ball is in it, and the opponents' for their goal kick; the goalie goes to its goal
 line, where it may stand. As every role walks to its place through this module, the rule holds for all of them.
 
+When the teams walk on, robots go straight in from the touchline (`walk_on.entry`) before turning off to their places, and
+the goalie waits for the others to go first (`walk_on.goalie_wait`).
+
 ## Usage
 
 Add this module to walk to a position on the field.

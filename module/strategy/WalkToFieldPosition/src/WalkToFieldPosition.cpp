@@ -59,12 +59,15 @@ namespace module::strategy {
 
         on<Configuration>("WalkToFieldPosition.yaml").then([this](const Configuration& config) {
             // Use configuration here from file WalkToFieldPosition.yaml
-            this->log_level       = config["log_level"].as<NUClear::LogLevel>();
-            cfg.stop_threshold    = config["stop_threshold"].as<double>();
-            cfg.stopped_threshold = config["stopped_threshold"].as<double>();
-            cfg.field_border      = config["field_border"].as<double>();
-            cfg.ball_margin       = config["keep_out"]["ball_margin"].as<double>();
-            cfg.area_margin       = config["keep_out"]["area_margin"].as<double>();
+            this->log_level         = config["log_level"].as<NUClear::LogLevel>();
+            cfg.stop_threshold      = config["stop_threshold"].as<double>();
+            cfg.stopped_threshold   = config["stopped_threshold"].as<double>();
+            cfg.field_border        = config["field_border"].as<double>();
+            cfg.ball_margin         = config["keep_out"]["ball_margin"].as<double>();
+            cfg.area_margin         = config["keep_out"]["area_margin"].as<double>();
+            cfg.walk_on_entry       = config["walk_on"]["entry"].as<double>();
+            cfg.walk_on_goalie_wait = std::chrono::duration_cast<NUClear::clock::duration>(
+                std::chrono::duration<double>(config["walk_on"]["goalie_wait"].as<double>()));
         });
 
         on<Start<WalkToFieldPositionTask>>().then([this](const WalkToFieldPositionTask& walk_to_field_position) {
@@ -106,6 +109,31 @@ namespace module::strategy {
                         d.field_length,
                         d.field_width,
                         keep_out::border_at(rDFf, rBFf, d.field_length, d.field_width, cfg.field_border));
+                }
+                // Walking on from the touchlines: straight in first, the goalie after the others
+                const bool walking_on = fd && game_state && game_state->phase == GameState::Phase::READY;
+                if (!walking_on) {
+                    ready_since.reset();
+                }
+                else {
+                    if (!ready_since) {
+                        ready_since = NUClear::clock::now();
+                    }
+                    const Eigen::Vector2d rRFf = (field.Hfw * sensors.Hrw.inverse().translation()).head<2>();
+                    const double width         = fd->dimensions.field_width;
+                    if (game_state->self.goalie && std::abs(rRFf.y()) > width / 2.0
+                        && NUClear::clock::now() - *ready_since < cfg.walk_on_goalie_wait) {
+                        emit<Task>(std::make_unique<Walk>(Eigen::Vector3d::Zero()));
+                        return;
+                    }
+                    const Eigen::Vector2d rDFf = Hfd.translation().head<2>();
+                    const Eigen::Vector2d rPFf = keep_out::walk_on(rRFf, rDFf, width, cfg.walk_on_entry);
+                    if (rPFf != rDFf) {
+                        detour                      = true;
+                        Hfd.translation().head<2>() = rPFf;
+                        Hfd.linear() = Eigen::AngleAxisd(std::copysign(M_PI_2, -rRFf.y()), Eigen::Vector3d::UnitZ())
+                                           .toRotationMatrix();
+                    }
                 }
                 if (ball && fd && their_restart) {
                     const auto& d = fd->dimensions;

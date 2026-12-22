@@ -122,3 +122,10 @@ TEST_CASE("Only to stand behind a ball on the line may a robot be off the field"
     // On the field already, such as the goalie on its line for a penalty kick
     REQUIRE(border({7.0, 0.0}, std::nullopt) == 0.0);
 }
+
+TEST_CASE("Robots walk straight in from the touchline before they turn off", "[WalkToFieldPosition][KeepOut]") {
+    using module::strategy::keep_out::walk_on;
+    REQUIRE(walk_on({5.0, 4.8}, {1.2, 2.8}, 9.0, 1.0).isApprox(Eigen::Vector2d(5.0, 3.0)));
+    REQUIRE(walk_on({5.0, -4.8}, {1.2, -2.8}, 9.0, 1.0).isApprox(Eigen::Vector2d(5.0, -3.0)));
+    REQUIRE(walk_on({5.0, 3.4}, {1.2, 2.8}, 9.0, 1.0) == Eigen::Vector2d(1.2, 2.8));
+}

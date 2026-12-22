@@ -14,3 +14,9 @@ field_border: 0.6
 keep_out:
   ball_margin: 0.5
   area_margin: 0.3
+
+# As the teams walk on from the touchlines (ready), each robot goes straight in for entry before it turns off to its
+# place, the goalie goalie_wait after the others, so robots lined up beside each other don't walk into one another
+walk_on:
+  entry: 1.0 # m
+  goalie_wait: 4.0 # s

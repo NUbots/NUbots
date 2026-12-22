@@ -67,3 +67,15 @@ TEST_CASE("A robot in the way of somewhere else is not walked into, but stepped 
         limit_closing_speed({1.0, 0.3}, {{0.5, 0.0}}, Eigen::Vector2d(4.0, 0.0), 0.5, 1.5, 0.45, 1.0, 0.45);
     REQUIRE(left.y() == Approx(0.45));
 }
+
+TEST_CASE("Two robots walking the same way don't drift into each other", "[MPCWalkPath][Avoidance]") {
+    // Ahead and a little towards the one beside us
+    const Eigen::Vector2d v =
+        limit_closing_speed({1.0, 0.3}, {{0.0, 0.55}}, Eigen::Vector2d(4.0, 0.0), 0.5, 1.5, 0.45, 1.0, 0.45);
+    REQUIRE(v.x() == Approx(1.0));
+    REQUIRE(v.y() == Approx(0.075));
+    // Further off it is only passing
+    const Eigen::Vector2d past =
+        limit_closing_speed({1.0, 0.3}, {{0.0, 0.75}}, Eigen::Vector2d(4.0, 0.0), 0.5, 0.1, 0.45, 1.0, 0.45);
+    REQUIRE(past.y() == Approx(0.3));
+}
