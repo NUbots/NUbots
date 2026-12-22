@@ -211,6 +211,10 @@ namespace module::strategy::play_ball {
         double kick_stand_time     = 0.5;
         /// After a kick the robot stands this long (the kick policy finishes its swing and stands) before walking
         double kick_lockout = 1.2;
+        /// The kick policy takes its time over some strikes, so after the lockout it carries on until the ball is
+        /// kick_gone_distance (m) from the robot, for up to kick_timeout (s) in all. 0: only the lockout
+        double kick_gone_distance = 0.7;
+        double kick_timeout       = 3.0;
 
         /// Deciding: a shot good enough to take whatever else is on, the discount on what a pass and a dribble lead
         /// to (later is less certain), how much what losing the ball costs counts, how much better than the best
@@ -1225,9 +1229,15 @@ namespace module::strategy::play_ball {
                     break;
                 }
                 case Phase::KICK: {
-                    if (phase_time > cfg.kick_lockout) {
+                    if (!kick_from) {
+                        kick_from = w.ball;
+                    }
+                    constexpr double MOVED = 0.15;  // m
+                    kick_gone              = kick_gone || !w.ball_valid || w.ball_distance() > cfg.kick_gone_distance;
+                    if (phase_time > cfg.kick_lockout && (kick_gone || phase_time > cfg.kick_timeout)) {
                         if (kick_restart) {
-                            no_touch      = true;
+                            // Missed altogether, the restart is still ours to take
+                            no_touch      = !w.ball_valid || (w.ball - *kick_from).norm() > MOVED;
                             no_touch_time = 0.0;
                             kick_restart  = false;
                         }
@@ -1419,6 +1429,8 @@ namespace module::strategy::play_ball {
             facing_time = 0.0;
             incoming    = false;
             first_time  = false;
+            kick_from.reset();
+            kick_gone = false;
         }
 
         Config cfg;
@@ -1433,8 +1445,10 @@ namespace module::strategy::play_ball {
         double first_time_gone = 0.0;
         /// The direction being dribbled in, for stickiness
         std::optional<double> dribble_heading{};
-        /// The kick under way
+        /// The kick under way, and where the ball was when it started
         Choice kick_choice{};
+        std::optional<Vec2> kick_from{};
+        bool kick_gone = false;
         /// The receiver being aimed at (0: none), and for how long
         unsigned int aim_target = 0;
         double aim_time         = 0.0;

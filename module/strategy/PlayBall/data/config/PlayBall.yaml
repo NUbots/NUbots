@@ -106,6 +106,10 @@ kick:
   power_angle: 0.785 # rad
   off_heading_error: 0.5
   lockout: 1.2 # s
+  # After the lockout the kick carries on until the ball is gone_distance from the robot, for up to timeout in all: ended
+  # after 1.2 s, about half of the shots out of a dribble were cut off before they were struck, or only half struck
+  gone_distance: 0.7 # m
+  timeout: 3.0 # s
   max_ball_speed: 1.2 # m/s
   stand_cone: 0.4 # rad
   stand_time: 0.5 # s

@@ -116,9 +116,31 @@ TEST_CASE("A dribble in range of the goal ends in a shot at it", "[PlayBall]") {
     REQUIRE(d.shot);
     REQUIRE(d.command_field.norm() == Approx(logic.config().model.shot_speed));
     REQUIRE(d.command_field.x() < 0.0);
-    // The robot stands through the kick lockout, then walks again
+    // Not struck yet: the kick carries on past the lockout, but not for ever
+    REQUIRE(run(logic, w, logic.config().kick_lockout + 0.5).phase == Phase::KICK);
+    REQUIRE(run(logic, w, logic.config().kick_timeout - logic.time_in_phase() + 0.1).phase != Phase::KICK);
+}
+
+TEST_CASE("Once the ball has gone the kick is over after the lockout", "[PlayBall]") {
+    Logic logic;
+    World w = world_with_ball(Vec2(-4.0, 0), M_PI, Vec2(-4.2, 0));
+    run(logic, w, 1.5);
+    REQUIRE(logic.phase() == Phase::KICK);
+    w.ball = Vec2(-5.5, 0.0);
     REQUIRE(run(logic, w, logic.config().kick_lockout - logic.time_in_phase() - 0.1).phase == Phase::KICK);
     REQUIRE(logic.tick(w, 0.2).phase != Phase::KICK);
+}
+
+TEST_CASE("A restart kick that misses the ball altogether is taken again", "[PlayBall]") {
+    Logic logic;
+    World w   = world_with_ball(Vec2(0.2, 0), M_PI, Vec2(0.0, 0));
+    w.restart = World::Restart::INDIRECT;
+    w.teammates.push_back({4, Vec2(-1.5, 0.0)});
+    run(logic, w, 0.6);
+    REQUIRE(logic.phase() == Phase::KICK);
+    const Decision d = run(logic, w, logic.config().kick_timeout - logic.time_in_phase() + 0.1);
+    REQUIRE(d.phase == Phase::APPROACH);
+    REQUIRE_FALSE(d.waiting);
 }
 
 TEST_CASE("An open teammate further up the field is passed to", "[PlayBall]") {
@@ -476,7 +498,9 @@ TEST_CASE("After a restart kick the kicker keeps off the ball until someone else
     run(logic, w, 0.6);
     REQUIRE(logic.phase() == Phase::KICK);
     // The pass has gone; the ball rolls back to the kicker's feet
-    w.restart  = World::Restart::NONE;
+    w.restart = World::Restart::NONE;
+    w.ball    = Vec2(-1.2, 0.0);
+    run(logic, w, 0.2);
     w.ball     = Vec2(-0.2, 0.0);
     Decision d = run(logic, w, logic.config().kick_lockout + 0.5);
     REQUIRE(d.phase == Phase::APPROACH);

@@ -144,6 +144,8 @@ namespace module::strategy {
             c.kick_stand_cone      = k["stand_cone"].as<double>();
             c.kick_stand_time      = k["stand_time"].as<double>();
             c.kick_lockout         = k["lockout"].as<double>();
+            c.kick_gone_distance   = k["gone_distance"].as<double>();
+            c.kick_timeout         = k["timeout"].as<double>();
 
             const auto& dc         = config["decide"];
             c.shot_take            = dc["shot_take"].as<double>();

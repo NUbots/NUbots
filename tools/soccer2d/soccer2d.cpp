@@ -183,6 +183,8 @@ namespace {
                                  P(kick_stand_cone),
                                  P(kick_stand_time),
                                  P(kick_lockout),
+                                 P(kick_gone_distance),
+                                 P(kick_timeout),
                                  P(shot_take),
                                  P(shot_min),
                                  P(shoot_distance),
