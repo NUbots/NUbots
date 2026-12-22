@@ -84,6 +84,8 @@ namespace module::purpose {
             cfg.waiting_distance_from_line = config["waiting_distance_from_line"].as<double>();
             cfg.goal_post_clearance        = config["goal_post_clearance"].as<double>();
             cfg.distance_out               = config["distance_out"].as<double>();
+            cfg.stop_threshold             = config["stop_threshold"].as<double>();
+            cfg.stopped_threshold          = config["stopped_threshold"].as<double>();
             cfg.play_hysteresis            = config["play_hysteresis"].as<double>();
             cfg.localise_timeout           = std::chrono::seconds(config["localise_timeout"].as<int>());
         });
@@ -186,21 +188,36 @@ namespace module::purpose {
                 // Where we defend the goal from: out towards the ball, between it and the middle of our goal, where we
                 // cover more of the goal than on its line, facing the ball
                 utility::strategy::evaluation::Model model{};
-                model.field_length          = fd.dimensions.field_length;
-                model.field_width           = fd.dimensions.field_width;
-                model.goal_width            = fd.dimensions.goal_width;
-                const Eigen::Vector2d spot  = utility::strategy::evaluation::goalie_spot(rBFf.head<2>(),
-                                                                                        cfg.distance_out,
-                                                                                        cfg.waiting_distance_from_line,
-                                                                                        cfg.goal_post_clearance,
-                                                                                        model);
+                model.field_length   = fd.dimensions.field_length;
+                model.field_width    = fd.dimensions.field_width;
+                model.goal_width     = fd.dimensions.goal_width;
+                Eigen::Vector2d spot = utility::strategy::evaluation::goalie_spot(rBFf.head<2>(),
+                                                                                  cfg.distance_out,
+                                                                                  cfg.waiting_distance_from_line,
+                                                                                  cfg.goal_post_clearance,
+                                                                                  model);
+                // A ball on its way into our goal: get in front of it
+                const auto save = utility::strategy::evaluation::save_spot(
+                    (field.Hfw * sensors.Hrw.inverse().translation()).head<2>(),
+                    rBFf.head<2>(),
+                    (field.Hfw.linear() * ball->vBw).head<2>(),
+                    cfg.waiting_distance_from_line,
+                    model);
+                if (save.has_value() != saving) {
+                    log<INFO>(save ? "Moving to stop a ball going in" : "No ball going in any more");
+                    saving = save.has_value();
+                }
+                if (save) {
+                    spot = *save;
+                }
                 const Eigen::Isometry3d Hfg = pos_rpy_to_transform(
                     Eigen::Vector3d(spot.x(), spot.y(), 0.0),
                     Eigen::Vector3d(0.0, 0.0, std::atan2(rBFf.y() - spot.y(), rBFf.x() - spot.x())));
 
                 if (rBFf.x() < 0.0) {
                     // Not in our half, just stay in spot and keep looking
-                    emit<Task>(std::make_unique<WalkToFieldPosition>(Hfg, true));
+                    emit<Task>(
+                        std::make_unique<WalkToFieldPosition>(Hfg, true, cfg.stop_threshold, cfg.stopped_threshold));
                     log<DEBUG>("Ball not in our half, minding the goal.");
 
                     return;
@@ -270,7 +287,7 @@ namespace module::purpose {
                 }
 
                 // We are not the closest, but the ball is in our half, so we should defend the goals.
-                emit<Task>(std::make_unique<WalkToFieldPosition>(Hfg, true));
+                emit<Task>(std::make_unique<WalkToFieldPosition>(Hfg, true, cfg.stop_threshold, cfg.stopped_threshold));
             });
 
         on<Provide<GoalieTask>,

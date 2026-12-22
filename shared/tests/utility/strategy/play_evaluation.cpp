@@ -168,3 +168,19 @@ TEST_CASE("The goalie stands out from its line towards the ball, between the pos
     // Not past a ball that is close
     REQUIRE(goalie_spot(Vec2(6.0, 0.0), 1.5, 0.2, 0.35, m).x() == Approx(6.5));
 }
+
+TEST_CASE("The goalie gets in front of a ball going in, and not one going wide or stopping short", "[PlayEvaluation]") {
+    Model m;
+    m.field_length = 14.0;
+    m.goal_width   = 2.5;
+    const Vec2 goalie(6.1, 0.0);
+    // Out to the side of the goalie, going in by the post
+    const Vec2 ball(1.5, 1.0);
+    const auto save = save_spot(goalie, ball, Vec2(5.0, 0.0), 0.2, m);
+    REQUIRE(save.has_value());
+    REQUIRE(save->x() == Approx(6.1));
+    REQUIRE(save->y() == Approx(1.0));
+    REQUIRE_FALSE(save_spot(goalie, ball, Vec2(5.0, 1.5), 0.2, m).has_value());   // wide
+    REQUIRE_FALSE(save_spot(goalie, ball, Vec2(1.5, 0.0), 0.2, m).has_value());   // stops short
+    REQUIRE_FALSE(save_spot(goalie, ball, Vec2(-5.0, 0.0), 0.2, m).has_value());  // going away
+}

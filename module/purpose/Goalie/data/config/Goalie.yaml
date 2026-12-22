@@ -19,3 +19,8 @@ play_hysteresis: 1.0
 
 # Maximum time (s) to stand still and look around waiting for localisation to converge
 localise_timeout: 8
+
+# The goalie stops within stop_threshold (m, rad) of its place in front of the goal, and moves again once it is
+# stopped_threshold from it: closer than WalkToFieldPosition's own, as a few tens of centimetres are a lot of the goal
+stop_threshold: 0.1
+stopped_threshold: 0.2

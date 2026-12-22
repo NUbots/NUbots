@@ -50,6 +50,10 @@ namespace module::purpose {
             double goal_post_clearance = 0.0;
             /// @brief How far out from the middle of the goal, towards the ball, the goalie stands
             double distance_out = 0.0;
+            /// @brief How near its place in front of the goal the goalie stops, and how far from it before it moves
+            /// again
+            double stop_threshold    = 0.0;
+            double stopped_threshold = 0.0;
             /// @brief How far (m) out of our third the goalie keeps playing a ball it is already playing
             double play_hysteresis = 0.0;
             /// @brief Maximum time to stand still and look around waiting for localisation to converge
@@ -60,6 +64,9 @@ namespace module::purpose {
         std::optional<NUClear::clock::time_point> look_around_start{};
         /// @brief The goalie was playing the ball last step
         bool attacking = false;
+
+        /// @brief Whether we are getting in front of a ball on its way into our goal
+        bool saving = false;
 
     public:
         /// @brief Called by the powerplant to build and setup the Goalie reactor.

@@ -344,6 +344,31 @@ namespace utility::strategy::evaluation {
         return {std::min(spot.x(), g.x() - line), std::clamp(spot.y(), -y_max, y_max)};
     }
 
+    /// Where the goalie goes to stop a ball rolling at our goal: the nearest point to it of the ball's path, no nearer
+    /// the goal line than `line`. std::nullopt if the ball is not on its way in, slower than min_speed, or would stop
+    /// or go wide first (by more than `wide`, as its direction is only roughly known).
+    inline std::optional<Vec2> save_spot(const Vec2& goalie,
+                                         const Vec2& ball,
+                                         const Vec2& velocity,
+                                         double line,
+                                         const Model& m,
+                                         double min_speed = 1.0,
+                                         double wide      = 0.4) {
+        const double speed = velocity.norm();
+        const double to_go = m.field_length / 2.0 - ball.x();
+        if (speed < min_speed || velocity.x() < 0.1 * speed || to_go <= line) {
+            return std::nullopt;
+        }
+        const Vec2 dir      = velocity / speed;
+        const double length = to_go / dir.x();
+        if (std::abs(ball.y() + dir.y() * length) > m.goal_width / 2.0 + wide
+            || length > roll_distance(speed, m.rolling_decel)) {
+            return std::nullopt;
+        }
+        const double along = std::clamp((goalie - ball).dot(dir), 0.0, (to_go - line) / dir.x());
+        return Vec2(ball + dir * along);
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // Passes and dribbles
 

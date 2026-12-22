@@ -93,7 +93,7 @@ namespace {
         module::purpose::positions::Config spots{};
         double own_walk_speed = 0.7, switch_margin = 0.6, tie = 0.5, opponents_margin = 0.5, lone_hysteresis = 0.5;
         double obstacle = 0.8, stop_distance = 0.5, closing_gain = 1.5, min_closing = 0.45, beside = 1.0,
-               defend_depth = 3.0, defend_gap = 1.0, goalie_out = 1.0;
+               defend_depth = 3.0, defend_gap = 1.0, goalie_out = 1.0, goalie_saves = 1.0;
         double planner_radius = 1.0;
         double first_time     = 0.0;  ///< play_ball::Config::first_time
         /// Plays like the scripted opponent instead: straight at the ball, then a hard kick at the goal
@@ -270,6 +270,7 @@ namespace {
                                  T(defend_depth),
                                  T(defend_gap),
                                  T(goalie_out),
+                                 T(goalie_saves),
                                  T(planner_radius),
                                  T(chaser),
                                  T(chaser_kick),
@@ -524,6 +525,12 @@ namespace {
                                              : Vec2(LENGTH / 2 - 0.15 * std::pow(y / (GOAL / 2 - 0.35), 2), y);
                 if (c.goalie_out > 0.0) {
                     to = utility::strategy::evaluation::goalie_spot(b, c.goalie_out, 0.2, 0.35, field_model());
+                }
+                if (c.goalie_saves > 0.5) {
+                    if (const auto save =
+                            utility::strategy::evaluation::save_spot(me, b, view(vball, r.team), 0.2, field_model())) {
+                        to = *save;
+                    }
                 }
             }
             else {
