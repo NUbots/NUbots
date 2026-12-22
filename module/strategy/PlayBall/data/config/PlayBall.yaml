@@ -88,6 +88,14 @@ dribble:
 # restart's kick waits until the robot has stood at the ball for stand_time.
 kick:
   reach: 0.45 # m
+  # Where the ball is struck cleanly from: good_near to good_far ahead, within good_side of straight ahead and slower than
+  # good_ball_speed. In NUSim matches kicks came off about 70% of the time from there and 30 to 40% from outside it. An aimed
+  # pass or shot waits for it for up to good_wait, unless an opponent is at the ball
+  good_near: 0.12 # m
+  good_far: 0.34 # m
+  good_side: 0.08 # m
+  good_ball_speed: 0.6 # m/s
+  good_wait: 1.5 # s
   cone: 0.7 # rad
   max_angle: 2.356 # rad
   power_speed: 4.5 # m/s

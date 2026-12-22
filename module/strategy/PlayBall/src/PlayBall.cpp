@@ -126,17 +126,22 @@ namespace module::strategy {
             cfg.dribble_planner         = d["planner"].as<bool>();
             cfg.dribble_target_distance = d["planner_target_distance"].as<double>();
 
-            const auto& k         = config["kick"];
-            c.kick_reach          = k["reach"].as<double>();
-            c.kick_cone           = k["cone"].as<double>();
-            c.kick_max_angle      = k["max_angle"].as<double>();
-            c.power_speed         = k["power_speed"].as<double>();
-            c.power_angle         = k["power_angle"].as<double>();
-            c.off_heading_error   = k["off_heading_error"].as<double>();
-            c.kick_max_ball_speed = k["max_ball_speed"].as<double>();
-            c.kick_stand_cone     = k["stand_cone"].as<double>();
-            c.kick_stand_time     = k["stand_time"].as<double>();
-            c.kick_lockout        = k["lockout"].as<double>();
+            const auto& k          = config["kick"];
+            c.kick_reach           = k["reach"].as<double>();
+            c.kick_good_near       = k["good_near"].as<double>();
+            c.kick_good_far        = k["good_far"].as<double>();
+            c.kick_good_side       = k["good_side"].as<double>();
+            c.kick_good_ball_speed = k["good_ball_speed"].as<double>();
+            c.kick_good_wait       = k["good_wait"].as<double>();
+            c.kick_cone            = k["cone"].as<double>();
+            c.kick_max_angle       = k["max_angle"].as<double>();
+            c.power_speed          = k["power_speed"].as<double>();
+            c.power_angle          = k["power_angle"].as<double>();
+            c.off_heading_error    = k["off_heading_error"].as<double>();
+            c.kick_max_ball_speed  = k["max_ball_speed"].as<double>();
+            c.kick_stand_cone      = k["stand_cone"].as<double>();
+            c.kick_stand_time      = k["stand_time"].as<double>();
+            c.kick_lockout         = k["lockout"].as<double>();
 
             const auto& dc         = config["decide"];
             c.shot_take            = dc["shot_take"].as<double>();

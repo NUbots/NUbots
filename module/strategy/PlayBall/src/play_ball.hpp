@@ -183,7 +183,14 @@ namespace module::strategy::play_ball {
 
         /// The ball must be this close, and within kick_cone of the heading, to kick it
         double kick_reach = 0.45;
-        double kick_cone  = 0.7;
+        /// Where the ball is struck cleanly from (m, robot yaw frame) and how slow it has to be (m/s): waited for when
+        /// aiming a pass or shot, for up to kick_good_wait (s) once faced, and not with an opponent at the ball
+        double kick_good_near       = 0.12;
+        double kick_good_far        = 0.34;
+        double kick_good_side       = 0.08;
+        double kick_good_ball_speed = 0.6;
+        double kick_good_wait       = 1.5;
+        double kick_cone            = 0.7;
         /// The kick policy's trained range: no kick further than kick_max_angle off the heading, none faster than
         /// power_speed beyond power_angle. Kicks off the heading are less accurate: the direction error grows by
         /// off_heading_error per radian off it.
@@ -507,6 +514,14 @@ namespace module::strategy::play_ball {
             const Vec2 b = w.ball_local();
             return w.ball_valid && b.x() > 0.0 && b.norm() < cfg.kick_reach && std::abs(bearing(b)) < cfg.kick_cone
                    && w.ball_vel.norm() < cfg.kick_max_ball_speed;
+        }
+
+        /// The ball is where the kick policy strikes it cleanly: a step in front of the feet, hardly to one side, and
+        /// nearly still. Aiming waits for this, while there is time.
+        [[nodiscard]] bool well_placed(const World& w) const {
+            const Vec2 b = w.ball_local();
+            return kickable(w) && b.x() > cfg.kick_good_near && b.x() < cfg.kick_good_far
+                   && std::abs(b.y()) < cfg.kick_good_side && w.ball_vel.norm() < cfg.kick_good_ball_speed;
         }
 
         /// An opponent is close enough to the ball that there is no time to take over it
@@ -1124,7 +1139,8 @@ namespace module::strategy::play_ball {
                         const bool faced =
                             pressed(w) ? off < cfg.pressed_tolerance
                                        : shot_settle >= cfg.shot_aim_settle || shot_aim_time > cfg.shot_aim_timeout;
-                        if (kickable(w) && faced) {
+                        placing = faced ? placing + dt : 0.0;
+                        if (faced && kickable(w) && (well_placed(w) || pressed(w) || placing > cfg.kick_good_wait)) {
                             kick_choice = choice;
                             enter(Phase::KICK);
                         }
@@ -1169,7 +1185,9 @@ namespace module::strategy::play_ball {
                                            || (aim_time > cfg.aim_timeout && off < cfg.kick_max_angle);
                         const bool ready = mate->ready_for == w.self_id || hurried
                                            || aim_time > (scripted_pass ? cfg.ready_timeout : cfg.pass_ready_timeout);
-                        if (aimed && ready && kickable(w)) {
+                        placing = aimed && ready ? placing + dt : 0.0;
+                        if (aimed && ready && kickable(w)
+                            && (well_placed(w) || hurried || placing > cfg.kick_good_wait)) {
                             // Within the kick's trained range for this angle
                             if (const auto k = kick(w, d, choice.kick_velocity.norm())) {
                                 choice.kick_velocity = k->first;
@@ -1361,6 +1379,7 @@ namespace module::strategy::play_ball {
             state       = next;
             possession  = 0.0;
             shot_aiming = false;
+            placing     = 0.0;
             aiming_time = 0.0;
             stand_time  = 0.0;
             settle      = 0.0;
@@ -1394,6 +1413,8 @@ namespace module::strategy::play_ball {
         bool shot_aiming     = false;
         double shot_aim_time = 0.0;
         double shot_settle   = 0.0;
+        /// How long a kick that is aimed has waited for the ball to be well placed
+        double placing = 0.0;
         /// How long the ball has been at the feet in this dribble
         double possession = 0.0;
         /// How long the robot has stood lined up at the ball for a restart kick

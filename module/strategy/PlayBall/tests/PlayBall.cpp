@@ -352,6 +352,33 @@ TEST_CASE("Behind an opponent with the ball, the robot gets between it and our g
     REQUIRE_FALSE(logic.cut_off(loose).has_value());
 }
 
+TEST_CASE("A shot waits for the ball to be well placed, but not for long nor under pressure", "[PlayBall]") {
+    // In front of an open goal, facing it, with the ball to one side of the feet
+    const auto time_to_kick = [](const Vec2& ball, const std::vector<Vec2>& opponents) {
+        Logic logic;
+        World w     = world_with_ball(Vec2(-4.5, 0.0), M_PI, Vec2(-4.5, 0.0) + ball, Vec2(0, 0));
+        w.opponents = opponents;
+        for (int i = 0; i < 300; ++i) {
+            const Decision d = logic.tick(w, 0.04);
+            if (d.phase == Phase::KICK) {
+                return i * 0.04;
+            }
+            if (d.aiming) {
+                // Turning to face the shot
+                w.yaw = wrap(w.yaw + std::clamp(wrap(bearing(d.command_field) - w.yaw), -0.02, 0.02));
+            }
+        }
+        return 99.0;
+    };
+    const double good    = time_to_kick(Vec2(-0.25, 0.0), {});
+    const double side    = time_to_kick(Vec2(-0.30, 0.10), {});
+    const double pressed = time_to_kick(Vec2(-0.30, 0.10), {Vec2(-4.2, 0.6)});
+    REQUIRE(good < 5.0);
+    REQUIRE(side > good + 1.0);
+    REQUIRE(side < good + 2.5);
+    REQUIRE(pressed < side);
+}
+
 TEST_CASE("At our kick-off the ball is passed, even sideways, and never shot", "[PlayBall]") {
     Logic logic;
     // On the centre spot facing the goal, a teammate out to the side and level with the ball
