@@ -84,12 +84,13 @@ namespace module::skill {
         bool first_tick   = true;
         bool holding      = false;
         bool completed    = false;
-        /// Blend from the last executed walk target into the torque-matched B-Human policy.
-        Joints forward_targets(const Joints& q,
-                               const Joints& dq,
-                               const Eigen::Vector3d& gravity,
-                               const Eigen::Vector3d& gyro,
-                               NUClear::clock::time_point now);
+        /// Update the bounded serial targets and policy action feedback for the next tick.
+        void update_targets(const Joints& q,
+                            const Joints& dq,
+                            const Eigen::Vector3d& gravity,
+                            const Eigen::Vector3d& gyro,
+                            bool forward,
+                            double elapsed);
 
         std::array<float, JOINT_COUNT> last_action{};
 

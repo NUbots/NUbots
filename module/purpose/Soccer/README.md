@@ -23,7 +23,6 @@ Configuration is read from `Soccer.yaml`:
 
 - `force_playing`: if true, forces `GameState::Phase::PLAYING`
 - `disable_idle_delay`: delay (seconds) before exiting idle after middle button press
-- `operator_start` keeps the K1 policy player in PREP until the middle-button delay completes. A left-button press cancels a pending start.
 - `startup_delay`: delay (seconds) before starting soccer behaviours after startup
 
 Control flow:

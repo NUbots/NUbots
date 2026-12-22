@@ -27,12 +27,7 @@ syntax = "proto3";
 
 package message.skill;
 
-/**
- * Emit a GetUp Task in order to tell the system to perform the appropriate getup action for it's current situation
- */
+/// Request a get-up in the orientation observed at the end of the fall.
 message GetUp {
-    // Select the face-down recovery policy when the planner observes a settled forward fall.
     bool face_down = 1;
-    // The planner observed a quiet landing. Use bounded commands for other orientations as well.
-    bool settled = 2;
 }

@@ -13,7 +13,9 @@ mujoco_playground policy, NUSim only) are legacy alternatives. A role should inc
 
 Include this module in a role with `actuation::Servos` and emit a `message::skill::Walk` Task.
 
-The `k1/robocup`, `nusim/robocup`, `nusim/behaviour` and `nusim/bracerecovery` roles select a walk actor with a learned hand brace. With `recovery_handoff` enabled, Walk resets its history after a get-up and blends its body targets from the last driven serial command. With `external_mode_control`, Soccer owns the PREP/CUSTOM transition and Walk supplies a zero command during the handoff to PREP. [Role configuration, model provenance and walking-push replay](../SimK1GetUp/README.md)
+The default `k1_walk_settle.onnx` adds a learned hand brace to the original gait. The same actor controls
+the landing until the robot settles. After [get-up](../SimK1GetUp/README.md), Walk clears its history and
+blends from the last driven target back to the current command.
 
 ## Consumes
 
@@ -37,7 +39,7 @@ The `k1/robocup`, `nusim/robocup`, `nusim/behaviour` and `nusim/bracerecovery` r
 
 ## Policy
 
-The shipped checkpoint (`data/k1_walk_mjlab.onnx`) is trained in
+The original walk checkpoint (`data/k1_walk_mjlab.onnx`) is trained in
 [booster_mjlab](https://github.com/IntelligentRoboticsLab/booster_mjlab), task `Mjlab-Velocity-Flat-Booster-K1`,
 experiment `k1_velocity_amp_symmetric_muon` (PPO with an AMP style reward, symmetry augmentation and the Muon
 optimizer), W&B run `poi732yy`, iteration 29999.

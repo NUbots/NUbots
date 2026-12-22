@@ -16,7 +16,7 @@ nuclear_role(
   actuation::Servos
   # Skills
   skill::Walk
-  skill::GetUp
+  skill::SimK1GetUp
   skill::Look
   # Planners
   planning::GetUpPlanner

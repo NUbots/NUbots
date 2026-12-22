@@ -33,6 +33,7 @@
 #include <fmt/format.h>
 #include <iomanip>
 #include <limits>
+#include <numbers>
 #include <numeric>
 #include <set>
 #include <sstream>
@@ -42,7 +43,6 @@
 #include "extension/Configuration.hpp"
 
 #include "message/actuation/Servos.hpp"
-#include "message/behaviour/state/MotionPolicyStatus.hpp"
 #include "message/behaviour/state/Stability.hpp"
 #include "message/behaviour/state/WalkState.hpp"
 #include "message/booster/BoosterHeadRot.hpp"
@@ -62,7 +62,6 @@ namespace module::skill {
 
     using message::actuation::Servos;
     using message::behaviour::state::Stability;
-    using message::behaviour::state::WalkPolicyReady;
     using message::behaviour::state::WalkState;
     using message::booster::BoosterHeadRot;
     using message::booster::BoosterLowCmd;
@@ -153,8 +152,6 @@ namespace module::skill {
             cfg.model_path             = config["model_path"].as<std::string>();
             cfg.device                 = config["device"].as<std::string>();
             cfg.history_window         = config["history_window"].as<std::size_t>();
-            cfg.external_mode_control  = config["external_mode_control"].as<bool>(false);
-            cfg.recovery_handoff       = config["recovery_handoff"].as<bool>(false);
             cfg.handoff_blend          = config["handoff_blend"].as<double>();
             cfg.head_policy_controlled = config["head"]["policy_controlled"].as<bool>();
             cfg.head_kp                = config["head"]["kp"].as<double>();
@@ -197,14 +194,12 @@ namespace module::skill {
             last_action.assign(cfg.policy_joints.size(), 0.0f);
             reset_policy_state();
             load_model();
-            emit(std::make_unique<WalkPolicyReady>(model_loaded));
 
             emit(std::make_unique<Stability>(Stability::UNKNOWN));
         });
 
         on<Trigger<BoosterLowCmd>, Sync<Walk>>().then([this](const BoosterLowCmd& low) {
-            if (!cfg.recovery_handoff || low.cmd_type != BoosterLowCmd::CmdType::SERIAL
-                || low.motor_cmd.size() != JOINT_COUNT)
+            if (low.cmd_type != BoosterLowCmd::CmdType::SERIAL || low.motor_cmd.size() != JOINT_COUNT)
                 return;
             // A damping command has no position target. Re-anchor on measurements when walking resumes.
             if (std::any_of(low.motor_cmd.begin() + 2, low.motor_cmd.end(), [](const auto& m) {
@@ -219,14 +214,11 @@ namespace module::skill {
             have_sent_target   = true;
         });
         on<Trigger<Stability>, Sync<Walk>>().then([this](const Stability& state) {
-            if (cfg.recovery_handoff && state == Stability::FALLEN)
+            if (state == Stability::FALLEN)
                 recovery_pending = true;
         });
 
-        on<Trigger<BoosterMode>, Sync<Walk>>().then(
-            [this](const BoosterMode& mode) { requested_mode = int(mode.mode); });
-
-        // Legacy walk roles can run without an initial mode report.
+        // Cached rather than a With<>, as BoosterModeState is not emitted in NUSim
         on<Trigger<BoosterModeState>, Sync<Walk>>().then([this](const BoosterModeState& state) {  //
             last_mode = int(state.mode);
         });
@@ -248,11 +240,9 @@ namespace module::skill {
             walk_since = NUClear::clock::now();
 
             // Low-level joint commands are only honoured in CUSTOM mode
-            if (!cfg.external_mode_control) {
-                auto mode  = std::make_unique<BoosterMode>();
-                mode->mode = K1Mode::CUSTOM;
-                emit(std::move(mode));
-            }
+            auto mode  = std::make_unique<BoosterMode>();
+            mode->mode = K1Mode::CUSTOM;
+            emit(std::move(mode));
 
             emit(std::make_unique<WalkState>(WalkState::State::STOPPED, Eigen::Vector3d::Zero()));
             last_walk_state   = int(WalkState::State::STOPPED);
@@ -305,26 +295,16 @@ namespace module::skill {
 
                 // Re-request CUSTOM until the robot reports it, as the Walk task can start before the
                 // model has loaded, in which case Start<WalkTask> did not request it
-                if (!cfg.external_mode_control && last_mode != int(K1Mode::CUSTOM)
-                    && NUClear::clock::now() - last_mode_request > MODE_RETRY_PERIOD) {
+                if (last_mode != int(K1Mode::CUSTOM) && NUClear::clock::now() - last_mode_request > MODE_RETRY_PERIOD) {
                     last_mode_request = NUClear::clock::now();
                     auto mode         = std::make_unique<BoosterMode>();
                     mode->mode        = K1Mode::CUSTOM;
                     emit(std::move(mode));
                 }
 
-                // Keep balance with a zero velocity command during the firmware's delayed PREP transition.
-                // Once the operator leaves CUSTOM the policy yields until Soccer explicitly restarts it.
-                const bool settling_to_prep = cfg.external_mode_control && requested_mode == int(K1Mode::PREP);
-                if (cfg.external_mode_control
-                    && (last_mode != int(K1Mode::CUSTOM)
-                        || (!settling_to_prep && requested_mode != int(K1Mode::CUSTOM)))) {
-                    return;
-                }
-
                 // The policy has no kick, so emulate one as a velocity burst held for kick_duration
-                Eigen::Vector3d cmd = settling_to_prep ? Eigen::Vector3d::Zero() : walk.velocity_target;
-                if (walk.kick && !settling_to_prep) {
+                Eigen::Vector3d cmd = walk.velocity_target;
+                if (walk.kick) {
                     if (NUClear::clock::now() - kick_start_time > cfg.kick_duration) {
                         log<INFO>("Walk in-walk kick complete");
                         emit<Task>(std::make_unique<Done>());
@@ -383,7 +363,7 @@ namespace module::skill {
                     for (std::size_t j = 0; j < JOINT_COUNT; ++j)
                         release_anchor[j] = fresh ? latest_target[j] : servos[j]->present_position;
                     release_previous = release_anchor;
-                    log<INFO>("Forward recovery: blending back to walk", cmd.transpose());
+                    log<INFO>("Blending back to walk after get-up", cmd.transpose());
                 }
 
                 // Observation frame, see README.md
@@ -491,7 +471,7 @@ namespace module::skill {
                         const double walk_target = std::clamp(target[j], cfg.joint_lower[j], cfg.joint_upper[j]);
                         const double goal        = (1.0 - w) * release_anchor[j] + w * walk_target;
                         const double delta       = goal - release_previous[j];
-                        constexpr double bound   = 16.0 * 3.141592653589793 / 180.0;
+                        constexpr double bound   = 16.0 * std::numbers::pi / 180.0;
                         limited_return |= std::abs(delta) > bound;
                         blended             = release_previous[j] + std::clamp(delta, -bound, bound);
                         release_previous[j] = blended;
@@ -513,10 +493,6 @@ namespace module::skill {
                 }
                 if (returning && alpha >= 1.0 && !limited_return) {
                     returning = false;
-                    log<INFO>("Forward recovery: walk resumed",
-                              std::chrono::duration_cast<std::chrono::milliseconds>(
-                                  std::chrono::steady_clock::now().time_since_epoch())
-                                  .count());
                 }
                 if (clamped > 0) {
                     log<DEBUG>("Clamped", clamped, "joint targets to the joint limits");

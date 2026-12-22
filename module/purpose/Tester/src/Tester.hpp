@@ -74,9 +74,7 @@ namespace module::purpose {
             std::string chatgpt_prompt = "";
             /// @brief Duration to listen for audio when emitting AudioGPT task
             int audiogpt_listen_duration = 0;
-            /// Forward velocity requested by the NUSim recovery test (m/s).
-            double walk_test_speed = 0.0;
-            /// Delay in seconds before creating the Director tree.
+            /// @brief Delay in seconds before creating director tree
             int start_delay = 0;
         } cfg;
 

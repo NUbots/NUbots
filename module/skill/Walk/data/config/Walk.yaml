@@ -1,9 +1,9 @@
 log_level: INFO
 
-# mjlab AMP K1 velocity-tracking walk polic from booster_mjlab. The ONNX takes one observation
+# K1 walk with learned bracing from booster_mjlab. The ONNX takes one observation
 # frame [1, 75] and gives [1, 22] actions, and normalises the observation itself. The module
 # refuses a graph whose sizes do not match the contract configured here, see README.md.
-model_path: "k1_walk_mjlab.onnx"
+model_path: "k1_walk_settle.onnx"
 
 # Inference device: cpu to leave the gpu free, walk inference is cheap.
 device: cpu
@@ -15,7 +15,7 @@ history_window: 1
 policy_joints: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
 
 # Time (s) to blend from the measured pose into the policy target after a walk starts
-handoff_blend: 0.3
+handoff_blend: 0.24
 
 # Global multiplier on action_scale_joint
 action_scale: 1.0

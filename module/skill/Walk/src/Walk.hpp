@@ -74,10 +74,7 @@ namespace module::skill {
             /// JointIndexK1 indices the policy observes and acts on, in policy order
             std::vector<std::size_t> policy_joints{};
             /// Time (s) to blend from the measured pose into the policy target after a walk starts
-            double handoff_blend  = 0.3;
-            bool recovery_handoff = false;
-            /// Soccer owns motion-mode requests on the operator-started match player.
-            bool external_mode_control = false;
+            double handoff_blend = 0.3;
             /// Whether the policy drives the head. Otherwise the head tracks BoosterHeadRot.
             bool head_policy_controlled = false;
             /// Head gains used when the head tracks BoosterHeadRot
@@ -97,7 +94,6 @@ namespace module::skill {
             std::array<double, JOINT_COUNT> joint_upper{};
         } cfg;
 
-        int requested_mode    = -1;
         bool recovery_pending = false;
         bool returning        = false;
         bool have_sent_target = false;
