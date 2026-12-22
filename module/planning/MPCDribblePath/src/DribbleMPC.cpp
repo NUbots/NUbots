@@ -136,7 +136,7 @@ namespace module::planning::dribble_mpc {
         // Keep the obstacles nearest the ball, as they are the ones its path can reach
         std::vector<Eigen::Vector2d> obstacles = all_obstacles;
         std::ranges::sort(obstacles, {}, [&](const Eigen::Vector2d& o) { return (o - start.position).squaredNorm(); });
-        if (int(obstacles.size()) > MAX_OBSTACLES) {
+        if (static_cast<int>(obstacles.size()) > MAX_OBSTACLES) {
             obstacles.resize(MAX_OBSTACLES);
         }
 
@@ -144,7 +144,7 @@ namespace module::planning::dribble_mpc {
         // target at the tightest the policy holds, which breaks the tie when the target is behind
         Vector5d s0;
         s0 << start.position, start.heading, start.speed, start.curvature;
-        if (int(a_guess.size()) == N) {
+        if (static_cast<int>(a_guess.size()) == N) {
             std::rotate(a_guess.begin(), a_guess.begin() + 1, a_guess.end());
             a_guess.back().setZero();
         }
@@ -182,7 +182,7 @@ namespace module::planning::dribble_mpc {
             p[P::P_W_RATE + 1]      = cfg.w_rate.y();
             p[P::P_OBSTACLE_RADIUS] = cfg.obstacle_radius;
             for (int j = 0; j < MAX_OBSTACLES; ++j) {
-                const bool used               = j < int(obstacles.size());
+                const bool used               = j < static_cast<int>(obstacles.size());
                 p[P::P_OBSTACLES + 2 * j]     = used ? obstacles[j].x() : 0.0;
                 p[P::P_OBSTACLES + 2 * j + 1] = used ? obstacles[j].y() : 0.0;
                 p[P::P_ACTIVE + j]            = used ? 1.0 : 0.0;

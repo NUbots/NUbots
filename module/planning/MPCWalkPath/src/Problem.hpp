@@ -140,8 +140,8 @@ namespace module::planning::walk_mpc {
         template <typename T>
         static T cost(const State<T>& s, const Input<T>& a, const double* p) {
             const Vector3<T> u = command<T>(s, a);
-            T effort           = T(0.0);
-            T rate             = T(0.0);
+            T effort           = static_cast<T>(0.0);
+            T rate             = static_cast<T>(0.0);
             for (int i = 0; i < 3; ++i) {
                 effort += p[P_W_EFFORT + i] * u(i) * u(i);
                 rate += p[P_W_RATE + i] * (a(i) * DT) * (a(i) * DT);

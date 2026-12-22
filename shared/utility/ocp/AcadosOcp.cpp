@@ -67,7 +67,7 @@ namespace utility::ocp {
     AcadosOcp::AcadosOcp(const Layout& layout_, const Functions& functions) : layout(layout_) {
         const int N  = layout.N;
         const int nx = layout.nx;
-        const int nb = int(layout.bounded_states.size());
+        const int nb = static_cast<int>(layout.bounded_states.size());
         const int ng = layout.ng;
         const int nh = layout.nh;
 

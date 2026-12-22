@@ -87,8 +87,8 @@ namespace utility::ocp {
                 return 0;
             }
             static int work(int* sz_arg, int* sz_res, int* sz_iw, int* sz_w) {
-                *sz_arg = int(S.in.size());
-                *sz_res = int(S.out.size());
+                *sz_arg = static_cast<int>(S.in.size());
+                *sz_res = static_cast<int>(S.out.size());
                 *sz_iw  = 0;
                 *sz_w   = 0;
                 return 0;
@@ -100,10 +100,10 @@ namespace utility::ocp {
                 return S.out[i].data();
             }
             static int n_in() {
-                return int(S.in.size());
+                return static_cast<int>(S.in.size());
             }
             static int n_out() {
-                return int(S.out.size());
+                return static_cast<int>(S.out.size());
             }
         };
         return {&Abi::fun, &Abi::work, &Abi::sparsity_in, &Abi::sparsity_out, &Abi::n_in, &Abi::n_out};
@@ -216,7 +216,8 @@ namespace utility::ocp {
             scalar_derivatives(
                 [p, &lambda](const auto& z) {
                     using T = typename std::decay_t<decltype(z)>::Scalar;
-                    return T(lambda.template cast<T>().dot(P::template dynamics<T>(state(z), input(z), p)));
+                    return static_cast<T>(
+                        lambda.template cast<T>().dot(P::template dynamics<T>(state(z), input(z), p)));
                 },
                 z0,
                 lagrangian,
@@ -229,7 +230,7 @@ namespace utility::ocp {
             double value = 0.0;
             const auto f = [p](const auto& z) {
                 using T = typename std::decay_t<decltype(z)>::Scalar;
-                return T(P::template cost<T>(state(z), input(z), p));
+                return static_cast<T>(P::template cost<T>(state(z), input(z), p));
             };
             if (hessian != nullptr) {
                 scalar_derivatives(f, z, value, gradient, hessian);
@@ -317,7 +318,7 @@ namespace utility::ocp {
             scalar_derivatives(
                 [p, &lambda](const auto& z) {
                     using T = typename std::decay_t<decltype(z)>::Scalar;
-                    return T(lambda.template cast<T>().dot(constraint_of<TERMINAL>(p)(z)));
+                    return static_cast<T>(lambda.template cast<T>().dot(constraint_of<TERMINAL>(p)(z)));
                 },
                 z0,
                 lagrangian,

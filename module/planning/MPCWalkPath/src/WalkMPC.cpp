@@ -152,7 +152,7 @@ namespace module::planning::walk_mpc {
                 p[P::P_W_RATE + i]   = cfg.w_rate[i];
             }
             for (int j = 0; j < MAX_OBSTACLES; ++j) {
-                const bool used               = j < int(obstacles.size());
+                const bool used               = j < static_cast<int>(obstacles.size());
                 p[P::P_OBSTACLES + 2 * j]     = used ? obstacles[j].x() : 0.0;
                 p[P::P_OBSTACLES + 2 * j + 1] = used ? obstacles[j].y() : 0.0;
                 p[P::P_ACTIVE + j]            = used ? 1.0 : 0.0;
@@ -175,14 +175,14 @@ namespace module::planning::walk_mpc {
         // Keep the nearest obstacles, as they are the ones the horizon can reach
         std::vector<Eigen::Vector2d> obstacles = all_obstacles;
         std::ranges::sort(obstacles, {}, &Eigen::Vector2d::squaredNorm);
-        if (int(obstacles.size()) > MAX_OBSTACLES) {
+        if (static_cast<int>(obstacles.size()) > MAX_OBSTACLES) {
             obstacles.resize(MAX_OBSTACLES);
         }
 
         // Initial guess: the last solution's inputs shifted by one step, or, from cold, a gentle turn towards the
         // target. With the target exactly behind, or a final heading exactly opposite, turning left and right are
         // equally good and the gradient is zero, so a solver started from standing still can stay there.
-        if (int(a_guess.size()) == N) {
+        if (static_cast<int>(a_guess.size()) == N) {
             std::rotate(a_guess.begin(), a_guess.begin() + 1, a_guess.end());
             a_guess.back().setZero();
         }
