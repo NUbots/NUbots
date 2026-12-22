@@ -1,15 +1,16 @@
-# The mjlab K1 ball-skill policies (mjlab brooker/jogaMIT, policies/CONTROLLER_INTERFACE.md), run by skill::Walk for
-# the skill::BallSkill task. Each ONNX takes [1, 234] (seven terms over the last three steps, oldest first) and gives
-# [1, 22] actions. Joint order, default pose, action scale and gains are read from each file's metadata.
+# The mjlab K1 ball-skill policies (mjlab brooker/jogaMIT, policies/CONTROLLER_INTERFACE.md), run by skill::RLSkills for
+# the skill::BallSkill task. Each ONNX takes [1, 234] (seven terms over the last three steps, oldest first), or [1, 246]
+# with the ball's path over the last 1.2 s after them (BallTrack in ball_skill.hpp), and gives [1, 22] actions. Joint
+# order, default pose, action scale and gains are read from each file's metadata.
 
 # ONNX file per skill, relative to the binary's directory. Leave one empty to not load it.
 models:
-  receive: ball_skills/receive.onnx # k1_receive_walk_v8_pam model_20000
-  dribble: ball_skills/dribble.onnx # k1_dribble_v22_pam model_35100
-  kick: ball_skills/kick.onnx # k1_kick_v12_pam model_41292
+  receive: ball_skills/receive.onnx # k1_receive_walk_v22 model_39500
+  dribble: ball_skills/dribble.onnx # k1_dribble_v30_real model_42598
+  kick: ball_skills/kick.onnx # k1_kick_v14_real model_43000
   kick_air: ball_skills/kick_air.onnx # k1_kick_air_v8_pam model_44091
   first_touch: ball_skills/first_touch.onnx # k1_first_touch_v6_pam model_27798
-  first_pass: ball_skills/first_pass.onnx # k1_first_touch_pass_v8_pam model_35089
+  first_pass: ball_skills/first_pass.onnx # k1_first_touch_pass_v21_real model_39500
 
 # Inference device: cpu, or gpu for TensorRT with a CPU fallback. The networks are small.
 device: cpu
@@ -23,7 +24,7 @@ ball:
   # Where the ball observation comes from:
   #   vision: the nearest vision::Balls detection, its ray put on the ball centre (closest to how the policies
   #     were trained: per-frame detections, the last one held when the ball is not seen)
-  #   localisation: the filtered localisation::Ball, which is NUSim's ground truth when NUSimGroundTruth is on
+  #   ground_truth: NUSim's ground truth while input::NUSimGroundTruth has it on, vision otherwise
   source: vision
   # Ball radius (m), to put a detection's ray on the ball centre
   radius: 0.0785
@@ -31,11 +32,9 @@ ball:
   # arrive 140-180 ms after their image on the K1 (Yolo + camera pipeline, 2026-11-27 recording) and 50-80 ms in
   # NUSim with Yolo on the CPU, at 13-30 Hz. 0.1 s threw every real detection away, so the policies ran blind
   # (the dribble squatted onto its toes). 0.3 s keeps the ball seen on 88-98% of steps in NUSim, as in training.
-  # The ray is put in the world with the camera pose of its image and moved into the camera frame of now, so a
-  # late detection is still placed right for the robot's own motion; only the ball's motion since lags.
+  # A late detection is moved into the camera frame of now for the robot's turning and leaning since its image, but
+  # not for its steps, as trained: the K1's odometry reports x = y = 0 while our policies walk it.
   max_age: 0.3
-  # localisation only: advance the estimate by its velocity over its age
-  predict: true
 
 # The head camera the ball observation models: the head pitch link frame (Head_2) with its origin moved by offset,
 # cut to a symmetric field of view and a range. The camera's mounting (Hpc) comes from Sensors.yaml.

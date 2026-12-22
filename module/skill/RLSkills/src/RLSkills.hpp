@@ -56,6 +56,9 @@ namespace module::skill {
         /// Loads the ball-skill ONNX files
         void load_ball_skills();
 
+        /// Takes a sighting of the ball at rBWw in the world, from an image taken at `time`
+        void add_sighting(const Eigen::Vector3d& rBWw, const NUClear::clock::time_point& time);
+
         /// The ball observation (x, y, z, visible) in the policies' camera frame for this tick
         [[nodiscard]] std::array<float, ball_skill::BALL_DIM> ball_observation(const message::input::Sensors& sensors);
 
@@ -68,13 +71,11 @@ namespace module::skill {
             std::array<double, JOINT_COUNT> fallback_kp{};
             std::array<double, JOINT_COUNT> fallback_kd{};
             /// Where the ball observation comes from
-            enum class Source { VISION, LOCALISATION } source = Source::LOCALISATION;
+            enum class Source { VISION, GROUND_TRUTH } source = Source::VISION;
             /// Ball radius (m), for placing a vision detection's ray on the ball centre
             double ball_radius = 0.0785;
             /// A ball estimate older than this is not seen this tick
             NUClear::clock::duration max_age{};
-            /// Localisation only: advance the estimate by its velocity over its age
-            bool predict = true;
             ball_skill::Camera camera{};
             ball_skill::CommandLimits limits{};
             /// Head joint speed limit (rad/s), as the ground kick can exceed the head motor's rating
@@ -90,9 +91,15 @@ namespace module::skill {
         std::array<float, JOINT_COUNT> ball_last_action{};
         /// The ball observation last seen, held while the ball is out of view
         std::array<float, ball_skill::BALL_DIM> last_ball_seen = ball_skill::NO_BALL;
-        /// Latest ball estimate in the world {w}, and when it was measured
-        std::optional<Eigen::Vector3d> ball_rBWw{};
-        Eigen::Vector3d ball_vBw = Eigen::Vector3d::Zero();
+        /// Where the torso has been, to put each sighting where it was from the robot
+        ball_skill::TorsoTrack torso_track{};
+        /// The ball's sightings over the last while, for the policies that take its path
+        ball_skill::BallTrack ball_track{};
+        /// Whether NUSim's ground truth is supplying localisation::Ball
+        bool ground_truth_on = false;
+        /// Latest ball sighting, and when its image was taken: x, y from the torso at that moment in the world's axes,
+        /// z above the ground
+        std::optional<Eigen::Vector3d> ball_sighting{};
         NUClear::clock::time_point ball_time{};
         /// The ball skill running now, -1 for none
         int ball_kind = -1;

@@ -32,6 +32,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <deque>
 #include <optional>
 #include <vector>
 
@@ -51,6 +52,11 @@ namespace module::skill::ball_skill {
     inline constexpr std::size_t FRAME_DIM = 3 + 3 + 3 * JOINT_COUNT + COMMAND_DIM + BALL_DIM;
     /// The ONNX input, 234 numbers
     inline constexpr std::size_t INPUT_SIZE = HISTORY * FRAME_DIM;
+    /// BallTrack's numbers, which some policies take after the history (246 in all)
+    inline constexpr std::size_t TRACK_DIM = 12;
+    /// Raw outputs are kept within this, as in training: the policies see their own last output, and in rare episodes
+    /// it grew without limit
+    inline constexpr float ACTION_LIMIT = 30.0f;
 
     /// The ball observation before the first sighting
     inline constexpr std::array<float, BALL_DIM> NO_BALL = {0.5f, 0.0f, -0.8f, 0.0f};
@@ -155,6 +161,149 @@ namespace module::skill::ball_skill {
         }
         return rCWw + t * uBCw;
     }
+
+    /// Where odometry had the torso over the last second, to put a late ball sighting where it was from the robot when
+    /// its image was taken. The policies expect that: the K1's odometry reports x = y = 0 whenever one of our policies
+    /// walks it, so they were trained without the robot's own steps since the image taken out, and only its turning is.
+    /// Where odometry does work, as in NUSim, taking the steps out makes the dribble fail (mjlab k1_dribble_v30_real).
+    class TorsoTrack {
+    public:
+        void add(double time, const Eigen::Vector2d& rTWw) {
+            // A time that does not go forward would break the search
+            if (!poses.empty() && time <= poses.back().time) {
+                return;
+            }
+            poses.push_back({time, rTWw});
+            while (time - poses.front().time > SPAN) {
+                poses.pop_front();
+            }
+        }
+
+        /// The torso's x, y in the world at the known time nearest to `time`. Empty if none is known.
+        [[nodiscard]] std::optional<Eigen::Vector2d> at(double time) const {
+            const auto nearest = std::min_element(poses.begin(), poses.end(), [&](const Pose& a, const Pose& b) {
+                return std::abs(a.time - time) < std::abs(b.time - time);
+            });
+            return nearest == poses.end() ? std::nullopt : std::make_optional(nearest->rTWw);
+        }
+
+    private:
+        struct Pose {
+            double time;
+            Eigen::Vector2d rTWw;
+        };
+        static constexpr double SPAN = 1.0;
+        std::deque<Pose> poses{};
+    };
+
+    /// Where the ball is and how it moves, from its detections over the last while: mjlab's mdp.ball_track, number for
+    /// number (tests/BallSkill.cpp checks against it). A straight line is fitted through the detections (from the torso
+    /// at their image, world axes: see TorsoTrack) of the last 0.4 s and of the last 1.2 s, carried on to now and put
+    /// in the robot's yaw frame.
+    class BallTrack {
+    public:
+        /// Adds a detection. Times are in seconds on any steady clock; `image_time` is when its image was taken.
+        void add(double image_time, const Eigen::Vector2d& rBTw) {
+            // Training had a camera at 30 Hz or less: the same image again, or a faster source, adds nothing
+            if (!detections.empty() && std::abs(image_time - detections.back().time) < MIN_INTERVAL) {
+                return;
+            }
+            detections.push_back({image_time, rBTw});
+            if (detections.size() > CAPACITY) {
+                detections.pop_front();
+            }
+        }
+
+        void clear() {
+            detections.clear();
+            last_heading.reset();
+        }
+
+        /// Forgets the detections if the robot's heading in the world jumped since the last step: odometry starts again
+        /// from zero at a mode change, and the points no longer have the same axes
+        void check_jump(double now, double yaw) {
+            if (last_heading && now - last_heading->time < 0.1
+                && std::abs(std::remainder(yaw - last_heading->yaw, 2.0 * M_PI)) > 0.6) {
+                detections.clear();
+            }
+            last_heading = Heading{now, yaw};
+        }
+
+        /// Per window: x, y (m), vx, vy (m/s), all / 3 and within +-4; detections / 10; age of the newest one (s)
+        [[nodiscard]] std::array<float, TRACK_DIM> input(double now, double yaw) const {
+            double newest_age = 1e9;
+            Eigen::Vector2d newest(0.0, 0.0);
+            for (const auto& d : detections) {
+                if (now - d.time < newest_age) {
+                    newest_age = now - d.time;
+                    newest     = d.rBTw;
+                }
+            }
+            const Eigen::Rotation2Dd Rbw(-yaw);
+            std::array<float, TRACK_DIM> out{};
+            for (std::size_t i = 0; i < WINDOWS.size(); ++i) {
+                // Detections the ball could not have come from are another ball, or this one picked up and played again
+                std::vector<const Detection*> used{};
+                for (const auto& d : detections) {
+                    const double age = now - d.time;
+                    const double gap = (d.rBTw - newest).norm();
+                    if (age <= WINDOWS[i] + 1e-6 && gap <= 0.4 + MAX_BALL_SPEED * (age - newest_age)) {
+                        used.push_back(&d);
+                    }
+                }
+                float* o = out.data() + i * 6;
+                o[4]     = static_cast<float>(used.size()) / 10.0f;
+                o[5]     = static_cast<float>(std::min(newest_age, WINDOWS[i]));
+                if (used.empty()) {
+                    continue;
+                }
+                double t_mean = 0.0;
+                Eigen::Vector2d p_mean(0.0, 0.0);
+                for (const auto* d : used) {
+                    t_mean += (d->time - now) / static_cast<double>(used.size());
+                    p_mean += d->rBTw / static_cast<double>(used.size());
+                }
+                double spread = RIDGE;
+                Eigen::Vector2d cov(0.0, 0.0);
+                for (const auto* d : used) {
+                    const double dt = d->time - now - t_mean;
+                    spread += dt * dt;
+                    cov += dt * (d->rBTw - p_mean);
+                }
+                const Eigen::Vector2d vBw  = cov / spread;
+                const Eigen::Vector2d rBTb = Rbw * (p_mean - t_mean * vBw);
+                const Eigen::Vector2d vBb  = Rbw * vBw;
+                o[0]                       = scaled(rBTb.x());
+                o[1]                       = scaled(rBTb.y());
+                o[2]                       = scaled(vBb.x());
+                o[3]                       = scaled(vBb.y());
+            }
+            return out;
+        }
+
+    private:
+        struct Detection {
+            double time;
+            Eigen::Vector2d rBTw;
+        };
+        struct Heading {
+            double time;
+            double yaw;
+        };
+        // As trained
+        static constexpr std::size_t CAPACITY          = 24;
+        static constexpr std::array<double, 2> WINDOWS = {0.4, 1.2};
+        static constexpr double MAX_BALL_SPEED         = 6.0;
+        static constexpr double RIDGE                  = 0.005;
+        static constexpr double MIN_INTERVAL           = 0.025;
+
+        [[nodiscard]] static float scaled(double v) {
+            return static_cast<float>(std::clamp(v / 3.0, -4.0, 4.0));
+        }
+
+        std::deque<Detection> detections{};
+        std::optional<Heading> last_heading{};
+    };
 
     /// The trained command ranges, with the hard limits the controller interface asks for
     struct CommandLimits {

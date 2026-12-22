@@ -46,6 +46,7 @@
 #include "message/booster/BoosterMode.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
+#include "message/localisation/GroundTruthMode.hpp"
 #include "message/skill/BallSkill.hpp"
 #include "message/vision/Ball.hpp"
 
@@ -58,6 +59,7 @@ namespace module::skill {
 
     using message::behaviour::state::Stability;
     using message::input::Sensors;
+    using message::localisation::GroundTruthMode;
     using BallSkillTask    = message::skill::BallSkill;
     using LocalisationBall = message::localisation::Ball;
     using VisionBalls      = message::vision::Balls;
@@ -89,6 +91,11 @@ namespace module::skill {
             return out;
         }
 
+        /// A time on NUClear's clock as seconds, for the tracks
+        double to_seconds(const NUClear::clock::time_point& t) {
+            return std::chrono::duration<double>(t.time_since_epoch()).count();
+        }
+
         NUClear::clock::duration seconds(double s) {
             return std::chrono::duration_cast<NUClear::clock::duration>(std::chrono::duration<double>(s));
         }
@@ -109,15 +116,14 @@ namespace module::skill {
             if (source == "vision") {
                 ball_cfg.source = BallConfig::Source::VISION;
             }
-            else if (source == "localisation") {
-                ball_cfg.source = BallConfig::Source::LOCALISATION;
+            else if (source == "ground_truth") {
+                ball_cfg.source = BallConfig::Source::GROUND_TRUTH;
             }
             else {
-                throw std::runtime_error("BallSkills.yaml: ball.source must be vision or localisation, got " + source);
+                throw std::runtime_error("BallSkills.yaml: ball.source must be vision or ground_truth, got " + source);
             }
             ball_cfg.ball_radius = config["ball"]["radius"].as<double>();
             ball_cfg.max_age     = seconds(config["ball"]["max_age"].as<double>());
-            ball_cfg.predict     = config["ball"]["predict"].as<bool>();
 
             const auto camera = config["camera"];
             const auto offset = camera["offset"].as<std::vector<double>>();
@@ -158,9 +164,18 @@ namespace module::skill {
                                                                                 Hpc["rotation_rpy"][2].as<double>()));
         });
 
+        // Kept while walking too, so a sighting from before a ball skill starts is put in the right place
+        on<Trigger<Sensors>, Sync<WalkReactor>>().then([this](const Sensors& sensors) {
+            torso_track.add(to_seconds(sensors.timestamp),
+                            Eigen::Isometry3d(sensors.Htw).inverse().translation().head<2>());
+        });
+
+        on<Trigger<GroundTruthMode>, Sync<WalkReactor>>().then(
+            [this](const GroundTruthMode& mode) { ground_truth_on = mode.enabled; });
+
         // Vision: the detection nearest the camera, put on the ball centre in the world
         on<Trigger<VisionBalls>, Sync<WalkReactor>>().then([this](const VisionBalls& balls) {
-            if (ball_cfg.source != BallConfig::Source::VISION) {
+            if (ball_cfg.source == BallConfig::Source::GROUND_TRUTH && ground_truth_on) {
                 return;
             }
             const Eigen::Isometry3d Hcw(balls.Hcw);
@@ -176,20 +191,17 @@ namespace module::skill {
                 }
             }
             if (nearest) {
-                ball_rBWw = nearest;
-                ball_vBw  = Eigen::Vector3d::Zero();
-                ball_time = balls.timestamp;
+                add_sighting(*nearest, balls.timestamp);
             }
         });
 
-        // Localisation (or NUSim's ground truth, which emits the same message): only the robot's own sightings
+        // NUSim's ground truth. BallLocalisation's estimate is not used: it does not say when its image was taken, and
+        // it takes the robot's own steps out
         on<Trigger<LocalisationBall>, Sync<WalkReactor>>().then([this](const LocalisationBall& ball) {
-            if (ball_cfg.source != BallConfig::Source::LOCALISATION || ball.confidence <= 0.0) {
+            if (ball_cfg.source != BallConfig::Source::GROUND_TRUTH || !ground_truth_on || ball.confidence <= 0.0) {
                 return;
             }
-            ball_rBWw = Eigen::Vector3d(ball.rBWw);
-            ball_vBw  = Eigen::Vector3d(ball.vBw);
-            ball_time = ball.time_of_measurement;
+            add_sighting(Eigen::Vector3d(ball.rBWw), ball.time_of_measurement);
         });
 
         on<Start<BallSkillTask>, Sync<WalkReactor>>().then([this] {
@@ -292,9 +304,18 @@ namespace module::skill {
                 frame.ball    = ball_observation(sensors);
                 ball_history.push(frame);
 
-                ball_last_action = policy.infer(ball_history.input());
+                const auto now         = NUClear::clock::now();
+                std::vector<float> obs = ball_history.input();
+                // Checked for every skill, so that the path is good when one that takes it starts
+                const Eigen::Matrix3d Rwt = Eigen::Isometry3d(sensors.Htw).inverse().linear();
+                const double yaw          = std::atan2(Rwt(1, 0), Rwt(0, 0));
+                ball_track.check_jump(to_seconds(now), yaw);
+                if (policy.takes_track) {
+                    const auto track = ball_track.input(to_seconds(now), yaw);
+                    obs.insert(obs.end(), track.begin(), track.end());
+                }
+                ball_last_action = policy.infer(obs);
 
-                const auto now = NUClear::clock::now();
                 std::array<double, JOINT_COUNT> target{};
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
                     target[j] = policy.default_pose[j] + policy.action_scale[j] * ball_last_action[j];
@@ -332,7 +353,7 @@ namespace module::skill {
                     std::ostringstream line;
                     line << "BALLOBS " << ball_tick << ' ' << KIND_NAMES[kind]
                          << " t=" << std::chrono::duration<double>(now.time_since_epoch()).count();
-                    for (const float v : ball_history.input()) {
+                    for (const float v : obs) {
                         line << ' ' << v;
                     }
                     log<TRACE>(line.str());
@@ -341,21 +362,29 @@ namespace module::skill {
             });
     }
 
+    void RLSkills::add_sighting(const Eigen::Vector3d& rBWw, const NUClear::clock::time_point& time) {
+        const auto rTWw = torso_track.at(to_seconds(time));
+        if (!rTWw) {
+            return;
+        }
+        ball_sighting = Eigen::Vector3d(rBWw.x() - rTWw->x(), rBWw.y() - rTWw->y(), rBWw.z());
+        ball_time     = time;
+        ball_track.add(to_seconds(time), ball_sighting->head<2>());
+    }
+
     std::array<float, ball_skill::BALL_DIM> RLSkills::ball_observation(const Sensors& sensors) {
         // Out of view the last sighting is repeated with the flag down, as in training
         std::array<float, ball_skill::BALL_DIM> obs = last_ball_seen;
         obs[3]                                      = 0.0f;
-        if (!ball_rBWw) {
+        if (!ball_sighting) {
             return obs;
         }
-        const auto age = NUClear::clock::now() - ball_time;
-        if (age > ball_cfg.max_age) {
+        if (NUClear::clock::now() - ball_time > ball_cfg.max_age) {
             return obs;
         }
-        Eigen::Vector3d rBWw = *ball_rBWw;
-        if (ball_cfg.source == BallConfig::Source::LOCALISATION && ball_cfg.predict) {
-            rBWw += ball_vBw * std::max(0.0, std::chrono::duration<double>(age).count());
-        }
+        // Where the sighting is from the robot now if only its turning, not its steps, has moved it since the image
+        Eigen::Vector3d rBWw = *ball_sighting;
+        rBWw.head<2>() += Eigen::Isometry3d(sensors.Htw).inverse().translation().head<2>();
         const Eigen::Vector3d r = ball_skill::to_policy_camera(rBWw, Eigen::Isometry3d(sensors.Hcw), ball_cfg.camera);
         if (!ball_skill::in_view(r, ball_cfg.camera)) {
             return obs;

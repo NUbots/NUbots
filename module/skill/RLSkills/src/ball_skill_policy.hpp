@@ -69,9 +69,9 @@ namespace module::skill::ball_skill {
         return parts;
     }
 
-    /// One exported mjlab ball-skill policy: obs [1, 234] -> actions [1, 22]. Observation normalisation is inside
-    /// the graph. The joint order, default pose, action scale and PD gains are read from the file's metadata, so a
-    /// retrained policy with the same layout needs no config change.
+    /// One exported mjlab ball-skill policy: obs [1, 234], or [1, 246] with the ball track after the history ->
+    /// actions [1, 22]. Observation normalisation is inside the graph. The joint order, default pose, action scale and
+    /// PD gains are read from the file's metadata, so a retrained policy with the same layout needs no config change.
     class Policy {
     public:
         std::string path;
@@ -81,6 +81,8 @@ namespace module::skill::ball_skill {
         std::array<double, JOINT_COUNT> kd{};
         /// False if the file's gains were placeholders (kp 1, kd 0) and the fallback gains are used instead
         bool gains_from_file = true;
+        /// Whether the policy takes BallTrack's numbers after the history
+        bool takes_track = false;
 
         /// @throws std::runtime_error if the file cannot be loaded or does not match the ball-skill layout
         Policy(const std::string& model_path,
@@ -93,10 +95,12 @@ namespace module::skill::ball_skill {
                     return n * static_cast<std::size_t>(d);
                 });
             };
-            if (numel(runtime->input_shape()) != INPUT_SIZE || numel(runtime->output_shape()) != JOINT_COUNT) {
-                fail("ONNX I/O is " + std::to_string(numel(runtime->input_shape())) + " -> "
-                     + std::to_string(numel(runtime->output_shape())) + ", the ball skills are "
-                     + std::to_string(INPUT_SIZE) + " -> " + std::to_string(JOINT_COUNT));
+            const std::size_t inputs = numel(runtime->input_shape());
+            takes_track              = inputs == INPUT_SIZE + TRACK_DIM;
+            if ((inputs != INPUT_SIZE && !takes_track) || numel(runtime->output_shape()) != JOINT_COUNT) {
+                fail("ONNX I/O is " + std::to_string(inputs) + " -> " + std::to_string(numel(runtime->output_shape()))
+                     + ", the ball skills are " + std::to_string(INPUT_SIZE) + " or "
+                     + std::to_string(INPUT_SIZE + TRACK_DIM) + " -> " + std::to_string(JOINT_COUNT));
             }
 
             const auto names = split(lookup("joint_names"));
@@ -109,8 +113,10 @@ namespace module::skill::ball_skill {
                          + "'");
                 }
             }
-            if (const auto observed = runtime->metadata("observation_names");
-                observed && *observed != "base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,ball") {
+            const std::string layout =
+                std::string("base_ang_vel,projected_gravity,joint_pos,joint_vel,actions,command,ball")
+                + (takes_track ? ",ball_track" : "");
+            if (const auto observed = runtime->metadata("observation_names"); observed && *observed != layout) {
                 fail("observation terms are '" + *observed + "', not the ball-skill layout");
             }
             default_pose = numbers("default_joint_pos");
@@ -130,7 +136,9 @@ namespace module::skill::ball_skill {
         [[nodiscard]] std::array<float, JOINT_COUNT> infer(const std::vector<float>& obs) {
             const std::vector<float> out = runtime->infer(obs);
             std::array<float, JOINT_COUNT> action{};
-            std::copy_n(out.begin(), JOINT_COUNT, action.begin());
+            std::transform(out.begin(), out.begin() + JOINT_COUNT, action.begin(), [](float a) {
+                return std::clamp(a, -ACTION_LIMIT, ACTION_LIMIT);
+            });
             return action;
         }
 
