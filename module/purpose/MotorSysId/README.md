@@ -2,10 +2,9 @@
 
 ## Description
 
-Motor system identification for the K1. With the robot **hanging** (one rope from the handle on its back is fine), it
-sends joint targets straight to the motors
-(`BoosterLowCmd` in CUSTOM mode, 50 Hz, the policies' gains) following a fixed plan, and records the commands next to
-the motors' response. No policy, walk or get-up runs: nothing else moves the robot.
+Motor system identification for the K1. With the robot **hanging** off the ground, it sends joint targets straight to the
+motors (`BoosterLowCmd` in CUSTOM mode, 50 Hz, the policies' gains) following a fixed plan, and records the commands
+next to the motors' response. No policy, walk or get-up runs: nothing else moves the robot.
 
 One joint at a time, every other joint holding the home pose (the policies' default pose: knees bent, arms down):
 
@@ -24,6 +23,12 @@ The test ranges in `MotorSysId.yaml` keep every joint well inside its limits, th
 crossing, and the feet clear of each other.
 
 ## Before you start
+
+These steps are for hanging the robot from a rope, which is the simplest setup. **A rigid frame bolted or clamped to the
+torso would be better**, if you have one: the torso stays still, so the motion measured is the joint's alone and the
+analysis doesn't have to take the swing back out using the IMU. The frame must hold only the torso, leave the legs, arms
+and head free to move through their whole test range, and not flex or rock when a leg kicks. The same plan runs either
+way. With a frame, skip the rope and swing advice below, but keep the feet off the floor and the space around it clear.
 
 - **Hang the robot** from one rope tied to the handle on its back, to something solid overhead (a rope rated for 100
   kg or more: it carries 20 kg and jerks). Any length works; 0.5 to 1 m keeps it manageable.
@@ -102,7 +107,7 @@ copies the robot's `recordings/` to `recordings/` here. Send:
   sent), `segments.csv` (when each test ran, pauses included) and `summary.txt`.
 - The `.nbs` and `.nbs.idx` of the same run, in `recordings/motorsysid/` (DataLogging's backup copy, with
   `BoosterLowCmd`, `RawSensors` and the log).
-- How the robot was hung (rope length, where on the handle it was tied, how high), and anything odd.
+- How the robot was held: a rigid frame, or a rope (rope length, where on the handle it was tied, how high), and anything odd.
 
 ## Output
 
