@@ -84,7 +84,7 @@ namespace module::purpose {
             cfg.waiting_distance_from_line = config["waiting_distance_from_line"].as<double>();
             cfg.goal_post_clearance        = config["goal_post_clearance"].as<double>();
             cfg.strafe_curve_depth         = config["strafe_curve_depth"].as<double>();
-            cfg.halfway_hysteresis         = config["halfway_hysteresis"].as<double>();
+            cfg.play_hysteresis            = config["play_hysteresis"].as<double>();
             cfg.localise_timeout           = std::chrono::seconds(config["localise_timeout"].as<int>());
         });
 
@@ -181,10 +181,8 @@ namespace module::purpose {
                                                true,
                                                game_state.team.team_colour));
 
-                // If the ball is in our half, play. A ball being played is kept until it is halfway_hysteresis past
-                // halfway, so one on the line doesn't start and stop the attack every step.
                 Eigen::Vector3d rBFf = field.Hfw * ball->rBWw;
-                if (rBFf.x() < (was_attacking ? -cfg.halfway_hysteresis : 0.0)) {
+                if (rBFf.x() < 0.0) {
                     // Not in our half, just stay in spot and keep looking
                     Eigen::Vector3d rPFf(fd.dimensions.field_length / 2.0 - cfg.waiting_distance_from_line, 0.0, 0.0);
                     Eigen::Isometry3d Hfr = pos_rpy_to_transform(rPFf, Eigen::Vector3d(0.0, 0.0, -M_PI));
@@ -228,7 +226,17 @@ namespace module::purpose {
                                                                   global_config.player_id,
                                                                   ignore_ids);
                 // The ball is in our half, and we are closest to the ball, defend the goals!
-                if (is_closest && !set_play) {
+                // (in our third only: further out it is the field players' ball, and our goal would be left open. Nor is it
+                // ours if a teammate says it has it)
+                const bool teammate_has_ball =
+                    std::any_of(robots->robots.begin(), robots->robots.end(), [](const auto& robot) {
+                        return robot.teammate && robot.purpose.has_ball;
+                    });
+                const bool ours_to_play =
+                    utility::strategy::goalie_plays_ball(rBFf.x(),
+                                                         fd.dimensions.field_length,
+                                                         was_attacking ? cfg.play_hysteresis : 0.0);
+                if (is_closest && !set_play && ours_to_play && !teammate_has_ball) {
                     log<DEBUG>("Goalie is attacking.");
                     attacking = true;
                     // Above the looks, as the ball skills look for the ball themselves and need the head to run

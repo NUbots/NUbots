@@ -249,8 +249,7 @@ namespace module::purpose {
                 // If we have robots, determine if we are closest to the ball
                 // Otherwise assume we are alone and closest by default
                 // Only consider the goalie if the ball is in the defending third
-                Eigen::Vector3d rBFf     = field->Hfw * ball->rBWw;
-                double defending_third_x = fd.dimensions.field_length / 3.0;
+                Eigen::Vector3d rBFf = field->Hfw * ball->rBWw;
                 // Teammates only say whether they are going for the ball, so the goalie is known from the game
                 // controller
                 auto is_goalie = [&](const auto& robot) {
@@ -261,9 +260,10 @@ namespace module::purpose {
                                               return player.goalie && player.id == robot.purpose.player_id;
                                           });
                 };
-                if (robots && rBFf.x() < defending_third_x) {
+                if (robots && !utility::strategy::goalie_plays_ball(rBFf.x(), fd.dimensions.field_length)) {
                     for (const auto& robot : robots->robots) {
-                        if (robot.teammate && is_goalie(robot)) {
+                        // (one that has the ball already keeps it a little further out)
+                        if (robot.teammate && is_goalie(robot) && !robot.purpose.has_ball) {
                             log<DEBUG>("Ball not in defending third, ignoring goalie for closest to ball");
                             ignore_ids.push_back(robot.purpose.player_id);
                         }

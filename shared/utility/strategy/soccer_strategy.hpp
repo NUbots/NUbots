@@ -182,6 +182,20 @@ namespace utility::strategy {
     }
 
     /**
+     * @brief Whether the goalie may go for the ball: it is in our third of the field. The goalie and the field players
+     * both decide who goes for the ball with this, so that they don't both go for it, nor leave it to each other.
+     *
+     * @param ball_x ball position in field space, x towards our own goal
+     * @param field_length length of the field (m)
+     * @param margin how far (m) out of our third the ball may be, for a goalie that is already playing it
+     *
+     * @return true if the goalie may go for the ball
+     */
+    [[nodiscard]] inline bool goalie_plays_ball(double ball_x, double field_length, double margin = 0.0) {
+        return ball_x > field_length / 6.0 - margin;
+    }
+
+    /**
      * @brief Estimate the point a robot should walk to before it can kick the ball toward the goal: a short
      * distance behind the ball, on the side away from the goal, so the kick has a straight run-up.
      *
