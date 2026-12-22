@@ -198,11 +198,11 @@ namespace module::vision {
                         float h  = output_buffer.at<float>(i, 3);
 
                         // Scale the bbox to the original image dimensions
-                        int left   = int((cx - 0.5 * w) * scale);
-                        int top    = int((cy - 0.5 * h) * scale);
-                        int width  = int(w * scale);
-                        int height = int(h * scale);
-                        boxes.push_back(cv::Rect(left, top, width, height));
+                        int left   = static_cast<int>((cx - 0.5 * w) * scale);
+                        int top    = static_cast<int>((cy - 0.5 * h) * scale);
+                        int width  = static_cast<int>(w * scale);
+                        int height = static_cast<int>(h * scale);
+                        boxes.emplace_back(left, top, width, height);
                     }
                 }
 
@@ -325,6 +325,11 @@ namespace module::vision {
                         Eigen::Vector3d rIWw = uICw * std::abs(Hwc.translation().z() / uICw.z()) + Hwc.translation();
 
                         i.rIWw = rIWw;
+
+                        // Bounding box centre in pixel coordinates
+                        i.pixel_centre = Eigen::Vector2d(boxes[idx].x + boxes[idx].width / 2.0,
+                                                         boxes[idx].y + boxes[idx].height / 2.0);
+
                         if (objects[class_id].name == "LCross") {
                             i.type = FieldIntersection::IntersectionType::L_INTERSECTION;
                         }

@@ -159,7 +159,7 @@ namespace module::skill {
         // Cached rather than a With<>: BoosterModeState only exists on the real HardwareIO
         // path, and a With<> would silently stop the whole walk provider in NUSim.
         on<Trigger<BoosterModeState>>().then([this](const BoosterModeState& state) {  //
-            last_mode = int(state.mode);
+            last_mode = static_cast<int>(state.mode);
         });
 
         on<Trigger<BoosterHeadRot>>().then([this](const BoosterHeadRot& head) {
@@ -180,12 +180,14 @@ namespace module::skill {
             mode->mode = K1Mode::CUSTOM;
             emit(std::move(mode));
             emit(std::make_unique<WalkState>(WalkState::State::STOPPED, Eigen::Vector3d::Zero()));
-            last_walk_state = int(WalkState::State::STOPPED);
+            last_walk_state = static_cast<int>(WalkState::State::STOPPED);
+            last_walk_cmd   = Eigen::Vector3d::Zero();
         });
 
         on<Stop<WalkTask>>().then([this] {
             emit(std::make_unique<WalkState>(WalkState::State::STOPPED, Eigen::Vector3d::Zero()));
-            last_walk_state = int(WalkState::State::STOPPED);
+            last_walk_state = static_cast<int>(WalkState::State::STOPPED);
+            last_walk_cmd   = Eigen::Vector3d::Zero();
         });
 
         // 50 Hz inference loop, matching the training control rate (ctrl_dt = 0.02 s). The
@@ -350,7 +352,7 @@ namespace module::skill {
                     // mechanical stop, so count them rather than pass them through.
                     const double q_raw = cfg.default_pose[j] + cfg.action_scale_joint[j] * last_action[j];
                     const double q_cmd = utility::math::clamp(cfg.joint_lower[j], q_raw, cfg.joint_upper[j]);
-                    clamped += std::size_t(q_cmd != q_raw);
+                    clamped += static_cast<std::size_t>(q_cmd != q_raw);
                     motor.q      = static_cast<float>(q_cmd);
                     motor.dq     = 0.0f;
                     motor.tau    = 0.0f;
@@ -410,9 +412,10 @@ namespace module::skill {
                         << joint_vel_stream.str() << ']' << " cmd_q=[" << cmd_q_stream.str() << ']';
                     log<DEBUG>(out.str());
                 }
-                if (int(state) != last_walk_state) {
+                if (static_cast<int>(state) != last_walk_state || cmd != last_walk_cmd) {
                     emit(std::make_unique<WalkState>(state, cmd));
-                    last_walk_state = int(state);
+                    last_walk_state = static_cast<int>(state);
+                    last_walk_cmd   = cmd;
                 }
             });
     }

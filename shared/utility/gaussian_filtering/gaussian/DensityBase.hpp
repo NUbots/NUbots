@@ -52,7 +52,7 @@ namespace utility::gaussian_filtering::gaussian {
          * @param x The input vector.
          * @return The log of the probability density at x.
          */
-        virtual Scalar log(const Eigen::VectorX<Scalar>& x) const = 0;
+        [[nodiscard]] virtual Scalar log(const Eigen::VectorX<Scalar>& x) const = 0;
 
         /**
          * @brief Evaluates the probability density function.
@@ -60,7 +60,7 @@ namespace utility::gaussian_filtering::gaussian {
          * @param x The input vector.
          * @return The probability density at x.
          */
-        Scalar eval(const Eigen::VectorX<Scalar>& x) const {
+        [[nodiscard]] Scalar eval(const Eigen::VectorX<Scalar>& x) const {
             using std::exp;
             return exp(log(x));
         }

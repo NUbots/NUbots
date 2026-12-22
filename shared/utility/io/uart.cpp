@@ -191,9 +191,9 @@ namespace utility::io {
 
         if (!known_baud) {
             // Set the speed flags to "Custom Speed" (clear the existing speed, and set the custom speed flags)
-            serinfo.flags &= int(~ASYNC_SPD_MASK);
+            serinfo.flags &= static_cast<int>(~ASYNC_SPD_MASK);
             serinfo.flags |= ASYNC_SPD_CUST;
-            serinfo.custom_divisor = int(serinfo.baud_base / baud);
+            serinfo.custom_divisor = static_cast<int>(serinfo.baud_base / baud);
         }
 
         // Set our serial port to use low latency mode

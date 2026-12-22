@@ -3,6 +3,7 @@ import { observable } from "mobx";
 import { computed } from "mobx";
 import { action } from "mobx";
 
+import { Matrix3 } from "../../../shared/math/matrix3";
 import { Matrix4 } from "../../../shared/math/matrix4";
 import { Quaternion } from "../../../shared/math/quaternion";
 import { Vector2 } from "../../../shared/math/vector2";
@@ -182,7 +183,7 @@ export class LocalisationRobotModel {
   @observable Rwt: Quaternion; // Torso to world rotation.
   @observable motors: ServoMotorSet;
   @observable fieldLinePoints: { rPWw: Vector3[] };
-  @observable particles: Vector3[]; // Particle filter particles.
+  @observable hypotheses: Vector3[]; // Pose hypotheses (x, y, theta)
   @observable ball?: { rBWw: Vector3 };
   @observable rIWw?: FieldIntersection[];
   // Both bottom and top points of goal are in world space.
@@ -200,6 +201,8 @@ export class LocalisationRobotModel {
   // fields on this model, which store world-space data and expose field-space via a computed).
   @observable desiredSupportPosition?: Vector2;
   @observable associationLines?: Line[];
+  // Covariance of the localisation (x, y, theta) estimate; undefined until a Field message arrives
+  @observable covariance?: Matrix3;
   @observable maxAlignRadius: number;
   @observable minAlignRadius: number;
   @observable angleToFinalHeading: number;
@@ -235,7 +238,7 @@ export class LocalisationRobotModel {
     Rwt,
     motors,
     fieldLinePoints,
-    particles,
+    hypotheses,
     ball,
     rIWw,
     goals,
@@ -243,6 +246,7 @@ export class LocalisationRobotModel {
     purpose,
     desiredSupportPosition,
     associationLines,
+    covariance,
     maxAlignRadius,
     minAlignRadius,
     angleToFinalHeading,
@@ -271,7 +275,7 @@ export class LocalisationRobotModel {
     Rwt: Quaternion;
     motors: ServoMotorSet;
     fieldLinePoints: { rPWw: Vector3[] };
-    particles: Vector3[];
+    hypotheses: Vector3[];
     ball?: { rBWw: Vector3 };
     rIWw?: FieldIntersection[];
     goals: { points: { bottom: Vector3; top: Vector3 }[] };
@@ -279,6 +283,7 @@ export class LocalisationRobotModel {
     purpose: string;
     desiredSupportPosition?: Vector2;
     associationLines?: Line[];
+    covariance?: Matrix3;
     maxAlignRadius: number;
     minAlignRadius: number;
     angleToFinalHeading: number;
@@ -313,7 +318,7 @@ export class LocalisationRobotModel {
     this.Rwt = Rwt;
     this.motors = motors;
     this.fieldLinePoints = fieldLinePoints;
-    this.particles = particles;
+    this.hypotheses = hypotheses;
     this.ball = ball;
     this.rIWw = rIWw;
     this.goals = goals;
@@ -322,6 +327,7 @@ export class LocalisationRobotModel {
     this.desiredSupportPosition = desiredSupportPosition;
     this.teamColour = teamColour || "blue";
     this.associationLines = associationLines;
+    this.covariance = covariance;
     this.maxAlignRadius = maxAlignRadius;
     this.minAlignRadius = minAlignRadius;
     this.angleToFinalHeading = angleToFinalHeading;
@@ -351,7 +357,7 @@ export class LocalisationRobotModel {
       Rwt: Quaternion.of(),
       motors: ServoMotorSet.of(),
       fieldLinePoints: { rPWw: [] },
-      particles: [],
+      hypotheses: [],
       goals: { points: [] },
       robots: [],
       purpose: "",
