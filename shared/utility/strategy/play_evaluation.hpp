@@ -291,7 +291,7 @@ namespace utility::strategy::evaluation {
         }
         Shot shot;
         shot.aim         = best_aim;
-        shot.open        = double(open) / AIMS;
+        shot.open        = static_cast<double>(open) / AIMS;
         shot.probability = shot_quality(p, m) * shot.open;
         return shot;
     }
