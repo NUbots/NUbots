@@ -28,6 +28,10 @@ ball:
   # A late detection is moved into the camera frame of now for the robot's turning and leaning since its image, but
   # not for its steps, as trained: the K1's odometry reports x = y = 0 while our policies walk it.
   max_age: 0.3
+  # Use a sighting no sooner than this (s) after its image was taken. The policies were trained with the K1's delay and
+  # allow for it. NUSim's ball arrives sooner, or at once with ground truth, and then the first-time pass is mistimed, so
+  # NUSim's roles set this. 0 on the robot, whose ball is late enough already
+  delay: 0.0
 
 # The head camera the ball observation models: the head pitch link frame (Head_2) with its origin moved by offset,
 # cut to a symmetric field of view and a range. The camera's mounting (Hpc) comes from Sensors.yaml.

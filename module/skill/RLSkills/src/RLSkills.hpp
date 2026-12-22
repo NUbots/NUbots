@@ -30,6 +30,7 @@
 #include <Eigen/Core>
 #include <array>
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <map>
 #include <memory>
@@ -70,6 +71,8 @@ namespace module::skill {
             double ball_radius = 0.0;
             /// @brief How old a sighting can be for the ball to count as seen
             NUClear::clock::duration max_age{};
+            /// @brief How long after its image a sighting is first used, to make a simulator's ball as late as the robot's
+            NUClear::clock::duration sighting_delay{};
             /// @brief The camera the policies were trained with
             ball_skill::Camera camera{};
             /// @brief The ball velocities the policies were trained on
@@ -114,6 +117,9 @@ namespace module::skill {
         /// @param time When its image was taken
         void add_sighting(const Eigen::Vector3d& rBWw, const NUClear::clock::time_point& time);
 
+        /// @brief Uses the waiting sightings that are at least cfg.sighting_delay old
+        void take_sightings();
+
         /// @brief Gets the ball observation (x, y, z, visible) in the policies' camera frame for this step
         [[nodiscard]] std::array<float, ball_skill::BALL_DIM> ball_observation(const message::input::Sensors& sensors);
 
@@ -130,6 +136,15 @@ namespace module::skill {
         ball_skill::TorsoTrack torso_track{};
         /// @brief The ball's sightings over the last while, for the policies that take its path
         ball_skill::BallTrack ball_track{};
+        /// @brief A sighting of the ball
+        struct Sighting {
+            /// @brief The ball in the world (m)
+            Eigen::Vector3d rBWw;
+            /// @brief When its image was taken
+            NUClear::clock::time_point time;
+        };
+        /// @brief Sightings not old enough to use yet, oldest first
+        std::deque<Sighting> waiting_sightings{};
         /// @brief Latest sighting: x, y from the torso when its image was taken in the world's axes, z above the ground
         /// (m)
         std::optional<Eigen::Vector3d> ball_sighting{};
