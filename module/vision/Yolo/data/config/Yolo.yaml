@@ -6,6 +6,8 @@ model_path: "booster.onnx"
 
 # Inference device: cpu, or gpu (TensorRT)
 device: gpu
+# Threads for inference on the CPU. Four is as fast as more, for less CPU (measured on a 32-thread desktop)
+cpu_threads: 4
 
 # Minimum confidence required for a ball detection to be accepted
 ball_confidence_threshold: 0.45

@@ -42,8 +42,11 @@ namespace utility::onnx {
         /// Load an ONNX model for inference
         /// @param onnx_path Path to the ONNX model file
         /// @param device_type "cpu", or "gpu" to use the TensorRT execution provider
+        /// @param cpu_threads Threads for the parts of the model that run on the CPU. One suits small networks such as
+        /// the
+        ///                    walk; ONNX Runtime's own default of one per core takes the whole CPU from everything else
         /// @throws std::runtime_error if the model cannot be loaded or device_type is unknown
-        explicit ONNXRuntime(const std::string& onnx_path, const std::string& device_type);
+        explicit ONNXRuntime(const std::string& onnx_path, const std::string& device_type, int cpu_threads = 1);
         ~ONNXRuntime();
 
         ONNXRuntime(const ONNXRuntime&)            = delete;

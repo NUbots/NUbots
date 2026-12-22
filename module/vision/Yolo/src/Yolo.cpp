@@ -90,7 +90,8 @@ namespace module::vision {
                 std::string device     = config["device"].as<std::string>();
 
                 log<INFO>("Loading YOLO model from: ", model_path, " on ", device);
-                onnx_rt = std::make_unique<utility::onnx::ONNXRuntime>(model_path, device);
+                onnx_rt =
+                    std::make_unique<utility::onnx::ONNXRuntime>(model_path, device, config["cpu_threads"].as<int>());
                 log<INFO>("Model loaded successfully");
                 model_loaded = true;
             }
