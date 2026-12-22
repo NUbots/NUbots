@@ -142,7 +142,7 @@ namespace module::purpose {
                                       t,
                                       cfg.script[script_next].second == ' '
                                           ? std::string("space")
-                                          : std::string(1, char(cfg.script[script_next].second))));
+                                          : std::string(1, static_cast<char>(cfg.script[script_next].second))));
                 emit(std::make_unique<KeyPress>(KeyPress{cfg.script[script_next].second}));
                 ++script_next;
             }
@@ -282,7 +282,7 @@ namespace module::purpose {
             case Mode::FIRST_TOUCH: set_ball_command_robot(cfg.touch_start); break;
             case Mode::FIRST_PASS: set_ball_command_robot(cfg.pass_start); break;
         }
-        log<INFO>("Mode:", MODE_NAMES[int(m)]);
+        log<INFO>("Mode:", MODE_NAMES[static_cast<int>(m)]);
     }
 
     void KeyboardSkills::update_command() {
@@ -299,7 +299,7 @@ namespace module::purpose {
         else {
             emit<Task>(std::unique_ptr<Walk>(nullptr));
             auto task      = std::make_unique<BallSkill>();
-            task->type     = BallSkill::Type(int(mode) - 1);
+            task->type     = static_cast<BallSkill::Type>(static_cast<int>(mode) - 1);
             task->velocity = ball_command_robot();
             emit<Task>(std::move(task), SKILL_PRIORITY);
         }
@@ -353,7 +353,7 @@ namespace module::purpose {
             "1 walk  2 receive  3 dribble  4 kick  5 air shot  6 first touch  7 first-time pass\n"
             "w/s/a/d command +/-  z/x turn (walk)  space zero  arrows head (walk)\n"
             "p roll a pass at the robot  b ball at its feet  q quit",
-            MODE_NAMES[int(mode)],
+            MODE_NAMES[static_cast<int>(mode)],
             walk_command.x(),
             walk_command.y(),
             walk_command.z(),
