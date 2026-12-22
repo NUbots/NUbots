@@ -4,7 +4,9 @@ A fast 2D simulator of our behaviour, for tuning it over many games. The robots 
 field, included from the modules' headers (`play_ball.hpp`, `positions.hpp`, `roles.hpp`, `play_evaluation.hpp`), with
 their settings read from `PlayBall.yaml`. What the RL skills do is modelled from measurements in NUSim, rather than what
 they are asked to do: how far off kicks and first-time passes go, how often a pass is trapped, how fast a dribble goes and
-how often the ball is lost, how fast the walk is, and how often robots that touch fall over.
+how often the ball is lost, how fast the walk is, and how often robots that touch fall over. A kicked ball rolls on
+at 0.79 of its speed and slows by 0.58 m/s², a standing robot takes 0.4 s to set off, and a kick with an opponent on the
+ball is often blocked.
 
 ## Usage
 
@@ -19,6 +21,9 @@ tools/soccer2d/tune.py
 
 Settings are given as `home.<name>=<value>` or `away.<name>=<value>`, by the names in the headers' `Config` structs. Each
 game is ten minutes, and the results come out as JSON. `SOCCER2D_THREADS` limits the threads.
+
+`SOCCER2D_PASSES=<file>` and `SOCCER2D_CONTACTS=<file>` log every pass with what became of it, and every contact between
+robots.
 
 `tune.py` searches for better settings of the ones listed in it, against a scripted opponent (`chaser`) and ourselves, and
 checks the result on games it has not seen. The settings keep their names and meanings, so what it finds can be read,

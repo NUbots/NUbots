@@ -4,7 +4,7 @@
 
 Helps the attacker in open play, by always being somewhere useful:
 
-- While we have the ball, it offers a pass. It stands ahead of the ball, up the field and out to one side, then moves up to `search_radius` to where a pass would do the most good: likely to arrive past the opponents, somewhere worth having the ball, with room to receive it. This is also a good place to attack from.
+- While we have the ball, it offers a pass. It stands ahead of the ball, up the field and out to one side, then moves up to `search_radius` to where a pass would do the most good: likely to arrive past the opponents, somewhere worth having the ball, with room to receive it. This is also a good place to attack from. A place also counts for what a through ball from the ball to this robot there would be worth (`through_weight`), so it stands where it can run on to one, and it keeps `opponent_clearance` from opponents.
 - While the opponents have the ball, it blocks a pass. It stands in the way of a pass to the opponent it would hurt the most to let have the ball. With nobody to block, it gets between the ball and our goal, off to one side of the defender.
 
 The robot always faces the ball, ready to receive it.

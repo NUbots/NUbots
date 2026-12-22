@@ -23,7 +23,7 @@ At our set pieces the attacker takes it (the goalie a goal kick) and everyone el
 Who attacks depends on `attack_by_ownership`:
 
 - Off: the robot that can line up a kick behind the ball soonest.
-- On, for `strategy::PlayBall`: the robot that can have the ball soonest, a rolling one followed along its path, from whichever side it comes. The robot that has the ball keeps it unless another can have it `ownership_switch_margin` sooner, a robot in the middle of playing it stays the attacker until it is done, and a teammate that says it has the ball (`Purpose.has_ball`) and is at least as near is left to it. A robot a teammate has announced a pass to (`Purpose.pass_target`, within `pass_expect_time`) becomes an attacker straight away, to get ready to receive it.
+- On, for `strategy::PlayBall`: the robot that can have the ball soonest, a rolling one followed along its path, from whichever side it comes. The robot that has the ball keeps it unless another can have it `ownership_switch_margin` sooner, a robot in the middle of playing it stays the attacker until it is done, and a teammate that says it has the ball (`Purpose.has_ball`) and is at least as near is left to it. A robot a teammate has announced a pass to (`Purpose.pass_target`, within `pass_expect_time`) becomes an attacker straight away, to get ready to receive it. Once the ball is rolling to it, it stays that robot's for up to `pass_follow_time`, and the passer supports rather than chasing its own pass.
 
 If it's the other team's kick off and the kick off time isn't up and ball hasn't moved enough yet, the robot will wait.
 

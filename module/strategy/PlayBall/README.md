@@ -37,6 +37,17 @@ give the other team (`decide`):
   every point of its path, by a margin of time (ball rolling out at `model.rolling_decel`, opponents walking at
   `model.opponent_speed` after a reaction time). It is kicked to arrive at `model.pass_arrival_speed`. A pass is played
   when it is worth `decide.pass_gain` more than the best dribble and has `decide.pass_min_probability` of arriving.
+  A kicked ball slides before it rolls, and goes on as if kicked at `model.kick_roll` of its speed. No ball is played past
+  an opponent nearer its line than `through.lane_clearance`, plus `through.lane_spread` for each metre it has rolled.
+- **Through balls** (`through`): a ball can also be played ahead of a teammate, to stop where they get to it first. Kicks
+  over a `fan` of directions and speeds are tried, and each is a race: when the teammate, running at `run_speed` from
+  `run_reaction` after the kick, first gets to the rolling ball, against when any opponent does. One is played when it has
+  `min_probability` of working, is worth `gain` more than a pass to feet, and no opponent is within `space` of the ball.
+  The teammate is told where it will stop (`PlayBallState.through_ball` and `pass_spot`) and starts running there. It is
+  never played to our goalie.
+- **Striking from the walk** (`strike`): a still ball ahead of a walking robot is kicked without dribbling it first, which
+  is quicker than an opponent can close it down. The limits (`near`, `far`, `cone`, `max_ball_speed`, `max_angle`) are
+  where the kick policy was measured to be accurate from a walk.
 - **Aiming and the handshake**: before passing, the robot turns with the ball to face the receiver (`aim`), so the
   pass is accurate and it is plain who it is for. The receiver is told over the team message
   (`PlayBallState.pass_target`, sent by `network::RobotCommunication`). It turns on the spot to face the ball and waits
@@ -54,7 +65,9 @@ give the other team (`decide`):
 - **Dribbling**: a fan of directions about the goal's (`dribble`), each scored `dribble.horizon` ahead by the chance no
   opponent gets to the ball first and the value of the place it leads to (counting the shot the keeper leaves open).
   Faster with nobody near. It is careful of opponents, which count as able to take the ball from
-  `model.dribble_clearance` away, so it turns away from them early, and passes before it is closed down.
+  `model.dribble_clearance` away, so it turns away from them early, and passes before it is closed down. A direction the
+  robot has to turn to counts the time that takes (`turn_time`), in which opponents close in, and one that leads within
+  `contact_distance` of a robot costs up to `contact_cost`.
 - **First-time passes and shots** (`first_time`): a pass rolling in can be played on to a teammate, or at the goal,
   without trapping it. It is less reliable than trapping the ball and kicking it, so it is only chosen when an opponent
   would close the robot down before that, or it is otherwise worth clearly more, and it is likely enough to work. The
@@ -136,7 +149,7 @@ when `ball_skills` is on in `Attack.yaml` (the `robocup` and `nusim/robocup` rol
   through the dribble planner, which turns the ball no tighter than the policy holds it (holding the ball and aiming a
   pass still command the policy directly)
 - `message::strategy::PlayBallState` every step: the phase, whether the robot is committed (has the ball, is
-  receiving a pass or is kicking), which `purpose::FieldPlayer` uses to keep it the attacker until it is done, and the
+  receiving a pass or is kicking), where a through ball will stop, which `purpose::FieldPlayer` uses to keep it the attacker until it is done, and the
   teammate it is aiming a pass at, which `network::RobotCommunication` tells the team
 
 ## Dependencies

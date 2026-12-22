@@ -14,6 +14,10 @@ line, where it may stand. As every role walks to its place through this module, 
 When the teams walk on, robots go straight in from the touchline (`walk_on.entry`) before turning off to their places, and
 the goalie waits for the others to go first (`walk_on.goalie_wait`).
 
+A robot standing in its place makes way for another that comes within `make_way_distance`, and goes back afterwards. It
+holds its ground when the ball is within `hold_ground_distance`, as a defender is there to be in the way, and the goalie
+always does.
+
 ## Usage
 
 Add this module to walk to a position on the field.
@@ -24,6 +28,7 @@ Add this module to walk to a position on the field.
 - `message::input::GameState` (optional) whose restart it is, and which
 - `message::localisation::Ball` (optional) where the restart is taken
 - `message::support::FieldDescription` (optional) the field's dimensions
+- `message::localisation::Robots` (optional) the robots to make way for
 
 ## Emits
 
