@@ -77,16 +77,18 @@ namespace module::purpose {
             p.goal_area_margin  = config["goal_area_margin"].as<double>();
             p.min_ball_distance = config["min_ball_distance"].as<double>();
 
-            const auto& offer = config["offer_pass"];
-            p.ahead           = offer["ahead"].as<double>();
-            p.wide            = offer["wide"].as<double>();
-            p.search_radius   = offer["search_radius"].as<double>();
-            p.search_step     = offer["search_step"].as<double>();
-            p.space_weight    = offer["space_weight"].as<double>();
-            p.space_range     = offer["space_range"].as<double>();
-            p.crowd_weight    = offer["crowd_weight"].as<double>();
-            p.crowd_range     = offer["crowd_range"].as<double>();
-            p.anchor_weight   = offer["anchor_weight"].as<double>();
+            const auto& offer    = config["offer_pass"];
+            p.ahead              = offer["ahead"].as<double>();
+            p.wide               = offer["wide"].as<double>();
+            p.search_radius      = offer["search_radius"].as<double>();
+            p.search_step        = offer["search_step"].as<double>();
+            p.space_weight       = offer["space_weight"].as<double>();
+            p.space_range        = offer["space_range"].as<double>();
+            p.crowd_weight       = offer["crowd_weight"].as<double>();
+            p.crowd_range        = offer["crowd_range"].as<double>();
+            p.anchor_weight      = offer["anchor_weight"].as<double>();
+            p.through_weight     = offer["through_weight"].as<double>();
+            p.opponent_clearance = offer["opponent_clearance"].as<double>();
 
             const auto& block      = config["block_pass"];
             p.block_distance       = block["distance"].as<double>();

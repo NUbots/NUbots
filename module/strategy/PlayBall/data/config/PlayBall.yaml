@@ -10,7 +10,7 @@ ball_timeout: 2.0
 # 0.45 to 1.1 m ahead within 0.2 rad, and from standing within 0.6 rad.
 approach:
   offset: 0.3 # m
-  goal_weight: 0.6
+  goal_weight: 0.56
   # With an opponent within opponent_distance (m) of the ball, come at it from the other side, by this much
   opponent_weight: 1.0
   opponent_distance: 0.8
@@ -68,28 +68,28 @@ receive:
 # median 3 degrees, in any direction; walking flat out 65 to 75%. A ball rolling faster than 0.5 m/s is often missed.
 strike:
   near: 0.35 # m
-  far: 0.0 # m (0: never)
+  far: 0.96 # m (0: never)
   cone: 0.3 # rad
   max_ball_speed: 0.5 # m/s
   max_angle: 2.2 # rad off the heading
   # An opponent this near the ball (m) leaves no time to dribble: it is always struck, if there is anything on
-  pressure: 2.0
+  pressure: 1.98
   # The least chance of scoring a shot is struck with
-  shot_min: 0.2
+  shot_min: 0.17
   # ...and of one of us getting to it first when it is struck into space
-  space_min_probability: 0.5
+  space_min_probability: 0.66
   # How long it has to reach the ball, and how long the robot stands once the ball has gone (s)
   timeout: 2.5
   finish: 0.4
   # The receiver is told of the pass once this near the ball (m), so it is ready or on its way. 0: when it is struck
-  announce_distance: 0.0
+  announce_distance: 0.88
 
 # Through balls: played into space for a teammate to run on to, if it would get there before any opponent
 through:
-  enabled: false
-  min_probability: 0.7
+  enabled: true
+  min_probability: 0.86
   # How much more it must be worth than the best pass to feet
-  gain: 0.0
+  gain: 0
   # How fast a teammate runs on to it (m/s), and how long after the kick it sets off (s)
   run_speed: 0.8
   run_reaction: 0.5
@@ -100,11 +100,11 @@ through:
   fan: 1.0
   field_margin: 0.5
   # A rolling ball is walked to where it can first be reached at this speed (m/s). 0: to where it is now
-  chase_speed: 0.0
+  chase_speed: 0.8
   # No ball is played past an opponent nearer its line than this (m), plus lane_spread for each metre it has rolled.
   # 0: judged only by who gets to it first
-  lane_clearance: 0.0
-  lane_spread: 0.1
+  lane_clearance: 0.35
+  lane_spread: 0.12
 
 # Dribbling: the ball velocity asked of the dribble policy (0.4 to 1.8 m/s), fast_speed with no opponent within
 # fast_clearance of the ball, and the distance at which the ball counts as lost and the robot walks after it. The
@@ -112,8 +112,8 @@ through:
 # `horizon` ahead (see `decide`), kept field_margin inside the lines. The current direction gets `stickiness` added so
 # it does not flick between near-equal ones.
 dribble:
-  speed: 0.93 # m/s
-  fast_speed: 1.2 # m/s
+  speed: 1.05 # m/s
+  fast_speed: 1.17 # m/s
   fast_clearance: 2.5 # m
   lost_distance: 1.0 # m
   horizon: 1.5 # m
@@ -170,19 +170,19 @@ kick:
 # enough, and a shot from further out need only be worth more than the best dribble. Teammates are passed to only from
 # pass_min_distance to pass_max_distance away (passes received in training and measured: 2 to 8 m).
 decide:
-  shot_take: 0.55
-  shot_min: 0.05
-  shoot_distance: 4.1 # m
-  pass_discount: 0.8
-  dribble_discount: 0.88
-  loss_weight: 0.47
+  shot_take: 0.59
+  shot_min: 0.053
+  shoot_distance: 4.57 # m
+  pass_discount: 0.79
+  dribble_discount: 0.91
+  loss_weight: 0.425
   pass_gain: 0.0
   # Added to a pass's value when choosing it over dribbling, if the receiver has no opponent within pass_free_distance
-  pass_free_bonus: 0.12
+  pass_free_bonus: 0.13
   pass_free_distance: 1.5 # m
   pass_min_probability: 0.6
-  pass_possession: 0.5 # s
-  min_possession: 1.0 # s
+  pass_possession: 0.48 # s
+  min_possession: 0.95 # s
   pressure_distance: 0.95 # m
   pressed_possession: 0.4 # s
   pass_min_distance: 2.5 # m
@@ -238,13 +238,13 @@ restart:
 # within decide.pressure_distance of the ball it is kicked as soon as the robot faces it within pressed_tolerance.
 aim:
   speed: 0.4 # m/s
-  tolerance: 0.2 # rad
+  tolerance: 0.23 # rad
   timeout: 3.0 # s
   settle: 0.2 # s
   # (or the receiver comes nearer than three quarters of decide.pass_min_distance)
   abandon_probability: 0.35
-  shot_tolerance: 0.17 # rad
-  shot_settle: 0.5 # s
+  shot_tolerance: 0.18 # rad
+  shot_settle: 0.43 # s
   shot_timeout: 3.0 # s
   # Aiming that hasn't led to a kick after this long is given up and the ball walked up to again
   give_up: 6.0 # s
@@ -305,11 +305,11 @@ model:
   receiver_reaction: 0.5 # s
   # Opponents: walking speed, reaction time after a kick, and how close to the ball they must get to touch it
   opponent_speed: 0.6 # m/s
-  opponent_reaction: 0.3 # s
+  opponent_reaction: -0.6 # s
   opponent_reach: 0.35 # m
   # Dribbling is judged more carefully than kicks: an opponent takes the ball if it can get within dribble_clearance of
   # it, walking at dribble_opponent_speed, so the robot keeps well clear and passes before it is closed down
-  dribble_clearance: 0.41 # m
+  dribble_clearance: 0.33 # m
   dribble_opponent_speed: 0.6 # m/s
   # The opponent nearest the goal we attack, within keeper_zone of its centre, is the keeper: it reaches further and
   # reacts sooner (against HTWK about 30% of shots from 1 to 4 m went in)
@@ -323,4 +323,4 @@ model:
   # went in), mixed with progress up the field by progress_weight
   free_shot_distance: 4.5 # m
   shot_distance_scale: 4.0 # m
-  progress_weight: 0.3
+  progress_weight: 0.32

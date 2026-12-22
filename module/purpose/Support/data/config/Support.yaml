@@ -15,19 +15,24 @@ min_ball_distance: 1.5
 # While we have the ball: offer a pass, starting from `ahead` of the ball towards the goal we attack and `wide` to one
 # side (m)
 offer_pass:
-  ahead: 2.9
-  wide: 2.2
+  ahead: 2.7
+  wide: 2.7
   # Then move, within search_radius (m), to where a pass would do the most good: the chance a pass from the ball gets
   # there past the opponents times the value of the ball there, plus space_weight for room from the nearest opponent (up
   # to space_range), less crowd_weight for the nearest teammate within crowd_range, less anchor_weight per metre moved.
   # A search_radius of 0 doesn't move.
   search_radius: 1.5
-  search_step: 0.25
+  search_step: 0.5
   space_weight: 0.15
   space_range: 2.0
   crowd_weight: 0.3
   crowd_range: 2.0
   anchor_weight: 0.08
+  # What a through ball for a robot there to run on to is worth against a pass to its feet: the better of the two counts.
+  # 0: only passes to feet
+  through_weight: 0.67
+  # No nearer an opponent than this (m)
+  opponent_clearance: 0.55
 
 # While the opponents have the ball: get in the way of a pass to the opponent it would hurt the most to let have it,
 # `distance` (m) in front of them. Opponents more than `behind` (m) further from our goal than the ball are left alone.
