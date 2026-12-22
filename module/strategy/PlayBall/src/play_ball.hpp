@@ -820,6 +820,11 @@ namespace module::strategy::play_ball {
             return !eval::could_go_in_own_goal(from, to, speed, cfg.own_goal_spread, model(w));
         }
 
+        /// The same for a pass from where the ball is to `to`, at the speed it would be played
+        [[nodiscard]] bool safe_pass(const World& w, const Vec2& to) const {
+            return safe_at_the_back(w, w.ball, to, eval::pass_speed((to - w.ball).norm(), model(w)));
+        }
+
         /// Whether a pass to `mate` is of a length passes are received from
         [[nodiscard]] bool in_range(const World& w, const Teammate& mate) const {
             const double d = (mate.position - w.ball).norm();
@@ -1037,6 +1042,10 @@ namespace module::strategy::play_ball {
                             break;
                         }
                     }
+                    // The restart is over, so its pass is now one like any other, dropped if it won't get there
+                    if (w.restart == World::Restart::NONE) {
+                        scripted_pass = false;
+                    }
                     // Our restart, scripted: one kick. A good enough shot from a direct one; otherwise a pass to the
                     // nearest teammate far enough away, holding the ball until there is one
                     if (w.restart != World::Restart::NONE && w.expect_from == 0 && phase_time < cfg.restart_max_wait
@@ -1051,7 +1060,7 @@ namespace module::strategy::play_ball {
                         double nearest = std::numeric_limits<double>::infinity();
                         for (const auto& mate : w.teammates) {
                             const double d = (mate.position - w.ball).norm();
-                            if (d >= cfg.restart_min_distance && d < nearest) {
+                            if (d >= cfg.restart_min_distance && d < nearest && safe_pass(w, mate.position)) {
                                 nearest    = d;
                                 aim_target = mate.id;
                             }
@@ -1112,7 +1121,7 @@ namespace module::strategy::play_ball {
                             mate == w.teammates.end()
                                 ? 0.0
                                 : eval::evaluate_pass(w.ball, mate->position, w.opponents, model(w)).probability;
-                        if (mate == w.teammates.end()
+                        if (mate == w.teammates.end() || !safe_pass(w, mate->position)
                             || (!scripted_pass
                                 && (p < cfg.aim_abandon_probability
                                     || (mate->position - w.ball).norm() < 0.75 * cfg.pass_min_distance))) {

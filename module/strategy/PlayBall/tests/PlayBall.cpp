@@ -312,6 +312,27 @@ TEST_CASE("A ball on the line is come at from outside and not pushed out", "[Pla
     REQUIRE(Logic{}.would_push_out(world_with_ball(Vec2(5.0, 4.0), M_PI / 2.0, Vec2(5.0, 4.45), Vec2(0, 0))));
 }
 
+TEST_CASE("A restart's pass is dropped if the restart ends and it won't get there", "[PlayBall]") {
+    // As in NUSim: the restart ran out while a pass was being aimed, which was then played with a 1% chance
+    Logic logic;
+    World w = world_with_ball(Vec2(0.0, 0.0), M_PI, Vec2(-0.2, 0.0), Vec2(0, 0));
+    logic.tick(w, 0.04);  // on the ball already when it is called
+    REQUIRE(logic.phase() == Phase::DRIBBLE);
+    w.restart = World::Restart::DIRECT;
+    w.teammates.push_back({3, Vec2(-0.2, 4.0)});  // off to the side, so it takes a while to turn to
+    REQUIRE(logic.tick(w, 0.04).pass_target == 3);
+    REQUIRE(logic.phase() == Phase::DRIBBLE);
+    // Over, with opponents in the way
+    w.restart   = World::Restart::NONE;
+    w.opponents = {Vec2(-0.2, 1.3), Vec2(-0.2, 2.6)};
+    for (int i = 0; i < 100; ++i) {
+        const Decision d = logic.tick(w, 0.04);
+        REQUIRE_FALSE((d.phase == Phase::KICK && d.pass_target == 3));
+        w.yaw   = wrap(w.yaw + std::clamp(wrap(M_PI / 2.0 - w.yaw), -0.05, 0.05));  // turning to it all the same
+        w.robot = w.ball - 0.2 * heading(w.yaw);
+    }
+}
+
 TEST_CASE("At our kick-off the ball is passed, even sideways, and never shot", "[PlayBall]") {
     Logic logic;
     // On the centre spot facing the goal, a teammate out to the side and level with the ball
