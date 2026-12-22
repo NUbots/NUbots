@@ -45,7 +45,7 @@ namespace module::support {
             ball_radius = config["ball_radius"].as<double>();
         });
 
-        // The camera's mounting on the head, as skill::Walk takes it
+        // The camera's mounting on the head, as skill::RLSkills takes it
         on<Configuration>("Sensors.yaml").then([this](const Configuration& config) {
             const auto c = config["Hpc"];
             Hpc          = Eigen::Isometry3d::Identity();
@@ -120,7 +120,7 @@ namespace module::support {
             // True ball: torso frame from ground truth, then camera and the policies' camera frame
             const Eigen::Vector3d rBTt = gt->Hst.inverse() * gt->rBSs;
             const Eigen::Vector3d tru  = Hpc * (Hct * rBTt) - offset;
-            // Detection: nearest to the camera, on the ball centre, as skill::Walk's ball skills take it
+            // Detection: nearest to the camera, on the ball centre, as skill::RLSkills' ball skills take it
             const Eigen::Isometry3d Hwc = Hcw.inverse();
             const Eigen::Vector3d rCWw  = Hwc.translation();
             std::optional<Eigen::Vector3d> best{};

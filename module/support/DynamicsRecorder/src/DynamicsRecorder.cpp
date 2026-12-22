@@ -32,7 +32,7 @@ namespace module::support {
         double seconds(NUClear::clock::time_point t) {
             return std::chrono::duration<double>(t.time_since_epoch()).count();
         }
-        // ServoID of each joint, in the Booster JointIndexK1 order the commands use (skill::Walk k1_joints.hpp)
+        // ServoID of each joint, in the Booster JointIndexK1 order the commands use (utility::skill::k1)
         constexpr std::array<ServoID::Value, 22> SERVO_IDS = {
             ServoID::HEAD_YAW,      ServoID::HEAD_PITCH,  ServoID::L_SHOULDER_PITCH, ServoID::L_SHOULDER_ROLL,
             ServoID::L_ELBOW,       ServoID::L_ELBOW_YAW, ServoID::R_SHOULDER_PITCH, ServoID::R_SHOULDER_ROLL,

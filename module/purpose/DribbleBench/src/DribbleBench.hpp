@@ -21,7 +21,7 @@
 namespace module::purpose {
 
     /// Runs mjlab's dribble benchmarks (straight-line speed, figure of eight, walk -> dribble) on one robot in
-    /// NUSim, through skill::Walk's ball skills, and prints the results. NUSim only: it steers and scores with
+    /// NUSim, through skill::RLSkills' ball skills, and prints the results. NUSim only: it steers and scores with
     /// the simulator's ground truth.
     class DribbleBench : public ::extension::behaviour::BehaviourReactor {
     public:

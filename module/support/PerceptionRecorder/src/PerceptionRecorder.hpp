@@ -15,7 +15,7 @@
 
 namespace module::support {
 
-    /// DEBUG(perception model): logs one PAMREC line per Yolo frame with the detection (as skill::Walk's ball
+    /// DEBUG(perception model): logs one PAMREC line per Yolo frame with the detection (as skill::RLSkills' ball
     /// skills would see it), NUSim's true ball in the same frame at the image time, and the robot's motion.
     class PerceptionRecorder : public NUClear::Reactor {
     public:
