@@ -447,6 +447,7 @@ namespace module::strategy {
                 }
                 last_first_time = decision.first_time;
 
+                kick_ball_speed = std::max(kick_ball_speed, w.ball_vel.norm());
                 if (decision.phase != last_phase) {
                     std::string why{};
                     const auto& c = decision.choice;
@@ -467,11 +468,33 @@ namespace module::strategy {
                                                             decision.command_field.norm(),
                                                             pass_distance,
                                                             c.pass_probability);
-                        why += fmt::format("; values shoot {:.2f} pass {:.2f} dribble {:.2f}, {} opponents)",
+                        why += fmt::format("; values shoot {:.2f} pass {:.2f} dribble {:.2f}, {} opponents",
                                            c.shoot_value,
                                            c.pass_value,
                                            c.dribble_value,
                                            w.opponents.size());
+                        // The state it was struck from, to find what makes a clean strike
+                        const auto to_robot = [&](const Eigen::Vector2d& v) {
+                            return Eigen::Vector2d(Eigen::Rotation2Dd(-w.yaw) * v);
+                        };
+                        const Eigen::Vector2d ball_vel = to_robot(w.ball_vel);
+                        const Eigen::Vector2d aim      = to_robot(decision.command_field);
+                        double nearest                 = 99.0;
+                        for (const auto& o : w.opponents) {
+                            nearest = std::min(nearest, (o - w.ball).norm());
+                        }
+                        why += fmt::format(
+                            "; ball at ({:.2f}, {:.2f}) going ({:.2f}, {:.2f}), aim {:.0f} deg, opponent {:.1f} m)",
+                            w.ball_local().x(),
+                            w.ball_local().y(),
+                            ball_vel.x(),
+                            ball_vel.y(),
+                            std::atan2(aim.y(), aim.x()) * 180.0 / M_PI,
+                            nearest);
+                        kick_ball_speed = 0.0;
+                    }
+                    else if (last_phase == play_ball::Phase::KICK) {
+                        why = fmt::format(" (the ball went at up to {:.1f} m/s)", kick_ball_speed);
                     }
                     else if (decision.phase == play_ball::Phase::RECEIVE && decision.incoming) {
                         why = " (pass rolling in)";

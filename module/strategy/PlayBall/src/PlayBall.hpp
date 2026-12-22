@@ -63,6 +63,8 @@ namespace module::strategy {
 
         /// The phase the last step ended in, to log changes
         play_ball::Phase last_phase = play_ball::Phase::APPROACH;
+        /// @brief The fastest the ball has gone since the kick started (m/s), for the log
+        double kick_ball_speed = 0.0;
 
         /// Whether the last step was walking to meet a pass, to log changes
         bool last_intercepting = false;
