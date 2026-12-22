@@ -116,9 +116,20 @@ TEST_CASE("A dribble in range of the goal ends in a shot at it", "[PlayBall]") {
     REQUIRE(d.shot);
     REQUIRE(d.command_field.norm() == Approx(logic.config().model.shot_speed));
     REQUIRE(d.command_field.x() < 0.0);
-    // Not struck yet: the kick carries on past the lockout, but not for ever
-    REQUIRE(run(logic, w, logic.config().kick_lockout + 0.5).phase == Phase::KICK);
-    REQUIRE(run(logic, w, logic.config().kick_timeout - logic.time_in_phase() + 0.1).phase != Phase::KICK);
+    // The robot stands through the kick lockout, then walks again
+    REQUIRE(run(logic, w, logic.config().kick_lockout - logic.time_in_phase() - 0.1).phase == Phase::KICK);
+    REQUIRE(logic.tick(w, 0.2).phase != Phase::KICK);
+}
+
+TEST_CASE("Given longer, a kick carries on until the ball has gone, but not for ever", "[PlayBall]") {
+    Config cfg;
+    cfg.kick_timeout = 3.0;
+    Logic logic(cfg);
+    const World w = world_with_ball(Vec2(-4.0, 0), M_PI, Vec2(-4.2, 0));
+    run(logic, w, 1.5);
+    REQUIRE(logic.phase() == Phase::KICK);
+    REQUIRE(run(logic, w, cfg.kick_lockout + 0.5).phase == Phase::KICK);
+    REQUIRE(run(logic, w, cfg.kick_timeout - logic.time_in_phase() + 0.1).phase != Phase::KICK);
 }
 
 TEST_CASE("Once the ball has gone the kick is over after the lockout", "[PlayBall]") {

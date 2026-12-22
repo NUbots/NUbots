@@ -12,7 +12,7 @@ walk and the ball skills, so only one policy steps at a time:
 | `APPROACH` | the walk, to just behind the ball         | `DRIBBLE` when the ball is close, in front and slow; `RECEIVE` when a pass rolls in |
 | `RECEIVE`  | the receive policy (traps and holds), or the first-time pass policy | `DRIBBLE` once the ball has settled at the feet; `APPROACH` if it got away or was played on |
 | `DRIBBLE`  | the dribble policy, towards the goal      | `KICK` for a shot or a pass; `APPROACH` if the ball is lost                         |
-| `KICK`     | the kick policy, at a fixed ball velocity | `APPROACH` once the ball has gone (`kick.lockout` at least, `kick.timeout` at most), while the policy finishes the swing and stands   |
+| `KICK`     | the kick policy, at a fixed ball velocity | `APPROACH` after the kick lockout (`kick.timeout` can let it wait for the ball to go), while the policy finishes the swing and stands   |
 
 A skill is only asked for in the states its policy was trained on, with the limits in `PlayBall.yaml`:
 

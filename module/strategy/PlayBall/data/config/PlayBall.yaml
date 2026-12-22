@@ -106,10 +106,11 @@ kick:
   power_angle: 0.785 # rad
   off_heading_error: 0.5
   lockout: 1.2 # s
-  # After the lockout the kick carries on until the ball is gone_distance from the robot, for up to timeout in all: ended
-  # after 1.2 s, about half of the shots out of a dribble were cut off before they were struck, or only half struck
+  # After the lockout the kick can carry on until the ball is gone_distance from the robot, for up to timeout in all. Not
+  # used (timeout no longer than the lockout): with 3 s, shots were struck no better in NUSim matches and the robots fell
+  # twice as often, mostly just after a kick
   gone_distance: 0.7 # m
-  timeout: 3.0 # s
+  timeout: 1.2 # s
   max_ball_speed: 1.2 # m/s
   stand_cone: 0.4 # rad
   stand_time: 0.5 # s

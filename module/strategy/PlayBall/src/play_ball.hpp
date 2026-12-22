@@ -214,7 +214,7 @@ namespace module::strategy::play_ball {
         /// The kick policy takes its time over some strikes, so after the lockout it carries on until the ball is
         /// kick_gone_distance (m) from the robot, for up to kick_timeout (s) in all. 0: only the lockout
         double kick_gone_distance = 0.7;
-        double kick_timeout       = 3.0;
+        double kick_timeout       = 1.2;
 
         /// Deciding: a shot good enough to take whatever else is on, the discount on what a pass and a dribble lead
         /// to (later is less certain), how much what losing the ball costs counts, how much better than the best
