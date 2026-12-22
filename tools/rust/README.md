@@ -5,16 +5,25 @@ container (the host only needs docker, python and uv).
 
 ```sh
 ./b rust                          # List the available tools
-./b rust hello --name K1          # Build (if needed) and run the `hello` tool; everything after the name goes to it
-./b rust --rebuild hello          # Docker options such as --rebuild, --mount or --network go *before* the tool name
+./b discover                      # Build (if needed) and run the `discover` tool; everything after the name goes to it
+./b rust discover                 # The long form, needed if a Python tool has the same name
+./b rust --rebuild discover       # Docker options such as --rebuild, --mount or --network go *before* the tool name
 ./b rust cargo fmt                # Run cargo in this workspace (fmt, clippy, test, add, ...)
 ```
 
 ## Adding a tool
 
-Each crate in `crates/` with a `src/main.rs` becomes a tool named after its directory. Copy `crates/hello` as a
-starting point and change the crate name and `description` (shown in `./b rust --help`). Crates without a `main.rs`
-are libraries that the tools can share.
+Copy the template, which has argument parsing and error handling set up:
+
+```sh
+cp -r tools/rust/template tools/rust/crates/my_tool
+```
+
+Then set `name` (the same as the directory) and `description` (shown in `./b rust --help`) in its `Cargo.toml`, and run
+it with `./b my_tool`.
+
+Each crate in `crates/` with a `src/main.rs` becomes a tool named after its directory. Crates without a `main.rs` are
+libraries that the tools can share.
 
 ## How it works
 
