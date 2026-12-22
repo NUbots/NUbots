@@ -38,3 +38,35 @@ TEST_CASE("The goalie goes for the ball in our third only, and keeps one it has 
     REQUIRE(goalie_plays_ball(2.0, length, 1.0));
     REQUIRE_FALSE(goalie_plays_ball(1.0, length, 1.0));
 }
+
+TEST_CASE("The goalie takes our goal kicks, and no other restart", "[Goalie]") {
+    using utility::strategy::goalie_takes_restart;
+    REQUIRE(goalie_takes_restart(true, 6.0, 14.0));
+    REQUIRE_FALSE(goalie_takes_restart(false, 6.0, 14.0));
+    // Once the ball has gone up the field it is not the goalie's any more, though the mode can outlast the kick
+    REQUIRE_FALSE(goalie_takes_restart(true, 0.0, 14.0));
+}
+
+TEST_CASE("Two robots can't both be about to pass to each other", "[Strategy]") {
+    using utility::strategy::can_be_passer;
+    const double a = 1.0, b = 3.0;
+    REQUIRE(can_be_passer(a, b));
+    REQUIRE_FALSE(can_be_passer(b, a));
+    REQUIRE_FALSE(can_be_passer(a, a));
+}
+
+TEST_CASE("At a penalty kick only the kicker is in the penalty area or in front of the ball", "[Strategy]") {
+    using utility::strategy::penalty_position;
+    // 14 m field, mark 2.1 m and area 3 m from the goal line
+    const auto place = [](bool ours, bool kicker, int side) {
+        return penalty_position(ours, kicker, side, 14.0, 2.1, 3.0, 0.5);
+    };
+    // The kicker is behind the ball at (-4.9, 0), clear of it
+    REQUIRE(place(true, true, 1).x() > -4.9 + 0.5);
+    REQUIRE(place(true, true, 1).y() == 0.0);
+    for (const int side : {-1, 1}) {
+        REQUIRE(place(true, false, side).x() > -4.0);
+        REQUIRE(place(false, false, side).x() < 4.0);
+    }
+    REQUIRE((place(false, false, 1) - place(false, false, -1)).norm() > 2.0);
+}

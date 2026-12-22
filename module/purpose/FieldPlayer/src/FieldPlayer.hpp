@@ -69,6 +69,8 @@ namespace module::purpose {
             /// @brief The offset to the center circle for the ready position.
             /// Avoids being in the center circle during another team's kickoff
             double center_circle_offset = 0.0;
+            /// @brief Distance everyone but the kicker keeps outside the penalty area at a penalty kick (m)
+            double penalty_margin = 0.0;
             /// @brief Player IDs that have a formation slot per mode, used to check if Formation can handle READY
             std::map<std::string, std::set<int>> formation_player_ids{};
             /// @brief The maximum cost for a localisation to be considered valid

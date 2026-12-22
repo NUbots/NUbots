@@ -6,7 +6,7 @@ Play soccer in the goalie position.
 
 In the ready state, walks to the goals.
 
-In the playing state, the goalie will typically stay within the goals. With the ball in our half it stays between the ball and the goals, and with the ball in our third of the field it plays it if it is the closest player and no teammate says it has the ball. A ball it is playing is kept until it is `play_hysteresis` out of our third, so a ball on the edge doesn't start and stop its attack every step. The field players count the goalie when choosing who goes for the ball under the same rule (`utility::strategy::goalie_plays_ball`). In penalty states, it will freeze when appropriate and position for attacking if the ball is in our half and it is the closest to the ball.
+In the playing state, the goalie will typically stay within the goals. With the ball in our half it stays between the ball and the goals, and with the ball in our third of the field it plays it if it is the closest player and no teammate says it has the ball. A ball it is playing is kept until it is `play_hysteresis` out of our third, so a ball on the edge doesn't start and stop its attack every step. The field players count the goalie when choosing who goes for the ball under the same rule (`utility::strategy::goalie_plays_ball`). It takes our goal kicks (`utility::strategy::goalie_takes_restart`), so that the field players are up the field to be passed to. It minds the goal at every other set play, ours or theirs.
 
 If there are no teammates, it will act as a normal FieldPlayer.
 
@@ -35,7 +35,6 @@ Add this module to the role and emit a Goalie Task.
 - `message::strategy::LookAtBall` a Task requesting to look at a known ball
 - `message::strategy::WalkToFieldPosition` Task requesting to walk to position on field, for positioning at the goals
 - `message::strategy::Attack` tells the robot to act as the attacking player when the ball is close to the goals
-- `message::strategy::ReadyAttack` tells the robot to get ready to attack, but something is preventing it from actually attacking (penalty positioning, kick off).
 - `message::purpose::FieldPlayer` a task telling the robot to be a field player, when there are no teammates.
 - `message::purpose::Purpose` information on the position the robot is playing (goalie), its ID and active state.
 

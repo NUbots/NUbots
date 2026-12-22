@@ -63,7 +63,6 @@ namespace module::purpose {
     using message::purpose::Attack;
     using message::purpose::FieldPlayer;
     using message::purpose::Purpose;
-    using message::purpose::ReadyAttack;
     using message::purpose::SoccerPosition;
     using message::strategy::LookAtBall;
     using message::strategy::StandStill;
@@ -226,8 +225,8 @@ namespace module::purpose {
                                                                   global_config.player_id,
                                                                   ignore_ids);
                 // The ball is in our half, and we are closest to the ball, defend the goals!
-                // (in our third only: further out it is the field players' ball, and our goal would be left open. Nor is it
-                // ours if a teammate says it has it)
+                // (in our third only: further out it is the field players' ball, and our goal would be left open. Nor
+                // is it ours if a teammate says it has it)
                 const bool teammate_has_ball =
                     std::any_of(robots->robots.begin(), robots->robots.end(), [](const auto& robot) {
                         return robot.teammate && robot.purpose.has_ball;
@@ -244,10 +243,14 @@ namespace module::purpose {
                     return;
                 }
 
-                // Only ready to take the set play if it is ours, otherwise fall through and defend the goals
-                if (is_closest && set_play && game_state.our_kick_off) {
-                    log<DEBUG>("Goalie is in the best position to take our set play, readying attack.");
-                    emit<Task>(std::make_unique<ReadyAttack>());
+                // A goal kick is ours to take. Any other set play is the field players', and we defend the goals
+                if (set_play && game_state.our_kick_off
+                    && utility::strategy::goalie_takes_restart(game_state.mode.value == GameState::Mode::GOAL_KICK,
+                                                               rBFf.x(),
+                                                               fd.dimensions.field_length)
+                    && !teammate_has_ball) {
+                    log<DEBUG>("Goalie is taking our goal kick.");
+                    emit<Task>(std::make_unique<Attack>(ball_pos));
                     return;
                 }
 
@@ -268,8 +271,10 @@ namespace module::purpose {
            With<GlobalConfig>,
            When<Phase, std::equal_to, Phase::READY>>()
             .then([this](const FieldDescription& fd, const GameState& game_state, const GlobalConfig& global_config) {
-                // Walk to middle of goals
-                Eigen::Vector3d rPFf(fd.dimensions.field_length / 2.0 - cfg.waiting_distance_from_line, 0.0, 0.0);
+                // Walk to middle of goals: on the line for the opponents' penalty kick, as the rules want
+                const bool their_penalty = game_state.mode == GameState::Mode::PENALTYKICK && !game_state.our_kick_off;
+                const double off_line    = their_penalty ? 0.0 : cfg.waiting_distance_from_line;
+                Eigen::Vector3d rPFf(fd.dimensions.field_length / 2.0 - off_line, 0.0, 0.0);
                 Eigen::Isometry3d Hfr = pos_rpy_to_transform(rPFf, Eigen::Vector3d(0.0, 0.0, -M_PI));
                 emit<Task>(std::make_unique<WalkToFieldPosition>(Hfr, true));
 

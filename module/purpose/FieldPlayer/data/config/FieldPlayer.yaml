@@ -5,6 +5,8 @@ ball_threshold: 0.5
 equidistant_threshold: 0.1
 ball_off_center_threshold: 0.75
 center_circle_offset: 0.5
+# Distance everyone but the kicker keeps outside the penalty area while a penalty kick is set up (m)
+penalty_margin: 0.7
 
 # Used to rank who on the team should attack, by estimated time to a kick-ready position behind the ball.
 # See fastest_to_ball_on_team in soccer_strategy.hpp
