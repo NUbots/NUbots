@@ -26,6 +26,8 @@
  */
 #include "MPCWalkPath.hpp"
 
+#include "avoidance.hpp"
+
 #include "extension/Behaviour.hpp"
 #include "extension/Configuration.hpp"
 
@@ -77,6 +79,11 @@ namespace module::planning {
 
             // Obstacles
             cfg.mpc.obstacle_radius = config["obstacle_radius"].as<double>();
+            cfg.lead_time           = config["avoidance"]["lead_time"].as<double>();
+            cfg.max_robot_speed     = config["avoidance"]["max_robot_speed"].as<double>();
+            cfg.stop_distance       = config["avoidance"]["stop_distance"].as<double>();
+            cfg.closing_gain        = config["avoidance"]["closing_gain"].as<double>();
+            cfg.min_closing_speed   = config["avoidance"]["min_closing_speed"].as<double>();
             cfg.mpc.w_slack         = config["w_slack"].as<double>();
 
             // Solver
@@ -153,11 +160,13 @@ namespace module::planning {
                 const double angle_to_final_heading = vector_to_bearing(Hrd.linear().col(0).head<2>());
                 const Eigen::Vector3d target(rDRr.x(), rDRr.y(), angle_to_final_heading);
 
-                // Other robots are the obstacles, in the robot frame
+                // Other robots are the obstacles, in the robot frame, where they will be shortly
                 std::vector<Eigen::Vector2d> obstacles{};
                 if (robots) {
                     for (const auto& robot : robots->robots) {
-                        obstacles.emplace_back((sensors.Hrw * robot.rRWw).head<2>());
+                        const Eigen::Vector2d rBRr = (sensors.Hrw * robot.rRWw).head<2>();
+                        const Eigen::Vector2d vBr  = (sensors.Hrw.linear() * robot.vRw).head<2>();
+                        obstacles.push_back(avoidance::lead(rBRr, vBr, cfg.lead_time, cfg.max_robot_speed));
                     }
                 }
 
@@ -188,6 +197,18 @@ namespace module::planning {
                 const double arrival_speed = cfg.arrival_speed_gain * rDRr.norm();
                 if (cfg.arrival_speed_gain > 0.0 && command.head<2>().norm() > arrival_speed) {
                     command.head<2>() *= arrival_speed / command.head<2>().norm();
+                    mpc->set_previous_command(command);
+                }
+
+                // Never walk quickly at another robot, whichever of the above the command came from: the MPC's
+                // clearance is soft, and the fallback has none
+                const Eigen::Vector2d careful = avoidance::limit_closing_speed(command.head<2>(),
+                                                                               obstacles,
+                                                                               cfg.stop_distance,
+                                                                               cfg.closing_gain,
+                                                                               cfg.min_closing_speed);
+                if (careful != command.head<2>()) {
+                    command.head<2>() = careful;
                     mpc->set_previous_command(command);
                 }
 

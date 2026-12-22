@@ -60,6 +60,12 @@ On the walk-mpc prototype's scenarios against an ideal robot, the first command 
 six decimals. Solves average about 5 ms on a desktop (about 2 ms when the derivatives were CasADi-generated code;
 autodiff's Hessians recompute the trigonometry for every pair of variables).
 
+### Other robots
+
+Other robots are led by their velocity (`avoidance.lead_time`) before the MPC sees them. Its clearance from them is soft,
+and the fallback has none, so the command is also slowed towards any robot it closes on, the more the closer it is
+(`avoidance`). A little speed is always left, so the robot can still get to a ball beside another one.
+
 ## Usage
 
 Include this module in a role with PlanWalkPath's `provide_walk_to` off, and emit a `WalkTo` Task. `nusim/robocup` runs

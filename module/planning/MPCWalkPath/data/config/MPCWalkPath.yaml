@@ -31,6 +31,17 @@ obstacle_radius: 0.8
 # robot is already inside one.
 w_slack: 1000.0
 
+# Care around moving robots, on top of the clearance above, which is soft and which the fallback does not have
+avoidance:
+  # Robots are taken to be where they will be in lead_time (s), moving at no more than max_robot_speed (m/s)
+  lead_time: 0.4
+  max_robot_speed: 1.0
+  # Speed allowed towards a robot: closing_gain (1/s) per metre beyond stop_distance (m, between centres), but at least
+  # min_closing_speed (m/s), so a ball next to one can still be reached
+  stop_distance: 0.5
+  closing_gain: 1.5
+  min_closing_speed: 0.45
+
 # SQP iterations per solve. With a warm start a few are enough; reaching the cap is not a failure.
 max_iterations: 10
 # Seconds. A solve that takes longer, or fails, sends PlanWalkPath's control law's command instead.

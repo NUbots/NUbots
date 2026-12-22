@@ -57,6 +57,15 @@ namespace module::planning {
             /// for a ball skill to take over from the walk. 0 leaves the speed to the MPC.
             double arrival_speed_gain = 0.0;
 
+            /// @brief How far ahead other robots are led by their velocity (s), taken as at most max_robot_speed (m/s)
+            double lead_time       = 0.0;
+            double max_robot_speed = 1.0;
+            /// @brief Speed allowed towards another robot: closing_gain (1/s) per metre beyond stop_distance (m), and
+            /// never less than min_closing_speed (m/s)
+            double stop_distance     = 0.0;
+            double closing_gain      = 1.0;
+            double min_closing_speed = 0.0;
+
             /// @brief Whether to shape the command with PlanWalkPath's dead zone before sending it
             bool dead_zone_compensation = true;
             /// @brief Minimum effective velocity command per axis, smaller nonzero commands are bumped up to these
