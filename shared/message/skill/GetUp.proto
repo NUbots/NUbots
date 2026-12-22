@@ -30,4 +30,7 @@ package message.skill;
 /**
  * Emit a GetUp Task in order to tell the system to perform the appropriate getup action for it's current situation
  */
-message GetUp {}
+message GetUp {
+    // Begin with the calibrated forward hand brace before the stand-up policy.
+    bool forward_brace = 1;
+}

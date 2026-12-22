@@ -1,0 +1,4 @@
+start_delay: 1
+walk_test_speed: 0.35
+tasks:
+  fall_recovery_priority: 5

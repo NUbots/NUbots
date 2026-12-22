@@ -37,7 +37,8 @@ namespace module::planning {
     private:
         /// @brief Stores configuration values
         struct Config {
-            /// @brief Threshold angle for executing getup, between torso z axis and world z axis
+            /// Opt in only with a provider that supports a forward brace.
+            bool forward_brace = false;
             float fallen_angle = 0.0f;
         } cfg;
 

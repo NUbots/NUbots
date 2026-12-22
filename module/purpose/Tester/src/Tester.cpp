@@ -35,6 +35,7 @@
 #include "message/skill/GPT.hpp"
 #include "message/skill/Kick.hpp"
 #include "message/skill/Say.hpp"
+#include "message/skill/Walk.hpp"
 #include "message/strategy/FallRecovery.hpp"
 #include "message/strategy/FindBall.hpp"
 #include "message/strategy/LookAtFeature.hpp"
@@ -90,7 +91,8 @@ namespace module::purpose {
             cfg.say_text                        = config["say_text"].as<std::string>();
             cfg.chatgpt_prompt                  = config["chatgpt_prompt"].as<std::string>();
 
-            cfg.start_delay = config["start_delay"].as<int>();
+            cfg.walk_test_speed = config["walk_test_speed"].as<double>(0.0);
+            cfg.start_delay     = config["start_delay"].as<int>();
         });
 
         on<Startup>().then([this] {
@@ -100,6 +102,10 @@ namespace module::purpose {
 
         on<Trigger<StartTester>>().then([this] {
             on<Every<BEHAVIOUR_UPDATE_RATE, Per<std::chrono::seconds>>>().then([this] {
+                // Repeat the velocity request so the original walk resumes after recovery.
+                if (cfg.walk_test_speed != 0.0) {
+                    emit<Task>(std::make_unique<message::skill::Walk>(Eigen::Vector3d(cfg.walk_test_speed, 0, 0)), 1);
+                }
                 // Emit all the tasks with priorities higher than 0
                 if (cfg.find_ball_priority > 0) {
                     emit<Task>(std::make_unique<FindBall>(), cfg.find_ball_priority);

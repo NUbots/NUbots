@@ -47,8 +47,9 @@ namespace module::planning {
         : BehaviourReactor(std::move(environment)) {
 
         on<Configuration>("GetUpPlanner.yaml").then([this](const Configuration& config) {
-            this->log_level  = config["log_level"].as<NUClear::LogLevel>();
-            cfg.fallen_angle = config["fallen_angle"].as<float>();
+            this->log_level   = config["log_level"].as<NUClear::LogLevel>();
+            cfg.forward_brace = config["forward_brace"].as<bool>(false);
+            cfg.fallen_angle  = config["fallen_angle"].as<float>();
         });
 
         on<Provide<GetUpWhenFallen>, Uses<GetUp>, Trigger<Sensors>>().then(
@@ -69,8 +70,13 @@ namespace module::planning {
 
                 // // Check if angle between torso z axis and world z axis is greater than config value
                 // Only emit if we're not already requesting a getup
-                if (angle > cfg.fallen_angle && getup.run_state == RunState::NO_TASK) {
-                    emit<Task>(std::make_unique<GetUp>());
+                const Eigen::Vector3d gravity = sensors.Htw.linear() * -Eigen::Vector3d::UnitZ();
+                const bool forward =
+                    cfg.forward_brace && gravity.x() > 0.44 && (sensors.gyroscope.y() > 0.60 || gravity.z() > -0.65);
+                if ((forward || angle > cfg.fallen_angle) && getup.run_state == RunState::NO_TASK) {
+                    auto task           = std::make_unique<GetUp>();
+                    task->forward_brace = forward;
+                    emit<Task>(std::move(task));
                     log<DEBUG>("Execute getup");
                 }
                 // Otherwise do not need to get up so emit no tasks

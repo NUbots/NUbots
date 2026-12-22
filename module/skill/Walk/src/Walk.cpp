@@ -151,6 +151,7 @@ namespace module::skill {
             cfg.model_path             = config["model_path"].as<std::string>();
             cfg.device                 = config["device"].as<std::string>();
             cfg.history_window         = config["history_window"].as<std::size_t>();
+            cfg.recovery_handoff       = config["recovery_handoff"].as<bool>(false);
             cfg.handoff_blend          = config["handoff_blend"].as<double>();
             cfg.head_policy_controlled = config["head"]["policy_controlled"].as<bool>();
             cfg.head_kp                = config["head"]["kp"].as<double>();
@@ -195,6 +196,20 @@ namespace module::skill {
             load_model();
 
             emit(std::make_unique<Stability>(Stability::UNKNOWN));
+        });
+
+        on<Trigger<BoosterLowCmd>, Sync<Walk>>().then([this](const BoosterLowCmd& low) {
+            if (!cfg.recovery_handoff || low.cmd_type != BoosterLowCmd::CmdType::SERIAL
+                || low.motor_cmd.size() != JOINT_COUNT)
+                return;
+            for (std::size_t j = 0; j < JOINT_COUNT; ++j)
+                latest_target[j] = low.motor_cmd[j].q;
+            latest_target_time = NUClear::clock::now();
+            have_sent_target   = true;
+        });
+        on<Trigger<Stability>, Sync<Walk>>().then([this](const Stability& state) {
+            if (cfg.recovery_handoff && state == Stability::FALLEN)
+                recovery_pending = true;
         });
 
         // Cached rather than a With<>, as BoosterModeState is not emitted in NUSim
@@ -333,6 +348,18 @@ namespace module::skill {
 
                 const auto servos = servos_of(sensors);
 
+                if (recovery_pending) {
+                    reset_policy_state();
+                    returning        = true;
+                    recovery_pending = false;
+                    walk_since       = now;
+                    const bool fresh = have_sent_target && now - latest_target_time < std::chrono::milliseconds(120);
+                    for (std::size_t j = 0; j < JOINT_COUNT; ++j)
+                        release_anchor[j] = fresh ? latest_target[j] : servos[j]->present_position;
+                    release_previous = release_anchor;
+                    log<INFO>("Forward recovery: blending back to walk", cmd.transpose());
+                }
+
                 // Observation frame, see README.md
                 const std::size_t n_joints = cfg.policy_joints.size();
                 Eigen::VectorXf obs(frame_dim());
@@ -423,10 +450,22 @@ namespace module::skill {
                 low->motor_cmd.resize(JOINT_COUNT);
                 std::array<double, JOINT_COUNT> cmd_q{};
                 // Number of targets the joint-range clamp moved this tick
-                int clamped = 0;
+                int clamped         = 0;
+                bool limited_return = false;
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    const double blended = (1.0 - alpha) * servos[j]->present_position + alpha * target[j];
-                    const double q       = std::clamp(blended, cfg.joint_lower[j], cfg.joint_upper[j]);
+                    double blended = (1.0 - alpha) * servos[j]->present_position + alpha * target[j];
+                    if (returning && j >= 2) {
+                        const double w         = alpha * alpha * (3.0 - 2.0 * alpha);
+                        const double goal      = std::clamp((1.0 - w) * release_anchor[j] + w * target[j],
+                                                       cfg.joint_lower[j],
+                                                       cfg.joint_upper[j]);
+                        const double delta     = goal - release_previous[j];
+                        constexpr double bound = 16.0 * 3.141592653589793 / 180.0;
+                        limited_return |= std::abs(delta) > bound;
+                        blended             = release_previous[j] + std::clamp(delta, -bound, bound);
+                        release_previous[j] = blended;
+                    }
+                    const double q = std::clamp(blended, cfg.joint_lower[j], cfg.joint_upper[j]);
                     clamped += q != blended ? 1 : 0;
 
                     auto& motor  = low->motor_cmd[j];
@@ -438,6 +477,10 @@ namespace module::skill {
                     motor.kd     = static_cast<float>(kd[j]);
                     motor.weight = 0.0f;
                     cmd_q[j]     = q;
+                }
+                if (returning && alpha >= 1.0 && !limited_return) {
+                    returning = false;
+                    log<INFO>("Forward recovery: walk resumed");
                 }
                 if (clamped > 0) {
                     log<DEBUG>("Clamped", clamped, "joint targets to the joint limits");
