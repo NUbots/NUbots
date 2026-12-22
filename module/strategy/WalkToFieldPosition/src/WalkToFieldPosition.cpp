@@ -86,18 +86,28 @@ namespace module::strategy {
                          const std::shared_ptr<const GameState>& game_state,
                          const std::shared_ptr<const FieldDescription>& fd) {
                 // While the opponents take a restart, the rules keep us away from the ball
-                constexpr double EDGE = 0.2;
-                Eigen::Isometry3d Hfd = walk_to_field_position.Hfd;
-                bool detour           = false;
-                // Never leave the field, e.g. after a ball that has gone out: that is a penalty
+                constexpr double EDGE    = 0.2;
+                Eigen::Isometry3d Hfd    = walk_to_field_position.Hfd;
+                bool detour              = false;
+                const bool their_restart = game_state && game_state->mode.value >= GameState::Mode::DIRECT_FREEKICK
+                                           && game_state->mode.value <= GameState::Mode::THROW_IN
+                                           && !game_state->our_kick_off;
+                // Never leave the field, e.g. after a ball that has gone out: that is a penalty. Only to stand behind a
+                // ball on the line that we may play
                 if (fd) {
-                    Hfd.translation().head<2>() = keep_out::on_field(Hfd.translation().head<2>(),
-                                                                     fd->dimensions.field_length,
-                                                                     fd->dimensions.field_width,
-                                                                     cfg.field_border);
+                    const auto& d = fd->dimensions;
+                    std::optional<Eigen::Vector2d> rBFf{};
+                    if (ball && !their_restart) {
+                        rBFf = (field.Hfw * ball->rBWw).head<2>();
+                    }
+                    const Eigen::Vector2d rDFf  = Hfd.translation().head<2>();
+                    Hfd.translation().head<2>() = keep_out::on_field(
+                        rDFf,
+                        d.field_length,
+                        d.field_width,
+                        keep_out::border_at(rDFf, rBFf, d.field_length, d.field_width, cfg.field_border));
                 }
-                if (ball && game_state && fd && game_state->mode.value >= GameState::Mode::DIRECT_FREEKICK
-                    && game_state->mode.value <= GameState::Mode::THROW_IN && !game_state->our_kick_off) {
+                if (ball && fd && their_restart) {
                     const auto& d = fd->dimensions;
                     keep_out::Zone zone{};
                     zone.ball         = (field.Hfw * ball->rBWw).head<2>();

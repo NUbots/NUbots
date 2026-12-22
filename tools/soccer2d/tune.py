@@ -3,7 +3,7 @@
 
 Cross-entropy search: each round tries settings drawn around the current best, all on the same games, and moves towards
 the ones that did best. They are scored against two opponents, a scripted one that plays like HTWK and ourselves with
-other settings, by goal difference less a cost for every time the ball is given away. The result is then compared with
+other settings, by goal difference less a cost for every time the ball is given away and every contact. The result is then compared with
 where it started on games it has not seen.
 
   tune.py [--binary soccer2d] [--rounds 8] [--population 14] [--games 24] [--jobs 8] [--opponent PlayBall.yaml]
@@ -61,8 +61,9 @@ def play(binary, home, away, games, seed):
     return json.loads(out.stdout)
 
 
-def score(result, turnover_cost):
-    return result["goal_diff"] - turnover_cost * result["turnovers"][0]
+def score(result, turnover_cost, contact_cost=0.02):
+    contacts = result["contacts"][0] + result["team_contacts"][0]
+    return result["goal_diff"] - turnover_cost * result["turnovers"][0] - contact_cost * contacts
 
 
 def main():

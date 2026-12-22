@@ -109,3 +109,14 @@ TEST_CASE("Targets off the field are brought back to its border", "[WalkToFieldP
     REQUIRE(on_field({-120.0, -150.0}, 14.0, 9.0, 0.6).isApprox(Eigen::Vector2d(-7.6, -5.1)));
     REQUIRE(on_field({2.0, 4.9}, 14.0, 9.0, 0.6) == Eigen::Vector2d(2.0, 4.9));
 }
+
+TEST_CASE("Only to stand behind a ball on the line may a robot be off the field", "[WalkToFieldPosition][KeepOut]") {
+    const auto border = [](const Eigen::Vector2d& target, const std::optional<Eigen::Vector2d>& ball) {
+        return module::strategy::keep_out::border_at(target, ball, 14.0, 9.0, 0.6);
+    };
+    REQUIRE(border({2.0, 4.9}, Eigen::Vector2d(2.0, 4.5)) == 0.6);
+    // Somewhere else, after a ball that is out, and with no ball of ours to play (the opponents' restart)
+    REQUIRE(border({-4.0, 5.1}, Eigen::Vector2d(2.0, 4.5)) == 0.0);
+    REQUIRE(border({2.0, 6.2}, Eigen::Vector2d(2.0, 6.0)) == 0.0);
+    REQUIRE(border({2.0, 4.9}, std::nullopt) == 0.0);
+}

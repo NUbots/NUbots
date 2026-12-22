@@ -31,6 +31,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <optional>
 
 namespace module::strategy::keep_out {
 
@@ -105,6 +106,21 @@ namespace module::strategy::keep_out {
     inline Eigen::Vector2d on_field(const Eigen::Vector2d& p, double field_length, double field_width, double border) {
         const Eigen::Vector2d half(field_length / 2.0 + border, field_width / 2.0 + border);
         return p.cwiseMax(-half).cwiseMin(half);
+    }
+
+    /// @brief How far outside the lines a target may be: border when it is beside a ball that is on the field, to stand
+    /// behind it at a throw-in or corner, and otherwise not at all, as leaving the field is a penalty
+    /// @param ball Where the ball is, if it is ours to walk up to
+    inline double border_at(const Eigen::Vector2d& target,
+                            const std::optional<Eigen::Vector2d>& ball,
+                            double field_length,
+                            double field_width,
+                            double border) {
+        // (the ball's own size and some error in where it is seen, and how near one stands to play it)
+        constexpr double ON_LINE = 0.3;
+        constexpr double BESIDE  = 1.0;
+        const bool playable      = ball && on_field(*ball, field_length, field_width, ON_LINE) == *ball;
+        return playable && (target - *ball).norm() < BESIDE ? border : 0.0;
     }
 
     /// @brief Where to walk next to get from robot to target without going near the ball: target itself if the way is

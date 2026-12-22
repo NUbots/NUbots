@@ -4,8 +4,8 @@ log_level: INFO
 stop_threshold: 0.15
 stopped_threshold: 0.4
 
-# Targets further outside the lines than this (m) are brought back: enough to stand behind the ball at a throw-in,
-# but not to follow a ball that has gone out, as leaving the field is a penalty
+# Targets off the field are brought back to the lines, as leaving the field is a penalty. Only beside a ball on the line
+# that we may play can they be this far outside (m), to stand behind it at a throw-in or corner
 field_border: 0.6
 
 # While the opponents take a restart (free kick, throw-in, corner, goal kick, penalty) the rules keep us a centre
