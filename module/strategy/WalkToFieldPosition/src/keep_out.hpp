@@ -109,7 +109,9 @@ namespace module::strategy::keep_out {
     }
 
     /// @brief How far outside the lines a target may be: border when it is beside a ball that is on the field, to stand
-    /// behind it at a throw-in or corner, and otherwise not at all, as leaving the field is a penalty
+    /// behind it at a throw-in or corner. Any other target off the field is brought back inside the lines (negative),
+    /// as leaving the field is a penalty and a robot sent to stand on the line wobbles over it. Those on the field are
+    /// left.
     /// @param ball Where the ball is, if it is ours to walk up to
     inline double border_at(const Eigen::Vector2d& target,
                             const std::optional<Eigen::Vector2d>& ball,
@@ -120,7 +122,11 @@ namespace module::strategy::keep_out {
         constexpr double ON_LINE = 0.3;
         constexpr double BESIDE  = 1.0;
         const bool playable      = ball && on_field(*ball, field_length, field_width, ON_LINE) == *ball;
-        return playable && (target - *ball).norm() < BESIDE ? border : 0.0;
+        constexpr double INSIDE  = 0.3;
+        if (playable && (target - *ball).norm() < BESIDE) {
+            return border;
+        }
+        return on_field(target, field_length, field_width, 0.0) == target ? 0.0 : -INSIDE;
     }
 
     /// @brief Where to walk next to get from robot to target without going near the ball: target itself if the way is

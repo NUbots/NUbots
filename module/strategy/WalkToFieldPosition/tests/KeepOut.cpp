@@ -116,7 +116,9 @@ TEST_CASE("Only to stand behind a ball on the line may a robot be off the field"
     };
     REQUIRE(border({2.0, 4.9}, Eigen::Vector2d(2.0, 4.5)) == 0.6);
     // Somewhere else, after a ball that is out, and with no ball of ours to play (the opponents' restart)
-    REQUIRE(border({-4.0, 5.1}, Eigen::Vector2d(2.0, 4.5)) == 0.0);
-    REQUIRE(border({2.0, 6.2}, Eigen::Vector2d(2.0, 6.0)) == 0.0);
-    REQUIRE(border({2.0, 4.9}, std::nullopt) == 0.0);
+    REQUIRE(border({-4.0, 5.1}, Eigen::Vector2d(2.0, 4.5)) == -0.3);
+    REQUIRE(border({2.0, 6.2}, Eigen::Vector2d(2.0, 6.0)) == -0.3);
+    REQUIRE(border({2.0, 4.9}, std::nullopt) == -0.3);
+    // On the field already, such as the goalie on its line for a penalty kick
+    REQUIRE(border({7.0, 0.0}, std::nullopt) == 0.0);
 }
