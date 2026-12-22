@@ -8,6 +8,7 @@ nuclear_role(
   # FileWatcher and Signal Catcher Must Go First and without it many roles do not run
   extension::FileWatcher # Watches configuration files for changes
   support::SignalCatcher # Allows for graceful shutdown
+  support::logging::DataLogging # recordings/keyboardskills/*.nbs: joint state, IMU, BoosterLowCmd, vision, log
   # Configuration
   support::configuration::SoccerConfig # Field description
   # Network
