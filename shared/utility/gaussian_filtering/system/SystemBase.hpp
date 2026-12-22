@@ -74,7 +74,7 @@ namespace utility::gaussian_filtering::system {
          * @param x The state to evaluate the input at.
          * @return The computed input signal.
          */
-        virtual Eigen::VectorXd input(double t, const Eigen::VectorXd& x) const = 0;
+        [[nodiscard]] virtual Eigen::VectorXd input(double t, const Eigen::VectorXd& x) const = 0;
 
     protected:
         double time_;  ///< The current system time.

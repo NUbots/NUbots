@@ -83,7 +83,7 @@ namespace module::purpose {
         /// @param mode_name the formation mode to look up
         /// @param player_id the robot's player ID
         /// @return pointer to the matching slot, or nullptr if none applies
-        const RobotSlot* find_slot(const std::string& mode_name, int player_id) const;
+        [[nodiscard]] const RobotSlot* find_slot(const std::string& mode_name, int player_id) const;
 
         /// @brief Compute what this robot's support position would be right now, given the current ball,
         ///        field, game state and formation config - regardless of whether this robot is actually
@@ -92,7 +92,7 @@ namespace module::purpose {
         ///        even when some other robot is currently the one supporting.
         /// @return the computed field-space position (x, y, 0), or std::nullopt if no formation slot applies
         ///         (e.g. Formation.yaml has not been loaded yet)
-        std::optional<Eigen::Vector3d> calculate_support_position(
+        [[nodiscard]] std::optional<Eigen::Vector3d> calculate_support_position(
             const std::shared_ptr<const message::localisation::Ball>& ball,
             const message::localisation::Field& field,
             const message::input::GameState& game_state,

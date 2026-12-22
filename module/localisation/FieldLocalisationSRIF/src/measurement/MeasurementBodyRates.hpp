@@ -67,25 +67,26 @@ namespace module::localisation::measurement {
          */
         MeasurementGyroscope(double time, const Eigen::Vector3d& gyroscope, double sigma = 0.02);
 
-        virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g,
-                                      Eigen::MatrixXd& H) const override;
+        [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g,
+                              Eigen::MatrixXd& H) const override;
 
         /// @brief Templated log-likelihood for autodiff.
         template <typename Scalar>
-        Scalar log_likelihood_impl(const Eigen::VectorX<Scalar>& x) const {
+        [[nodiscard]] Scalar log_likelihood_impl(const Eigen::VectorX<Scalar>& x) const {
             const Eigen::Vector3<Scalar> yhat =
                 Eigen::Vector3<Scalar>(x.segment(srif::SystemLocalisation::i_omega, 3))
                 + Eigen::Vector3<Scalar>(x.segment(srif::SystemLocalisation::i_gyro_bias, 3));
             const Eigen::Vector3<Scalar> e = y_.cast<Scalar>() - yhat;
             const double sigma2            = sigma_ * sigma_;
-            return Scalar(-1.5 * std::log(2.0 * M_PI * sigma2)) - Scalar(0.5) * e.squaredNorm() / Scalar(sigma2);
+            return static_cast<Scalar>(-1.5 * std::log(2.0 * M_PI * sigma2))
+                   - static_cast<Scalar>(0.5) * e.squaredNorm() / static_cast<Scalar>(sigma2);
         }
 
     protected:
@@ -115,23 +116,24 @@ namespace module::localisation::measurement {
             return MeasurementBodyVelocity(time, Eigen::Vector3d::Zero(), sigma);
         }
 
-        virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g,
-                                      Eigen::MatrixXd& H) const override;
+        [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g,
+                              Eigen::MatrixXd& H) const override;
 
         /// @brief Templated log-likelihood for autodiff.
         template <typename Scalar>
-        Scalar log_likelihood_impl(const Eigen::VectorX<Scalar>& x) const {
+        [[nodiscard]] Scalar log_likelihood_impl(const Eigen::VectorX<Scalar>& x) const {
             const Eigen::Vector3<Scalar> e =
                 y_.cast<Scalar>() - Eigen::Vector3<Scalar>(x.segment(srif::SystemLocalisation::i_vel, 3));
             const double sigma2 = sigma_ * sigma_;
-            return Scalar(-1.5 * std::log(2.0 * M_PI * sigma2)) - Scalar(0.5) * e.squaredNorm() / Scalar(sigma2);
+            return static_cast<Scalar>(-1.5 * std::log(2.0 * M_PI * sigma2))
+                   - static_cast<Scalar>(0.5) * e.squaredNorm() / static_cast<Scalar>(sigma2);
         }
 
     protected:

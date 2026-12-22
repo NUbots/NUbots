@@ -91,7 +91,7 @@ namespace utility::support {
          */
         template <typename T, typename U>
         void update(const T& current, const U& total, const std::string& unit = "", const std::string& status = "") {
-            update(double(current), double(total), unit, status);
+            update(static_cast<double>(current), static_cast<double>(total), unit, status);
         }
 
         /**

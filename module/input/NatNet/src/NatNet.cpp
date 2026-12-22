@@ -397,13 +397,13 @@ namespace module::input {
                 auto minmax = std::minmax_element(delay_samples.begin(), delay_samples.end());
 
                 log<DEBUG>("Network delay stats - Mean: ",
-                           double(mean * 1000),
+                           (mean * 1000),
                            " ms, StdDev: ",
-                           double(stdev * 1000),
+                           (stdev * 1000),
                            "ms, Min: ",
-                           double(*minmax.first * 1000),
+                           (*minmax.first * 1000),
                            "ms, Max: ",
-                           double(*minmax.second * 1000));
+                           (*minmax.second * 1000));
             }
         }
 
@@ -492,7 +492,7 @@ namespace module::input {
         // Update our version number
         version = ntohl(*reinterpret_cast<const uint32_t*>(nat_net_version));
         // Make our app version a string (removing trailing 0 version numbers)
-        std::string str_app_version = std::to_string(int(app_version[0]))
+        std::string str_app_version = std::to_string(static_cast<int>(app_version[0]))
                                       + (app_version[1] == 0 ? "" : "." + std::to_string(app_version[1]))
                                       + (app_version[2] == 0 ? "" : "." + std::to_string(app_version[2]))
                                       + (app_version[3] == 0 ? "" : "." + std::to_string(app_version[3]));
