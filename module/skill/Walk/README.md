@@ -6,9 +6,6 @@ Runs an mjlab K1 velocity-tracking walk policy at 50 Hz and emits the resulting 
 Director-arbitrated `message::actuation::Servos` subtask, which `platform::Booster::HardwareIO` forwards to the
 Booster SDK `rt/joint_ctrl` topic (honoured only in CUSTOM mode).
 
-`skill::BoosterWalk` (the firmware gait, through the SDK's `Move()` RPC) and `skill::SimK1Walk` (the older
-mujoco_playground policy, NUSim only) are legacy alternatives. A role should include exactly one of the three.
-
 ## Usage
 
 Include this module in a role with `actuation::Servos` and emit a `message::skill::Walk` Task.

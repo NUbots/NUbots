@@ -2,8 +2,7 @@
 
 ## Description
 
-Routes walk calls to the Booster Robotics SDK to use the K1's built-in locomotion. This is the legacy firmware walk;
-`skill::Walk` runs an RL walk with CUSTOM mode using onnxruntime. Only one walk skill should be in a role.
+Routes walk calls to the Booster Robotics SDK to use the K1's built-in locomotion.
 
 ## Usage
 

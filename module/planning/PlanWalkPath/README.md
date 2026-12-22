@@ -3,7 +3,7 @@
 ## Description
 
 Plans walk velocity commands for the Booster K1's RL walk policy (commands flow PlanWalkPath → `message::skill::Walk`
-→ the Walk skill, or BoosterWalk for the SDK's built-in gait).
+→ Walk → HardwareIO `Move(vx, vy, vtheta)`).
 The structure follows the planners other K1 teams run (Booster robocup_demo, HTWK Firmware-Salvador).
 
 Four types of walk path planning are in this module:
@@ -24,8 +24,7 @@ Four types of walk path planning are in this module:
 4. Adjust: orbit the ball at `adjust_range` to fix the approach angle before a kick.
 
 Every mode emits a `WalkProposal` Task, which this module re-consumes at a fixed rate to apply per-axis exponential
-smoothing (`tau`) and then the dead zone, and emits the result as the `message::skill::Walk` Task. The RL walk stands
-still for any command too small to start stepping, so the dead
+smoothing (`tau`) and then the dead zone, and emits the result as the `message::skill::Walk` Task. The RL walk doesn't respond to small commands, so the dead
 zone (`walk_path::apply_dead_zone`):
 
 - snaps axes below `zero_tolerance` to zero, and an all-zero command is a stop;
@@ -33,11 +32,6 @@ zone (`walk_path::apply_dead_zone`):
   passes through, as the walk tracks small turns once stepping);
 - makes a turn with no translation have some small `rotate_velocity_x` forward and at least `min_velocity` z;
 - clamps everything to `max_velocity`.
-
-`min_velocity` and `max_velocity` are measured from the mjlab AMP walk policy (`skill::Walk`) in NUSim.
-
-The smoother is reset when the robot recovers from a fall (Stability transition to DYNAMIC) so a
-stale command cannot produce a velocity spike on resume.
 
 ## Usage
 
@@ -64,5 +58,5 @@ run at the same time, since they all Need the Walk.
 ## Dependencies
 
 - Director
-- The Walk skill (or another provider of `message::skill::Walk`, such as BoosterWalk)
+- The Walk skill (or another provider of `message::skill::Walk`)
 - Mathematics intersection utility

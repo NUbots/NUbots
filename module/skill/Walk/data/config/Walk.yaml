@@ -1,6 +1,6 @@
 log_level: INFO
 
-# mjlab AMP K1 velocity-tracking walk polic from booster_mjlab. The ONNX takes one observation
+# mjlab AMP K1 velocity-tracking walk policy from booster_mjlab. The ONNX takes one observation
 # frame [1, 75] and gives [1, 22] actions, and normalises the observation itself. The module
 # refuses a graph whose sizes do not match the contract configured here, see README.md.
 model_path: "k1_walk_mjlab.onnx"

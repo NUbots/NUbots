@@ -2,11 +2,10 @@
 log_level: INFO
 
 # Maximum velocity command per axis [vx (m/s), vy (m/s), vtheta (rad/s)]
-# The mjlab AMP walk policy tracks these in NUSim, they are not yet checked on the robot
 max_velocity: [1.0, 0.5, 1.5]
 # Maximum backward speed (m/s), fast backward walking is unstable
 max_backward_velocity: 0.15
-# Smallest commands the walk policy steps for, measured in NUSim. Translations are bumped onto the ellipse with
+# Smallest commands the walk policy steps for. Translations are bumped onto the ellipse with
 # semi-axes x and y, and a turn with no translation gets rotate_velocity_x and at least z.
 min_velocity: [0.35, 0.45, 1.0]
 # Smoothed commands with per-axis magnitude below this are treated as a stop
