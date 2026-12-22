@@ -65,6 +65,10 @@ namespace module::planning {
             double stop_distance     = 0.0;
             double closing_gain      = 1.0;
             double min_closing_speed = 0.0;
+            /// @brief How near a robot the target is for min_closing_speed to apply to it (m)
+            double beside_distance = 0.0;
+            /// @brief Speed round a robot straight in the way (m/s)
+            double sidestep_speed = 0.0;
 
             /// @brief Whether to shape the command with PlanWalkPath's dead zone before sending it
             bool dead_zone_compensation = true;

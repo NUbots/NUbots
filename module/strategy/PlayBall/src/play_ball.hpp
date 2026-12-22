@@ -119,6 +119,9 @@ namespace module::strategy::play_ball {
         /// towards it)
         double approach_offset      = 0.3;
         double approach_goal_weight = 0.6;
+        /// An opponent within approach_opponent_distance (m) of the ball: come at it from the other side, this much
+        double approach_opponent_weight   = 1.0;
+        double approach_opponent_distance = 0.8;
         /// Walking up to a still or slow ball hands over to the dribble once it is this close, in front and inside this
         /// cone: the states the dribble was trained to take over from the walk in
         double pickup_distance       = 0.7;
@@ -136,6 +139,8 @@ namespace module::strategy::play_ball {
         double incoming_horizon      = 6.0;
         double incoming_max_distance = 7.0;
         double intercept_reach       = 2.5;
+        /// How fast the robot is counted on to walk to a rolling ball, setting off from a stand (m/s)
+        double intercept_speed = 0.5;
 
         /// Receive hands over to dribble once the ball has stayed within zone_radius of `zone` (robot yaw frame) and
         /// slower than trap_speed for settle_time, or (nothing rolling in) is close and slow after takeover_time
@@ -431,7 +436,8 @@ namespace module::strategy::play_ball {
         }
 
         /// Where a ball rolling towards the robot is best met: the point of its path nearest the robot, or where it
-        /// stops if that comes first. std::nullopt if the ball is not coming this way.
+        /// stops if that comes first. If the ball would be past there before the robot arrives, the point further along
+        /// (on the field) where the robot has the most time to spare. std::nullopt if the ball is not coming this way.
         [[nodiscard]] std::optional<Vec2> meeting_point(const World& w) const {
             if (!w.ball_valid || w.ball_vel.norm() < cfg.incoming_min_speed || w.ball_closing() <= 0.0
                 || w.ball_distance() > cfg.incoming_max_distance) {
@@ -441,10 +447,38 @@ namespace module::strategy::play_ball {
             if (t <= 0.0 || t > cfg.incoming_horizon) {
                 return std::nullopt;
             }
-            const Vec2 rest   = rest_point(w.ball, w.ball_vel, cfg.model.rolling_decel);
-            const double roll = (rest - w.ball).norm();
-            const double near = w.ball_vel.norm() * t;  // distance along the path to the nearest point
-            return near < roll ? Vec2(w.ball + w.ball_vel * t) : rest;
+            const Vec2 rest    = rest_point(w.ball, w.ball_vel, cfg.model.rolling_decel);
+            const double roll  = (rest - w.ball).norm();
+            const double near  = w.ball_vel.norm() * t;  // distance along the path to the nearest point
+            const Vec2 nearest = near < roll ? Vec2(w.ball + w.ball_vel * t) : rest;
+
+            const eval::Model m = model(w);
+            const double speed  = w.ball_vel.norm();
+            const Vec2 dir      = w.ball_vel / speed;
+            // Time left over at the point s along the path: the ball's, less the robot's to get onto it
+            const auto spare = [&](double s) {
+                const double walk = (w.ball + dir * s - w.robot).norm();
+                return eval::ball_time(speed, s, m.rolling_decel) - walk / cfg.intercept_speed;
+            };
+            double best_spare = spare(std::min(near, roll));
+            Vec2 best         = nearest;
+            if (best_spare < 0.0) {
+                constexpr double STEP = 0.1;
+                for (double s = near + STEP; s < roll; s += STEP) {
+                    const Vec2 p = w.ball + dir * s;
+                    if (!eval::on_field(p, m)) {
+                        break;
+                    }
+                    if (const double time = spare(s); time > best_spare) {
+                        best_spare = time;
+                        best       = p;
+                        if (time >= 0.0) {
+                            break;  // soon enough: no need to give the ball more ground
+                        }
+                    }
+                }
+            }
+            return best;
         }
 
         /// Whether a pass is rolling in to within `radius` of the robot
@@ -1135,6 +1169,13 @@ namespace module::strategy::play_ball {
                     }
                     if (to_goal.norm() > 1e-3) {
                         u += cfg.approach_goal_weight * to_goal.normalized();
+                    }
+                    // An opponent at the ball: from the other side of it, not into them
+                    for (const auto& o : w.opponents) {
+                        const Vec2 d = o - w.ball;
+                        if (d.norm() > 1e-3 && d.norm() < cfg.approach_opponent_distance) {
+                            u += cfg.approach_opponent_weight * d.normalized();
+                        }
                     }
                     if (u.norm() < 0.2) {
                         u = to_ball.norm() > 1e-3 ? to_ball.normalized() : heading(w.yaw);

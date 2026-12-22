@@ -205,8 +205,8 @@ TEST_CASE("A lost dribble goes back to walking", "[PlayBall]") {
 
 TEST_CASE("A pass that would miss the feet is walked to, then received", "[PlayBall]") {
     Logic logic;
-    // Rolling along y = 1.5, 1.5 m to the robot's left: too far to receive standing
-    World w    = world_with_ball(Vec2(0, 0), 0.0, Vec2(4.0, 1.5), Vec2(-2.5, 0.0));
+    // Rolling along y = 1.5, 1.5 m to the robot's left: too far to receive standing, with time to walk there
+    World w    = world_with_ball(Vec2(0, 0), 0.0, Vec2(6.0, 1.5), Vec2(-2.5, 0.0));
     Decision d = logic.tick(w, 0.04);
     REQUIRE(d.phase == Phase::APPROACH);
     REQUIRE(d.intercepting);
@@ -230,6 +230,24 @@ TEST_CASE("A slow pass is met where it stops", "[PlayBall]") {
     const auto meet = logic.meeting_point(w);
     REQUIRE(meet.has_value());
     REQUIRE(meet->x() == Approx(3.0));
+}
+
+TEST_CASE("A ball that beats the robot to the nearest point is met further along its path", "[PlayBall]") {
+    Logic logic;
+    // As in NUSim: the goalie went for the nearest point of a ball rolling at the goal, which was past it by then
+    const Vec2 robot(6.86, -0.51);
+    const World w   = world_with_ball(robot, M_PI, Vec2(4.57, -1.47), Vec2(1.4, 1.3));
+    const auto meet = logic.meeting_point(w);
+    REQUIRE(meet.has_value());
+    const Vec2 dir       = w.ball_vel.normalized();
+    const double nearest = (robot - w.ball).dot(dir);
+    const double along   = (*meet - w.ball).dot(dir);
+    REQUIRE(along > nearest + 0.05);
+    REQUIRE(meet->x() <= 7.0);
+
+    // With time in hand the nearest point is still the one
+    const World early = world_with_ball(Vec2(4.0, 0.3), M_PI, Vec2(0.0, 0.0), Vec2(2.5, 0.0));
+    REQUIRE((*logic.meeting_point(early) - Vec2(4.0, 0.0)).norm() < 1e-6);
 }
 
 TEST_CASE("At our kick-off the ball is passed, even sideways, and never shot", "[PlayBall]") {

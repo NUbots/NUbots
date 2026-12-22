@@ -78,12 +78,14 @@ namespace module::strategy {
             cfg.ball_timeout = config["ball_timeout"].as<double>();
 
             play_ball::Config c;
-            const auto& a           = config["approach"];
-            c.approach_offset       = a["offset"].as<double>();
-            c.approach_goal_weight  = a["goal_weight"].as<double>();
-            c.pickup_distance       = a["pickup_distance"].as<double>();
-            c.pickup_cone           = a["pickup_cone"].as<double>();
-            c.pickup_max_ball_speed = a["pickup_max_ball_speed"].as<double>();
+            const auto& a                = config["approach"];
+            c.approach_offset            = a["offset"].as<double>();
+            c.approach_goal_weight       = a["goal_weight"].as<double>();
+            c.approach_opponent_weight   = a["opponent_weight"].as<double>();
+            c.approach_opponent_distance = a["opponent_distance"].as<double>();
+            c.pickup_distance            = a["pickup_distance"].as<double>();
+            c.pickup_cone                = a["pickup_cone"].as<double>();
+            c.pickup_max_ball_speed      = a["pickup_max_ball_speed"].as<double>();
 
             const auto& i           = config["incoming"];
             c.incoming_min_speed    = i["min_speed"].as<double>();
@@ -92,6 +94,7 @@ namespace module::strategy {
             c.incoming_horizon      = i["horizon"].as<double>();
             c.incoming_max_distance = i["max_distance"].as<double>();
             c.intercept_reach       = i["intercept_reach"].as<double>();
+            c.intercept_speed       = i["intercept_speed"].as<double>();
 
             const auto& r        = config["receive"];
             c.zone               = Eigen::Vector2d(r["zone"].as<Expression>());

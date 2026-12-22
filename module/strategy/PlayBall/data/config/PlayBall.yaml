@@ -11,6 +11,9 @@ ball_timeout: 2.0
 approach:
   offset: 0.3 # m
   goal_weight: 0.6
+  # With an opponent within opponent_distance (m) of the ball, come at it from the other side, by this much
+  opponent_weight: 1.0
+  opponent_distance: 0.8
   pickup_distance: 0.7 # m
   pickup_cone: 0.35 # rad off the heading
   pickup_max_ball_speed: 0.7 # m/s
@@ -26,6 +29,8 @@ incoming:
   radius: 0.35 # m
   cone: 0.4 # rad
   intercept_reach: 2.5 # m
+  # Walking speed counted on: a ball that would be past the nearest point of its path before we get there is met further on
+  intercept_speed: 0.5 # m/s
   horizon: 6.0 # s
   max_distance: 7.0 # m
 

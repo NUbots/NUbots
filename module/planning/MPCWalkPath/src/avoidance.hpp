@@ -29,6 +29,7 @@
 
 #include <Eigen/Core>
 #include <algorithm>
+#include <cmath>
 #include <vector>
 
 namespace module::planning::avoidance {
@@ -50,18 +51,26 @@ namespace module::planning::avoidance {
         return position + velocity * (std::min(speed, max_speed) / speed) * lead_time;
     }
 
-    /// @brief Slows the part of a walk command that goes towards other robots, more the closer they are. Moving away
-    /// from or around them is left alone.
+    /// @brief Slows the part of a walk command that goes towards other robots, more the closer they are, and steps
+    /// round the ones in the way. Moving away from or past them is left alone.
     /// @param velocity Commanded translational velocity in the robot frame (m/s)
     /// @param robots Other robots' positions in the robot frame (m)
+    /// @param target Where we are walking to, in the robot frame (m)
     /// @param stop_distance Distance between robot centres at which only min_speed towards a robot is left (m)
     /// @param gain Speed towards a robot allowed per metre beyond stop_distance (1/s)
-    /// @param min_speed Speed towards a robot always allowed, so a ball next to one can still be reached (m/s)
+    /// @param min_speed Speed always allowed towards a robot that the target is beside, so a ball next to one can still
+    /// be reached (m/s). There is no need to get that near any other.
+    /// @param beside How near a robot the target is for that (m)
+    /// @param sidestep Speed round a robot straight in the way (m/s), always to the right, so two of ours that meet
+    /// pass each other
     inline Eigen::Vector2d limit_closing_speed(Eigen::Vector2d velocity,
                                                const std::vector<Eigen::Vector2d>& robots,
+                                               const Eigen::Vector2d& target,
                                                double stop_distance,
                                                double gain,
-                                               double min_speed) {
+                                               double min_speed,
+                                               double beside,
+                                               double sidestep) {
         for (const auto& robot : robots) {
             const double distance = robot.norm();
             if (distance < 1e-3) {
@@ -69,10 +78,15 @@ namespace module::planning::avoidance {
             }
             const Eigen::Vector2d towards = robot / distance;
             const double closing          = velocity.dot(towards);
-            const double allowed          = std::max(min_speed, gain * (distance - stop_distance));
+            const bool at_target          = (target - robot).norm() < beside;
+            const double allowed          = std::max(at_target ? min_speed : 0.0, gain * (distance - stop_distance));
             // Only for robots in the way: passing beside one is not closing on it for long
             if (closing > allowed && closing > 0.5 * velocity.norm()) {
                 velocity -= (closing - allowed) * towards;
+                const Eigen::Vector2d right(towards.y(), -towards.x());
+                if (!at_target && std::abs(velocity.dot(right)) < sidestep) {
+                    velocity += (std::copysign(sidestep, velocity.dot(right) + 0.1) - velocity.dot(right)) * right;
+                }
             }
         }
         return velocity;

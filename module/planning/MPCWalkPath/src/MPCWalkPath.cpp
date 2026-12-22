@@ -84,6 +84,8 @@ namespace module::planning {
             cfg.stop_distance       = config["avoidance"]["stop_distance"].as<double>();
             cfg.closing_gain        = config["avoidance"]["closing_gain"].as<double>();
             cfg.min_closing_speed   = config["avoidance"]["min_closing_speed"].as<double>();
+            cfg.beside_distance     = config["avoidance"]["beside_distance"].as<double>();
+            cfg.sidestep_speed      = config["avoidance"]["sidestep_speed"].as<double>();
             cfg.mpc.w_slack         = config["w_slack"].as<double>();
 
             // Solver
@@ -204,9 +206,12 @@ namespace module::planning {
                 // clearance is soft, and the fallback has none
                 const Eigen::Vector2d careful = avoidance::limit_closing_speed(command.head<2>(),
                                                                                obstacles,
+                                                                               rDRr,
                                                                                cfg.stop_distance,
                                                                                cfg.closing_gain,
-                                                                               cfg.min_closing_speed);
+                                                                               cfg.min_closing_speed,
+                                                                               cfg.beside_distance,
+                                                                               cfg.sidestep_speed);
                 if (careful != command.head<2>()) {
                     command.head<2>() = careful;
                     mpc->set_previous_command(command);

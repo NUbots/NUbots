@@ -39,15 +39,31 @@ TEST_CASE("A moving robot is led, by no more than the fastest one can go", "[MPC
     REQUIRE(lead({2.0, 1.0}, {0.0, 0.0}, 0.4, 1.0) == Eigen::Vector2d(2.0, 1.0));
 }
 
-TEST_CASE("Walking at another robot slows with the distance to it, but not to a stop", "[MPCWalkPath][Avoidance]") {
+TEST_CASE("Walking at another robot at a ball beside it slows with the distance, but not to a stop",
+          "[MPCWalkPath][Avoidance]") {
     const Eigen::Vector2d ahead(1.5, 0.0);
-    REQUIRE(limit_closing_speed(ahead, {{3.0, 0.0}}, 0.6, 1.0, 0.3).x() == Approx(1.5));
-    REQUIRE(limit_closing_speed(ahead, {{1.4, 0.0}}, 0.6, 1.0, 0.3).x() == Approx(0.8));
-    REQUIRE(limit_closing_speed(ahead, {{0.5, 0.0}}, 0.6, 1.0, 0.3).x() == Approx(0.3));
+    const auto to = [&](double x) {
+        return limit_closing_speed(ahead, {{x, 0.0}}, {x, 0.3}, 0.6, 1.0, 0.3, 1.0, 0.45).x();
+    };
+    REQUIRE(to(3.0) == Approx(1.5));
+    REQUIRE(to(1.4) == Approx(0.8));
+    REQUIRE(to(0.5) == Approx(0.3));
 }
 
 TEST_CASE("Walking away from or past another robot is not slowed", "[MPCWalkPath][Avoidance]") {
     const Eigen::Vector2d ahead(1.5, 0.0);
-    REQUIRE(limit_closing_speed(ahead, {{-0.5, 0.0}}, 0.6, 1.0, 0.3) == ahead);
-    REQUIRE(limit_closing_speed(ahead, {{0.1, 0.7}}, 0.6, 1.0, 0.3) == ahead);
+    const Eigen::Vector2d far(4.0, 0.0);
+    REQUIRE(limit_closing_speed(ahead, {{-0.5, 0.0}}, far, 0.6, 1.0, 0.3, 1.0, 0.45) == ahead);
+    REQUIRE(limit_closing_speed(ahead, {{0.1, 0.7}}, far, 0.6, 1.0, 0.3, 1.0, 0.45) == ahead);
+}
+
+TEST_CASE("A robot in the way of somewhere else is not walked into, but stepped round", "[MPCWalkPath][Avoidance]") {
+    const Eigen::Vector2d v =
+        limit_closing_speed({1.0, 0.0}, {{0.5, 0.0}}, Eigen::Vector2d(4.0, 0.0), 0.5, 1.5, 0.45, 1.0, 0.45);
+    REQUIRE(v.x() == Approx(0.0).margin(1e-9));
+    REQUIRE(v.y() == Approx(-0.45));
+    // On the way round it to the left already, it carries on that way
+    const Eigen::Vector2d left =
+        limit_closing_speed({1.0, 0.3}, {{0.5, 0.0}}, Eigen::Vector2d(4.0, 0.0), 0.5, 1.5, 0.45, 1.0, 0.45);
+    REQUIRE(left.y() == Approx(0.45));
 }
