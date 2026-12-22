@@ -40,10 +40,19 @@ namespace module::strategy {
             double stop_threshold = 0.0;
             /// @brief Error threshold for resuming walking.
             double stopped_threshold = 0.0;
+            /// @brief How far outside the field's lines a target may be (m)
+            double field_border = 0.0;
+            /// @brief Kept from the ball beyond the centre circle's radius while the opponents take a restart (m)
+            double ball_margin = 0.0;
+            /// @brief Kept outside a penalty area that is out of bounds then (m)
+            double area_margin = 0.0;
         } cfg;
 
         /// @brief The current threshold to use for stopping the robot.
         double current_threshold = 0.0;
+
+        /// @brief Whether we are somewhere the rules don't allow during the opponents' restart, and moving out of it
+        bool clearing = false;
 
     public:
         /// @brief Called by the powerplant to build and setup the WalkToFieldPosition reactor.
