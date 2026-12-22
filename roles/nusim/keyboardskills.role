@@ -1,7 +1,7 @@
 # Plays one K1 in NUSim from the keyboard with the mjlab policies: the walk and the six ball skills (receive, dribble,
-# kick, air shot, directional first touch, first-time pass), all run by skill::Walk. The NUbots counterpart of NUSim's
-# `./b skills`. `p` rolls a pass at the robot and `b` puts the ball at its feet, through NUSim's ball command topic. No
-# ConsoleLogHandler: KeyboardSkills shows the log in its terminal UI (or prints it when not interactive).
+# kick, air shot, directional first touch, first-time pass), all run by skill::RLSkills. The NUbots counterpart of
+# NUSim's `./b skills`. `p` rolls a pass at the robot and `b` puts the ball at its feet, through NUSim's ball command
+# topic. No ConsoleLogHandler: KeyboardSkills shows the log in its terminal UI (or prints it when not interactive).
 nuclear_role(
   # FileWatcher and Signal Catcher Must Go First and without it many roles do not run
   extension::FileWatcher # Watches configuration files for changes
@@ -28,7 +28,7 @@ nuclear_role(
   # Servos
   actuation::Servos # Director-arbitrated sink for the K1 low-level channel
   # Skills
-  skill::Walk # mjlab walk + ball-skill ONNX policies -> LowCmd
+  skill::RLSkills # mjlab walk + ball-skill ONNX policies -> LowCmd
   skill::SimK1GetUp # ONNX get-up inference -> LowCmd
   skill::Look
   # Planners

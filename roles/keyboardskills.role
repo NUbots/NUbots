@@ -1,8 +1,8 @@
 # Plays the real K1 from the keyboard with the mjlab policies: the walk and the six ball skills (receive, dribble, kick,
-# air shot, directional first touch, first-time pass), all run by skill::Walk. The hardware counterpart of
+# air shot, directional first touch, first-time pass), all run by skill::RLSkills. The hardware counterpart of
 # nusim/keyboardskills. The ball skills have not run on a real robot before: keep a hand on the robot. `p` and `b` (roll
 # a pass, place the ball) only do anything in NUSim. The ball comes straight from vision (see
-# module/skill/Walk/data/config/bin/keyboardskills/BallSkills.yaml), so no field localisation is needed. No
+# module/skill/RLSkills/data/config/bin/keyboardskills/BallSkills.yaml), so no field localisation is needed. No
 # ConsoleLogHandler: KeyboardSkills shows the log in its terminal UI.
 nuclear_role(
   # FileWatcher and Signal Catcher Must Go First and without it many roles do not run
@@ -27,7 +27,7 @@ nuclear_role(
   # Servos
   actuation::Servos # Director-arbitrated sink for the K1 low-level channel
   # Skills
-  skill::Walk # mjlab walk + ball-skill ONNX policies -> LowCmd
+  skill::RLSkills # mjlab walk + ball-skill ONNX policies -> LowCmd
   skill::GetUp
   skill::Look
   # Planners

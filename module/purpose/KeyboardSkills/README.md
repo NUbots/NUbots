@@ -2,7 +2,7 @@
 
 ## Description
 
-Plays one K1 from the keyboard with the mjlab policies that `skill::Walk` runs: the walk and the six ball skills
+Plays one K1 from the keyboard with the mjlab policies that `skill::RLSkills` runs: the walk and the six ball skills
 (receive, dribble, ground kick, air shot, directional first touch, first-time pass). It is the NUbots counterpart of
 NUSim's `./b skills`, but runs the policies on the NUbots side, over DDS, with NUbots' own ball observation.
 
@@ -24,13 +24,13 @@ A terminal has no key-release events, so keys step a command up and down rather 
 | arrows          | Head, while walking                                                                                  |
 | `q`             | Quit                                                                                                 |
 
-Ball commands are in the robot's yaw frame (x forward, y left). `skill::Walk` clamps them to the trained ranges.
+Ball commands are in the robot's yaw frame (x forward, y left). `skill::RLSkills` clamps them to the trained ranges.
 
 ## Usage
 
 Run `nusim/keyboardskills` against NUSim (`./b run sim/soccer` there), or `keyboardskills` on the robot. On the robot
 `p` and `b` do nothing, as only NUSim listens for ball commands, and the ball observation comes from vision
-(`skill::Walk`'s `config/bin/keyboardskills/BallSkills.yaml`). The ball skills have not run on a real robot before. With `interactive: false` and a `script` in
+(`skill::RLSkills`' `config/bin/keyboardskills/BallSkills.yaml`). The ball skills have not run on a real robot before. With `interactive: false` and a `script` in
 `KeyboardSkills.yaml` it plays the scripted keys with no terminal, printing the log.
 
 ## Consumes
@@ -47,4 +47,4 @@ Nothing; the keys and the script drive it.
 ## Dependencies
 
 - ncurses
-- `skill::Walk` for both tasks
+- `skill::RLSkills` for both tasks

@@ -7,7 +7,7 @@ turn_step: 0.2
 # Ball velocity command step per key press (m/s), robot yaw frame (x forward, y left)
 ball_step: 0.2
 
-# The ball command each skill starts with when it is selected (m/s, robot yaw frame). skill::Walk clamps commands to
+# The ball command each skill starts with when it is selected (m/s, robot yaw frame). skill::RLSkills clamps commands to
 # the trained ranges (BallSkills.yaml limits).
 start:
   dribble: [0.0, 0.0] # hold the ball; w to go

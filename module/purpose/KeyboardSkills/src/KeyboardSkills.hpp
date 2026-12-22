@@ -47,7 +47,7 @@
 namespace module::purpose {
 
     /// Plays one K1 from the keyboard with the mjlab policies: the walk and the six ball skills that
-    /// skill::Walk provides. The NUbots counterpart of NUSim's `./b skills`.
+    /// skill::RLSkills provides. The NUbots counterpart of NUSim's `./b skills`.
     class KeyboardSkills : public ::extension::behaviour::BehaviourReactor {
     public:
         explicit KeyboardSkills(std::unique_ptr<NUClear::Environment> environment);
