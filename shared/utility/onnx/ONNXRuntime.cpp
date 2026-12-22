@@ -141,6 +141,15 @@ namespace utility::onnx {
 
     std::size_t ONNXRuntime::output_size() const {
         return impl->output_count;
+
+    std::optional<std::string> ONNXRuntime::metadata(const std::string& key) const {
+        Ort::AllocatorWithDefaultOptions allocator;
+        const Ort::ModelMetadata model_metadata = impl->session.GetModelMetadata();
+        const auto value = model_metadata.LookupCustomMetadataMapAllocated(key.c_str(), allocator);
+        if (!value) {
+            return std::nullopt;
+        }
+        return std::string(value.get());
     }
 
     std::vector<float> ONNXRuntime::infer(const std::vector<float>& input) {
