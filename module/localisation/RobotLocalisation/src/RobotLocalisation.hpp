@@ -78,9 +78,9 @@ namespace module::localisation {
             double merge_distance = 0.0;
             /// @brief Maximum number of non-teammate tracks (0 = unlimited)
             int max_robot_tracks = 0;
-            /// @brief How long (seconds) without a comms message before a teammate is removed. Teammates are
-            /// pruned on comms staleness rather than on vision, since they are frequently outside camera view but
-            /// still broadcasting
+            /// @brief How long (seconds) without a comms message before a teammate is considered silent. A silent
+            /// teammate is removed once vision has not seen it for this long either. Until then it stays a teammate,
+            /// but inactive.
             double teammate_timeout = 0.0;
             /// @brief The maximum distance a robot can be outside the field before it is ignored
             double max_distance_from_field = 0.0;
@@ -190,8 +190,8 @@ namespace module::localisation {
         [[nodiscard]] Eigen::Matrix2d vision_covariance(const Eigen::Vector3d& rRWw, const Eigen::Vector3d& rCWw) const;
 
         /// @brief Run maintenance on the tracked robots
-        /// This will remove opponents not seen recently, teammates not heard from recently, robots too close to another
-        /// robot, and robots off the field
+        /// This will remove opponents not seen recently, teammates neither heard from nor seen recently, robots too
+        /// close to another robot, and robots off the field
         /// @param field The field localisation, used to determine location of the tracked robot on field
         /// @param field_desc Field description, used to get the length and width of the field
         void maintenance(const message::localisation::Field& field,

@@ -311,12 +311,22 @@ namespace module::localisation {
             if (tracked_robot.teammate) {
                 // Teammates broadcast where they are, so they are kept for as long as they are heard from, whether or
                 // not vision sees them
-                const double comms_age =
-                    std::chrono::duration_cast<std::chrono::duration<double>>(now - tracked_robot.last_comms_time)
-                        .count();
-                if (comms_age > cfg.teammate_timeout) {
-                    log<DEBUG>(fmt::format("Removing teammate {} due to age without a team message", tracked_robot.id));
-                    continue;
+                const auto age = [&now](const NUClear::clock::time_point& time) {
+                    return std::chrono::duration_cast<std::chrono::duration<double>>(now - time).count();
+                };
+                if (age(tracked_robot.last_comms_time) > cfg.teammate_timeout) {
+                    if (age(tracked_robot.last_vision_time) > cfg.teammate_timeout) {
+                        log<DEBUG>(fmt::format("Removing teammate {}, neither heard from nor seen recently",
+                                               tracked_robot.id));
+                        continue;
+                    }
+                    // Silent but still in sight: removing it would have vision start a new track for it, as an
+                    // opponent. Keep it as a teammate, but forget what it last told us, as that is out of date.
+                    const auto player_id            = tracked_robot.purpose.player_id;
+                    tracked_robot.purpose           = Purpose();
+                    tracked_robot.purpose.player_id = player_id;
+                    tracked_robot.purpose.purpose   = SoccerPosition::UNKNOWN;
+                    tracked_robot.purpose.active    = false;
                 }
             }
             else {
