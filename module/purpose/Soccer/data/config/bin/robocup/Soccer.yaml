@@ -1,0 +1,3 @@
+# The walk and the ball skills are the mjlab policies run by skill::Walk, streaming low-level commands that the robot
+# only obeys in custom mode
+firmware_soccer_mode: false

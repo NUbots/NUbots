@@ -1,0 +1,2 @@
+# Attack plays the ball with the ball skills (ball_skills in Attack.yaml), so whoever can have the ball soonest attacks
+attack_by_ownership: true
