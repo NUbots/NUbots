@@ -151,7 +151,7 @@ namespace module::strategy {
             const auto& rs             = config["restart"];
             cfg.restart_ball_radius    = rs["ball_radius"].as<double>();
             cfg.restart_kicked_speed   = rs["kicked_speed"].as<double>();
-            cfg.restart_place_time     = r["place_time"].as<double>();
+            cfg.restart_place_time     = rs["place_time"].as<double>();
             cfg.restart_touch_moved    = rs["touch_moved"].as<double>();
             cfg.restart_dribble_radius = rs["dribble_radius"].as<double>();
             c.restart_min_distance     = rs["min_distance"].as<double>();
