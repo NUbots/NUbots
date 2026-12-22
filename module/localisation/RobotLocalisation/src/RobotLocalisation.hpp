@@ -194,7 +194,7 @@ namespace module::localisation {
         /// @brief The covariance of a detection, from its range from the camera
         /// @param rRWw The detection in world coordinates
         /// @param rCWw The camera position in world coordinates
-        Eigen::Matrix2d vision_covariance(const Eigen::Vector3d& rRWw, const Eigen::Vector3d& rCWw) const;
+        [[nodiscard]] Eigen::Matrix2d vision_covariance(const Eigen::Vector3d& rRWw, const Eigen::Vector3d& rCWw) const;
 
         /// @brief Run maintenance on the tracked robots
         /// This will remove any viewable robots that have been missed too many times or are too close to another robot

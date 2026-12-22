@@ -57,7 +57,7 @@ namespace utility::gaussian_filtering::measurement {
         /**
          * @brief Destroy the Measurement object.
          */
-        virtual ~Measurement() override;
+        ~Measurement() override;
 
         /**
          * @brief Simulate a measurement given a state and system.
@@ -65,7 +65,8 @@ namespace utility::gaussian_filtering::measurement {
          * @param system The system estimator.
          * @return The simulated measurement.
          */
-        virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const = 0;
+        [[nodiscard]] virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x,
+                                                       const SystemEstimator& system) const = 0;
 
         /**
          * @brief Calculate the log-likelihood of a measurement.
@@ -73,7 +74,7 @@ namespace utility::gaussian_filtering::measurement {
          * @param system The system estimator.
          * @return The log-likelihood value.
          */
-        virtual double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const = 0;
+        [[nodiscard]] virtual double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const = 0;
 
         /**
          * @brief Calculate the log-likelihood and its gradient.
@@ -108,7 +109,7 @@ namespace utility::gaussian_filtering::measurement {
          * the posterior sqrt information matrix. Useful for hypothesis weighting and
          * update health monitoring. NaN until update() has run.
          */
-        double log_evidence() const {
+        [[nodiscard]] double log_evidence() const {
             return log_evidence_;
         }
 
@@ -129,7 +130,7 @@ namespace utility::gaussian_filtering::measurement {
          * @param system The system estimator.
          * @return The cost value.
          */
-        double cost_joint_density(const Eigen::VectorXd& x, const SystemEstimator& system) const;
+        [[nodiscard]] double cost_joint_density(const Eigen::VectorXd& x, const SystemEstimator& system) const;
 
         /**
          * @brief Calculate the cost of the joint density and its gradient.
@@ -157,7 +158,7 @@ namespace utility::gaussian_filtering::measurement {
          * @brief Update the system based on this measurement.
          * @param system The system to update.
          */
-        virtual void update(SystemBase& system) override;
+        void update(SystemBase& system) override;
 
         /**
          * @brief Enumeration of update methods.

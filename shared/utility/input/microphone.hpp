@@ -66,7 +66,7 @@ namespace utility::input {
 
         snd_pcm_hw_params(handle, params);
 
-        buffer = (char*) malloc(frames * channels * 2);  // 2 bytes per sample for SND_PCM_FORMAT_S16_LE
+        buffer = static_cast<char*>(malloc(frames * channels * 2));  // 2 bytes per sample for SND_PCM_FORMAT_S16_LE
 
         std::ofstream out_file(filename, std::ios::binary);
 
@@ -110,7 +110,7 @@ namespace utility::input {
         std::ofstream out_file(output_file, std::ios::binary);
 
         while (!in_file.eof()) {
-            in_file.read((char*) buffer.data(), frames * channels * 2);
+            in_file.read(reinterpret_cast<char*>(buffer.data()), frames * channels * 2);
             int bytes_read = in_file.gcount();
 
             if (bytes_read <= 0) {
@@ -123,11 +123,11 @@ namespace utility::input {
                                                             bytes_read / (2 * channels),
                                                             mp3_buffer.data(),
                                                             mp3_buffer.size());
-            out_file.write((const char*) mp3_buffer.data(), write_size);
+            out_file.write(reinterpret_cast<const char*>(mp3_buffer.data()), write_size);
         }
 
         int flush_size = lame_encode_flush(lame, mp3_buffer.data(), mp3_buffer.size());
-        out_file.write((const char*) mp3_buffer.data(), flush_size);
+        out_file.write(reinterpret_cast<const char*>(mp3_buffer.data()), flush_size);
 
         in_file.close();
         out_file.close();

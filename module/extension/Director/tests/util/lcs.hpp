@@ -65,12 +65,12 @@ namespace util {
         const int insert_weight = 3;
         std::vector<int> last_weights(a.size(), 0);
         std::vector<int> curr_weights(a.size(), 0);
-        for (int i = 0, weight = insert_weight; i < int(a.size()); ++i, weight += insert_weight) {
+        for (int i = 0, weight = insert_weight; i < static_cast<int>(a.size()); ++i, weight += insert_weight) {
             last_weights[i] = weight;
         }
 
-        for (int y = 0; y < int(b.size()); ++y) {
-            for (int x = 0; x < int(a.size()); ++x) {
+        for (int y = 0; y < static_cast<int>(b.size()); ++y) {
+            for (int x = 0; x < static_cast<int>(a.size()); ++x) {
                 // Calculate the weights
                 int weight_from_left = x == 0 ? (y + 2) * insert_weight : curr_weights[x - 1] + insert_weight;
                 int weight_from_top  = last_weights[x] + insert_weight;
@@ -93,8 +93,8 @@ namespace util {
         }
 
         // Rewrite directions(y,x) to match_a[i] and match_b[i].
-        int x   = int(a.size()) - 1;
-        int y   = int(b.size()) - 1;
+        int x   = static_cast<int>(a.size()) - 1;
+        int y   = static_cast<int>(b.size()) - 1;
         int i_a = x;
         int i_b = y;
         while (x >= 0 && y >= 0) {

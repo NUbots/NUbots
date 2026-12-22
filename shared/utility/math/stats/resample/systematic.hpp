@@ -55,7 +55,10 @@ namespace utility::math::stats::resample {
          * @param count_ Number of particles being resampled
          */
         Systematic(const int& count_)
-            : gen((std::random_device()())), dist(Scalar(0.0), Scalar(1.0)), count(count_), rng(dist(gen)) {}
+            : gen((std::random_device()()))
+            , dist(static_cast<Scalar>(0.0), static_cast<Scalar>(1.0))
+            , count(count_)
+            , rng(dist(gen)) {}
 
         /**
          * @brief Calculate the next resampling weight
@@ -63,7 +66,7 @@ namespace utility::math::stats::resample {
          * @param i Particle index being resampling
          */
         [[nodiscard]] Scalar operator()(const int& i) {
-            return (Scalar(i) + rng) / count;
+            return (static_cast<Scalar>(i) + rng) / count;
         }
 
     private:

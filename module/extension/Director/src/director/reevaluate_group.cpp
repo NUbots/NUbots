@@ -37,7 +37,7 @@ namespace module::extension {
         // If we have traversed all the way up to a root provider we just run it again
         if (group.active_provider != nullptr
             && group.active_provider->classification == Provider::Classification::ROOT) {
-            run_task_pack(TaskPack(group.active_provider, group.subtasks));
+            run_task_pack(TaskPack{group.active_provider, group.subtasks});
             return false;
         }
 
@@ -74,7 +74,7 @@ namespace module::extension {
         // We assume that if we changed tasks because of this loop that whoever changed our task took care of running
         // the provider in this group
         if (group.active_task != nullptr && group.active_task == initial_task) {
-            run_task_pack(TaskPack(group.active_provider, group.subtasks));
+            run_task_pack(TaskPack{group.active_provider, group.subtasks});
         }
 
         // If we aren't running any task we need to clear our watch handles
