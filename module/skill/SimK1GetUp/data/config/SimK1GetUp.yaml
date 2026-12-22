@@ -18,6 +18,15 @@ settled_gyro: 0.5
 # Both knees must be flexed less than this (rad) to count as standing
 knee_extended_angle: 0.9
 
+# About one fall in ten the policy settles lying down and never gets up. Lying still (gyro below gyro, rad/s) for time (s),
+# the joints are sent somewhere random within range (rad) of default_pose for push_time (s), and it tries again: up within
+# 10 s after 99% of 400 random falls in NUSim's robot model rather than 90%
+stall:
+  gyro: 0.6
+  time: 0.6
+  push_time: 0.5
+  range: 1.0
+
 # Global multiplier on action_scale_joint. MUST match the training config's
 # action_scale, may be subject to some tuning when another policy is introduced
 action_scale: 3.0

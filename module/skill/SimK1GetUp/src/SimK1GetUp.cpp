@@ -26,7 +26,9 @@
  */
 #include "SimK1GetUp.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <random>
 #include <vector>
 
 #include "extension/Configuration.hpp"
@@ -84,6 +86,10 @@ namespace module::skill {
             cfg.upright_time        = config["upright_time"].as<double>();
             cfg.knee_extended_angle = config["knee_extended_angle"].as<double>();
             cfg.settled_gyro        = config["settled_gyro"].as<double>();
+            cfg.stall_gyro          = config["stall"]["gyro"].as<double>();
+            cfg.stall_time          = config["stall"]["time"].as<double>();
+            cfg.stall_push_time     = config["stall"]["push_time"].as<double>();
+            cfg.stall_range         = config["stall"]["range"].as<double>();
 
             cfg.kp                    = load_joint_array<JOINT_COUNT>(config, "kp");
             cfg.kd                    = load_joint_array<JOINT_COUNT>(config, "kd");
@@ -129,6 +135,8 @@ namespace module::skill {
             log<INFO>("Getting up (policy)...");
             last_action.fill(0.0f);
             was_upright = false;
+            still_steps = 0;
+            push_steps  = 0;
             // Make sure other policy skills yield the low-level channel until we finish
             emit(std::make_unique<Stability>(Stability::FALLEN));
             auto mode  = std::make_unique<BoosterMode>();
@@ -177,11 +185,36 @@ namespace module::skill {
                 }
                 std::copy(action.begin(), action.end(), last_action.begin());
 
+                // --- the policy can settle lying down, asking for the same thing for ever: push it out of that ---
+                constexpr double RATE  = 50.0;  // Hz
+                constexpr double LYING = 0.8;   // rad off upright
+                const bool lying       = -grav.z() < std::cos(LYING);
+                still_steps            = lying && raw.gyroscope.norm() < cfg.stall_gyro ? still_steps + 1 : 0;
+                if (push_steps > 0) {
+                    --push_steps;
+                }
+                else if (still_steps > cfg.stall_time * RATE) {
+                    log<INFO>("Stuck getting up, trying from another pose");
+                    std::uniform_real_distribution<double> offset(-cfg.stall_range, cfg.stall_range);
+                    for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
+                        push_pose[j] = cfg.default_pose[j] + offset(random);
+                    }
+                    push_steps  = static_cast<int>(cfg.stall_push_time * RATE);
+                    still_steps = 0;
+                }
+                if (push_steps > 0) {
+                    last_action.fill(0.0f);
+                }
+
                 // --- action -> joint targets: offsets on the CURRENT pose ---
                 std::array<double, JOINT_COUNT> cmd_q{};
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    cmd_q[j] =
-                        get_raw_servo(SDK_ORDER[j], raw).present_position + cfg.action_scale_joint[j] * last_action[j];
+                    // (no further off than this at once, which bounds the torque of a push)
+                    constexpr double MAX_PUSH = 0.8;  // rad
+                    const double position     = get_raw_servo(SDK_ORDER[j], raw).present_position;
+                    cmd_q[j]                  = position
+                               + (push_steps > 0 ? std::clamp(push_pose[j] - position, -MAX_PUSH, MAX_PUSH)
+                                                 : cfg.action_scale_joint[j] * last_action[j]);
                 }
                 // --- completion: upright attitude AND knees near extension, sustained ---
                 // Attitude alone fires mid-rise (torso is vertical while still deep in a
