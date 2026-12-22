@@ -172,8 +172,9 @@ namespace module::purpose {
                                                           cfg.stop_threshold,
                                                           cfg.stopped_threshold));
 
-                // Always track the ball with the head, regardless of game phase.
-                emit<Task>(std::make_unique<LookAtBall>());
+                // Track the ball with the head. Optional, as purpose::FieldPlayer looks at the ball itself while
+                // playing: a required task that loses to it would stop the walk above as well.
+                emit<Task>(std::make_unique<LookAtBall>(), 0, true);
             });
 
         // Continuously compute and emit what this robot's formation position would be right now, even when
