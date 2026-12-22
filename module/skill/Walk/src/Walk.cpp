@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2026 NUbots
+ * Copyright (c) 2023 NUbots
  *
  * This file is part of the NUbots codebase.
  * See https://github.com/NUbots/NUbots for further info.
@@ -121,7 +121,7 @@ namespace module::skill {
                            walk.velocity_target.x(),
                            walk.velocity_target.y(),
                            walk.velocity_target.z()));
-                emit(graph("Walk state", int(state)));
+                emit(graph("Walk state", static_cast<int>(state)));
             }
         });
     }

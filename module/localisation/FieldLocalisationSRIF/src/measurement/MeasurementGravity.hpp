@@ -68,15 +68,15 @@ namespace module::localisation::measurement {
         /// @brief Standard gravity [m/s^2]
         static constexpr double STANDARD_GRAVITY = 9.80665;
 
-        virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g,
-                                      Eigen::MatrixXd& H) const override;
+        [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g,
+                              Eigen::MatrixXd& H) const override;
 
         /**
          * @brief Templated log-likelihood for autodiff.
@@ -94,12 +94,15 @@ namespace module::localisation::measurement {
         const Eigen::Vector4<Scalar> q   = x.segment(srif::SystemLocalisation::i_quat, 4);
         const Eigen::Matrix3<Scalar> Rft = wxyz_to_mat(q);
 
-        Eigen::Vector3<Scalar> gf(Scalar(0), Scalar(0), Scalar(STANDARD_GRAVITY));
+        Eigen::Vector3<Scalar> gf(static_cast<Scalar>(0),
+                                  static_cast<Scalar>(0),
+                                  static_cast<Scalar>(STANDARD_GRAVITY));
         Eigen::Vector3<Scalar> yhat = Rft.transpose() * gf;
 
         const double sigma2      = sigma_ * sigma_;
         Eigen::Vector3<Scalar> e = y_.cast<Scalar>() - yhat;
-        return Scalar(-1.5 * std::log(2.0 * M_PI * sigma2)) - Scalar(0.5) * e.squaredNorm() / Scalar(sigma2);
+        return static_cast<Scalar>(-1.5 * std::log(2.0 * M_PI * sigma2))
+               - static_cast<Scalar>(0.5) * e.squaredNorm() / static_cast<Scalar>(sigma2);
     }
 }  // namespace module::localisation::measurement
 

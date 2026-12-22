@@ -91,7 +91,7 @@ namespace module::localisation {
             det.name       = box.name;
             det.confidence = box.confidence;
             for (int c = 0; c < 4; ++c) {
-                det.corners.col(c) = box.corners[std::size_t(c)];
+                det.corners.col(c) = box.corners[static_cast<std::size_t>(c)];
             }
             sample.detections.push_back(std::move(det));
         }
@@ -383,7 +383,7 @@ namespace module::localisation {
                     probe.reset_to(GaussianInfo<double>::from_sqrt_moment(candidate, S_probe), sample.t);
 
                     filter::MeasurementFieldLandmarks measurement(sample.t, sample, Htc, *map, probe, cfg.measurement);
-                    if (measurement.num_associated() < std::size_t(cfg.min_init_associations)) {
+                    if (measurement.num_associated() < static_cast<std::size_t>(cfg.min_init_associations)) {
                         continue;
                     }
                     const double score = measurement.log_likelihood(candidate, probe);
@@ -396,7 +396,7 @@ namespace module::localisation {
             }
         }
 
-        if (best_assoc < std::size_t(cfg.min_init_associations)) {
+        if (best_assoc < static_cast<std::size_t>(cfg.min_init_associations)) {
             return false;
         }
 
@@ -455,7 +455,7 @@ namespace module::localisation {
             for (Eigen::Index j = 0; j < measured.cols(); ++j) {
                 residual += std::acos(std::clamp(measured.col(j).dot(predicted.col(j)), -1.0, 1.0));
             }
-            cost = residual / double(measured.cols());
+            cost = residual / static_cast<double>(measured.cols());
         }
         field->cost = cost;
 
@@ -466,7 +466,7 @@ namespace module::localisation {
             emit(graph("SRIF uncertainty", field->uncertainty));
             emit(graph("SRIF cost (mean ray residual)", cost));
             if (measurement != nullptr) {
-                emit(graph("SRIF associations", double(measurement->num_associated())));
+                emit(graph("SRIF associations", static_cast<double>(measurement->num_associated())));
             }
         }
     }

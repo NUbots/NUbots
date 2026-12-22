@@ -65,31 +65,34 @@ namespace module::localisation::measurement {
             update_method_ = UpdateMethod::NEWTONTRUSTEIG;
         }
 
-        virtual Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& /*system*/) const override {
+        [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x,
+                                               const SystemEstimator& /*system*/) const override {
             return Eigen::VectorXd::Constant(1, x.segment<4>(srif::SystemLocalisation::i_quat).norm());
         }
 
-        virtual double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& /*system*/) const override {
+        [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x,
+                                            const SystemEstimator& /*system*/) const override {
             return log_likelihood_impl<double>(x);
         }
 
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g) const override;
-        virtual double log_likelihood(const Eigen::VectorXd& x,
-                                      const SystemEstimator& system,
-                                      Eigen::VectorXd& g,
-                                      Eigen::MatrixXd& H) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g) const override;
+        double log_likelihood(const Eigen::VectorXd& x,
+                              const SystemEstimator& system,
+                              Eigen::VectorXd& g,
+                              Eigen::MatrixXd& H) const override;
 
         /// @brief Templated log-likelihood for autodiff.
         template <typename Scalar>
-        Scalar log_likelihood_impl(const Eigen::VectorX<Scalar>& x) const {
+        [[nodiscard]] Scalar log_likelihood_impl(const Eigen::VectorX<Scalar>& x) const {
             using std::sqrt;
             const Eigen::Vector4<Scalar> q = x.segment(srif::SystemLocalisation::i_quat, 4);
             const Scalar n                 = sqrt(q(0) * q(0) + q(1) * q(1) + q(2) * q(2) + q(3) * q(3));
-            const Scalar e                 = n - Scalar(1);
+            const Scalar e                 = n - static_cast<Scalar>(1);
             const double sigma2            = sigma_ * sigma_;
-            return Scalar(-0.5 * std::log(2.0 * M_PI * sigma2)) - Scalar(0.5) * e * e / Scalar(sigma2);
+            return static_cast<Scalar>(-0.5 * std::log(2.0 * M_PI * sigma2))
+                   - static_cast<Scalar>(0.5) * e * e / static_cast<Scalar>(sigma2);
         }
 
     protected:

@@ -64,7 +64,7 @@ namespace utility::onnx {
         size_t element_count(const std::vector<int64_t>& shape) {
             size_t count = 1;
             for (int64_t dim : shape) {
-                count *= size_t(dim);
+                count *= static_cast<size_t>(dim);
             }
             return count;
         }

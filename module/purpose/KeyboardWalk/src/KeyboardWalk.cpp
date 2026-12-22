@@ -103,12 +103,12 @@ namespace module::purpose {
             if (has_colors()) {
                 colours_enabled = true;
                 start_color();
-                init_pair(short(LogColours::TRACE_COLOURS), COLOR_WHITE, COLOR_BLACK);
-                init_pair(short(LogColours::DEBUG_COLOURS), COLOR_GREEN, COLOR_BLACK);
-                init_pair(short(LogColours::INFO_COLOURS), COLOR_CYAN, COLOR_BLACK);
-                init_pair(short(LogColours::WARN_COLOURS), COLOR_YELLOW, COLOR_BLACK);
-                init_pair(short(LogColours::ERROR_COLOURS), COLOR_MAGENTA, COLOR_BLACK);
-                init_pair(short(LogColours::FATAL_COLOURS), COLOR_RED, COLOR_BLACK);
+                init_pair(static_cast<short>(LogColours::TRACE_COLOURS), COLOR_WHITE, COLOR_BLACK);
+                init_pair(static_cast<short>(LogColours::DEBUG_COLOURS), COLOR_GREEN, COLOR_BLACK);
+                init_pair(static_cast<short>(LogColours::INFO_COLOURS), COLOR_CYAN, COLOR_BLACK);
+                init_pair(static_cast<short>(LogColours::WARN_COLOURS), COLOR_YELLOW, COLOR_BLACK);
+                init_pair(static_cast<short>(LogColours::ERROR_COLOURS), COLOR_MAGENTA, COLOR_BLACK);
+                init_pair(static_cast<short>(LogColours::FATAL_COLOURS), COLOR_RED, COLOR_BLACK);
             }
             else {
                 colours_enabled = false;
@@ -406,8 +406,8 @@ namespace module::purpose {
             walk_command.y(),
             walk_command.z(),
             walk_enabled,
-            head_yaw * 180.0f / float(M_PI),
-            head_pitch * 180.0f / float(M_PI));
+            head_yaw * 180.0f / static_cast<float>(M_PI),
+            head_pitch * 180.0f / static_cast<float>(M_PI));
 
         // Update the command window
         update_window(command_window, LogColours::TRACE_COLOURS, "", message, false);
