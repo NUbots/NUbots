@@ -40,13 +40,13 @@
 #include <booster/robot/channel/channel_factory.hpp>
 #include <mutex>
 #include <nuclear>
+#include <optional>
 #include <string>
 
 #include "extension/Behaviour.hpp"
 
 #include "message/booster/BoosterFallDownState.hpp"
 #include "message/booster/BoosterGetUp.hpp"
-#include "message/booster/BoosterHeadRot.hpp"
 #include "message/booster/BoosterKick.hpp"
 #include "message/booster/BoosterLowCmd.hpp"
 #include "message/booster/BoosterMode.hpp"
@@ -71,11 +71,11 @@ namespace module::platform::Booster {
 
         /// @brief Whether a switch into prep mode is pending (waiting for the gait to stop). Used to
         /// cancel the deferred switch if another mode is requested in the meantime.
-        bool prep_pending = false;
+        std::atomic<bool> prep_pending{false};
 
         /// @brief The robot's last known motion mode, refreshed whenever we poll the SDK. Used to drop
         /// movement/look commands while the robot is in prep mode (where it must not move).
-        booster::robot::RobotMode current_mode = booster::robot::RobotMode::kUnknown;
+        std::atomic<booster::robot::RobotMode> current_mode{booster::robot::RobotMode::kUnknown};
 
         struct Buttons {
             bool left   = false;
@@ -88,7 +88,7 @@ namespace module::platform::Booster {
         std::mutex battery_mutex;
 
         Eigen::Vector3d last_walk_velocity = Eigen::Vector3d::Zero();
-        Eigen::Vector2d last_head_rot      = Eigen::Vector2d::Zero();
+        std::optional<Eigen::Vector2d> last_head_rot;
 
         booster::robot::ChannelPtr<booster_interface::msg::LowState> low_state_channel;
         booster::robot::ChannelPtr<booster_interface::msg::BatteryState> battery_channel;

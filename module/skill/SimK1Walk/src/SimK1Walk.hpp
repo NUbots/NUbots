@@ -108,9 +108,6 @@ namespace module::skill {
         std::uint64_t tick = 0;
         int last_mode      = -1;
 
-        /// Latest clamped head target (yaw, pitch) from BoosterHeadRot
-        Eigen::Vector2d head_target = Eigen::Vector2d::Zero();
-
         /// Time the current in-walk kick started
         NUClear::clock::time_point kick_start_time{};
 

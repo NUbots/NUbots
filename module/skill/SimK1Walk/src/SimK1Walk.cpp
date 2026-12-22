@@ -37,7 +37,6 @@
 #include "message/actuation/Servos.hpp"
 #include "message/behaviour/state/Stability.hpp"
 #include "message/behaviour/state/WalkState.hpp"
-#include "message/booster/BoosterHeadRot.hpp"
 #include "message/booster/BoosterLowCmd.hpp"
 #include "message/booster/BoosterMode.hpp"
 #include "message/booster/BoosterModeState.hpp"
@@ -55,7 +54,6 @@ namespace module::skill {
 
     using message::behaviour::state::Stability;
     using message::behaviour::state::WalkState;
-    using message::booster::BoosterHeadRot;
     using message::booster::BoosterLowCmd;
     using message::booster::BoosterMode;
     using message::booster::BoosterModeState;
@@ -71,11 +69,6 @@ namespace module::skill {
 
         constexpr double PI     = 3.141592653589793;
         constexpr double TWO_PI = 6.283185307179586;
-
-        // Booster SDK RotateHead limits: pitch down-positive [-0.3, 1.0], yaw [-0.785, 0.785]
-        constexpr double HEAD_PITCH_MIN = -0.3;
-        constexpr double HEAD_PITCH_MAX = 1.0;
-        constexpr double HEAD_YAW_LIMIT = 0.785;
 
         // JointIndexK1 slots of the two head joints (masked in the observation, overridden
         // in the action -- the policy does not own the head at deployment)
@@ -160,11 +153,6 @@ namespace module::skill {
         // path, and a With<> would silently stop the whole walk provider in NUSim.
         on<Trigger<BoosterModeState>>().then([this](const BoosterModeState& state) {  //
             last_mode = int(state.mode);
-        });
-
-        on<Trigger<BoosterHeadRot>>().then([this](const BoosterHeadRot& head) {
-            head_target.x() = utility::math::clamp(-HEAD_YAW_LIMIT, head.rot.x(), HEAD_YAW_LIMIT);
-            head_target.y() = utility::math::clamp(HEAD_PITCH_MIN, head.rot.y(), HEAD_PITCH_MAX);
         });
 
         on<Start<WalkTask>>().then([this]() {
@@ -359,11 +347,12 @@ namespace module::skill {
                     motor.weight = 0.0f;
                     cmd_q[j]     = motor.q;
                 }
-                // The policy does not own the head: track the latest BoosterHeadRot instead
-                low->motor_cmd[HEAD_YAW].q    = static_cast<float>(head_target.x());
+                // Hold measured angles on axes without a Look target. HardwareIO applies active targets.
+                low->use_head_task            = true;
+                low->motor_cmd[HEAD_YAW].q    = raw.servo.head_pan.present_position;
                 low->motor_cmd[HEAD_YAW].kp   = static_cast<float>(cfg.head_kp);
                 low->motor_cmd[HEAD_YAW].kd   = static_cast<float>(cfg.head_kd);
-                low->motor_cmd[HEAD_PITCH].q  = static_cast<float>(head_target.y());
+                low->motor_cmd[HEAD_PITCH].q  = raw.servo.head_tilt.present_position;
                 low->motor_cmd[HEAD_PITCH].kp = static_cast<float>(cfg.head_kp);
                 low->motor_cmd[HEAD_PITCH].kd = static_cast<float>(cfg.head_kd);
 

@@ -48,4 +48,7 @@ message BoosterLowCmd {
 
     CmdType           cmd_type  = 1;
     repeated MotorCmd motor_cmd = 2;
+    // In a serial packet, HardwareIO may replace head positions with the active Head task.
+    // Whole-body policies (kick and get-up) supply their own head positions by default.
+    bool use_head_task = 3;
 }

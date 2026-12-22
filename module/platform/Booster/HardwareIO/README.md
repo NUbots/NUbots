@@ -14,7 +14,7 @@ This module is built when the subcontroller CMake flag is set to `Booster`. Usin
 ## Consumes
 
 - `message::booster::BoosterWalk` to send a walk velocity command to the robot.
-- `message::booster::BoosterHeadRot` to rotate the head.
+- `message::actuation::Head` for head servo positions. WALK and SOCCER use the firmware head RPC. In CUSTOM, a serial packet with `use_head_task` accepts the requested head positions and retains its PD gains. Other whole-body packets pass through unchanged.
 - `message::booster::BoosterKick` to trigger a kick.
 - `message::booster::BoosterVisualKick` to trigger a vision-guided kick.
 - `message::booster::BoosterGetUp` to trigger the get-up routine.

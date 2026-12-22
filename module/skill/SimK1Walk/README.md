@@ -13,13 +13,12 @@ simulator only tracks servo joint commands. The robot roles use `skill::Walk`.
 
 - `message::skill::Walk` (Director task) with the target velocity
 - `message::platform::RawSensors` for joint feedback, gyro and the IMU attitude
-- `message::booster::BoosterHeadRot` for the head targets (the policy does not own the head)
 - `message::booster::BoosterModeState` (cached, optional) — logged with every observation
   so a capture can be segmented by the mode the robot was actually in
 
 ## Emits
 
-- `message::booster::BoosterLowCmd` (22 motors, SDK JointIndexK1 serial order)
+- `message::booster::BoosterLowCmd` (22 motors, SDK JointIndexK1 serial order, head positions delegated to HardwareIO)
 - `message::booster::BoosterMode` (CUSTOM) when the walk task starts
 - `message::behaviour::state::WalkState`
 

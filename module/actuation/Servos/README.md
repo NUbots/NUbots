@@ -15,7 +15,7 @@ passed through unchanged, so any joint limiting or smoothing needs to happen bef
 `Provide` runs at `Priority::HIGH` so commands reach the robot with minimal delay.
 
 Look submits yaw and pitch as a Director `message::actuation::Head` task. Servos forwards the
-winning target as `BoosterHeadRot` to the existing K1 head controllers.
+winning servo map as a regular `Head` message. An empty map releases the head on task stop.
 
 ## Consumes
 
@@ -24,7 +24,7 @@ winning target as `BoosterHeadRot` to the existing K1 head controllers.
 ## Emits
 
 - `message::booster::BoosterLowCmd`
-- `message::booster::BoosterHeadRot`
+- `message::actuation::Head`
 
 ## Dependencies
 

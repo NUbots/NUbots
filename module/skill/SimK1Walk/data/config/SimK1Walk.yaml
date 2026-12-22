@@ -16,8 +16,7 @@ gait_frequency: 1.5 # Hz, phase advance rate (training randomizes U(1.25, 1.75))
 stand_threshold: 0.01 # command norm below which the phase obs pins to [pi, pi] (standing)
 action_scale: 1.0 # global multiplier on action_scale_joint (training config action_scale)
 
-# The policy does not own the head; its two targets are replaced with the latest
-# BoosterHeadRot command and tracked with these gains (higher than the training head kp
+# HardwareIO applies the active head servo targets. The walk provides their gains (higher than the training head kp
 # because there is no gravity feed-forward on this side of the wire).
 head:
   kp: 10.0

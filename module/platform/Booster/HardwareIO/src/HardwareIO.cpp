@@ -29,10 +29,12 @@
 #include <booster/robot/b1/b1_api_const.hpp>
 #include <booster/robot/channel/channel_factory.hpp>
 #include <booster/robot/common/robot_shared.hpp>
+#include <limits>
+
+#include "HeadTargets.hpp"
 
 #include "extension/Configuration.hpp"
 
-#include "utility/math/comparison.hpp"
 #include "utility/platform/Booster/channel_factory.hpp"
 
 namespace module::platform::Booster {
@@ -43,9 +45,9 @@ namespace module::platform::Booster {
     using booster::robot::b1::JointIndexK1;
     using extension::Configuration;
     using extension::behaviour::RunReason;
+    using message::actuation::Head;
     using message::booster::BoosterFallDownState;
     using message::booster::BoosterGetUp;
-    using message::booster::BoosterHeadRot;
     using message::booster::BoosterKick;
     using message::booster::BoosterLowCmd;
     using message::booster::BoosterMode;
@@ -167,35 +169,35 @@ namespace module::platform::Booster {
             }
         });
 
-        on<Trigger<BoosterHeadRot>>().then([this](const BoosterHeadRot& head) {
-            // The robot must not move in prep mode, so drop head/look commands while in (or entering)
-            // prep.
-            if (current_mode == RobotMode::kPrepare || prep_pending) {
-                return;
-            }
+        on<Trigger<Head>, Optional<With<RawSensors>>, Single>().then(
+            [this](const Head& head, const std::shared_ptr<const RawSensors>& raw) {
+                const auto mode = current_mode.load();
+                if (prep_pending || (mode != RobotMode::kWalking && mode != RobotMode::kSoccer)
+                    || head.servos.empty()) {
+                    last_head_rot.reset();
+                    return;
+                }
 
-            // Clamp to the Booster SDK RotateHead limits (radians):
-            //   pitch: downward positive, range [-0.3, 1.0]
-            //   yaw:   leftward positive, range [-0.785, 0.785]
-            constexpr double MIN_PITCH = -0.3;
-            constexpr double MAX_PITCH = 1.0;
-            constexpr double MIN_YAW   = -0.785;
-            constexpr double MAX_YAW   = 0.785;
-
-            const Eigen::Vector2d rot(utility::math::clamp(MIN_YAW, head.rot.x(), MAX_YAW),
-                                      utility::math::clamp(MIN_PITCH, head.rot.y(), MAX_PITCH));
-
-            if (rot.isApprox(last_head_rot)) {
-                return;
-            }
-            last_head_rot = rot;
-            log<DEBUG>("Sending head rotation command with yaw=" + std::to_string(rot.x())
-                       + ", pitch=" + std::to_string(rot.y()));
-            int32_t res = booster_client.RotateHead(rot.y(), rot.x());
-            if (res != 0) {
-                log<ERROR>("Failed to rotate head: " + res_code_to_string(res));
-            }
-        });
+                // RotateHead requires both angles. Hold the measured position on an unspecified axis.
+                const double unknown = std::numeric_limits<double>::quiet_NaN();
+                Eigen::Vector2d rot(raw ? raw->servo.head_pan.present_position : unknown,
+                                    raw ? raw->servo.head_tilt.present_position : unknown);
+                if (!apply_head_target(head, rot, FIRMWARE_PITCH_MAX) || !rot.allFinite()) {
+                    return;
+                }
+                rot.x() = std::clamp(rot.x(), -0.785, 0.785);
+                rot.y() = std::clamp(rot.y(), -0.3, FIRMWARE_PITCH_MAX);
+                if (last_head_rot && rot.isApprox(*last_head_rot)) {
+                    return;
+                }
+                const int32_t res = booster_client.RotateHead(rot.y(), rot.x());
+                if (res == 0) {
+                    last_head_rot = rot;
+                }
+                else {
+                    log<ERROR>("Failed to rotate head: " + res_code_to_string(res));
+                }
+            });
 
         on<Trigger<BoosterVisualKick>>().then([this](const BoosterVisualKick& kick) {
             booster::robot::b1::VisualKickVersion version;
@@ -217,8 +219,9 @@ namespace module::platform::Booster {
         });
 
         // Low-level joint commands (policy inference output). Only honoured by the robot in
-        // CUSTOM mode; forwarded verbatim to rt/joint_ctrl in SDK JointIndexK1 serial order.
-        on<Trigger<BoosterLowCmd>>().then([this](const BoosterLowCmd& cmd) {
+        // CUSTOM mode. Walk can delegate its two head positions to the current Head task.
+        on<Trigger<BoosterLowCmd>, Optional<With<Head>>>().then([this](const BoosterLowCmd& cmd,
+                                                                       const std::shared_ptr<const Head>& head) {
             booster_interface::msg::LowCmd low;
             low.cmd_type(cmd.cmd_type == BoosterLowCmd::CmdType::PARALLEL ? booster_interface::msg::PARALLEL
                                                                           : booster_interface::msg::SERIAL);
@@ -234,6 +237,9 @@ namespace module::platform::Booster {
                 motor.kd(mc.kd);
                 motor.weight(mc.weight);
                 motors.push_back(motor);
+            }
+            if (head && current_mode == RobotMode::kCustom && !prep_pending) {
+                apply_serial_head_target(cmd, *head, motors);
             }
             low.motor_cmd(std::move(motors));
             if (low_cmd_channel == nullptr || !low_cmd_channel->Write(&low)) {
