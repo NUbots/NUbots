@@ -1,8 +1,8 @@
 # NUSim counterpart of robocup.role: the competition role, which obeys the GameController, with the swaps
-# nusim/behaviour makes for the simulator. As on the robot, the walk and the ball skills (receive, dribble, kick) are the
-# mjlab ONNX policies run by skill::Walk, played by strategy::PlayBall. NUSim ignores the firmware get-up RPC, so get-up
-# runs as an ONNX policy (SimK1GetUp), and the camera comes from NUSim's shared-memory writer (input::NUSimCamera).
-# input::NUSimGroundTruth is idle unless NUSim's launcher switches ground truth on.
+# nusim/behaviour makes for the simulator. As on the robot, the walk and the ball skills (receive, dribble, kick) are
+# the mjlab ONNX policies run by skill::RLSkills, played by strategy::PlayBall. NUSim ignores the firmware get-up RPC,
+# so get-up runs as an ONNX policy (SimK1GetUp), and the camera comes from NUSim's shared-memory writer
+# (input::NUSimCamera). input::NUSimGroundTruth is idle unless NUSim's launcher switches ground truth on.
 nuclear_role(
   # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First
   extension::FileWatcher # Watches configuration files for changes
@@ -35,7 +35,7 @@ nuclear_role(
   # Servos
   actuation::Servos
   # Skills
-  skill::Walk # mjlab walk + ball-skill ONNX policies -> LowCmd
+  skill::RLSkills # mjlab walk + ball-skill ONNX policies -> LowCmd
   # skill::KickWalk
   skill::SimK1GetUp # ONNX get-up inference -> LowCmd
   skill::Look
@@ -51,7 +51,7 @@ nuclear_role(
   strategy::StrategiseLook
   strategy::WalkToBall
   strategy::FindObject
-  strategy::PlayBall # walk to, receive, dribble, pass and shoot the ball with skill::Walk's ball skills
+  strategy::PlayBall # walk to, receive, dribble, pass and shoot the ball with skill::RLSkills' ball skills
   # Purposes
   purpose::Soccer
   purpose::FieldPlayer
