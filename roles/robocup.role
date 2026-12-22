@@ -32,10 +32,9 @@ nuclear_role(
   # Servos
   actuation::Servos
   # Skills
-  skill::BoosterWalk
-  # skill::KickWalk
-  skill::VisualKick
-  skill::GetUp
+  skill::Walk
+  skill::KickWalk
+  skill::SimK1GetUp
   skill::Look
   # Planners
   planning::PlanWalkPath

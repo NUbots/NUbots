@@ -13,6 +13,10 @@ mujoco_playground policy, NUSim only) are legacy alternatives. A role should inc
 
 Include this module in a role with `actuation::Servos` and emit a `message::skill::Walk` Task.
 
+The default `k1_walk_settle.onnx` adds a learned hand brace to the original gait. The same actor controls
+the landing until the robot settles. After [get-up](../SimK1GetUp/README.md), Walk clears its history and
+blends from the last driven target back to the current command.
+
 ## Consumes
 
 - `message::skill::Walk` Task with the target velocity
@@ -35,7 +39,7 @@ Include this module in a role with `actuation::Servos` and emit a `message::skil
 
 ## Policy
 
-The shipped checkpoint (`data/k1_walk_mjlab.onnx`) is trained in
+The original walk checkpoint (`data/k1_walk_mjlab.onnx`) is trained in
 [booster_mjlab](https://github.com/IntelligentRoboticsLab/booster_mjlab), task `Mjlab-Velocity-Flat-Booster-K1`,
 experiment `k1_velocity_amp_symmetric_muon` (PPO with an AMP style reward, symmetry augmentation and the Muon
 optimizer), W&B run `poi732yy`, iteration 29999.

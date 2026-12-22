@@ -94,6 +94,11 @@ namespace module::skill {
             std::array<double, JOINT_COUNT> joint_upper{};
         } cfg;
 
+        bool recovery_pending = false;
+        bool returning        = false;
+        bool have_sent_target = false;
+        std::array<double, JOINT_COUNT> latest_target{}, release_anchor{}, release_previous{};
+        NUClear::clock::time_point latest_target_time{};
         /// Length of one observation frame
         [[nodiscard]] std::size_t frame_dim() const {
             return 6 + 3 * cfg.policy_joints.size() + COMMAND_DIM;

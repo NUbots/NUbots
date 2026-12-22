@@ -26,6 +26,8 @@
  */
 #include "GetUpPlanner.hpp"
 
+#include <cmath>
+
 #include "extension/Behaviour.hpp"
 #include "extension/Configuration.hpp"
 
@@ -46,34 +48,53 @@ namespace module::planning {
     GetUpPlanner::GetUpPlanner(std::unique_ptr<NUClear::Environment> environment)
         : BehaviourReactor(std::move(environment)) {
 
-        on<Configuration>("GetUpPlanner.yaml").then([this](const Configuration& config) {
-            this->log_level  = config["log_level"].as<NUClear::LogLevel>();
+        on<Configuration, Sync<GetUpPlanner>>("GetUpPlanner.yaml").then([this](const Configuration& config) {
+            this->log_level = config["log_level"].as<NUClear::LogLevel>();
+            cfg.settle_time = std::chrono::milliseconds(config["settle_time_ms"].as<unsigned int>(0));
+            settled_since.reset();
+            last_sample.reset();
             cfg.fallen_angle = config["fallen_angle"].as<float>();
         });
 
-        on<Provide<GetUpWhenFallen>, Uses<GetUp>, Trigger<Sensors>>().then(
+        on<Provide<GetUpWhenFallen>, Uses<GetUp>, Trigger<Sensors>, Sync<GetUpPlanner>>().then(
             [this](const Uses<GetUp>& getup, const Sensors& sensors) {
                 if (getup.run_state == RunState::RUNNING && !getup.done) {
                     emit<Task>(std::make_unique<Continue>());
                     log<DEBUG>("Idle");
                     return;
                 }
-                // Transform to torso{t} from world{w} space
-                Eigen::Matrix4d Hwt = sensors.Htw.inverse().matrix();
-                // Basis Z vector of torso {t} in world {w} space
-                Eigen::Vector3d uZTw = Hwt.block(0, 2, 3, 1);
-
-                // Get the angle of the robot with the world z axis
-                double angle = std::acos(Eigen::Vector3d::UnitZ().dot(uZTw));
-                log<DEBUG>("Angle: ", angle);
-
-                // // Check if angle between torso z axis and world z axis is greater than config value
-                // Only emit if we're not already requesting a getup
-                if (angle > cfg.fallen_angle && getup.run_state == RunState::NO_TASK) {
-                    emit<Task>(std::make_unique<GetUp>());
-                    log<DEBUG>("Execute getup");
+                const Eigen::Vector3d gravity = sensors.Htw.linear() * -Eigen::Vector3d::UnitZ();
+                const bool fallen             = -gravity.z() < std::cos(cfg.fallen_angle);
+                const bool wait_for_settle    = cfg.settle_time.count() > 0;
+                if (!fallen || getup.run_state != RunState::NO_TASK) {
+                    settled_since.reset();
+                    return;
                 }
-                // Otherwise do not need to get up so emit no tasks
+                if (wait_for_settle) {
+                    // A quiet, tilted IMU under roughly one g is the on-board proxy for ground support.
+                    const double acceleration = sensors.accelerometer.norm();
+                    if (last_sample
+                        && (sensors.timestamp < *last_sample
+                            || sensors.timestamp - *last_sample > std::chrono::milliseconds(100))) {
+                        settled_since.reset();
+                    }
+                    last_sample = sensors.timestamp;
+                    if (!(sensors.gyroscope.norm() < 1.6 && acceleration > 7.0 && acceleration < 13.0)) {
+                        settled_since.reset();
+                        return;
+                    }
+                    if (!settled_since) {
+                        settled_since = sensors.timestamp;
+                    }
+                    if (sensors.timestamp - *settled_since < cfg.settle_time) {
+                        return;
+                    }
+                }
+                auto task       = std::make_unique<GetUp>();
+                task->face_down = gravity.x() > 0.44;
+                settled_since.reset();
+                emit<Task>(std::move(task));
+                log<DEBUG>("Execute getup");
             });
     }
 

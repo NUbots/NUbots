@@ -5,6 +5,10 @@
 The GetUpPlanner module is used to automatically trigger a get up when the robot has fallen over.
 It monitors the angle of the robot with the world z axis to see when it falls past a set threshold angle (the "fallen_angle"), and then triggers a getup action.
 
+The planner waits for a quiet, tilted IMU for `settle_time_ms` (120 ms by default) so Walk can finish bracing.
+It sets `GetUp.face_down` from the direction of gravity when it requests recovery. A zero interval triggers
+recovery as soon as the tilt crosses `fallen_angle`.
+
 ## Usage
 
 Emit a `message::plan::GetUpWhenFallen` as a Task.

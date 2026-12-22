@@ -27,7 +27,7 @@ syntax = "proto3";
 
 package message.skill;
 
-/**
- * Emit a GetUp Task in order to tell the system to perform the appropriate getup action for it's current situation
- */
-message GetUp {}
+/// Request a get-up in the orientation observed at the end of the fall.
+message GetUp {
+    bool face_down = 1;
+}

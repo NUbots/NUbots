@@ -26,7 +26,9 @@
  */
 #include "SimK1GetUp.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <vector>
 
 #include "extension/Configuration.hpp"
@@ -35,6 +37,7 @@
 #include "message/behaviour/state/Stability.hpp"
 #include "message/booster/BoosterLowCmd.hpp"
 #include "message/booster/BoosterMode.hpp"
+#include "message/localisation/Field.hpp"
 #include "message/platform/RawSensors.hpp"
 #include "message/skill/GetUp.hpp"
 
@@ -55,6 +58,8 @@ namespace module::skill {
 
     namespace {
 
+        constexpr double MAX_STEP = 16.0 * std::numbers::pi / 180.0;  // radians per 50 Hz tick
+
         template <std::size_t N>
         std::array<double, N> load_joint_array(const Configuration& config, const char* key) {
             const auto values = config[key].as<std::vector<double>>();
@@ -63,18 +68,86 @@ namespace module::skill {
                                          + " entries (JointIndexK1 order), got " + std::to_string(values.size()));
             }
             std::array<double, N> out{};
+            if (!std::all_of(values.begin(), values.end(), [](double v) { return std::isfinite(v); })) {
+                throw std::runtime_error(std::string("Non-finite K1 motor parameter: ") + key);
+            }
             std::copy(values.begin(), values.end(), out.begin());
             return out;
         }
 
     }  // namespace
 
+    void SimK1GetUp::update_targets(const Joints& q,
+                                    const Joints& dq,
+                                    const Eigen::Vector3d& gravity,
+                                    const Eigen::Vector3d& gyro,
+                                    bool forward,
+                                    double elapsed) {
+        // Both networks use the same serial order. B-Human expects absolute angles, the fallback uses offsets.
+        std::vector<float> obs;
+        obs.reserve(OBS_DIM);
+        obs.insert(obs.end(), gyro.data(), gyro.data() + 3);
+        obs.insert(obs.end(), gravity.data(), gravity.data() + 3);
+        for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
+            obs.push_back(forward ? q[j] : q[j] - cfg.default_pose[j]);
+        }
+        obs.insert(obs.end(), dq.begin(), dq.end());
+        obs.insert(obs.end(), last_action.begin(), last_action.end());
+
+        const auto action   = (forward ? forward_model : policy)->infer(obs);
+        const auto expected = forward ? 2 * JOINT_COUNT : JOINT_COUNT;
+        if (action.size() != expected
+            || !std::all_of(action.begin(), action.end(), [](float v) { return std::isfinite(v); })) {
+            throw std::runtime_error("Invalid K1 get-up action");
+        }
+        // The B-Human adapter returns absolute targets followed by its clipped action feedback.
+        std::copy_n(action.end() - JOINT_COUNT, JOINT_COUNT, last_action.begin());
+        for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
+            double goal = q[j] + cfg.action_scale_joint[j] * action[j];
+            if (forward) {
+                if (j < 2) {
+                    continue;  // Hold the head and keep the hands loaded while the legs start moving.
+                }
+                const double delay = j < 10 ? 0.198 : 0.0;
+                const double t     = std::clamp((elapsed - delay) / 0.16, 0.0, 1.0);
+                goal               = std::lerp(anchor[j], double(action[j]), t * t * (3.0 - 2.0 * t));
+            }
+            const double target = std::clamp(goal, lower[j], upper[j]);
+            previous_target[j] += std::clamp(target - previous_target[j], -MAX_STEP, MAX_STEP);
+        }
+    }
+
+    void SimK1GetUp::send_targets(const Joints& targets, const Joints& kp, const Joints& kd) {
+        auto servos  = std::make_unique<message::actuation::Servos>();
+        auto& cmd    = servos->command;
+        cmd.cmd_type = BoosterLowCmd::CmdType::SERIAL;
+        cmd.motor_cmd.resize(JOINT_COUNT);
+        for (size_t j = 0; j < JOINT_COUNT; ++j) {
+            auto& motor = cmd.motor_cmd[j];
+            motor.mode  = 1;
+            motor.q     = targets[j];
+            motor.dq = motor.tau = motor.weight = 0.0f;
+            motor.kp                            = kp[j];
+            motor.kd                            = kd[j];
+        }
+        emit<Task>(std::move(servos));
+    }
+
+    void SimK1GetUp::damp(const char* reason) {
+        if (!holding) {
+            log<WARN>("Get-up switched to damping:", reason);
+        }
+        holding = true;
+        send_targets({}, {}, cfg.kd);
+    }
+
     SimK1GetUp::SimK1GetUp(std::unique_ptr<NUClear::Environment> environment)
         : BehaviourReactor(std::move(environment)) {
 
-        on<Configuration>("SimK1GetUp.yaml").then([this](const Configuration& config) {
+        on<Configuration, Sync<SimK1GetUp>>("SimK1GetUp.yaml").then([this](const Configuration& config) {
             log_level = config["log_level"].as<NUClear::LogLevel>();
 
+            cfg.recovery_timeout    = std::chrono::duration<double>(config["recovery_timeout"].as<double>());
             cfg.model_path          = config["model_path"].as<std::string>();
             cfg.device              = config["device"].as<std::string>();
             cfg.upright_angle       = config["upright_angle"].as<double>();
@@ -91,6 +164,31 @@ namespace module::skill {
                 s *= action_scale;
             }
 
+            lower = load_joint_array<JOINT_COUNT>(config, "forward_joint_lower");
+            upper = load_joint_array<JOINT_COUNT>(config, "forward_joint_upper");
+            if (!(cfg.recovery_timeout.count() > 0.0 && std::isfinite(cfg.recovery_timeout.count()))) {
+                throw std::runtime_error("recovery_timeout must be positive and finite");
+            }
+            for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
+                if (lower[j] >= upper[j])
+                    throw std::runtime_error("Invalid K1 get-up joint limits");
+            }
+            forward_model.reset();
+            const auto adapter_path = config["forward_model"].as<std::string>("");
+            try {
+                if (!adapter_path.empty()) {
+                    forward_kp   = load_joint_array<JOINT_COUNT>(config, "forward_kp");
+                    forward_kd   = load_joint_array<JOINT_COUNT>(config, "forward_kd");
+                    auto adapter = std::make_unique<utility::onnx::ONNXRuntime>(adapter_path, "cpu");
+                    if (adapter->input_shape().back() != OBS_DIM || adapter->output_shape().back() != 2 * JOINT_COUNT)
+                        throw std::runtime_error("Invalid B-Human adapter shape");
+                    forward_model = std::move(adapter);
+                    log<INFO>("Loaded forward recovery adapter");
+                }
+            }
+            catch (const std::exception& error) {
+                log<ERROR>("Using fallback get-up: failed to load", adapter_path, error.what());
+            }
             // CPU by default: the net is a small MLP, so there is no speed to win on the GPU, and
             // gpu runs TensorRT in fp16 while the actions drive the servos directly
             try {
@@ -117,13 +215,30 @@ namespace module::skill {
             }
         });
 
-        on<Start<GetUpTask>>().then([this]() {
+        on<Trigger<BoosterLowCmd>, Sync<SimK1GetUp>>().then([this](const BoosterLowCmd& cmd) {
+            if (cmd.cmd_type != BoosterLowCmd::CmdType::SERIAL || cmd.motor_cmd.size() != JOINT_COUNT)
+                return;
+            for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
+                if (!std::isfinite(cmd.motor_cmd[j].q) || !(cmd.motor_cmd[j].kp > 0)) {
+                    have_command = false;
+                    return;
+                }
+                last_sent[j] = cmd.motor_cmd[j].q;
+            }
+            have_command = true;
+            last_sent_at = NUClear::clock::now();
+        });
+
+        on<Start<GetUpTask>, Sync<SimK1GetUp>>().then([this]() {
             // Never take the robot into CUSTOM with nothing to stream (see SimK1Walk)
             if (!model_loaded) {
                 log<ERROR>("GetUp task started but no get-up policy is loaded; staying out of CUSTOM mode");
                 return;
             }
             log<INFO>("Getting up (policy)...");
+            first_tick = true;
+            holding    = false;
+            completed  = false;
             last_action.fill(0.0f);
             was_upright = false;
             // Make sure other policy skills yield the low-level channel until we finish
@@ -133,9 +248,20 @@ namespace module::skill {
             emit(std::move(mode));
         });
 
+        on<Stop<GetUpTask>, Sync<SimK1GetUp>>().then([this] {
+            // Operator stop, game-state cancellation and a completed rise all release the Director task.
+            if (!completed && model_loaded) {
+                emit(std::make_unique<Stability>(Stability::UNKNOWN));
+            }
+        });
+
         // 50 Hz inference loop, matching the training control rate (ctrl_dt = 0.02 s)
-        on<Provide<GetUpTask>, Every<50, Per<std::chrono::seconds>>, With<RawSensors>, Single>().then(
-            [this](const RawSensors& raw) {
+        on<Provide<GetUpTask>, Every<50, Per<std::chrono::seconds>>, With<RawSensors>, Single, Sync<SimK1GetUp>>().then(
+            [this](const GetUpTask& task, const RunReason& reason, const RawSensors& raw) {
+                if (reason != RunReason::OTHER_TRIGGER) {
+                    emit<Task>(std::make_unique<Continue>());
+                    return;
+                }
                 if (!model_loaded) {
                     emit<Task>(std::make_unique<Continue>());
                     return;
@@ -153,52 +279,55 @@ namespace module::skill {
                     &raw.servo.r_ankle_roll,
                 };
 
-                // --- observation: gyro(3), gravity(3), q-default(22), dq(22), last_action(22) ---
-                std::array<float, OBS_DIM> obs{};
-                std::size_t idx = 0;
-
-                obs[idx++] = raw.gyroscope.x();
-                obs[idx++] = raw.gyroscope.y();
-                obs[idx++] = raw.gyroscope.z();
-
-                const Eigen::Matrix3d Rwt =
-                    rpy_intrinsic_to_mat(Eigen::Vector3d(raw.imu_rpy.x(), raw.imu_rpy.y(), raw.imu_rpy.z()));
-                const Eigen::Vector3d grav = Rwt.transpose() * Eigen::Vector3d(0.0, 0.0, -1.0);
-                obs[idx++]                 = static_cast<float>(grav.x());
-                obs[idx++]                 = static_cast<float>(grav.y());
-                obs[idx++]                 = static_cast<float>(grav.z());
-
+                const auto now = NUClear::clock::now();
+                if (raw.timestamp > now || now - raw.timestamp > std::chrono::milliseconds(100)) {
+                    was_upright = false;
+                    damp("missing or invalid feedback");
+                    return;
+                }
+                Joints q{}, dq{};
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    obs[idx++] = static_cast<float>(servos[j]->present_position - cfg.default_pose[j]);
+                    q[j]  = servos[j]->present_position;
+                    dq[j] = servos[j]->present_velocity;
                 }
-                for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    obs[idx++] = servos[j]->present_velocity;
+                if (!raw.imu_rpy.allFinite() || !raw.gyroscope.allFinite()
+                    || !std::all_of(q.begin(), q.end(), [](double v) { return std::isfinite(v); })
+                    || !std::all_of(dq.begin(), dq.end(), [](double v) { return std::isfinite(v); })) {
+                    was_upright = false;
+                    damp("missing or invalid feedback");
+                    return;
                 }
-                for (std::size_t k = 0; k < JOINT_COUNT; ++k) {
-                    obs[idx++] = last_action[k];
+                if (first_tick) {
+                    first_tick  = false;
+                    phase_start = now;
+                    anchor      = have_command && now - last_sent_at < std::chrono::milliseconds(120) ? last_sent : q;
+                    previous_target = anchor;
+                    if (task.face_down && forward_model) {
+                        log<INFO>("Using B-Human face-down get-up");
+                    }
+                }
+                if (!holding && now - phase_start > cfg.recovery_timeout) {
+                    damp("rise timed out");
+                    return;
                 }
 
-                // --- inference ---
-                const std::vector<float> action = policy->infer(std::vector<float>(obs.begin(), obs.end()));
-                if (action.size() != JOINT_COUNT) {
-                    throw std::runtime_error("Get-up policy output size mismatch");
-                }
-                std::copy(action.begin(), action.end(), last_action.begin());
-
-                // --- action -> low-level joint command: offsets on the CURRENT pose ---
-                auto low      = std::make_unique<BoosterLowCmd>();
-                low->cmd_type = BoosterLowCmd::CmdType::SERIAL;
-                low->motor_cmd.resize(JOINT_COUNT);
-                for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    auto& motor = low->motor_cmd[j];
-                    motor.mode  = 1;
-                    motor.q =
-                        static_cast<float>(servos[j]->present_position + cfg.action_scale_joint[j] * last_action[j]);
-                    motor.dq     = 0.0f;
-                    motor.tau    = 0.0f;
-                    motor.kp     = static_cast<float>(cfg.kp[j]);
-                    motor.kd     = static_cast<float>(cfg.kd[j]);
-                    motor.weight = 0.0f;
+                const bool forward = task.face_down && forward_model;
+                if (!holding) {
+                    const Eigen::Matrix3d Rwt     = rpy_intrinsic_to_mat(Eigen::Vector3d(raw.imu_rpy.cast<double>()));
+                    const Eigen::Vector3d gravity = Rwt.transpose() * -Eigen::Vector3d::UnitZ();
+                    try {
+                        update_targets(q,
+                                       dq,
+                                       gravity,
+                                       raw.gyroscope.cast<double>(),
+                                       forward,
+                                       std::chrono::duration<double>(now - phase_start).count());
+                    }
+                    catch (const std::exception& error) {
+                        was_upright = false;
+                        damp(error.what());
+                        return;
+                    }
                 }
                 // --- completion: upright attitude AND knees near extension, sustained ---
                 // Attitude alone fires mid-rise (torso is vertical while still deep in a
@@ -210,10 +339,11 @@ namespace module::skill {
                 // Posture alone also fires while the robot is still oscillating from a
                 // dynamic rise; require the gyro to be quiet too so the walk policy takes
                 // over a settled robot, not a moving one.
-                const bool settled = raw.gyroscope.norm() < cfg.settled_gyro;
-                const bool upright = knees_extended && settled && std::abs(raw.imu_rpy.x()) < cfg.upright_angle
-                                     && std::abs(raw.imu_rpy.y()) < cfg.upright_angle;
-                const auto now = NUClear::clock::now();
+                const double upright_angle = forward ? 0.436 : cfg.upright_angle;
+                const double upright_time  = forward ? 0.20 : cfg.upright_time;
+                const bool settled         = raw.gyroscope.norm() < (forward ? 2.0 : cfg.settled_gyro);
+                const bool upright         = knees_extended && settled && std::abs(raw.imu_rpy.x()) < upright_angle
+                                     && std::abs(raw.imu_rpy.y()) < upright_angle;
                 if (upright && !was_upright) {
                     upright_since = now;
                 }
@@ -221,19 +351,20 @@ namespace module::skill {
 
                 if (upright
                     && now - upright_since > std::chrono::duration_cast<NUClear::clock::duration>(
-                           std::chrono::duration<double>(cfg.upright_time))) {
+                           std::chrono::duration<double>(upright_time))) {
+                    completed = true;
                     log<INFO>("Finished getting up (policy)");
+                    emit(std::make_unique<message::localisation::ResetFieldLocalisation>());
                     emit(std::make_unique<Stability>(Stability::STANDING));
                     emit<Task>(std::make_unique<Done>());
                     return;
                 }
 
-                // Emit the command as a Director-arbitrated Servos subtask (not a raw
-                // BoosterLowCmd), so get-up owns the low-level channel by priority while it
-                // runs. The subtask keeps the GetUp task alive, so no Continue is needed.
-                auto k1_servos     = std::make_unique<message::actuation::Servos>();
-                k1_servos->command = *low;
-                emit<Task>(std::move(k1_servos));
+                if (holding) {
+                    send_targets({}, {}, cfg.kd);
+                    return;
+                }
+                send_targets(previous_target, forward ? forward_kp : cfg.kp, forward ? forward_kd : cfg.kd);
             });
     }
 

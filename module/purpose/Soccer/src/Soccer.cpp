@@ -115,21 +115,22 @@ namespace module::purpose {
             // Without these emits, modules that need a Stability and WalkState messages may not run
             emit(std::make_unique<Stability>(Stability::UNKNOWN));
             emit(std::make_unique<WalkState>(WalkState::State::STOPPED));
+            // Recovery is a persistent Director root above the game purpose and the idle stand.
+            emit<Task>(std::make_unique<FallRecovery>(), 2);
             // Stand idle
             emit<Task>(std::make_unique<Walk>(Eigen::Vector3d::Zero()), 0);
             // Idle look forward if the head isn't doing anything else
             emit<Task>(std::make_unique<Look>(Eigen::Vector3d::UnitX(), true), 0);
-            // In NUSim there is no button press to start fall recovery, so start it ourselves. Not straight away: until
-            // the first sensor readings arrive the torso looks fallen, and getting up from standing knocks the robot
-            // over
+            // Start the simulated player without a button press.
             if (cfg.fall_recovery_from_startup) {
                 emit<Scope::DELAY>(std::make_unique<StartSoccer>(), std::chrono::seconds(10));
             }
         });
 
         on<Trigger<StartSoccer>, With<GameState>>().then([this](const GameState& game_state) {
-            // The robot should always try to recover from falling, if applicable, regardless of purpose
-            emit<Task>(std::make_unique<FallRecovery>(), 2);
+            if (idle || game_state.stopped) {
+                return;
+            }
 
             // If we are penalised at startup (eg the binary restarted mid-penalty), stand still until the
             // GameController unpenalises us. The Penalisation event may have fired during the startup delay,
@@ -165,25 +166,17 @@ namespace module::purpose {
             }
             previous_phase = game_state.phase;
 
-            // Handle a brief stop ("Stop Play"). RoboCup rules require the robot to cease ALL motion
-            // immediately and remain still as if in the SET state, with no locomotion permitted - not even
-            // getting up. Play resumes in the same state (ball and robots stay in place), so localisation is
-            // deliberately NOT reset.
+            // Pause the game purpose. The idle stand and fall recovery have independent Director roots.
             if (game_state.stopped != stopped) {
                 stopped = game_state.stopped;
                 if (stopped) {
                     log<INFO>("Brief stop called: standing still");
-                    // Tear down the behaviour tree, including fall recovery so the robot does not get up,
-                    // and fall back to the low-priority idle stand so the robot stays still in place.
                     emit<Task>(std::unique_ptr<FindPurpose>(nullptr));
-                    emit<Task>(std::unique_ptr<FallRecovery>(nullptr));
-                    emit(std::make_unique<Stability>(Stability::UNKNOWN));
                 }
                 // Resume play in the same state, unless paused (idle) or penalised
                 else if (!idle && game_state.self.penalty_reason == GameState::PenaltyReason::UNPENALISED) {
                     log<INFO>("Brief stop cleared: resuming play");
                     emit<Task>(std::make_unique<FindPurpose>(), 1);
-                    emit<Task>(std::make_unique<FallRecovery>(), 2);
                 }
             }
         });
@@ -229,7 +222,6 @@ namespace module::purpose {
                 // If a brief stop is in effect, stay still - the stop-clear handler resumes play instead
                 if (!stopped) {
                     emit<Task>(std::make_unique<FindPurpose>(), 1);
-                    emit<Task>(std::make_unique<FallRecovery>(), 2);
                 }
             }
         });
@@ -245,10 +237,8 @@ namespace module::purpose {
         on<Trigger<ButtonLeftUp>>().then([this] { emit<Scope::INLINE>(std::make_unique<Buzzer>(0)); });
 
         on<Trigger<EnableIdle>>().then([this] {
-            // Stop all tasks and stand still
+            // Pause the game purpose while keeping fall recovery active.
             emit<Task>(std::unique_ptr<FindPurpose>(nullptr));
-            emit<Task>(std::unique_ptr<FallRecovery>(nullptr));
-            emit(std::make_unique<Stability>(Stability::UNKNOWN));
             log<INFO>("Idle mode enabled");
         });
 
@@ -265,9 +255,9 @@ namespace module::purpose {
 
         on<Trigger<DisableIdle>, With<GameState>>().then([this](const GameState& game_state) {
             // If the robot is not idle nor penalised, restart the Director graph for the soccer scenario!
-            if (!idle && game_state.self.penalty_reason == GameState::PenaltyReason::UNPENALISED) {
+            if (!idle && !game_state.stopped
+                && game_state.self.penalty_reason == GameState::PenaltyReason::UNPENALISED) {
                 emit<Task>(std::make_unique<FindPurpose>(), 1);
-                emit<Task>(std::make_unique<FallRecovery>(), 2);
                 log<INFO>("Idle mode disabled");
             }
         });
