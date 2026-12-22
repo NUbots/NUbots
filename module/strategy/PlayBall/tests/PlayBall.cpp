@@ -429,6 +429,21 @@ TEST_CASE("An opponent that has the ball is stood off from for a while, then cha
     REQUIRE_FALSE(held(run(fresh, w, 0.4)));
 }
 
+TEST_CASE("A ball at our feet is left to an opponent that is on it, and taken once they go", "[PlayBall]") {
+    Config cfg;
+    cfg.hold_off_distance = 0.8;
+    cfg.hold_off_time     = 60.0;
+    cfg.hold_off_range    = 0.45;
+    cfg.hold_off_lead     = 0.0;
+    cfg.hold_off_pickup   = 1.0;
+    Logic logic(cfg);
+    World w     = world_with_ball(Vec2(0.45, 0.0), M_PI, Vec2(0, 0));
+    w.opponents = {Vec2(-0.3, 0.0)};
+    REQUIRE(run(logic, w, 1.0).phase == Phase::APPROACH);
+    w.opponents = {Vec2(-3.0, 0.0)};
+    REQUIRE(run(logic, w, 1.0).phase == Phase::DRIBBLE);
+}
+
 TEST_CASE("At our kick-off the ball is passed, even sideways, and never shot", "[PlayBall]") {
     Logic logic;
     // On the centre spot facing the goal, a teammate out to the side and level with the ball

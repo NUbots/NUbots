@@ -134,6 +134,14 @@ namespace module::strategy::play_ball {
         /// it
         double hold_off_distance = 0.0;
         double hold_off_time     = 3.0;
+        /// An opponent this near the ball (m) is stood off from, if no further from it than us less hold_off_lead (m).
+        /// Below 0, also one that far behind us, who would get there at about the same time
+        double hold_off_range = 0.5;
+        double hold_off_lead  = 0.2;
+        /// Whether a ball being stood off from is left even when it is close enough to dribble
+        double hold_off_pickup = 0.0;
+        /// A dribble is given up to an opponent this much nearer the ball than us (m), to stand off instead. 0: never
+        double give_up_lead = 0.0;
         /// Walking up to a still or slow ball hands over to the dribble once it is this close, in front and inside this
         /// cone: the states the dribble was trained to take over from the walk in
         double pickup_distance       = 0.7;
@@ -1107,14 +1115,12 @@ namespace module::strategy::play_ball {
         /// Where to stand off an opponent that has the ball when we are on our goal's side of it, or std::nullopt if
         /// none has it or we are as near it
         [[nodiscard]] std::optional<Vec2> hold_off(const World& w) const {
-            constexpr double HAS_BALL = 0.5;  // m
-            constexpr double NEARER   = 0.2;  // m
-            const Vec2 out            = Vec2(w.field_length / 2.0, 0.0) - w.ball;
-            const double reach        = out.norm();
-            const double d            = w.ball_distance();
-            const bool theirs         = std::any_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
+            const Vec2 out     = Vec2(w.field_length / 2.0, 0.0) - w.ball;
+            const double reach = out.norm();
+            const double d     = w.ball_distance();
+            const bool theirs  = std::any_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
                 const double od = (o - w.ball).norm();
-                return od < HAS_BALL && od < d - NEARER;
+                return od < cfg.hold_off_range && od < d - cfg.hold_off_lead;
             });
             if (cfg.hold_off_distance <= 0.0 || w.restart != World::Restart::NONE || !theirs || reach < 1e-3) {
                 return std::nullopt;
@@ -1315,7 +1321,8 @@ namespace module::strategy::play_ball {
                         }
                         else if (w.ball_valid && b.x() > 0.0 && b.norm() < cfg.pickup_distance
                                  && std::abs(bearing(b)) < cfg.pickup_cone
-                                 && w.ball_vel.norm() < cfg.pickup_max_ball_speed && !would_push_out(w)) {
+                                 && w.ball_vel.norm() < cfg.pickup_max_ball_speed && !would_push_out(w)
+                                 && !(cfg.hold_off_pickup > 0.0 && holding < cfg.hold_off_time && hold_off(w))) {
                             // Straight into the dribble, without stopping: it was trained to take a still or slow ball
                             // over from the walk, the receive policy only to trap one rolling in
                             enter(Phase::DRIBBLE);
@@ -1416,6 +1423,14 @@ namespace module::strategy::play_ball {
                             enter(Phase::KICK);
                             break;
                         }
+                    }
+                    // An opponent has got to it first: leave it to them and stand off, rather than push into them
+                    if (cfg.give_up_lead > 0.0 && w.restart == World::Restart::NONE && hold_off(w)
+                        && std::any_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
+                               return (o - w.ball).norm() < w.ball_distance() - cfg.give_up_lead;
+                           })) {
+                        enter(Phase::APPROACH);
+                        break;
                     }
                     // About to be closed down: let it go while there is time
                     if (w.restart == World::Restart::NONE && possession >= cfg.pressed_possession) {

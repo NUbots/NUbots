@@ -98,8 +98,11 @@ give the other team (`decide`):
   it cleanly (`kick.good_*`), unless an opponent is at the ball.
 - **Cutting off**: behind an opponent that has the ball, the robot goes to a point between the ball and our goal
   (`approach.cut_off_lead`), rather than chase it.
-- **Standing off**: with `approach.hold_off_distance` set, a robot on our goal's side of an opponent that has the ball
-  stands that far from the ball, for up to `hold_off_time`, rather than walk into them. Off by default.
+- **Standing off**: a robot doesn't push into an opponent that has the ball (within `approach.hold_off_range` of it and
+  no further from it than us, by `hold_off_lead`). It stands `hold_off_distance` from the ball on our goal's side, for up to
+  `hold_off_time`, and with `hold_off_pickup` leaves the ball even when it is at its feet. Fighting for it is most of the
+  contact between robots, and a kick with an opponent within 0.5 m misses by a median of 32° in NUSim, against 5° in
+  space. `give_up_lead` also gives up a dribble to an opponent that is nearer the ball. Off by default.
 - **A contested ball**: with an opponent within `approach.opponent_distance` of it, the robot comes at the ball from the
   other side, rather than into them.
 - **One robot on the ball**: a robot dribbling or kicking says so over the team message (`PlayBallState.has_ball`).

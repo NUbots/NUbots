@@ -79,15 +79,16 @@ namespace {
         double dribble_lag = 0.45, dribble_gain = 0.85, dribble_radius = 1.0, dribble_spin = 0.8;
         double dribble_loss   = 0.02;  ///< chance per second of losing the ball, with nobody near
         double dribble_tackle = 0.5;   ///< and with each other robot at it
-        double kick_sd = 0.09, kick_speed_sd = 0.10, kick_delay = 0.5, kick_miss = 0.04;
+        double kick_sd = 0.11, kick_speed_sd = 0.10, kick_delay = 0.5, kick_miss = 0.04;
         double kick_gain = 1.05, kick_gain_drop = 0.06;  ///< ball speed over command at 3 m/s, and less per m/s above
         double kick_wild = 0.08, kick_wild_sd = 0.8;     ///< some kicks go anywhere
         double kick_fast = 0.35;                         ///< and this many more per m/s of dribble above 0.6
         /// Struck straight from the walk: direction, those that miss or go anywhere (walking slowly, and more at full
         /// speed), falls at full speed, and how long it takes, plus so long a metre
-        double blocked   = 0.6,
-               knocked   = 0.4;  ///< a kick with an opponent at the ball fails, a dribble into one loses it
-        double strike_sd = 0.11, strike_bad = 0.03, strike_bad_fast = 0.1, strike_fall = 0.02, strike_delay = 0.35,
+        double block_range = 0.6;  ///< how near the ball an opponent spoils a kick (m)
+        double blocked     = 0.85,
+               knocked     = 0.4;  ///< a kick with an opponent at the ball fails, a dribble into one loses it
+        double strike_sd = 0.16, strike_bad = 0.03, strike_bad_fast = 0.1, strike_fall = 0.02, strike_delay = 0.35,
                strike_pace = 0.95;
         double trap = 0.95, trap_reach = 0.35, trap_speed = 3.7;
         double first = 0.78, first_sd = 0.08, first_gain = 1.1;  ///< first-time passes that come off, out of receive
@@ -180,6 +181,10 @@ namespace {
                                  P(cut_off_lead),
                                  P(hold_off_distance),
                                  P(hold_off_time),
+                                 P(hold_off_range),
+                                 P(hold_off_lead),
+                                 P(hold_off_pickup),
+                                 P(give_up_lead),
                                  P(kick_good_near),
                                  P(kick_good_far),
                                  P(kick_good_side),
@@ -357,7 +362,7 @@ namespace {
                 K(down_time),      K(see_noise),    K(latency),        K(save_reach),
                 K(kick_fast),      K(strike_sd),    K(strike_bad),     K(strike_bad_fast),
                 K(strike_fall),    K(strike_delay), K(strike_pace),    K(kick_roll),
-                K(start),          K(blocked),      K(knocked)};
+                K(start),          K(blocked),      K(block_range),    K(knocked)};
     }
 
     struct Stats {
@@ -900,7 +905,7 @@ namespace {
                     continue;
                 }
                 const bool crowded = std::any_of(robots.begin(), robots.end(), [&](const Robot& o) {
-                    return o.team != r.team && o.down <= 0.0 && (o.p - ball).norm() < 0.45;
+                    return o.team != r.team && o.down <= 0.0 && (o.p - ball).norm() < k.block_range;
                 });
                 if (crowded && uniform() < k.blocked) {
                     vball = pb::heading(pb::bearing(view(r.d.command_field, r.team)) + normal(1.0)) * (1.5 * uniform());

@@ -88,6 +88,10 @@ namespace module::strategy {
             c.cut_off_lead               = a["cut_off_lead"].as<double>();
             c.hold_off_distance          = a["hold_off_distance"].as<double>();
             c.hold_off_time              = a["hold_off_time"].as<double>();
+            c.hold_off_range             = a["hold_off_range"].as<double>();
+            c.hold_off_lead              = a["hold_off_lead"].as<double>();
+            c.hold_off_pickup            = a["hold_off_pickup"].as<bool>() ? 1.0 : 0.0;
+            c.give_up_lead               = a["give_up_lead"].as<double>();
             c.pickup_distance            = a["pickup_distance"].as<double>();
             c.pickup_cone                = a["pickup_cone"].as<double>();
             c.pickup_max_ball_speed      = a["pickup_max_ball_speed"].as<double>();

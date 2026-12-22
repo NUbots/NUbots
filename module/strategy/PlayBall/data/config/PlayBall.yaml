@@ -23,8 +23,17 @@ approach:
   cut_off_lead: 1.0
   # On our goal's side of an opponent that has the ball and is nearer it: stand this far from the ball, in the way of a
   # shot, rather than walk into them (0: straight at the ball), until it comes loose or for hold_off_time
-  hold_off_distance: 0.0 # m
-  hold_off_time: 3.0 # s
+  hold_off_distance: 0.8 # m
+  hold_off_time: 60.0 # s
+  # That is an opponent within hold_off_range of the ball and hold_off_lead nearer it than us (both m). A lead below 0
+  # also gives way to one that would get there at about the same time
+  # In 2D this cuts contacts by 28%, falls by 23% and lost balls by 26%, for about 1.5 fewer goals per 20 min
+  hold_off_range: 0.45
+  hold_off_lead: 0.0
+  # Whether a ball being stood off from is left even when it is at our feet, and how much nearer it than us an opponent
+  # must be for a dribble to be given up to them (m, 0: never)
+  hold_off_pickup: true
+  give_up_lead: 0.0
   pickup_distance: 0.7 # m
   pickup_cone: 0.35 # rad off the heading
   pickup_max_ball_speed: 0.7 # m/s
