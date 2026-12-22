@@ -185,6 +185,22 @@ namespace module::strategy::play_ball {
         double dribble_fan_step   = 0.26;
         double field_margin       = 0.4;
         double dribble_stickiness = 0.03;
+        /// Turning the ball takes this long (s) a radian off the heading, which opponents have to close in. 0: not
+        /// counted
+        double dribble_turn_time = 0.0;
+        /// What a dribble leads to also counts the best pass to feet there would be from its end, this much. 0: only
+        /// the shot and the ground gained
+        double dribble_pass_weight = 0.0;
+        /// Not into other robots: a direction that takes the robot within dribble_contact_distance (m) of one costs up
+        /// to this much of its value, however likely it is to keep the ball
+        double dribble_contact_cost     = 0.0;
+        double dribble_contact_distance = 0.8;
+        /// Letting the ball go before being closed down: with an opponent within release_distance (m) of the ball it is
+        /// played at once, without turning to aim, up to release_angle (rad) off the heading: the best of a shot, a
+        /// pass and into space that is worth more than dribbling on, less release_margin. 0: never
+        double release_distance = 0.0;
+        double release_angle    = 0.8;
+        double release_margin   = 0.0;
 
         /// The ball must be this close, and within kick_cone of the heading, to kick it
         double kick_reach = 0.45;
@@ -219,7 +235,10 @@ namespace module::strategy::play_ball {
         double strike_cone           = 0.3;
         double strike_max_ball_speed = 0.5;
         double strike_max_angle      = 2.2;
-        double strike_pressure       = 2.0;
+        /// It takes a while for the ball to leave: 0.35 s, and about as long again as the walk there. It is only struck
+        /// if that is this much sooner (s) than any opponent can be at the ball. -10: whoever is near
+        double strike_race     = -10.0;
+        double strike_pressure = 2.0;
         /// The least chance of scoring a strike at goal is taken with
         double strike_shot_min = 0.2;
         /// ...and of one of us getting to it first when it is struck into space
@@ -685,8 +704,37 @@ namespace module::strategy::play_ball {
                 if (!eval::on_field(to, m, cfg.field_margin)) {
                     continue;
                 }
-                const double keep  = eval::dribble_safety(w.ball, to, c.dribble_speed, w.opponents, m);
-                const double value = cfg.dribble_discount * keep * eval::position_value(to, w.opponents, m)
+                const double turn = cfg.dribble_turn_time * std::abs(wrap(a - w.yaw));
+                const double keep = eval::dribble_safety(w.ball, to, c.dribble_speed, w.opponents, m, turn);
+                double there      = eval::position_value(to, w.opponents, m);
+                if (cfg.dribble_pass_weight > 0.0) {
+                    for (const auto& mate : w.teammates) {
+                        const double pass_distance = (mate.position - to).norm();
+                        if (!mate.goalie && pass_distance > cfg.pass_min_distance
+                            && pass_distance < cfg.pass_max_distance) {
+                            there = std::max(there,
+                                             cfg.dribble_pass_weight
+                                                 * eval::evaluate_pass(to, mate.position, w.opponents, m).probability
+                                                 * eval::position_value(mate.position, m));
+                        }
+                    }
+                }
+                double bump = 0.0;
+                if (cfg.dribble_contact_cost > 0.0) {
+                    const auto near = [&](const Vec2& o) {
+                        // (one it moves away from doesn't count)
+                        const double s = std::clamp((o - w.ball).dot(heading(a)), 0.0, cfg.dribble_horizon);
+                        if (s > 0.0) {
+                            const double gap = (w.ball + heading(a) * s - o).norm();
+                            bump             = std::max(bump, 1.0 - gap / cfg.dribble_contact_distance);
+                        }
+                    };
+                    std::for_each(w.opponents.begin(), w.opponents.end(), near);
+                    for (const auto& mate : w.teammates) {
+                        near(mate.position);
+                    }
+                }
+                const double value = cfg.dribble_discount * keep * there - cfg.dribble_contact_cost * bump
                                      - cfg.loss_weight * (1.0 - keep) * eval::loss_cost(w.ball, m);
                 // The direction being dribbled in is preferred a little when choosing the direction, but the value
                 // compared with shooting and passing is the direction's own
@@ -806,7 +854,7 @@ namespace module::strategy::play_ball {
 
         /// The ball played into space: the kick, of those in any direction and of a few speeds, whose ball one of us is
         /// likeliest to get to first, somewhere worth having it. std::nullopt if none gets past the opponents.
-        [[nodiscard]] std::optional<Choice> into_space(const World& w) const {
+        [[nodiscard]] std::optional<Choice> into_space(const World& w, double max_angle) const {
             const eval::Model m      = model(w);
             constexpr int DIRECTIONS = 32;
             constexpr double INSIDE  = 0.5;  // m: it has to stop this far inside the lines
@@ -815,7 +863,7 @@ namespace module::strategy::play_ball {
             double best_value = -std::numeric_limits<double>::infinity();
             for (int i = 0; i < DIRECTIONS; ++i) {
                 const Vec2 dir = heading(2.0 * M_PI * i / DIRECTIONS);
-                if (std::abs(wrap(bearing(dir) - w.yaw)) > cfg.strike_max_angle) {
+                if (std::abs(wrap(bearing(dir) - w.yaw)) > max_angle) {
                     continue;
                 }
                 for (const double speed : {2.5, 3.0, 3.5, 4.5}) {
@@ -858,7 +906,15 @@ namespace module::strategy::play_ball {
             const double d = w.ball_distance();
             return w.ball_valid && d > cfg.strike_near && d < cfg.strike_far
                    && std::abs(bearing(w.ball_local())) < cfg.strike_cone
-                   && w.ball_vel.norm() < cfg.strike_max_ball_speed;
+                   && w.ball_vel.norm() < cfg.strike_max_ball_speed
+                   && std::none_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
+                          constexpr double SWING = 0.35;  // s
+                          constexpr double PACE  = 0.95;  // s per metre
+                          constexpr double AT_IT = 0.45;  // m
+                          constexpr double WALK  = 0.7;   // m/s
+                          const double theirs    = std::max(0.0, (o - w.ball).norm() - AT_IT) / WALK;
+                          return theirs - (SWING + PACE * d) < cfg.strike_race;
+                      });
         }
 
         /// What to strike the ball at, straight from the walk up to it, or std::nullopt to dribble it instead
@@ -866,9 +922,23 @@ namespace module::strategy::play_ball {
             if (!strikeable(w)) {
                 return std::nullopt;
             }
+            return best_kick(w, cfg.strike_max_angle, 0.0);
+        }
+
+        /// The ball is about to be closed down while it is dribbled: what to play at once instead, if anything
+        [[nodiscard]] std::optional<Choice> release(const World& w) const {
+            const bool closing = std::any_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
+                return (o - w.ball).norm() < cfg.release_distance;
+            });
+            return closing && kickable(w) ? best_kick(w, cfg.release_angle, cfg.release_margin) : std::nullopt;
+        }
+
+        /// The best kick that can be made from here, up to max_angle off the heading: a shot, a pass, or into space
+        /// with an opponent near. std::nullopt if dribbling is worth more than it by `margin`.
+        [[nodiscard]] std::optional<Choice> best_kick(const World& w, double max_angle, double margin) const {
             const Choice c       = choose(w, std::numeric_limits<double>::infinity());
             const auto reachable = [&](const Vec2& v) {
-                return v.norm() > 1e-3 && std::abs(wrap(bearing(v) - w.yaw)) < cfg.strike_max_angle;
+                return v.norm() > 1e-3 && std::abs(wrap(bearing(v) - w.yaw)) < max_angle;
             };
             const bool no_time = std::any_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
                 return (o - w.ball).norm() < cfg.strike_pressure;
@@ -883,7 +953,7 @@ namespace module::strategy::play_ball {
                 out.pass_target   = 0;
                 return out;
             }
-            const auto space = into_space(w);
+            const auto space = into_space(w, max_angle);
             if (pass && (no_time || c.pass_value + cfg.pass_free_bonus > c.dribble_value)
                 && (!space || c.pass_value + cfg.pass_free_bonus > space->pass_value)) {
                 out.kind          = Choice::Kind::PASS;
@@ -891,7 +961,7 @@ namespace module::strategy::play_ball {
                 return out;
             }
             if (space && no_time && space->pass_probability >= cfg.space_min_probability
-                && space->pass_value > c.dribble_value) {
+                && space->pass_value + margin > c.dribble_value) {
                 Choice s        = *space;
                 s.shoot_value   = c.shoot_value;
                 s.dribble_value = c.dribble_value;
@@ -1337,6 +1407,14 @@ namespace module::strategy::play_ball {
                     // Trouble in front of our goal: get rid of it, whatever was being lined up
                     if (w.restart == World::Restart::NONE) {
                         if (const auto away = clearance(w)) {
+                            kick_choice = *away;
+                            enter(Phase::KICK);
+                            break;
+                        }
+                    }
+                    // About to be closed down: let it go while there is time
+                    if (w.restart == World::Restart::NONE && possession >= cfg.pressed_possession) {
+                        if (const auto away = release(w)) {
                             kick_choice = *away;
                             enter(Phase::KICK);
                             break;

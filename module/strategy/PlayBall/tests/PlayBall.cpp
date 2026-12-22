@@ -1064,3 +1064,25 @@ TEST_CASE("Told of a through ball, a robot runs to where it will be and then aft
     REQUIRE(d.phase == Phase::APPROACH);
     REQUIRE(d.walk_position.x() < w.robot.x());
 }
+
+TEST_CASE("The ball is not struck when an opponent would be at it first", "[PlayBall]") {
+    Config c      = striker();
+    c.strike_race = 0.0;
+    Logic logic(c);
+    World w = world_with_ball(Vec2(-4.0, 0.3), M_PI, Vec2(-4.7, 0.3));
+    w.opponents.emplace_back(-4.9, 1.0);
+    REQUIRE_FALSE(logic.strikeable(w));
+    w.opponents[0] = Vec2(-5.0, 2.8);
+    REQUIRE(logic.strikeable(w));
+}
+
+TEST_CASE("The robot does not dribble into an opponent it can go round", "[PlayBall]") {
+    Config c               = striker();
+    c.dribble_contact_cost = 0.5;
+    Logic logic(c);
+    World w = world_with_ball(Vec2(0.2, 0.0), M_PI, Vec2(0.0, 0.0));
+    w.opponents.emplace_back(-1.0, 0.0);
+    const Choice choice = logic.choose(w, 0.0);
+    const Vec2 dir      = heading(choice.dribble_heading), o = w.opponents[0] - w.ball;
+    REQUIRE((o.dot(dir) <= 0.0 || std::abs(o.x() * dir.y() - o.y() * dir.x()) > 0.6));
+}

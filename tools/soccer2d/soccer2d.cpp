@@ -59,6 +59,8 @@ namespace {
 
     /// Every pass and what became of it, if SOCCER2D_PASSES names a file
     std::FILE* pass_log = nullptr;
+    /// Every contact, and what the two were doing, if SOCCER2D_CONTACTS names one
+    std::FILE* contact_log = nullptr;
 
     constexpr double DT = 0.04, LENGTH = 14.0, WIDTH = 9.0, GOAL = 2.5, AREA_L = 3.0, AREA_W = 6.0, CIRCLE = 1.5;
 
@@ -83,6 +85,8 @@ namespace {
         double kick_fast = 0.35;                         ///< and this many more per m/s of dribble above 0.6
         /// Struck straight from the walk: direction, those that miss or go anywhere (walking slowly, and more at full
         /// speed), falls at full speed, and how long it takes, plus so long a metre
+        double blocked   = 0.6,
+               knocked   = 0.4;  ///< a kick with an opponent at the ball fails, a dribble into one loses it
         double strike_sd = 0.11, strike_bad = 0.03, strike_bad_fast = 0.1, strike_fall = 0.02, strike_delay = 0.35,
                strike_pace = 0.95;
         double trap = 0.95, trap_reach = 0.35, trap_speed = 3.7;
@@ -141,6 +145,7 @@ namespace {
                                  P(strike_max_ball_speed),
                                  P(strike_max_angle),
                                  P(strike_pressure),
+                                 P(strike_race),
                                  P(strike_shot_min),
                                  P(space_min_probability),
                                  P(strike_timeout),
@@ -213,6 +218,13 @@ namespace {
                                  P(dribble_fan_step),
                                  P(field_margin),
                                  P(dribble_stickiness),
+                                 P(dribble_turn_time),
+                                 P(dribble_pass_weight),
+                                 P(dribble_contact_cost),
+                                 P(dribble_contact_distance),
+                                 P(release_distance),
+                                 P(release_angle),
+                                 P(release_margin),
                                  P(kick_reach),
                                  P(kick_cone),
                                  P(kick_max_ball_speed),
@@ -340,7 +352,8 @@ namespace {
                 K(decel),          K(body),         K(fall_speed),     K(fall_rate),
                 K(down_time),      K(see_noise),    K(latency),        K(save_reach),
                 K(kick_fast),      K(strike_sd),    K(strike_bad),     K(strike_bad_fast),
-                K(strike_fall),    K(strike_delay), K(strike_pace)};
+                K(strike_fall),    K(strike_delay), K(strike_pace),    K(blocked),
+                K(knocked)};
     }
 
     struct Stats {
@@ -878,6 +891,15 @@ namespace {
                     fall(r);
                     continue;
                 }
+                const bool crowded = std::any_of(robots.begin(), robots.end(), [&](const Robot& o) {
+                    return o.team != r.team && o.down <= 0.0 && (o.p - ball).norm() < 0.45;
+                });
+                if (crowded && uniform() < k.blocked) {
+                    vball = pb::heading(pb::bearing(view(r.d.command_field, r.team)) + normal(1.0)) * (1.5 * uniform());
+                    r.trap_retry = now + 0.6;
+                    touch(index(r));
+                    continue;
+                }
                 if ((ball - r.p).norm() > 0.6 || uniform() < (r.striking ? bad / 2 : k.kick_miss)) {
                     continue;
                 }
@@ -936,11 +958,37 @@ namespace {
                     const double closing = std::max(0.0, (a.v - b.v).dot(u));
                     double& until        = contact_until[{static_cast<int>(i), static_cast<int>(j)}];
                     if (now > until) {
+                        if (contact_log != nullptr) {
+                            const auto what = [](const Robot& r) {
+                                return r.goalie && !r.playing ? 9 : r.playing ? static_cast<int>(r.d.phase) : 8;
+                            };
+                            std::fprintf(contact_log,
+                                         "%d %d %d %d %.2f %.2f %.2f %.2f %d %d\n",
+                                         a.team,
+                                         b.team,
+                                         what(a),
+                                         what(b),
+                                         closing,
+                                         a.v.dot(u),
+                                         -b.v.dot(u),
+                                         (ball - a.p).norm(),
+                                         a.down > 0.0,
+                                         b.down > 0.0);
+                        }
                         for (Robot* r : {&a, &b}) {
                             (a.team == b.team ? stats.team_contacts : stats.contacts)[r->team] +=
                                 a.team == b.team ? 0.5 : 1.0;
                             if (r->down <= 0.0 && uniform() < k.fall_speed * closing) {
                                 fall(*r);
+                            }
+                        }
+                    }
+                    if (now > until && closing > 0.15) {
+                        for (Robot* r : {&a, &b}) {
+                            if (r->playing && r->d.phase == pb::Phase::DRIBBLE && (ball - r->p).norm() < 0.6
+                                && uniform() < k.knocked) {
+                                vball         = pb::heading(r->yaw + normal(1.2)) * (0.4 + uniform());
+                                r->trap_retry = now + 0.8;
                             }
                         }
                     }
@@ -1110,6 +1158,10 @@ int main(int argc, char** argv) {
     if (const char* path = std::getenv("SOCCER2D_PASSES")) {
         pass_log = std::fopen(path, "a");
         std::setvbuf(pass_log, nullptr, _IOLBF, 4096);  // whole lines, as several processes may share it
+    }
+    if (const char* path = std::getenv("SOCCER2D_CONTACTS")) {
+        contact_log = std::fopen(path, "a");
+        std::setvbuf(contact_log, nullptr, _IOLBF, 4096);
     }
     Skills skills;
     Tactics tactics[2];

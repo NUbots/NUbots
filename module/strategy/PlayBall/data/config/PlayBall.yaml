@@ -72,6 +72,8 @@ strike:
   cone: 0.3 # rad
   max_ball_speed: 0.5 # m/s
   max_angle: 2.2 # rad off the heading
+  # The ball takes 0.35 s to leave, plus 0.95 s a metre: it has to be this much sooner than any opponent can be at it (s)
+  race: 0.0
   # An opponent this near the ball (m) leaves no time to dribble: it is always struck, if there is anything on
   pressure: 1.98
   # The least chance of scoring a shot is struck with
@@ -121,6 +123,19 @@ dribble:
   fan_step: 0.26 # rad
   field_margin: 0.7 # m
   stickiness: 0.04
+  # Turning the ball takes this long a radian off the heading (s), which opponents have to close in
+  turn_time: 0.5
+  # What a dribble leads to also counts the best pass there would be from its end, this much. 0: only the shot and the
+  # ground gained
+  pass_weight: 0.0
+  # Not into other robots: a direction that goes within contact_distance of one (m) costs up to contact_cost of its value
+  contact_cost: 0.3
+  contact_distance: 0.8
+  # With an opponent this near the ball (m), it is played at once rather than dribbled on into them: the best shot, pass
+  # or ball into space within release_angle of the heading (rad), if worth more than dribbling less release_margin
+  release_distance: 0.0
+  release_angle: 0.8
+  release_margin: 0.0
   # Dribble on the move through planning::MPCDribblePath (which must be in the role), so turns stay within what the
   # policy holds, rather than commanding the policy directly. The planner is asked to dribble planner_target_distance
   # ahead of the ball along the chosen direction.

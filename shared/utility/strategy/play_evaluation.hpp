@@ -551,18 +551,19 @@ namespace utility::strategy::evaluation {
     }
 
     /// The chance a dribble from `from` to `to` keeps the ball: we walk it there at dribble_speed, and the nearest
-    /// opponent has to get there first to take it
+    /// opponent has to get there first to take it. Turning the ball that way first takes turn_time (s)
     inline double dribble_safety(const Vec2& from,
                                  const Vec2& to,
                                  double dribble_speed,
                                  const std::vector<Vec2>& opponents,
-                                 const Model& m) {
+                                 const Model& m,
+                                 double turn_time = 0.0) {
         double margin  = std::numeric_limits<double>::infinity();
         const double d = (to - from).norm();
         // The points along the way, reached at dribble speed
         for (double s = m.path_step; s <= d + 1e-9; s += m.path_step) {
             const Vec2 p      = from + (to - from) * (std::min(s, d) / d);
-            const double t_us = std::min(s, d) / dribble_speed;
+            const double t_us = turn_time + std::min(s, d) / dribble_speed;
             for (const auto& o : opponents) {
                 // An opponent standing in the way takes it: no reaction time when it just has to wait
                 margin =

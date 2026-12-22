@@ -125,6 +125,13 @@ namespace module::strategy {
             c.dribble_fan_step          = d["fan_step"].as<double>();
             c.field_margin              = d["field_margin"].as<double>();
             c.dribble_stickiness        = d["stickiness"].as<double>();
+            c.dribble_turn_time         = d["turn_time"].as<double>();
+            c.dribble_pass_weight       = d["pass_weight"].as<double>();
+            c.dribble_contact_cost      = d["contact_cost"].as<double>();
+            c.dribble_contact_distance  = d["contact_distance"].as<double>();
+            c.release_distance          = d["release_distance"].as<double>();
+            c.release_angle             = d["release_angle"].as<double>();
+            c.release_margin            = d["release_margin"].as<double>();
             cfg.dribble_planner         = d["planner"].as<bool>();
             cfg.dribble_target_distance = d["planner_target_distance"].as<double>();
 
@@ -154,6 +161,7 @@ namespace module::strategy {
             c.strike_max_ball_speed    = st["max_ball_speed"].as<double>();
             c.strike_max_angle         = st["max_angle"].as<double>();
             c.strike_pressure          = st["pressure"].as<double>();
+            c.strike_race              = st["race"].as<double>();
             c.strike_shot_min          = st["shot_min"].as<double>();
             c.space_min_probability    = st["space_min_probability"].as<double>();
             c.strike_timeout           = st["timeout"].as<double>();
