@@ -60,7 +60,7 @@ namespace module::input {
         /// @brief Timestamp from the last NatNet frame
         double last_natnet_timestamp = 0.0;
         /// @brief Vector storing recent network delay samples
-        std::vector<double> delay_samples{};
+        std::vector<double> delay_samples;
         /// @brief Estimated offset between local and NatNet clock
         double estimated_clock_offset = 0.0;
         /// @brief Flag indicating if clock offset has been initialised
@@ -87,7 +87,7 @@ namespace module::input {
                 REQUEST_FRAMEOFDATA       = 6,
                 FRAME_OF_DATA             = 7,
                 MESSAGE_STRING            = 8,
-                UNRECOGNIZED_REQUEST      = 100
+                UNRECOGNIZED_REQUEST      = 100,
             };
 
             Packet() = default;
@@ -103,9 +103,9 @@ namespace module::input {
         struct MarkerSetModel {
             MarkerSetModel() = default;
             /// @brief Name of the marker set
-            std::string name{};
+            std::string name;
             /// @brief Names of the markers in the set, in the order they appear in frame data
-            std::vector<std::string> marker_names{};
+            std::vector<std::string> marker_names;
         };
 
         /// @brief Definition of one marker on a rigid body (NatNet 3.0 and later)
@@ -115,14 +115,14 @@ namespace module::input {
             /// @brief Active marker label, used as this marker's key in RigidBodyModel::rigid_body_markers
             uint32_t active_label{};
             /// @brief Name of the marker (NatNet 4.0 and later, otherwise empty)
-            std::string marker_name{};
+            std::string marker_name;
         };
 
         /// @brief Definition of a rigid body, used to name and parent the rigid bodies in each frame
         struct RigidBodyModel {
             RigidBodyModel() = default;
             /// @brief Name of the rigid body (NatNet 2.0 and later, otherwise empty)
-            std::string name{};
+            std::string name;
             /// @brief ID of the rigid body, matching the IDs in frame data
             uint32_t id{0};
             /// @brief ID of the parent rigid body, used for skeleton bones
@@ -132,25 +132,25 @@ namespace module::input {
             /// @brief Rotation of the rigid body. Not filled in by the parser, so always zero
             Eigen::Vector3f rotation = Eigen::Vector3f::Zero();
             /// @brief Markers on this rigid body, keyed by active label (NatNet 3.0 and later)
-            std::map<uint32_t, RigidBodyMarker> rigid_body_markers{};
+            std::map<uint32_t, RigidBodyMarker> rigid_body_markers;
         };
 
         /// @brief Definition of a skeleton, made of rigid body bones
         struct SkeletonModel {
             SkeletonModel() = default;
             /// @brief Name of the skeleton
-            std::string name{};
+            std::string name;
             /// @brief ID of the skeleton, matching the IDs in frame data
             uint32_t id{0};
             /// @brief The skeleton's bones, keyed by rigid body ID
-            std::map<uint32_t, RigidBodyModel> bone_models{};
+            std::map<uint32_t, RigidBodyModel> bone_models;
         };
 
         /// @brief Definition of a force plate (NatNet 3.0 and later)
         struct ForcePlateModel {
             ForcePlateModel() = default;
             /// @brief Name (serial number) of the force plate
-            std::string name{};
+            std::string name;
             /// @brief ID of the force plate, matching the IDs in frame data
             uint32_t id{0};
             /// @brief Width of the force plate
@@ -160,9 +160,9 @@ namespace module::input {
             /// @brief Position of the force plate's origin
             Eigen::Vector3f origin = Eigen::Vector3f::Zero();
             /// @brief Calibration matrix of the force plate
-            Eigen::Matrix<uint32_t, 12, 12> calibration_matrix{};
+            Eigen::Matrix<uint32_t, 12, 12> calibration_matrix;
             /// @brief Positions of the force plate's four corners
-            Eigen::Matrix<uint32_t, 4, 3> corners{};
+            Eigen::Matrix<uint32_t, 4, 3> corners;
             /// @brief Type of force plate
             uint32_t plate_type{0};
             /// @brief Data type of the force plate's channels
@@ -175,11 +175,11 @@ namespace module::input {
         struct DeviceModel {
             DeviceModel() = default;
             /// @brief Name of the device
-            std::string name{};
+            std::string name;
             /// @brief ID of the device, matching the IDs in frame data
             uint32_t id{0};
             /// @brief Serial number of the device
-            std::string serial_no{};
+            std::string serial_no;
             /// @brief Type of device
             uint32_t device_type{0};
             /// @brief Data type of the device's channels
@@ -192,7 +192,7 @@ namespace module::input {
         struct CameraModel {
             CameraModel() = default;
             /// @brief Name of the camera
-            std::string name{};
+            std::string name;
             /// @brief Position of the camera
             Eigen::Vector3f position = Eigen::Vector3f::Zero();
             /// @brief Orientation of the camera as a quaternion
@@ -200,21 +200,21 @@ namespace module::input {
         };
 
         /// @brief Marker set definitions from the server, keyed by marker set name
-        std::map<std::string, MarkerSetModel> marker_set_models = {};
+        std::map<std::string, MarkerSetModel> marker_set_models;
         /// @brief Rigid body definitions from the server, keyed by rigid body ID
-        std::map<uint32_t, RigidBodyModel> rigid_body_models = {};
+        std::map<uint32_t, RigidBodyModel> rigid_body_models;
         /// @brief Skeleton definitions from the server, keyed by skeleton ID
-        std::map<uint32_t, SkeletonModel> skeleton_models = {};
+        std::map<uint32_t, SkeletonModel> skeleton_models;
         /// @brief Force plate definitions from the server, keyed by force plate ID
-        std::map<uint32_t, ForcePlateModel> force_plate_models = {};
+        std::map<uint32_t, ForcePlateModel> force_plate_models;
         /// @brief Device definitions from the server, keyed by device ID
-        std::map<uint32_t, DeviceModel> device_models = {};
+        std::map<uint32_t, DeviceModel> device_models;
         /// @brief Camera definitions from the server, keyed by the order they were received. The key is not the
         /// camera's number in Motive
-        std::map<uint32_t, CameraModel> camera_models = {};
+        std::map<uint32_t, CameraModel> camera_models;
 
         /// @brief IP address of the NatNet server we are connected to, empty until we hear from one
-        std::string remote{};
+        std::string remote;
         /// @brief NatNet version of the server, one byte per version part (e.g. 0x02070000 is 2.7). Zero until
         /// the server replies to our ping
         uint32_t version = 0;
