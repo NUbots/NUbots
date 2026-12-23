@@ -70,7 +70,6 @@ namespace module::purpose {
     using message::input::GameState;
     using message::input::Whistle;
     using message::localisation::ResetFieldLocalisation;
-    using message::output::Buzzer;
     using message::purpose::FieldPlayer;
     using message::purpose::FindPurpose;
     using message::purpose::Goalie;
