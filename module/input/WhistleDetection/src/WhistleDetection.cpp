@@ -30,12 +30,12 @@
 #include <algorithm>
 #include <cmath>
 #include <complex>
-#include <cstdlib>
 
 #include "extension/Configuration.hpp"
 
 #include "message/input/Whistle.hpp"
 
+#include "utility/audio/capture.hpp"
 #include "utility/audio/fft.hpp"
 #include "utility/nusight/NUhelpers.hpp"
 
@@ -43,81 +43,16 @@ namespace module::input {
 
     using extension::Configuration;
     using message::input::Whistle;
+    using utility::audio::CaptureSettings;
+    using utility::audio::CaptureStream;
+    using utility::audio::fft;
     using utility::nusight::graph;
-
-    void WhistleDetection::setup_audio() {
-        if (pcm_handle != nullptr) {
-            snd_pcm_close(pcm_handle);
-            pcm_handle = nullptr;
-        }
-
-        // The NUbots-built ALSA looks for its config at /usr/local/share/alsa/ which isn't
-        // deployed on the robot. Fall back to the system config so device names resolve.
-        setenv("ALSA_CONFIG_PATH", "/usr/share/alsa/alsa.conf", 0);
-
-        int err = snd_pcm_open(&pcm_handle, cfg.device.c_str(), SND_PCM_STREAM_CAPTURE, SND_PCM_NONBLOCK);
-        if (err < 0) {
-            // usually only happens if the K1's user account isn't in audio user group or doesn't have all the ALSA deps
-            // installed.
-            log<WARN>("Cannot open audio device '",
-                      cfg.device,
-                      "':",
-                      snd_strerror(err),
-                      "- whistle detection disabled");
-            return;
-        }
-
-        snd_pcm_hw_params_t* hw_params = nullptr;
-        snd_pcm_hw_params_alloca(&hw_params);
-        snd_pcm_hw_params_any(pcm_handle, hw_params);
-        snd_pcm_hw_params_set_access(pcm_handle, hw_params, SND_PCM_ACCESS_RW_INTERLEAVED);
-        snd_pcm_hw_params_set_format(pcm_handle, hw_params, SND_PCM_FORMAT_S16_LE);
-
-        // The hardware may not support mono capture; take whatever channel count it gives us
-        // (closest to 1) and de-interleave in the read loop. Reading with a mismatched channel
-        // count overflows the read buffer since snd_pcm_readi works in frames, not samples.
-        channels = 1;
-        snd_pcm_hw_params_set_channels_near(pcm_handle, hw_params, &channels);
-
-        unsigned int actual_rate = cfg.sample_rate;
-        snd_pcm_hw_params_set_rate_near(pcm_handle, hw_params, &actual_rate, nullptr);
-
-        // Period = half the FFT window so we accumulate two periods before processing
-        snd_pcm_uframes_t period = static_cast<snd_pcm_uframes_t>(cfg.fft_size / 2);
-        int dir                  = 0;
-        snd_pcm_hw_params_set_period_size_near(pcm_handle, hw_params, &period, &dir);
-
-        if ((err = snd_pcm_hw_params(pcm_handle, hw_params)) < 0) {
-            log<ERROR>("Cannot set ALSA hardware parameters:", snd_strerror(err));
-            snd_pcm_close(pcm_handle);
-            pcm_handle = nullptr;
-            return;
-        }
-
-        if ((err = snd_pcm_prepare(pcm_handle)) < 0) {
-            log<ERROR>("Cannot prepare ALSA interface:", snd_strerror(err));
-            snd_pcm_close(pcm_handle);
-            pcm_handle = nullptr;
-            return;
-        }
-
-        sample_buffer.clear();
-        consecutive_detections = 0;
-        log<INFO>("ALSA capture opened: device=",
-                  cfg.device,
-                  "rate=",
-                  actual_rate,
-                  "Hz channels=",
-                  channels,
-                  "fft_size=",
-                  cfg.fft_size);
-    }
 
     WhistleDetection::WhistleDetection(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)) {
 
-        // Sync with the audio reaction: setup_audio() closes and reopens pcm_handle, which must
-        // never happen while a read on the old handle is in flight on another thread
+        // Sync with the audio reaction: reconfiguring closes and reopens the capture stream, which must
+        // never happen while a read on the old stream is in flight on another thread
         on<Configuration, Sync<WhistleDetection>>("WhistleDetection.yaml").then([this](const Configuration& config) {
             log_level = config["log_level"].as<NUClear::LogLevel>();
 
@@ -134,7 +69,35 @@ namespace module::input {
             cfg.startup_delay              = config["startup_delay"].as<int>();
             cfg.use_whistle_detection      = config["use_whistle_detection"].as<bool>();
 
-            setup_audio();
+            // Reopen the microphone with the new settings. Period = half the FFT window so we accumulate two periods
+            // before processing
+            capture.reset();
+            try {
+                capture = std::make_unique<CaptureStream>(CaptureSettings{
+                    .device        = cfg.device,
+                    .sample_rate   = cfg.sample_rate,
+                    .channels      = 1,
+                    .period_frames = static_cast<snd_pcm_uframes_t>(cfg.fft_size / 2),
+                    .non_blocking  = true,
+                });
+                sample_buffer.clear();
+                consecutive_detections = 0;
+                // TODO(HardwareTeam): process_frame uses cfg.sample_rate for the FFT bin width, which is wrong if the
+                // hardware gave us a different rate. It should use capture->sample_rate()
+                log<INFO>("ALSA capture opened: device=",
+                          cfg.device,
+                          "rate=",
+                          capture->sample_rate(),
+                          "Hz channels=",
+                          capture->channels(),
+                          "fft_size=",
+                          cfg.fft_size);
+            }
+            catch (const std::runtime_error& err) {
+                // Usually only happens if the K1's user account isn't in the audio group or doesn't have all the ALSA
+                // deps installed
+                log<WARN>(err.what(), "- whistle detection disabled");
+            }
 
             start_time = NUClear::clock::now();
             log<DEBUG>("Whistle detection startup delay: ", cfg.startup_delay, " ms");
@@ -146,28 +109,23 @@ namespace module::input {
         // Poll for audio every 10 ms. Non-blocking reads accumulate into sample_buffer;
         // once a full FFT window is ready, process_frame is called with 50% overlap.
         audio_handle = on<Every<10, std::chrono::milliseconds>, Sync<WhistleDetection>>().then([this] {
-            if (pcm_handle == nullptr) {
+            if (capture == nullptr) {
                 return;
             }
 
             // Read up to half a window of frames at a time (each frame is `channels` samples)
-            const int read_size = cfg.fft_size / 2;
+            const int read_size     = cfg.fft_size / 2;
+            const auto channels     = capture->channels();
             std::vector<int16_t> raw(static_cast<size_t>(read_size) * channels);
-            const snd_pcm_sframes_t n = snd_pcm_readi(pcm_handle, raw.data(), read_size);
+            const snd_pcm_sframes_t frames_read = capture->read(raw.data(), read_size);
 
-            if (n == -EAGAIN) {
-                return;  // no data available yet
-            }
-
-            if (n < 0) {
-                if (snd_pcm_recover(pcm_handle, static_cast<int>(n), 0) < 0) {
-                    log<WARN>("ALSA read error (unrecoverable):", snd_strerror(static_cast<int>(n)));
-                }
+            if (frames_read < 0) {
+                log<WARN>("ALSA read error (unrecoverable):", snd_strerror(static_cast<int>(frames_read)));
                 return;
             }
 
             // Convert S16_LE to normalised float [-1, 1], taking channel 0 of each frame
-            for (snd_pcm_sframes_t i = 0; i < n; i++) {
+            for (snd_pcm_sframes_t i = 0; i < frames_read; i++) {
                 sample_buffer.push_back(static_cast<float>(raw[i * channels]) / 32768.0f);
             }
 
@@ -272,13 +230,6 @@ namespace module::input {
             if (log_level <= NUClear::LogLevel::DEBUG) {
                 emit(graph("Whistle/confidence", 0.0f));
             }
-        }
-    }
-
-    WhistleDetection::~WhistleDetection() {
-        if (pcm_handle != nullptr) {
-            snd_pcm_close(pcm_handle);
-            pcm_handle = nullptr;
         }
     }
 

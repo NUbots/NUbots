@@ -30,7 +30,7 @@
 #include <complex>
 #include <vector>
 
-namespace module::input {
+namespace utility::audio {
 
     template <typename Scalar>
     void fft(std::vector<std::complex<Scalar>>& x) {
@@ -64,6 +64,6 @@ namespace module::input {
             }
         }
     }
-}  // namespace module::input
+}  // namespace utility::audio
 
 #endif  // UTILITY_AUDIO_FFT_HPP

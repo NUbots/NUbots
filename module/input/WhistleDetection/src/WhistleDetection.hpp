@@ -28,9 +28,11 @@
 #ifndef MODULE_INPUT_WHISTLEDETECTION_HPP
 #define MODULE_INPUT_WHISTLEDETECTION_HPP
 
-#include <alsa/asoundlib.h>
+#include <memory>
 #include <nuclear>
 #include <vector>
+
+#include "utility/audio/capture.hpp"
 
 namespace module::input {
 
@@ -63,11 +65,8 @@ namespace module::input {
             bool use_whistle_detection = false;
         } cfg;
 
-        /// @brief ALSA PCM capture handle
-        snd_pcm_t* pcm_handle{nullptr};
-
-        /// Channel count negotiated with the hardware (may be more than the 1 we ask for)
-        unsigned int channels{1};
+        /// @brief Microphone capture stream, null if the device could not be opened
+        std::unique_ptr<utility::audio::CaptureStream> capture;
 
         /// Rolling audio sample buffer used to accumulate frames for FFT
         std::vector<float> sample_buffer{};
@@ -85,13 +84,6 @@ namespace module::input {
         ReactionHandle audio_handle{};
 
         /**
-         * @brief Opens (or re-opens) the ALSA capture device using the current configuration.
-         *        Closes any existing handle first. Sets pcm_handle to nullptr and logs a warning
-         *        if the device cannot be opened, disabling audio capture until reconfigured.
-         */
-        void setup_audio();
-
-        /**
          * @brief Runs the FFT-based whistle detection pipeline on one window of audio samples.
          *        Applies a Hanning window, computes the power spectrum, calculates the in-band
          *        energy ratio, and emits a Whistle message when the detection criteria are met.
@@ -105,8 +97,6 @@ namespace module::input {
          * @param environment The NUClear environment provided by the powerplant.
          */
         explicit WhistleDetection(std::unique_ptr<NUClear::Environment> environment);
-
-        ~WhistleDetection() override;
     };
 
 }  // namespace module::input
