@@ -29,6 +29,7 @@
 
 #include <Eigen/Geometry>
 #include <booster/idl/nav_msgs/Odometry.h>
+#include <booster/robot/channel/channel_factory.hpp>
 #include <nuclear>
 #include <string>
 
@@ -84,6 +85,11 @@ namespace module::input {
         /// SdkBridge/PROTOCOL.md
         static constexpr const char* ROBOT_TOPIC = "rt/nusim/gt/robot";
         static constexpr const char* BALL_TOPIC  = "rt/nusim/gt/ball";
+        /// @brief Topic NUSim takes ball commands on (nav_msgs/Odometry)
+        static constexpr const char* BALL_COMMAND_TOPIC = "rt/nusim/ball_command";
+
+        /// @brief Channel for sending ball commands to NUSim
+        booster::robot::ChannelPtr<nav_msgs::msg::Odometry> ball_command_channel{};
 
         /// @brief Whether ground truth is currently replacing vision + localisation
         bool active = false;

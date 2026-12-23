@@ -7,6 +7,10 @@ Reads the ground truth pose of the robot and the ball published by **NUSim** ove
 enabled, emits `message::localisation::Field` and `message::localisation::Ball` directly from it. This lets behaviour
 be tested in the simulator without vision or localisation in the loop.
 
+It also forwards `message::platform::NUSimBallCommand` to NUSim (`rt/nusim/ball_command`), to place or roll the ball for
+repeatable ball-skill tests. A command in the robot frame is converted to NUSim's world frame using this robot's ground
+truth pose when one is arriving, as NUSim's own `robot` frame is that of the first robot in the scene.
+
 While ground truth is active the module emits `message::localisation::GroundTruthMode` so that the vision-based
 localisation modules (`localisation::FieldLocalisationNLopt` and `localisation::BallLocalisation`) stop emitting their
 own estimates. If no ground truth arrives for longer than `timeout`, ground truth mode is switched off again and vision
@@ -32,6 +36,7 @@ Use this module in `roles/nusim/*` only.
 
 - `message::input::Sensors` uses the odometry transform from world {w} to torso {t} to compute where the field is in
   world space, and the camera transform for the ball message
+- `message::platform::NUSimBallCommand` to place or roll the ball in NUSim
 
 ## Emits
 
