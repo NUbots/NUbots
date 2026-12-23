@@ -21,15 +21,23 @@ include PLAYING and READY guards and a fallback. In the PLAYING tracking branch,
 - To debug a stalled search, find the **next invocation** of the tracking provider that omits its `Look` child.
   Check parent updates as well as ball messages. A timestamp crossing the timeout cannot wake a reaction.
 
-Identify the installed task **type**, including aliases such as `GoalieTask`. Several `Provide<T>` reactions can
-belong to one group. One serves the active task at a time. For a new request, Director tries [enabled providers](../../../module/extension/Director/src/director/solve.cpp)
-in registration order. Put more specific conditions before a general fallback. [When example](../../../module/extension/Director/tests/when_blocking.cpp)
+Identify the installed task **type**, including aliases such as `GoalieTask`.
+
+Several `Provide<T>` reactions, in any module, form one provider group (`ProviderGroup`) that serves one task at a
+time. For a new request, Director takes the first [enabled provider](../../../module/extension/Director/src/director/solve.cpp)
+in registration order (source, then role order) whose `When` and `Needs` are met, so put specific conditions before
+a general fallback. `Start<T>`/`Stop<T>` belong to the group, not a provider. Eligibility changes don't move a
+running task: the new choice is made when the parent next emits `T`, so emit it every run if the provider must
+track a state. [Example](../../../module/extension/Director/tests/disabled_provider.cpp)
 
 ## Decide what belongs to Director
 
 Ordinary `emit(...)` publishes a message. `emit<Task>(...)` requests work through Director.
 The [provider scope](../../../shared/extension/behaviour/ProviderScope.hpp) determines parentage.
 
+- Tasks flow down purpose → strategy → planning → skill → actuation, and each of those layers' modules is a
+  `BehaviourReactor`. Purpose emits the roots. Platform and input are plain reactors: skills and actuation reach
+  them with ordinary messages, and they publish state for `When` and `With`.
 - Outside a provider, a request is a root. It persists until replaced, completed or explicitly withdrawn,
   e.g. `emit<Task>(std::unique_ptr<FallRecovery>(nullptr));`. Moving a child emit into a separate sensor
   callback can accidentally create an independent root.
@@ -48,13 +56,14 @@ The [provider scope](../../../shared/extension/behaviour/ProviderScope.hpp) dete
 - **Observe a child** with `Uses<T>` if the parent can keep working while the child is queued. This reads state
   without requesting or reserving the child. [Queue and hand-back](../../../module/extension/Director/tests/uses_state.cpp)
 - **Gate eligibility** with `When<State, std::equal_to, State::VALUE>`. Identify where the state is published,
-  including its initial value. [Blocking](../../../module/extension/Director/tests/when_blocking.cpp)
+  including its initial value: a guard whose state was never emitted is false. [Blocking](../../../module/extension/Director/tests/when_blocking.cpp)
 - **Allow one child to be skipped** with `emit<Task>(std::make_unique<T>(), priority, true)`.
   [Required siblings](../../../module/extension/Director/tests/entire_task.cpp) must be schedulable together.
   [Optional tasks](../../../module/extension/Director/tests/optionals_are_optional.cpp) are tried separately.
 
-`Needs<T>` includes `Uses<T>`. Before the current pack, the requester may have no request (`NO_TASK`), a
-blocked request (`QUEUED`) or control (`RUNNING`). `done` is group state. It does not identify who ran the child.
+`Needs<T>` extends `Uses<T>` and adds the reservation, so don't declare both. Read its state as a `const Uses<T>&`
+argument ([example](../../../module/extension/Director/tests/done_ladder.cpp)). Before the current pack, the
+requester may have no request (`NO_TASK`), a blocked request (`QUEUED`) or control (`RUNNING`). `done` is group state. It does not identify who ran the child.
 Verify that the role installs a provider before querying `Uses<T>`. The [missing provider test](../../../module/extension/Director/tests/missing_provider.cpp)
 covers task emission only. `Uses<T>::get` currently reads `group_info->done` before checking for null. An absent group can crash.
 
