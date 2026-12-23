@@ -32,7 +32,8 @@ nuclear_role(
   # Servos
   actuation::Servos
   # Skills
-  skill::RLSkills # mjlab walk + ball-skill ONNX policies (receive, dribble, kick, ...) -> LowCmd in CUSTOM mode
+  skill::Walk # ONNX walk policy
+  skill::RLSkills # ONNX ball-skill policies: receive, dribble, kick, ...
   # No skill::KickWalk or skill::VisualKick: strategy::PlayBall kicks with the kick policy
   skill::GetUp
   skill::Look
@@ -48,7 +49,7 @@ nuclear_role(
   strategy::StrategiseLook
   strategy::WalkToBall
   strategy::FindObject
-  strategy::PlayBall # walk to, receive, dribble, pass and shoot the ball with skill::RLSkills' ball skills
+  strategy::PlayBall # walk to, receive, dribble, pass and shoot the ball with the ball skills
   # Purposes
   purpose::Soccer
   purpose::FieldPlayer
