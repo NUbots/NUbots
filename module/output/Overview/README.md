@@ -27,9 +27,7 @@ The module:
 - `message::skill::Kick` (optional): kick target
 - `message::input::GameState` (optional): game mode, phase, penalty reason
 - `message::skill::Walk` (optional): walk velocity command
-- `message::support::FieldDescription` (optional): the field the robot is playing on, which NUsight's localisation view
-  draws when its "Field Type" is "Auto (from robot)". It is emitted only when the config loads, normally before
-  NUsight connects, so it is resent in every overview
+- `message::support::FieldDescription` (optional): the field the robot is playing on, which NUsight's localisation view draws when its "Field Type" is "Auto (from robot)". It is emitted only when the config loads, normally before NUsight connects, so it is resent in every overview
 - `message::input::Image` (trigger): updates last camera image time
 - `message::vision::Balls` (trigger): updates last seen ball time when non-empty
 - `message::vision::Goals` (trigger): updates last seen goal time when non-empty
