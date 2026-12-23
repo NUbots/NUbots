@@ -34,6 +34,7 @@ nuclear_role(
   extension::Director
   # Servos
   actuation::Servos
+  actuation::Kinematics
   # Skills
   skill::Walk # ONNX walk policy
   skill::RLSkills # ONNX ball-skill policies: receive, dribble, kick, ...
