@@ -34,16 +34,14 @@
 
 #include "extension/Configuration.hpp"
 
-#include "message/actuation/Servos.hpp"
+#include "message/actuation/Limbs.hpp"
 #include "message/behaviour/state/Stability.hpp"
 #include "message/behaviour/state/WalkState.hpp"
-#include "message/booster/BoosterHeadRot.hpp"
-#include "message/booster/BoosterLowCmd.hpp"
 #include "message/booster/BoosterMode.hpp"
-#include "message/booster/BoosterModeState.hpp"
 #include "message/platform/RawSensors.hpp"
 #include "message/skill/Walk.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/math/comparison.hpp"
 #include "utility/math/euler.hpp"
 #include "utility/nusight/NUhelpers.hpp"
@@ -53,12 +51,10 @@ namespace module::skill {
 
     using extension::Configuration;
 
+    using message::actuation::Limbs;
     using message::behaviour::state::Stability;
     using message::behaviour::state::WalkState;
-    using message::booster::BoosterHeadRot;
-    using message::booster::BoosterLowCmd;
     using message::booster::BoosterMode;
-    using message::booster::BoosterModeState;
     using message::booster::K1Mode;
     using message::platform::RawSensors;
     using WalkTask = message::skill::Walk;
@@ -71,16 +67,6 @@ namespace module::skill {
 
         constexpr double PI     = 3.141592653589793;
         constexpr double TWO_PI = 6.283185307179586;
-
-        // Booster SDK RotateHead limits: pitch down-positive [-0.3, 1.0], yaw [-0.785, 0.785]
-        constexpr double HEAD_PITCH_MIN = -0.3;
-        constexpr double HEAD_PITCH_MAX = 1.0;
-        constexpr double HEAD_YAW_LIMIT = 0.785;
-
-        // JointIndexK1 slots of the two head joints (masked in the observation, overridden
-        // in the action -- the policy does not own the head at deployment)
-        constexpr std::size_t HEAD_YAW   = 0;
-        constexpr std::size_t HEAD_PITCH = 1;
 
         template <std::size_t N>
         std::array<double, N> load_joint_array(const Configuration& config, const char* key) {
@@ -111,8 +97,6 @@ namespace module::skill {
             cfg.device          = config["device"].as<std::string>();
             cfg.gait_frequency  = config["gait_frequency"].as<double>();
             cfg.stand_threshold = config["stand_threshold"].as<double>();
-            cfg.head_kp         = config["head"]["kp"].as<double>();
-            cfg.head_kd         = config["head"]["kd"].as<double>();
             cfg.kick_velocity   = Eigen::Vector3d(config["kick"]["velocity"].as<Expression>());
             cfg.kick_duration   = std::chrono::duration_cast<NUClear::clock::duration>(
                 std::chrono::duration<double>(config["kick"]["duration"].as<double>()));
@@ -156,17 +140,6 @@ namespace module::skill {
             emit(std::make_unique<Stability>(Stability::UNKNOWN));
         });
 
-        // Cached rather than a With<>: BoosterModeState only exists on the real HardwareIO
-        // path, and a With<> would silently stop the whole walk provider in NUSim.
-        on<Trigger<BoosterModeState>>().then([this](const BoosterModeState& state) {  //
-            last_mode = int(state.mode);
-        });
-
-        on<Trigger<BoosterHeadRot>>().then([this](const BoosterHeadRot& head) {
-            head_target.x() = utility::math::clamp(-HEAD_YAW_LIMIT, head.rot.x(), HEAD_YAW_LIMIT);
-            head_target.y() = utility::math::clamp(HEAD_PITCH_MIN, head.rot.y(), HEAD_PITCH_MAX);
-        });
-
         on<Start<WalkTask>>().then([this]() {
             // Never take the robot into CUSTOM with nothing to stream: with no LowCmd
             // arriving the robot holds stale torques and collapses.
@@ -190,11 +163,17 @@ namespace module::skill {
 
         // 50 Hz inference loop, matching the training control rate (ctrl_dt = 0.02 s). The
         // simulator/robot PD-tracks the latest LowCmd between ticks.
-        on<Provide<WalkTask>, Every<50, Per<std::chrono::seconds>>, With<RawSensors>, With<Stability>, Single>().then(
-            [this](const WalkTask& walk,
-                   const RunReason& run_reason,
-                   const RawSensors& raw,
-                   const Stability& stability) {
+        on<Provide<WalkTask>,
+           Every<50, Per<std::chrono::seconds>>,
+           With<RawSensors>,
+           With<Stability>,
+           Optional<With<K1Mode>>,
+           Single>()
+            .then([this](const WalkTask& walk,
+                         const RunReason& run_reason,
+                         const RawSensors& raw,
+                         const Stability& stability,
+                         const std::shared_ptr<const K1Mode>& mode) {
                 if (!model_loaded) {
                     return;
                 }
@@ -281,12 +260,12 @@ namespace module::skill {
                 // pose / zero velocity: the policy was trained with the head near default, and
                 // real head deflections push the observation out of distribution.
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    const bool head      = (j == HEAD_YAW || j == HEAD_PITCH);
+                    const bool head      = utility::actuation::k1::is_head(utility::actuation::k1::SDK_ORDER[j]);
                     const double rel_pos = servos[j]->present_position - cfg.default_pose[j];
                     obs[idx++]           = head ? 0.0f : static_cast<float>(rel_pos);
                 }
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    const bool head = (j == HEAD_YAW || j == HEAD_PITCH);
+                    const bool head = utility::actuation::k1::is_head(utility::actuation::k1::SDK_ORDER[j]);
                     obs[idx++]      = head ? 0.0f : servos[j]->present_velocity;
                 }
 
@@ -310,7 +289,7 @@ namespace module::skill {
                 // segment_walk_log.py splits a capture on those before reporting anything.
                 if (log_level <= NUClear::LogLevel::TRACE) {
                     std::ostringstream line;
-                    line << "WALKOBS " << tick << " mode=" << last_mode
+                    line << "WALKOBS " << tick << " mode=" << (mode != nullptr ? static_cast<int>(*mode) : -1)
                          << " t=" << std::chrono::duration<double>(now.time_since_epoch()).count() << " dt=" << tick_dt;
                     for (const float v : obs) {
                         line << ' ' << v;
@@ -332,47 +311,29 @@ namespace module::skill {
                     p = std::fmod(p + TWO_PI * tick_dt * cfg.gait_frequency + PI, TWO_PI) - PI;
                 }
 
-                // --- action -> low-level joint command ---
-                auto low      = std::make_unique<BoosterLowCmd>();
-                low->cmd_type = BoosterLowCmd::CmdType::SERIAL;
-                low->motor_cmd.resize(JOINT_COUNT);
+                // --- action -> joint targets ---
                 std::array<float, JOINT_COUNT> cmd_q{};
                 // How many of this tick's targets the joint-range clamp below had to move.
                 // Non-zero means the policy is asking for a pose the trained ranges do not
                 // contain, which on the robot is a leg driving into a mechanical stop.
                 std::size_t clamped = 0;
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    auto& motor = low->motor_cmd[j];
-                    motor.mode  = 1;
                     // Clamp to the trained model's joint ranges. In MuJoCo an out-of-range
                     // position target is silently absorbed by the joint constraint, so training
                     // never charged the policy for one; on the robot it is a leg driving into a
                     // mechanical stop, so count them rather than pass them through.
                     const double q_raw = cfg.default_pose[j] + cfg.action_scale_joint[j] * last_action[j];
                     const double q_cmd = utility::math::clamp(cfg.joint_lower[j], q_raw, cfg.joint_upper[j]);
-                    clamped += std::size_t(q_cmd != q_raw);
-                    motor.q      = static_cast<float>(q_cmd);
-                    motor.dq     = 0.0f;
-                    motor.tau    = 0.0f;
-                    motor.kp     = static_cast<float>(cfg.kp[j]);
-                    motor.kd     = static_cast<float>(cfg.kd[j]);
-                    motor.weight = 0.0f;
-                    cmd_q[j]     = motor.q;
+                    clamped += static_cast<std::size_t>(q_cmd != q_raw);
+                    cmd_q[j] = static_cast<float>(q_cmd);
                 }
-                // The policy does not own the head: track the latest BoosterHeadRot instead
-                low->motor_cmd[HEAD_YAW].q    = static_cast<float>(head_target.x());
-                low->motor_cmd[HEAD_YAW].kp   = static_cast<float>(cfg.head_kp);
-                low->motor_cmd[HEAD_YAW].kd   = static_cast<float>(cfg.head_kd);
-                low->motor_cmd[HEAD_PITCH].q  = static_cast<float>(head_target.y());
-                low->motor_cmd[HEAD_PITCH].kp = static_cast<float>(cfg.head_kp);
-                low->motor_cmd[HEAD_PITCH].kd = static_cast<float>(cfg.head_kd);
 
-                // Emit the command as a Director-arbitrated Servos subtask (not a raw
-                // BoosterLowCmd), so the Director owns the low-level channel and subsumes
-                // walk when a higher-priority kick or get-up is active.
-                auto k1_servos     = std::make_unique<message::actuation::Servos>();
-                k1_servos->command = *low;
-                emit<Task>(std::move(k1_servos));
+                // Command the arms and legs
+                auto limbs = std::make_unique<Limbs>();
+                utility::actuation::k1::fill_group(*limbs, now, cmd_q, cfg.kp, cfg.kd, [](auto id) {
+                    return !utility::actuation::k1::is_head(id);
+                });
+                emit<Task>(std::move(limbs));
 
                 const auto state = cmd.isZero() ? WalkState::State::STOPPED : WalkState::State::WALKING;
                 if (state == WalkState::State::WALKING && log_level <= NUClear::LogLevel::DEBUG) {
