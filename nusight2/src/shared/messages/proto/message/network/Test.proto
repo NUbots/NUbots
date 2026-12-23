@@ -1,6 +1,6 @@
 // MIT License
 //
-// Copyright (c) 2023 NUbots
+// Copyright (c) 2013 NUbots
 //
 // This file is part of the NUbots codebase.
 // See https://github.com/NUbots/NUbots for further info.
@@ -26,17 +26,27 @@
 
 syntax = "proto3";
 
-package message.strategy;
+package message.network;
 
-import "Transform.proto";
+import "google/protobuf/timestamp.proto";
 
-/// A task that will tell robot to walk to its position if the ball is not in its bounded box region
-message WalkInsideBoundedBox {
-    double x_min = 1;
-    double x_max = 2;
-    double y_min = 3;
-    double y_max = 4;
+message ServoState {
+    /// Proportional gain (kp) of the servo's position controller, in the platform's units
+    /// (Nm/rad on the Booster K1)
+    float gain = 1;
+    /// Used to set the servo on or off. Typically either 0 (off) or 100 (on). An off servo is
+    /// sent with zero gains, so it is passive
+    float torque = 2;
+    /// Derivative gain (kd) of the servo's position controller, in the platform's units
+    /// (Nms/rad on the Booster K1)
+    float kd = 3;
+}
 
-    /// Default position to walk back to if ball not visible
-    iso3 Hfd = 5;
+message ServoCommand {
+    /// The time that the servo should reach the given position
+    google.protobuf.Timestamp time = 1;
+    /// The position value of the destination in radians.
+    float position = 2;
+    /// Gain and torque of the servo
+    ServoState state = 3;
 }

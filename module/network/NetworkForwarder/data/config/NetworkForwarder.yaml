@@ -46,6 +46,5 @@ targets:
     message.purpose.SupportPosition: true
     message.strategy.TimeToBall: true
     message.planning.WalkToDebug: true
-    message.strategy.WalkInsideBoundedBox: true
     message.behaviour.state.WalkState: true
     message.behaviour.DirectorState: false

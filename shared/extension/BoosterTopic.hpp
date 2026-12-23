@@ -47,8 +47,9 @@ namespace extension {
      * `on<BoosterTopic<T>>(topic, reliable, executor_options)`
      *
      * Each reaction gets its own DDS reader, which is closed when the reaction is unbound (including when its
-     * reactor is destroyed at shutdown). The reaction stays alive until then. The message is copied out of the SDK's buffer and the reaction runs on
-     * the NUClear thread pool, so it can be combined with words like With, Sync and Single as usual.
+     * reactor is destroyed at shutdown). The reaction stays alive until then. The message is copied out of the SDK's
+     * buffer and the reaction runs on the NUClear thread pool, so it can be combined with words like With, Sync and
+     * Single as usual.
      *
      * @tparam T The SDK message type published on the topic
      */
