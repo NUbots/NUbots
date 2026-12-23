@@ -40,39 +40,38 @@ namespace module::input {
     private:
         struct DecompressorContext {
             struct Decompressor {
-                /// Mutex controlling access to this decompressor instance
+                /// @brief Mutex controlling access to this decompressor instance
                 std::unique_ptr<std::mutex> mutex;
-                /// The actual decompressor that will convert the image to jpeg format
+                /// @brief The actual decompressor that will convert the image to jpeg format
                 std::shared_ptr<decompressor::Decompressor> decompressor;
             };
 
-            /// A list of decompressors that can be used
-            std::vector<Decompressor> decompressors;
+            /// @brief A list of decompressors that can be used
+            std::vector<Decompressor> decompressors{};
 
-            /// The format so that if these change we can regenerate the decompressors
+            /// @brief The format so that if these change we can regenerate the decompressors
             uint32_t width{};
             uint32_t height{};
             uint32_t format{};
         };
 
+        struct {
+            /// @brief The decompressor factories that will be used to create a decompression context
+            std::vector<std::pair<std::shared_ptr<decompressor::DecompressorFactory>, int>> factories{};
+        } cfg{};
+
+        /// @brief The decompressors that are available for use
+        std::mutex decompressor_mutex{};
+        std::map<uint32_t, std::shared_ptr<DecompressorContext>> decompressors{};
+
+        /// @brief Number of images that have been decompressed since this was last reset
+        int decompressed = 0;
+        /// @brief Number of images that have been dropped since this was last reset
+        int dropped = 0;
+
     public:
         /// @brief Called by the powerplant to build and setup the ImageDecompressor reactor.
         explicit ImageDecompressor(std::unique_ptr<NUClear::Environment> environment);
-
-    private:
-        struct {
-            /// The decompressor factories that will be used to create a decompression context
-            std::vector<std::pair<std::shared_ptr<decompressor::DecompressorFactory>, int>> factories;
-        } cfg;
-
-        /// The decompressors that are available for use
-        std::mutex decompressor_mutex;
-        std::map<uint32_t, std::shared_ptr<DecompressorContext>> decompressors;
-
-        /// Number of images that have been decompressed since this was last reset
-        int decompressed = 0;
-        /// Number of images that have been dropped since this was last reset
-        int dropped = 0;
     };
 
 }  // namespace module::input
