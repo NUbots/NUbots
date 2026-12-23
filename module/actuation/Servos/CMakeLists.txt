@@ -27,3 +27,8 @@ SOFTWARE.
 
 # Build our NUClear module
 nuclear_module()
+
+if(BUILD_TESTS)
+  target_link_libraries(TestactuationServos extensionDirector)
+  target_include_directories(TestactuationServos PRIVATE "${PROJECT_SOURCE_DIR}/module/extension/Director/tests")
+endif()

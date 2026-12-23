@@ -35,6 +35,16 @@ namespace module::actuation {
     class Servos : public ::extension::behaviour::BehaviourReactor {
     public:
         explicit Servos(std::unique_ptr<NUClear::Environment> environment);
+
+    private:
+        template <typename Limb>
+        void add_servo_provider();
+
+        template <typename Sequence, typename... Limbs>
+        void add_group_provider();
+
+        template <typename Sequence>
+        void add_sequence_provider();
     };
 
 }  // namespace module::actuation

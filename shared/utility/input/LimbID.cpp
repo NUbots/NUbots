@@ -79,9 +79,11 @@ namespace utility::input {
                         ServoID::R_HIP_YAW,
                         ServoID::R_KNEE};
 
-            case LimbID::LEFT_ARM: return {ServoID::L_SHOULDER_PITCH, ServoID::L_SHOULDER_ROLL, ServoID::L_ELBOW};
+            case LimbID::LEFT_ARM:
+                return {ServoID::L_SHOULDER_PITCH, ServoID::L_SHOULDER_ROLL, ServoID::L_ELBOW, ServoID::L_ELBOW_YAW};
 
-            case LimbID::RIGHT_ARM: return {ServoID::R_SHOULDER_PITCH, ServoID::R_SHOULDER_ROLL, ServoID::R_ELBOW};
+            case LimbID::RIGHT_ARM:
+                return {ServoID::R_SHOULDER_PITCH, ServoID::R_SHOULDER_ROLL, ServoID::R_ELBOW, ServoID::R_ELBOW_YAW};
 
             default: {
                 // Can't really happen but in case it does make sure someone pays!
@@ -111,11 +113,13 @@ namespace utility::input {
 
             case ServoID::L_SHOULDER_PITCH:
             case ServoID::L_SHOULDER_ROLL:
-            case ServoID::L_ELBOW: return LimbID::LEFT_ARM;
+            case ServoID::L_ELBOW:
+            case ServoID::L_ELBOW_YAW: return LimbID::LEFT_ARM;
 
             case ServoID::R_SHOULDER_PITCH:
             case ServoID::R_SHOULDER_ROLL:
-            case ServoID::R_ELBOW: return LimbID::RIGHT_ARM;
+            case ServoID::R_ELBOW:
+            case ServoID::R_ELBOW_YAW: return LimbID::RIGHT_ARM;
             case ServoID::NUMBER_OF_SERVOS:
             default:
                 // Can't really happen but in case it does make sure someone pays!
@@ -143,11 +147,8 @@ namespace utility::input {
     }
 
     std::set<ServoID> LimbID::servos_for_arms() {
-        return {ServoID::L_SHOULDER_PITCH,
-                ServoID::L_SHOULDER_ROLL,
-                ServoID::L_ELBOW,
-                ServoID::R_SHOULDER_PITCH,
-                ServoID::R_SHOULDER_ROLL,
-                ServoID::R_ELBOW};
+        auto arms = servos_for_limb(LEFT_ARM);
+        arms.merge(servos_for_limb(RIGHT_ARM));
+        return arms;
     }
 }  // namespace utility::input
