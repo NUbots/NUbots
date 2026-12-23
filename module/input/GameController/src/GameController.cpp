@@ -97,8 +97,8 @@ namespace module::input {
                           // Bind our new handle
                           std::tie(listen_handle, std::ignore, std::ignore) =
                               on<UDP::Broadcast, With<GameState>, Single>(receive_port)
-                                  .then([this](const UDP::Packet& p, const GameState& game_state) {
-                                      std::string remote_addr = p.remote.address().first;
+                                  .then([this](const UDP::Packet& udp_packet, const GameState& game_state) {
+                                      const std::string remote_addr = udp_packet.remote.address().first;
 
                                       // Apply filtering of packets if udp_filter_address is set in config
                                       if (!udp_filter_address.empty() && remote_addr != udp_filter_address) {
