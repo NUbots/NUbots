@@ -59,7 +59,6 @@ Control flow:
 - `message::purpose::Purpose`
 - `message::localisation::ResetFieldLocalisation`
 - `message::platform::ResetWebotsServos`
-- `message::output::Buzzer`
 
 ## Dependencies
 
