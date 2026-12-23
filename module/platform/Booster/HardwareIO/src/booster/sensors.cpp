@@ -119,7 +119,7 @@ namespace module::platform::Booster {
 
         // Latest battery state of charge, voltage and current
         if (battery != nullptr) {
-            sensors->battery.soc     = battery->soc();
+            sensors->battery.soc     = battery->soc() / 100.0f;  // RawSensors expects [0,1] while SDK gives [0,100]
             sensors->battery.voltage = battery->voltage();
             sensors->battery.current = battery->current();
         }
