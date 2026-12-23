@@ -33,7 +33,7 @@
 #include "extension/BoosterTopic.hpp"
 #include "extension/Configuration.hpp"
 
-#include "message/booster/BoosterModeState.hpp"
+#include "message/booster/BoosterMode.hpp"
 #include "message/booster/BoosterOdometry.hpp"
 #include "message/booster/BoosterOdometryTwist.hpp"
 #include "message/input/Buttons.hpp"
@@ -51,9 +51,9 @@ namespace module::input {
     using extension::BoosterTopic;
     using extension::Configuration;
     using geometry_msgs::msg::Pose;
-    using message::booster::BoosterModeState;
     using message::booster::BoosterOdometry;
     using message::booster::BoosterOdometryTwist;
+    using message::booster::K1Mode;
     using message::input::ButtonLeftDown;
     using message::input::ButtonLeftUp;
     using message::input::ButtonMiddleDown;
@@ -120,9 +120,9 @@ namespace module::input {
 
         // Any motion mode change causes HardwareIO to reset the Booster odometry, so re-capture the
         // zero offset from the first sample after the change, regardless of which mode was entered.
-        on<Trigger<BoosterModeState>>().then([this](const BoosterModeState& mode_state) {
+        on<Trigger<K1Mode>>().then([this](const K1Mode& k1_mode) {
             std::lock_guard<std::mutex> odometry_lock(odometry_mutex);
-            const int mode = static_cast<int>(mode_state.mode);
+            const int mode = static_cast<int>(k1_mode);
             if (last_booster_mode != -1 && mode != last_booster_mode) {
                 booster_odometry_has_offset = false;
                 booster_odometry_offset     = {};
