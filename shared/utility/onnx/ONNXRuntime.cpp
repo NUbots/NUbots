@@ -145,6 +145,7 @@ namespace utility::onnx {
 
     std::size_t ONNXRuntime::output_size() const {
         return impl->output_count;
+    }
 
     std::optional<std::string> ONNXRuntime::metadata(const std::string& key) const {
         Ort::AllocatorWithDefaultOptions allocator;

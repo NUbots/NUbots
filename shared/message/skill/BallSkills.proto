@@ -22,32 +22,44 @@
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
-
 syntax = "proto3";
 
 package message.skill;
 
 import "Vector.proto";
 
-/// Runs one of the mjlab K1 ball-skill policies. The provider is skill::RLSkills, which also runs the walk policy, so
-/// the observation history carries across a switch between skills (see module/skill/RLSkills/README.md).
-message BallSkill {
-    enum Type {
-        /// Trap a pass rolling in and hold the ball at the feet. The velocity is ignored (trained with zero).
-        RECEIVE = 0;
-        /// Dribble the ball at the commanded ball velocity, 0.4 to 1.8 m/s, or zero to hold it
-        DRIBBLE = 1;
-        /// Ground kick with the commanded ball exit velocity, 2 to 7 m/s. Hold the command until the ball has gone.
-        KICK = 2;
-        /// Air shot with the commanded ground part of the exit velocity, as KICK. The ball rises at about 30 degrees.
-        KICK_AIR = 3;
-        /// Directional first touch of a pass rolling in, sending the ball off at the commanded velocity, 0.5 to 1.2 m/s
-        FIRST_TOUCH = 4;
-        /// First-time pass of a pass rolling in, at the commanded velocity, 2 to 4 m/s
-        FIRST_PASS = 5;
-    }
-    /// Which policy to run
-    Type type = 1;
-    /// Commanded ball velocity in the robot's yaw frame (x forward, y left, rotated by the robot's heading only), m/s
-    vec2 velocity = 2;
+// Tasks to play the ball. Every velocity is the ball's (m/s), in the robot's yaw frame: x forward and y left, turned by
+// the robot's heading only.
+
+/// Trap a pass rolling in and hold the ball at the feet
+message Receive {}
+
+/// Dribble the ball
+message Dribble {
+    /// Velocity to move the ball at, or zero to hold it
+    vec2 velocity = 1;
+}
+
+/// Kick the ball along the ground. Keep the Task until the ball has gone.
+message GroundKick {
+    /// Velocity the ball leaves at
+    vec2 velocity = 1;
+}
+
+/// Kick the ball into the air. Keep the Task until the ball has gone.
+message AirKick {
+    /// Velocity along the ground the ball leaves at
+    vec2 velocity = 1;
+}
+
+/// Send a pass rolling in off in a new direction, to keep it close
+message FirstTouch {
+    /// Velocity the ball leaves at
+    vec2 velocity = 1;
+}
+
+/// Pass on a pass rolling in without stopping it
+message FirstPass {
+    /// Velocity the ball leaves at
+    vec2 velocity = 1;
 }

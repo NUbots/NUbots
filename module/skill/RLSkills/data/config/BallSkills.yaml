@@ -1,9 +1,7 @@
-# The mjlab K1 ball-skill policies (mjlab brooker/jogaMIT, policies/CONTROLLER_INTERFACE.md), run by skill::RLSkills for
-# the skill::BallSkill task. Each ONNX takes [1, 234] (seven terms over the last three steps, oldest first), or [1, 246]
-# with the ball's path over the last 1.2 s after them (BallTrack in ball_skill.hpp), and gives [1, 22] actions. Joint
-# order, default pose, action scale and gains are read from each file's metadata.
+# Controls the minimum log level that NUClear log will display
+log_level: INFO
 
-# ONNX file per skill, relative to the binary's directory. Leave one empty to not load it.
+# ONNX file for each skill, relative to the binary's directory. A skill left out does not run.
 models:
   receive: ball_skills/receive.onnx # k1_receive_walk_v22 model_39500
   dribble: ball_skills/dribble.onnx # k1_dribble_v30_real model_42598
@@ -12,13 +10,8 @@ models:
   first_touch: ball_skills/first_touch.onnx # k1_first_touch_v6_pam model_27798
   first_pass: ball_skills/first_pass.onnx # k1_first_touch_pass_v21_real model_39500
 
-# Inference device: cpu, or gpu for TensorRT with a CPU fallback. The networks are small.
+# Inference device: cpu, or gpu for TensorRT. The networks are small.
 device: cpu
-
-# Gains used only if a file's metadata gains are placeholders (kp 1, kd 0, from the exporter before its fix):
-# the real robot's gains the 2026-11-20 set was trained with. JointIndexK1 order.
-fallback_kp: [4, 4, 10, 10, 10, 10, 10, 10, 10, 10, 80, 80, 80, 80, 50, 50, 80, 80, 80, 80, 50, 50]
-fallback_kd: [0.25, 0.25, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 2, 2, 4, 4, 4, 4, 2, 2]
 
 ball:
   # Where the ball observation comes from:
@@ -40,23 +33,24 @@ ball:
 # cut to a symmetric field of view and a range. The camera's mounting (Hpc) comes from Sensors.yaml.
 camera:
   offset: [0.06, 0.0, 0.07] # m, in the head pitch link frame, as trained
-  hfov_deg: 106.2 # the K1 head camera's calibration, 544 x 448
-  vfov_deg: 95.0
+  hfov: 106.2 * pi / 180 # the K1 head camera's calibration, 544 x 448
+  vfov: 95.0 * pi / 180
   range: 9.0 # m: the receive and first-touch policies were trained to 9 m
 
-# Commands are clamped to the trained ranges (CONTROLLER_INTERFACE.md section 2)
+# Commands are clamped to the ranges the policies were trained on
 limits:
   dribble: [0.4, 1.8] # m/s, or (0, 0) to hold: a command under half the minimum is a hold
   kick: [2.0, 7.0] # m/s
-  kick_angle_deg: 135 # off the heading
-  shot_speed: 4.5 # m/s, above which kicks are kept within shot_angle_deg
-  shot_angle_deg: 45
+  kick_angle: 135 * pi / 180 # off the heading
+  shot_speed: 4.5 # m/s, above which kicks are kept within shot_angle
+  shot_angle: 45 * pi / 180
   first_touch: [0.5, 1.2] # m/s
   first_pass: [2.0, 4.0] # m/s
 
 # Head joint speed limit (rad/s). The ground kick exceeds the head motor's 7.85 rad/s rating in about 20% of kicks.
 head_rate_limit: 7.85
 
-# How recent (s) the walk's last joint targets must be for a ball skill to continue from them, and the other way
-# round, rather than blending in from the measured pose
+# Time (s) to blend in from the measured pose for a skill that does not take over from another
+handoff_blend: 0.3
+# How recent (s) the last servo command must be for a skill to continue from it instead of blending in
 handover_window: 0.1

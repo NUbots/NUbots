@@ -25,25 +25,5 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ]]
 
-# The walk's config and policy live in skill::Walk. If that module is in the build it copies them itself, and copying
-# them here as well would give two rules for one file.
-set(walk_data_files "")
-if(NOT "skill::Walk" IN_LIST NUCLEAR_MODULES)
-  set(walk_data_dir "${PROJECT_SOURCE_DIR}/${NUCLEAR_MODULE_DIR}/skill/Walk/data")
-  file(
-    GLOB_RECURSE files
-    RELATIVE "${walk_data_dir}"
-    "${walk_data_dir}/*"
-  )
-  foreach(file ${files})
-    get_filename_component(folder "${file}" DIRECTORY)
-    if(folder)
-      list(APPEND walk_data_files "${walk_data_dir}/${file}:${folder}")
-    else()
-      list(APPEND walk_data_files "${walk_data_dir}/${file}")
-    endif()
-  endforeach()
-endif()
-
 # Build our NUClear module
-nuclear_module(DATA_FILES ${walk_data_files})
+nuclear_module()

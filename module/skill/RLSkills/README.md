@@ -2,70 +2,64 @@
 
 ## Description
 
-Runs the mjlab K1 policies at 50 Hz and emits the resulting joint position targets as a Director-arbitrated
-`message::actuation::Servos` subtask, which `platform::Booster::HardwareIO` forwards to the Booster SDK
-`rt/joint_ctrl` topic (honoured only in CUSTOM mode):
+Plays the ball with mjlab K1 policies at 50 Hz. There are six skills: receive, dribble, ground kick, air kick,
+directional first touch and first-time pass. Each is its own Task with its own Provider, and emits the resulting joint
+position targets as a `message::actuation::Servos` subtask.
 
-- the velocity-tracking walk, for the `message::skill::Walk` task, exactly as [`skill::Walk`](../Walk/README.md) runs it
-- the six ball skills from mjlab's `brooker/jogaMIT` branch (receive, dribble, ground kick, air shot, directional first
-  touch, first-time pass), for the `message::skill::BallSkill` task. See [Ball skills](#ball-skills).
-
-Both run in the one reactor, so a switch between the walk and a ball skill continues from the joint targets last sent,
-and a switch between ball skills keeps their shared observation history, as mjlab's controller interface asks.
-
-The walk itself is `utility::skill::WalkReactor`, the base class this module shares with `skill::Walk`. Its settings and
-policy are `skill::Walk`'s `Walk.yaml` and `k1_walk_mjlab.onnx`, which the build copies in for this module too, so there
-is one copy to retune.
+The skills share a module because they share what they observe. Each was trained to take over from another with the last
+three steps and the last action still in its observation, so that is kept here from one skill to the next.
 
 ## Usage
 
-Include this module in a role with `actuation::Servos`, **instead of** `skill::Walk`, `skill::BoosterWalk` or
-`skill::SimK1Walk`: they all provide `message::skill::Walk`. A role that only walks can use `skill::Walk`.
+Include this module in a role and emit the Task of the skill to run:
 
-Emit a `message::skill::Walk` Task, or a `message::skill::BallSkill` Task to run a ball skill. Emit only one of the two
-at a time (remove the other with a null task), as both drive the servos.
+```cpp
+emit<Task>(std::make_unique<message::skill::Dribble>(Eigen::Vector2d(0.8, 0.0)));
+```
+
+The Director decides which skill runs. Every skill `Needs` the servos, so only one that is given them steps, and a walk or
+get-up that needs them too stops or waits by priority. To go from one skill to another, emit the new Task in place of the
+old one.
+
+Keep a kick's Task until the ball has gone. For the first touch and first-time pass, the direction must be within 90° of
+the direction the pass came from, which the caller has to keep to.
 
 ## Consumes
 
-- `message::skill::Walk` Task with the target velocity
-- `message::skill::BallSkill` Task with the skill and its ball velocity command
-- `message::vision::Balls` for the ball skills' ball observation, or `message::localisation::Ball` while
-  `message::localisation::GroundTruthMode` says it is NUSim's ground truth (`BallSkills.yaml` `ball.source`)
-- `Sensors.yaml`'s `Hpc`, the camera's mounting on the head, to put the ball in the policies' camera frame
+- `message::skill::Receive`, `Dribble`, `GroundKick`, `AirKick`, `FirstTouch` and `FirstPass` Tasks, all but the first
+  with a ball velocity
+- `message::vision::Balls` for the ball observation, or `message::localisation::Ball` while
+  `message::localisation::GroundTruthMode` says it is a simulator's ground truth (`ball.source`)
 - `message::input::Sensors` for joint feedback, gyro and the torso attitude (`Htw`)
-- `message::behaviour::state::Stability`, ticks are skipped while FALLEN, when the get-up skill owns the servos
-- `message::booster::BoosterHeadRot` for the head targets (unless `head.policy_controlled`)
-- `message::booster::BoosterModeState` (optional) to request CUSTOM mode until the robot is in it
+- `message::behaviour::state::Stability`, steps are skipped while FALLEN
+- `message::platform::JointLimits` the ranges the joint targets are kept in. No skill runs until it has them
+- `message::booster::BoosterLowCmd` (optional) the last servo command, which a skill continues from
+- `Sensors.yaml`'s `Hpc`, the camera's mounting on the head, to put the ball in the policies' camera frame
 
 ## Emits
 
 - `message::actuation::Servos` Task (22 motors, SDK `JointIndexK1` serial order)
-- `message::booster::BoosterMode` (CUSTOM) when the walk task starts
-- `message::behaviour::state::WalkState`
 
 ## Dependencies
 
 - Director
-- `input::Sensors`
 - ONNX Runtime
-- `skill::Walk`'s data files (not the module)
 
 ## Ball skills
 
 `data/config/BallSkills.yaml` configures them. The ONNX files are in `data/ball_skills/`, copied from mjlab's
 `policies/`, the `model_<n>.onnx` of each with the real robot's gains in its metadata:
 
-| `BallSkill::Type` | File               | mjlab folder / checkpoint                      | Command (m/s, robot yaw frame)                      |
-| ----------------- | ------------------ | ---------------------------------------------- | --------------------------------------------------- |
-| `RECEIVE`         | `receive.onnx`     | `k1_receive_walk_v22` / `model_39500`          | ignored, always `(0, 0)`                            |
-| `DRIBBLE`         | `dribble.onnx`     | `k1_dribble_v30_real` / `model_42598`          | ball velocity, 0.4 to 1.8, or `(0, 0)` to hold      |
-| `KICK`            | `kick.onnx`        | `k1_kick_v14_real` / `model_43000`             | ball exit velocity, 2 to 7, within 135° (45° > 4.5) |
-| `KICK_AIR`        | `kick_air.onnx`    | `k1_kick_air_v8_pam` / `model_44091`           | as `KICK`, ground part; the ball rises at 30°       |
-| `FIRST_TOUCH`     | `first_touch.onnx` | `k1_first_touch_v6_pam` / `model_27798`        | ball velocity off the touch, 0.5 to 1.2             |
-| `FIRST_PASS`      | `first_pass.onnx`  | `k1_first_touch_pass_v21_real` / `model_39500` | ball velocity off the touch, 2 to 4                 |
+| Task         | File               | mjlab folder / checkpoint                      | Command (m/s, robot yaw frame)                      |
+| ------------ | ------------------ | ---------------------------------------------- | --------------------------------------------------- |
+| `Receive`    | `receive.onnx`     | `k1_receive_walk_v22` / `model_39500`          | ignored, always `(0, 0)`                            |
+| `Dribble`    | `dribble.onnx`     | `k1_dribble_v30_real` / `model_42598`          | ball velocity, 0.4 to 1.8, or `(0, 0)` to hold      |
+| `GroundKick` | `kick.onnx`        | `k1_kick_v14_real` / `model_43000`             | ball exit velocity, 2 to 7, within 135° (45° > 4.5) |
+| `AirKick`    | `kick_air.onnx`    | `k1_kick_air_v8_pam` / `model_44091`           | as `GroundKick`, ground part; the ball rises at 30° |
+| `FirstTouch` | `first_touch.onnx` | `k1_first_touch_v6_pam` / `model_27798`        | ball velocity off the touch, 0.5 to 1.2             |
+| `FirstPass`  | `first_pass.onnx`  | `k1_first_touch_pass_v21_real` / `model_39500` | ball velocity off the touch, 2 to 4                 |
 
-Commands are clamped to these ranges (`limits`). For the first touch and first-time pass the direction must also be
-within 90° of the direction the pass came from, which the caller has to keep to.
+Commands are clamped to these ranges (`limits`).
 
 Receive, dribble, kick and the first-time pass were trained for how the real K1 differs from the simulator: its odometry
 reports x = y = 0 while our policies walk it, its camera is 0.8 to 1.25 times as late as recorded, and balls are sizes 2
@@ -76,7 +70,8 @@ to 5. The air shot and first touch are older and were trained with odometry that
 `obs [1, 234] -> actions [1, 22]`, normaliser in the graph. Receive and the first-time pass take `[1, 246]`: the
 [ball track](#ball-track-12-floats) follows the 234. Which one a file takes is read from the file. Joint order is `JointIndexK1`. Each file's metadata gives
 the joint names (checked against `JointIndexK1`), `default_joint_pos`, `action_scale`, `joint_stiffness` and
-`joint_damping`, which the module uses as they are (placeholder gains, kp 1 / kd 0, fall back to `fallback_kp/kd`).
+`joint_damping`, which the module uses as they are. A file with
+placeholder gains is refused.
 
 ### Ball-skill observation (234 floats)
 
@@ -105,9 +100,8 @@ and inside the symmetric 106.2° × 95° field of view and range. Otherwise the 
 
 - `vision`: the `vision::Balls` detection nearest the camera, its ray put on the ball centre (the plane at the ball's
   radius). Closest to training, which used noisy per-frame detections.
-- `ground_truth`: NUSim's ground truth ball while `input::NUSimGroundTruth` has it on, `vision` otherwise.
-  `localisation::BallLocalisation`'s estimate is never used, as it does not say when its image was taken and has the
-  robot's steps taken out.
+- `ground_truth`: a simulator's ground truth ball while it has it on, `vision` otherwise.
+  A filtered estimate is never used, as it does not say when its image was taken and has the robot's steps taken out.
 
 ### Ball track (12 floats)
 
@@ -115,27 +109,24 @@ Where the ball is and how it moves: a straight line fitted through its sightings
 the last 1.2 s, carried on to now, in the robot's yaw frame. For each: `x, y` (m) and `vx, vy` (m/s), all divided by 3
 and kept within ±4, the number of sightings / 10, and the age of the newest (s). It keeps the last 24 sightings, leaves
 out those the ball could not have come from at 6 m/s, and starts again if the robot's heading jumps. The numbers match
-mjlab's `mdp.ball_track`, which `tests/BallSkill.cpp` checks.
+mjlab's `mdp.ball_track`, which `tests/BallTrack.cpp` checks.
 
 ### Ball-skill action
 
-`q = clamp(default_joint_pos + action_scale * action, joint_lower, joint_upper)` with the file's gains, the raw action
-kept within ±30 as in training. The policy
+`q = clamp(default_joint_pos + action_scale * action, lower, upper)` with the file's gains, the raw action
+kept within ±30 as in training, and `JointLimits`' range for each joint. The policy
 drives the head (it was trained looking for the ball), rate limited to `head_rate_limit`. A ball skill that does not
-follow the walk blends in from the measured pose over `handoff_blend`.
+follow another blends in from the measured pose over `handoff_blend`.
 
 ### Hand-overs
 
-Within `handover_window` of the other policy's last targets, the walk and the ball skills continue from them with no
-blend: the new policy's previous action is `(last target - its default) / its scale`, and the ball skills' history
-starts from the current step (mjlab `CONTROLLER_INTERFACE.md` section 4). Switching between ball skills (changing the
-task's type, or another task taking over within the window, such as from the dribble planner's to a kick) keeps the
-history and the previous action. The trained and tested hand-overs are walk → receive /
+Within `handover_window` of the last servo command, a skill continues from it with no blend: its previous action is
+`(last joint position - default_joint_pos) / action_scale`, and the history starts from the current step. Going from one ball
+skill to another within the window keeps the history and the previous action. The trained and tested hand-overs are walk → receive /
 first touch / first-time pass, receive → dribble (ball still, within 0.2 m), walk → dribble (ball still, 0.45 to 1.1 m ahead), dribble → kick / air shot, and standing
 → kick. After a kick the robot stands and does not chase the ball.
 
 ## Logging
 
-`log_level` in `Walk.yaml` covers the whole module. The walk logs as `skill::Walk`'s README describes. For the ball
-skills, `DEBUG` logs the skill, command and ball observation once a second, and `TRACE` logs every tick as
-`BALLOBS <tick> <skill> t=<s>` followed by the network input.
+`DEBUG` logs the skill, command and ball observation once a second, and `TRACE` logs every step as
+`BALLOBS <step> <skill> t=<s>` followed by the network input.
