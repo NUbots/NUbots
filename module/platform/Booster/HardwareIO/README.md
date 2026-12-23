@@ -20,7 +20,6 @@ This module is built when the subcontroller CMake flag is set to `Booster`. Usin
 - `message::booster::BoosterGetUp` to trigger the get-up routine.
 - `message::booster::BoosterMode` to change the robot's motion mode.
 - `message::actuation::ServoTarget` requesting a single servo command be performed when in CUSTOM mode.
-- `message::localisation::ResetFieldLocalisation` to reset the robot's odometry.
 
 ## Emits
 

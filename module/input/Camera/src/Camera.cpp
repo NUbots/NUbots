@@ -172,7 +172,7 @@ namespace module::input {
 
         // Convert NV12 to RGB3
         if (format == fourcc("NV12")) {
-            const std::size_t expected = std::size_t(width) * height * 3 / 2;
+            const std::size_t expected = static_cast<std::size_t>(width) * height * 3 / 2;
             if (bytes.size() < expected) {
                 log<WARN>(fmt::format("Dropping truncated NV12 frame from '{}': {} bytes, expected {}",
                                       ctx.camera_name,
@@ -182,9 +182,12 @@ namespace module::input {
             }
             // Size the destination first and point a Mat at it, so cvtColor writes the converted
             // pixels straight into the message
-            out->data.resize(std::size_t(width) * height * 3);
-            const cv::Mat nv12(int(height * 3 / 2), int(width), CV_8UC1, const_cast<uint8_t*>(bytes.data()));
-            cv::Mat rgb(int(height), int(width), CV_8UC3, out->data.data());
+            out->data.resize(static_cast<std::size_t>(width) * height * 3);
+            const cv::Mat nv12(static_cast<int>(height * 3 / 2),
+                               static_cast<int>(width),
+                               CV_8UC1,
+                               const_cast<uint8_t*>(bytes.data()));
+            cv::Mat rgb(static_cast<int>(height), static_cast<int>(width), CV_8UC3, out->data.data());
             cv::cvtColor(nv12, rgb, cv::COLOR_YUV2RGB_NV12);
             format = fourcc("RGB3");
         }

@@ -73,7 +73,7 @@ namespace {
                                                                     0.0,
                                                                     NUClear::message::TimeTravel::Action::RELATIVE));
 
-                events.push_back("emitting task");
+                events.emplace_back("emitting task");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
 

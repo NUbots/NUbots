@@ -43,35 +43,35 @@ namespace {
     public:
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
-            a_handle = on<Provide<SimpleTask>>().then([this] {  //
-                events.push_back("version a");
+            a_handle = on<Provide<SimpleTask>>().then([] {  //
+                events.emplace_back("version a");
             });
 
-            on<Provide<SimpleTask>>().then([this] {  //
-                events.push_back("version b");
+            on<Provide<SimpleTask>>().then([] {  //
+                events.emplace_back("version b");
             });
 
             /**************
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting task 1");
+                events.emplace_back("emitting task 1");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
-                events.push_back("disabling a");
+                events.emplace_back("disabling a");
                 a_handle.disable();
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
-                events.push_back("emitting task 2");
+                events.emplace_back("emitting task 2");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
             on<Trigger<Step<4>>, Priority::LOW>().then([this] {
-                events.push_back("enabling a");
+                events.emplace_back("enabling a");
                 a_handle.enable();
             });
             on<Trigger<Step<5>>, Priority::LOW>().then([this] {
-                events.push_back("emitting task 3");
+                events.emplace_back("emitting task 3");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
         }

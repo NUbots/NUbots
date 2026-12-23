@@ -63,11 +63,11 @@ namespace {
                 if (!executed) {
                     // Task has been executed!
                     executed = true;
-                    events.push_back("simple task executed");
+                    events.emplace_back("simple task executed");
                     emit<Task>(std::make_unique<SubTask>("simple task"));
                 }
                 else {
-                    events.push_back("simple task reexecuted");
+                    events.emplace_back("simple task reexecuted");
                     emit<Task>(std::make_unique<Done>());
                 }
             });
@@ -76,19 +76,19 @@ namespace {
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting finished with false");
+                events.emplace_back("emitting finished with false");
                 emit(std::make_unique<Finished>(false));
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
-                events.push_back("emitting root subtask");
+                events.emplace_back("emitting root subtask");
                 emit<Task>(std::make_unique<SubTask>("root"), 20);
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
-                events.push_back("emitting simple task");
+                events.emplace_back("emitting simple task");
                 emit<Task>(std::make_unique<SimpleTask>(), 10);
             });
             on<Trigger<Step<4>>, Priority::LOW>().then([this] {
-                events.push_back("emitting finished with true");
+                events.emplace_back("emitting finished with true");
                 emit(std::make_unique<Finished>(true));
             });
         }
