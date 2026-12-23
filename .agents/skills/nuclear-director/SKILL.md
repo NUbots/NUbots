@@ -89,7 +89,8 @@ can run on assignment and on fresh input while active. `With<T>` alone never sch
 
 ## Verify the change
 
-Use the [test recipe](../nubots-testing/SKILL.md). Exercise grant, replacement, preemption, release and resumption.
+Use the [test recipe](../write-cpp-test/SKILL.md) and [run the cases](../run-tests/SKILL.md).
+Exercise grant, replacement, preemption, release and resumption.
 For runtime diagnosis, inspect [DirectorState](../../../shared/message/behaviour/Director.proto) in NUsight.
 Check [NetworkForwarder](../../../module/network/NetworkForwarder/data/config/NetworkForwarder.yaml) for the active role.
 

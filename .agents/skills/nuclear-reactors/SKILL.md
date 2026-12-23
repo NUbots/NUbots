@@ -1,6 +1,6 @@
 ---
 name: nuclear-reactors
-description: Write or debug NUbots NUClear reactions, message flow, scheduling and YAML overrides. Use for missing callbacks, stale inputs, races or a new module.
+description: Write or debug NUbots NUClear reactions, message flow, scheduling and YAML overrides. Use for missing callbacks, stale inputs, races or configuration reloads.
 ---
 
 # NUClear reactors
@@ -22,16 +22,8 @@ Read [NUbook on NUClear](https://nubook.nubots.net/system/foundations/nuclear/).
   serialises reactions using that group. External SDK threads need their own synchronisation.
 - `Priority::HIGH` affects NUClear scheduling. Director task priority is a separate decision.
 
-## Add or change a module
-
-`./b module generate planning/Example --director` creates a `BehaviourReactor` and configuration callback.
-Add the provider and tests yourself. Omit `--director` for an ordinary reactor. Install the module in the intended
-role and rerun configuration after changing the file list. Check the [generator](../../../tools/module/generate.py)
-and [module layout](../../../nuclear/README.md).
-
-Edit shared protobuf definitions under [shared/message](../../../shared/message). Check consumers, including NUsight
-and recordings, before changing field semantics. Preserve existing field numbers. The build generates C++ bindings.
-Use `./b build -m` only for a deliberate full message rebuild. See [NUsight](../../../nusight2/CLAUDE.md) for TypeScript.
+For new components, see [module scaffolding](../add-nuclear-module/SKILL.md) and
+[message definitions](../add-message/SKILL.md).
 
 ## Resolve the actual configuration
 

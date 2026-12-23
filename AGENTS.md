@@ -26,19 +26,22 @@ templates. Confirm ownership in the providers and role.
 
 ## Engineering guides
 
-Open the relevant guide when working in these subsystems. The skills are ordinary Markdown files.
+Use the guide for the task at hand. Each link opens a standalone skill or local reference.
 
-- [Director](.agents/skills/nuclear-director/SKILL.md) compares task ownership, priorities, provider lifetimes and cancellation.
-- [NUClear reactors](.agents/skills/nuclear-reactors/SKILL.md) covers triggers, cached data, concurrency, messages and configuration.
-- [Build and tests](.agents/skills/nubots-testing/SKILL.md) gives focused build commands and a Director test recipe.
-- [NUsight](nusight2/CLAUDE.md) covers the TypeScript client, server and generated protobuf bindings.
+- **Behaviour and events** — [Director ownership and priorities](.agents/skills/nuclear-director/SKILL.md),
+  [NUClear reactions and configuration](.agents/skills/nuclear-reactors/SKILL.md).
+- **New components** — [Add a module](.agents/skills/add-nuclear-module/SKILL.md),
+  [add or evolve a message](.agents/skills/add-message/SKILL.md).
+- **Code conventions** — [C++](.agents/skills/cpp-style/SKILL.md), [Python and `./b` tools](.agents/skills/python-style/SKILL.md).
+- **Build and verify** — [Build and run a role](.agents/skills/build-run/SKILL.md),
+  [write a C++ test](.agents/skills/write-cpp-test/SKILL.md), [run tests](.agents/skills/run-tests/SKILL.md).
+- **Investigate** — [Inspect and replay NBS recordings](.agents/skills/nbs/SKILL.md),
+  [NUsight client, server and generated bindings](nusight2/CLAUDE.md).
 
 ## Working conventions
 
 - Use [`./b`](README.md) from the repository root. Most commands run inside Docker. Check the active target
   before configuring. Worktrees can share the same [build volume](tools/utility/dockerise/run.py).
-- For a quick check, `./b build -j4` builds configured targets, `./b tests list` shows registered suites and
-  `./b format --check --verbose` checks formatting. See the test guide for prerequisites and narrower checks.
 - Reuse existing tasks, [messages](shared/message), [utilities](shared/utility) and [extensions](shared/extension).
   Follow each module's `README.md`, then check its `src/` and `data/config/` for differences.
 - Keep changes focused. Update examples alongside changes to the contracts they demonstrate. Use Australian
