@@ -42,7 +42,9 @@ nuclear_role(
   skill::SimK1GetUp # ONNX get-up inference -> LowCmd
   skill::Look
   # Planners
-  planning::PlanWalkPath
+  planning::PlanWalkPath # WalkTo, TurnOnSpot, PivotAroundPoint and Adjust
+  planning::MPCWalkPath # Also provides WalkTo: put it before PlanWalkPath to have the Director use it instead
+  planning::MPCDribblePath # DribbleTo: dribble paths the dribble policy can hold
   planning::PlanLook
   # planning::PlanKick # KickTo -> Kick: needs a Kick provider in the role (VisualKick); unused with PlayBall
   planning::GetUpPlanner
