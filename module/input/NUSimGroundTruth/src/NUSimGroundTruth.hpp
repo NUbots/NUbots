@@ -45,6 +45,8 @@ namespace module::input {
             double world_to_field_yaw = 0.0;
             double timeout            = 0.5;
             double warning_period     = 5.0;
+            /// @brief Log the true robot and ball as GTPROBE lines at 10 Hz
+            bool log_probe = false;
         } cfg;
 
         /// @brief Tracks whether one of the ground truth topics is arriving, so dropouts are reported once when they
@@ -90,6 +92,9 @@ namespace module::input {
 
         /// @brief Channel for sending ball commands to NUSim
         booster::robot::ChannelPtr<nav_msgs::msg::Odometry> ball_command_channel{};
+
+        /// @brief Counts ground truth updates, to log every fifth as a GTPROBE line
+        int probe_tick = 0;
 
         /// @brief Whether ground truth is currently replacing vision + localisation
         bool active = false;

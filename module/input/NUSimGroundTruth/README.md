@@ -31,6 +31,7 @@ Use this module in `roles/nusim/*` only.
 - `timeout`: ground truth older than this (in seconds) is treated as missing
 - `warning_period`: how often (in seconds) the missing ground truth warning repeats, and how long after startup ground
   truth that has never arrived is first reported
+- `log_probe`: log the true robot and ball positions as `GTPROBE` lines at 10 Hz, for analysing a run
 
 ## Consumes
 
@@ -44,6 +45,8 @@ Use this module in `roles/nusim/*` only.
 - `message::localisation::RobotPoseGroundTruth` the ground truth transform from torso {t} to field {f} space
 - `message::localisation::Field` the ground truth transform from world {w} to field {f} space
 - `message::localisation::Ball` the ground truth ball position and velocity in world {w} space
+- `utility::nusim::GroundTruthState` the true robot and ball in NUSim's world frame whenever both are arriving, for
+  benchmarks and recorders
 
 ## Dependencies
 

@@ -28,6 +28,7 @@
 
 #include <chrono>
 #include <cmath>
+#include <fmt/format.h>
 
 #include "extension/BoosterTopic.hpp"
 #include "extension/Configuration.hpp"
@@ -38,6 +39,7 @@
 #include "message/localisation/GroundTruthMode.hpp"
 #include "message/platform/NUSimBallCommand.hpp"
 
+#include "utility/nusim/ground_truth.hpp"
 #include "utility/platform/Booster/channel_factory.hpp"
 
 namespace module::input {
@@ -63,6 +65,7 @@ namespace module::input {
             cfg.world_to_field_yaw = config["world_to_field_yaw"].as<double>();
             cfg.timeout            = config["timeout"].as<double>();
             cfg.warning_period     = config["warning_period"].as<double>();
+            cfg.log_probe          = config["log_probe"].as<bool>();
         });
 
         on<BoosterTopic<Odometry>>(ROBOT_TOPIC).then("Robot Ground Truth", [this](const Odometry& odometry) {
@@ -165,6 +168,29 @@ namespace module::input {
                 const auto timeout     = std::chrono::duration<double>(cfg.timeout);
                 const bool robot_fresh = now - robot_received < timeout;
                 const bool ball_fresh  = now - ball_received < timeout;
+
+                // True robot and ball for benchmarks, simulator world frame
+                if (robot_fresh && ball_fresh) {
+                    auto state  = std::make_unique<utility::nusim::GroundTruthState>();
+                    state->Hst  = torso;
+                    state->rBSs = ball_position;
+                    state->vBs  = ball_velocity;
+                    state->time = NUClear::clock::now();
+                    emit(state);
+                }
+                if (cfg.log_probe && robot_fresh && ball_fresh && probe_tick++ % 5 == 0) {
+                    const Eigen::Vector3d rel = torso.linear().transpose() * (ball_position - torso.translation());
+                    log<INFO>(
+                        fmt::format("GTPROBE robot=({:.3f},{:.3f},{:.3f}) ball=({:.3f},{:.3f}) "
+                                    "ball_in_robot=({:.3f},{:.3f})",
+                                    torso.translation().x(),
+                                    torso.translation().y(),
+                                    torso.translation().z(),
+                                    ball_position.x(),
+                                    ball_position.y(),
+                                    rel.x(),
+                                    rel.y()));
+                }
 
                 if (cfg.ground_truth) {
                     check_feed(robot_feed,
