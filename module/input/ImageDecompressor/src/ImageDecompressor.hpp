@@ -63,7 +63,7 @@ namespace module::input {
         struct {
             /// The decompressor factories that will be used to create a decompression context
             std::vector<std::pair<std::shared_ptr<decompressor::DecompressorFactory>, int>> factories;
-        } config;
+        } cfg;
 
         /// The decompressors that are available for use
         std::mutex decompressor_mutex;
