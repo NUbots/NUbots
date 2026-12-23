@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2026 NUbots
+ * Copyright (c) 2023 NUbots
  *
  * This file is part of the NUbots codebase.
  * See https://github.com/NUbots/NUbots for further info.
@@ -40,8 +40,7 @@
 namespace module::skill {
 
     /// Runs the mujoco_playground K1Getup fall-recovery policy (72-obs / 22-action ONNX)
-    /// at 50 Hz and streams joint targets to the platform as BoosterLowCmd, the same
-    /// low-level path skill::SimK1Walk uses. NUSim's counterpart to skill::GetUp, whose
+    /// at 50 Hz and emits its joint targets as a Body task. NUSim's counterpart to skill::GetUp, whose
     /// GetUpWithMode() RPC NUSim ignores. Unlike the walk policy, actions are offsets on the
     /// *current* joint configuration (the Go1Getup convention the task was trained with), and
     /// the policy owns the head.

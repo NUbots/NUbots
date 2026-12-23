@@ -33,23 +33,23 @@
 
 #include "extension/Configuration.hpp"
 
-#include "message/actuation/Servos.hpp"
+#include "message/actuation/Limbs.hpp"
 #include "message/behaviour/state/Stability.hpp"
-#include "message/booster/BoosterLowCmd.hpp"
 #include "message/booster/BoosterMode.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/platform/RawSensors.hpp"
 #include "message/skill/Kick.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/math/euler.hpp"
 
 namespace module::skill {
 
     using extension::Configuration;
 
+    using message::actuation::Body;
     using message::behaviour::state::Stability;
-    using message::booster::BoosterLowCmd;
     using message::booster::BoosterMode;
     using message::booster::K1Mode;
     using message::input::Sensors;
@@ -269,19 +269,10 @@ namespace module::skill {
                     std::chrono::duration_cast<std::chrono::duration<double>>(NUClear::clock::now() - kick_since)
                         .count();
                 const double alpha = cfg.handoff_blend > 0.0 ? std::min(1.0, blend_age / cfg.handoff_blend) : 1.0;
-                auto low           = std::make_unique<BoosterLowCmd>();
-                low->cmd_type      = BoosterLowCmd::CmdType::SERIAL;
-                low->motor_cmd.resize(JOINT_COUNT);
+                std::array<double, JOINT_COUNT> cmd_q{};
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    auto& motor         = low->motor_cmd[j];
-                    motor.mode          = 1;
                     const double target = cfg.default_pose[j] + cfg.action_scale_joint[j] * last_action[j];
-                    motor.q      = static_cast<float>((1.0 - alpha) * servos[j]->present_position + alpha * target);
-                    motor.dq     = 0.0f;
-                    motor.tau    = 0.0f;
-                    motor.kp     = static_cast<float>(cfg.kp[j]);
-                    motor.kd     = static_cast<float>(cfg.kd[j]);
-                    motor.weight = 0.0f;
+                    cmd_q[j]            = (1.0 - alpha) * servos[j]->present_position + alpha * target;
                 }
                 // --- completion: run the policy for a fixed window then hand back ---
                 const auto now = NUClear::clock::now();
@@ -292,13 +283,11 @@ namespace module::skill {
                     return;
                 }
 
-                // Emit the command as a Director-arbitrated Servos subtask (not a raw
-                // BoosterLowCmd), so the Director owns the low-level channel: kick subsumes
-                // walk, get-up subsumes kick, by task priority. The subtask keeps the Kick
-                // task alive, so no Continue is needed.
-                auto k1_servos     = std::make_unique<message::actuation::Servos>();
-                k1_servos->command = *low;
-                emit<Task>(std::move(k1_servos));
+                // Command the whole body. Todo: train a policy that does not move the head, so the kick can be done
+                // independently of the head.
+                auto body = std::make_unique<Body>();
+                utility::actuation::k1::fill_group(*body, now, cmd_q, cfg.kp, cfg.kd, [](auto) { return true; });
+                emit<Task>(std::move(body));
             });
     }
 

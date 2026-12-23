@@ -31,21 +31,21 @@
 
 #include "extension/Configuration.hpp"
 
-#include "message/actuation/Servos.hpp"
+#include "message/actuation/Limbs.hpp"
 #include "message/behaviour/state/Stability.hpp"
-#include "message/booster/BoosterLowCmd.hpp"
 #include "message/booster/BoosterMode.hpp"
 #include "message/platform/RawSensors.hpp"
 #include "message/skill/GetUp.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/math/euler.hpp"
 
 namespace module::skill {
 
     using extension::Configuration;
 
+    using message::actuation::Body;
     using message::behaviour::state::Stability;
-    using message::booster::BoosterLowCmd;
     using message::booster::BoosterMode;
     using message::booster::K1Mode;
     using message::platform::RawSensors;
@@ -185,20 +185,10 @@ namespace module::skill {
                 }
                 std::copy(action.begin(), action.end(), last_action.begin());
 
-                // --- action -> low-level joint command: offsets on the CURRENT pose ---
-                auto low      = std::make_unique<BoosterLowCmd>();
-                low->cmd_type = BoosterLowCmd::CmdType::SERIAL;
-                low->motor_cmd.resize(JOINT_COUNT);
+                // --- action -> joint targets: offsets on the CURRENT pose ---
+                std::array<double, JOINT_COUNT> cmd_q{};
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    auto& motor = low->motor_cmd[j];
-                    motor.mode  = 1;
-                    motor.q =
-                        static_cast<float>(servos[j]->present_position + cfg.action_scale_joint[j] * last_action[j]);
-                    motor.dq     = 0.0f;
-                    motor.tau    = 0.0f;
-                    motor.kp     = static_cast<float>(cfg.kp[j]);
-                    motor.kd     = static_cast<float>(cfg.kd[j]);
-                    motor.weight = 0.0f;
+                    cmd_q[j] = servos[j]->present_position + cfg.action_scale_joint[j] * last_action[j];
                 }
                 // --- completion: upright attitude AND knees near extension, sustained ---
                 // Attitude alone fires mid-rise (torso is vertical while still deep in a
@@ -213,7 +203,7 @@ namespace module::skill {
                 const bool settled = raw.gyroscope.norm() < cfg.settled_gyro;
                 const bool upright = knees_extended && settled && std::abs(raw.imu_rpy.x()) < cfg.upright_angle
                                      && std::abs(raw.imu_rpy.y()) < cfg.upright_angle;
-                const auto now = NUClear::clock::now();
+                const auto now     = NUClear::clock::now();
                 if (upright && !was_upright) {
                     upright_since = now;
                 }
@@ -228,12 +218,10 @@ namespace module::skill {
                     return;
                 }
 
-                // Emit the command as a Director-arbitrated Servos subtask (not a raw
-                // BoosterLowCmd), so get-up owns the low-level channel by priority while it
-                // runs. The subtask keeps the GetUp task alive, so no Continue is needed.
-                auto k1_servos     = std::make_unique<message::actuation::Servos>();
-                k1_servos->command = *low;
-                emit<Task>(std::move(k1_servos));
+                // Request control of the full body
+                auto body = std::make_unique<Body>();
+                utility::actuation::k1::fill_group(*body, now, cmd_q, cfg.kp, cfg.kd, [](auto) { return true; });
+                emit<Task>(std::move(body));
             });
     }
 
