@@ -4,7 +4,7 @@
 
 Plays the ball with mjlab K1 policies at 50 Hz. There are six skills: receive, dribble, ground kick, air kick,
 directional first touch and first-time pass. Each is its own Task with its own Provider, and emits the resulting joint
-position targets as a `message::actuation::Servos` subtask.
+position targets as a `message::actuation::Body` subtask.
 
 The skills share a module because they share what they observe. Each was trained to take over from another with the last
 three steps and the last action still in its observation, so that is kept here from one skill to the next.
@@ -17,8 +17,9 @@ Include this module in a role and emit the Task of the skill to run:
 emit<Task>(std::make_unique<message::skill::Dribble>(Eigen::Vector2d(0.8, 0.0)));
 ```
 
-The Director decides which skill runs. Every skill `Needs` the servos, so only one that is given them steps, and a walk or
-get-up that needs them too stops or waits by priority. To go from one skill to another, emit the new Task in place of the
+The Director decides which skill runs. Every skill `Needs` the whole body, so only one that is given it steps, and a walk or
+get-up that needs part of it stops or waits by priority. That goes for the head too, as the policies look for the ball
+themselves: where a ball skill is requested alongside a look, give it the higher priority, or it cannot run. To go from one skill to another, emit the new Task in place of the
 old one.
 
 Keep a kick's Task until the ball has gone. For the first touch and first-time pass, the direction must be within 90° of
@@ -32,13 +33,13 @@ the direction the pass came from, which the caller has to keep to.
   `message::localisation::GroundTruthMode` says it is a simulator's ground truth (`ball.source`)
 - `message::input::Sensors` for joint feedback, gyro and the torso attitude (`Htw`)
 - `message::behaviour::state::Stability`, steps are skipped while FALLEN
-- `message::platform::JointLimits` the ranges the joint targets are kept in. No skill runs until it has them
-- `message::booster::BoosterLowCmd` (optional) the last servo command, which a skill continues from
+- `message::actuation::ServoTargets` (optional) the servo targets last sent to the robot, which a skill continues from
 - `Sensors.yaml`'s `Hpc`, the camera's mounting on the head, to put the ball in the policies' camera frame
 
 ## Emits
 
-- `message::actuation::Servos` Task (22 motors, SDK `JointIndexK1` serial order)
+- `message::actuation::Body` Task with every joint's target
+- `message::booster::BoosterMode` (CUSTOM) when a skill starts, as the robot only follows servo targets in it
 
 ## Dependencies
 
@@ -113,14 +114,14 @@ mjlab's `mdp.ball_track`, which `tests/BallTrack.cpp` checks.
 
 ### Ball-skill action
 
-`q = clamp(default_joint_pos + action_scale * action, lower, upper)` with the file's gains, the raw action
-kept within ±30 as in training, and `JointLimits`' range for each joint. The policy
+`q = clamp(default_joint_pos + action_scale * action, joint_lower, joint_upper)` with the file's gains, the raw action
+kept within ±30 as in training. The policy
 drives the head (it was trained looking for the ball), rate limited to `head_rate_limit`. A ball skill that does not
 follow another blends in from the measured pose over `handoff_blend`.
 
 ### Hand-overs
 
-Within `handover_window` of the last servo command, a skill continues from it with no blend: its previous action is
+Within `handover_window` of the last servo targets, a skill continues from them with no blend: its previous action is
 `(last joint position - default_joint_pos) / action_scale`, and the history starts from the current step. Going from one ball
 skill to another within the window keeps the history and the previous action. The trained and tested hand-overs are walk → receive /
 first touch / first-time pass, receive → dribble (ball still, within 0.2 m), walk → dribble (ball still, 0.45 to 1.1 m ahead), dribble → kick / air shot, and standing

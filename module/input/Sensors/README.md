@@ -6,7 +6,7 @@ Emits a `message::input::Sensors` message based on input from the K1's odometry 
 
 ## Usage
 
-When installed, it subscribes to the head pose DDS topic at startup and reacts to incoming
+When installed, it subscribes to the head pose DDS topic (`rt/head_pose`) and reacts to incoming
 `message::platform::RawSensors` to build and emit a
 `message::input::Sensors` each tick along with the odometry from the K1. Button edge transitions are also detected and emitted as separate messages.
 
@@ -15,9 +15,6 @@ so `Htw` only jumps then. Mode changes and getups do not re-zero it. Twists
 faster than `odometry_twist_max_speed` are discarded (`vTw` is NaN). A twist faster than `stuck_twist.speed` is
 reported as zero while no leg joint has moved more than `stuck_twist.stationary_joint_range` over
 `stuck_twist.stationary_window`, since the controller's twist can latch a non-zero value while the robot stands.
-
-The head pose reader is also created once at startup; changing `head_pose.topic` in config after that requires a
-restart to take effect.
 
 ## Consumes
 

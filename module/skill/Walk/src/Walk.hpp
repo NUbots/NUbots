@@ -39,13 +39,13 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/onnx/ONNXRuntime.hpp"
-#include "utility/platform/Booster/k1_joints.hpp"
 
 namespace module::skill {
 
     /// @brief Runs an mjlab K1 velocity-tracking walk policy at 50 Hz and emits the joint targets as a
-    /// Director-arbitrated Servos subtask (honoured in CUSTOM mode).
+    /// Director-arbitrated Limbs subtask (followed in CUSTOM mode). The head is left to the look skills.
     ///
     /// The observation contract is configured. One frame is
     ///
@@ -55,8 +55,8 @@ namespace module::skill {
     /// oldest first. Observation normalisation is baked into the graph. See README.md.
     class Walk : public ::extension::behaviour::BehaviourReactor {
     private:
-        /// @brief Number of joints commanded, in the Booster SDK's JointIndexK1 order
-        static constexpr std::size_t JOINT_COUNT = utility::platform::Booster::k1::JOINT_COUNT;
+        /// @brief Number of joints the policy observes, in the Booster SDK's JointIndexK1 order
+        static constexpr std::size_t JOINT_COUNT = utility::actuation::k1::JOINT_COUNT;
         /// @brief Velocity command length: [vx, vy, wz]
         static constexpr std::size_t COMMAND_DIM = 3;
         /// @brief Rate the policy was trained to run at (Hz)
@@ -76,12 +76,8 @@ namespace module::skill {
             std::vector<std::size_t> policy_joints{};
             /// @brief Time to blend from the measured pose into the policy target after a walk starts (s)
             double handoff_blend = 0.0;
-            /// @brief How recent the last servo command must be for the walk to continue from it
+            /// @brief How recent the last servo targets must be for the walk to continue from them
             NUClear::clock::duration handover_window{};
-            /// @brief Head position gain for tracking BoosterHeadRot
-            double head_kp = 0.0;
-            /// @brief Head velocity gain for tracking BoosterHeadRot
-            double head_kd = 0.0;
             /// @brief Velocity command applied while performing an in-walk kick
             Eigen::Vector3d kick_velocity = Eigen::Vector3d::Zero();
             /// @brief How long to drive the kick velocity before reporting the kick as done
@@ -98,6 +94,10 @@ namespace module::skill {
             std::array<double, JOINT_COUNT> action_scale_joint{};
             /// @brief Joint positions the actions are offsets from (rad), in JointIndexK1 order
             std::array<double, JOINT_COUNT> default_pose{};
+            /// @brief Lowest position each joint is sent to (rad), in JointIndexK1 order
+            std::array<double, JOINT_COUNT> joint_lower{};
+            /// @brief Highest position each joint is sent to (rad), in JointIndexK1 order
+            std::array<double, JOINT_COUNT> joint_upper{};
         } cfg;
 
         /// @brief Length of one observation frame
@@ -147,9 +147,6 @@ namespace module::skill {
 
         /// @brief Tick counter, logged with every observation
         std::uint64_t tick = 0;
-
-        /// @brief Latest head target (yaw, pitch) from BoosterHeadRot, within the head's limits
-        Eigen::Vector2d head_target = Eigen::Vector2d::Zero();
 
         /// @brief Time the current in-walk kick started
         NUClear::clock::time_point kick_start_time{};

@@ -33,24 +33,30 @@
 
 #include "extension/Configuration.hpp"
 
-#include "message/actuation/Servos.hpp"
+#include "message/actuation/Limbs.hpp"
 #include "message/behaviour/state/Stability.hpp"
-#include "message/booster/BoosterLowCmd.hpp"
+#include "message/booster/BoosterMode.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/platform/RawSensors.hpp"
 #include "message/skill/Kick.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/math/euler.hpp"
+#include "utility/platform/RawSensors.hpp"
 
 namespace module::skill {
 
     using extension::Configuration;
 
+    using message::actuation::Body;
     using message::behaviour::state::Stability;
-    using message::booster::BoosterLowCmd;
+    using message::booster::BoosterMode;
+    using message::booster::K1Mode;
     using message::input::Sensors;
     using message::platform::RawSensors;
+    using utility::actuation::k1::SDK_ORDER;
+    using utility::platform::get_raw_servo;
     using LocalisationBall = message::localisation::Ball;
     using KickTask         = message::skill::Kick;
 
@@ -139,7 +145,7 @@ namespace module::skill {
 
         on<Start<KickTask>>().then([this]() {
             if (!model_loaded) {
-                log<ERROR>("Kick task started but no kick policy is loaded");
+                log<ERROR>("Kick task started but no kick policy is loaded; staying out of CUSTOM mode");
                 return;
             }
             log<INFO>("Kicking (policy)...");
@@ -149,6 +155,10 @@ namespace module::skill {
             phase        = {0.0, M_PI};
             kick_dir_set = false;
             kick_since   = NUClear::clock::now();
+            // Low-level joint commands are only honoured in CUSTOM mode
+            auto mode  = std::make_unique<BoosterMode>();
+            mode->mode = K1Mode::CUSTOM;
+            emit(std::move(mode));
         });
 
         // 50 Hz inference loop, matching the training control rate (ctrl_dt = 0.02 s)
@@ -158,18 +168,6 @@ namespace module::skill {
                     emit<Task>(std::make_unique<Continue>());
                     return;
                 }
-
-                // Servo feedback in JointIndexK1 order (ankles pre-converted to serial)
-                const RawSensors::Servo* servos[JOINT_COUNT] = {
-                    &raw.servo.head_pan,         &raw.servo.head_tilt,       &raw.servo.l_shoulder_pitch,
-                    &raw.servo.l_shoulder_roll,  &raw.servo.l_elbow,         &raw.servo.l_elbow_yaw,
-                    &raw.servo.r_shoulder_pitch, &raw.servo.r_shoulder_roll, &raw.servo.r_elbow,
-                    &raw.servo.r_elbow_yaw,      &raw.servo.l_hip_pitch,     &raw.servo.l_hip_roll,
-                    &raw.servo.l_hip_yaw,        &raw.servo.l_knee,          &raw.servo.l_ankle_pitch,
-                    &raw.servo.l_ankle_roll,     &raw.servo.r_hip_pitch,     &raw.servo.r_hip_roll,
-                    &raw.servo.r_hip_yaw,        &raw.servo.r_knee,          &raw.servo.r_ankle_pitch,
-                    &raw.servo.r_ankle_roll,
-                };
 
                 // --- observation (v5, 80): gyro(3), gravity(3), kick_dir(2), ball_xy(2),
                 //     phase(4), q-default(22), dq(22), last_action(22) ---
@@ -229,10 +227,11 @@ namespace module::skill {
                 obs[idx++] = static_cast<float>(std::sin(phase[1]));
 
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    obs[idx++] = static_cast<float>(servos[j]->present_position - cfg.default_pose[j]);
+                    obs[idx++] =
+                        static_cast<float>(get_raw_servo(SDK_ORDER[j], raw).present_position - cfg.default_pose[j]);
                 }
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    obs[idx++] = servos[j]->present_velocity;
+                    obs[idx++] = get_raw_servo(SDK_ORDER[j], raw).present_velocity;
                 }
                 for (std::size_t k = 0; k < JOINT_COUNT; ++k) {
                     obs[idx++] = last_action[k];
@@ -262,19 +261,10 @@ namespace module::skill {
                     std::chrono::duration_cast<std::chrono::duration<double>>(NUClear::clock::now() - kick_since)
                         .count();
                 const double alpha = cfg.handoff_blend > 0.0 ? std::min(1.0, blend_age / cfg.handoff_blend) : 1.0;
-                auto low           = std::make_unique<BoosterLowCmd>();
-                low->cmd_type      = BoosterLowCmd::CmdType::SERIAL;
-                low->motor_cmd.resize(JOINT_COUNT);
+                std::array<double, JOINT_COUNT> cmd_q{};
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    auto& motor         = low->motor_cmd[j];
-                    motor.mode          = 1;
                     const double target = cfg.default_pose[j] + cfg.action_scale_joint[j] * last_action[j];
-                    motor.q      = static_cast<float>((1.0 - alpha) * servos[j]->present_position + alpha * target);
-                    motor.dq     = 0.0f;
-                    motor.tau    = 0.0f;
-                    motor.kp     = static_cast<float>(cfg.kp[j]);
-                    motor.kd     = static_cast<float>(cfg.kd[j]);
-                    motor.weight = 0.0f;
+                    cmd_q[j] = (1.0 - alpha) * get_raw_servo(SDK_ORDER[j], raw).present_position + alpha * target;
                 }
                 // --- completion: run the policy for a fixed window then hand back ---
                 const auto now = NUClear::clock::now();
@@ -285,13 +275,11 @@ namespace module::skill {
                     return;
                 }
 
-                // Emit the command as a Director-arbitrated Servos subtask (not a raw
-                // BoosterLowCmd), so the Director owns the low-level channel: kick subsumes
-                // walk, get-up subsumes kick, by task priority. The subtask keeps the Kick
-                // task alive, so no Continue is needed.
-                auto k1_servos     = std::make_unique<message::actuation::Servos>();
-                k1_servos->command = *low;
-                emit<Task>(std::move(k1_servos));
+                // Command the whole body. Todo: train a policy that does not move the head, so the kick can be done
+                // independently of the head.
+                auto body = std::make_unique<Body>();
+                utility::actuation::k1::fill_group(*body, now, cmd_q, cfg.kp, cfg.kd, [](auto) { return true; });
+                emit<Task>(std::move(body));
             });
     }
 
