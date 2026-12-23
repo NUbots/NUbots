@@ -76,6 +76,8 @@ namespace module::strategy {
         play_ball::World::Restart last_restart = play_ball::World::Restart::NONE;
         /// @brief Whether the last step was keeping off the ball after a restart, to log changes
         bool last_waiting = false;
+        /// @brief Whether the last step was standing off an opponent that has the ball, to log changes
+        bool last_standing_off = false;
         /// Our restart under way, and where the ball was when it was called
         play_ball::World::Restart restart = play_ball::World::Restart::NONE;
         /// @brief Where the ball was when our restart was called (m, field frame)

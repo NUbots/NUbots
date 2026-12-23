@@ -420,7 +420,9 @@ TEST_CASE("An opponent that has the ball is stood off from for a while, then cha
     // The opponent at the ball, us between it and our goal
     World w         = world_with_ball(Vec2(2.0, 0.0), M_PI, Vec2(0, 0));
     w.opponents     = {Vec2(-0.3, 0.0)};
-    const auto held = [&](const Decision& d) { return (d.walk_position - Vec2(0.8, 0.0)).norm() < 1e-6; };
+    const auto held = [&](const Decision& d) {
+        return d.standing_off && (d.walk_position - Vec2(0.8, 0.0)).norm() < 1e-6;
+    };
     REQUIRE(held(run(logic, w, 1.0)));
     REQUIRE_FALSE(held(run(logic, w, 1.0)));
     // Loose: gone for at once

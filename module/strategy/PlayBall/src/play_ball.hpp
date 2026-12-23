@@ -605,6 +605,8 @@ namespace module::strategy::play_ball {
         bool aiming = false;
         /// APPROACH: keeping off the ball after a restart kick until another robot has played it
         bool waiting = false;
+        /// @brief APPROACH: standing in front of an opponent that has the ball, rather than going for it
+        bool standing_off = false;
         /// RECEIVE: the teammate this robot is ready for a pass from (0: none)
         unsigned int ready_for = 0;
         /// DRIBBLE or KICK: this robot has the ball, which teammates are told so only one plays it
@@ -1844,6 +1846,7 @@ namespace module::strategy::play_ball {
                     const auto stand = hold_off(w);
                     holding          = !stand ? std::max(0.0, holding - dt) : holding + dt;
                     if (stand && holding < cfg.hold_off_time) {
+                        out.standing_off  = true;
                         out.walk_position = *stand;
                         out.walk_heading  = bearing(w.ball - w.robot);
                         break;

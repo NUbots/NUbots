@@ -26,7 +26,9 @@
  */
 #include "PlayBall.hpp"
 
+#include <algorithm>
 #include <fmt/format.h>
+#include <limits>
 
 #include "extension/Behaviour.hpp"
 #include "extension/Configuration.hpp"
@@ -464,6 +466,25 @@ namespace module::strategy {
                     log<INFO>(decision.waiting ? "Keeping off the ball (a teammate has it, or our restart kick)"
                                                : "Free to play the ball again");
                     last_waiting = decision.waiting;
+                }
+                if (decision.standing_off != last_standing_off) {
+                    double from_ball = std::numeric_limits<double>::infinity();
+                    double from_us   = std::numeric_limits<double>::infinity();
+                    for (const auto& opponent : w.opponents) {
+                        from_ball = std::min(from_ball, (opponent - w.ball).norm());
+                        from_us   = std::min(from_us, (opponent - w.robot).norm());
+                    }
+                    log<INFO>(fmt::format(
+                        "{} standing off ({}: nearest opponent {:.2f} m from the ball and {:.2f} m from "
+                        "us, we are {:.2f} m from the ball, which goes at {:.2f} m/s, {:.1f} m from our goal)",
+                        decision.standing_off ? "Started" : "Stopped",
+                        play_ball::name(decision.phase),
+                        from_ball,
+                        from_us,
+                        w.ball_distance(),
+                        w.ball_vel.norm(),
+                        (w.ball + w.goal()).norm()));
+                    last_standing_off = decision.standing_off;
                 }
                 if (w.restart != last_restart) {
                     const char* names[] = {"none", "kick-off", "indirect", "direct", "penalty"};
