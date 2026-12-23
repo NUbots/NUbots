@@ -125,51 +125,51 @@ namespace module::input::gamecontroller {
         uint8_t player;              // player number starts with 1
         uint8_t team;                // team number
         uint8_t fallen;              // 1 = fallen, 0 = upright
-        float pose[3];               // x, y, theta in millimeters/radians
+        std::array<float, 3> pose;   // x, y, theta in millimeters/radians
         float ball_age;              // seconds since ball last seen, -1 if never
-        float ball[2];               // ball position relative to robot in millimeters
+        std::array<float, 2> ball;   // ball position relative to robot in millimeters
     };
 #pragma pack(pop)
 
-    inline std::ostream& operator<<(std::ostream& os, const Robot& robot) {
-        os << "\t\tPenalty state......: " << static_cast<uint>(robot.penalty_state) << std::endl
-           << "\t\tPenalised time left: " << static_cast<uint>(robot.penalised_time_left) << std::endl
-           << "\t\tYellow Card Count..: " << static_cast<uint>(robot.cautions) << std::endl;
-        return os;
+    inline std::ostream& operator<<(std::ostream& stream, const Robot& robot) {
+        stream << "\t\tPenalty state......: " << static_cast<uint>(robot.penalty_state) << '\n'
+           << "\t\tPenalised time left: " << static_cast<uint>(robot.penalised_time_left) << '\n'
+           << "\t\tYellow Card Count..: " << static_cast<uint>(robot.cautions) << '\n';
+        return stream;
     }
 
-    inline std::ostream& operator<<(std::ostream& os, const Team& team) {
-        os << "Team id: " << static_cast<uint>(team.team_id) << std::endl
-           << "\tField player colour: " << static_cast<uint>(team.field_player_colour) << std::endl
-           << "\tGoalkeeper colour..: " << static_cast<uint>(team.goalkeeper_colour) << std::endl
-           << "\tGoalkeeper.........: " << static_cast<uint>(team.goalkeeper) << std::endl
-           << "\tScore..............: " << static_cast<uint>(team.score) << std::endl
-           << "\tPenalty shot.......: " << static_cast<uint>(team.penalty_shot) << std::endl
-           << "\tSingle shots.......: " << static_cast<uint>(team.single_shots) << std::endl
-           << "\tMessage budget.....: " << static_cast<uint>(team.message_budget) << std::endl;
+    inline std::ostream& operator<<(std::ostream& stream, const Team& team) {
+        stream << "Team id: " << static_cast<uint>(team.team_id) << '\n'
+           << "\tField player colour: " << static_cast<uint>(team.field_player_colour) << '\n'
+           << "\tGoalkeeper colour..: " << static_cast<uint>(team.goalkeeper_colour) << '\n'
+           << "\tGoalkeeper.........: " << static_cast<uint>(team.goalkeeper) << '\n'
+           << "\tScore..............: " << static_cast<uint>(team.score) << '\n'
+           << "\tPenalty shot.......: " << static_cast<uint>(team.penalty_shot) << '\n'
+           << "\tSingle shots.......: " << static_cast<uint>(team.single_shots) << '\n'
+           << "\tMessage budget.....: " << static_cast<uint>(team.message_budget) << '\n';
 
         for (uint i = 0; i < team.players.size(); i++) {
-            os << "\tRobot " << i + 1 << ":" << std::endl << team.players[i] << std::endl;
+            stream << "\tRobot " << i + 1 << ":" << '\n' << team.players[i] << '\n';
         }
-        return os;
+        return stream;
     }
 
-    inline std::ostream& operator<<(std::ostream& os, const GameControllerPacket& packet) {
-        os << "Version.............: " << static_cast<uint>(packet.version) << std::endl
-           << "Packet number.......: " << static_cast<uint>(packet.packet_number) << std::endl
-           << "Players per team....: " << static_cast<uint>(packet.players_per_team) << std::endl
-           << "Competition type....: " << static_cast<uint>(packet.competition_type) << std::endl
-           << "Stopped.............: " << static_cast<uint>(packet.stopped) << std::endl
-           << "Game phase..........: " << static_cast<uint>(packet.game_phase) << std::endl
-           << "State...............: " << static_cast<uint>(packet.state) << std::endl
-           << "Set play............: " << static_cast<uint>(packet.set_play) << std::endl
-           << "First half..........: " << std::boolalpha << packet.first_half << std::endl
-           << "Kicking team........: " << static_cast<uint>(packet.kicking_team) << std::endl
-           << "Seconds remaining...: " << static_cast<uint>(packet.secs_remaining) << std::endl
-           << "Secondary time......: " << static_cast<uint>(packet.secondary_time) << std::endl
-           << packet.teams[0] << std::endl
-           << packet.teams[1] << std::endl;
-        return os;
+    inline std::ostream& operator<<(std::ostream& stream, const GameControllerPacket& packet) {
+        stream << "Version.............: " << static_cast<uint>(packet.version) << '\n'
+           << "Packet number.......: " << static_cast<uint>(packet.packet_number) << '\n'
+           << "Players per team....: " << static_cast<uint>(packet.players_per_team) << '\n'
+           << "Competition type....: " << static_cast<uint>(packet.competition_type) << '\n'
+           << "Stopped.............: " << static_cast<uint>(packet.stopped) << '\n'
+           << "Game phase..........: " << static_cast<uint>(packet.game_phase) << '\n'
+           << "State...............: " << static_cast<uint>(packet.state) << '\n'
+           << "Set play............: " << static_cast<uint>(packet.set_play) << '\n'
+           << "First half..........: " << std::boolalpha << packet.first_half << '\n'
+           << "Kicking team........: " << static_cast<uint>(packet.kicking_team) << '\n'
+           << "Seconds remaining...: " << static_cast<uint>(packet.secs_remaining) << '\n'
+           << "Secondary time......: " << static_cast<uint>(packet.secondary_time) << '\n'
+           << packet.teams[0] << '\n'
+           << packet.teams[1] << '\n';
+        return stream;
     }
 }  // namespace module::input::gamecontroller
 
