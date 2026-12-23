@@ -88,6 +88,7 @@ namespace module::output {
             .then([this](const std::shared_ptr<const GlobalConfig>& global,
                          const std::shared_ptr<const CommandLineArguments>& cli,
                          const std::shared_ptr<const Sensors>& sensors,
+                         const std::shared_ptr<const Image>& image,
                          const std::shared_ptr<const Field>& field,
                          const std::shared_ptr<const LocalisationBall>& loc_ball,
                          const std::shared_ptr<const Kick>& kick,
@@ -170,8 +171,6 @@ namespace module::output {
                 emit(msg);
             });
 
-
-        on<Trigger<Image>, Single, Priority::LOW>().then([this] { last_camera_image = NUClear::clock::now(); });
 
         on<Trigger<VisionBalls>, Single, Priority::LOW>().then([this](const VisionBalls& balls) {
             if (!balls.balls.empty()) {
