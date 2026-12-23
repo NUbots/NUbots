@@ -98,7 +98,11 @@ namespace {
         double body       = 0.45;  ///< centres nearer than this touch
         double fall_speed = 0.9;   ///< chance of falling per contact, per m/s of closing speed
         double fall_rate = 0.0005, down_time = 3.0;
-        double see_noise = 0.2, latency = 0.12;  ///< (at 0.08 standing off cut contacts far more than in NUSim)
+        /// How far off other robots are seen (m, each axis), and how long an error lasts (s): NUSim's robots see an
+        /// opponent about 0.35 m wrong from the ball, for a while at a time. As fresh errors each step, standing off
+        /// cut contacts far more than it does there
+        double see_noise = 0.3, see_time = 1.0;
+        double latency    = 0.12;
         double save_reach = 0.45;
     };
 
@@ -372,17 +376,15 @@ namespace {
     std::map<std::string, double*> skill_names(Skills& s) {
 #define K(name) \
     { #name, &s.name }
-        return {K(walk_speed),     K(walk_lag),     K(turn_speed),     K(turn_lag),
-                K(dribble_lag),    K(dribble_gain), K(dribble_radius), K(dribble_spin),
-                K(dribble_loss),   K(kick_sd),      K(kick_gain),      K(kick_speed_sd),
-                K(kick_delay),     K(kick_miss),    K(trap),           K(kick_gain_drop),
-                K(dribble_tackle), K(kick_wild),    K(kick_wild_sd),   K(first),
-                K(first_sd),       K(first_gain),   K(trap_reach),     K(trap_speed),
-                K(decel),          K(body),         K(fall_speed),     K(fall_rate),
-                K(down_time),      K(see_noise),    K(latency),        K(save_reach),
-                K(kick_fast),      K(strike_sd),    K(strike_bad),     K(strike_bad_fast),
-                K(strike_fall),    K(strike_delay), K(strike_pace),    K(kick_roll),
-                K(start),          K(blocked),      K(block_range),    K(knocked)};
+        return {K(walk_speed),     K(walk_lag),        K(turn_speed),   K(turn_lag),     K(dribble_lag),
+                K(dribble_gain),   K(dribble_radius),  K(dribble_spin), K(dribble_loss), K(kick_sd),
+                K(kick_gain),      K(kick_speed_sd),   K(kick_delay),   K(kick_miss),    K(trap),
+                K(kick_gain_drop), K(dribble_tackle),  K(kick_wild),    K(kick_wild_sd), K(first),
+                K(first_sd),       K(first_gain),      K(trap_reach),   K(trap_speed),   K(decel),
+                K(body),           K(fall_speed),      K(fall_rate),    K(down_time),    K(see_noise),
+                K(see_time),       K(latency),         K(save_reach),   K(kick_fast),    K(strike_sd),
+                K(strike_bad),     K(strike_bad_fast), K(strike_fall),  K(strike_delay), K(strike_pace),
+                K(kick_roll),      K(start),           K(blocked),      K(block_range),  K(knocked)};
     }
 
     struct Stats {
@@ -428,6 +430,7 @@ namespace {
         double standing = 0.0, strike_speed = 0.0, lane_then = 0.0;
         bool striking = false;
         bool has_ball = false;
+        std::vector<Vec2> see_errors{};
     };
 
     double wrap(double a) {
@@ -498,6 +501,14 @@ namespace {
 
         double normal(double sd) {
             return sd <= 0.0 ? 0.0 : std::normal_distribution<double>(0.0, sd)(rng);
+        }
+        /// How far off r sees robot number `seen` this step
+        Vec2 see_error(Robot& r, std::size_t seen) {
+            const double keep = k.see_time > 0.0 ? std::exp(-DT / k.see_time) : 0.0;
+            const double sd   = k.see_noise * std::sqrt(1.0 - keep * keep);
+            r.see_errors.resize(robots.size(), Vec2::Zero());
+            r.see_errors[seen] = keep * r.see_errors[seen] + Vec2(normal(sd), normal(sd));
+            return r.see_errors[seen];
         }
         double uniform() {
             return std::uniform_real_distribution<double>(0.0, 1.0)(rng);
@@ -604,8 +615,7 @@ namespace {
                 if (o.down > 0.0 && o.team == r.team) {
                     continue;
                 }
-                const Vec2 p = view(o.p, r.team)
-                               + (&o == &r ? Vec2(Vec2::Zero()) : Vec2(normal(k.see_noise), normal(k.see_noise)));
+                const Vec2 p = view(o.p, r.team) + (&o == &r ? Vec2(Vec2::Zero()) : see_error(r, &o - robots.data()));
                 const double time = own_time(view(p, r.team), r.team);
                 if (o.team != r.team) {
                     opponents.push_back(p);
