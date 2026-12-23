@@ -1,0 +1,65 @@
+// MIT License
+//
+// Copyright (c) 2026 NUbots
+//
+// This file is part of the NUbots codebase.
+// See https://github.com/NUbots/NUbots for further info.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+syntax = "proto3";
+
+package message.skill;
+
+import "Vector.proto";
+
+// Tasks to play the ball. Every velocity is the ball's (m/s), in the robot's yaw frame: x forward and y left, turned by
+// the robot's heading only.
+
+/// Trap a pass rolling in and hold the ball at the feet
+message Receive {}
+
+/// Dribble the ball
+message Dribble {
+    /// Velocity to move the ball at, or zero to hold it
+    vec2 velocity = 1;
+}
+
+/// Kick the ball along the ground. Keep the Task until the ball has gone.
+message GroundKick {
+    /// Velocity the ball leaves at
+    vec2 velocity = 1;
+}
+
+/// Kick the ball into the air. Keep the Task until the ball has gone.
+message AirKick {
+    /// Velocity along the ground the ball leaves at
+    vec2 velocity = 1;
+}
+
+/// Send a pass rolling in off in a new direction, to keep it close
+message FirstTouch {
+    /// Velocity the ball leaves at
+    vec2 velocity = 1;
+}
+
+/// Pass on a pass rolling in without stopping it
+message FirstPass {
+    /// Velocity the ball leaves at
+    vec2 velocity = 1;
+}

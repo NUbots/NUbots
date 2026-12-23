@@ -87,11 +87,15 @@ namespace utility::onnx {
         size_t output_count = 0;
     };
 
-    ONNXRuntime::ONNXRuntime(const std::string& onnx_path, const std::string& device_type)
+    ONNXRuntime::ONNXRuntime(const std::string& onnx_path, const std::string& device_type, int cpu_threads)
         : impl(std::make_unique<Impl>()) {
         // The Env registers ORT's default logger, which loading the TensorRT EP below logs through
         Ort::Env& env = shared_env();
         Ort::SessionOptions session_options{};
+        // Waiting threads sleep rather than spin: spinning keeps every one of them busy between runs, which starved the
+        // walk and ball policies of the CPU
+        session_options.SetIntraOpNumThreads(cpu_threads);
+        session_options.AddConfigEntry("session.intra_op.allow_spinning", "0");
 
         // ORT always falls back to its built-in CPU EP, so CPU needs no provider registered
         if (device_type == "gpu") {
@@ -141,6 +145,16 @@ namespace utility::onnx {
 
     std::size_t ONNXRuntime::output_size() const {
         return impl->output_count;
+    }
+
+    std::optional<std::string> ONNXRuntime::metadata(const std::string& key) const {
+        Ort::AllocatorWithDefaultOptions allocator;
+        const Ort::ModelMetadata model_metadata = impl->session.GetModelMetadata();
+        const auto value = model_metadata.LookupCustomMetadataMapAllocated(key.c_str(), allocator);
+        if (!value) {
+            return std::nullopt;
+        }
+        return std::string(value.get());
     }
 
     std::vector<float> ONNXRuntime::infer(const std::vector<float>& input) {

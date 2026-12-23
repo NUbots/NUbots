@@ -1,0 +1,109 @@
+# Controls the minimum log level that NUClear log will display
+log_level: INFO
+
+# ONNX file for each skill, relative to the binary's directory. A skill left out does not run.
+models:
+  receive: ball_skills/receive.onnx # k1_receive_walk_v22 model_39500
+  dribble: ball_skills/dribble.onnx # k1_dribble_v30_real model_42598
+  kick: ball_skills/kick.onnx # k1_kick_v14_real model_43000
+  kick_air: ball_skills/kick_air.onnx # k1_kick_air_v8_pam model_44091
+  first_touch: ball_skills/first_touch.onnx # k1_first_touch_v6_pam model_27798
+  first_pass: ball_skills/first_pass.onnx # k1_first_touch_pass_v21_real model_39500
+
+# Inference device: cpu, or gpu for TensorRT. The networks are small.
+device: cpu
+
+ball:
+  # Where the ball observation comes from:
+  #   vision: the nearest vision::Balls detection, its ray put on the ball centre (closest to how the policies
+  #     were trained: per-frame detections, the last one held when the ball is not seen)
+  #   ground_truth: NUSim's ground truth while input::NUSimGroundTruth has it on, vision otherwise
+  source: vision
+  # Ball radius (m), to put a detection's ray on the ball centre
+  radius: 0.0785
+  # An estimate older than this (s, from when its image was taken) counts as not seen this tick. Detections
+  # arrive 140-180 ms after their image on the K1 (Yolo + camera pipeline, 2026-11-27 recording) and 50-80 ms in
+  # NUSim with Yolo on the CPU, at 13-30 Hz. 0.1 s threw every real detection away, so the policies ran blind
+  # (the dribble squatted onto its toes). 0.3 s keeps the ball seen on 88-98% of steps in NUSim, as in training.
+  # A late detection is moved into the camera frame of now for the robot's turning and leaning since its image, but
+  # not for its steps, as trained: the K1's odometry reports x = y = 0 while our policies walk it.
+  max_age: 0.3
+
+# The head camera the ball observation models: the head pitch link frame (Head_2) with its origin moved by offset,
+# cut to a symmetric field of view and a range. The camera's mounting (Hpc) comes from Sensors.yaml.
+camera:
+  offset: [0.06, 0.0, 0.07] # m, in the head pitch link frame, as trained
+  hfov: 106.2 * pi / 180 # the K1 head camera's calibration, 544 x 448
+  vfov: 95.0 * pi / 180
+  range: 9.0 # m: the receive and first-touch policies were trained to 9 m
+
+# Commands are clamped to the ranges the policies were trained on
+limits:
+  dribble: [0.4, 1.8] # m/s, or (0, 0) to hold: a command under half the minimum is a hold
+  kick: [2.0, 7.0] # m/s
+  kick_angle: 135 * pi / 180 # off the heading
+  shot_speed: 4.5 # m/s, above which kicks are kept within shot_angle
+  shot_angle: 45 * pi / 180
+  first_touch: [0.5, 1.2] # m/s
+  first_pass: [2.0, 4.0] # m/s
+
+# Range each joint is sent to (rad): the mjlab K1 model's, with a tighter hip pitch. In JointIndexK1 order: head (2), left
+# arm (4), right arm (4), left leg (6), right leg (6)
+joint_lower:
+  [
+    -1.000,
+    -0.349,
+    -3.316,
+    -1.740,
+    -2.270,
+    -2.440,
+    -3.316,
+    -1.570,
+    -2.270,
+    0.000,
+    -1.800,
+    -0.400,
+    -1.000,
+    0.000,
+    -0.870,
+    -0.345,
+    -1.800,
+    -1.570,
+    -1.000,
+    0.000,
+    -0.870,
+    -0.345,
+  ]
+joint_upper:
+  [
+    1.000,
+    0.855,
+    1.220,
+    1.570,
+    2.270,
+    0.000,
+    1.220,
+    1.740,
+    2.270,
+    2.440,
+    1.570,
+    1.570,
+    1.000,
+    2.230,
+    0.345,
+    0.345,
+    1.570,
+    0.400,
+    1.000,
+    2.230,
+    0.345,
+    0.345,
+  ]
+
+# Head joint speed limit (rad/s). The ground kick exceeds the head motor's 7.85 rad/s rating in about 20% of kicks.
+head_rate_limit: 7.85
+
+# Time (s) to blend in from the measured pose for a skill that does not take over from another
+handoff_blend: 0.3
+# How recent (s) the last servo targets must be for a skill to continue from them instead of blending in
+handover_window: 0.1
