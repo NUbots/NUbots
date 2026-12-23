@@ -123,7 +123,7 @@ export class ChartNetwork {
 
   @action
   private onSensorData = (robotModel: RobotModel, sensorData: Sensors) => {
-    const { accelerometer, gyroscope, battery, voltage, button, servo, feet } = sensorData;
+    const { accelerometer, gyroscope, battery, voltage, current, button, servo, feet } = sensorData;
     const timestamp = sensorData.timestamp!;
 
     if (accelerometer) {
@@ -152,7 +152,7 @@ export class ChartNetwork {
       this.onDataPoint(
         robotModel,
         new DataPoint({
-          label: "Sensor/Battery",
+          label: "Sensor/Battery/Charge",
           value: [battery],
           timestamp,
         }),
@@ -163,8 +163,19 @@ export class ChartNetwork {
       this.onDataPoint(
         robotModel,
         new DataPoint({
-          label: "Sensor/CM740 Voltage",
+          label: "Sensor/Battery/Voltage",
           value: [voltage],
+          timestamp,
+        }),
+      );
+    }
+
+    if (current) {
+      this.onDataPoint(
+        robotModel,
+        new DataPoint({
+          label: "Sensor/Battery/Current",
+          value: [current],
           timestamp,
         }),
       );

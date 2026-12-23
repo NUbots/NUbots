@@ -133,10 +133,10 @@ message Sensors {
     /// Set of LEDs on the robot
     repeated LED led = 7;
 
-    /// Voltage for the whole robot, from the main battery
+    /// Voltage of the main battery, in volts
     float voltage = 8;
 
-    /// Battery
+    /// Battery state of charge (0-1)
     float battery = 9;
 
     /// Cartesian position of the CoM {M} of the robot from the torso {T} in the torso space {t}
@@ -163,4 +163,7 @@ message Sensors {
     behaviour.state.WalkState.Phase planted_foot_phase = 17;
 
     iso3 Hcw = 18;
+
+    /// Current drawn from the main battery, in amps, as reported by the platform
+    float current = 19;
 }
