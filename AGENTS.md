@@ -30,8 +30,6 @@ Open the relevant guide when working in these subsystems. The skills are ordinar
 
 - [Director](.agents/skills/nuclear-director/SKILL.md) compares task ownership, priorities, provider lifetimes and cancellation.
 - [NUClear reactors](.agents/skills/nuclear-reactors/SKILL.md) covers triggers, cached data, concurrency, messages and configuration.
-- [K1 actuation](.agents/skills/nubots-actuation/SKILL.md) traces firmware commands and low-level joint ownership.
-- [Perception](.agents/skills/nubots-perception/SKILL.md) traces frames, timestamps and data sources through to behaviour.
 - [Build and tests](.agents/skills/nubots-testing/SKILL.md) gives focused build commands and a Director test recipe.
 - [NUsight](nusight2/CLAUDE.md) covers the TypeScript client, server and generated protobuf bindings.
 
