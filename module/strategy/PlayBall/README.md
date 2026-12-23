@@ -7,12 +7,12 @@ the goal, passes it to a teammate and shoots, choosing between them by what each
 (`src/play_ball.hpp`, free of NUClear and unit tested) that runs at 25 Hz and, each step, asks for exactly one of the
 walk and the ball skills, so only one policy steps at a time:
 
-| Phase      | Runs                                      | Leaves for                                                                          |
-| ---------- | ----------------------------------------- | ----------------------------------------------------------------------------------- |
-| `APPROACH` | the walk, to just behind the ball         | `DRIBBLE` when the ball is close, in front and slow; `RECEIVE` when a pass rolls in |
-| `RECEIVE`  | the receive policy (traps and holds), or the first-time pass policy | `DRIBBLE` once the ball has settled at the feet; `APPROACH` if it got away or was played on |
-| `DRIBBLE`  | the dribble policy, towards the goal      | `KICK` for a shot or a pass; `APPROACH` if the ball is lost                         |
-| `KICK`     | the kick policy, at a fixed ball velocity | `APPROACH` after the kick lockout (`kick.timeout` can let it wait for the ball to go), while the policy finishes the swing and stands   |
+| Phase      | Runs                                                                | Leaves for                                                                                                                            |
+| ---------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `APPROACH` | the walk, to just behind the ball                                   | `DRIBBLE` when the ball is close, in front and slow; `RECEIVE` when a pass rolls in                                                   |
+| `RECEIVE`  | the receive policy (traps and holds), or the first-time pass policy | `DRIBBLE` once the ball has settled at the feet; `APPROACH` if it got away or was played on                                           |
+| `DRIBBLE`  | the dribble policy, towards the goal                                | `KICK` for a shot or a pass; `APPROACH` if the ball is lost                                                                           |
+| `KICK`     | the kick policy, at a fixed ball velocity                           | `APPROACH` after the kick lockout (`kick.timeout` can let it wait for the ball to go), while the policy finishes the swing and stands |
 
 A skill is only asked for in the states its policy was trained on, with the limits in `PlayBall.yaml`:
 

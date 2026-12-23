@@ -60,8 +60,8 @@ message Purpose {
     uint32 ready_for = 7;
     /// This robot has the ball (dribbling or kicking it). Set for teammates from their team messages.
     bool has_ball = 8;
-    /// The pass to pass_target is a through ball, to be run on to at pass_spot (field frame {f}). Set for teammates from
-    /// their team messages.
+    /// The pass to pass_target is a through ball, to be run on to at pass_spot (field frame {f}). Set for teammates
+    /// from their team messages.
     bool through_ball = 9;
     vec2 pass_spot    = 10;
 }
