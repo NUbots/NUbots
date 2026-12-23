@@ -144,9 +144,11 @@ namespace module::output {
                 msg->penalty_reason = game_state ? game_state->self.penalty_reason : GameState::PenaltyReason(0);
 
                 // Set our last seen times
-                msg->last_camera_image = last_camera_image;
-                msg->last_camera_image = last_seen_ball;
-                msg->last_camera_image = last_seen_goal;
+                if (image) {
+                    msg->last_camera_image = image->timestamp;
+                }
+                msg->last_seen_ball = last_seen_ball;
+                msg->last_seen_goal = last_seen_goal;
 
                 // From WalkState, since skill::Walk is a Director task rather than data
                 if (walk_state) {
