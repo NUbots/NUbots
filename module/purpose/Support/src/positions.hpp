@@ -62,7 +62,8 @@ namespace module::purpose::positions {
     struct Config {
         /// How far ahead of the ball (towards the goal we attack) and out to the side the two forward spots are (m)
         double ahead = 2.5;
-        double wide  = 2.2;
+        /// @brief How far out to the side of the ball the two forward spots are (m)
+        double wide = 2.2;
         /// Spots are kept this far inside the touchlines and goal lines (m)
         double field_margin = 0.6;
         /// ...and this far outside the goal area we attack (m)
@@ -75,11 +76,17 @@ namespace module::purpose::positions {
         /// room from the nearest opponent up to space_range, less crowd_weight for the nearest teammate or its
         /// spot within crowd_range (falling off linearly), less anchor_weight per metre from the spot.
         double search_radius = 1.5;
-        double search_step   = 0.25;
-        double space_weight  = 0.15;
-        double space_range   = 2.0;
-        double crowd_weight  = 0.3;
-        double crowd_range   = 2.0;
+        /// @brief Spacing of the places searched (m)
+        double search_step = 0.25;
+        /// @brief Added to the score per metre of room from the nearest opponent
+        double space_weight = 0.15;
+        /// @brief Room beyond this counts for no more (m)
+        double space_range = 2.0;
+        /// @brief Taken off the score for a teammate, or its spot, in the same place
+        double crowd_weight = 0.3;
+        /// @brief How far away a teammate has to be to take nothing off (m)
+        double crowd_range = 2.0;
+        /// @brief Taken off the score per metre from the original spot
         double anchor_weight = 0.08;
         /// What a through ball from the ball for a robot there to run on to is worth, against a pass to its feet: the
         /// better of the two counts. 0: only passes to feet
@@ -91,26 +98,36 @@ namespace module::purpose::positions {
         /// the ball. Opponents more than block_behind (m) further from our goal than the ball are left alone. Which
         /// ones to block is by how much them having the ball would hurt us, less block_walk_weight per metre the
         /// nearest supporter has to walk (which also stops it changing its mind on the way).
-        double block_distance    = 1.0;
-        double block_behind      = 1.0;
+        double block_distance = 1.0;
+        /// @brief How much further from our goal than the ball an opponent can be and still be blocked (m)
+        double block_behind = 1.0;
+        /// @brief Taken off what blocking an opponent is worth per metre the nearest supporter walks to it
         double block_walk_weight = 0.05;
         /// With nobody left to block: this fraction of the way from the ball to our goal, block_cover_offset (m) to
         /// either side of the line, to leave the line itself to the defender
         double block_cover_fraction = 0.4;
-        double block_cover_offset   = 0.8;
+        /// @brief How far to the side of the line from the ball to our goal to stand with nobody to block (m)
+        double block_cover_offset = 0.8;
     };
 
     struct FieldSize {
-        double length           = 0.0;
-        double width            = 0.0;
+        /// @brief Field length (m)
+        double length = 0.0;
+        /// @brief Field width (m)
+        double width = 0.0;
+        /// @brief How far a goal area comes out from the goal line (m)
         double goal_area_length = 0.0;
-        double goal_area_width  = 0.0;
-        double goal_width       = 0.0;
+        /// @brief Goal area width (m)
+        double goal_area_width = 0.0;
+        /// @brief Goal width (m)
+        double goal_width = 0.0;
     };
 
     struct Player {
+        /// @brief Its player id
         unsigned int id = 0;
-        Vec2 position   = Vec2::Zero();
+        /// @brief Where it is (m, field frame)
+        Vec2 position = Vec2::Zero();
     };
 
     /// A spot moved inside the field, out of the goal area we attack, and away from the ball

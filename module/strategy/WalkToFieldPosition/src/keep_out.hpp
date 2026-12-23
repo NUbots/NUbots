@@ -40,19 +40,26 @@ namespace module::strategy::keep_out {
     struct Zone {
         /// @brief The ball, and the distance to keep from it (m)
         Eigen::Vector2d ball = Eigen::Vector2d::Zero();
-        double radius        = 0.0;
+        /// @brief Distance to keep from the ball (m)
+        double radius = 0.0;
         /// @brief Whether our own penalty area is out of bounds (the ball is in it), and the opponents' (their goal
         /// kick)
-        bool own_area      = false;
+        bool own_area = false;
+        /// @brief Whether the opponents' penalty area is out of bounds (their goal kick)
         bool opponent_area = false;
         /// @brief Whether we must also stay in front of the ball, i.e. no nearer our goal line (their penalty kick)
         bool behind_ball = false;
 
+        /// @brief Field length (m)
         double field_length = 0.0;
-        double field_width  = 0.0;
-        double area_length  = 0.0;
-        double area_width   = 0.0;
-        double goal_width   = 0.0;
+        /// @brief Field width (m)
+        double field_width = 0.0;
+        /// @brief How far a penalty area comes out from the goal line (m)
+        double area_length = 0.0;
+        /// @brief Penalty area width (m)
+        double area_width = 0.0;
+        /// @brief Goal width (m)
+        double goal_width = 0.0;
         /// @brief Distance to keep outside a penalty area (m)
         double area_margin = 0.0;
     };

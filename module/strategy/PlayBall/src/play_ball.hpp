@@ -117,14 +117,17 @@ namespace module::strategy::play_ball {
         /// Approach: the walk aims approach_offset behind the ball, coming at it from between the robot's own
         /// direction and the goal's (approach_goal_weight 0: straight at the ball, 1: as much from behind it as
         /// towards it)
-        double approach_offset      = 0.3;
+        double approach_offset = 0.3;
+        /// @brief How much the approach comes from behind the ball towards the goal, 0 to 1
         double approach_goal_weight = 0.6;
         /// An opponent within approach_opponent_distance (m) of the ball: come at it from the other side, this much
-        double approach_opponent_weight   = 1.0;
+        double approach_opponent_weight = 1.0;
+        /// @brief How near the ball an opponent is approached from the other side of (m)
         double approach_opponent_distance = 0.8;
         /// A ball within approach_line_distance (m) of a line is come at from outside, this much, and only picked up
         /// facing back in, so it isn't pushed out
-        double approach_line_weight   = 2.0;
+        double approach_line_weight = 2.0;
+        /// @brief How near a line the ball is approached from outside (m)
         double approach_line_distance = 0.8;
         /// An opponent taking the ball towards our goal can't be caught from behind: go to a point between the ball and
         /// our goal, this far ahead of the ball per metre we are from it. 0: always straight at the ball
@@ -133,11 +136,13 @@ namespace module::strategy::play_ball {
         /// far (m) from the ball, in the way of a shot, until it comes loose or for hold_off_time (s). 0: straight at
         /// it
         double hold_off_distance = 0.0;
-        double hold_off_time     = 3.0;
+        /// @brief The longest an opponent with the ball is stood off from (s)
+        double hold_off_time = 3.0;
         /// An opponent this near the ball (m) is stood off from, if no further from it than us less hold_off_lead (m).
         /// Below 0, also one that far behind us, who would get there at about the same time
         double hold_off_range = 0.5;
-        double hold_off_lead  = 0.2;
+        /// @brief How much nearer the ball than us an opponent must be to be stood off from (m)
+        double hold_off_lead = 0.2;
         /// Whether a ball being stood off from is left even when it is close enough to dribble
         double hold_off_pickup = 0.0;
         /// With the ball this near our goal (m) it is challenged for all the same
@@ -149,13 +154,16 @@ namespace module::strategy::play_ball {
         /// hold_off_stay (s) after it was last within hold_off_range: a dribbled ball runs ahead of them, and where we
         /// see them jumps about. A ball we are nearer to is gone for all the same.
         double hold_off_slack = 0.0;
-        double hold_off_stay  = 0.5;
+        /// @brief How long an opponent is still taken to have the ball after it was last within hold_off_range (s)
+        double hold_off_stay = 0.5;
         /// A dribble is given up to an opponent this much nearer the ball than us (m), to stand off instead. 0: never
         double give_up_lead = 0.0;
         /// Walking up to a still or slow ball hands over to the dribble once it is this close, in front and inside this
         /// cone: the states the dribble was trained to take over from the walk in
-        double pickup_distance       = 0.7;
-        double pickup_cone           = 0.35;
+        double pickup_distance = 0.7;
+        /// @brief How far off the heading the ball can be to start dribbling it (rad)
+        double pickup_cone = 0.35;
+        /// @brief The fastest a ball can be rolling to start dribbling it (m/s)
         double pickup_max_ball_speed = 0.7;
 
         /// A pass rolling in: faster than this, coming closer, passing within incoming_radius of the robot within
@@ -163,45 +171,67 @@ namespace module::strategy::play_ball {
         /// but within intercept_reach, is walked to: the robot goes to where the ball's path passes closest (or where
         /// it will stop, if sooner), facing the ball. One the robot does not face to within incoming_cone is turned to
         /// first. The radius, cone and distance are about what the receive policy was trained on.
-        double incoming_min_speed    = 0.6;
-        double incoming_radius       = 0.35;
-        double incoming_cone         = 0.4;
-        double incoming_horizon      = 6.0;
+        double incoming_min_speed = 0.6;
+        /// @brief How near the robot a pass must be going to go to be received where it stands (m)
+        double incoming_radius = 0.35;
+        /// @brief How far off the heading the ball can be before the robot turns to face it first (rad)
+        double incoming_cone = 0.4;
+        /// @brief How soon a pass must get here to count as rolling in (s)
+        double incoming_horizon = 6.0;
+        /// @brief How far away a pass can be and count as rolling in (m)
         double incoming_max_distance = 7.0;
-        double intercept_reach       = 2.5;
+        /// @brief How far the robot goes to meet a pass that would miss it (m)
+        double intercept_reach = 2.5;
         /// How fast the robot is counted on to walk to a rolling ball, setting off from a stand (m/s)
         double intercept_speed = 0.5;
 
         /// Receive hands over to dribble once the ball has stayed within zone_radius of `zone` (robot yaw frame) and
         /// slower than trap_speed for settle_time, or (nothing rolling in) is close and slow after takeover_time
-        Vec2 zone                = Vec2(0.18, 0.0);
-        double zone_radius       = 0.22;
-        double trap_speed        = 0.3;
-        double settle_time       = 0.4;
+        Vec2 zone = Vec2(0.18, 0.0);
+        /// @brief How far from `zone` the ball can be and count as trapped (m)
+        double zone_radius = 0.22;
+        /// @brief The fastest the ball can be rolling and count as trapped (m/s)
+        double trap_speed = 0.3;
+        /// @brief How long the ball must stay trapped before the dribble takes over (s)
+        double settle_time = 0.4;
+        /// @brief How near the ball must be for the dribble to take over when nothing is rolling in (m)
         double takeover_distance = 0.6;
-        double takeover_speed    = 0.5;
-        double takeover_time     = 0.8;
-        double takeover_angle    = 0.6;
+        /// @brief The fastest the ball can be rolling for that (m/s)
+        double takeover_speed = 0.5;
+        /// @brief How long the robot must have been receiving for that (s)
+        double takeover_time = 0.8;
+        /// @brief How far off the heading the ball can be for that (rad)
+        double takeover_angle = 0.6;
         /// Receive gives up: the ball is further than miss_distance and closing slower than miss_closing_speed
         /// (miss_grace after the start), or receive_timeout has passed with no settle
-        double miss_distance      = 1.0;
+        double miss_distance = 1.0;
+        /// @brief A ball beyond miss_distance has to be coming at least this fast to be waited for (m/s)
         double miss_closing_speed = 0.15;
-        double miss_grace         = 0.5;
-        double receive_timeout    = 5.0;
+        /// @brief How long after starting to receive before a pass can be given up as missed (s)
+        double miss_grace = 0.5;
+        /// @brief The longest a pass is received for without being trapped (s)
+        double receive_timeout = 5.0;
 
         /// Dribble speed (ball velocity, 0.4 to 1.8 m/s); dribble_fast_speed with no opponent within fast_clearance
         /// of the ball. The ball counts as lost beyond lost_distance.
-        double dribble_speed      = 0.8;
+        double dribble_speed = 0.8;
+        /// @brief Dribble speed with no opponent near (ball velocity, m/s)
         double dribble_fast_speed = 1.2;
-        double fast_clearance     = 2.5;
-        double lost_distance      = 1.0;
+        /// @brief How far from the ball every opponent must be to dribble fast (m)
+        double fast_clearance = 2.5;
+        /// @brief How far the ball can get from the robot before the dribble has lost it (m)
+        double lost_distance = 1.0;
         /// The dribble directions scored: dribble_fan either side of the goal's direction, every dribble_fan_step,
         /// looking dribble_horizon ahead, kept field_margin inside the lines. The direction being dribbled in gets
         /// dribble_stickiness added, so it does not flick between near-equal ones.
-        double dribble_horizon    = 1.5;
-        double dribble_fan        = 1.83;
-        double dribble_fan_step   = 0.26;
-        double field_margin       = 0.4;
+        double dribble_horizon = 1.5;
+        /// @brief How far either side of the goal's direction dribbles are scored (rad)
+        double dribble_fan = 1.83;
+        /// @brief The angle between the directions scored (rad)
+        double dribble_fan_step = 0.26;
+        /// @brief How far inside the lines a dribble is kept (m)
+        double field_margin = 0.4;
+        /// @brief Added to the value of the direction being dribbled in
         double dribble_stickiness = 0.03;
         /// Turning the ball takes this long (s) a radian off the heading, which opponents have to close in. 0: not
         /// counted
@@ -211,51 +241,69 @@ namespace module::strategy::play_ball {
         double dribble_pass_weight = 0.0;
         /// Not into other robots: a direction that takes the robot within dribble_contact_distance (m) of one costs up
         /// to this much of its value, however likely it is to keep the ball
-        double dribble_contact_cost     = 0.0;
+        double dribble_contact_cost = 0.0;
+        /// @brief How near another robot a dribble can go before it costs anything (m)
         double dribble_contact_distance = 0.8;
         /// Letting the ball go before being closed down: with an opponent within release_distance (m) of the ball it is
         /// played at once, without turning to aim, up to release_angle (rad) off the heading: the best of a shot, a
         /// pass and into space that is worth more than dribbling on, less release_margin. 0: never
         double release_distance = 0.0;
-        double release_angle    = 0.8;
-        double release_margin   = 0.0;
+        /// @brief How far off the heading the ball can be let go (rad)
+        double release_angle = 0.8;
+        /// @brief How much less than dribbling on letting it go can be worth
+        double release_margin = 0.0;
 
         /// The ball must be this close, and within kick_cone of the heading, to kick it
         double kick_reach = 0.45;
         /// Where the ball is struck cleanly from (m, robot yaw frame) and how slow it has to be (m/s): waited for when
         /// aiming a pass or shot, for up to kick_good_wait (s) once faced, and not with an opponent at the ball
-        double kick_good_near       = 0.12;
-        double kick_good_far        = 0.34;
-        double kick_good_side       = 0.08;
+        double kick_good_near = 0.12;
+        /// @brief The furthest ahead the ball is struck cleanly from (m)
+        double kick_good_far = 0.34;
+        /// @brief The furthest to either side the ball is struck cleanly from (m)
+        double kick_good_side = 0.08;
+        /// @brief The fastest the ball can be rolling to be struck cleanly (m/s)
         double kick_good_ball_speed = 0.6;
-        double kick_good_wait       = 1.5;
-        double kick_cone            = 0.7;
+        /// @brief The longest a clean strike is waited for once faced (s)
+        double kick_good_wait = 1.5;
+        /// @brief How far off the heading the ball can be and still be kicked (rad)
+        double kick_cone = 0.7;
         /// The kick policy's trained range: no kick further than kick_max_angle off the heading, none faster than
         /// power_speed beyond power_angle. Kicks off the heading are less accurate: the direction error grows by
         /// off_heading_error per radian off it.
-        double kick_max_angle    = 2.356;
-        double power_speed       = 4.5;
-        double power_angle       = 0.785;
+        double kick_max_angle = 2.356;
+        /// @brief The fastest kick beyond power_angle (m/s)
+        double power_speed = 4.5;
+        /// @brief How far off the heading any kick speed can be played (rad)
+        double power_angle = 0.785;
+        /// @brief Direction error added per radian the kick is off the heading (rad)
         double off_heading_error = 0.5;
         /// The states the kick was trained to start from: a dribble, the ball rolling no faster than
         /// kick_max_ball_speed, or standing (not walking) with the ball within kick_stand_cone of the heading. So a
         /// kick from the walk (our restarts) waits until the robot has stood for kick_stand_time.
         double kick_max_ball_speed = 1.2;
-        double kick_stand_cone     = 0.4;
-        double kick_stand_time     = 0.5;
+        /// @brief How far off the heading the ball can be to be kicked from standing (rad)
+        double kick_stand_cone = 0.4;
+        /// @brief How long the robot must have stood before a kick from standing (s)
+        double kick_stand_time = 0.5;
         /// Striking the ball straight from the walk up to it, with no dribble or standing first: once it is strike_near
         /// to strike_far (m) away, within strike_cone (rad) of the heading and rolling slower than
         /// strike_max_ball_speed (m/s), in any direction up to strike_max_angle off the heading. strike_far 0: never.
         /// An opponent within strike_pressure (m) of the ball leaves no time to dribble: then the ball is always struck
         /// if it can be.
-        double strike_near           = 0.35;
-        double strike_far            = 0.0;
-        double strike_cone           = 0.3;
+        double strike_near = 0.35;
+        /// @brief The furthest the ball is struck from in the walk (m). 0: never
+        double strike_far = 0.0;
+        /// @brief How far off the heading the ball can be for a strike (rad)
+        double strike_cone = 0.3;
+        /// @brief The fastest the ball can be rolling for a strike (m/s)
         double strike_max_ball_speed = 0.5;
-        double strike_max_angle      = 2.2;
+        /// @brief How far off the heading a strike can send the ball (rad)
+        double strike_max_angle = 2.2;
         /// It takes a while for the ball to leave: 0.35 s, and about as long again as the walk there. It is only struck
         /// if that is this much sooner (s) than any opponent can be at the ball. -10: whoever is near
-        double strike_race     = -10.0;
+        double strike_race = -10.0;
+        /// @brief How near the ball an opponent leaves no time to dribble, so it is struck if it can be (m)
         double strike_pressure = 2.0;
         /// The least chance of scoring a strike at goal is taken with
         double strike_shot_min = 0.2;
@@ -263,13 +311,15 @@ namespace module::strategy::play_ball {
         double space_min_probability = 0.5;
         /// How long a strike is given to reach the ball (s), and how long after it has gone the robot stands (s)
         double strike_timeout = 2.5;
-        double strike_finish  = 0.4;
+        /// @brief How long the robot stands after a strike's ball has gone (s)
+        double strike_finish = 0.4;
         /// After a kick the robot stands this long (the kick policy finishes its swing and stands) before walking
         double kick_lockout = 1.2;
         /// The kick policy takes its time over some strikes, so after the lockout it carries on until the ball is
         /// kick_gone_distance (m) from the robot, for up to kick_timeout (s) in all. 0: only the lockout
         double kick_gone_distance = 0.7;
-        double kick_timeout       = 1.2;
+        /// @brief The longest a kick is given in all (s)
+        double kick_timeout = 1.2;
 
         /// Deciding: a shot good enough to take whatever else is on, the discount on what a pass and a dribble lead
         /// to (later is less certain), how much what losing the ball costs counts, how much better than the best
@@ -277,34 +327,46 @@ namespace module::strategy::play_ball {
         double shot_take = 0.65;
         /// A shot is never taken with less chance than shot_min; within shoot_distance of the goal (about the penalty
         /// area) it is taken whenever it has that much
-        double shot_min         = 0.15;
-        double shoot_distance   = 3.5;
-        double pass_discount    = 0.95;
+        double shot_min = 0.15;
+        /// @brief How near the goal any shot with a chance of at least shot_min is taken (m)
+        double shoot_distance = 3.5;
+        /// @brief What the value of where a pass leads is multiplied by, as later is less certain
+        double pass_discount = 0.95;
+        /// @brief What the value of where a dribble leads is multiplied by
         double dribble_discount = 0.9;
-        double loss_weight      = 0.6;
-        double pass_gain        = 0.0;
+        /// @brief How much what losing the ball would cost counts
+        double loss_weight = 0.6;
+        /// @brief How much more than the best dribble a pass must be worth
+        double pass_gain = 0.0;
         /// With an opponent within pass_early_distance of the ball (m), a pass is worth this much more, to have it gone
         /// before they are here. 0: no more than otherwise
-        double pass_early_bonus    = 0.0;
+        double pass_early_bonus = 0.0;
+        /// @brief How near the ball an opponent makes passing early worth more (m)
         double pass_early_distance = 1.8;
         /// Added to a pass's value when choosing it over dribbling, if no opponent is within pass_free_distance of the
         /// receiver: a free teammate is passed to a little sooner than the values alone say
-        double pass_free_bonus    = 0.12;
+        double pass_free_bonus = 0.12;
+        /// @brief How far from every opponent a receiver is free (m)
         double pass_free_distance = 1.5;
         /// A pass is not started with less chance of arriving than pass_min_probability. It needs the ball held only
         /// for pass_possession, as it is aimed first anyway
         double pass_min_probability = 0.5;
-        double pass_possession      = 0.4;
-        double min_possession       = 1.0;
+        /// @brief How long the ball must be held before a pass is started (s)
+        double pass_possession = 0.4;
+        /// @brief How long the ball must be held before a shot (s)
+        double min_possession = 1.0;
         /// An opponent within pressure_distance of the ball leaves no time: then the ball need only be held for
         /// pressed_possession, a shot from further out need only beat the best dribble, and it is kicked once faced
-        double pressure_distance  = 0.8;
+        double pressure_distance = 0.8;
+        /// @brief How long the ball must be held before passing or shooting when pressed (s)
         double pressed_possession = 0.4;
         /// Through balls: played for a teammate to run on to, if at least through_min_probability likely to be ours,
         /// and worth through_gain more than the best pass to its feet
-        bool through                   = false;
+        bool through = false;
+        /// @brief The least chance of being ours a through ball is played with
         double through_min_probability = 0.7;
-        double through_gain            = 0.0;
+        /// @brief How much more than the best pass to feet a through ball must be worth
+        double through_gain = 0.0;
         /// ...and with no opponent within this of the ball (m), who would be in the way before it is kicked
         double through_space = 0.0;
         /// A rolling ball is walked to where it can first be reached, rather than to where it is, at this speed (m/s).
@@ -314,6 +376,7 @@ namespace module::strategy::play_ball {
         double strike_announce_distance = 0.0;
         /// Teammates are passed to only from pass_min_distance to pass_max_distance away
         double pass_min_distance = 2.0;
+        /// @brief The furthest teammate that is passed to (m)
         double pass_max_distance = 8.0;
 
         /// Our restarts (kick-off, throw-in, corner, goal kick, free kick) are one scripted kick, as the HSL rules
@@ -325,7 +388,8 @@ namespace module::strategy::play_ball {
         /// kick, the kicker keeps off the ball until another robot has been within other_touch_distance of it, or
         /// for no_touch_timeout.
         double restart_min_distance = 1.5;
-        double restart_max_wait     = 4.0;
+        /// @brief The longest a restart waits for a teammate to pass to (s)
+        double restart_max_wait = 4.0;
         /// Our penalty is one kick from standing, once the ball is well placed, or after this long at the ball (s) from
         /// wherever it can be kicked
         double penalty_patience = 5.0;
@@ -339,32 +403,42 @@ namespace module::strategy::play_ball {
         /// With the ball within clear_distance (m) of our goal and an opponent within clear_pressure (m) of the ball,
         /// it is kicked clear at clear_speed (m/s), rather than turned with to aim a pass. clear_distance 0: never
         double clear_distance = 4.0;
+        /// @brief How near the ball an opponent must be for it to be cleared (m)
         double clear_pressure = 1.2;
-        double clear_speed    = 5.0;
+        /// @brief How fast the ball is cleared (m/s)
+        double clear_speed = 5.0;
         /// A restart is kicked up to this far off the heading (rad), so there is less to walk round the ball
         double restart_max_angle = 0.5;
         /// Walking round the ball to take a restart, this far is kept from it (m)
-        double restart_clearance    = 0.6;
+        double restart_clearance = 0.6;
+        /// @brief How near the ball another robot has touched it (m)
         double other_touch_distance = 0.4;
-        double no_touch_timeout     = 10.0;
+        /// @brief The longest the kicker of a restart keeps off the ball (s)
+        double no_touch_timeout = 10.0;
 
         /// Before passing, the robot turns with the ball to face the receiver at the slowest dribble speed, so the
         /// pass is aimed and everyone can see who it is for. It kicks once within aim_tolerance of the pass direction
         /// (or after aim_timeout, if the kick can be played from there), and gives the pass up if its chance of
         /// arriving falls below aim_abandon_probability.
-        double aim_speed     = 0.4;
+        double aim_speed = 0.4;
+        /// @brief How near the pass direction the robot must face to kick (rad)
         double aim_tolerance = 0.2;
-        double aim_timeout   = 3.0;
+        /// @brief How long a pass is aimed before it is kicked from wherever it can be (s)
+        double aim_timeout = 3.0;
         /// It must have faced the receiver this long before it kicks, so that it has stopped turning
-        double aim_settle              = 0.2;
+        double aim_settle = 0.2;
+        /// @brief The chance of arriving below which a pass being aimed is given up
         double aim_abandon_probability = 0.35;
         /// A shot is aimed too. Pressed, it is kicked as soon as the robot faces it to within pressed_tolerance. The
         /// robot turns with the ball to face where it will shoot, and kicks once within shot_aim_tolerance of it for
         /// shot_aim_settle, or after shot_aim_timeout
         double shot_aim_tolerance = 0.17;
-        double shot_aim_settle    = 0.5;
-        double shot_aim_timeout   = 3.0;
-        double pressed_tolerance  = 0.4;
+        /// @brief How long a shot must have been faced before it is kicked (s)
+        double shot_aim_settle = 0.5;
+        /// @brief How long a shot is aimed before it is kicked anyway (s)
+        double shot_aim_timeout = 3.0;
+        /// @brief How near the direction the robot must face to kick when pressed (rad)
+        double pressed_tolerance = 0.4;
         /// The pass waits for the receiver to say it is ready (team message), for up to ready_timeout
         double ready_timeout = 4.0;
         /// An open-play pass waits only this long, so it goes before it is closed down, and not at all when pressed.
@@ -378,9 +452,12 @@ namespace module::strategy::play_ball {
         /// waits in the receive policy for it. It gives up waiting expect_grace after the passer stops announcing
         /// it with nothing rolling in.
         double face_tolerance = 0.3;
-        double face_timeout   = 2.5;
-        double reface_angle   = 0.7;
-        double expect_grace   = 1.0;
+        /// @brief The longest the receiver turns to face the ball before waiting for the pass anyway (s)
+        double face_timeout = 2.5;
+        /// @brief How far off the heading the ball can get before a waiting receiver turns to it again (rad)
+        double reface_angle = 0.7;
+        /// @brief How long a pass is still waited for after it was last announced (s)
+        double expect_grace = 1.0;
 
         /// Playing a pass on first time (to a teammate or at the goal) rather than trapping it, with the first-time
         /// pass policy. It is chosen while the pass rolls in, at least first_time_lead (s) before it arrives, over
@@ -388,29 +465,41 @@ namespace module::strategy::play_ball {
         /// sends the ball at first_time_speed_min to first_time_speed_max (m/s), up to first_time_max_angle either side
         /// of where the pass came from. It gets the ball away with chance first_time_success, with a direction error of
         /// first_time_direction_sd.
-        bool first_time                   = false;
-        double first_time_lead            = 0.6;
-        double first_time_gain            = 0.05;
+        bool first_time = false;
+        /// @brief How long before the pass arrives playing it on must be chosen (s)
+        double first_time_lead = 0.6;
+        /// @brief How much more than trapping it playing it on must be worth
+        double first_time_gain = 0.05;
+        /// @brief The least chance of working a pass is played on with
         double first_time_min_probability = 0.6;
-        double first_time_speed_min       = 2.0;
-        double first_time_speed_max       = 4.0;
-        double first_time_max_angle       = 1.4;
-        double first_time_success         = 0.8;
-        double first_time_direction_sd    = 0.2;
+        /// @brief The slowest the first-time policy sends the ball (m/s)
+        double first_time_speed_min = 2.0;
+        /// @brief The fastest it sends the ball (m/s)
+        double first_time_speed_max = 4.0;
+        /// @brief How far either side of where the pass came from it can send the ball (rad)
+        double first_time_max_angle = 1.4;
+        /// @brief The chance that it gets the ball away
+        double first_time_success = 0.8;
+        /// @brief Standard deviation of the direction it sends the ball in (rad)
+        double first_time_direction_sd = 0.2;
         /// What it is compared with: a pass is trapped with chance trap_success, and can be played on trapped_time (s)
         /// after it arrives, if no opponent has got to it by then
         double trap_success = 0.92;
+        /// @brief How long after a pass arrives it can be played on if it is trapped (s)
         double trapped_time = 2.0;
         /// After the ball has left, the policy finishes for this long (s) before the robot walks
         double first_time_lockout = 0.5;
     };
 
     struct Teammate {
+        /// @brief Its player id
         unsigned int id = 0;
-        Vec2 position   = Vec2::Zero();
+        /// @brief Where it is (m, field frame)
+        Vec2 position = Vec2::Zero();
         /// From its team messages: the teammate it is about to pass to, and the one it is ready for a pass from
         unsigned int pass_target = 0;
-        unsigned int ready_for   = 0;
+        /// @brief The teammate it is ready for a pass from (0: none)
+        unsigned int ready_for = 0;
         /// It says it has the ball (dribbling or kicking it)
         bool has_ball = false;
         /// Where the pass it is about to play is to be run on to, if it is a through ball
@@ -420,16 +509,25 @@ namespace module::strategy::play_ball {
     };
 
     struct World {
-        Vec2 robot      = Vec2::Zero();
-        double yaw      = 0.0;
+        /// @brief Where this robot is (m, field frame)
+        Vec2 robot = Vec2::Zero();
+        /// @brief Which way this robot faces (rad, field frame)
+        double yaw = 0.0;
+        /// @brief Whether the ball's position is known
         bool ball_valid = false;
-        Vec2 ball       = Vec2::Zero();
-        Vec2 ball_vel   = Vec2::Zero();
+        /// @brief Where the ball is (m, field frame)
+        Vec2 ball = Vec2::Zero();
+        /// @brief The ball's velocity (m/s, field frame)
+        Vec2 ball_vel = Vec2::Zero();
         /// The field: length, width and goal width
         double field_length = 9.0;
-        double field_width  = 6.0;
-        double goal_width   = 2.6;
+        /// @brief Field width (m)
+        double field_width = 6.0;
+        /// @brief Goal width (m)
+        double goal_width = 2.6;
+        /// @brief The other robots in our team
         std::vector<Teammate> teammates{};
+        /// @brief Where the opponents are (m, field frame)
         std::vector<Vec2> opponents{};
         /// This robot's player id
         unsigned int self_id = 0;
@@ -461,14 +559,18 @@ namespace module::strategy::play_ball {
     struct Choice {
         enum class Kind { SHOOT, PASS, DRIBBLE, CLEAR, SPACE } kind = Kind::DRIBBLE;
         /// SHOOT / PASS / CLEAR / SPACE: the ball velocity to kick at, and the teammate passed to
-        Vec2 kick_velocity       = Vec2::Zero();
+        Vec2 kick_velocity = Vec2::Zero();
+        /// @brief The teammate passed to (0: none)
         unsigned int pass_target = 0;
         /// The direction to dribble in, and how fast
         double dribble_heading = 0.0;
-        double dribble_speed   = 0.0;
+        /// @brief How fast to dribble (ball velocity, m/s)
+        double dribble_speed = 0.0;
         /// Expected values: the shot (its chance of scoring), the best pass and the best dribble
-        double shoot_value   = 0.0;
-        double pass_value    = -1.0;
+        double shoot_value = 0.0;
+        /// @brief Expected value of the best pass
+        double pass_value = -1.0;
+        /// @brief Expected value of the best dribble
         double dribble_value = -1.0;
         /// The best pass's chance of arriving
         double pass_probability = 0.0;
@@ -481,12 +583,15 @@ namespace module::strategy::play_ball {
     };
 
     struct Decision {
+        /// @brief What the robot is doing with the ball
         Phase phase = Phase::APPROACH;
         /// APPROACH: the pose to walk to
-        Vec2 walk_position  = Vec2::Zero();
+        Vec2 walk_position = Vec2::Zero();
+        /// @brief APPROACH: which way to face there (rad, field frame)
         double walk_heading = 0.0;
         /// Ball skills: the ball velocity asked for, field frame and robot yaw frame (the policy input)
         Vec2 command_field = Vec2::Zero();
+        /// @brief The same velocity in the robot yaw frame, which is the policy input (m/s)
         Vec2 command_local = Vec2::Zero();
         /// The robot has the ball, or a pass is on its way to it, or it is kicking: keep it the attacker
         bool committed = false;
@@ -507,7 +612,8 @@ namespace module::strategy::play_ball {
         /// KICK: straight from the walk up to the ball
         bool striking = false;
         /// KICK: a shot at goal, or the teammate passed to (0 for a shot)
-        bool shot                = false;
+        bool shot = false;
+        /// @brief The teammate passed to (0: none)
         unsigned int pass_target = 0;
         /// Where pass_target should run on to the pass, if it is a through ball
         std::optional<Vec2> pass_spot{};
@@ -1855,34 +1961,46 @@ namespace module::strategy::play_ball {
             running   = next == Phase::APPROACH && running;
         }
 
+        /// @brief The settings
         Config cfg;
-        Phase state       = Phase::APPROACH;
+        /// @brief The current phase
+        Phase state = Phase::APPROACH;
+        /// @brief How long it has lasted (s)
         double phase_time = 0.0;
-        double settle     = 0.0;
+        /// @brief RECEIVE: how long the ball has been trapped (s)
+        double settle = 0.0;
         /// How long the robot has been aiming a pass or shot without kicking
         double aiming_time = 0.0;
-        bool incoming      = false;
+        /// @brief RECEIVE: a pass is rolling in
+        bool incoming = false;
         /// Playing the pass on first time, and how long the ball has been going away since
-        bool first_time        = false;
+        bool first_time = false;
+        /// @brief How long the ball has been going away since it was played on (s)
         double first_time_gone = 0.0;
         /// The direction being dribbled in, for stickiness
         std::optional<double> dribble_heading{};
         /// The kick under way, and where the ball was when it started
         Choice kick_choice{};
+        /// @brief Where the ball was when the kick started (m, field frame)
         std::optional<Vec2> kick_from{};
+        /// @brief Whether the ball has gone from the kick
         bool kick_gone = false;
         /// It is a strike straight from the walk, and how long ago the ball went (s)
-        bool striking    = false;
+        bool striking = false;
+        /// @brief How long ago the ball went (s)
         double gone_time = 0.0;
         /// The receiver being aimed at (0: none), and for how long
         unsigned int aim_target = 0;
-        double aim_time         = 0.0;
+        /// @brief How long it has been aimed at (s)
+        double aim_time = 0.0;
         /// How long the robot has faced the receiver
         double aim_faced = 0.0;
         /// Turning with the ball to face a shot, for how long, and how long it has faced it
-        bool shot_aiming     = false;
+        bool shot_aiming = false;
+        /// @brief How long the robot has been turning to face the shot (s)
         double shot_aim_time = 0.0;
-        double shot_settle   = 0.0;
+        /// @brief How long it has faced the shot (s)
+        double shot_settle = 0.0;
         /// How long a kick that is aimed has waited for the ball to be well placed
         double placing = 0.0;
         /// How long we have stood off an opponent that has the ball
@@ -1896,13 +2014,16 @@ namespace module::strategy::play_ball {
         /// The pass being aimed is the scripted restart pass: played whatever its chance
         bool scripted_pass = false;
         /// The kick under way is a restart's, and after it the kicker keeps off the ball (for how long so far)
-        bool kick_restart    = false;
-        bool no_touch        = false;
+        bool kick_restart = false;
+        /// @brief Whether the kicker of a restart is keeping off the ball
+        bool no_touch = false;
+        /// @brief For how long so far (s)
         double no_touch_time = 0.0;
         /// RECEIVE: waiting, facing the ball, for a pass from this teammate (0: not waiting), and how long since it
         /// last announced it
         unsigned int waiting_for = 0;
-        double expect_lost       = 0.0;
+        /// @brief How long since the pass being waited for was last announced (s)
+        double expect_lost = 0.0;
         /// APPROACH: a teammate has the ball, so this robot keeps off it
         bool yielding = false;
         /// APPROACH: the teammate our restart will be passed straight to (0: none), and how long the restart has
@@ -1910,7 +2031,8 @@ namespace module::strategy::play_ball {
         unsigned int restart_mate = 0;
         /// ...and it has been waited to line up on it for long enough
         bool restart_patient = false;
-        double restart_time  = 0.0;
+        /// @brief How long our restart has been on (s)
+        double restart_time = 0.0;
         /// APPROACH: where in the goal our penalty is aimed
         std::optional<Vec2> penalty_aim{};
         /// How long it has been turning to face the ball for an announced pass

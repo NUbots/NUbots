@@ -43,7 +43,8 @@ namespace module::purpose {
         /// @brief Stores configuration values
         struct Config {
             /// @brief Thresholds (m/rad) to stop at the position and to set off again, for WalkToFieldPosition
-            double stop_threshold    = 0.0;
+            double stop_threshold = 0.0;
+            /// @brief How far from the position to set off again
             double stopped_threshold = 0.0;
             /// @brief Where to stand
             positions::Config positions{};

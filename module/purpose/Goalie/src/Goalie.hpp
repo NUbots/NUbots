@@ -54,7 +54,8 @@ namespace module::purpose {
             double distance_out = 0.0;
             /// @brief How near its place in front of the goal the goalie stops, and how far from it before it moves
             /// again
-            double stop_threshold    = 0.0;
+            double stop_threshold = 0.0;
+            /// @brief How far from its place the goalie gets before it moves again
             double stopped_threshold = 0.0;
             /// @brief How far (m) out of our third the goalie keeps playing a ball it is already playing
             double play_hysteresis = 0.0;
@@ -62,11 +63,13 @@ namespace module::purpose {
             std::chrono::seconds localise_timeout{0};
             /// @brief Whether, and where, the goalie comes up to be passed to while a teammate has the ball
             bool come_up = false;
+            /// @brief Where the goalie comes up to
             utility::strategy::evaluation::GoalieUp up{};
             /// @brief How long the goalie stays up after a teammate last had the ball (s)
             double up_hold = 0.0;
             /// @brief How long a pass to the goalie is its to play: at least, and at most while it still rolls (s)
             double pass_expect_time = 0.0;
+            /// @brief The longest a pass to the goalie that still rolls is its to play (s)
             double pass_follow_time = 0.0;
             /// @brief How long after strategy::PlayBall last had the ball the goalie keeps playing it (s)
             double committed_timeout = 0.0;
@@ -74,6 +77,7 @@ namespace module::purpose {
 
         /// @brief When a teammate last said it has the ball, and when one last said it is passing to us
         NUClear::clock::time_point last_ours{};
+        /// @brief When a teammate last said it is passing to us
         NUClear::clock::time_point told_of_pass{};
         /// @brief Whether the goalie has come up to be passed to
         bool up = false;

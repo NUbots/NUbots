@@ -62,30 +62,40 @@ namespace utility::strategy::evaluation {
         /// its speed. (A ball already rolling is not affected)
         double kick_roll = 1.0;
         /// Kick speeds the kick policy can play (m/s), and the speed a pass should arrive at
-        double kick_speed_min     = 2.0;
-        double kick_speed_max     = 7.0;
+        double kick_speed_min = 2.0;
+        /// @brief The fastest kick the policy can play (m/s)
+        double kick_speed_max = 7.0;
+        /// @brief The speed a pass should arrive at (m/s)
         double pass_arrival_speed = 1.0;
         /// Shot speed (m/s)
         double shot_speed = 6.0;
         /// Standard deviation of a kick's direction (rad), how far a receiver reaches to a pass that is off standing,
         /// and how fast it walks to meet one after a reaction time (so longer, slower passes can be off by more)
         double kick_direction_sd = 0.17;
-        double receive_reach     = 0.6;
-        double receiver_speed    = 0.3;
+        /// @brief How far a standing receiver reaches to a pass that is off (m)
+        double receive_reach = 0.6;
+        /// @brief How fast a receiver walks to meet a pass (m/s)
+        double receiver_speed = 0.3;
+        /// @brief How long after the kick it sets off (s)
         double receiver_reaction = 0.5;
         /// Opponents: walking speed (m/s), reaction time after a kick (s), and how close to the ball they must get to
         /// touch it (m)
-        double opponent_speed    = 0.6;
+        double opponent_speed = 0.6;
+        /// @brief How long after a kick an opponent sets off (s)
         double opponent_reaction = 0.3;
-        double opponent_reach    = 0.35;
+        /// @brief How near the ball an opponent must get to touch it (m)
+        double opponent_reach = 0.35;
         /// Dribbling is judged more carefully: how close an opponent need get to take the ball off a dribble, and how
         /// fast it comes
-        double dribble_clearance      = 0.5;
+        double dribble_clearance = 0.5;
+        /// @brief How fast an opponent comes at a dribble (m/s)
         double dribble_opponent_speed = 0.6;
         /// The opponent nearest the goal we attack, within keeper_zone of its centre, is its keeper: it reaches
         /// further (dives, stretches) and reacts sooner
-        double keeper_zone     = 1.5;
-        double keeper_reach    = 0.7;
+        double keeper_zone = 1.5;
+        /// @brief How far the keeper reaches (m)
+        double keeper_reach = 0.7;
+        /// @brief How long after a kick the keeper sets off (s)
         double keeper_reaction = 0.15;
         /// Logistic scale (s) turning an interception-time margin into a probability
         double margin_scale = 0.35;
@@ -94,29 +104,37 @@ namespace utility::strategy::evaluation {
         /// A ball is never played past an opponent nearer its line than this (m), and lane_spread more for every metre
         /// it has rolled, as it may be off line. 0: judged only by who gets to it first
         double lane_clearance = 0.0;
-        double lane_spread    = 0.1;
+        /// @brief Added to lane_clearance per metre the ball has rolled
+        double lane_spread = 0.1;
 
         /// Through balls: the ball is played into space for a teammate to run on to. How fast it runs (m/s), and how
         /// long after the kick it sets off (s)
-        double run_speed    = 0.8;
+        double run_speed = 0.8;
+        /// @brief How long after the kick the runner sets off (s)
         double run_reaction = 0.5;
         /// The kick speeds tried (m/s), and how far either side of the teammate (rad)
         double through_speed_min = 2.0;
+        /// @brief The fastest through ball tried (m/s)
         double through_speed_max = 4.0;
-        double through_fan       = 1.0;
+        /// @brief How far either side of the teammate through balls are tried (rad)
+        double through_fan = 1.0;
         /// Where the ball stops has to be this far inside the lines (m), so it stays in play if nobody gets to it
         double through_margin = 0.5;
 
         /// Position value: shots fall off beyond free_shot_distance over shot_distance_scale (m); the value mixes the
         /// shot with progress up the field by progress_weight
-        double free_shot_distance  = 4.5;
+        double free_shot_distance = 4.5;
+        /// @brief The distance beyond free_shot_distance over which shots fall off (m)
         double shot_distance_scale = 4.0;
-        double progress_weight     = 0.3;
+        /// @brief How much progress up the field counts beside the shot
+        double progress_weight = 0.3;
 
         /// Field size (m)
         double field_length = 9.0;
-        double field_width  = 6.0;
-        double goal_width   = 2.6;
+        /// @brief Field width (m)
+        double field_width = 6.0;
+        /// @brief Goal width (m)
+        double goal_width = 2.6;
     };
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -419,11 +437,13 @@ namespace utility::strategy::evaluation {
 
     struct Pass {
         /// The kick speed (m/s) and the chance the pass arrives
-        double speed       = 0.0;
+        double speed = 0.0;
+        /// @brief The chance the pass arrives
         double probability = 0.0;
         /// Its parts: on target, and not intercepted
         double accuracy = 0.0;
-        double safety   = 0.0;
+        /// @brief The chance it is not intercepted
+        double safety = 0.0;
     };
 
     /// A pass from the ball at `from` to a receiver at `to`
@@ -450,11 +470,14 @@ namespace utility::strategy::evaluation {
     struct Through {
         /// The kick, and where the runner gets to the ball
         Vec2 velocity = Vec2::Zero();
-        Vec2 meet     = Vec2::Zero();
+        /// @brief Where the runner gets to the ball (m, field frame)
+        Vec2 meet = Vec2::Zero();
         /// When (s after the kick), and the chance it is ours
-        double time        = 0.0;
+        double time = 0.0;
+        /// @brief The chance the ball is ours
         double probability = 0.0;
-        double value       = -std::numeric_limits<double>::infinity();
+        /// @brief What the ball being ours there is worth
+        double value = -std::numeric_limits<double>::infinity();
     };
 
     /// The race for a ball kicked from `from` at `velocity`: how much sooner the runner has it than any opponent (s),
