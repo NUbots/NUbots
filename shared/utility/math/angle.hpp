@@ -61,12 +61,12 @@ namespace utility::math::angle {
 
     template <typename T>
     inline T acos_clamped(const T& a) {
-        return std::acos(std::max(std::min(a, T(1.0)), T(-1.0)));
+        return std::acos(std::max(std::min(a, static_cast<T>(1.0)), static_cast<T>(-1.0)));
     }
 
     template <typename T>
     inline T asin_clamped(const T& a) {
-        return std::asin(std::max(std::min(a, T(1.0)), T(-1.0)));
+        return std::asin(std::max(std::min(a, static_cast<T>(1.0)), static_cast<T>(-1.0)));
     }
 
     /**
@@ -87,9 +87,11 @@ namespace utility::math::angle {
         typename std::enable_if_t<
             std::is_floating_point_v<typename DerivedU::Scalar> && std::is_floating_point_v<typename DerivedV::Scalar>,
             typename DerivedU::Scalar> {
-        using Scalar = typename DerivedU::Scalar;
-        return u.dot(v) < Scalar(0) ? std::numbers::pi_v<Scalar> - Scalar(2) * std::asin((-v - u).norm() * Scalar(0.5))
-                                    : Scalar(2) * std::asin((v - u).norm() * Scalar(0.5));
+        using Scalar    = typename DerivedU::Scalar;
+        const auto half = static_cast<Scalar>(0.5);
+        const auto two  = static_cast<Scalar>(2);
+        return u.dot(v) < static_cast<Scalar>(0) ? std::numbers::pi_v<Scalar> - two * std::asin((-v - u).norm() * half)
+                                                 : two * std::asin((v - u).norm() * half);
     }
 
     /**

@@ -121,7 +121,6 @@ namespace module::input {
     public:
         /// @brief Called by the powerplant to build and setup the Sensors reactor.
         explicit Sensors(std::unique_ptr<NUClear::Environment> environment);
-        ~Sensors();
     };
 
 }  // namespace module::input

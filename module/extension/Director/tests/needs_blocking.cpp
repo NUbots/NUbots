@@ -54,24 +54,24 @@ namespace {
                 events.push_back("emitting tasks from complex: " + task.msg);
                 emit<Task>(std::make_unique<SimpleTask>(task.msg));
             });
-            on<Provide<SimpleTask>>().then([this](const SimpleTask& t) { events.push_back(t.msg); });
+            on<Provide<SimpleTask>>().then([](const SimpleTask& t) { events.push_back(t.msg); });
 
             /**************
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
                 // Emit a simple task with middling priority (should run)
-                events.push_back("requesting simple task");
+                events.emplace_back("requesting simple task");
                 emit<Task>(std::make_unique<SimpleTask>("simple task"), 50);
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
                 // Emit a complex task with low priority (should be blocked by the needs)
-                events.push_back("requesting low priority complex task");
+                events.emplace_back("requesting low priority complex task");
                 emit<Task>(std::make_unique<ComplexTask>("low priority complex task"), 1);
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
                 // Emit a complex task with high priority (should run)
-                events.push_back("requesting high priority complex task");
+                events.emplace_back("requesting high priority complex task");
                 emit<Task>(std::make_unique<ComplexTask>("high priority complex task"), 100);
             });
         }
