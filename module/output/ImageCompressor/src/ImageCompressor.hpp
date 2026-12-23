@@ -41,13 +41,13 @@ namespace module::output {
         struct CompressorContext {
             struct Compressor {
                 /// Mutex controlling access to this compressor instance
-                std::unique_ptr<std::mutex> mutex;
+                std::unique_ptr<std::mutex> mutex{};
                 /// The actual compressor that will convert the image to jpeg format
-                std::shared_ptr<compressor::Compressor> compressor;
+                std::shared_ptr<compressor::Compressor> compressor{};
             };
 
             /// A list of compressors that can be used
-            std::vector<Compressor> compressors;
+            std::vector<Compressor> compressors{};
 
             /// The width height and format so that if these change we can regenerate the compressors
             uint32_t width{};
@@ -66,8 +66,8 @@ namespace module::output {
         } cfg;
 
         /// The compressors that are available for use
-        std::mutex compressor_mutex;
-        std::map<uint32_t, std::shared_ptr<CompressorContext>> compressors;
+        std::mutex compressor_mutex{};
+        std::map<uint32_t, std::shared_ptr<CompressorContext>> compressors{};
 
         /// Number of images that have been compressed since this was last reset
         int compressed = 0;
