@@ -21,8 +21,7 @@ handoff_blend: 0.3
 action_scale: 1.0
 
 head:
-  # Whether the policy drives the head. Otherwise the head tracks the latest BoosterHeadRot with the gains below.
-  policy_controlled: false
+  # Gains for tracking the latest BoosterHeadRot from the look skills
   kp: 10.0
   kd: 0.5
 

@@ -75,9 +75,7 @@ namespace module::skill {
             std::vector<std::size_t> policy_joints{};
             /// Time (s) to blend from the measured pose into the policy target after a walk starts
             double handoff_blend = 0.3;
-            /// Whether the policy drives the head. Otherwise the head tracks BoosterHeadRot.
-            bool head_policy_controlled = false;
-            /// Head gains used when the head tracks BoosterHeadRot
+            /// Head gains for tracking BoosterHeadRot
             double head_kp = 10.0;
             double head_kd = 0.5;
             /// Velocity command applied while performing an in-walk kick

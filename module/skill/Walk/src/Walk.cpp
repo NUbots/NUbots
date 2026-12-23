@@ -148,15 +148,14 @@ namespace module::skill {
         on<Configuration, Sync<Walk>>("Walk.yaml").then([this](const Configuration& config) {
             log_level = config["log_level"].as<NUClear::LogLevel>();
 
-            cfg.model_path             = config["model_path"].as<std::string>();
-            cfg.device                 = config["device"].as<std::string>();
-            cfg.history_window         = config["history_window"].as<std::size_t>();
-            cfg.handoff_blend          = config["handoff_blend"].as<double>();
-            cfg.head_policy_controlled = config["head"]["policy_controlled"].as<bool>();
-            cfg.head_kp                = config["head"]["kp"].as<double>();
-            cfg.head_kd                = config["head"]["kd"].as<double>();
-            cfg.kick_velocity          = Eigen::Vector3d(config["kick"]["velocity"].as<Expression>());
-            cfg.kick_duration          = std::chrono::duration_cast<NUClear::clock::duration>(
+            cfg.model_path     = config["model_path"].as<std::string>();
+            cfg.device         = config["device"].as<std::string>();
+            cfg.history_window = config["history_window"].as<std::size_t>();
+            cfg.handoff_blend  = config["handoff_blend"].as<double>();
+            cfg.head_kp        = config["head"]["kp"].as<double>();
+            cfg.head_kd        = config["head"]["kd"].as<double>();
+            cfg.kick_velocity  = Eigen::Vector3d(config["kick"]["velocity"].as<Expression>());
+            cfg.kick_duration  = std::chrono::duration_cast<NUClear::clock::duration>(
                 std::chrono::duration<double>(config["kick"]["duration"].as<double>()));
 
             if (cfg.history_window < 1) {
@@ -171,12 +170,6 @@ namespace module::skill {
                     throw std::runtime_error("Walk.yaml: policy_joints must be distinct JointIndexK1 indices in [0, "
                                              + std::to_string(JOINT_COUNT) + "), got " + std::to_string(j));
                 }
-            }
-            // The policy can only drive the head if it has head actions
-            if (cfg.head_policy_controlled && (seen.count(HEAD_YAW) == 0 || seen.count(HEAD_PITCH) == 0)) {
-                throw std::runtime_error(
-                    "Walk.yaml: head.policy_controlled is set but the head joints are "
-                    "not in policy_joints, so the policy has no head action to apply");
             }
 
             cfg.kp                    = load_joint_array<JOINT_COUNT>(config, "kp");
@@ -410,13 +403,11 @@ namespace module::skill {
                     const std::size_t j = cfg.policy_joints[k];
                     target[j]           = cfg.default_pose[j] + cfg.action_scale_joint[j] * last_action[k];
                 }
-                // The look skills own the head unless the policy is configured to
-                if (!cfg.head_policy_controlled) {
-                    target[HEAD_YAW]   = head_target.x();
-                    target[HEAD_PITCH] = head_target.y();
-                    kp[HEAD_YAW] = kp[HEAD_PITCH] = cfg.head_kp;
-                    kd[HEAD_YAW] = kd[HEAD_PITCH] = cfg.head_kd;
-                }
+                // The look skills always supply the head targets.
+                target[HEAD_YAW]   = head_target.x();
+                target[HEAD_PITCH] = head_target.y();
+                kp[HEAD_YAW] = kp[HEAD_PITCH] = cfg.head_kp;
+                kd[HEAD_YAW] = kd[HEAD_PITCH] = cfg.head_kd;
 
                 // Blend from the measured pose into the policy target after a walk starts
                 const double blend_age = std::chrono::duration<double>(now - walk_since).count();

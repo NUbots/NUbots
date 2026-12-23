@@ -15,7 +15,7 @@ Include this module in a role with `actuation::Servos` and emit a `message::skil
 - `message::skill::Walk` Task with the target velocity
 - `message::input::Sensors` for joint feedback, gyro and the torso attitude (`Htw`)
 - `message::behaviour::state::Stability`, ticks are skipped while FALLEN, when the get-up skill owns the servos
-- `message::booster::BoosterHeadRot` for the head targets (unless `head.policy_controlled`)
+- `message::booster::BoosterHeadRot` for the head targets
 - `message::booster::BoosterModeState` (optional) to request CUSTOM mode until the robot is in it
 
 ## Emits
@@ -82,7 +82,7 @@ Joint target offsets around the training keyframe:
 
 ```
 q_ref[j]    = default_pose[j] + action_scale * action_scale_joint[j] * action[j]
-q_ref[head] = clamp(latest BoosterHeadRot)          # unless head.policy_controlled
+q_ref[head] = clamp(latest BoosterHeadRot)
 q_cmd       = clamp(lerp(measured, q_ref, time since walk start / handoff_blend), joint_lower, joint_upper)
 ```
 
@@ -94,9 +94,9 @@ q_cmd       = clamp(lerp(measured, q_ref, time since walk start / handoff_blend)
 
 ### Head
 
-The policy observes the head and emits head actions, but the look skills own the head: with
-`head.policy_controlled: false` the head targets are the latest `BoosterHeadRot`, tracked with `head.kp` and
-`head.kd`. The head stays in `policy_joints`, as the policy was trained observing it.
+The look skills always supply the head targets through `BoosterHeadRot`. Walk tracks them with `head.kp` and
+`head.kd`. The head stays in `policy_joints` because the policy was trained with head observations. Its head
+actions remain in the observation history but never drive the motors.
 
 ### Loop rate
 
