@@ -579,6 +579,55 @@ namespace utility::strategy::evaluation {
         return std::isinf(margin) ? 1.0 : margin_probability(margin + 0.5 * m.margin_scale, m);
     }
 
+    /// Where the goalie comes up to while we have the ball, as someone to pass back to
+    struct GoalieUp {
+        double behind   = 3.0;  ///< this far from the ball, on our goal's side of it (m)
+        double furthest = 7.0;  ///< no further from our goal than this, to get back in time (m)
+        double fan      = 0.9;  ///< looks this far to either side of the line from the ball to our goal (rad)
+        double off_line = 0.3;  ///< what a radian off that line costs, against the chance of the pass arriving
+        double room     = 1.5;  ///< an opponent nearer than this (m) counts against a place
+    };
+
+    /// The place `up.behind` the ball a pass would most likely get to, near the line to our goal so that it is also in
+    /// the way if we lose the ball. std::nullopt if the ball is too near our goal for it to be any use: the goalie
+    /// then keeps its goal.
+    inline std::optional<Vec2> goalie_up_spot(const Vec2& ball,
+                                              const std::vector<Vec2>& opponents,
+                                              const GoalieUp& up,
+                                              const Model& m) {
+        const Vec2 own_goal(m.field_length / 2.0, 0.0);
+        const Vec2 back = own_goal - ball;
+        if (back.norm() < up.behind + 1.0) {
+            return std::nullopt;
+        }
+        constexpr int STEPS = 4;
+        const double middle = std::atan2(back.y(), back.x());
+        double best         = -std::numeric_limits<double>::infinity();
+        std::optional<Vec2> spot{};
+        for (int i = -STEPS; i <= STEPS; ++i) {
+            const double off = up.fan * i / STEPS;
+            Vec2 p           = ball + Vec2(std::cos(middle + off), std::sin(middle + off)) * up.behind;
+            const Vec2 out   = p - own_goal;
+            if (out.norm() > up.furthest) {
+                p = own_goal + out.normalized() * up.furthest;
+            }
+            if (!on_field(p, m, 0.6)) {
+                continue;
+            }
+            double room = up.room;
+            for (const auto& o : opponents) {
+                room = std::min(room, (o - p).norm());
+            }
+            const double score =
+                evaluate_pass(ball, p, opponents, m).probability * room / up.room - up.off_line * std::abs(off);
+            if (score > best) {
+                best = score;
+                spot = p;
+            }
+        }
+        return spot;
+    }
+
 }  // namespace utility::strategy::evaluation
 
 #endif  // UTILITY_STRATEGY_PLAY_EVALUATION_HPP

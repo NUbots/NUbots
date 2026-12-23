@@ -24,3 +24,22 @@ localise_timeout: 8
 # stopped_threshold from it: closer than WalkToFieldPosition's own, as a few tens of centimetres are a lot of the goal
 stop_threshold: 0.1
 stopped_threshold: 0.2
+
+# While a teammate has the ball, and for `hold` (s) after, the goalie comes up as someone to pass back to: `behind` (m)
+# the ball on our goal's side, within `fan` (rad) of the line to our goal, where a pass would most likely arrive. No
+# further than `furthest` (m) from our goal, to get back in time. It plays a pass it gets wherever that is.
+# In the 2D simulator 5.5 m let in no more goals than staying back, and 7 m or more let in two to three times as many.
+come_up:
+  enabled: true
+  behind: 3.0
+  furthest: 5.5
+  fan: 0.9
+  # A radian off the line to our goal counts against a place this much, as does an opponent within `room` (m)
+  off_line: 0.3
+  room: 1.5
+  hold: 1.0
+  # How long after a pass to it was announced the goalie goes for it, and for how long while it still rolls (s)
+  pass_expect_time: 3.0
+  pass_follow_time: 8.0
+  # How long after strategy::PlayBall last had the ball the goalie keeps playing it (s)
+  committed_timeout: 0.3

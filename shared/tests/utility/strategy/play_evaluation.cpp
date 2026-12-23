@@ -169,6 +169,31 @@ TEST_CASE("The goalie stands out from its line towards the ball, between the pos
     REQUIRE(goalie_spot(Vec2(6.0, 0.0), 1.5, 0.2, 0.35, m).x() == Approx(6.5));
 }
 
+TEST_CASE("The goalie comes up behind our ball, clear of opponents and not too far from its goal", "[PlayEvaluation]") {
+    Model m;
+    m.field_length = 14.0;
+    m.field_width  = 9.0;
+    m.goal_width   = 2.5;
+    GoalieUp up;
+    up.behind   = 3.0;
+    up.furthest = 5.5;
+    // Nobody near: straight back towards our goal
+    const auto open = goalie_up_spot(Vec2(0.0, 0.0), {}, up, m);
+    REQUIRE(open.has_value());
+    REQUIRE(open->x() == Approx(3.0));
+    REQUIRE(open->y() == Approx(0.0).margin(1e-9));
+    // An opponent in the way: out to one side of them
+    const auto round = goalie_up_spot(Vec2(0.0, 0.0), {Vec2(1.5, 0.0)}, up, m);
+    REQUIRE(round.has_value());
+    REQUIRE(std::abs(round->y()) > 0.8);
+    // The ball far up the field: no further from our goal than that
+    const auto far = goalie_up_spot(Vec2(-6.0, 0.0), {}, up, m);
+    REQUIRE(far.has_value());
+    REQUIRE((*far - Vec2(7.0, 0.0)).norm() == Approx(5.5));
+    // The ball by our goal: it stays in it
+    REQUIRE_FALSE(goalie_up_spot(Vec2(5.0, 0.0), {}, up, m).has_value());
+}
+
 TEST_CASE("The goalie gets in front of a ball going in, and not one going wide or stopping short", "[PlayEvaluation]") {
     Model m;
     m.field_length = 14.0;

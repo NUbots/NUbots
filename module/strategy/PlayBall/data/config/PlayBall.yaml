@@ -23,9 +23,9 @@ approach:
   cut_off_lead: 1.0
   # On our goal's side of an opponent that has the ball and is nearer it: stand this far from the ball, in the way of a
   # shot, rather than walk into them (0: straight at the ball), until it comes loose or for hold_off_time
-  # Off: over 12 NUSim matches each way against the same opponent, standing off gave 5.4-2.2 goals per 20 min and about 120
-  # contacts, and not 8.2-1.1 and about 140. The opponent dribbles past to our goal
-  hold_off_distance: 0.0 # m
+  # Walking into an opponent that had the ball won it only 28% of the time in NUSim, and made about 40 collisions per 20
+  # min. Without hold_off_ahead and hold_off_own_goal, though, they dribbled past to our goal
+  hold_off_distance: 1.0 # m
   hold_off_time: 60.0 # s
   # That is an opponent within hold_off_range of the ball and hold_off_lead nearer it than us (both m). A lead below 0
   # also gives way to one that would get there at about the same time
@@ -37,7 +37,14 @@ approach:
   give_up_lead: 0.0
   # With the ball this near our goal (m) an opponent is challenged for it all the same: stood off from, they dribble in
   # and shoot freely
-  hold_off_own_goal: 0.0
+  hold_off_own_goal: 5.5
+  # Stand in front of where a dribbled ball will be this much later (s): going to where it is ends up trailing beside it
+  hold_off_ahead: 0.7
+  # Once stood off from, they are taken to still have it up to hold_off_slack (m) further from it, for hold_off_stay (s)
+  # after they were last within hold_off_range: a dribbled ball runs ahead, and where we see them jumps about. Without
+  # it we stepped in on them from the right place in NUSim
+  hold_off_slack: 0.4
+  hold_off_stay: 1.0
   pickup_distance: 0.7 # m
   pickup_cone: 0.35 # rad off the heading
   pickup_max_ball_speed: 0.7 # m/s
@@ -208,6 +215,9 @@ decide:
   dribble_discount: 0.91
   loss_weight: 0.425
   pass_gain: 0.0
+  # Added to a pass's value with an opponent within pass_early_distance of the ball, to pass before they are here
+  pass_early_bonus: 0.2
+  pass_early_distance: 1.8 # m
   # Added to a pass's value when choosing it over dribbling, if the receiver has no opponent within pass_free_distance
   pass_free_bonus: 0.13
   pass_free_distance: 1.5 # m

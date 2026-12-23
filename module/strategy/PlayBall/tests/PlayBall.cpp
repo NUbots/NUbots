@@ -445,6 +445,61 @@ TEST_CASE("An opponent that has the ball near our goal is challenged, not stood 
     REQUIRE_FALSE(held(4.0));
 }
 
+TEST_CASE("A dribbling opponent is stood off in front of where it is going", "[PlayBall]") {
+    Config cfg;
+    cfg.hold_off_distance = 1.0;
+    cfg.hold_off_time     = 60.0;
+    cfg.hold_off_ahead    = 0.5;
+    Logic logic(cfg);
+    World w      = world_with_ball(Vec2(2.5, 0.0), M_PI, Vec2(0, 0));
+    w.ball_vel   = Vec2(0.4, 0.0);
+    w.opponents  = {Vec2(-0.3, 0.0)};
+    const Vec2 p = run(logic, w, 0.2).walk_position;
+    REQUIRE(p.x() == Approx(1.2).margin(1e-6));
+    REQUIRE(p.y() == Approx(0.0).margin(1e-6));
+}
+
+TEST_CASE("A ball that runs ahead of a dribbling opponent is still theirs for a moment, unless we are nearer it",
+          "[PlayBall]") {
+    Config cfg;
+    cfg.hold_off_distance = 1.0;
+    cfg.hold_off_time     = 60.0;
+    cfg.hold_off_range    = 0.45;
+    cfg.hold_off_lead     = 0.0;
+    cfg.hold_off_slack    = 0.4;
+    cfg.hold_off_stay     = 0.5;
+    const auto held       = [](const Decision& d) { return (d.walk_position - Vec2(1.0, 0.0)).norm() < 1e-6; };
+    Logic logic(cfg);
+    World w     = world_with_ball(Vec2(1.0, 0.0), M_PI, Vec2(0, 0));
+    w.opponents = {Vec2(-0.3, 0.0)};
+    REQUIRE(held(run(logic, w, 0.4)));
+    w.opponents = {Vec2(-0.7, 0.0)};
+    REQUIRE(held(run(logic, w, 0.3)));
+    REQUIRE_FALSE(held(run(logic, w, 0.5)));
+    // Nearer it than they are: gone for at once
+    w.opponents = {Vec2(-0.3, 0.0)};
+    REQUIRE(held(run(logic, w, 0.4)));
+    w.robot     = Vec2(0.6, 0.0);
+    w.opponents = {Vec2(-0.7, 0.0)};
+    REQUIRE_FALSE(held(run(logic, w, 0.1)));
+}
+
+TEST_CASE("A pass is worth more with an opponent on its way", "[PlayBall]") {
+    Config cfg;
+    World w                 = world_with_ball(Vec2(0.25, 0.0), M_PI, Vec2(0, 0));
+    w.teammates             = {Teammate{}};
+    w.teammates[0].id       = 3;
+    w.teammates[0].position = Vec2(1.0, 3.0);
+    w.opponents             = {Vec2(-1.5, 0.0)};
+    cfg.pass_gain           = 0.3;
+    REQUIRE(Logic(cfg).choose(w, 9.0).kind == Choice::Kind::DRIBBLE);
+    cfg.pass_early_bonus = 5.0;
+    REQUIRE(Logic(cfg).choose(w, 9.0).kind == Choice::Kind::PASS);
+    // Nobody near: no hurry
+    w.opponents = {Vec2(-6.0, 0.0)};
+    REQUIRE(Logic(cfg).choose(w, 9.0).kind == Choice::Kind::DRIBBLE);
+}
+
 TEST_CASE("A ball at our feet is left to an opponent that is on it, and taken once they go", "[PlayBall]") {
     Config cfg;
     cfg.hold_off_distance = 0.8;

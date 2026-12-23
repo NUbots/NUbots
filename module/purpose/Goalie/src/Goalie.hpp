@@ -34,6 +34,8 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "utility/strategy/play_evaluation.hpp"
+
 namespace module::purpose {
 
     class Goalie : public ::extension::behaviour::BehaviourReactor {
@@ -58,7 +60,23 @@ namespace module::purpose {
             double play_hysteresis = 0.0;
             /// @brief Maximum time to stand still and look around waiting for localisation to converge
             std::chrono::seconds localise_timeout{0};
+            /// @brief Whether, and where, the goalie comes up to be passed to while a teammate has the ball
+            bool come_up = false;
+            utility::strategy::evaluation::GoalieUp up{};
+            /// @brief How long the goalie stays up after a teammate last had the ball (s)
+            double up_hold = 0.0;
+            /// @brief How long a pass to the goalie is its to play: at least, and at most while it still rolls (s)
+            double pass_expect_time = 0.0;
+            double pass_follow_time = 0.0;
+            /// @brief How long after strategy::PlayBall last had the ball the goalie keeps playing it (s)
+            double committed_timeout = 0.0;
         } cfg;
+
+        /// @brief When a teammate last said it has the ball, and when one last said it is passing to us
+        NUClear::clock::time_point last_ours{};
+        NUClear::clock::time_point told_of_pass{};
+        /// @brief Whether the goalie has come up to be passed to
+        bool up = false;
 
         /// @brief When the robot started standing still and looking around to localise, unset when localised
         std::optional<NUClear::clock::time_point> look_around_start{};

@@ -93,6 +93,9 @@ namespace module::strategy {
             c.hold_off_pickup            = a["hold_off_pickup"].as<bool>() ? 1.0 : 0.0;
             c.give_up_lead               = a["give_up_lead"].as<double>();
             c.hold_off_own_goal          = a["hold_off_own_goal"].as<double>();
+            c.hold_off_ahead             = a["hold_off_ahead"].as<double>();
+            c.hold_off_slack             = a["hold_off_slack"].as<double>();
+            c.hold_off_stay              = a["hold_off_stay"].as<double>();
             c.pickup_distance            = a["pickup_distance"].as<double>();
             c.pickup_cone                = a["pickup_cone"].as<double>();
             c.pickup_max_ball_speed      = a["pickup_max_ball_speed"].as<double>();
@@ -198,6 +201,8 @@ namespace module::strategy {
             c.pass_min_probability = dc["pass_min_probability"].as<double>();
             c.pass_possession      = dc["pass_possession"].as<double>();
             c.pass_gain            = dc["pass_gain"].as<double>();
+            c.pass_early_bonus     = dc["pass_early_bonus"].as<double>();
+            c.pass_early_distance  = dc["pass_early_distance"].as<double>();
             c.pass_free_bonus      = dc["pass_free_bonus"].as<double>();
             c.pass_free_distance   = dc["pass_free_distance"].as<double>();
             c.min_possession       = dc["min_possession"].as<double>();

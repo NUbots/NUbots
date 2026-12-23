@@ -98,7 +98,7 @@ namespace {
         double body       = 0.45;  ///< centres nearer than this touch
         double fall_speed = 0.9;   ///< chance of falling per contact, per m/s of closing speed
         double fall_rate = 0.0005, down_time = 3.0;
-        double see_noise = 0.08, latency = 0.12;
+        double see_noise = 0.2, latency = 0.12;  ///< (at 0.08 standing off cut contacts far more than in NUSim)
         double save_reach = 0.45;
     };
 
@@ -112,7 +112,10 @@ namespace {
         double planner_radius = 1.0;
         double first_time     = 0.0;  ///< play_ball::Config::first_time
         double through        = 0.0;  ///< play_ball::Config::through
-        double follow         = 0.0;  ///< a pass stays its receiver's while it rolls, up to this long (s)
+        double goalie_up      = 0.0;  ///< the goalie comes up to be passed to while we have the ball
+        double goalie_up_hold = 1.0;  ///< and stays up this long after we last had it (s)
+        utility::strategy::evaluation::GoalieUp up{};
+        double follow = 0.0;  ///< a pass stays its receiver's while it rolls, up to this long (s)
         /// Plays like the scripted opponent instead: straight at the ball, then a hard kick at the goal
         double chaser = 0.0, chaser_kick = 2.6, chaser_sd = 0.4, chaser_prep = 1.0, chaser_walk = 1.0;
     };
@@ -135,7 +138,18 @@ namespace {
     {                                                        \
         #name, [](Tactics & t) -> double& { return t.name; } \
     }
-        static const Setters all{{"first_time", [](Tactics& t) -> double& { return t.first_time; }},
+#define U(name)                                                      \
+    {                                                                \
+        "up." #name, [](Tactics& t) -> double& { return t.up.name; } \
+    }
+        static const Setters all{T(goalie_up),
+                                 T(goalie_up_hold),
+                                 U(behind),
+                                 U(furthest),
+                                 U(fan),
+                                 U(off_line),
+                                 U(room),
+                                 {"first_time", [](Tactics& t) -> double& { return t.first_time; }},
                                  {"through", [](Tactics& t) -> double& { return t.through; }},
                                  T(follow),
                                  P(through_min_probability),
@@ -186,6 +200,9 @@ namespace {
                                  P(hold_off_pickup),
                                  P(give_up_lead),
                                  P(hold_off_own_goal),
+                                 P(hold_off_ahead),
+                                 P(hold_off_slack),
+                                 P(hold_off_stay),
                                  P(kick_good_near),
                                  P(kick_good_far),
                                  P(kick_good_side),
@@ -249,6 +266,8 @@ namespace {
                                  P(dribble_discount),
                                  P(loss_weight),
                                  P(pass_gain),
+                                 P(pass_early_bonus),
+                                 P(pass_early_distance),
                                  P(pass_free_bonus),
                                  P(pass_free_distance),
                                  P(pass_min_probability),
@@ -401,7 +420,7 @@ namespace {
         pb::Logic logic{};
         pb::Decision d{};
         bool playing = false, attacking = false, owner = false, lone = false, their_ball = false, was_committed = false;
-        double told_at = -99.0, passed_at = -99.0;
+        double told_at = -99.0, passed_at = -99.0, ours_at = -99.0;
         Vec2 dribble_v = Vec2::Zero();
         // The team message, as it was `latency` ago
         unsigned int pass_target = 0, ready_for = 0;
@@ -618,7 +637,9 @@ namespace {
                 c.follow > 0.0 && !expecting
                 && module::purpose::roles::pass_on_its_way(now - r.passed_at, vball.norm(), 0.0, c.follow);
             bool attack = expecting || (!mate_has_ball && (r.was_committed || (fastest == r.id && !passed)));
-            if (r.goalie && !goalie_plays) {
+            // (one that has come up plays the passes it gets, wherever that is)
+            const bool plays_out = c.goalie_up > 0.5 && (expecting || (r.was_committed && !mate_has_ball));
+            if (r.goalie && !goalie_plays && !plays_out) {
                 attack = false;
             }
             if (set_play && goal_kick && goalie_up && !expecting) {
@@ -646,6 +667,12 @@ namespace {
                                              : Vec2(LENGTH / 2 - 0.15 * std::pow(y / (GOAL / 2 - 0.35), 2), y);
                 if (c.goalie_out > 0.0) {
                     to = utility::strategy::evaluation::goalie_spot(b, c.goalie_out, 0.2, 0.35, field_model());
+                }
+                if (mate_has_ball) {
+                    r.ours_at = now;
+                }
+                if (c.goalie_up > 0.5 && !restart && now - r.ours_at < c.goalie_up_hold) {
+                    to = utility::strategy::evaluation::goalie_up_spot(b, opponents, c.up, field_model()).value_or(to);
                 }
                 if (c.goalie_saves > 0.5) {
                     if (const auto save =

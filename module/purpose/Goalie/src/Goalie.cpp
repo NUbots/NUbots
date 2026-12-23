@@ -39,6 +39,7 @@
 #include "message/purpose/Purpose.hpp"
 #include "message/strategy/FindBall.hpp"
 #include "message/strategy/LookAtFeature.hpp"
+#include "message/strategy/PlayBall.hpp"
 #include "message/strategy/StandStill.hpp"
 #include "message/strategy/WalkToFieldPosition.hpp"
 #include "message/strategy/Who.hpp"
@@ -66,6 +67,7 @@ namespace module::purpose {
     using message::purpose::Purpose;
     using message::purpose::SoccerPosition;
     using message::strategy::LookAtBall;
+    using message::strategy::PlayBallState;
     using message::strategy::StandStill;
     using message::strategy::WalkToFieldPosition;
     using message::strategy::Who;
@@ -88,11 +90,24 @@ namespace module::purpose {
             cfg.stopped_threshold          = config["stopped_threshold"].as<double>();
             cfg.play_hysteresis            = config["play_hysteresis"].as<double>();
             cfg.localise_timeout           = std::chrono::seconds(config["localise_timeout"].as<int>());
+
+            const auto& up        = config["come_up"];
+            cfg.come_up           = up["enabled"].as<bool>();
+            cfg.up.behind         = up["behind"].as<double>();
+            cfg.up.furthest       = up["furthest"].as<double>();
+            cfg.up.fan            = up["fan"].as<double>();
+            cfg.up.off_line       = up["off_line"].as<double>();
+            cfg.up.room           = up["room"].as<double>();
+            cfg.up_hold           = up["hold"].as<double>();
+            cfg.pass_expect_time  = up["pass_expect_time"].as<double>();
+            cfg.pass_follow_time  = up["pass_follow_time"].as<double>();
+            cfg.committed_timeout = up["committed_timeout"].as<double>();
         });
 
         on<Provide<GoalieTask>,
            Optional<With<Ball>>,
            Optional<With<Robots>>,
+           Optional<With<PlayBallState>>,
            With<Sensors>,
            With<Field>,
            With<GameState>,
@@ -101,6 +116,7 @@ namespace module::purpose {
            When<Phase, std::equal_to, Phase::PLAYING>>()
             .then([this](const std::shared_ptr<const Ball>& ball,
                          const std::shared_ptr<const Robots>& robots,
+                         const std::shared_ptr<const PlayBallState>& play_ball_state,
                          const Sensors& sensors,
                          const Field& field,
                          const GameState& game_state,
@@ -206,6 +222,63 @@ namespace module::purpose {
                 if (save.has_value() != saving) {
                     log<INFO>(save ? "Moving to stop a ball going in" : "No ball going in any more");
                     saving = save.has_value();
+                }
+
+                // A teammate has the ball: come up to where it can pass back to us, and play the ball if it does
+                if (cfg.come_up && !set_play) {
+                    const auto now   = NUClear::clock::now();
+                    const auto since = [&](const NUClear::clock::time_point& t) {
+                        return std::chrono::duration<double>(now - t).count();
+                    };
+                    const Eigen::Vector2d rGFf = (field.Hfw * sensors.Hrw.inverse().translation()).head<2>();
+                    std::vector<Eigen::Vector2d> opponents{};
+                    bool nearer_has_ball = false;
+                    for (const auto& robot : robots->robots) {
+                        const Eigen::Vector2d rRFf = (field.Hfw * robot.rRWw).head<2>();
+                        if (!robot.teammate) {
+                            opponents.push_back(rRFf);
+                            continue;
+                        }
+                        const double distance = (rRFf - rBFf.head<2>()).norm();
+                        const double ours     = (rGFf - rBFf.head<2>()).norm();
+                        if (robot.purpose.has_ball) {
+                            last_ours       = now;
+                            nearer_has_ball = nearer_has_ball || distance < ours;
+                        }
+                        if (robot.purpose.pass_target == global_config.player_id
+                            && utility::strategy::can_be_passer(distance, ours)) {
+                            told_of_pass = now;
+                        }
+                    }
+                    const double told        = since(told_of_pass);
+                    constexpr double ROLLING = 0.4;  // m/s
+                    const bool pass_coming   = told < cfg.pass_expect_time
+                                             || (told < cfg.pass_follow_time && ball->vBw.head<2>().norm() > ROLLING);
+                    const bool committed = play_ball_state != nullptr && play_ball_state->committed
+                                           && since(play_ball_state->timestamp) < cfg.committed_timeout;
+                    if (pass_coming || (committed && !nearer_has_ball)) {
+                        log<DEBUG>("Goalie is playing a pass.");
+                        attacking = true;
+                        emit<Task>(
+                            std::make_unique<Attack>(utility::strategy::ball_possession(ball->rBWw,
+                                                                                        *robots,
+                                                                                        field.Hfw,
+                                                                                        sensors.Hrw,
+                                                                                        cfg.ball_threshold,
+                                                                                        cfg.equidistant_threshold,
+                                                                                        global_config.player_id,
+                                                                                        std::vector<unsigned int>{})));
+                        return;
+                    }
+                    const auto up_spot =
+                        since(last_ours) < cfg.up_hold
+                            ? utility::strategy::evaluation::goalie_up_spot(rBFf.head<2>(), opponents, cfg.up, model)
+                            : std::nullopt;
+                    if (up_spot.has_value() != up) {
+                        up = up_spot.has_value();
+                        log<INFO>(up ? "Coming up to be passed to" : "Back to the goal");
+                    }
+                    spot = up_spot.value_or(spot);
                 }
                 if (save) {
                     spot = *save;

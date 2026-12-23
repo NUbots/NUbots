@@ -193,8 +193,10 @@ namespace module::network {
                          const GlobalConfig& config) {
                 const auto now = NUClear::clock::now();
                 // The pass this robot is about to play, if it is still playing the ball
+                // (the goalie plays the ball too, and says it is the goalie while it does)
                 const unsigned int pass_target = play_ball && purpose
-                                                         && purpose->purpose.value == SoccerPosition::ATTACK
+                                                         && (purpose->purpose.value == SoccerPosition::ATTACK
+                                                             || purpose->purpose.value == SoccerPosition::GOALIE)
                                                          && now - play_ball->timestamp < std::chrono::milliseconds(500)
                                                      ? play_ball->pass_target
                                                      : 0;

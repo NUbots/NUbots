@@ -142,6 +142,14 @@ namespace module::strategy::play_ball {
         double hold_off_pickup = 0.0;
         /// With the ball this near our goal (m) it is challenged for all the same
         double hold_off_own_goal = 0.0;
+        /// Stand in front of where the ball will be this much later (s), as it is dribbled, rather than where it is:
+        /// going to where it is ends up trailing beside a dribbler
+        double hold_off_ahead = 0.0;
+        /// Once stood off from, an opponent is still taken to have the ball this much further from it (m), for
+        /// hold_off_stay (s) after it was last within hold_off_range: a dribbled ball runs ahead of them, and where we
+        /// see them jumps about. A ball we are nearer to is gone for all the same.
+        double hold_off_slack = 0.0;
+        double hold_off_stay  = 0.5;
         /// A dribble is given up to an opponent this much nearer the ball than us (m), to stand off instead. 0: never
         double give_up_lead = 0.0;
         /// Walking up to a still or slow ball hands over to the dribble once it is this close, in front and inside this
@@ -275,6 +283,10 @@ namespace module::strategy::play_ball {
         double dribble_discount = 0.9;
         double loss_weight      = 0.6;
         double pass_gain        = 0.0;
+        /// With an opponent within pass_early_distance of the ball (m), a pass is worth this much more, to have it gone
+        /// before they are here. 0: no more than otherwise
+        double pass_early_bonus    = 0.0;
+        double pass_early_distance = 1.8;
         /// Added to a pass's value when choosing it over dribbling, if no opponent is within pass_free_distance of the
         /// receiver: a free teammate is passed to a little sooner than the values alone say
         double pass_free_bonus    = 0.12;
@@ -657,6 +669,11 @@ namespace module::strategy::play_ball {
             }
 
             double pass_worth = c.pass_value;  // with the bonus for a free receiver
+            // An opponent on its way here: better to have passed before it is
+            const bool closing_in = std::any_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
+                return (o - w.ball).norm() < cfg.pass_early_distance;
+            });
+            const double early    = closing_in ? cfg.pass_early_bonus : 0.0;
             // Passes: the chance of arriving times the value at the receiver, less the cost of losing it on the way
             for (const auto& mate : w.teammates) {
                 const Vec2 d = mate.position - w.ball;
@@ -673,7 +690,7 @@ namespace module::strategy::play_ball {
                 const bool free    = std::none_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
                     return (o - mate.position).norm() < cfg.pass_free_distance;
                 });
-                const double worth = value + (free ? cfg.pass_free_bonus : 0.0);
+                const double worth = value + (free ? cfg.pass_free_bonus : 0.0) + early;
                 if (pass.probability >= cfg.pass_min_probability && worth > pass_worth
                     && safe_at_the_back(w, w.ball, mate.position, pass.speed)) {
                     pass_worth         = worth;
@@ -1122,13 +1139,25 @@ namespace module::strategy::play_ball {
             const double d     = w.ball_distance();
             const bool theirs  = std::any_of(w.opponents.begin(), w.opponents.end(), [&](const Vec2& o) {
                 const double od = (o - w.ball).norm();
-                return od < cfg.hold_off_range && od < d - cfg.hold_off_lead;
+                return od < cfg.hold_off_range + (standing_off > 0.0 ? cfg.hold_off_slack : 0.0)
+                       && od < d - cfg.hold_off_lead;
             });
             if (cfg.hold_off_distance <= 0.0 || w.restart != World::Restart::NONE || !theirs || reach < 1e-3
                 || reach < cfg.hold_off_own_goal) {
                 return std::nullopt;
             }
-            return Vec2(w.ball + out / reach * std::min(cfg.hold_off_distance, reach / 2.0));
+            constexpr double FASTEST = 1.2;  // m/s: a dribble. Anything quicker is a kick, or a bad estimate
+            const double speed       = w.ball_vel.norm();
+            const Vec2 going         = speed > FASTEST ? Vec2(w.ball_vel * FASTEST / speed) : w.ball_vel;
+            const Vec2 ball          = w.ball + going * cfg.hold_off_ahead;
+            const Vec2 to_goal       = Vec2(w.field_length / 2.0, 0.0) - ball;
+            const double left        = std::max(to_goal.norm(), 1e-3);
+            return Vec2(ball + to_goal / left * std::min(cfg.hold_off_distance, left / 2.0));
+        }
+
+        /// Whether the ball is an opponent's that we are standing off from, so not to be dribbled or struck
+        [[nodiscard]] bool left_to_them(const World& w) const {
+            return cfg.hold_off_pickup > 0.0 && holding < cfg.hold_off_time && hold_off(w).has_value();
         }
 
         /// Which way is back onto the field from a ball near a line: 0 further than approach_line_distance from them
@@ -1216,6 +1245,10 @@ namespace module::strategy::play_ball {
             if (!w.ball_valid && state != Phase::KICK) {
                 enter(Phase::APPROACH);
             }
+
+            const double left = std::max(0.0, standing_off - dt);
+            standing_off      = 0.0;
+            standing_off      = hold_off(w) ? cfg.hold_off_stay : left;
 
             Choice choice{};
             switch (state) {
@@ -1321,7 +1354,8 @@ namespace module::strategy::play_ball {
                     }
                     else {
                         const Vec2 b = w.ball_local();
-                        if (const auto c = w.restart == World::Restart::NONE ? strike(w) : std::nullopt) {
+                        if (const auto c =
+                                w.restart == World::Restart::NONE && !left_to_them(w) ? strike(w) : std::nullopt) {
                             // One touch, straight from the walk
                             kick_choice = *c;
                             enter(Phase::KICK);
@@ -1330,7 +1364,7 @@ namespace module::strategy::play_ball {
                         else if (w.ball_valid && b.x() > 0.0 && b.norm() < cfg.pickup_distance
                                  && std::abs(bearing(b)) < cfg.pickup_cone
                                  && w.ball_vel.norm() < cfg.pickup_max_ball_speed && !would_push_out(w)
-                                 && !(cfg.hold_off_pickup > 0.0 && holding < cfg.hold_off_time && hold_off(w))) {
+                                 && !left_to_them(w)) {
                             // Straight into the dribble, without stopping: it was trained to take a still or slow ball
                             // over from the walk, the receive policy only to trap one rolling in
                             enter(Phase::DRIBBLE);
@@ -1853,6 +1887,8 @@ namespace module::strategy::play_ball {
         double placing = 0.0;
         /// How long we have stood off an opponent that has the ball
         double holding = 0.0;
+        /// How much longer an opponent is taken to have the ball at the wider range (s)
+        double standing_off = 0.0;
         /// How long the ball has been at the feet in this dribble
         double possession = 0.0;
         /// How long the robot has stood lined up at the ball for a restart kick
