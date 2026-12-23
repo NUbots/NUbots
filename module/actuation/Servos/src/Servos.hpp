@@ -24,35 +24,79 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#ifndef MODULE_ACTUATION_SERVOS_HPP
-#define MODULE_ACTUATION_SERVOS_HPP
+#ifndef MODULE_MOTION_SERVOS_HPP
+#define MODULE_MOTION_SERVOS_HPP
 
-#include <chrono>
 #include <nuclear>
 
 #include "extension/Behaviour.hpp"
 
-#include "message/booster/BoosterLowCmd.hpp"
+#include "message/actuation/ServoTarget.hpp"
+
+#include "utility/actuation/ServoMap.hpp"
+#include "utility/input/ServoID.hpp"
+#include "utility/nusight/NUhelpers.hpp"
 
 namespace module::actuation {
+    using message::actuation::ServoCommand;
+    using message::actuation::ServoTarget;
+
+    using utility::input::ServoID;
+    using utility::nusight::graph;
+
     class Servos : public ::extension::behaviour::BehaviourReactor {
     private:
-        /// @brief Stores configuration values
-        struct Config {
-            /// @brief How often to ask for CUSTOM mode while the robot is not in it
-            NUClear::clock::duration mode_request_period = std::chrono::seconds(1);
-        } cfg;
+        /// @brief Creates a reaction that sends a given servo command as a servo target command for the platform module
+        /// to use
+        template <typename Servo, ServoID::Value ID>
+        void add_servo_provider() {
+            on<Provide<Servo>, Priority::HIGH>().then([this](const Servo& servo) {
+                if (log_level <= DEBUG) {
+                    emit(graph("Servo " + std::to_string(ID) + " (Position, Gain, Torque Enabled, Kd): ",
+                               servo.command.position,
+                               servo.command.state.gain,
+                               servo.command.state.torque,
+                               servo.command.state.kd));
+                }
+                // Emit the request to move the servo
+                emit(std::make_unique<ServoTarget>(servo.command.time,
+                                                   ID,
+                                                   servo.command.position,
+                                                   servo.command.state.gain,
+                                                   servo.command.state.torque,
+                                                   servo.command.state.kd));
+            });
+        }
 
-        /// @brief When CUSTOM mode was last asked for
-        NUClear::clock::time_point last_mode_request{};
-
-        /// @brief Sends a command to the robot, with the time it is sent
-        void send(const message::booster::BoosterLowCmd& command);
+        /// @brief Creates a reaction that takes a servo wrapper task (eg LeftLeg) and emits a task for each servo.
+        /// @tparam Group is a servo wrapper task (eg LeftLeg)
+        /// @tparam Elements is a template pack of Servos that Group uses
+        template <typename Group, typename... Elements>
+        void add_group_provider() {
+            on<Provide<Group>, Needs<Elements>..., Priority::HIGH>().then([this](const Group& group) {
+                (
+                    // Runs an emit for each servo, if that servo was included in the map
+                    [&] {
+                        // Check if the Task includes this servo
+                        if (group.servos.contains(utility::actuation::ServoMap<Elements>::value)) {
+                            // Emit a Task for the servo if the map contains a value for it
+                            emit<Task>(std::make_unique<Elements>(
+                                group.servos.at(utility::actuation::ServoMap<Elements>::value)));
+                        }
+                        else {  // if a servo was not filled in the map for this group, log it
+                            log<TRACE>("Requested a Servo Group Task but did not provide values for Servo",
+                                       ServoID(utility::actuation::ServoMap<Elements>::value));
+                        }
+                    }(),
+                    ...);
+            });
+        }
 
     public:
+        /// @brief Called by the powerplant to build and setup the Servos reactor.
         explicit Servos(std::unique_ptr<NUClear::Environment> environment);
     };
 
 }  // namespace module::actuation
 
-#endif  // MODULE_ACTUATION_SERVOS_HPP
+#endif  // MODULE_MOTION_SERVOS_HPP

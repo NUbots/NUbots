@@ -47,10 +47,63 @@ limits:
   first_touch: [0.5, 1.2] # m/s
   first_pass: [2.0, 4.0] # m/s
 
+# Range each joint is sent to (rad): the mjlab K1 model's, with a tighter hip pitch. In JointIndexK1 order: head (2), left
+# arm (4), right arm (4), left leg (6), right leg (6)
+joint_lower:
+  [
+    -1.000,
+    -0.349,
+    -3.316,
+    -1.740,
+    -2.270,
+    -2.440,
+    -3.316,
+    -1.570,
+    -2.270,
+    0.000,
+    -1.800,
+    -0.400,
+    -1.000,
+    0.000,
+    -0.870,
+    -0.345,
+    -1.800,
+    -1.570,
+    -1.000,
+    0.000,
+    -0.870,
+    -0.345,
+  ]
+joint_upper:
+  [
+    1.000,
+    0.855,
+    1.220,
+    1.570,
+    2.270,
+    0.000,
+    1.220,
+    1.740,
+    2.270,
+    2.440,
+    1.570,
+    1.570,
+    1.000,
+    2.230,
+    0.345,
+    0.345,
+    1.570,
+    0.400,
+    1.000,
+    2.230,
+    0.345,
+    0.345,
+  ]
+
 # Head joint speed limit (rad/s). The ground kick exceeds the head motor's 7.85 rad/s rating in about 20% of kicks.
 head_rate_limit: 7.85
 
 # Time (s) to blend in from the measured pose for a skill that does not take over from another
 handoff_blend: 0.3
-# How recent (s) the last servo command must be for a skill to continue from it instead of blending in
+# How recent (s) the last servo targets must be for a skill to continue from them instead of blending in
 handover_window: 0.1

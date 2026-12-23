@@ -39,19 +39,17 @@
 
 #include "extension/Configuration.hpp"
 
-#include "message/actuation/Servos.hpp"
+#include "message/actuation/Limbs.hpp"
+#include "message/actuation/ServoTarget.hpp"
 #include "message/behaviour/state/Stability.hpp"
 #include "message/behaviour/state/WalkState.hpp"
-#include "message/booster/BoosterHeadRot.hpp"
-#include "message/booster/BoosterLowCmd.hpp"
-#include "message/booster/BoosterModeState.hpp"
+#include "message/booster/BoosterMode.hpp"
 #include "message/input/Sensors.hpp"
-#include "message/platform/JointLimits.hpp"
 #include "message/skill/Walk.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/input/ServoID.hpp"
 #include "utility/nusight/NUhelpers.hpp"
-#include "utility/platform/Booster/k1_joints.hpp"
 #include "utility/skill/policy.hpp"
 #include "utility/support/yaml_expression.hpp"
 
@@ -59,21 +57,21 @@ namespace module::skill {
 
     using extension::Configuration;
 
-    using message::actuation::Servos;
+    using message::actuation::Limbs;
+    using message::actuation::ServoTargets;
     using message::behaviour::state::Stability;
     using message::behaviour::state::WalkState;
-    using message::booster::BoosterHeadRot;
-    using message::booster::BoosterLowCmd;
-    using message::booster::BoosterModeState;
+    using message::booster::BoosterMode;
+    using message::booster::K1Mode;
     using message::input::Sensors;
-    using message::platform::JointLimits;
     using WalkTask = message::skill::Walk;
 
+    using utility::actuation::k1::fill_group;
+    using utility::actuation::k1::is_head;
+    using utility::actuation::k1::SDK_ORDER;
     using utility::input::ServoID;
     using utility::nusight::graph;
-    using utility::platform::Booster::k1::HEAD_PITCH;
-    using utility::platform::Booster::k1::HEAD_YAW;
-    using utility::platform::Booster::k1::servos_of;
+    using utility::skill::last_targets;
     using utility::skill::to_action;
     using utility::support::Expression;
 
@@ -108,8 +106,6 @@ namespace module::skill {
             cfg.device           = config["device"].as<std::string>();
             cfg.history_window   = config["history_window"].as<std::size_t>();
             cfg.handoff_blend    = config["handoff_blend"].as<double>();
-            cfg.head_kp          = config["head"]["kp"].as<double>();
-            cfg.head_kd          = config["head"]["kd"].as<double>();
             cfg.kick_velocity    = Eigen::Vector3d(config["kick"]["velocity"].as<Expression>());
             cfg.kick_duration    = to_duration(config["kick"]["duration"].as<double>());
             cfg.handover_window  = to_duration(config["handover_window"].as<double>());
@@ -136,6 +132,8 @@ namespace module::skill {
             cfg.kd                    = config["kd"].as<std::array<double, JOINT_COUNT>>();
             cfg.action_scale_joint    = config["action_scale_joint"].as<std::array<double, JOINT_COUNT>>();
             cfg.default_pose          = config["default_pose"].as<std::array<double, JOINT_COUNT>>();
+            cfg.joint_lower           = config["joint_lower"].as<std::array<double, JOINT_COUNT>>();
+            cfg.joint_upper           = config["joint_upper"].as<std::array<double, JOINT_COUNT>>();
             const double action_scale = config["action_scale"].as<double>();
             for (double& s : cfg.action_scale_joint) {
                 s *= action_scale;
@@ -148,33 +146,30 @@ namespace module::skill {
             emit(std::make_unique<Stability>(Stability::UNKNOWN));
         });
 
-        // Cache the head target the look skills last asked for
-        on<Trigger<BoosterHeadRot>, With<JointLimits>, Sync<Walk>>().then(
-            [this](const BoosterHeadRot& head, const JointLimits& limits) {
-                head_target = head.rot.cwiseMax(limits.head_lower).cwiseMin(limits.head_upper);
-            });
-
-        on<Start<WalkTask>, Optional<With<BoosterLowCmd>>, Sync<Walk>>().then(
-            [this](const std::shared_ptr<const BoosterLowCmd>& last_command) {
+        on<Start<WalkTask>, Optional<With<ServoTargets>>, Sync<Walk>>().then(
+            [this](const std::shared_ptr<const ServoTargets>& servo_targets) {
+                // Without joint targets to follow the robot goes limp in CUSTOM mode, so do not ask for it
                 if (!model_loaded) {
-                    log<ERROR>("Walk task started but no walk policy is loaded");
+                    log<ERROR>("Walk task started but no walk policy is loaded; staying out of CUSTOM mode");
                     return;
                 }
                 tick = 0;
                 reset_policy_state();
                 walk_since = NUClear::clock::now();
 
+                // The robot only follows joint targets in CUSTOM mode
+                emit(std::make_unique<BoosterMode>(K1Mode::CUSTOM));
+
                 // Straight on from another skill: no blend, and the previous action is what that skill last asked of
                 // the joints, as this policy would have written it
-                taking_over = last_command != nullptr && last_command->motor_cmd.size() == JOINT_COUNT
-                              && walk_since - last_command->timestamp < cfg.handover_window;
+                const auto targets = last_targets(servo_targets, walk_since - cfg.handover_window);
+                taking_over        = targets.has_value();
                 if (taking_over) {
                     for (std::size_t k = 0; k < cfg.policy_joints.size(); ++k) {
                         const std::size_t j = cfg.policy_joints[k];
-                        last_action[k] =
-                            to_action(last_command->motor_cmd[j].q, cfg.default_pose[j], cfg.action_scale_joint[j]);
+                        last_action[k]      = to_action((*targets)[j], cfg.default_pose[j], cfg.action_scale_joint[j]);
                     }
-                    log<DEBUG>("Walk continuing from the last servo command");
+                    log<DEBUG>("Walk continuing from the last servo targets");
                 }
 
                 emit(std::make_unique<WalkState>(WalkState::State::STOPPED, Eigen::Vector3d::Zero()));
@@ -188,17 +183,16 @@ namespace module::skill {
             last_walk_command = Eigen::Vector3d::Zero();
         });
 
-        // Inference loop at the training control rate. Only while the Director gives the walk the servos, so that it
+        // Inference loop at the training control rate. Only while the Director gives the walk the limbs, so that it
         // never steps alongside a kick, ball skill or get-up. High priority so a busy thread pool does not run the tick
         // late. Single drops a tick that comes while one is still running, where Sync alone would queue it and then
         // step the policy twice in quick succession.
         on<Provide<WalkTask>,
-           Needs<Servos>,
+           Needs<Limbs>,
            Every<POLICY_RATE, Per<std::chrono::seconds>>,
            With<Sensors>,
            With<Stability>,
-           With<JointLimits>,
-           Optional<With<BoosterModeState>>,
+           Optional<With<K1Mode>>,
            Single,
            Sync<Walk>,
            Priority::HIGH>()
@@ -206,8 +200,7 @@ namespace module::skill {
                          const RunReason& run_reason,
                          const Sensors& sensors,
                          const Stability& stability,
-                         const JointLimits& limits,
-                         const std::shared_ptr<const BoosterModeState>& mode_state) {
+                         const std::shared_ptr<const K1Mode>& mode) {
                 if (!model_loaded) {
                     return;
                 }
@@ -230,7 +223,7 @@ namespace module::skill {
                     emit<Task>(std::make_unique<Continue>());
                     return;
                 }
-                // The get-up skill owns the servos while fallen, and the history must not span a fall
+                // The get-up skill owns the limbs while fallen, and the history must not span a fall
                 if (stability == Stability::FALLEN) {
                     reset_policy_state();
                     return;
@@ -286,8 +279,6 @@ namespace module::skill {
                     emit(graph("Policy loop period (s)", tick_dt));
                 }
 
-                const auto servos = servos_of(sensors);
-
                 // Observation frame, see README.md
                 const std::size_t n_joints = cfg.policy_joints.size();
                 Eigen::VectorXf obs(frame_dim());
@@ -305,8 +296,9 @@ namespace module::skill {
                 // q - default_pose, then dq, over the policy joints
                 for (std::size_t k = 0; k < n_joints; ++k) {
                     const std::size_t j     = cfg.policy_joints[k];
-                    obs[idx + k]            = static_cast<float>(servos[j]->present_position - cfg.default_pose[j]);
-                    obs[idx + n_joints + k] = static_cast<float>(servos[j]->present_velocity);
+                    const auto& servo       = sensors.servo[SDK_ORDER[j]];
+                    obs[idx + k]            = static_cast<float>(servo.present_position - cfg.default_pose[j]);
+                    obs[idx + n_joints + k] = static_cast<float>(servo.present_velocity);
                 }
                 idx += 2 * n_joints;
 
@@ -343,7 +335,7 @@ namespace module::skill {
                 if (log_level <= TRACE) {
                     log<TRACE>(fmt::format("WALKOBS {} mode={} t={:.6f} dt={:.6f} {}",
                                            tick,
-                                           mode_state != nullptr ? std::string(mode_state->mode) : "UNKNOWN",
+                                           mode != nullptr ? std::string(*mode) : "UNKNOWN",
                                            std::chrono::duration<double>(now.time_since_epoch()).count(),
                                            tick_dt,
                                            fmt::join(frame, " ")));
@@ -352,51 +344,35 @@ namespace module::skill {
 
                 // Joint targets: action offsets on the default pose for the policy joints
                 std::array<double, JOINT_COUNT> target = cfg.default_pose;
-                std::array<double, JOINT_COUNT> kp     = cfg.kp;
-                std::array<double, JOINT_COUNT> kd     = cfg.kd;
                 for (std::size_t k = 0; k < cfg.policy_joints.size(); ++k) {
                     const std::size_t j = cfg.policy_joints[k];
                     target[j]           = cfg.default_pose[j] + cfg.action_scale_joint[j] * last_action[k];
                 }
-                // The look skills always supply the head targets.
-                target[HEAD_YAW]   = head_target.x();
-                target[HEAD_PITCH] = head_target.y();
-                kp[HEAD_YAW] = kp[HEAD_PITCH] = cfg.head_kp;
-                kd[HEAD_YAW] = kd[HEAD_PITCH] = cfg.head_kd;
 
                 // Blend from the measured pose into the policy target after a walk starts
                 const double blend_age = std::chrono::duration<double>(now - walk_since).count();
                 const double alpha =
                     !taking_over && cfg.handoff_blend > 0.0 ? std::min(1.0, blend_age / cfg.handoff_blend) : 1.0;
 
-                auto low      = std::make_unique<BoosterLowCmd>();
-                low->cmd_type = BoosterLowCmd::CmdType::SERIAL;
-                low->motor_cmd.resize(JOINT_COUNT);
                 // Number of targets the joint-range clamp moved this tick
                 int clamped = 0;
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    const double blended = (1.0 - alpha) * servos[j]->present_position + alpha * target[j];
-                    const double q       = std::clamp(blended, limits.lower[j], limits.upper[j]);
-                    clamped += q != blended ? 1 : 0;
-
-                    auto& motor  = low->motor_cmd[j];
-                    motor.mode   = 1;
-                    motor.q      = static_cast<float>(q);
-                    motor.dq     = 0.0f;
-                    motor.tau    = 0.0f;
-                    motor.kp     = static_cast<float>(kp[j]);
-                    motor.kd     = static_cast<float>(kd[j]);
-                    motor.weight = 0.0f;
+                    if (is_head(SDK_ORDER[j])) {
+                        continue;
+                    }
+                    const double blended =
+                        (1.0 - alpha) * sensors.servo[SDK_ORDER[j]].present_position + alpha * target[j];
+                    target[j] = std::clamp(blended, cfg.joint_lower[j], cfg.joint_upper[j]);
+                    clamped += target[j] != blended ? 1 : 0;
                 }
                 if (clamped > 0) {
                     log<DEBUG>("Clamped", clamped, "joint targets to the joint limits");
                 }
 
-                // A Servos subtask rather than a raw BoosterLowCmd, so the Director can give the
-                // servos to a higher priority kick or get-up
-                auto servos_task     = std::make_unique<Servos>();
-                servos_task->command = *low;
-                emit<Task>(std::move(servos_task));
+                // The limbs only, as the head belongs to the look skills
+                auto limbs = std::make_unique<Limbs>();
+                fill_group(*limbs, now, target, cfg.kp, cfg.kd, [](const auto& id) { return !is_head(id); });
+                emit<Task>(std::move(limbs));
 
                 const auto state = cmd.isZero() ? WalkState::State::STOPPED : WalkState::State::WALKING;
 

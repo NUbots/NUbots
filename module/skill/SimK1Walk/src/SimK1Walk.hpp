@@ -35,13 +35,16 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/onnx/ONNXRuntime.hpp"
 
 namespace module::skill {
 
     /// Runs the mujoco_playground K1 joystick walk policy (79-obs / 22-action ONNX, see
-    /// NUSim docs/OBS_ACTION_CONTRACT.md) on the robot side and streams the resulting
-    /// joint targets to the platform as BoosterLowCmd (rt/joint_ctrl, CUSTOM mode).
+    /// NUSim docs/OBS_ACTION_CONTRACT.md) on the robot side and emits the resulting
+    /// arm and leg targets as a Limbs task. This
+    /// replaces skill::Walk's Move() RPC path: locomotion inference lives here, and the
+    /// robot/simulator only has to track servo joint commands.
     ///
     /// The observation carries no base linear velocity. It used to (82 obs), sourced from a
     /// finite-difference of rt/odometer_state, but there is no measured linear velocity on
@@ -49,7 +52,7 @@ namespace module::skill {
     /// critic-only privileged quantity and the deployment side has nothing to estimate.
     class SimK1Walk : public ::extension::behaviour::BehaviourReactor {
     public:
-        static constexpr std::size_t JOINT_COUNT = 22;  // SDK JointIndexK1 serial order
+        static constexpr std::size_t JOINT_COUNT = utility::actuation::k1::JOINT_COUNT;
         static constexpr std::size_t OBS_DIM     = 79;
 
         explicit SimK1Walk(std::unique_ptr<NUClear::Environment> environment);
@@ -64,9 +67,6 @@ namespace module::skill {
             double gait_frequency = 1.5;
             /// @brief command norm below which the phase observation pins to [pi, pi]
             double stand_threshold = 0.01;
-            /// @brief PD gains for the two head joints (the policy does not own the head)
-            double head_kp = 10.0;
-            double head_kd = 0.5;
             /// @brief Velocity command applied while performing an in-walk kick
             Eigen::Vector3d kick_velocity = Eigen::Vector3d::Zero();
             /// @brief How long to drive the kick velocity before reporting the kick as done
@@ -100,14 +100,11 @@ namespace module::skill {
         bool have_last_tick = false;
         NUClear::clock::time_point last_tick_time{};
 
-        /// Monotonic tick counter and the robot's last reported motion mode, both logged with
-        /// every observation: statistics over a log that mixes CUSTOM-mode walking with
-        /// frozen non-CUSTOM ticks describe a policy shouting at a robot that isn't listening.
+        /// Monotonic tick counter, logged with every observation along with the robot's motion
+        /// mode: statistics over a log that mixes CUSTOM-mode walking with frozen non-CUSTOM
+        /// ticks describe a policy shouting at a robot that isn't listening.
         std::uint64_t tick = 0;
-        int last_mode      = -1;
 
-        /// Latest clamped head target (yaw, pitch) from BoosterHeadRot
-        Eigen::Vector2d head_target = Eigen::Vector2d::Zero();
 
         /// Time the current in-walk kick started
         NUClear::clock::time_point kick_start_time{};

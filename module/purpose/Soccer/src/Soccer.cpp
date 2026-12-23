@@ -70,7 +70,6 @@ namespace module::purpose {
     using message::input::GameState;
     using message::input::Whistle;
     using message::localisation::ResetFieldLocalisation;
-    using message::platform::ResetWebotsServos;
     using message::purpose::FieldPlayer;
     using message::purpose::FindPurpose;
     using message::purpose::Goalie;
@@ -212,7 +211,6 @@ namespace module::purpose {
                                                    false,
                                                    false,
                                                    game_state.team.team_colour));
-                    emit(std::make_unique<ResetWebotsServos>());
                     emit(std::make_unique<Stability>(Stability::UNKNOWN));
                     emit<Task>(std::unique_ptr<FindPurpose>(nullptr));
                 }
