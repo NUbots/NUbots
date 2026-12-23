@@ -27,9 +27,9 @@ import { FieldPoints } from "./r3f_components/field_points";
 import { GoalLabels } from "./r3f_components/goal_labels";
 import { GridView } from "./r3f_components/grid";
 import { K1 } from "./r3f_components/k1";
+import { PositionMarker } from "./r3f_components/position_marker";
 import { PurposeLabel } from "./r3f_components/purpose_label";
 import { SkyboxView } from "./r3f_components/skybox/view";
-import { SupportPositionMarker } from "./r3f_components/support_position_marker";
 import { TimeToBallLabel } from "./r3f_components/time_to_ball_label";
 import { UncertaintyEllipse } from "./r3f_components/uncertainty_ellipse";
 import { WalkPathGoal } from "./r3f_components/walk_path_goal";
@@ -150,7 +150,7 @@ export class LocalisationView extends React.Component<LocalisationViewProps> {
             toggleWalkToDebugVisibility={this.toggleWalkToDebugVisibility}
             togglePurposeLabelVisibility={this.togglePurposeLabelVisibility}
             toggleTimeToBallVisibility={this.toggleTimeToBallVisibility}
-            toggleSupportPositionVisibility={this.toggleSupportPositionVisibility}
+            toggleFormationPositionVisibility={this.toggleFormationPositionVisibility}
             toggleTeammatesVisibility={this.toggleTeammatesVisibility}
             toggleTeammateBallVisibility={this.toggleTeammateBallVisibility}
             toggleDashboardVisibility={this.toggleDashboardVisibility}
@@ -184,7 +184,7 @@ export class LocalisationView extends React.Component<LocalisationViewProps> {
             toggleWalkToDebugVisibility={this.toggleWalkToDebugVisibility}
             togglePurposeLabelVisibility={this.togglePurposeLabelVisibility}
             toggleTimeToBallVisibility={this.toggleTimeToBallVisibility}
-            toggleSupportPositionVisibility={this.toggleSupportPositionVisibility}
+            toggleFormationPositionVisibility={this.toggleFormationPositionVisibility}
             toggleTeammatesVisibility={this.toggleTeammatesVisibility}
             toggleTeammateBallVisibility={this.toggleTeammateBallVisibility}
             toggleDashboardVisibility={this.toggleDashboardVisibility}
@@ -304,8 +304,8 @@ export class LocalisationView extends React.Component<LocalisationViewProps> {
     this.props.controller.toggleTimeToBallVisibility(this.props.model);
   };
 
-  private toggleSupportPositionVisibility = () => {
-    this.props.controller.toggleSupportPositionVisibility(this.props.model);
+  private toggleFormationPositionVisibility = () => {
+    this.props.controller.toggleFormationPositionVisibility(this.props.model);
   };
 
   private toggleTeammatesVisibility = () => {
@@ -343,7 +343,7 @@ interface LocalisationMenuBarProps {
   toggleWalkToDebugVisibility(): void;
   togglePurposeLabelVisibility(): void;
   toggleTimeToBallVisibility(): void;
-  toggleSupportPositionVisibility(): void;
+  toggleFormationPositionVisibility(): void;
   toggleTeammatesVisibility(): void;
   toggleTeammateBallVisibility(): void;
   toggleDashboardVisibility(): void;
@@ -452,7 +452,7 @@ const LocalisationMenuBar = observer((props: LocalisationMenuBarProps) => {
         toggleWalkToDebugVisibility={props.toggleWalkToDebugVisibility}
         togglePurposeLabelVisibility={props.togglePurposeLabelVisibility}
         toggleTimeToBallVisibility={props.toggleTimeToBallVisibility}
-        toggleSupportPositionVisibility={props.toggleSupportPositionVisibility}
+        toggleFormationPositionVisibility={props.toggleFormationPositionVisibility}
         toggleTeammatesVisibility={props.toggleTeammatesVisibility}
         toggleTeammateBallVisibility={props.toggleTeammateBallVisibility}
         toggleDashboardVisibility={props.toggleDashboardVisibility}
@@ -493,9 +493,9 @@ const VisibilityPanel = observer((props: Omit<LocalisationMenuBarProps, "Menu">)
         { label: "Purpose", isVisible: model.purposeLabelVisible, onClick: props.togglePurposeLabelVisibility },
         { label: "Time to Ball", isVisible: model.timeToBallVisible, onClick: props.toggleTimeToBallVisibility },
         {
-          label: "Support Position",
-          isVisible: model.supportPositionVisible,
-          onClick: props.toggleSupportPositionVisibility,
+          label: "Formation Position",
+          isVisible: model.formationPositionVisible,
+          onClick: props.toggleFormationPositionVisibility,
         },
         { label: "Teammates", isVisible: model.teammatesVisible, onClick: props.toggleTeammatesVisibility },
         {
@@ -681,8 +681,8 @@ const RobotComponents: React.FC<RobotRenderProps> = observer(({ robot, model }) 
         />
       )}
 
-      {model.supportPositionVisible && robot.desiredSupportPosition && (
-        <SupportPositionMarker position={robot.desiredSupportPosition} color="#2979ff" />
+      {model.formationPositionVisible && robot.desiredFormationPosition && (
+        <PositionMarker position={robot.desiredFormationPosition} color="#2979ff" />
       )}
 
       {(model.teammatesVisible || model.teammateBallVisible) &&

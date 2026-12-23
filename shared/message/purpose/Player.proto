@@ -45,10 +45,11 @@ message ReadyAttack {}
 /// To be used as a Director Task to request the robot acts as a defending field player
 message Defend {}
 
-/// To be used as a Director Task to request the robot acts as a supporting field player
-message Support {}
-/// Debug information: this robot's calculated desired position when performing the Support role
-message SupportPosition {
+/// To be used as a Director Task to request the robot stands in its slot of the formation in Formation.yaml, for a set
+/// piece or as a fallback
+message Formation {}
+/// Debug information: this robot's calculated desired position when in formation
+message FormationPosition {
     /// Player ID of the robot this position belongs to
     uint32 player_id = 1;
     /// Desired position on the field (x, y), from Formation.yaml logic

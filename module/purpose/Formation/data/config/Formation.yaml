@@ -1,3 +1,13 @@
+# Controls the minimum log level that NUClear log will display
+log_level: INFO
+
+# Overrides WalkToFieldPosition's stop/stopped thresholds (metres) for Formation only, so this robot is
+# considered "arrived" sooner than other purposes would be. stop_threshold also gates when Formation
+# starts looking at the ball.
+stop_threshold: 0.3
+stopped_threshold: 0.6
+
+# The formation itself: a slot per player for each mode. Keep the settings above when replacing it.
 version: 1
 meta:
   name: Normal play 5 scalable
@@ -117,11 +127,14 @@ modes:
         maxY:
           field: width
           scale: 0.35
+  # Kick-offs: the slots don't follow the ball. It goes back to the centre mark, so where it is in ready (in the goal it
+  # was just kicked into, or an estimate still rolling away from it) says nothing about where to stand, and following it
+  # takes players into the opponents' half.
   kickoff_us:
     defaults:
       attraction:
-        x: 0.35
-        y: 0.25
+        x: 0.0
+        y: 0.0
     robots:
       "1":
         offset:
@@ -129,9 +142,6 @@ modes:
             position: left_goal_area_max_x
             offset: -0.2
           y: 0.0
-        attraction:
-          x: 0.45
-          y: 1.0
         minX:
           position: field_min_x
         maxX:
@@ -217,8 +227,8 @@ modes:
   kickoff_them:
     defaults:
       attraction:
-        x: 0.45
-        y: 0.3
+        x: 0.0
+        y: 0.0
       minX:
         field: length
         scale: -0.45
@@ -229,9 +239,6 @@ modes:
             position: left_goal_area_max_x
             offset: -0.2
           y: 0.0
-        attraction:
-          x: 0.45
-          y: 1.0
         minX:
           position: field_min_x
         maxX:

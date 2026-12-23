@@ -64,10 +64,10 @@ namespace module::purpose {
     using message::planning::LookAround;
     using message::purpose::Attack;
     using message::purpose::Defend;
+    using message::purpose::Formation;
     using message::purpose::Purpose;
     using message::purpose::ReadyAttack;
     using message::purpose::SoccerPosition;
-    using message::purpose::Support;
     using message::strategy::FindBall;
     using message::strategy::LookAtBall;
     using message::strategy::LookForStaleFeatures;
@@ -142,7 +142,7 @@ namespace module::purpose {
                     // Only stand and look around for a limited time, then give up and play anyway
                     if (NUClear::clock::now() - *look_around_start < cfg.localise_timeout) {
                         log<DEBUG>("Not localised, standing still and looking around to localise.");
-                        supporting = false;
+                        in_formation = false;
                         emit(std::make_unique<Purpose>(global_config.player_id,
                                                        SoccerPosition::UNKNOWN,
                                                        true,
@@ -173,7 +173,7 @@ namespace module::purpose {
                 // If the robot is uncertain about its position, it should not play
                 if (cfg.search_when_lost && field->cost > cfg.max_localisation_cost) {
                     log<DEBUG>("Field cost is too high, not playing.");
-                    supporting = false;
+                    in_formation = false;
                     emit(std::make_unique<Purpose>(global_config.player_id,
                                                    SoccerPosition::UNKNOWN,
                                                    true,
@@ -287,7 +287,7 @@ namespace module::purpose {
                 if (set_play && !game_state.our_kick_off) {
                     log<DEBUG>("Opponent set play, defending.");
                     if (furthest_back) {
-                        supporting = false;
+                        in_formation = false;
                         emit(std::make_unique<Purpose>(global_config.player_id,
                                                        SoccerPosition::DEFEND,
                                                        true,
@@ -296,13 +296,13 @@ namespace module::purpose {
                         emit<Task>(std::make_unique<Defend>());
                     }
                     else {
-                        if (!supporting) {
-                            log<INFO>("Opponent set play, switching to support.");
-                            supporting = true;
+                        if (!in_formation) {
+                            log<INFO>("Opponent set play, moving into formation.");
+                            in_formation = true;
                         }
-                        emit<Task>(std::make_unique<Support>());
+                        emit<Task>(std::make_unique<Formation>());
                         emit(std::make_unique<Purpose>(global_config.player_id,
-                                                       SoccerPosition::SUPPORT,
+                                                       SoccerPosition::FORMATION,
                                                        true,
                                                        true,
                                                        game_state.team.team_colour));
@@ -310,11 +310,12 @@ namespace module::purpose {
                     return;
                 }
 
-                // If it's our set play, whoever is fastest to the ball takes the kick and everyone else supports
+                // If it's our set play, whoever is fastest to the ball takes the kick and everyone else takes their
+                // place in formation
                 if (set_play && game_state.our_kick_off) {
                     if (is_fastest_to_ball) {
                         log<DEBUG>("Our set play, taking the kick.");
-                        supporting = false;
+                        in_formation = false;
                         emit(std::make_unique<Purpose>(global_config.player_id,
                                                        SoccerPosition::ATTACK,
                                                        true,
@@ -323,13 +324,13 @@ namespace module::purpose {
                         emit<Task>(std::make_unique<Attack>(ball_pos), 3);
                     }
                     else {
-                        if (!supporting) {
-                            log<INFO>("Our set play, switching to support.");
-                            supporting = true;
+                        if (!in_formation) {
+                            log<INFO>("Our set play, moving into formation.");
+                            in_formation = true;
                         }
-                        emit<Task>(std::make_unique<Support>());
+                        emit<Task>(std::make_unique<Formation>());
                         emit(std::make_unique<Purpose>(global_config.player_id,
-                                                       SoccerPosition::SUPPORT,
+                                                       SoccerPosition::FORMATION,
                                                        true,
                                                        true,
                                                        game_state.team.team_colour));
@@ -341,7 +342,7 @@ namespace module::purpose {
                 // to attack, eg not in penalty set up phase.
                 if (is_fastest_to_ball && allowed_to_attack) {
                     log<DEBUG>("Attack!");
-                    supporting = false;
+                    in_formation = false;
                     emit(std::make_unique<Purpose>(global_config.player_id,
                                                    SoccerPosition::ATTACK,
                                                    true,
@@ -356,7 +357,7 @@ namespace module::purpose {
                 // positioning or opponent kickoff, then we should stick to a good spot and be ready to attack
                 if (is_fastest_to_ball && !allowed_to_attack) {
                     log<DEBUG>("Ready attack!");
-                    supporting = false;
+                    in_formation = false;
                     emit(std::make_unique<Purpose>(global_config.player_id,
                                                    SoccerPosition::READY_ATTACK,
                                                    true,
@@ -383,7 +384,7 @@ namespace module::purpose {
 
                 if (furthest_back) {
                     log<DEBUG>("Defend!");
-                    supporting = false;
+                    in_formation = false;
                     emit(std::make_unique<Purpose>(global_config.player_id,
                                                    SoccerPosition::DEFEND,
                                                    true,
@@ -395,13 +396,13 @@ namespace module::purpose {
 
                 // If we're not the attacker, nor are we the robot hanging back to protect in case the opponent takes
                 // the ball up towards our goal, we should help out the attacker however makes sense in the situation
-                if (!supporting) {
-                    log<INFO>("Switching to support.");
-                    supporting = true;
+                if (!in_formation) {
+                    log<INFO>("Moving into formation.");
+                    in_formation = true;
                 }
-                emit<Task>(std::make_unique<Support>());
+                emit<Task>(std::make_unique<Formation>());
                 emit(std::make_unique<Purpose>(global_config.player_id,
-                                               SoccerPosition::SUPPORT,
+                                               SoccerPosition::FORMATION,
                                                true,
                                                true,
                                                game_state.team.team_colour));
@@ -436,7 +437,7 @@ namespace module::purpose {
                     mode_it != cfg.formation_player_ids.end() && mode_it->second.count(global_config.player_id);
 
                 if (has_slot) {
-                    emit<Task>(std::make_unique<Support>());
+                    emit<Task>(std::make_unique<Formation>());
                 }
                 else {
                     // Collect up teammates; empty if no one is around
@@ -460,10 +461,10 @@ namespace module::purpose {
                     emit<Task>(std::make_unique<WalkToFieldPosition>(Hfr, true));
                 }
 
-                // Send purpose. Both branches above put us in a supporting role for kickoff (either the formation
-                // slot or the dynamic ready position), so report SUPPORT rather than UNKNOWN.
+                // Send purpose. Both branches above put us in formation for kickoff (either the formation
+                // slot or the dynamic ready position), so report FORMATION rather than UNKNOWN.
                 emit(std::make_unique<Purpose>(global_config.player_id,
-                                               SoccerPosition::SUPPORT,
+                                               SoccerPosition::FORMATION,
                                                true,
                                                true,
                                                game_state.team.team_colour));

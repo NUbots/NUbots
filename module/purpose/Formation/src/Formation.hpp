@@ -24,8 +24,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#ifndef MODULE_PURPOSE_SUPPORT_HPP
-#define MODULE_PURPOSE_SUPPORT_HPP
+#ifndef MODULE_PURPOSE_FORMATION_HPP
+#define MODULE_PURPOSE_FORMATION_HPP
 
 #include <Eigen/Core>
 #include <map>
@@ -43,7 +43,7 @@
 
 namespace module::purpose {
 
-    class Support : public ::extension::behaviour::BehaviourReactor {
+    class Formation : public ::extension::behaviour::BehaviourReactor {
 
     private:
         /// @brief Stores the offset, attraction, and minimum x for a robot's formation slot
@@ -66,10 +66,10 @@ namespace module::purpose {
         struct Config {
             /// @brief Formation slots per game mode, keyed by mode name then player ID
             std::map<std::string, std::map<int, RobotSlot>> modes;
-            /// @brief Translational/angular error threshold (metres/radians) within which Support
+            /// @brief Translational/angular error threshold (metres/radians) within which Formation
             ///        considers itself arrived at its target position. Passed to WalkToFieldPosition as
-            ///        a per-task override (so only Support gets this radius) and reused locally to gate
-            ///        when Support starts looking at the ball.
+            ///        a per-task override (so only Formation gets this radius) and reused locally to gate
+            ///        when Formation starts looking at the ball.
             double stop_threshold = 0.0;
             /// @brief Wider hysteresis threshold once stopped, passed as WalkToFieldPosition's
             ///        stopped-threshold override.
@@ -85,14 +85,14 @@ namespace module::purpose {
         /// @return pointer to the matching slot, or nullptr if none applies
         [[nodiscard]] const RobotSlot* find_slot(const std::string& mode_name, int player_id) const;
 
-        /// @brief Compute what this robot's support position would be right now, given the current ball,
+        /// @brief Compute what this robot's formation position would be right now, given the current ball,
         ///        field, game state and formation config - regardless of whether this robot is actually
-        ///        assigned the Support purpose. Used both by the active Support behaviour (to know where to
+        ///        assigned the Formation purpose. Used both by the active Formation behaviour (to know where to
         ///        walk) and by an always-on reactor that lets NUsight show a live preview of this position
-        ///        even when some other robot is currently the one supporting.
+        ///        even when this robot is doing something else.
         /// @return the computed field-space position (x, y, 0), or std::nullopt if no formation slot applies
         ///         (e.g. Formation.yaml has not been loaded yet)
-        [[nodiscard]] std::optional<Eigen::Vector3d> calculate_support_position(
+        [[nodiscard]] std::optional<Eigen::Vector3d> calculate_formation_position(
             const std::shared_ptr<const message::localisation::Ball>& ball,
             const message::localisation::Field& field,
             const message::input::GameState& game_state,
@@ -100,10 +100,10 @@ namespace module::purpose {
             const message::support::FieldDescription& fd) const;
 
     public:
-        /// @brief Called by the powerplant to build and setup the Support reactor.
-        explicit Support(std::unique_ptr<NUClear::Environment> environment);
+        /// @brief Called by the powerplant to build and setup the Formation reactor.
+        explicit Formation(std::unique_ptr<NUClear::Environment> environment);
     };
 
 }  // namespace module::purpose
 
-#endif  // MODULE_PURPOSE_SUPPORT_HPP
+#endif  // MODULE_PURPOSE_FORMATION_HPP

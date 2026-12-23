@@ -4,6 +4,13 @@
 
 Walks to the field position using localisation information.
 
+Positions are kept within `field_border` of the field, so the robot never follows a ball that has gone out.
+
+While the opponents take a free kick, throw-in, corner, goal kick or penalty, the rules keep us a centre circle's radius
+from the ball. The position is then moved to the nearest legal one, and the robot walks around the ball to get there. It
+also leaves our penalty area if the ball is in it, and the opponents' for their goal kick; the goalie goes to its goal
+line, where it may stand. As every role walks to its place through this module, the rule holds for all of them.
+
 ## Usage
 
 Add this module to walk to a position on the field.
@@ -11,6 +18,9 @@ Add this module to walk to a position on the field.
 ## Consumes
 
 - `message::strategy::WalkToFieldPosition` Task requesting to walk to position on field
+- `message::input::GameState` (optional) whose restart it is, and which
+- `message::localisation::Ball` (optional) where the restart is taken
+- `message::support::FieldDescription` (optional) the field's dimensions
 
 ## Emits
 

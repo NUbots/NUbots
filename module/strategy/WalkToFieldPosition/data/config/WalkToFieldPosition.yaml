@@ -3,3 +3,14 @@ log_level: INFO
 
 stop_threshold: 0.15
 stopped_threshold: 0.4
+
+# Targets further outside the lines than this (m) are brought back: enough to stand behind the ball at a throw-in,
+# but not to follow a ball that has gone out, as leaving the field is a penalty
+field_border: 0.6
+
+# While the opponents take a restart (free kick, throw-in, corner, goal kick, penalty) the rules keep us a centre
+# circle's radius from the ball and out of some penalty areas. These are kept on top (m), for the robot's size and
+# localisation.
+keep_out:
+  ball_margin: 0.5
+  area_margin: 0.3

@@ -183,9 +183,9 @@ export class LocalisationRobotModel {
   // player id. Each is a full LocalisationRobotModel so it can be rendered with the exact same
   // components used for our own robot (K1, PurposeLabel) - see network.ts#onTeamCommunication.
   @observable teammates: Map<number, LocalisationRobotModel> = new Map();
-  // Desired position when performing the Support purpose. Already in field space (unlike most
+  // Desired position when in formation. Already in field space (unlike most
   // fields on this model, which store world-space data and expose field-space via a computed).
-  @observable desiredSupportPosition?: Vector2;
+  @observable desiredFormationPosition?: Vector2;
   @observable associationLines?: Line[];
   // Covariance of the localisation (x, y, theta) estimate; undefined until a Field message arrives
   @observable covariance?: Matrix3;
@@ -229,7 +229,7 @@ export class LocalisationRobotModel {
     goals,
     robots,
     purpose,
-    desiredSupportPosition,
+    desiredFormationPosition,
     associationLines,
     covariance,
     maxAlignRadius,
@@ -265,7 +265,7 @@ export class LocalisationRobotModel {
     goals: { points: { bottom: Vector3; top: Vector3 }[] };
     robots: { id: number; rRWw: Vector3; color: string }[];
     purpose: string;
-    desiredSupportPosition?: Vector2;
+    desiredFormationPosition?: Vector2;
     associationLines?: Line[];
     covariance?: Matrix3;
     maxAlignRadius: number;
@@ -307,7 +307,7 @@ export class LocalisationRobotModel {
     this.goals = goals;
     this.robots = robots;
     this.purpose = purpose;
-    this.desiredSupportPosition = desiredSupportPosition;
+    this.desiredFormationPosition = desiredFormationPosition;
     this.teamColour = teamColour || "blue";
     this.associationLines = associationLines;
     this.covariance = covariance;

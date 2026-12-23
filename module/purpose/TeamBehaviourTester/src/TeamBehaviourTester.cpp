@@ -38,7 +38,6 @@ namespace module::purpose {
 
     using message::input::GameState;
     using message::purpose::FieldPlayer;
-    using message::purpose::SupportPosition;
 
     TeamBehaviourTester::TeamBehaviourTester(std::unique_ptr<NUClear::Environment> environment)
         : BehaviourReactor(std::move(environment)) {
@@ -50,9 +49,9 @@ namespace module::purpose {
 
         // Continuously pretend we are in the PLAYING phase of a normal game and request the FieldPlayer
         // purpose. This makes FieldPlayer run its real in-game decision logic (based on the ball, teammates
-        // and field localisation) and emit the Purpose (role) it would take, along with a SupportPosition
-        // when that role is Support. These are visualised in NUsight. The robot is still driven around by
-        // KeyboardWalk - FieldPlayer's own locomotion tasks (Attack, Defend, Support, ...) have no providers
+        // and field localisation) and emit the Purpose (role) it would take, along with a FormationPosition
+        // when it stands in formation. These are visualised in NUsight. The robot is still driven around by
+        // KeyboardWalk - FieldPlayer's own locomotion tasks (Attack, Defend, Formation, ...) have no providers
         // in this role, so they are inert and the robot never moves on its own.
         on<Every<BEHAVIOUR_UPDATE_RATE, Per<std::chrono::seconds>>>().then([this] {
             // Synthesise a sensible "we are playing a normal game" state so FieldPlayer's PLAYING

@@ -1,0 +1,136 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 NUbots
+ *
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+#ifndef MODULE_STRATEGY_WALKTOFIELDPOSITION_KEEP_OUT_HPP
+#define MODULE_STRATEGY_WALKTOFIELDPOSITION_KEEP_OUT_HPP
+
+#include <Eigen/Core>
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+namespace module::strategy::keep_out {
+
+    /// @brief Where the rules keep us out of while the opponents take a restart. All in the field frame, in which our
+    /// goal is at +x.
+    struct Zone {
+        /// @brief The ball, and the distance to keep from it (m)
+        Eigen::Vector2d ball = Eigen::Vector2d::Zero();
+        double radius        = 0.0;
+        /// @brief Whether our own penalty area is out of bounds (the ball is in it), and the opponents' (their goal
+        /// kick)
+        bool own_area      = false;
+        bool opponent_area = false;
+        /// @brief Whether we must also stay in front of the ball, i.e. no nearer our goal line (their penalty kick)
+        bool behind_ball = false;
+
+        double field_length = 0.0;
+        double field_width  = 0.0;
+        double area_length  = 0.0;
+        double area_width   = 0.0;
+        double goal_width   = 0.0;
+        /// @brief Distance to keep outside a penalty area (m)
+        double area_margin = 0.0;
+    };
+
+    /// @brief Whether p is on our goal line between the posts, where the rules always let us stand
+    inline bool on_goal_line(const Zone& z, const Eigen::Vector2d& p) {
+        return std::abs(p.x() - z.field_length / 2.0) < 0.15 && std::abs(p.y()) < z.goal_width / 2.0;
+    }
+
+    /// @brief Whether the rules let us stand at p
+    inline bool legal(const Zone& z, const Eigen::Vector2d& p) {
+        if (on_goal_line(z, p)) {
+            return true;
+        }
+        const double area_x = z.field_length / 2.0 - z.area_length - z.area_margin;
+        const bool in_width = std::abs(p.y()) < z.area_width / 2.0 + z.area_margin;
+        return (p - z.ball).norm() >= z.radius && !(z.own_area && in_width && p.x() > area_x)
+               && !(z.opponent_area && in_width && p.x() < -area_x) && !(z.behind_ball && p.x() > z.ball.x());
+    }
+
+    /// @brief The nearest place to target on the field where the rules let us stand
+    /// @param goalie Whether we are the goalie, who goes to the goal line rather than leave its penalty area
+    inline Eigen::Vector2d nearest_legal(const Zone& z, const Eigen::Vector2d& target, bool goalie) {
+        if (legal(z, target)) {
+            return target;
+        }
+        const double post = std::max(0.0, z.goal_width / 2.0 - 0.3);
+        const Eigen::Vector2d line(z.field_length / 2.0, std::clamp(target.y(), -post, post));
+        if (goalie && z.own_area) {
+            return line;
+        }
+
+        Eigen::Vector2d best = line;
+        double best_distance = std::numeric_limits<double>::max();
+        // Search the field, as the zones overlap each other and the field's edge
+        constexpr double STEP = 0.1;
+        for (double x = -z.field_length / 2.0; x <= z.field_length / 2.0; x += STEP) {
+            for (double y = -z.field_width / 2.0; y <= z.field_width / 2.0; y += STEP) {
+                const Eigen::Vector2d p(x, y);
+                const double distance = (p - target).squaredNorm();
+                if (distance < best_distance && !on_goal_line(z, p) && legal(z, p)) {
+                    best          = p;
+                    best_distance = distance;
+                }
+            }
+        }
+        return best;
+    }
+
+    /// @brief The nearest place to p that is no more than border outside the field's lines
+    inline Eigen::Vector2d on_field(const Eigen::Vector2d& p, double field_length, double field_width, double border) {
+        const Eigen::Vector2d half(field_length / 2.0 + border, field_width / 2.0 + border);
+        return p.cwiseMax(-half).cwiseMin(half);
+    }
+
+    /// @brief Where to walk next to get from robot to target without going near the ball: target itself if the way is
+    /// clear, straight out if we are too close already, otherwise a step around the ball
+    inline Eigen::Vector2d way_round(const Zone& z, const Eigen::Vector2d& robot, const Eigen::Vector2d& target) {
+        const Eigen::Vector2d from = robot - z.ball;
+        const Eigen::Vector2d path = target - robot;
+        const double along         = std::clamp(-from.dot(path) / std::max(path.squaredNorm(), 1e-9), 0.0, 1.0);
+        // The way is clear if it doesn't get closer to the ball than allowed or, when we are too close already, than we
+        // are
+        constexpr double SLACK = 0.1;
+        if ((from + along * path).norm() >= std::min(z.radius - SLACK, from.norm() - 1e-6) || on_goal_line(z, target)) {
+            return target;
+        }
+        if (from.norm() < z.radius - SLACK) {
+            return from.norm() > 1e-3 ? Eigen::Vector2d(z.ball + from.normalized() * z.radius) : target;
+        }
+        const Eigen::Vector2d to = target - z.ball;
+        const double turn        = std::atan2(from.x() * to.y() - from.y() * to.x(), from.dot(to));
+        const double step        = std::clamp(turn, -0.6, 0.6);
+        const double angle       = std::atan2(from.y(), from.x()) + step;
+        // Far enough out that the straight line there stays outside
+        const double distance = z.radius / std::cos(step / 2.0);
+        return z.ball + distance * Eigen::Vector2d(std::cos(angle), std::sin(angle));
+    }
+
+}  // namespace module::strategy::keep_out
+
+#endif  // MODULE_STRATEGY_WALKTOFIELDPOSITION_KEEP_OUT_HPP
