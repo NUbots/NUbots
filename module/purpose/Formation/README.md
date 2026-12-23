@@ -2,9 +2,9 @@
 
 ## Description
 
-Stands the robot in its slot of the team's formation. Used for set pieces, and in open play as the fallback for players that are not attacking or defending.
+Stands the robot in its slot of the team's formation. Used for set pieces, for a kick-off until it is taken, and as the fallback in open play when `purpose::FieldPlayer` has `support_in_open_play` off.
 
-The slots are in `Formation.yaml`, one for each player number in each mode: `normal_play`, `kickoff_us`, `kickoff_them`, `throw_in_us` and so on. The mode is picked from the game controller's set play and whose it is. A mode without its own slots uses `normal_play`. A slot is a position plus how far it follows the ball, within limits. The kick-off slots don't follow it, as the ball goes back to the centre mark.
+The slots are in `Formation.yaml`, one for each player number in each mode: `normal_play`, `kickoff_us`, `kickoff_them`, `throw_in_us` and so on. The mode is picked from the game controller's set play and whose it is, or by the task for a kick-off that hasn't been taken yet. A mode without its own slots uses `normal_play`. A slot is a position plus how far it follows the ball, within limits. The kick-off slots don't follow it, as the ball goes back to the centre mark.
 
 As the slots don't depend on what the other robots are doing, a team we are playing alongside knows where to expect us.
 

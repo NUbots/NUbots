@@ -57,6 +57,7 @@ nuclear_role(
   purpose::Attack
   purpose::ReadyAttack
   purpose::Defend
+  purpose::Support
   purpose::Formation
   # Platform
   platform::${SUBCONTROLLER}::HardwareIO

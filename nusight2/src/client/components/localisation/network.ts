@@ -9,6 +9,7 @@ import { CompressedImage } from "@proto/message/output/CompressedImage";
 import { WalkToDebug } from "@proto/message/planning/WalkPath";
 import { FormationPosition } from "@proto/message/purpose/Player";
 import { Purpose, SoccerPositionFromEnum } from "@proto/message/purpose/Purpose";
+import { SupportPosition } from "@proto/message/purpose/SupportPosition";
 import { TimeToBall } from "@proto/message/strategy/TimeToBall";
 import { FieldDescription, IFieldDescription } from "@proto/message/support/FieldDescription";
 import { Overview } from "@proto/message/support/nusight/Overview";
@@ -54,6 +55,7 @@ export class LocalisationNetwork {
     this.network.on(FieldIntersections, this.onFieldIntersections);
     this.network.on(Purpose, this.onPurpose);
     this.network.on(FormationPosition, this.onFormationPosition);
+    this.network.on(SupportPosition, this.onSupportPosition);
     this.network.on(TimeToBall, this.onTimeToBall);
     this.network.on(RoboCup, this.onTeamCommunication);
     this.network.on(WalkState, this.onWalkState);
@@ -218,6 +220,13 @@ export class LocalisationNetwork {
     const robot = LocalisationRobotModel.of(robotModel);
 
     robot.desiredFormationPosition = Vector2.from(formationPosition.position);
+  }
+
+  @action.bound
+  private onSupportPosition(robotModel: RobotModel, supportPosition: SupportPosition) {
+    const robot = LocalisationRobotModel.of(robotModel);
+
+    robot.desiredSupportPosition = Vector2.from(supportPosition.position);
   }
 
   @action.bound

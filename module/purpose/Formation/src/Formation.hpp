@@ -38,6 +38,7 @@
 #include "message/input/GameState.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
+#include "message/purpose/Player.hpp"
 #include "message/support/FieldDescription.hpp"
 #include "message/support/GlobalConfig.hpp"
 
@@ -90,6 +91,7 @@ namespace module::purpose {
         ///        assigned the Formation purpose. Used both by the active Formation behaviour (to know where to
         ///        walk) and by an always-on reactor that lets NUsight show a live preview of this position
         ///        even when this robot is doing something else.
+        /// @param formation the task, which says to hold the kick-off formation while playing
         /// @return the computed field-space position (x, y, 0), or std::nullopt if no formation slot applies
         ///         (e.g. Formation.yaml has not been loaded yet)
         [[nodiscard]] std::optional<Eigen::Vector3d> calculate_formation_position(
@@ -97,7 +99,8 @@ namespace module::purpose {
             const message::localisation::Field& field,
             const message::input::GameState& game_state,
             const message::support::GlobalConfig& global_config,
-            const message::support::FieldDescription& fd) const;
+            const message::support::FieldDescription& fd,
+            const message::purpose::Formation& formation) const;
 
     public:
         /// @brief Called by the powerplant to build and setup the Formation reactor.

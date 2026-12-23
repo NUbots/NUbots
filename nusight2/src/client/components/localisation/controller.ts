@@ -370,6 +370,9 @@ export class LocalisationController {
   toggleFormationPositionVisibility = (model: LocalisationModel) => {
     model.formationPositionVisible = !model.formationPositionVisible;
   };
+  toggleSupportPositionVisibility = (model: LocalisationModel) => {
+    model.supportPositionVisible = !model.supportPositionVisible;
+  };
 
   @action
   toggleTeammatesVisibility = (model: LocalisationModel) => {

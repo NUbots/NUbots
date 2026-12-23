@@ -1,8 +1,9 @@
 # This role is like test/localisation - you can drive the robot around with the keyboard while it localises itself on
 # the field. In addition, it runs the FieldPlayer team behaviour logic purely to report the role it *would* take if it
-# were in an actual game (attack, defend, formation, etc.) based on where the ball and other robots are, and it
-# calculates the position it would walk to in formation. These are emitted for NUsight (Purpose, FormationPosition and
-# Overview) but do NOT drive the robot - all movement comes from KeyboardWalk, so the robot never moves on its own.
+# were in an actual game (attack, defend, support, etc.) based on where the ball and other robots are, and it calculates
+# the positions it would walk to in formation or to support. These are emitted for NUsight (Purpose, FormationPosition,
+# SupportPosition and Overview) but do NOT drive the robot - all movement comes from KeyboardWalk, so the robot never
+# moves on its own.
 nuclear_role(
   # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First and without it many roles do not run
   extension::FileWatcher # Watches configuration files for changes
@@ -46,6 +47,7 @@ nuclear_role(
   # Team behaviour - reports the role and formation position it would take, without driving the robot
   purpose::TeamBehaviourTester
   purpose::FieldPlayer
+  purpose::Support
   purpose::Formation
   # Purpose - drives the robot around with the keyboard
   purpose::KeyboardWalk

@@ -18,3 +18,36 @@ search_when_lost: false
 
 # Maximum time in seconds to stand still and look around waiting to localise before playing anyway
 localise_timeout: 8
+
+# Whether players that are not attacking or defending look for a good place to help from in open play
+# (purpose::Support). When false they hold the normal_play formation (purpose::Formation), e.g. to be predictable to a
+# team we are playing alongside.
+support_in_open_play: true
+
+# Who attacks. true: whoever can have the ball soonest, and one robot keeps it until it is done, for
+# strategy::PlayBall (ball_skills in Attack.yaml). false: whoever can line up a kick behind the ball soonest.
+attack_by_ownership: false
+
+# Time to have the ball: a rolling ball is followed along its path as it slows by ball_rolling_decel (m/s^2), to where
+# a robot walking at estimated_walk_speed can meet it. Balls slower than ball_rolling_min_speed (m/s) are taken as still.
+ball_rolling_decel: 0.5 # measured in NUSim
+ball_rolling_min_speed: 0.3
+
+# How long (s) after strategy::PlayBall last said it was committed (has the ball, is receiving a pass, or is kicking) the
+# robot stays the attacker
+committed_timeout: 0.3
+# A teammate announcing a pass to this robot (team message) makes it the one to play the ball once the ball is rolling,
+# for this long after the announcement (s)
+pass_expect_time: 3.0
+# The robot that has the ball (the attacker) keeps it unless another can get to it this much sooner (s). Who goes for
+# the ball is ranked by the time to get to it (a rolling ball followed along its path), at estimated_walk_speed.
+ownership_switch_margin: 0.6
+
+# The opponents have the ball when they can be at it opponents_first_margin (s) sooner than we can, given they take
+# opponent_reaction (s) to react
+opponent_reaction: 0.3
+opponents_first_margin: 0.5
+
+# With only one player besides the attacker and the goalie, it defends when the opponents have the ball or it is in our
+# third of the field, and supports otherwise. It stops once the ball is this far out of our third (m).
+lone_defend_hysteresis: 0.5
