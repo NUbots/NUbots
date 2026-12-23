@@ -37,7 +37,7 @@
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
 #include "message/localisation/Robot.hpp"
-#include "message/skill/BallSkill.hpp"
+#include "message/skill/BallSkills.hpp"
 #include "message/strategy/PlayBall.hpp"
 #include "message/strategy/WalkToFieldPosition.hpp"
 #include "message/support/FieldDescription.hpp"
@@ -57,7 +57,9 @@ namespace module::strategy {
     using message::localisation::Ball;
     using message::localisation::Field;
     using message::localisation::Robots;
-    using message::skill::BallSkill;
+    using message::skill::Dribble;
+    using message::skill::GroundKick;
+    using message::skill::Receive;
     using message::strategy::PlayBallState;
     using message::strategy::WalkToFieldPosition;
     using message::support::FieldDescription;
@@ -414,24 +416,20 @@ namespace module::strategy {
                     last_phase = decision.phase;
                 }
 
-                // Exactly one of the walk and the ball skills, so that only one policy steps
-                if (decision.phase == play_ball::Phase::APPROACH) {
-                    const Eigen::Vector3d rDFf(decision.walk_position.x(), decision.walk_position.y(), 0.0);
-                    emit<Task>(std::unique_ptr<BallSkill>(nullptr));
-                    emit<Task>(std::make_unique<WalkToFieldPosition>(
-                        pos_rpy_to_transform(rDFf, Eigen::Vector3d(0.0, 0.0, decision.walk_heading)),
-                        false));
-                }
-                else {
-                    auto task = std::make_unique<BallSkill>();
-                    switch (decision.phase) {
-                        case play_ball::Phase::RECEIVE: task->type = BallSkill::Type::RECEIVE; break;
-                        case play_ball::Phase::DRIBBLE: task->type = BallSkill::Type::DRIBBLE; break;
-                        default: task->type = BallSkill::Type::KICK; break;
+                // One Task for the phase. The Director removes the last phase's, as it is not emitted again.
+                switch (decision.phase) {
+                    case play_ball::Phase::APPROACH: {
+                        const Eigen::Vector3d rDFf(decision.walk_position.x(), decision.walk_position.y(), 0.0);
+                        emit<Task>(std::make_unique<WalkToFieldPosition>(
+                            pos_rpy_to_transform(rDFf, Eigen::Vector3d(0.0, 0.0, decision.walk_heading)),
+                            false));
+                        break;
                     }
-                    task->velocity = decision.command_local;
-                    emit<Task>(std::unique_ptr<WalkToFieldPosition>(nullptr));
-                    emit<Task>(std::move(task));
+                    case play_ball::Phase::RECEIVE: emit<Task>(std::make_unique<Receive>()); break;
+                    case play_ball::Phase::DRIBBLE:
+                        emit<Task>(std::make_unique<Dribble>(decision.command_local));
+                        break;
+                    default: emit<Task>(std::make_unique<GroundKick>(decision.command_local)); break;
                 }
 
                 auto state         = std::make_unique<PlayBallState>();

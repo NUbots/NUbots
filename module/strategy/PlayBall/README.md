@@ -89,7 +89,7 @@ feet, is given up and the ball walked up to again.
 
 ## Usage
 
-Include `skill::RLSkills` and this module in the role, and emit a `message::strategy::PlayBall` task. `purpose::Attack` does
+Include `skill::Walk`, `skill::RLSkills` and this module in the role, and emit a `message::strategy::PlayBall` task. `purpose::Attack` does
 when `ball_skills` is on in `Attack.yaml` (the `robocup` and `nusim/robocup` roles).
 
 ## Consumes
@@ -107,7 +107,7 @@ when `ball_skills` is on in `Attack.yaml` (the `robocup` and `nusim/robocup` rol
 ## Emits
 
 - `message::strategy::WalkToFieldPosition` task in `APPROACH`
-- `message::skill::BallSkill` task (receive, dribble, kick) in the other phases
+- `message::skill::Receive`, `Dribble` or `GroundKick` task in the other phases
 - `message::strategy::PlayBallState` every step: the phase, whether the robot is committed (has the ball, is
   receiving a pass or is kicking), which `purpose::FieldPlayer` uses to keep it the attacker until it is done, and the
   teammate it is aiming a pass at, which `network::RobotCommunication` tells the team
@@ -115,4 +115,5 @@ when `ball_skills` is on in `Attack.yaml` (the `robocup` and `nusim/robocup` rol
 ## Dependencies
 
 - Director
-- `skill::RLSkills` with its ball-skill policies
+- A provider of `message::skill::Walk`
+- `skill::RLSkills`, or other providers of its tasks
