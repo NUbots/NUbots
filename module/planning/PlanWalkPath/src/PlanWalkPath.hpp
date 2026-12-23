@@ -37,6 +37,8 @@
 
 #include "message/behaviour/state/Stability.hpp"
 
+#include "utility/motion/avoidance.hpp"
+
 namespace module::planning {
 
     class PlanWalkPath : public ::extension::behaviour::BehaviourReactor {
@@ -97,6 +99,10 @@ namespace module::planning {
             /// @brief Complementary exponential smoothing factor for the velocity command [x, y, theta]
             Eigen::Vector3d one_minus_alpha = Eigen::Vector3d::Ones() - alpha;
 
+            /// @brief Whether WalkTo slows down towards other robots and steps round them, and how carefully
+            bool avoid = false;
+            /// @brief How carefully WalkTo walks near other robots
+            utility::motion::avoidance::Config avoidance{};
         } cfg;
 
         /// @brief Previous (smoothed, pre-dead-zone) walk command

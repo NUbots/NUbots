@@ -7,14 +7,39 @@ ball_threshold: 0.5
 # Distance in front of the goal line the goalie waits at by default
 waiting_distance_from_line: 0.2
 
-# Minimum distance to keep from the goal posts while strafing along the goal line
+# Minimum distance to keep inside the goal posts
 goal_post_clearance: 0.35
 
-# How far forward of the goal line the goalie bows at the widest point of its strafe
-strafe_curve_depth: 0.15
+# How far (m) out from the middle of the goal, towards the ball, the goalie stands: it covers more of the goal there than
+# on the line. In the 2D simulator (tools/soccer2d) 1.0 let in fewest goals, less than half as many as on the line.
+distance_out: 1.0
 
-# How far (m) into the opponents' half the goalie keeps playing a ball it is already playing
-halfway_hysteresis: 1.0
+# How far (m) out of our third of the field the goalie keeps playing a ball it is already playing
+play_hysteresis: 1.0
 
 # Maximum time (s) to stand still and look around waiting for localisation to converge
 localise_timeout: 8
+
+# The goalie stops within stop_threshold (m, rad) of its place in front of the goal, and moves again once it is
+# stopped_threshold from it: closer than WalkToFieldPosition's own, as a few tens of centimetres are a lot of the goal
+stop_threshold: 0.1
+stopped_threshold: 0.2
+
+# While a teammate has the ball, and for `hold` (s) after, the goalie comes up as someone to pass back to: `behind` (m)
+# the ball on our goal's side, within `fan` (rad) of the line to our goal, where a pass would most likely arrive. No
+# further than `furthest` (m) from our goal, to get back in time. It plays a pass it gets wherever that is.
+# In the 2D simulator 5.5 m let in no more goals than staying back, and 7 m or more let in two to three times as many.
+come_up:
+  enabled: true
+  behind: 3.0
+  furthest: 5.5
+  fan: 0.9
+  # A radian off the line to our goal counts against a place this much, as does an opponent within `room` (m)
+  off_line: 0.3
+  room: 1.5
+  hold: 1.0
+  # How long after a pass to it was announced the goalie goes for it, and for how long while it still rolls (s)
+  pass_expect_time: 3.0
+  pass_follow_time: 8.0
+  # How long after strategy::PlayBall last had the ball the goalie keeps playing it (s)
+  committed_timeout: 0.3

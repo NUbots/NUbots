@@ -4,9 +4,16 @@ log_level: INFO
 stop_threshold: 0.15
 stopped_threshold: 0.4
 
-# Targets further outside the lines than this (m) are brought back: enough to stand behind the ball at a throw-in,
-# but not to follow a ball that has gone out, as leaving the field is a penalty
+# Targets off the field are brought back to the lines, as leaving the field is a penalty. Only beside a ball on the line
+# that we may play can they be this far outside (m), to stand behind it at a throw-in or corner
 field_border: 0.6
+# A robot over a line comes back in before anything else, unless it is this near a ball it may play (m)
+beside_ball: 1.0
+
+# Standing at a target, a robot nearer than this (m, between centres) is made way for,
+# unless the ball is nearer than hold_ground_distance (m): then the robot stays in the way
+make_way_distance: 0.75
+hold_ground_distance: 1.5
 
 # While the opponents take a restart (free kick, throw-in, corner, goal kick, penalty) the rules keep us a centre
 # circle's radius from the ball and out of some penalty areas. These are kept on top (m), for the robot's size and
@@ -14,3 +21,9 @@ field_border: 0.6
 keep_out:
   ball_margin: 0.5
   area_margin: 0.3
+
+# As the teams walk on from the touchlines (ready), each robot goes straight in for entry before it turns off to its
+# place, the goalie goalie_wait after the others, so robots lined up beside each other don't walk into one another
+walk_on:
+  entry: 1.0 # m
+  goalie_wait: 4.0 # s

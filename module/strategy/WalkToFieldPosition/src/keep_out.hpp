@@ -31,6 +31,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <optional>
 
 namespace module::strategy::keep_out {
 
@@ -39,19 +40,26 @@ namespace module::strategy::keep_out {
     struct Zone {
         /// @brief The ball, and the distance to keep from it (m)
         Eigen::Vector2d ball = Eigen::Vector2d::Zero();
-        double radius        = 0.0;
+        /// @brief Distance to keep from the ball (m)
+        double radius = 0.0;
         /// @brief Whether our own penalty area is out of bounds (the ball is in it), and the opponents' (their goal
         /// kick)
-        bool own_area      = false;
+        bool own_area = false;
+        /// @brief Whether the opponents' penalty area is out of bounds (their goal kick)
         bool opponent_area = false;
         /// @brief Whether we must also stay in front of the ball, i.e. no nearer our goal line (their penalty kick)
         bool behind_ball = false;
 
+        /// @brief Field length (m)
         double field_length = 0.0;
-        double field_width  = 0.0;
-        double area_length  = 0.0;
-        double area_width   = 0.0;
-        double goal_width   = 0.0;
+        /// @brief Field width (m)
+        double field_width = 0.0;
+        /// @brief How far a penalty area comes out from the goal line (m)
+        double area_length = 0.0;
+        /// @brief Penalty area width (m)
+        double area_width = 0.0;
+        /// @brief Goal width (m)
+        double goal_width = 0.0;
         /// @brief Distance to keep outside a penalty area (m)
         double area_margin = 0.0;
     };
@@ -107,6 +115,43 @@ namespace module::strategy::keep_out {
         return p.cwiseMax(-half).cwiseMin(half);
     }
 
+    /// @brief Where to walk to from a touchline when the teams walk on: straight in until entry inside it, and only
+    /// then to the target, so robots that line up beside each other don't cross in front of one another
+    /// @param entry How far inside the touchline a robot goes before it turns off (m)
+    inline Eigen::Vector2d walk_on(const Eigen::Vector2d& robot,
+                                   const Eigen::Vector2d& target,
+                                   double field_width,
+                                   double entry) {
+        // (aimed at further in than where it turns off, so it doesn't slow down to stop there)
+        constexpr double BEYOND = 0.5;
+        const double turn_off   = field_width / 2.0 - entry;
+        if (std::abs(robot.y()) <= turn_off) {
+            return target;
+        }
+        return {robot.x(), std::copysign(turn_off - BEYOND, robot.y())};
+    }
+
+    /// @brief How far outside the lines a target may be: border when it is beside a ball that is on the field, to stand
+    /// behind it at a throw-in or corner. Any other target off the field is brought back inside the lines (negative),
+    /// as leaving the field is a penalty and a robot sent to stand on the line wobbles over it. Those on the field are
+    /// left.
+    /// @param ball Where the ball is, if it is ours to walk up to
+    inline double border_at(const Eigen::Vector2d& target,
+                            const std::optional<Eigen::Vector2d>& ball,
+                            double field_length,
+                            double field_width,
+                            double border) {
+        // (the ball's own size and some error in where it is seen, and how near one stands to play it)
+        constexpr double ON_LINE = 0.3;
+        constexpr double BESIDE  = 1.0;
+        const bool playable      = ball && on_field(*ball, field_length, field_width, ON_LINE) == *ball;
+        constexpr double INSIDE  = 0.3;
+        if (playable && (target - *ball).norm() < BESIDE) {
+            return border;
+        }
+        return on_field(target, field_length, field_width, 0.0) == target ? 0.0 : -INSIDE;
+    }
+
     /// @brief Where to walk next to get from robot to target without going near the ball: target itself if the way is
     /// clear, straight out if we are too close already, otherwise a step around the ball
     inline Eigen::Vector2d way_round(const Zone& z, const Eigen::Vector2d& robot, const Eigen::Vector2d& target) {
@@ -129,6 +174,39 @@ namespace module::strategy::keep_out {
         // Far enough out that the straight line there stays outside
         const double distance = z.radius / std::cos(step / 2.0);
         return z.ball + distance * Eigen::Vector2d(std::cos(angle), std::sin(angle));
+    }
+
+    /// @brief Where a robot that is outside the lines walks to come back in, or std::nullopt if it is on the field:
+    /// straight in, but from behind a ball by the line, sideways past it first, so as not to walk through it
+    /// @param ball The ball, if it is known
+    inline std::optional<Eigen::Vector2d> come_in(const Eigen::Vector2d& robot,
+                                                  const std::optional<Eigen::Vector2d>& ball,
+                                                  double field_length,
+                                                  double field_width) {
+        constexpr double OUT    = 0.05;  // (m) over the line before it counts
+        constexpr double INSIDE = 0.4;   // (m) how far in to come
+        constexpr double PAST   = 0.6;   // (m) how far to the side of the ball to come in
+        const Eigen::Vector2d half(field_length / 2.0, field_width / 2.0);
+        if (on_field(robot, field_length, field_width, OUT) == robot) {
+            return std::nullopt;
+        }
+        Eigen::Vector2d in = on_field(robot, field_length, field_width, -INSIDE);
+        if (ball && (robot - *ball).norm() < 2.0 * PAST) {
+            // Which line it is over, and which way along it to go: the side we are on, or away from a corner
+            const int over  = std::abs(robot.y()) - half.y() > std::abs(robot.x()) - half.x() ? 1 : 0;
+            const int along = 1 - over;
+            const double by = robot[along] - (*ball)[along];
+            double side     = by < 0.0 ? -1.0 : 1.0;
+            if (std::abs((*ball)[along] + side * PAST) > half[along] - INSIDE) {
+                side = (*ball)[along] > 0.0 ? -1.0 : 1.0;
+            }
+            // (a little further than it has to be, to be past it before turning in)
+            in[along] = (*ball)[along] + side * std::max(PAST, side * by);
+            if (side * by < PAST - 0.15) {
+                in[over] = robot[over];
+            }
+        }
+        return in;
     }
 
 }  // namespace module::strategy::keep_out

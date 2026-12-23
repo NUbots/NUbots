@@ -18,16 +18,16 @@ With only one robot left besides the attacker and the goalie (3v3), it defends w
 
 The opponents have the ball when they can be at it `opponents_first_margin` sooner than we can.
 
-Set pieces are played from the **Formation**: at ours the attacker takes it, at theirs the robot closest to our own goal defends, and everyone else takes their place. At a kick-off everyone but the kicker holds the kick-off formation until it is taken.
+At our set pieces the attacker takes it (the goalie a goal kick) and everyone else **supports**, offering a pass. At theirs the robot closest to our own goal defends, and everyone else takes their place in the **Formation**. At a kick-off everyone but the kicker holds the kick-off formation until it is taken.
 
 Who attacks depends on `attack_by_ownership`:
 
 - Off: the robot that can line up a kick behind the ball soonest.
-- On, for `strategy::PlayBall`: the robot that can have the ball soonest, a rolling one followed along its path, from whichever side it comes. The robot that has the ball keeps it unless another can have it `ownership_switch_margin` sooner, a robot in the middle of playing it stays the attacker until it is done, and a teammate that says it has the ball (`Purpose.has_ball`) and is at least as near is left to it. A robot a teammate has announced a pass to (`Purpose.pass_target`, within `pass_expect_time`) becomes an attacker straight away, to get ready to receive it.
+- On, for `strategy::PlayBall`: the robot that can have the ball soonest, a rolling one followed along its path, from whichever side it comes. The robot that has the ball keeps it unless another can have it `ownership_switch_margin` sooner, a robot in the middle of playing it stays the attacker until it is done, and a teammate that says it has the ball (`Purpose.has_ball`) and is at least as near is left to it. A robot a teammate has announced a pass to (`Purpose.pass_target`, within `pass_expect_time`) becomes an attacker straight away, to get ready to receive it. Once the ball is rolling to it, it stays that robot's for up to `pass_follow_time`, and the passer supports rather than chasing its own pass.
 
 If it's the other team's kick off and the kick off time isn't up and ball hasn't moved enough yet, the robot will wait.
 
-In penalty positioning, the player will ReadyAttack. This will position the robot either offensively or defensively, ready for when play resumes.
+While a penalty kick is set up, the field player nearest the mark goes behind the ball if the kick is ours. Everyone else waits outside the penalty area, behind the ball.
 
 ## Usage
 

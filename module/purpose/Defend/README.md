@@ -4,7 +4,7 @@ A defending orientated robot.
 
 ## Description
 
-The robot hangs back in line with the edge of the penalty box, in line with vector between our own goal and the ball.
+The robot hangs back at the edge of the penalty area, on the line between our own goal and the ball. When the ball is nearer than that, it stays between the two, `ball_gap` from the ball.
 
 ## Usage
 

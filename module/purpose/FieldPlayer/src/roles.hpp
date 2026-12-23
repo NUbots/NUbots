@@ -62,6 +62,17 @@ namespace module::purpose::roles {
         return attacker;
     }
 
+    /// Whether a pass one of us played is still on its way: for the first `least` (s) after it was played or last
+    /// announced, and then for as long as the ball rolls faster than `rolling` (m/s), up to `most` (s). Until then it
+    /// is its receiver's, however far there still is to run, and not the passer's.
+    [[nodiscard]] inline bool pass_on_its_way(const double& since,
+                                              const double& ball_speed,
+                                              const double& least,
+                                              const double& most,
+                                              const double& rolling = 0.4) {
+        return since < least || (since < most && ball_speed > rolling);
+    }
+
     /// Whether the opponents will have the ball: they get to it `margin` (s) sooner than we do. Once they do, it stays
     /// so until we are at least as quick, so that the roles don't flicker.
     /// @param was the answer last time

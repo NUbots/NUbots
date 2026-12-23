@@ -109,3 +109,48 @@ TEST_CASE("Targets off the field are brought back to its border", "[WalkToFieldP
     REQUIRE(on_field({-120.0, -150.0}, 14.0, 9.0, 0.6).isApprox(Eigen::Vector2d(-7.6, -5.1)));
     REQUIRE(on_field({2.0, 4.9}, 14.0, 9.0, 0.6) == Eigen::Vector2d(2.0, 4.9));
 }
+
+TEST_CASE("Only to stand behind a ball on the line may a robot be off the field", "[WalkToFieldPosition][KeepOut]") {
+    const auto border = [](const Eigen::Vector2d& target, const std::optional<Eigen::Vector2d>& ball) {
+        return module::strategy::keep_out::border_at(target, ball, 14.0, 9.0, 0.6);
+    };
+    REQUIRE(border({2.0, 4.9}, Eigen::Vector2d(2.0, 4.5)) == 0.6);
+    // Somewhere else, after a ball that is out, and with no ball of ours to play (the opponents' restart)
+    REQUIRE(border({-4.0, 5.1}, Eigen::Vector2d(2.0, 4.5)) == -0.3);
+    REQUIRE(border({2.0, 6.2}, Eigen::Vector2d(2.0, 6.0)) == -0.3);
+    REQUIRE(border({2.0, 4.9}, std::nullopt) == -0.3);
+    // On the field already, such as the goalie on its line for a penalty kick
+    REQUIRE(border({7.0, 0.0}, std::nullopt) == 0.0);
+}
+
+TEST_CASE("Robots walk straight in from the touchline before they turn off", "[WalkToFieldPosition][KeepOut]") {
+    using module::strategy::keep_out::walk_on;
+    REQUIRE(walk_on({5.0, 4.8}, {1.2, 2.8}, 9.0, 1.0).isApprox(Eigen::Vector2d(5.0, 3.0)));
+    REQUIRE(walk_on({5.0, -4.8}, {1.2, -2.8}, 9.0, 1.0).isApprox(Eigen::Vector2d(5.0, -3.0)));
+    REQUIRE(walk_on({5.0, 3.4}, {1.2, 2.8}, 9.0, 1.0) == Eigen::Vector2d(1.2, 2.8));
+}
+
+TEST_CASE("A robot over the line comes back in, past the ball rather than through it", "[WalkToFieldPosition]") {
+    using Eigen::Vector2d;
+    namespace ko = module::strategy::keep_out;
+    REQUIRE_FALSE(ko::come_in(Vector2d(3.0, 4.4), std::nullopt, 14.0, 9.0));
+    // Nothing in the way: straight in
+    REQUIRE((*ko::come_in(Vector2d(3.0, 5.3), Vector2d(-6.0, 0.0), 14.0, 9.0) - Vector2d(3.0, 4.1)).norm() < 1e-9);
+    // From behind a ball on a line or in a corner, walk it through
+    for (const Vector2d& ball : {Vector2d(-1.0, 4.47), Vector2d(7.0, -4.5), Vector2d(-7.0, 4.5), Vector2d(7.0, 3.0)}) {
+        for (const Vector2d& off : {Vector2d(0.05, 0.4), Vector2d(-0.3, 0.45), Vector2d(0.45, 0.2)}) {
+            Vector2d robot =
+                ball + Vector2d(std::copysign(off.x(), off.x() * ball.x()), std::copysign(off.y(), ball.y()));
+            double nearest = 9.0;
+            int steps      = 0;
+            for (auto in = ko::come_in(robot, ball, 14.0, 9.0); in && steps < 200; ++steps) {
+                robot += (*in - robot).normalized() * std::min(0.05, (*in - robot).norm());
+                nearest = std::min(nearest, (robot - ball).norm());
+                in      = ko::come_in(robot, ball, 14.0, 9.0);
+            }
+            CAPTURE(ball.transpose(), off.transpose(), steps, nearest);
+            REQUIRE(steps < 60);
+            REQUIRE(nearest > 0.3);
+        }
+    }
+}

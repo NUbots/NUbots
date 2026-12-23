@@ -64,3 +64,10 @@ TEST_CASE("The only spare player defends our third and when the opponents have t
     REQUIRE_FALSE(lone_player_defends(1.2, length, false, 0.5, false));
     REQUIRE(lone_player_defends(1.2, length, false, 0.5, true));
 }
+
+TEST_CASE("A pass stays its receiver's while it rolls, but not for ever", "[Roles]") {
+    REQUIRE(pass_on_its_way(1.0, 0.0, 3.0, 8.0));  // only just announced, not kicked yet
+    REQUIRE(pass_on_its_way(5.0, 1.0, 3.0, 8.0));
+    REQUIRE_FALSE(pass_on_its_way(5.0, 0.1, 3.0, 8.0));  // it has stopped: anyone's
+    REQUIRE_FALSE(pass_on_its_way(9.0, 1.0, 3.0, 8.0));
+}

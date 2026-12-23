@@ -58,13 +58,22 @@ namespace module::planning {
             double arrival_speed_gain = 0.0;
 
             /// @brief How far ahead other robots are led by their velocity (s), taken as at most max_robot_speed (m/s)
-            double lead_time       = 0.0;
+            double lead_time = 0.0;
+            /// @brief The fastest another robot is taken to move (m/s)
             double max_robot_speed = 1.0;
             /// @brief Speed allowed towards another robot: closing_gain (1/s) per metre beyond stop_distance (m), and
             /// never less than min_closing_speed (m/s)
-            double stop_distance     = 0.0;
-            double closing_gain      = 1.0;
+            double stop_distance = 0.0;
+            /// @brief Speed allowed towards another robot per metre beyond stop_distance (1/s)
+            double closing_gain = 1.0;
+            /// @brief Speed always allowed towards a robot that the target is beside (m/s)
             double min_closing_speed = 0.0;
+            /// @brief How near a robot the target is for min_closing_speed to apply to it (m)
+            double beside_distance = 0.0;
+            /// @brief Speed round a robot straight in the way (m/s)
+            double sidestep_speed = 0.0;
+            /// @brief Speed away from a robot that is too near, unless we are going there (m/s)
+            double back_off_speed = 0.0;
 
             /// @brief Whether to shape the command with PlanWalkPath's dead zone before sending it
             bool dead_zone_compensation = true;

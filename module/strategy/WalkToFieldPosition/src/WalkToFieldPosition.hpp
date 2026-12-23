@@ -28,6 +28,7 @@
 #define MODULE_STRATEGY_WALKTOFIELDPOSITION_HPP
 
 #include <nuclear>
+#include <optional>
 
 #include "extension/Behaviour.hpp"
 
@@ -42,11 +43,24 @@ namespace module::strategy {
             double stopped_threshold = 0.0;
             /// @brief How far outside the field's lines a target may be (m)
             double field_border = 0.0;
+            /// @brief A robot over a line comes straight back in, unless it is this near a ball it may play (m)
+            double beside_ball = 0.0;
+            /// @brief Standing at a target, a robot nearer than this is made way for (m)
+            double make_way_distance = 0.0;
+            /// @brief ...unless the ball is nearer than this (m)
+            double hold_ground_distance = 0.0;
             /// @brief Kept from the ball beyond the centre circle's radius while the opponents take a restart (m)
             double ball_margin = 0.0;
             /// @brief Kept outside a penalty area that is out of bounds then (m)
             double area_margin = 0.0;
+            /// @brief How far straight in from a touchline to walk before turning off, as the teams walk on (m)
+            double walk_on_entry = 0.0;
+            /// @brief How long the goalie lets the others walk on first
+            NUClear::clock::duration walk_on_goalie_wait{};
         } cfg;
+
+        /// @brief When the teams were last told to walk on, while they still are
+        std::optional<NUClear::clock::time_point> ready_since{};
 
         /// @brief The current threshold to use for stopping the robot.
         double current_threshold = 0.0;

@@ -41,6 +41,7 @@
 #include "message/support/GlobalConfig.hpp"
 
 #include "utility/math/euler.hpp"
+#include "utility/strategy/soccer_strategy.hpp"
 
 namespace module::purpose {
 
@@ -236,7 +237,19 @@ namespace module::purpose {
         }
 
         // Look up this robot's slot; bail out if the formation config cannot supply one
-        const RobotSlot* slot_ptr = find_slot(mode_name, global_config.player_id);
+        // (our own number in a full team)
+        std::vector<int> field_players{};
+        const auto& players = game_state.team.players;
+        if (std::any_of(players.begin(), players.end(), [](const auto& player) { return player.goalie; })) {
+            for (const auto& player : players) {
+                if (!player.goalie && player.penalty_reason != GameState::PenaltyReason::SUBSTITUTE) {
+                    field_players.push_back(static_cast<int>(player.id));
+                }
+            }
+        }
+        const RobotSlot* slot_ptr =
+            find_slot(mode_name,
+                      utility::strategy::formation_slot(static_cast<int>(global_config.player_id), field_players));
         if (slot_ptr == nullptr)
             return std::nullopt;  // no slot for this robot (or config not yet loaded)
         const auto& slot = *slot_ptr;

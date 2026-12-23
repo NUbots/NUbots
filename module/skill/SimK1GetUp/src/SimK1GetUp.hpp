@@ -31,6 +31,7 @@
 #include <array>
 #include <memory>
 #include <nuclear>
+#include <random>
 #include <string>
 
 #include "extension/Behaviour.hpp"
@@ -66,6 +67,13 @@ namespace module::skill {
             double knee_extended_angle = 0.9;
             /// @brief gyro norm must stay below this for the robot to count as settled (rad/s)
             double settled_gyro = 0.5;
+            /// @brief lying still (gyro below stall_gyro, rad/s) for stall_time (s), the policy is stuck: the joints
+            /// are sent somewhere random within stall_range (rad) of default_pose for stall_push_time (s), and it tries
+            /// again
+            double stall_gyro      = 0.6;
+            double stall_time      = 0.6;
+            double stall_push_time = 0.5;
+            double stall_range     = 1.0;
             /// @brief PD gains + per-joint action scale (training-time values, shared
             /// with the walk policy since both train against the same model)
             std::array<double, JOINT_COUNT> kp{};
@@ -83,6 +91,13 @@ namespace module::skill {
         /// Time we first observed the robot upright (reset when it tips again)
         NUClear::clock::time_point upright_since{};
         bool was_upright = false;
+
+        /// How many steps we have lain still for, how many are left of a push out of that, and where it sends the
+        /// joints
+        int still_steps = 0;
+        int push_steps  = 0;
+        std::array<double, JOINT_COUNT> push_pose{};
+        std::mt19937 random{std::random_device{}()};
     };
 
 }  // namespace module::skill

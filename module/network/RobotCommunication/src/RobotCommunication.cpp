@@ -32,6 +32,7 @@
 
 #include "extension/Configuration.hpp"
 
+#include "message/behaviour/state/Stability.hpp"
 #include "message/behaviour/state/WalkState.hpp"
 #include "message/input/GameState.hpp"
 #include "message/input/RoboCup.hpp"
@@ -49,6 +50,7 @@
 namespace module::network {
 
     using extension::Configuration;
+    using message::behaviour::state::Stability;
     using message::behaviour::state::WalkState;
     using message::input::GameState;
     using message::input::RoboCup;
@@ -176,6 +178,7 @@ namespace module::network {
            Optional<With<Purpose>>,
            Optional<With<WalkToDebug>>,
            Optional<With<PlayBallState>>,
+           Optional<With<Stability>>,
            With<GlobalConfig>>()
             .then([this](const std::shared_ptr<const Ball>& loc_ball,
                          const std::shared_ptr<const WalkState>& walk_state,
@@ -186,19 +189,25 @@ namespace module::network {
                          const std::shared_ptr<const Purpose>& purpose,
                          const std::shared_ptr<const WalkToDebug>& walk_to,
                          const std::shared_ptr<const PlayBallState>& play_ball,
+                         const std::shared_ptr<const Stability>& stability,
                          const GlobalConfig& config) {
                 const auto now = NUClear::clock::now();
                 // The pass this robot is about to play, if it is still playing the ball
+                // (the goalie plays the ball too, and says it is the goalie while it does)
                 const unsigned int pass_target = play_ball && purpose
-                                                         && purpose->purpose.value == SoccerPosition::ATTACK
+                                                         && (purpose->purpose.value == SoccerPosition::ATTACK
+                                                             || purpose->purpose.value == SoccerPosition::GOALIE)
                                                          && now - play_ball->timestamp < std::chrono::milliseconds(500)
                                                      ? play_ball->pass_target
                                                      : 0;
                 const bool fresh             = play_ball && now - play_ball->timestamp < std::chrono::milliseconds(500);
                 const unsigned int ready_for = fresh ? play_ball->ready_for : 0;
                 const bool has_ball          = fresh && play_ball->has_ball;
+                const bool down              = stability && *stability == Stability::FALLEN;
                 const bool announce          = (pass_target != 0 && pass_target != last_pass_target)
-                                      || (ready_for != 0 && ready_for != last_ready_for) || (has_ball != last_has_ball);
+                                      || (ready_for != 0 && ready_for != last_ready_for) || (has_ball != last_has_ball)
+                                      || (down != last_down);
+                last_down        = down;
                 last_has_ball    = has_ball;
                 last_pass_target = pass_target;
                 last_ready_for   = ready_for;
@@ -211,6 +220,11 @@ namespace module::network {
                 msg->nubots_pass_target = pass_target;
                 msg->nubots_ready_for   = ready_for;
                 msg->nubots_has_ball    = has_ball;
+                msg->nubots_down        = down;
+                if (pass_target != 0 && play_ball->through_ball) {
+                    msg->nubots_through_ball = true;
+                    msg->nubots_pass_spot    = play_ball->pass_spot.cast<float>();
+                }
 
                 // Timestamp
                 msg->timestamp = NUClear::clock::now();

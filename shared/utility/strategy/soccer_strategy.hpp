@@ -182,6 +182,49 @@ namespace utility::strategy {
     }
 
     /**
+     * @brief Whether the goalie may go for the ball: it is in our third of the field. The goalie and the field players
+     * both decide who goes for the ball with this, so that they don't both go for it, nor leave it to each other.
+     *
+     * @param ball_x ball position in field space, x towards our own goal
+     * @param field_length length of the field (m)
+     * @param margin how far (m) out of our third the ball may be, for a goalie that is already playing it
+     *
+     * @return true if the goalie may go for the ball
+     */
+    [[nodiscard]] inline bool goalie_plays_ball(double ball_x, double field_length, double margin = 0.0) {
+        return ball_x > field_length / 6.0 - margin;
+    }
+
+    /**
+     * @brief Whether the goalie takes this restart of ours: a goal kick, which is next to it, so that the field players
+     * are up the field to be passed to. The goalie and the field players both go by this. Every other restart is the
+     * field players', and the goalie minds the goal.
+     *
+     * @param goal_kick the restart is a goal kick
+     * @param ball_x ball position in field space, x towards our own goal
+     * @param field_length length of the field (m)
+     *
+     * @return true if the goalie takes it
+     */
+    [[nodiscard]] inline bool goalie_takes_restart(bool goal_kick, double ball_x, double field_length) {
+        return goal_kick && goalie_plays_ball(ball_x, field_length);
+    }
+
+    /**
+     * @brief Whether a teammate's announcement that it is about to pass to us is to be believed: it has to be nearer
+     * the ball than we are. When a restart is called, two robots can each think they are taking it and announce a pass
+     * to the other. Both would then stop to receive, and nobody take it.
+     *
+     * @param passer_distance the teammate's distance from the ball (m)
+     * @param our_distance our distance from the ball (m)
+     *
+     * @return true if it can be the passer
+     */
+    [[nodiscard]] inline bool can_be_passer(double passer_distance, double our_distance) {
+        return passer_distance < our_distance;
+    }
+
+    /**
      * @brief Estimate the point a robot should walk to before it can kick the ball toward the goal: a short
      * distance behind the ball, on the side away from the goal, so the kick has a straight run-up.
      *
@@ -367,6 +410,50 @@ namespace utility::strategy {
         // If we didn't find any teammates that are further back than us, then we are the furthest back
         return true;
     }
+    /**
+     * @brief Where a field player waits for a penalty kick, in the field frame (our goal at +x). Everyone but the
+     * kicker must be outside the penalty area and behind the ball.
+     * @param ours Whether it is our kick
+     * @param kicker Whether we take it: ours only, the field player nearest the penalty mark
+     * @param side Which side of the middle to wait on, +1 or -1
+     * @param mark_distance Distance from the goal line to the penalty mark (m)
+     * @param margin Distance kept outside the penalty area (m)
+     */
+    inline Eigen::Vector2d penalty_position(bool ours,
+                                            bool kicker,
+                                            int side,
+                                            double field_length,
+                                            double mark_distance,
+                                            double area_length,
+                                            double margin) {
+        const double half = field_length / 2.0;
+        if (ours && kicker) {
+            // Behind the ball, far enough not to touch it
+            return Eigen::Vector2d(-half + mark_distance + 1.0, 0.0);
+        }
+        // Whichever of the area and the mark reaches further up the field
+        const double x = half - std::max(area_length, mark_distance) - margin;
+        return Eigen::Vector2d(ours ? -x : x, side * 1.5);
+    }
+
+    /**
+     * @brief Which formation slot a field player takes. With a full team it is its own number. With fewer players, or a
+     * goalie that isn't number 1, the front slots are filled first, so there is always someone to take a kick-off and
+     * someone to pass it to. It depends on the game controller's team list only, not on where anyone is.
+     * @param self Our player number
+     * @param field_players The numbers of the players in the game besides the goalie (with or without ours). Empty if
+     * that isn't known, which gives our own number.
+     * @param slots The number of slots, the goalie's (1) included
+     */
+    inline int formation_slot(int self, const std::vector<int>& field_players, int slots = 5) {
+        if (field_players.empty()) {
+            return self;
+        }
+        const auto ahead =
+            std::count_if(field_players.begin(), field_players.end(), [&](const int id) { return id > self; });
+        return std::max(2, slots - static_cast<int>(ahead));
+    }
+
 }  // namespace utility::strategy
 
 #endif  // UTILITY_STRATEGY_SOCCER_STRATEGY_HPP

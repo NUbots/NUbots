@@ -27,3 +27,8 @@ SOFTWARE.
 
 # Build our NUClear module
 nuclear_module()
+
+# The tests run the goalie under the Director, to check what it hands over to and when
+if(TARGET TestpurposeGoalie)
+  target_link_libraries(TestpurposeGoalie extensionDirector)
+endif()

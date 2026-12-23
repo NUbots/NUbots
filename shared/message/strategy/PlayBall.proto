@@ -62,4 +62,7 @@ message PlayBallState {
     uint32 ready_for = 8;
     /// DRIBBLE or KICK: this robot has the ball, which teammates are told so only one robot plays it
     bool has_ball = 9;
+    /// pass_target's pass is a through ball, to be run on to at pass_spot (field frame {f}), which teammates are told
+    bool through_ball = 10;
+    vec2 pass_spot    = 11;
 }

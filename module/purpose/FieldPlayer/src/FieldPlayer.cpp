@@ -98,12 +98,14 @@ namespace module::purpose {
             cfg.approach_distance_behind_ball     = config["approach_distance_behind_ball"].as<double>();
             cfg.attack_equidistant_time_threshold = config["attack_equidistant_time_threshold"].as<double>();
             cfg.center_circle_offset              = config["center_circle_offset"].as<double>();
+            cfg.penalty_margin                    = config["penalty_margin"].as<double>();
             cfg.max_localisation_cost             = config["max_localisation_cost"].as<double>();
             cfg.search_when_lost                  = config["search_when_lost"].as<bool>();
             cfg.localise_timeout                  = std::chrono::seconds(config["localise_timeout"].as<int>());
             cfg.ball_rolling_decel                = config["ball_rolling_decel"].as<double>();
             cfg.ball_rolling_min_speed            = config["ball_rolling_min_speed"].as<double>();
             cfg.pass_expect_time                  = config["pass_expect_time"].as<double>();
+            cfg.pass_follow_time                  = config["pass_follow_time"].as<double>();
             cfg.ownership_switch_margin           = config["ownership_switch_margin"].as<double>();
             cfg.committed_timeout                 = config["committed_timeout"].as<double>();
             cfg.attack_by_ownership               = config["attack_by_ownership"].as<bool>();
@@ -249,8 +251,7 @@ namespace module::purpose {
                 // If we have robots, determine if we are closest to the ball
                 // Otherwise assume we are alone and closest by default
                 // Only consider the goalie if the ball is in the defending third
-                Eigen::Vector3d rBFf     = field->Hfw * ball->rBWw;
-                double defending_third_x = fd.dimensions.field_length / 3.0;
+                Eigen::Vector3d rBFf = field->Hfw * ball->rBWw;
                 // Teammates only say whether they are going for the ball, so the goalie is known from the game
                 // controller
                 auto is_goalie = [&](const auto& robot) {
@@ -261,10 +262,24 @@ namespace module::purpose {
                                               return player.goalie && player.id == robot.purpose.player_id;
                                           });
                 };
-                if (robots && rBFf.x() < defending_third_x) {
+                const bool our_set_play = set_play && game_state.our_kick_off;
+                const bool goalie_restart =
+                    our_set_play
+                    && utility::strategy::goalie_takes_restart(game_state.mode.value == GameState::Mode::GOAL_KICK,
+                                                               rBFf.x(),
+                                                               fd.dimensions.field_length);
+                // A goalie that is there to take it
+                const bool goalie_takes_it =
+                    goalie_restart && robots
+                    && std::any_of(robots->robots.begin(), robots->robots.end(), [&](const auto& robot) {
+                           return robot.teammate && robot.purpose.active && is_goalie(robot);
+                       });
+                if (robots
+                    && (our_set_play || !utility::strategy::goalie_plays_ball(rBFf.x(), fd.dimensions.field_length))) {
                     for (const auto& robot : robots->robots) {
-                        if (robot.teammate && is_goalie(robot)) {
-                            log<DEBUG>("Ball not in defending third, ignoring goalie for closest to ball");
+                        // (one that has the ball already keeps it a little further out)
+                        if (robot.teammate && is_goalie(robot) && !robot.purpose.has_ball) {
+                            log<DEBUG>("Not the goalie's ball, ignoring it for closest to ball");
                             ignore_ids.push_back(robot.purpose.player_id);
                         }
                     }
@@ -370,20 +385,36 @@ namespace module::purpose {
                 // pass_expect_time, as the passer stops announcing it once the ball has gone.
                 if (robots) {
                     for (const auto& robot : robots->robots) {
-                        if (robot.teammate && robot.purpose.pass_target == global_config.player_id) {
-                            expecting_pass_until = NUClear::clock::now()
-                                                   + std::chrono::duration_cast<NUClear::clock::duration>(
-                                                       std::chrono::duration<double>(cfg.pass_expect_time));
+                        if (robot.teammate && robot.purpose.pass_target == global_config.player_id
+                            && utility::strategy::can_be_passer((robot.rRWw - ball->rBWw).head<2>().norm(),
+                                                                my_ball_distance)) {
+                            told_of_pass = NUClear::clock::now();
                         }
                     }
                 }
                 // Told a pass is coming: get ready for it now, in strategy::PlayBall's receive mode
-                const bool pass_coming = NUClear::clock::now() < expecting_pass_until;
+                // A through ball can roll for longer than that before it is reached: it stays the receiver's while it
+                // does
+                const auto on_its_way = [&](const NUClear::clock::time_point& since, double least) {
+                    return roles::pass_on_its_way(std::chrono::duration<double>(NUClear::clock::now() - since).count(),
+                                                  ball->vBw.head<2>().norm(),
+                                                  least,
+                                                  std::max(cfg.pass_follow_time, least));
+                };
+                const bool pass_coming = on_its_way(told_of_pass, cfg.pass_expect_time);
+                // ...and is not chased by the robot that played it, which supports the receiver instead
+                if (play_ball_state != nullptr && play_ball_state->phase == PlayBallState::Phase::KICK
+                    && play_ball_state->pass_target != 0
+                    && NUClear::clock::now() - play_ball_state->timestamp < std::chrono::milliseconds(200)) {
+                    passed = NUClear::clock::now();
+                }
+                const bool passed_on = !pass_coming && on_its_way(passed, 0.0);
                 // (an announced receiver stays, waiting in the receive policy while the passer has the ball)
                 if (cfg.attack_by_ownership) {
                     is_fastest_to_ball =
                         pass_coming
-                        || (!teammate_dribbling && (committed || (is_fastest_to_ball && !teammate_has_ball)));
+                        || (!teammate_dribbling
+                            && (committed || (is_fastest_to_ball && !teammate_has_ball && !passed_on)));
                 }
                 last_owner_self = is_fastest_to_ball;
                 if (log_level <= NUClear::LogLevel::DEBUG) {
@@ -471,10 +502,10 @@ namespace module::purpose {
                     return;
                 }
 
-                // If it's our set play, whoever is fastest to the ball takes the kick and everyone else takes their
-                // place in formation
+                // If it's our set play, whoever is fastest to the ball takes the kick (the goalie a goal kick) and
+                // everyone else offers a pass
                 if (set_play && game_state.our_kick_off) {
-                    if (is_fastest_to_ball) {
+                    if (is_fastest_to_ball && (!goalie_takes_it || pass_coming)) {
                         log<DEBUG>("Our set play, taking the kick.");
                         in_formation = false;
                         emit(std::make_unique<Purpose>(global_config.player_id,
@@ -485,13 +516,13 @@ namespace module::purpose {
                         emit<Task>(std::make_unique<Attack>(ball_pos), 3);
                     }
                     else {
-                        if (!in_formation) {
-                            log<INFO>("Our set play, moving into formation.");
-                            in_formation = true;
-                        }
-                        emit<Task>(std::make_unique<Formation>());
+                        // Somewhere it can be passed to: the formation's places can be further from the ball than a
+                        // pass can be received from
+                        log<DEBUG>("Our set play, offering a pass.");
+                        in_formation = false;
+                        emit<Task>(std::make_unique<Support>(false));
                         emit(std::make_unique<Purpose>(global_config.player_id,
-                                                       SoccerPosition::FORMATION,
+                                                       SoccerPosition::SUPPORT,
                                                        true,
                                                        true,
                                                        game_state.team.team_colour));
@@ -647,10 +678,47 @@ namespace module::purpose {
                          const Sensors& sensors,
                          const GameState& game_state,
                          const GlobalConfig& global_config) {
-                // A penalty kick also uses the READY state, but the kick-off formation doesn't apply.
-                // Stand still as a minimal rule-safe behaviour until proper penalty positioning exists.
+                // A penalty kick also uses the READY state, but the kick-off formation doesn't apply
                 if (game_state.mode == GameState::Mode::PENALTYKICK) {
-                    emit<Task>(std::make_unique<StandStill>());
+                    const auto& d              = field_desc.dimensions;
+                    const bool ours            = game_state.our_kick_off;
+                    const Eigen::Vector2d rRFf = (field.Hfw * sensors.Hrw.inverse().translation()).head<2>();
+                    const Eigen::Vector2d mark((ours ? -1.0 : 1.0) * (d.field_length / 2.0 - d.penalty_mark_distance),
+                                               0.0);
+                    // The field player nearest the mark takes ours. The others wait each on their own side
+                    bool kicker = ours;
+                    int side    = rRFf.y() >= 0.0 ? 1 : -1;
+                    if (robots) {
+                        for (const auto& robot : robots->robots) {
+                            if (!robot.teammate || robot.purpose.purpose == SoccerPosition::GOALIE) {
+                                continue;
+                            }
+                            const Eigen::Vector2d rMFf = (field.Hfw * robot.rRWw).head<2>();
+                            if ((rMFf - mark).norm() < (rRFf - mark).norm()) {
+                                kicker = false;
+                            }
+                            if (!ours) {
+                                side = rRFf.y() >= rMFf.y() ? 1 : -1;
+                            }
+                        }
+                    }
+                    const Eigen::Vector2d position = utility::strategy::penalty_position(ours,
+                                                                                         kicker,
+                                                                                         side,
+                                                                                         d.field_length,
+                                                                                         d.penalty_mark_distance,
+                                                                                         d.penalty_area_length,
+                                                                                         cfg.penalty_margin);
+                    const double yaw               = std::atan2(mark.y() - position.y(), mark.x() - position.x());
+                    emit<Task>(std::make_unique<WalkToFieldPosition>(
+                        utility::math::euler::pos_rpy_to_transform(Eigen::Vector3d(position.x(), position.y(), 0.0),
+                                                                   Eigen::Vector3d(0.0, 0.0, yaw)),
+                        true));
+                    emit(std::make_unique<Purpose>(global_config.player_id,
+                                                   SoccerPosition::FORMATION,
+                                                   true,
+                                                   true,
+                                                   game_state.team.team_colour));
                     return;
                 }
 

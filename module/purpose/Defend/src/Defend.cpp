@@ -36,6 +36,7 @@
 #include "message/support/FieldDescription.hpp"
 
 #include "utility/math/euler.hpp"
+#include "utility/strategy/play_evaluation.hpp"
 
 namespace module::purpose {
 
@@ -54,6 +55,7 @@ namespace module::purpose {
         on<Configuration>("Defend.yaml").then([this](const Configuration& config) {
             // Use configuration here from file Defend.yaml
             this->log_level = config["log_level"].as<NUClear::LogLevel>();
+            cfg.ball_gap    = config["ball_gap"].as<double>();
         });
 
         on<Provide<DefendMsg>, With<Ball>, With<Field>, With<FieldDescription>>().then(
@@ -61,28 +63,24 @@ namespace module::purpose {
                 // In this state, we are expected to hang back in the case that we become the attacking robot
                 // Stay in the line of sight between the ball and the goal
 
-                // Vector from the field to the goal
-                Eigen::Vector3d rGFf(fd.dimensions.field_length / 2, 0, 0);
-
-                // The penalty line across the width of the field
-                double penalty_line_x = fd.dimensions.field_length / 2 - fd.dimensions.penalty_area_length;
-
                 // Ball position in field frame
-                Eigen::Vector3d rBFf = field.Hfw * ball.rBWw;
+                const Eigen::Vector3d rBFf = field.Hfw * ball.rBWw;
 
-                // Ball to goal unit vector
-                Eigen::Vector3d uGBf = (rGFf - rBFf).normalized();
-
-                // Angle from goal to ball in field frame
-                double goal_ball_angle = std::atan2(-uGBf.y(), -uGBf.x());
-
-                // Position is the intersection of the penalty line and the line from the ball to the goal
-                double y_position = rBFf.y() + ((uGBf.y() / uGBf.x()) * (penalty_line_x - rBFf.x()));
+                // On the line from the ball to our goal at the edge of the penalty area, but always between the two
+                utility::strategy::evaluation::Model model{};
+                model.field_length = fd.dimensions.field_length;
+                model.field_width  = fd.dimensions.field_width;
+                const Eigen::Vector2d spot =
+                    utility::strategy::evaluation::defend_spot(rBFf.head<2>(),
+                                                               fd.dimensions.penalty_area_length,
+                                                               cfg.ball_gap,
+                                                               model);
+                const Eigen::Vector2d to_ball = rBFf.head<2>() - spot;
 
                 // Walk to the optimal position
                 emit<Task>(std::make_unique<WalkToFieldPosition>(
-                    pos_rpy_to_transform(Eigen::Vector3d(penalty_line_x, y_position, 0.0),
-                                         Eigen::Vector3d(0, 0, goal_ball_angle)),
+                    pos_rpy_to_transform(Eigen::Vector3d(spot.x(), spot.y(), 0.0),
+                                         Eigen::Vector3d(0, 0, std::atan2(to_ball.y(), to_ball.x()))),
                     true));
             });
     }

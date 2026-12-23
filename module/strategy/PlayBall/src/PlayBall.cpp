@@ -26,7 +26,9 @@
  */
 #include "PlayBall.hpp"
 
+#include <algorithm>
 #include <fmt/format.h>
+#include <limits>
 
 #include "extension/Behaviour.hpp"
 #include "extension/Configuration.hpp"
@@ -45,6 +47,7 @@
 #include "message/support/GlobalConfig.hpp"
 
 #include "utility/math/euler.hpp"
+#include "utility/strategy/soccer_strategy.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::strategy {
@@ -60,6 +63,7 @@ namespace module::strategy {
     using message::localisation::Robots;
     using message::planning::DribbleTo;
     using message::skill::Dribble;
+    using message::skill::FirstPass;
     using message::skill::GroundKick;
     using message::skill::Receive;
     using message::strategy::PlayBallState;
@@ -76,12 +80,27 @@ namespace module::strategy {
             cfg.ball_timeout = config["ball_timeout"].as<double>();
 
             play_ball::Config c;
-            const auto& a           = config["approach"];
-            c.approach_offset       = a["offset"].as<double>();
-            c.approach_goal_weight  = a["goal_weight"].as<double>();
-            c.pickup_distance       = a["pickup_distance"].as<double>();
-            c.pickup_cone           = a["pickup_cone"].as<double>();
-            c.pickup_max_ball_speed = a["pickup_max_ball_speed"].as<double>();
+            const auto& a                = config["approach"];
+            c.approach_offset            = a["offset"].as<double>();
+            c.approach_goal_weight       = a["goal_weight"].as<double>();
+            c.approach_opponent_weight   = a["opponent_weight"].as<double>();
+            c.approach_opponent_distance = a["opponent_distance"].as<double>();
+            c.approach_line_weight       = a["line_weight"].as<double>();
+            c.approach_line_distance     = a["line_distance"].as<double>();
+            c.cut_off_lead               = a["cut_off_lead"].as<double>();
+            c.hold_off_distance          = a["hold_off_distance"].as<double>();
+            c.hold_off_time              = a["hold_off_time"].as<double>();
+            c.hold_off_range             = a["hold_off_range"].as<double>();
+            c.hold_off_lead              = a["hold_off_lead"].as<double>();
+            c.hold_off_pickup            = a["hold_off_pickup"].as<bool>() ? 1.0 : 0.0;
+            c.give_up_lead               = a["give_up_lead"].as<double>();
+            c.hold_off_own_goal          = a["hold_off_own_goal"].as<double>();
+            c.hold_off_ahead             = a["hold_off_ahead"].as<double>();
+            c.hold_off_slack             = a["hold_off_slack"].as<double>();
+            c.hold_off_stay              = a["hold_off_stay"].as<double>();
+            c.pickup_distance            = a["pickup_distance"].as<double>();
+            c.pickup_cone                = a["pickup_cone"].as<double>();
+            c.pickup_max_ball_speed      = a["pickup_max_ball_speed"].as<double>();
 
             const auto& i           = config["incoming"];
             c.incoming_min_speed    = i["min_speed"].as<double>();
@@ -90,6 +109,7 @@ namespace module::strategy {
             c.incoming_horizon      = i["horizon"].as<double>();
             c.incoming_max_distance = i["max_distance"].as<double>();
             c.intercept_reach       = i["intercept_reach"].as<double>();
+            c.intercept_speed       = i["intercept_speed"].as<double>();
 
             const auto& r        = config["receive"];
             c.zone               = Eigen::Vector2d(r["zone"].as<Expression>());
@@ -115,20 +135,63 @@ namespace module::strategy {
             c.dribble_fan_step          = d["fan_step"].as<double>();
             c.field_margin              = d["field_margin"].as<double>();
             c.dribble_stickiness        = d["stickiness"].as<double>();
+            c.dribble_turn_time         = d["turn_time"].as<double>();
+            c.dribble_pass_weight       = d["pass_weight"].as<double>();
+            c.dribble_contact_cost      = d["contact_cost"].as<double>();
+            c.dribble_contact_distance  = d["contact_distance"].as<double>();
+            c.release_distance          = d["release_distance"].as<double>();
+            c.release_angle             = d["release_angle"].as<double>();
+            c.release_margin            = d["release_margin"].as<double>();
             cfg.dribble_planner         = d["planner"].as<bool>();
             cfg.dribble_target_distance = d["planner_target_distance"].as<double>();
 
-            const auto& k         = config["kick"];
-            c.kick_reach          = k["reach"].as<double>();
-            c.kick_cone           = k["cone"].as<double>();
-            c.kick_max_angle      = k["max_angle"].as<double>();
-            c.power_speed         = k["power_speed"].as<double>();
-            c.power_angle         = k["power_angle"].as<double>();
-            c.off_heading_error   = k["off_heading_error"].as<double>();
-            c.kick_max_ball_speed = k["max_ball_speed"].as<double>();
-            c.kick_stand_cone     = k["stand_cone"].as<double>();
-            c.kick_stand_time     = k["stand_time"].as<double>();
-            c.kick_lockout        = k["lockout"].as<double>();
+            const auto& k          = config["kick"];
+            c.kick_reach           = k["reach"].as<double>();
+            c.kick_good_near       = k["good_near"].as<double>();
+            c.kick_good_far        = k["good_far"].as<double>();
+            c.kick_good_side       = k["good_side"].as<double>();
+            c.kick_good_ball_speed = k["good_ball_speed"].as<double>();
+            c.kick_good_wait       = k["good_wait"].as<double>();
+            c.kick_cone            = k["cone"].as<double>();
+            c.kick_max_angle       = k["max_angle"].as<double>();
+            c.power_speed          = k["power_speed"].as<double>();
+            c.power_angle          = k["power_angle"].as<double>();
+            c.off_heading_error    = k["off_heading_error"].as<double>();
+            c.kick_max_ball_speed  = k["max_ball_speed"].as<double>();
+            c.kick_stand_cone      = k["stand_cone"].as<double>();
+            c.kick_stand_time      = k["stand_time"].as<double>();
+            c.kick_lockout         = k["lockout"].as<double>();
+            c.kick_gone_distance   = k["gone_distance"].as<double>();
+            c.kick_timeout         = k["timeout"].as<double>();
+
+            const auto& st             = config["strike"];
+            c.strike_near              = st["near"].as<double>();
+            c.strike_far               = st["far"].as<double>();
+            c.strike_cone              = st["cone"].as<double>();
+            c.strike_max_ball_speed    = st["max_ball_speed"].as<double>();
+            c.strike_max_angle         = st["max_angle"].as<double>();
+            c.strike_pressure          = st["pressure"].as<double>();
+            c.strike_race              = st["race"].as<double>();
+            c.strike_shot_min          = st["shot_min"].as<double>();
+            c.space_min_probability    = st["space_min_probability"].as<double>();
+            c.strike_timeout           = st["timeout"].as<double>();
+            c.strike_finish            = st["finish"].as<double>();
+            c.strike_announce_distance = st["announce_distance"].as<double>();
+
+            const auto& th            = config["through"];
+            c.through                 = th["enabled"].as<bool>();
+            c.through_min_probability = th["min_probability"].as<double>();
+            c.through_gain            = th["gain"].as<double>();
+            c.through_space           = th["space"].as<double>();
+            c.model.run_speed         = th["run_speed"].as<double>();
+            c.model.run_reaction      = th["run_reaction"].as<double>();
+            c.model.through_speed_min = th["speed_min"].as<double>();
+            c.model.through_speed_max = th["speed_max"].as<double>();
+            c.model.through_fan       = th["fan"].as<double>();
+            c.model.through_margin    = th["field_margin"].as<double>();
+            c.chase_speed             = th["chase_speed"].as<double>();
+            c.model.lane_clearance    = th["lane_clearance"].as<double>();
+            c.model.lane_spread       = th["lane_spread"].as<double>();
 
             const auto& dc         = config["decide"];
             c.shot_take            = dc["shot_take"].as<double>();
@@ -140,6 +203,8 @@ namespace module::strategy {
             c.pass_min_probability = dc["pass_min_probability"].as<double>();
             c.pass_possession      = dc["pass_possession"].as<double>();
             c.pass_gain            = dc["pass_gain"].as<double>();
+            c.pass_early_bonus     = dc["pass_early_bonus"].as<double>();
+            c.pass_early_distance  = dc["pass_early_distance"].as<double>();
             c.pass_free_bonus      = dc["pass_free_bonus"].as<double>();
             c.pass_free_distance   = dc["pass_free_distance"].as<double>();
             c.min_possession       = dc["min_possession"].as<double>();
@@ -147,17 +212,26 @@ namespace module::strategy {
             c.pressed_possession   = dc["pressed_possession"].as<double>();
             c.pass_min_distance    = dc["pass_min_distance"].as<double>();
             c.pass_max_distance    = dc["pass_max_distance"].as<double>();
+            c.own_goal_spread      = dc["own_goal_spread"].as<double>();
+            c.clear_distance       = dc["clear_distance"].as<double>();
+            c.clear_pressure       = dc["clear_pressure"].as<double>();
+            c.clear_speed          = dc["clear_speed"].as<double>();
 
-            const auto& rs             = config["restart"];
-            cfg.restart_ball_radius    = rs["ball_radius"].as<double>();
-            cfg.restart_kicked_speed   = rs["kicked_speed"].as<double>();
-            cfg.restart_place_time     = rs["place_time"].as<double>();
-            cfg.restart_touch_moved    = rs["touch_moved"].as<double>();
-            cfg.restart_dribble_radius = rs["dribble_radius"].as<double>();
-            c.restart_min_distance     = rs["min_distance"].as<double>();
-            c.restart_max_wait         = rs["max_wait"].as<double>();
-            c.other_touch_distance     = rs["other_touch_distance"].as<double>();
-            c.no_touch_timeout         = rs["no_touch_timeout"].as<double>();
+            const auto& rs              = config["restart"];
+            cfg.restart_ball_radius     = rs["ball_radius"].as<double>();
+            cfg.restart_kicked_speed    = rs["kicked_speed"].as<double>();
+            cfg.restart_place_time      = rs["place_time"].as<double>();
+            c.restart_switch_margin     = rs["switch_margin"].as<double>();
+            c.restart_announce_distance = rs["announce_distance"].as<double>();
+            c.restart_max_angle         = rs["max_angle"].as<double>();
+            c.restart_clearance         = rs["clearance"].as<double>();
+            cfg.restart_touch_moved     = rs["touch_moved"].as<double>();
+            cfg.restart_dribble_radius  = rs["dribble_radius"].as<double>();
+            c.restart_min_distance      = rs["min_distance"].as<double>();
+            c.restart_max_wait          = rs["max_wait"].as<double>();
+            c.penalty_patience          = rs["penalty_patience"].as<double>();
+            c.other_touch_distance      = rs["other_touch_distance"].as<double>();
+            c.no_touch_timeout          = rs["no_touch_timeout"].as<double>();
 
             const auto& aim           = config["aim"];
             c.aim_speed               = aim["speed"].as<double>();
@@ -179,8 +253,23 @@ namespace module::strategy {
             c.reface_angle   = rc["reface_angle"].as<double>();
             c.expect_grace   = rc["expect_grace"].as<double>();
 
+            const auto& ft               = config["first_time"];
+            c.first_time                 = ft["enabled"].as<bool>();
+            c.first_time_lead            = ft["lead"].as<double>();
+            c.first_time_gain            = ft["gain"].as<double>();
+            c.first_time_min_probability = ft["min_probability"].as<double>();
+            c.first_time_speed_min       = ft["speed"][0].as<double>();
+            c.first_time_speed_max       = ft["speed"][1].as<double>();
+            c.first_time_max_angle       = ft["max_angle"].as<double>();
+            c.first_time_success         = ft["success"].as<double>();
+            c.first_time_direction_sd    = ft["direction_sd"].as<double>();
+            c.trap_success               = ft["trap_success"].as<double>();
+            c.trapped_time               = ft["trapped_time"].as<double>();
+            c.first_time_lockout         = ft["lockout"].as<double>();
+
             const auto& mo                 = config["model"];
             c.model.rolling_decel          = mo["rolling_decel"].as<double>();
+            c.model.kick_roll              = mo["kick_roll"].as<double>();
             c.model.kick_speed_min         = mo["kick_speed_min"].as<double>();
             c.model.kick_speed_max         = mo["kick_speed_max"].as<double>();
             c.model.pass_arrival_speed     = mo["pass_arrival_speed"].as<double>();
@@ -203,6 +292,12 @@ namespace module::strategy {
             c.model.progress_weight        = mo["progress_weight"].as<double>();
 
             logic.configure(c);
+        });
+
+        on<Trigger<GameState>>().then([this](const GameState& game_state) {
+            if (game_state.phase != GameState::Phase::PLAYING) {
+                play_stopped = true;
+            }
         });
 
         on<Start<PlayBallTask>>().then([this] {
@@ -262,21 +357,33 @@ namespace module::strategy {
                     const Mode::Value mode = game_state != nullptr ? game_state->mode.value : Mode::UNKNOWN_MODE;
                     const bool set_play    = mode == Mode::DIRECT_FREEKICK || mode == Mode::INDIRECT_FREEKICK
                                           || mode == Mode::CORNER_KICK || mode == Mode::GOAL_KICK
-                                          || mode == Mode::THROW_IN;
+                                          || mode == Mode::THROW_IN || mode == Mode::PENALTYKICK;
                     using Restart = play_ball::World::Restart;
-                    // A set play is taken once: the mode can outlast the kick
+                    // A set play is taken once: the mode can outlast the kick. Once play has stopped it is another one,
+                    // such as a penalty taken again
+                    if (play_stopped.exchange(false) || !playing) {
+                        restart    = Restart::NONE;
+                        taken_mode = Mode::UNKNOWN_MODE;
+                    }
                     if (mode == Mode::NORMAL) {
                         taken_mode = Mode::UNKNOWN_MODE;
                     }
+                    // Another set play called before the last restart was taken: that one instead
+                    if (restart != Restart::NONE && set_play && mode != restart_mode) {
+                        restart = Restart::NONE;
+                    }
                     if (playing && game_state->our_kick_off && restart == Restart::NONE && mode != taken_mode) {
+                        restart_mode = mode;
                         if (mode == Mode::NORMAL && w.ball.norm() < cfg.restart_ball_radius) {
                             restart = Restart::KICK_OFF;
                         }
                         else if (set_play) {
-                            restart = mode == Mode::INDIRECT_FREEKICK || mode == Mode::THROW_IN ? Restart::INDIRECT
-                                                                                                : Restart::DIRECT;
+                            restart = mode == Mode::PENALTYKICK                                   ? Restart::PENALTY
+                                      : mode == Mode::INDIRECT_FREEKICK || mode == Mode::THROW_IN ? Restart::INDIRECT
+                                                                                                  : Restart::DIRECT;
                         }
                         restart_spot = w.ball;
+                        restart_age  = 0.0;
                     }
                     // A direct restart is over once the ball leaves its spot. A kick-off or indirect one is not
                     // over until it is kicked, another robot touches it, or it is dribbled well away: no goal can
@@ -288,7 +395,7 @@ namespace module::strategy {
                         restart_spot = w.ball;
                     }
                     const double moved = (w.ball - restart_spot).norm();
-                    if (restart == Restart::DIRECT) {
+                    if (restart == Restart::DIRECT || restart == Restart::PENALTY) {
                         restart_over = restart_over || moved > cfg.restart_ball_radius;
                     }
                     else if (restart != Restart::NONE) {
@@ -322,13 +429,27 @@ namespace module::strategy {
                             w.opponents.push_back(position);
                         }
                         else if (robot.purpose.player_id != global_config.player_id && robot.purpose.active) {
+                            // (team messages don't say who keeps goal, the game controller does)
+                            const bool is_goalie =
+                                game_state != nullptr
+                                && std::any_of(game_state->team.players.begin(),
+                                               game_state->team.players.end(),
+                                               [&](const auto& player) {
+                                                   return player.goalie && player.id == robot.purpose.player_id;
+                                               });
                             w.teammates.push_back({robot.purpose.player_id,
                                                    position,
                                                    robot.purpose.pass_target,
                                                    robot.purpose.ready_for,
-                                                   robot.purpose.has_ball});
-                            if (robot.purpose.pass_target == global_config.player_id) {
+                                                   robot.purpose.has_ball,
+                                                   {},
+                                                   is_goalie});
+                            if (robot.purpose.pass_target == global_config.player_id
+                                && utility::strategy::can_be_passer((position - w.ball).norm(), w.ball_distance())) {
                                 w.expect_from = robot.purpose.player_id;
+                                if (robot.purpose.through_ball) {
+                                    w.expect_spot = robot.purpose.pass_spot;
+                                }
                             }
                         }
                     }
@@ -346,8 +467,27 @@ namespace module::strategy {
                                                : "Free to play the ball again");
                     last_waiting = decision.waiting;
                 }
+                if (decision.standing_off != last_standing_off) {
+                    double from_ball = std::numeric_limits<double>::infinity();
+                    double from_us   = std::numeric_limits<double>::infinity();
+                    for (const auto& opponent : w.opponents) {
+                        from_ball = std::min(from_ball, (opponent - w.ball).norm());
+                        from_us   = std::min(from_us, (opponent - w.robot).norm());
+                    }
+                    log<INFO>(fmt::format(
+                        "{} standing off ({}: nearest opponent {:.2f} m from the ball and {:.2f} m from "
+                        "us, we are {:.2f} m from the ball, which goes at {:.2f} m/s, {:.1f} m from our goal)",
+                        decision.standing_off ? "Started" : "Stopped",
+                        play_ball::name(decision.phase),
+                        from_ball,
+                        from_us,
+                        w.ball_distance(),
+                        w.ball_vel.norm(),
+                        (w.ball + w.goal()).norm()));
+                    last_standing_off = decision.standing_off;
+                }
                 if (w.restart != last_restart) {
-                    const char* names[] = {"none", "kick-off", "indirect", "direct"};
+                    const char* names[] = {"none", "kick-off", "indirect", "direct", "penalty"};
                     log<INFO>(
                         fmt::format("Restart {} (our_kick_off {}, phase {}, mode {}, ball {:.2f} m from centre, "
                                     "{} teammates, {} opponents)",
@@ -372,7 +512,12 @@ namespace module::strategy {
 
                 if (w.expect_from != last_expect_from) {
                     if (w.expect_from != 0) {
-                        log<INFO>("Told a pass is coming from", w.expect_from);
+                        log<INFO>(w.expect_spot
+                                      ? fmt::format("Told of a through ball from {}, running on to ({:.1f}, {:.1f})",
+                                                    w.expect_from,
+                                                    w.expect_spot->x(),
+                                                    w.expect_spot->y())
+                                      : fmt::format("Told a pass is coming from {}", w.expect_from));
                     }
                     last_expect_from = w.expect_from;
                 }
@@ -389,6 +534,20 @@ namespace module::strategy {
                     last_intercepting = decision.intercepting;
                 }
 
+                if (decision.first_time && !last_first_time) {
+                    log<INFO>(
+                        decision.shot ? std::string("First-time shot")
+                                      : fmt::format("First-time pass to {}", decision.pass_target),
+                        fmt::format("at {:.1f} m/s (value {:.2f}, p {:.2f}, ball {:.1f} m away at {:.1f} m/s)",
+                                    decision.command_field.norm(),
+                                    decision.shot ? decision.choice.shoot_value : decision.choice.pass_value,
+                                    decision.shot ? decision.choice.shoot_value : decision.choice.pass_probability,
+                                    w.ball_distance(),
+                                    w.ball_vel.norm()));
+                }
+                last_first_time = decision.first_time;
+
+                kick_ball_speed = std::max(kick_ball_speed, w.ball_vel.norm());
                 if (decision.phase != last_phase) {
                     std::string why{};
                     const auto& c = decision.choice;
@@ -399,19 +558,49 @@ namespace module::strategy {
                                 pass_distance = (mate.position - w.ball).norm();
                             }
                         }
-                        why = decision.shot ? fmt::format(" (shot at {:.1f} m/s, {:.1f} m from goal",
-                                                          decision.command_field.norm(),
-                                                          (w.goal() - w.ball).norm())
-                                            : fmt::format(" (pass to {} at {:.1f} m/s over {:.1f} m, p {:.2f}",
-                                                          decision.pass_target,
-                                                          decision.command_field.norm(),
-                                                          pass_distance,
-                                                          c.pass_probability);
-                        why += fmt::format("; values shoot {:.2f} pass {:.2f} dribble {:.2f}, {} opponents)",
+                        why = c.kind == play_ball::Choice::Kind::CLEAR
+                                  ? fmt::format(" (clearing at {:.1f} m/s", decision.command_field.norm())
+                              : c.kind == play_ball::Choice::Kind::SPACE
+                                  ? fmt::format(" (into space at {:.1f} m/s, p {:.2f}",
+                                                decision.command_field.norm(),
+                                                c.pass_probability)
+                              : decision.shot ? fmt::format(" (shot at {:.1f} m/s, {:.1f} m from goal",
+                                                            decision.command_field.norm(),
+                                                            (w.goal() - w.ball).norm())
+                                              : fmt::format(" ({} to {} at {:.1f} m/s over {:.1f} m, p {:.2f}",
+                                                            decision.pass_spot ? "through ball" : "pass",
+                                                            decision.pass_target,
+                                                            decision.command_field.norm(),
+                                                            pass_distance,
+                                                            c.pass_probability);
+                        why += fmt::format("; values shoot {:.2f} pass {:.2f} dribble {:.2f}, {} opponents",
                                            c.shoot_value,
                                            c.pass_value,
                                            c.dribble_value,
                                            w.opponents.size());
+                        // The state it was struck from, to find what makes a clean strike
+                        const auto to_robot = [&](const Eigen::Vector2d& v) {
+                            return Eigen::Vector2d(Eigen::Rotation2Dd(-w.yaw) * v);
+                        };
+                        const Eigen::Vector2d ball_vel = to_robot(w.ball_vel);
+                        const Eigen::Vector2d aim      = to_robot(decision.command_field);
+                        double nearest                 = 99.0;
+                        for (const auto& o : w.opponents) {
+                            nearest = std::min(nearest, (o - w.ball).norm());
+                        }
+                        why += fmt::format(
+                            "; ball at ({:.2f}, {:.2f}) going ({:.2f}, {:.2f}), aim {:.0f} deg, opponent {:.1f} m)",
+                            w.ball_local().x(),
+                            w.ball_local().y(),
+                            ball_vel.x(),
+                            ball_vel.y(),
+                            std::atan2(aim.y(), aim.x()) * 180.0 / M_PI,
+                            nearest);
+                        why += decision.striking ? " struck from the walk" : "";
+                        kick_ball_speed = 0.0;
+                    }
+                    else if (last_phase == play_ball::Phase::KICK) {
+                        why = fmt::format(" (the ball went at up to {:.1f} m/s)", kick_ball_speed);
                     }
                     else if (decision.phase == play_ball::Phase::RECEIVE && decision.incoming) {
                         why = " (pass rolling in)";
@@ -433,7 +622,14 @@ namespace module::strategy {
                             false));
                         break;
                     }
-                    case play_ball::Phase::RECEIVE: emit<Task>(std::make_unique<Receive>()); break;
+                    case play_ball::Phase::RECEIVE:
+                        if (decision.first_time) {
+                            emit<Task>(std::make_unique<FirstPass>(decision.command_local));
+                        }
+                        else {
+                            emit<Task>(std::make_unique<Receive>());
+                        }
+                        break;
                     case play_ball::Phase::DRIBBLE:
                         if (planned_dribble) {
                             auto task   = std::make_unique<DribbleTo>();
@@ -458,6 +654,10 @@ namespace module::strategy {
                 state->command     = decision.command_field;
                 state->ready_for   = decision.ready_for;
                 state->has_ball    = decision.has_ball;
+                if (decision.pass_spot) {
+                    state->through_ball = true;
+                    state->pass_spot    = *decision.pass_spot;
+                }
                 emit(state);
             });
     }

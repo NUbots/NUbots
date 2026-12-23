@@ -34,6 +34,8 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "utility/strategy/play_evaluation.hpp"
+
 namespace module::purpose {
 
     class Goalie : public ::extension::behaviour::BehaviourReactor {
@@ -46,20 +48,47 @@ namespace module::purpose {
             double ball_threshold = 0.0;
             /// @brief The distance in front of the goal line the goalie waits at by default
             double waiting_distance_from_line = 0.0;
-            /// @brief The minimum distance to keep from the goal posts while strafing along the goal line
+            /// @brief The minimum distance to keep inside the goal posts
             double goal_post_clearance = 0.0;
-            /// @brief How far forward of the goal line the goalie bows at the widest point of its strafe
-            double strafe_curve_depth = 0.0;
-            /// @brief How far (m) into the opponents' half the goalie keeps playing a ball it is already playing
-            double halfway_hysteresis = 0.0;
+            /// @brief How far out from the middle of the goal, towards the ball, the goalie stands
+            double distance_out = 0.0;
+            /// @brief How near its place in front of the goal the goalie stops, and how far from it before it moves
+            /// again
+            double stop_threshold = 0.0;
+            /// @brief How far from its place the goalie gets before it moves again
+            double stopped_threshold = 0.0;
+            /// @brief How far (m) out of our third the goalie keeps playing a ball it is already playing
+            double play_hysteresis = 0.0;
             /// @brief Maximum time to stand still and look around waiting for localisation to converge
             std::chrono::seconds localise_timeout{0};
+            /// @brief Whether, and where, the goalie comes up to be passed to while a teammate has the ball
+            bool come_up = false;
+            /// @brief Where the goalie comes up to
+            utility::strategy::evaluation::GoalieUp up{};
+            /// @brief How long the goalie stays up after a teammate last had the ball (s)
+            double up_hold = 0.0;
+            /// @brief How long a pass to the goalie is its to play: at least, and at most while it still rolls (s)
+            double pass_expect_time = 0.0;
+            /// @brief The longest a pass to the goalie that still rolls is its to play (s)
+            double pass_follow_time = 0.0;
+            /// @brief How long after strategy::PlayBall last had the ball the goalie keeps playing it (s)
+            double committed_timeout = 0.0;
         } cfg;
+
+        /// @brief When a teammate last said it has the ball, and when one last said it is passing to us
+        NUClear::clock::time_point last_ours{};
+        /// @brief When a teammate last said it is passing to us
+        NUClear::clock::time_point told_of_pass{};
+        /// @brief Whether the goalie has come up to be passed to
+        bool up = false;
 
         /// @brief When the robot started standing still and looking around to localise, unset when localised
         std::optional<NUClear::clock::time_point> look_around_start{};
         /// @brief The goalie was playing the ball last step
         bool attacking = false;
+
+        /// @brief Whether we are getting in front of a ball on its way into our goal
+        bool saving = false;
 
     public:
         /// @brief Called by the powerplant to build and setup the Goalie reactor.

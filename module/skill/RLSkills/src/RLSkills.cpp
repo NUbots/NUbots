@@ -178,6 +178,7 @@ namespace module::skill {
             cfg.use_ground_truth = source == "ground_truth";
             cfg.ball_radius      = config["ball"]["radius"].as<double>();
             cfg.max_age          = to_duration(config["ball"]["max_age"].as<double>());
+            cfg.sighting_delay   = to_duration(config["ball"]["delay"].as<double>());
 
             const auto camera = config["camera"];
             cfg.camera.offset = camera["offset"].as<Expression>();
@@ -354,16 +355,27 @@ namespace module::skill {
     }
 
     void RLSkills::add_sighting(const Eigen::Vector3d& rBWw, const NUClear::clock::time_point& time) {
-        const auto rTWw = torso_track.at(to_seconds(time));
-        if (!rTWw) {
-            return;
+        waiting_sightings.push_back({rBWw, time});
+        take_sightings();
+    }
+
+    void RLSkills::take_sightings() {
+        while (!waiting_sightings.empty()
+               && NUClear::clock::now() - waiting_sightings.front().time >= cfg.sighting_delay) {
+            const auto [rBWw, time] = waiting_sightings.front();
+            waiting_sightings.pop_front();
+            const auto rTWw = torso_track.at(to_seconds(time));
+            if (!rTWw) {
+                continue;
+            }
+            ball_sighting = Eigen::Vector3d(rBWw.x() - rTWw->x(), rBWw.y() - rTWw->y(), rBWw.z());
+            ball_time     = time;
+            ball_track.add(to_seconds(time), ball_sighting->head<2>());
         }
-        ball_sighting = Eigen::Vector3d(rBWw.x() - rTWw->x(), rBWw.y() - rTWw->y(), rBWw.z());
-        ball_time     = time;
-        ball_track.add(to_seconds(time), ball_sighting->head<2>());
     }
 
     std::array<float, ball_skill::BALL_DIM> RLSkills::ball_observation(const Sensors& sensors) {
+        take_sightings();
         // Out of view the last sighting is repeated with the flag down, as in training
         std::array<float, ball_skill::BALL_DIM> obs = last_ball_seen;
         obs[3]                                      = 0.0f;

@@ -66,6 +66,7 @@ namespace module::network {
         NUClear::clock::time_point last_sent{};
         unsigned int last_pass_target = 0;
         unsigned int last_ready_for   = 0;
+        bool last_down                = false;
         bool last_has_ball            = false;
 
     public:

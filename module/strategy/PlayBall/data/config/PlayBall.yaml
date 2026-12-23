@@ -10,7 +10,41 @@ ball_timeout: 2.0
 # 0.45 to 1.1 m ahead within 0.2 rad, and from standing within 0.6 rad.
 approach:
   offset: 0.3 # m
-  goal_weight: 0.6
+  goal_weight: 0.56
+  # With an opponent within opponent_distance (m) of the ball, come at it from the other side, by this much
+  opponent_weight: 1.0
+  opponent_distance: 0.8
+  # A ball within line_distance (m) of a line is come at from outside, by this much, and only picked up facing back in
+  # (unless an opponent is at it), so it isn't pushed out
+  line_weight: 2.0
+  line_distance: 0.8
+  # When an opponent has the ball and we are on the wrong side of it, go between the ball and our goal, this far ahead of
+  # the ball per metre we are from it, as it can't be caught from behind (0: always straight at the ball)
+  cut_off_lead: 1.0
+  # On our goal's side of an opponent that has the ball and is nearer it: stand this far from the ball, in the way of a
+  # shot, rather than walk into them (0: straight at the ball), until it comes loose or for hold_off_time
+  # Walking into an opponent that had the ball won it only 28% of the time in NUSim, and made about 40 collisions per 20
+  # min. Without hold_off_ahead and hold_off_own_goal, though, they dribbled past to our goal
+  hold_off_distance: 1.0 # m
+  hold_off_time: 60.0 # s
+  # That is an opponent within hold_off_range of the ball and hold_off_lead nearer it than us (both m). A lead below 0
+  # also gives way to one that would get there at about the same time
+  hold_off_range: 0.45
+  hold_off_lead: 0.0
+  # Whether a ball being stood off from is left even when it is at our feet, and how much nearer it than us an opponent
+  # must be for a dribble to be given up to them (m, 0: never)
+  hold_off_pickup: true
+  give_up_lead: 0.0
+  # With the ball this near our goal (m) an opponent is challenged for it all the same: stood off from, they dribble in
+  # and shoot freely
+  hold_off_own_goal: 5.5
+  # Stand in front of where a dribbled ball will be this much later (s): going to where it is ends up trailing beside it
+  hold_off_ahead: 0.7
+  # Once stood off from, they are taken to still have it up to hold_off_slack (m) further from it, for hold_off_stay (s)
+  # after they were last within hold_off_range: a dribbled ball runs ahead, and where we see them jumps about. Without
+  # it we stepped in on them from the right place in NUSim
+  hold_off_slack: 0.4
+  hold_off_stay: 1.0
   pickup_distance: 0.7 # m
   pickup_cone: 0.35 # rad off the heading
   pickup_max_ball_speed: 0.7 # m/s
@@ -26,6 +60,8 @@ incoming:
   radius: 0.35 # m
   cone: 0.4 # rad
   intercept_reach: 2.5 # m
+  # Walking speed counted on: a ball that would be past the nearest point of its path before we get there is met further on
+  intercept_speed: 0.5 # m/s
   horizon: 6.0 # s
   max_distance: 7.0 # m
 
@@ -47,21 +83,82 @@ receive:
   miss_grace: 0.5 # s
   timeout: 5.0 # s
 
+# Striking the ball straight from the walk up to it, with no dribble or standing first. Measured (1000s of trials in
+# mjlab, and NUSim): with the ball 0.4 to 1.2 m ahead within 0.3 rad, 90% go within 15 degrees of where they are asked,
+# median 3 degrees, in any direction; walking flat out 65 to 75%. A ball rolling faster than 0.5 m/s is often missed.
+strike:
+  near: 0.35 # m
+  far: 0.96 # m (0: never)
+  cone: 0.3 # rad
+  max_ball_speed: 0.5 # m/s
+  max_angle: 2.2 # rad off the heading
+  # The ball takes 0.35 s to leave, plus 0.95 s a metre: it has to be this much sooner than any opponent can be at it (s)
+  race: 0.0
+  # An opponent this near the ball (m) leaves no time to dribble: it is always struck, if there is anything on
+  pressure: 1.98
+  # The least chance of scoring a shot is struck with
+  shot_min: 0.17
+  # ...and of one of us getting to it first when it is struck into space
+  space_min_probability: 0.66
+  # How long it has to reach the ball, and how long the robot stands once the ball has gone (s)
+  timeout: 2.5
+  finish: 0.4
+  # The receiver is told of the pass once this near the ball (m), so it is ready or on its way. 0: when it is struck
+  announce_distance: 0.88
+
+# Through balls: played into space for a teammate to run on to, if it would get there before any opponent
+through:
+  enabled: true
+  min_probability: 0.86
+  # How much more it must be worth than the best pass to feet
+  gain: 0.1
+  # With an opponent this near the ball (m) it is not played: they are in the way before it is kicked. (In 2D, 41% get
+  # there with one within 0.8 m at the kick, and 90% without. Goals per 20 min: 10.0 with no limit, 12.4 with this one)
+  space: 2.5
+  # How fast a teammate runs on to it (m/s), and how long after the kick it sets off (s)
+  run_speed: 0.8
+  run_reaction: 1.2
+  # The kicks tried: their speeds (m/s), and how far either side of the teammate (rad). One must stop field_margin inside
+  # the lines (m)
+  speed_min: 2.0
+  speed_max: 4.0
+  fan: 1.0
+  field_margin: 0.5
+  # A rolling ball is walked to where it can first be reached at this speed (m/s). 0: to where it is now
+  chase_speed: 0.8
+  # No ball is played past an opponent nearer its line than this (m), plus lane_spread for each metre it has rolled.
+  # 0: judged only by who gets to it first
+  lane_clearance: 0.35
+  lane_spread: 0.12
+
 # Dribbling: the ball velocity asked of the dribble policy (0.4 to 1.8 m/s), fast_speed with no opponent within
 # fast_clearance of the ball, and the distance at which the ball counts as lost and the robot walks after it. The
 # direction is chosen every step from a fan of `fan` either side of the goal's direction every fan_step, each scored
 # `horizon` ahead (see `decide`), kept field_margin inside the lines. The current direction gets `stickiness` added so
 # it does not flick between near-equal ones.
 dribble:
-  speed: 0.8 # m/s
-  fast_speed: 1.2 # m/s
+  speed: 1.05 # m/s
+  fast_speed: 1.17 # m/s
   fast_clearance: 2.5 # m
   lost_distance: 1.0 # m
   horizon: 1.5 # m
   fan: 1.83 # rad: wide enough to turn back from an opponent
   fan_step: 0.26 # rad
-  field_margin: 0.4 # m
-  stickiness: 0.06
+  field_margin: 0.7 # m
+  stickiness: 0.04
+  # Turning the ball takes this long a radian off the heading (s), which opponents have to close in
+  turn_time: 0.5
+  # What a dribble leads to also counts the best pass there would be from its end, this much. 0: only the shot and the
+  # ground gained
+  pass_weight: 0.0
+  # Not into other robots: a direction that goes within contact_distance of one (m) costs up to contact_cost of its value
+  contact_cost: 0.3
+  contact_distance: 0.8
+  # With an opponent this near the ball (m), it is played at once rather than dribbled on into them: the best shot, pass
+  # or ball into space within release_angle of the heading (rad), if worth more than dribbling less release_margin
+  release_distance: 0.0
+  release_angle: 0.8
+  release_margin: 0.0
   # Dribble on the move through planning::MPCDribblePath (which must be in the role), so turns stay within what the
   # policy holds, rather than commanding the policy directly. The planner is asked to dribble planner_target_distance
   # ahead of the ball along the chosen direction.
@@ -76,12 +173,25 @@ dribble:
 # restart's kick waits until the robot has stood at the ball for stand_time.
 kick:
   reach: 0.45 # m
+  # Where the ball is struck cleanly from: good_near to good_far ahead, within good_side of straight ahead and slower than
+  # good_ball_speed. In NUSim matches kicks came off about 70% of the time from there and 30 to 40% from outside it. An aimed
+  # pass or shot waits for it for up to good_wait, unless an opponent is at the ball
+  good_near: 0.12 # m
+  good_far: 0.34 # m
+  good_side: 0.08 # m
+  good_ball_speed: 0.6 # m/s
+  good_wait: 1.5 # s
   cone: 0.7 # rad
   max_angle: 2.356 # rad
   power_speed: 4.5 # m/s
   power_angle: 0.785 # rad
   off_heading_error: 0.5
   lockout: 1.2 # s
+  # After the lockout the kick can carry on until the ball is gone_distance from the robot, for up to timeout in all. Not
+  # used (timeout no longer than the lockout): with 3 s, shots were struck no better in NUSim matches and the robots fell
+  # twice as often, mostly just after a kick
+  gone_distance: 0.7 # m
+  timeout: 1.2 # s
   max_ball_speed: 1.2 # m/s
   stand_cone: 0.4 # rad
   stand_time: 0.5 # s
@@ -98,27 +208,38 @@ kick:
 # enough, and a shot from further out need only be worth more than the best dribble. Teammates are passed to only from
 # pass_min_distance to pass_max_distance away (passes received in training and measured: 2 to 8 m).
 decide:
-  shot_take: 0.65
-  shot_min: 0.15
-  shoot_distance: 3.5 # m
-  pass_discount: 0.95
-  dribble_discount: 0.9
-  loss_weight: 0.6
+  shot_take: 0.59
+  shot_min: 0.053
+  shoot_distance: 4.57 # m
+  pass_discount: 0.79
+  dribble_discount: 0.91
+  loss_weight: 0.425
   pass_gain: 0.0
+  # Added to a pass's value with an opponent within pass_early_distance of the ball, to pass before they are here
+  pass_early_bonus: 0.2
+  pass_early_distance: 1.8 # m
   # Added to a pass's value when choosing it over dribbling, if the receiver has no opponent within pass_free_distance
-  pass_free_bonus: 0.12
+  pass_free_bonus: 0.13
   pass_free_distance: 1.5 # m
-  pass_min_probability: 0.5
-  pass_possession: 0.4 # s
-  min_possession: 1.0 # s
-  pressure_distance: 0.8 # m
+  pass_min_probability: 0.6
+  pass_possession: 0.48 # s
+  min_possession: 0.95 # s
+  pressure_distance: 0.95 # m
   pressed_possession: 0.4 # s
-  pass_min_distance: 2.0 # m
+  pass_min_distance: 2.5 # m
   pass_max_distance: 8.0 # m
+  # No pass that could roll into our own goal if the receiver misses it, kicked up to this far off: passes back to the
+  # goalie were how nearly every goal against us went in
+  own_goal_spread: 0.3 # rad
+  # With the ball within clear_distance of our goal and an opponent within clear_pressure of the ball, kick it clear at
+  # clear_speed in whichever direction gets past them, rather than turn with it to aim a pass (clear_distance 0: never)
+  clear_distance: 4.0 # m
+  clear_pressure: 1.4 # m
+  clear_speed: 5.0 # m/s
 
 # Our restarts (kick-off, throw-in, corner, goal kick, free kick) are one scripted kick, as the HSL rules let the
 # kicker touch the ball only once until another player has. The ball is held until a teammate at least min_distance
-# away is known, then passed to the nearest one (aimed, whatever its chance). From a direct restart (corner, goal kick,
+# away is known, then passed to the one likeliest to get it (aimed, whatever its chance). From a direct restart (corner, goal kick,
 # direct free kick) a shot worth decide.shot_take is taken instead; a goal cannot be scored directly from a kick-off
 # or throw-in. After max_wait with no teammate (field players may hold the ball 5 s at most) the usual decision takes
 # over. After the kick the kicker keeps off the ball until another robot has been within other_touch_distance of it,
@@ -135,8 +256,20 @@ restart:
   dribble_radius: 2.0 # m
   min_distance: 1.5 # m: the receive policy was trained on passes from this far
   max_wait: 4.0 # s
+  # Our penalty is one kick at the goal from standing, once the ball is well placed (kick.good_*), or after this long at
+  # the ball from wherever it can be kicked. In NUSim 10 of 12 went straight in this way, 1 of 8 when dribbled as in open play
+  penalty_patience: 5.0 # s
   other_touch_distance: 0.4 # m
   no_touch_timeout: 10.0 # s
+  # How much likelier (chance of arriving) a pass to another teammate must be to change receiver
+  switch_margin: 0.25
+  # The receiver is told of the pass once the kicker is this near the ball. Told sooner, it would stop where it is rather
+  # than get to where it can be passed to. Waiting for it (aim.ready_timeout, and max_wait more with nobody in range)
+  # is counted from then too
+  announce_distance: 1.5 # m
+  # Kicked up to this far off the heading, so there is less to walk round the ball, which is kept clearance from
+  max_angle: 0.5 # rad
+  clearance: 0.6 # m
 
 # Aiming a pass: the robot turns with the ball to face the receiver at `speed` (the slowest dribble), so the pass is
 # accurate and it is clear who it is for (the receiver is told, and stops to face the ball). It kicks once it has been
@@ -146,13 +279,13 @@ restart:
 # within decide.pressure_distance of the ball it is kicked as soon as the robot faces it within pressed_tolerance.
 aim:
   speed: 0.4 # m/s
-  tolerance: 0.2 # rad
+  tolerance: 0.23 # rad
   timeout: 3.0 # s
   settle: 0.2 # s
   # (or the receiver comes nearer than three quarters of decide.pass_min_distance)
   abandon_probability: 0.35
-  shot_tolerance: 0.17 # rad
-  shot_settle: 0.5 # s
+  shot_tolerance: 0.18 # rad
+  shot_settle: 0.43 # s
   shot_timeout: 3.0 # s
   # Aiming that hasn't led to a kick after this long is given up and the ball walked up to again
   give_up: 6.0 # s
@@ -174,12 +307,37 @@ receive_pass:
   reface_angle: 0.7 # rad
   expect_grace: 1.0 # s
 
+# Playing a pass on first time, to a teammate or at the goal, with the first-time pass policy instead of trapping it.
+# Decided while the pass rolls in, at least `lead` before it arrives, and kept to. It has to be worth `gain` more than
+# trapping, and have min_probability of working: one touch is less reliable than trapping the ball and kicking it, so it
+# is for when an opponent would be there before that, or the goal is open.
+first_time:
+  enabled: true
+  lead: 0.6 # s
+  gain: 0.05
+  min_probability: 0.6
+  # What the policy was trained to do: ball speed off the foot (m/s), and direction (rad) either side of where the pass
+  # came from
+  speed: [2.0, 4.0]
+  max_angle: 1.4
+  # How often it gets the ball away, and its direction error (rad)
+  success: 0.78
+  direction_sd: 0.2
+  # Trapping it instead: how often that works, and how long after the pass arrives the ball can be played on
+  trap_success: 0.92
+  trapped_time: 2.0 # s
+  # The policy finishes for this long after the ball has left
+  lockout: 0.5 # s
+
 # The models the decisions are made with
 model:
   # The ball, measured in NUSim: it rolls out at about 0.5 m/s^2
-  rolling_decel: 0.5 # m/s^2
+  # Measured over 419 free rolls in NUSim: a kicked ball goes on as if kicked at 0.79 of its speed, once it rolls rather
+  # than slides, and slows by 0.58 m/s^2. Kicked at v it stops after about 0.54 v^2 (m)
+  rolling_decel: 0.58 # m/s^2
+  kick_roll: 0.79
   # Kick speeds the kick policy plays, the speed a pass should arrive at, and the shot speed
-  kick_speed_min: 2.0 # m/s
+  kick_speed_min: 2.5 # m/s
   kick_speed_max: 7.0 # m/s
   pass_arrival_speed: 1.5 # m/s: the kick comes out slower than asked (about 85% in NUSim), so aim to arrive brisk
   shot_speed: 6.0 # m/s
@@ -191,11 +349,11 @@ model:
   receiver_reaction: 0.5 # s
   # Opponents: walking speed, reaction time after a kick, and how close to the ball they must get to touch it
   opponent_speed: 0.6 # m/s
-  opponent_reaction: 0.3 # s
+  opponent_reaction: -0.6 # s
   opponent_reach: 0.35 # m
   # Dribbling is judged more carefully than kicks: an opponent takes the ball if it can get within dribble_clearance of
   # it, walking at dribble_opponent_speed, so the robot keeps well clear and passes before it is closed down
-  dribble_clearance: 0.5 # m
+  dribble_clearance: 0.33 # m
   dribble_opponent_speed: 0.6 # m/s
   # The opponent nearest the goal we attack, within keeper_zone of its centre, is the keeper: it reaches further and
   # reacts sooner (against HTWK about 30% of shots from 1 to 4 m went in)
@@ -209,4 +367,4 @@ model:
   # went in), mixed with progress up the field by progress_weight
   free_shot_distance: 4.5 # m
   shot_distance_scale: 4.0 # m
-  progress_weight: 0.3
+  progress_weight: 0.32

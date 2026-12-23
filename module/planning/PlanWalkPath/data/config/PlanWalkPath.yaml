@@ -46,5 +46,22 @@ adjust_turn_first_threshold: 0.5
 # Radius around obstacles to avoid
 obstacle_radius: 0.8
 
+# WalkTo slows down towards other robots, on top of planning round them
+avoidance:
+  enabled: true
+  # Robots are taken to be where they will be in lead_time (s), moving at no more than max_robot_speed (m/s)
+  lead_time: 0.4
+  max_robot_speed: 1.0
+  # Speed allowed towards a robot: closing_gain (1/s) per metre beyond stop_distance (m, between centres), but at least
+  # min_closing_speed (m/s) when the target is within beside_distance (m) of it, so a ball next to one can still be
+  # reached. A robot straight in the way otherwise is stepped round, to the right, at sidestep_speed (m/s)
+  stop_distance: 0.75
+  closing_gain: 1.5
+  min_closing_speed: 0.45
+  beside_distance: 0.8
+  sidestep_speed: 0.45
+  # Speed away from a robot nearer than stop_distance, unless that is where we are going (m/s)
+  back_off_speed: 0.4
+
 # Exponential smoothing time constant for the [x,y,theta]-velocity (set to [0,0,0] to disable smoothing)
 tau: [0.3, 0.3, 0.2]

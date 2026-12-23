@@ -101,3 +101,6 @@ tags
 
 # Datasets folder
 /datasets/
+
+# The built 2D simulator
+/tools/soccer2d/soccer2d

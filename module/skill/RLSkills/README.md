@@ -66,6 +66,8 @@ Receive, dribble, kick and the first-time pass were trained for how the real K1 
 reports x = y = 0 while our policies walk it, its camera is 0.8 to 1.25 times as late as recorded, and balls are sizes 2
 to 5. The air shot and first touch are older and were trained with odometry that works.
 
+`ball.delay` holds sightings back until they are that old, for NUSim, where they arrive sooner than on the K1.
+
 ### Ball-skill ONNX graph
 
 `obs [1, 234] -> actions [1, 22]`, normaliser in the graph. Receive and the first-time pass take `[1, 246]`: the

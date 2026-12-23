@@ -26,8 +26,6 @@
  */
 #include "MPCWalkPath.hpp"
 
-#include "avoidance.hpp"
-
 #include "extension/Behaviour.hpp"
 #include "extension/Configuration.hpp"
 
@@ -39,6 +37,7 @@
 
 #include "utility/math/angle.hpp"
 #include "utility/math/euler.hpp"
+#include "utility/motion/avoidance.hpp"
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/support/yaml_expression.hpp"
 
@@ -84,6 +83,9 @@ namespace module::planning {
             cfg.stop_distance       = config["avoidance"]["stop_distance"].as<double>();
             cfg.closing_gain        = config["avoidance"]["closing_gain"].as<double>();
             cfg.min_closing_speed   = config["avoidance"]["min_closing_speed"].as<double>();
+            cfg.beside_distance     = config["avoidance"]["beside_distance"].as<double>();
+            cfg.sidestep_speed      = config["avoidance"]["sidestep_speed"].as<double>();
+            cfg.back_off_speed      = config["avoidance"]["back_off_speed"].as<double>();
             cfg.mpc.w_slack         = config["w_slack"].as<double>();
 
             // Solver
@@ -166,7 +168,8 @@ namespace module::planning {
                     for (const auto& robot : robots->robots) {
                         const Eigen::Vector2d rBRr = (sensors.Hrw * robot.rRWw).head<2>();
                         const Eigen::Vector2d vBr  = (sensors.Hrw.linear() * robot.vRw).head<2>();
-                        obstacles.push_back(avoidance::lead(rBRr, vBr, cfg.lead_time, cfg.max_robot_speed));
+                        obstacles.push_back(
+                            utility::motion::avoidance::lead(rBRr, vBr, cfg.lead_time, cfg.max_robot_speed));
                     }
                 }
 
@@ -202,11 +205,16 @@ namespace module::planning {
 
                 // Never walk quickly at another robot, whichever of the above the command came from: the MPC's
                 // clearance is soft, and the fallback has none
-                const Eigen::Vector2d careful = avoidance::limit_closing_speed(command.head<2>(),
-                                                                               obstacles,
-                                                                               cfg.stop_distance,
-                                                                               cfg.closing_gain,
-                                                                               cfg.min_closing_speed);
+                const Eigen::Vector2d careful =
+                    utility::motion::avoidance::limit_closing_speed(command.head<2>(),
+                                                                    obstacles,
+                                                                    rDRr,
+                                                                    cfg.stop_distance,
+                                                                    cfg.closing_gain,
+                                                                    cfg.min_closing_speed,
+                                                                    walk_to.make_way ? 0.0 : cfg.beside_distance,
+                                                                    cfg.sidestep_speed,
+                                                                    cfg.back_off_speed);
                 if (careful != command.head<2>()) {
                     command.head<2>() = careful;
                     mpc->set_previous_command(command);

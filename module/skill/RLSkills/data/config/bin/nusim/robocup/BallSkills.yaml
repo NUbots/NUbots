@@ -1,3 +1,5 @@
 # Take the ball from NUSim's ground truth when the match launcher switches it on, otherwise from vision
 ball:
   source: ground_truth
+  # As late as on the K1
+  delay: 0.15 # s

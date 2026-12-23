@@ -39,6 +39,7 @@
 #include "message/purpose/Purpose.hpp"
 #include "message/strategy/FindBall.hpp"
 #include "message/strategy/LookAtFeature.hpp"
+#include "message/strategy/PlayBall.hpp"
 #include "message/strategy/StandStill.hpp"
 #include "message/strategy/WalkToFieldPosition.hpp"
 #include "message/strategy/Who.hpp"
@@ -46,6 +47,7 @@
 #include "message/support/GlobalConfig.hpp"
 
 #include "utility/math/euler.hpp"
+#include "utility/strategy/play_evaluation.hpp"
 #include "utility/strategy/soccer_strategy.hpp"
 
 namespace module::purpose {
@@ -63,9 +65,9 @@ namespace module::purpose {
     using message::purpose::Attack;
     using message::purpose::FieldPlayer;
     using message::purpose::Purpose;
-    using message::purpose::ReadyAttack;
     using message::purpose::SoccerPosition;
     using message::strategy::LookAtBall;
+    using message::strategy::PlayBallState;
     using message::strategy::StandStill;
     using message::strategy::WalkToFieldPosition;
     using message::strategy::Who;
@@ -83,14 +85,29 @@ namespace module::purpose {
             cfg.ball_threshold             = config["ball_threshold"].as<double>();
             cfg.waiting_distance_from_line = config["waiting_distance_from_line"].as<double>();
             cfg.goal_post_clearance        = config["goal_post_clearance"].as<double>();
-            cfg.strafe_curve_depth         = config["strafe_curve_depth"].as<double>();
-            cfg.halfway_hysteresis         = config["halfway_hysteresis"].as<double>();
+            cfg.distance_out               = config["distance_out"].as<double>();
+            cfg.stop_threshold             = config["stop_threshold"].as<double>();
+            cfg.stopped_threshold          = config["stopped_threshold"].as<double>();
+            cfg.play_hysteresis            = config["play_hysteresis"].as<double>();
             cfg.localise_timeout           = std::chrono::seconds(config["localise_timeout"].as<int>());
+
+            const auto& up        = config["come_up"];
+            cfg.come_up           = up["enabled"].as<bool>();
+            cfg.up.behind         = up["behind"].as<double>();
+            cfg.up.furthest       = up["furthest"].as<double>();
+            cfg.up.fan            = up["fan"].as<double>();
+            cfg.up.off_line       = up["off_line"].as<double>();
+            cfg.up.room           = up["room"].as<double>();
+            cfg.up_hold           = up["hold"].as<double>();
+            cfg.pass_expect_time  = up["pass_expect_time"].as<double>();
+            cfg.pass_follow_time  = up["pass_follow_time"].as<double>();
+            cfg.committed_timeout = up["committed_timeout"].as<double>();
         });
 
         on<Provide<GoalieTask>,
            Optional<With<Ball>>,
            Optional<With<Robots>>,
+           Optional<With<PlayBallState>>,
            With<Sensors>,
            With<Field>,
            With<GameState>,
@@ -99,6 +116,7 @@ namespace module::purpose {
            When<Phase, std::equal_to, Phase::PLAYING>>()
             .then([this](const std::shared_ptr<const Ball>& ball,
                          const std::shared_ptr<const Robots>& robots,
+                         const std::shared_ptr<const PlayBallState>& play_ball_state,
                          const Sensors& sensors,
                          const Field& field,
                          const GameState& game_state,
@@ -181,15 +199,100 @@ namespace module::purpose {
                                                true,
                                                game_state.team.team_colour));
 
-                // If the ball is in our half, play. A ball being played is kept until it is halfway_hysteresis past
-                // halfway, so one on the line doesn't start and stop the attack every step.
                 Eigen::Vector3d rBFf = field.Hfw * ball->rBWw;
-                if (rBFf.x() < (was_attacking ? -cfg.halfway_hysteresis : 0.0)) {
+
+                // Where we defend the goal from: out towards the ball, between it and the middle of our goal, where we
+                // cover more of the goal than on its line, facing the ball
+                utility::strategy::evaluation::Model model{};
+                model.field_length   = fd.dimensions.field_length;
+                model.field_width    = fd.dimensions.field_width;
+                model.goal_width     = fd.dimensions.goal_width;
+                Eigen::Vector2d spot = utility::strategy::evaluation::goalie_spot(rBFf.head<2>(),
+                                                                                  cfg.distance_out,
+                                                                                  cfg.waiting_distance_from_line,
+                                                                                  cfg.goal_post_clearance,
+                                                                                  model);
+                // A ball on its way into our goal: get in front of it
+                const auto save = utility::strategy::evaluation::save_spot(
+                    (field.Hfw * sensors.Hrw.inverse().translation()).head<2>(),
+                    rBFf.head<2>(),
+                    (field.Hfw.linear() * ball->vBw).head<2>(),
+                    cfg.waiting_distance_from_line,
+                    model);
+                if (save.has_value() != saving) {
+                    log<INFO>(save ? "Moving to stop a ball going in" : "No ball going in any more");
+                    saving = save.has_value();
+                }
+
+                // A teammate has the ball: come up to where it can pass back to us, and play the ball if it does
+                if (cfg.come_up && !set_play) {
+                    const auto now   = NUClear::clock::now();
+                    const auto since = [&](const NUClear::clock::time_point& t) {
+                        return std::chrono::duration<double>(now - t).count();
+                    };
+                    const Eigen::Vector2d rGFf = (field.Hfw * sensors.Hrw.inverse().translation()).head<2>();
+                    std::vector<Eigen::Vector2d> opponents{};
+                    bool nearer_has_ball = false;
+                    for (const auto& robot : robots->robots) {
+                        const Eigen::Vector2d rRFf = (field.Hfw * robot.rRWw).head<2>();
+                        if (!robot.teammate) {
+                            opponents.push_back(rRFf);
+                            continue;
+                        }
+                        const double distance = (rRFf - rBFf.head<2>()).norm();
+                        const double ours     = (rGFf - rBFf.head<2>()).norm();
+                        if (robot.purpose.has_ball) {
+                            last_ours       = now;
+                            nearer_has_ball = nearer_has_ball || distance < ours;
+                        }
+                        if (robot.purpose.pass_target == global_config.player_id
+                            && utility::strategy::can_be_passer(distance, ours)) {
+                            told_of_pass = now;
+                        }
+                    }
+                    const double told        = since(told_of_pass);
+                    constexpr double ROLLING = 0.4;  // m/s
+                    const bool pass_coming   = told < cfg.pass_expect_time
+                                             || (told < cfg.pass_follow_time && ball->vBw.head<2>().norm() > ROLLING);
+                    const bool committed = play_ball_state != nullptr && play_ball_state->committed
+                                           && since(play_ball_state->timestamp) < cfg.committed_timeout;
+                    if (pass_coming || (committed && !nearer_has_ball)) {
+                        log<DEBUG>("Goalie is playing a pass.");
+                        attacking = true;
+                        emit<Task>(
+                            std::make_unique<Attack>(utility::strategy::ball_possession(ball->rBWw,
+                                                                                        *robots,
+                                                                                        field.Hfw,
+                                                                                        sensors.Hrw,
+                                                                                        cfg.ball_threshold,
+                                                                                        cfg.equidistant_threshold,
+                                                                                        global_config.player_id,
+                                                                                        std::vector<unsigned int>{})),
+                            3);
+                        return;
+                    }
+                    const auto up_spot =
+                        since(last_ours) < cfg.up_hold
+                            ? utility::strategy::evaluation::goalie_up_spot(rBFf.head<2>(), opponents, cfg.up, model)
+                            : std::nullopt;
+                    if (up_spot.has_value() != up) {
+                        up = up_spot.has_value();
+                        log<INFO>(up ? "Coming up to be passed to" : "Back to the goal");
+                    }
+                    spot = up_spot.value_or(spot);
+                }
+                if (save) {
+                    spot = *save;
+                }
+                const Eigen::Isometry3d Hfg = pos_rpy_to_transform(
+                    Eigen::Vector3d(spot.x(), spot.y(), 0.0),
+                    Eigen::Vector3d(0.0, 0.0, std::atan2(rBFf.y() - spot.y(), rBFf.x() - spot.x())));
+
+                if (rBFf.x() < 0.0) {
                     // Not in our half, just stay in spot and keep looking
-                    Eigen::Vector3d rPFf(fd.dimensions.field_length / 2.0 - cfg.waiting_distance_from_line, 0.0, 0.0);
-                    Eigen::Isometry3d Hfr = pos_rpy_to_transform(rPFf, Eigen::Vector3d(0.0, 0.0, -M_PI));
-                    emit<Task>(std::make_unique<WalkToFieldPosition>(Hfr, true));
-                    log<DEBUG>("Ball not in our half, waiting in middle of goals.");
+                    emit<Task>(
+                        std::make_unique<WalkToFieldPosition>(Hfg, true, cfg.stop_threshold, cfg.stopped_threshold));
+                    log<DEBUG>("Ball not in our half, minding the goal.");
 
                     return;
                 }
@@ -228,7 +331,17 @@ namespace module::purpose {
                                                                   global_config.player_id,
                                                                   ignore_ids);
                 // The ball is in our half, and we are closest to the ball, defend the goals!
-                if (is_closest && !set_play) {
+                // (in our third only: further out it is the field players' ball, and our goal would be left open. Nor
+                // is it ours if a teammate says it has it)
+                const bool teammate_has_ball =
+                    std::any_of(robots->robots.begin(), robots->robots.end(), [](const auto& robot) {
+                        return robot.teammate && robot.purpose.has_ball;
+                    });
+                const bool ours_to_play =
+                    utility::strategy::goalie_plays_ball(rBFf.x(),
+                                                         fd.dimensions.field_length,
+                                                         was_attacking ? cfg.play_hysteresis : 0.0);
+                if (is_closest && !set_play && ours_to_play && !teammate_has_ball) {
                     log<DEBUG>("Goalie is attacking.");
                     attacking = true;
                     // Above the looks, as the ball skills look for the ball themselves and need the head to run
@@ -236,22 +349,19 @@ namespace module::purpose {
                     return;
                 }
 
-                // Only ready to take the set play if it is ours, otherwise fall through and defend the goals
-                if (is_closest && set_play && game_state.our_kick_off) {
-                    log<DEBUG>("Goalie is in the best position to take our set play, readying attack.");
-                    emit<Task>(std::make_unique<ReadyAttack>());
+                // A goal kick is ours to take. Any other set play is the field players', and we defend the goals
+                if (set_play && game_state.our_kick_off
+                    && utility::strategy::goalie_takes_restart(game_state.mode.value == GameState::Mode::GOAL_KICK,
+                                                               rBFf.x(),
+                                                               fd.dimensions.field_length)
+                    && !teammate_has_ball) {
+                    log<DEBUG>("Goalie is taking our goal kick.");
+                    emit<Task>(std::make_unique<Attack>(ball_pos), 3);
                     return;
                 }
 
                 // We are not the closest, but the ball is in our half, so we should defend the goals.
-                // To do this we stay within the goals, following the ball's y position but bowing forward off the
-                // line in a parabola as we approach the posts, and staying cfg.goal_post_clearance away from them
-                double y_max      = fd.dimensions.goal_width / 2.0 - cfg.goal_post_clearance;
-                double y_position = std::clamp(rBFf.y(), -y_max, y_max);
-                double x_offset   = cfg.strafe_curve_depth * (y_position / y_max) * (y_position / y_max);
-                Eigen::Vector3d rPFf(fd.dimensions.field_length / 2.0 - x_offset, y_position, 0.0);
-                Eigen::Isometry3d Hfr = pos_rpy_to_transform(rPFf, Eigen::Vector3d(0.0, 0.0, -M_PI));
-                emit<Task>(std::make_unique<WalkToFieldPosition>(Hfr, true));
+                emit<Task>(std::make_unique<WalkToFieldPosition>(Hfg, true, cfg.stop_threshold, cfg.stopped_threshold));
             });
 
         on<Provide<GoalieTask>,
@@ -260,8 +370,10 @@ namespace module::purpose {
            With<GlobalConfig>,
            When<Phase, std::equal_to, Phase::READY>>()
             .then([this](const FieldDescription& fd, const GameState& game_state, const GlobalConfig& global_config) {
-                // Walk to middle of goals
-                Eigen::Vector3d rPFf(fd.dimensions.field_length / 2.0 - cfg.waiting_distance_from_line, 0.0, 0.0);
+                // Walk to middle of goals: on the line for the opponents' penalty kick, as the rules want
+                const bool their_penalty = game_state.mode == GameState::Mode::PENALTYKICK && !game_state.our_kick_off;
+                const double off_line    = their_penalty ? 0.0 : cfg.waiting_distance_from_line;
+                Eigen::Vector3d rPFf(fd.dimensions.field_length / 2.0 - off_line, 0.0, 0.0);
                 Eigen::Isometry3d Hfr = pos_rpy_to_transform(rPFf, Eigen::Vector3d(0.0, 0.0, -M_PI));
                 emit<Task>(std::make_unique<WalkToFieldPosition>(Hfr, true));
 

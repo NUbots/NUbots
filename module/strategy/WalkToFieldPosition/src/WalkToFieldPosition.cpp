@@ -37,6 +37,7 @@
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
+#include "message/localisation/Robot.hpp"
 #include "message/planning/WalkPath.hpp"
 #include "message/skill/Walk.hpp"
 #include "message/strategy/WalkToFieldPosition.hpp"
@@ -49,6 +50,7 @@ namespace module::strategy {
     using message::input::Sensors;
     using message::localisation::Ball;
     using message::localisation::Field;
+    using message::localisation::Robots;
     using message::planning::WalkTo;
     using message::skill::Walk;
     using message::support::FieldDescription;
@@ -59,12 +61,18 @@ namespace module::strategy {
 
         on<Configuration>("WalkToFieldPosition.yaml").then([this](const Configuration& config) {
             // Use configuration here from file WalkToFieldPosition.yaml
-            this->log_level       = config["log_level"].as<NUClear::LogLevel>();
-            cfg.stop_threshold    = config["stop_threshold"].as<double>();
-            cfg.stopped_threshold = config["stopped_threshold"].as<double>();
-            cfg.field_border      = config["field_border"].as<double>();
-            cfg.ball_margin       = config["keep_out"]["ball_margin"].as<double>();
-            cfg.area_margin       = config["keep_out"]["area_margin"].as<double>();
+            this->log_level          = config["log_level"].as<NUClear::LogLevel>();
+            cfg.stop_threshold       = config["stop_threshold"].as<double>();
+            cfg.stopped_threshold    = config["stopped_threshold"].as<double>();
+            cfg.field_border         = config["field_border"].as<double>();
+            cfg.beside_ball          = config["beside_ball"].as<double>();
+            cfg.make_way_distance    = config["make_way_distance"].as<double>();
+            cfg.hold_ground_distance = config["hold_ground_distance"].as<double>();
+            cfg.ball_margin          = config["keep_out"]["ball_margin"].as<double>();
+            cfg.area_margin          = config["keep_out"]["area_margin"].as<double>();
+            cfg.walk_on_entry        = config["walk_on"]["entry"].as<double>();
+            cfg.walk_on_goalie_wait  = std::chrono::duration_cast<NUClear::clock::duration>(
+                std::chrono::duration<double>(config["walk_on"]["goalie_wait"].as<double>()));
         });
 
         on<Start<WalkToFieldPositionTask>>().then([this](const WalkToFieldPositionTask& walk_to_field_position) {
@@ -77,27 +85,64 @@ namespace module::strategy {
            With<Field>,
            With<Sensors>,
            Optional<With<Ball>>,
+           Optional<With<Robots>>,
            Optional<With<GameState>>,
            Optional<With<FieldDescription>>>()
             .then([this](const WalkToFieldPositionTask& walk_to_field_position,
                          const Field& field,
                          const Sensors& sensors,
                          const std::shared_ptr<const Ball>& ball,
+                         const std::shared_ptr<const Robots>& robots,
                          const std::shared_ptr<const GameState>& game_state,
                          const std::shared_ptr<const FieldDescription>& fd) {
                 // While the opponents take a restart, the rules keep us away from the ball
-                constexpr double EDGE = 0.2;
-                Eigen::Isometry3d Hfd = walk_to_field_position.Hfd;
-                bool detour           = false;
-                // Never leave the field, e.g. after a ball that has gone out: that is a penalty
+                constexpr double EDGE    = 0.2;
+                Eigen::Isometry3d Hfd    = walk_to_field_position.Hfd;
+                bool detour              = false;
+                const bool their_restart = game_state && game_state->mode.value >= GameState::Mode::DIRECT_FREEKICK
+                                           && game_state->mode.value <= GameState::Mode::THROW_IN
+                                           && !game_state->our_kick_off;
+                // Never leave the field, e.g. after a ball that has gone out: that is a penalty. Only to stand behind a
+                // ball on the line that we may play
                 if (fd) {
-                    Hfd.translation().head<2>() = keep_out::on_field(Hfd.translation().head<2>(),
-                                                                     fd->dimensions.field_length,
-                                                                     fd->dimensions.field_width,
-                                                                     cfg.field_border);
+                    const auto& d = fd->dimensions;
+                    std::optional<Eigen::Vector2d> rBFf{};
+                    if (ball && !their_restart) {
+                        rBFf = (field.Hfw * ball->rBWw).head<2>();
+                    }
+                    const Eigen::Vector2d rDFf  = Hfd.translation().head<2>();
+                    Hfd.translation().head<2>() = keep_out::on_field(
+                        rDFf,
+                        d.field_length,
+                        d.field_width,
+                        keep_out::border_at(rDFf, rBFf, d.field_length, d.field_width, cfg.field_border));
                 }
-                if (ball && game_state && fd && game_state->mode.value >= GameState::Mode::DIRECT_FREEKICK
-                    && game_state->mode.value <= GameState::Mode::THROW_IN && !game_state->our_kick_off) {
+                // Walking on from the touchlines: straight in first, the goalie after the others
+                const bool walking_on = fd && game_state && game_state->phase == GameState::Phase::READY;
+                if (!walking_on) {
+                    ready_since.reset();
+                }
+                else {
+                    if (!ready_since) {
+                        ready_since = NUClear::clock::now();
+                    }
+                    const Eigen::Vector2d rRFf = (field.Hfw * sensors.Hrw.inverse().translation()).head<2>();
+                    const double width         = fd->dimensions.field_width;
+                    if (game_state->self.goalie && std::abs(rRFf.y()) > width / 2.0
+                        && NUClear::clock::now() - *ready_since < cfg.walk_on_goalie_wait) {
+                        emit<Task>(std::make_unique<Walk>(Eigen::Vector3d::Zero()));
+                        return;
+                    }
+                    const Eigen::Vector2d rDFf = Hfd.translation().head<2>();
+                    const Eigen::Vector2d rPFf = keep_out::walk_on(rRFf, rDFf, width, cfg.walk_on_entry);
+                    if (rPFf != rDFf) {
+                        detour                      = true;
+                        Hfd.translation().head<2>() = rPFf;
+                        Hfd.linear() = Eigen::AngleAxisd(std::copysign(M_PI_2, -rRFf.y()), Eigen::Vector3d::UnitZ())
+                                           .toRotationMatrix();
+                    }
+                }
+                if (ball && fd && their_restart) {
                     const auto& d = fd->dimensions;
                     keep_out::Zone zone{};
                     zone.ball         = (field.Hfw * ball->rBWw).head<2>();
@@ -137,6 +182,23 @@ namespace module::strategy {
                     clearing = false;
                 }
 
+                // Over the line, and not to play a ball on it: come back in before anything else, as being out is a
+                // penalty
+                if (fd && !walking_on && !(game_state && game_state->self.goalie)) {
+                    const auto& d              = fd->dimensions;
+                    const Eigen::Vector2d rRFf = (field.Hfw * sensors.Hrw.inverse().translation()).head<2>();
+                    std::optional<Eigen::Vector2d> rBFf{};
+                    if (ball) {
+                        rBFf = (field.Hfw * ball->rBWw).head<2>();
+                    }
+                    const bool playing_it = !their_restart && rBFf && (rRFf - *rBFf).norm() < cfg.beside_ball;
+                    if (const auto in = keep_out::come_in(rRFf, rBFf, d.field_length, d.field_width);
+                        in && !playing_it) {
+                        detour                      = true;
+                        Hfd.translation().head<2>() = *in;
+                    }
+                }
+
                 // Transform from desired field position into robot space
                 Eigen::Isometry3d Hrd      = sensors.Hrw * field.Hfw.inverse() * Hfd;
                 double translational_error = Hrd.translation().norm();
@@ -151,9 +213,20 @@ namespace module::strategy {
                 // Normalize the angle error to be within the range [-pi, pi]
                 angle_error = std::atan2(std::sin(angle_error), std::cos(angle_error));
 
+                // Standing somewhere, rather than going for the ball: make way for a robot that comes too near. The
+                // goalie stays in its goal.
+                const bool at_ball = ball && (sensors.Hrw * ball->rBWw).head<2>().norm() < cfg.hold_ground_distance;
+                const bool make_way =
+                    walk_to_field_position.stop_at_target && !at_ball && !(game_state && game_state->self.goalie);
+                const bool crowded =
+                    make_way && robots
+                    && std::any_of(robots->robots.begin(), robots->robots.end(), [&](const auto& robot) {
+                           return (sensors.Hrw * robot.rRWw).template head<2>().norm() < cfg.make_way_distance;
+                       });
+
                 // If the robot is close enough to the target and the angle error is small enough, stop the robot
                 if (translational_error < current_threshold && std::abs(angle_error) < current_threshold
-                    && walk_to_field_position.stop_at_target && !detour) {
+                    && walk_to_field_position.stop_at_target && !detour && !crowded) {
                     emit<Task>(std::make_unique<Walk>(Eigen::Vector3d::Zero()));
                     // Increase the threshold to the stopped threshold to prevent oscillations
                     current_threshold = walk_to_field_position.stopped_threshold_override > 0.0
@@ -163,7 +236,7 @@ namespace module::strategy {
                 }
                 else {
                     log<DEBUG>("Walking to field position");
-                    emit<Task>(std::make_unique<WalkTo>(Hrd));
+                    emit<Task>(std::make_unique<WalkTo>(Hrd, make_way));
                 }
             });
     }

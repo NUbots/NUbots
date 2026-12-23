@@ -136,13 +136,16 @@ namespace module::localisation {
                 std::vector<Eigen::Vector3d> robots_rRWw{field.Hfw.inverse() * rRFf};
                 auto purpose = std::make_unique<Purpose>();
                 // Set the purpose message with the teammate's player id and whether they are going for the ball
-                purpose->player_id   = robocup.current_pose.player_id;
-                purpose->purpose     = robocup.going_for_ball ? SoccerPosition::ATTACK : SoccerPosition::SUPPORT;
-                purpose->pass_target = robocup.nubots_pass_target;
-                purpose->ready_for   = robocup.nubots_ready_for;
-                purpose->has_ball    = robocup.nubots_has_ball;
-                // Teammates only count in strategy decisions if active, so mark them active unless penalised
-                purpose->active = robocup.state != PenaltyState::PENALISED;
+                purpose->player_id    = robocup.current_pose.player_id;
+                purpose->purpose      = robocup.going_for_ball ? SoccerPosition::ATTACK : SoccerPosition::SUPPORT;
+                purpose->pass_target  = robocup.nubots_pass_target;
+                purpose->ready_for    = robocup.nubots_ready_for;
+                purpose->has_ball     = robocup.nubots_has_ball;
+                purpose->through_ball = robocup.nubots_through_ball;
+                purpose->pass_spot    = robocup.nubots_pass_spot.cast<double>();
+                // Teammates only count in strategy decisions if active, so mark them active unless penalised or
+                // fallen: one on the ground can't get to the ball or be passed to
+                purpose->active = robocup.state != PenaltyState::PENALISED && !robocup.nubots_down;
 
                 // Run data association step
                 comms_association(robots_rRWw, purpose);

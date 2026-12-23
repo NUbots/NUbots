@@ -37,6 +37,13 @@ namespace module::purpose {
     public:
         /// @brief Called by the powerplant to build and setup the Defend reactor.
         explicit Defend(std::unique_ptr<NUClear::Environment> environment);
+
+    private:
+        /// @brief Stores configuration values
+        struct Config {
+            /// @brief How far (m) on our goal's side of the ball the defender stays, at least
+            double ball_gap = 0.0;
+        } cfg;
     };
 
 }  // namespace module::purpose
