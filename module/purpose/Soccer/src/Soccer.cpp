@@ -42,7 +42,6 @@
 #include "message/input/Sensors.hpp"
 #include "message/input/Whistle.hpp"
 #include "message/localisation/Field.hpp"
-#include "message/output/Buzzer.hpp"
 #include "message/platform/RawSensors.hpp"
 #include "message/purpose/FindPurpose.hpp"
 #include "message/purpose/Player.hpp"
@@ -71,8 +70,6 @@ namespace module::purpose {
     using message::input::GameState;
     using message::input::Whistle;
     using message::localisation::ResetFieldLocalisation;
-    using message::output::Buzzer;
-    using message::platform::ResetWebotsServos;
     using message::purpose::FieldPlayer;
     using message::purpose::FindPurpose;
     using message::purpose::Goalie;
@@ -214,7 +211,6 @@ namespace module::purpose {
                                                    false,
                                                    false,
                                                    game_state.team.team_colour));
-                    emit(std::make_unique<ResetWebotsServos>());
                     emit(std::make_unique<Stability>(Stability::UNKNOWN));
                     emit<Task>(std::unique_ptr<FindPurpose>(nullptr));
                 }
@@ -236,11 +232,8 @@ namespace module::purpose {
         // Left button pauses the soccer scenario
         on<Trigger<ButtonLeftDown>>().then([this] {
             emit<Scope::INLINE>(std::make_unique<EnableIdle>());
-            emit<Scope::INLINE>(std::make_unique<Buzzer>(1000));
             idle = true;
         });
-
-        on<Trigger<ButtonLeftUp>>().then([this] { emit<Scope::INLINE>(std::make_unique<Buzzer>(0)); });
 
         on<Trigger<EnableIdle>>().then([this] {
             // Stop all tasks and stand still
@@ -256,11 +249,8 @@ namespace module::purpose {
             emit<Scope::INLINE>(std::make_unique<ResetFieldLocalisation>());
             // Restart the Director graph for the soccer scenario after a delay
             emit<Scope::DELAY>(std::make_unique<DisableIdle>(), std::chrono::seconds(cfg.disable_idle_delay));
-            emit<Scope::INLINE>(std::make_unique<Buzzer>(1000));
             idle = false;
         });
-
-        on<Trigger<ButtonMiddleUp>>().then([this] { emit<Scope::INLINE>(std::make_unique<Buzzer>(0)); });
 
         on<Trigger<DisableIdle>, With<GameState>>().then([this](const GameState& game_state) {
             // If the robot is not idle nor penalised, restart the Director graph for the soccer scenario!

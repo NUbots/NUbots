@@ -39,12 +39,13 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/onnx/ONNXRuntime.hpp"
 
 namespace module::skill {
 
-    /// Runs an mjlab K1 velocity-tracking walk policy at 50 Hz and emits the joint targets as a
-    /// Director-arbitrated Servos subtask (honoured in CUSTOM mode).
+    /// @brief Runs an mjlab K1 velocity-tracking walk policy at 50 Hz and emits the joint targets as a
+    /// Director-arbitrated Limbs subtask (followed in CUSTOM mode). The head is left to the look skills.
     ///
     /// The observation contract is configured. One frame is
     ///
@@ -53,98 +54,110 @@ namespace module::skill {
     /// over the `policy_joints` joints, and the ONNX input is the last `history_window` frames,
     /// oldest first. Observation normalisation is baked into the graph. See README.md.
     class Walk : public ::extension::behaviour::BehaviourReactor {
-    public:
-        /// All K1 joints, in the Booster SDK JointIndexK1 serial order
-        static constexpr std::size_t JOINT_COUNT = 22;
-        /// Head joints in JointIndexK1 order
-        static constexpr std::size_t HEAD_YAW   = 0;
-        static constexpr std::size_t HEAD_PITCH = 1;
-        /// Velocity command length: [vx, vy, wz]
-        static constexpr std::size_t COMMAND_DIM = 3;
-
-        explicit Walk(std::unique_ptr<NUClear::Environment> environment);
-
     private:
+        /// @brief Number of joints the policy observes, in the Booster SDK's JointIndexK1 order
+        static constexpr std::size_t JOINT_COUNT = utility::actuation::k1::JOINT_COUNT;
+        /// @brief Velocity command length: [vx, vy, wz]
+        static constexpr std::size_t COMMAND_DIM = 3;
+        /// @brief Rate the policy was trained to run at (Hz)
+        static constexpr int POLICY_RATE = 50;
+        /// @brief Time between two steps of the policy in training (s)
+        static constexpr double TICK_DT = 1.0 / POLICY_RATE;
+
+        /// @brief Stores configuration values
         struct Config {
-            std::string model_path;
-            /// Inference device: "cpu", or "gpu" for TensorRT with a CPU fallback
+            /// @brief Path to the ONNX file
+            std::string model_path = "";
+            /// @brief Inference device: "cpu", or "gpu" for TensorRT with a CPU fallback
             std::string device = "cpu";
-            /// Number of frames in the observation window (1 = no history)
+            /// @brief Number of frames in the observation window (1 = no history)
             std::size_t history_window = 1;
-            /// JointIndexK1 indices the policy observes and acts on, in policy order
+            /// @brief JointIndexK1 indices the policy observes and acts on, in policy order
             std::vector<std::size_t> policy_joints{};
-            /// Time (s) to blend from the measured pose into the policy target after a walk starts
-            double handoff_blend = 0.3;
-            /// Head gains for tracking BoosterHeadRot
-            double head_kp = 10.0;
-            double head_kd = 0.5;
-            /// Velocity command applied while performing an in-walk kick
+            /// @brief Time to blend from the measured pose into the policy target after a walk starts (s)
+            double handoff_blend = 0.0;
+            /// @brief How recent the last servo targets must be for the walk to continue from them
+            NUClear::clock::duration handover_window{};
+            /// @brief Velocity command applied while performing an in-walk kick
             Eigen::Vector3d kick_velocity = Eigen::Vector3d::Zero();
-            /// How long to drive the kick velocity before reporting the kick as done
+            /// @brief How long to drive the kick velocity before reporting the kick as done
             NUClear::clock::duration kick_duration{};
-            /// Training-time actuation, in JointIndexK1 order
+            /// @brief Error in the control period past which a tick counts as off rate (s)
+            double tick_tolerance = 0.0;
+            /// @brief How often ticks that were off rate are reported
+            NUClear::clock::duration loop_rate_period{};
+            /// @brief Position gain of each joint in training, in JointIndexK1 order
             std::array<double, JOINT_COUNT> kp{};
+            /// @brief Velocity gain of each joint in training, in JointIndexK1 order
             std::array<double, JOINT_COUNT> kd{};
+            /// @brief Size of each joint's action (rad), in JointIndexK1 order
             std::array<double, JOINT_COUNT> action_scale_joint{};
+            /// @brief Joint positions the actions are offsets from (rad), in JointIndexK1 order
             std::array<double, JOINT_COUNT> default_pose{};
-            /// Joint ranges the commanded position is clamped to, in JointIndexK1 order
+            /// @brief Lowest position each joint is sent to (rad), in JointIndexK1 order
             std::array<double, JOINT_COUNT> joint_lower{};
+            /// @brief Highest position each joint is sent to (rad), in JointIndexK1 order
             std::array<double, JOINT_COUNT> joint_upper{};
         } cfg;
 
-        /// Length of one observation frame
+        /// @brief Length of one observation frame
         [[nodiscard]] std::size_t frame_dim() const {
             return 6 + 3 * cfg.policy_joints.size() + COMMAND_DIM;
         }
 
-        /// Loads the ONNX and checks its input and output sizes against the configured contract
+        /// @brief Loads the ONNX and checks its input and output sizes against the configured contract
         void load_model();
 
-        /// Clears the observation history and the last action, for when the next
-        /// tick does not continue the previous one
+        /// @brief Clears the observation history and the last action, for when the next tick does not continue the
+        /// previous one
         void reset_policy_state();
 
-        /// ONNX Runtime session for the policy, nullptr until a model loads
+        /// @brief ONNX Runtime session for the policy, nullptr until a model loads
         std::unique_ptr<utility::onnx::ONNXRuntime> onnx_rt{};
+        /// @brief Whether a model is loaded and fits the configured contract
         bool model_loaded = false;
 
-        /// Previous raw policy output, in policy order
+        /// @brief Previous raw policy output, in policy order
         std::vector<float> last_action{};
-        /// Observation window, oldest frame first
+        /// @brief Observation window, oldest frame first
         std::deque<std::vector<float>> history{};
 
-        /// Time of the previous policy tick
+        /// @brief Whether there was a previous policy tick, and so last_tick_time is set
         bool have_last_tick = false;
+        /// @brief Time of the previous policy tick
         NUClear::clock::time_point last_tick_time{};
 
-        /// Loop-rate statistics since the last report: ticks off the trained 50 Hz, the tick the
-        /// window started at, the shortest and longest period, and Director runs skipped
-        std::uint64_t off_rate_ticks     = 0;
+        /// @brief Ticks off the trained rate since the last report
+        std::uint64_t off_rate_ticks = 0;
+        /// @brief The tick of the last report
         std::uint64_t timing_report_tick = 0;
-        double min_tick_dt               = std::numeric_limits<double>::infinity();
-        double max_tick_dt               = 0.0;
-        std::uint64_t director_runs      = 0;
+        /// @brief Shortest control period since the last report (s)
+        double min_tick_dt = std::numeric_limits<double>::infinity();
+        /// @brief Longest control period since the last report (s)
+        double max_tick_dt = 0.0;
+        /// @brief Times the Director ran the Provider between ticks since the last report
+        std::uint64_t director_runs = 0;
+        /// @brief When ticks off the trained rate were last reported
         NUClear::clock::time_point last_timing_report{};
 
-        /// When the current walk task started, for the hand-off blend
+        /// @brief When the current walk task started, for the hand-off blend
         NUClear::clock::time_point walk_since{};
+        /// @brief Whether the current walk task continued from another skill, and so does not blend in
+        bool taking_over = false;
 
-        /// Tick counter and the robot's last reported mode, logged with every observation
+        /// @brief Tick counter, logged with every observation
         std::uint64_t tick = 0;
-        int last_mode      = -1;
 
-        /// When CUSTOM mode was last requested from the tick loop
-        NUClear::clock::time_point last_mode_request{};
-
-        /// Latest clamped head target (yaw, pitch) from BoosterHeadRot
-        Eigen::Vector2d head_target = Eigen::Vector2d::Zero();
-
-        /// Time the current in-walk kick started
+        /// @brief Time the current in-walk kick started
         NUClear::clock::time_point kick_start_time{};
 
-        /// Last emitted walk state and command, so WalkState is only emitted on a change
-        int last_walk_state               = -1;
+        /// @brief Last emitted walk state, so WalkState is only emitted on a change
+        int last_walk_state = -1;
+        /// @brief Last emitted walk command, so WalkState is only emitted on a change
         Eigen::Vector3d last_walk_command = Eigen::Vector3d::Zero();
+
+    public:
+        explicit Walk(std::unique_ptr<NUClear::Environment> environment);
     };
 
 }  // namespace module::skill

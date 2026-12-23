@@ -29,8 +29,6 @@
 
 #include <Eigen/Geometry>
 #include <booster/idl/nav_msgs/Odometry.h>
-#include <booster/robot/channel/channel_factory.hpp>
-#include <mutex>
 #include <nuclear>
 #include <string>
 
@@ -42,9 +40,7 @@ namespace module::input {
     class NUSimGroundTruth : public NUClear::Reactor {
     private:
         struct Config {
-            bool ground_truth = false;
-            std::string robot_topic;
-            std::string ball_topic;
+            bool ground_truth         = false;
             double world_to_field_yaw = 0.0;
             double timeout            = 0.5;
             double warning_period     = 5.0;
@@ -66,16 +62,28 @@ namespace module::input {
         Feed robot_feed{"robot pose"};
         Feed ball_feed{"ball"};
 
-        /// @brief Latest samples, written by the DDS reader threads
-        std::mutex mutex;
-        Eigen::Isometry3d Hst = Eigen::Isometry3d::Identity();  // torso {t} in NUSim's world {s}
-        Eigen::Vector3d rBSs  = Eigen::Vector3d::Zero();
-        Eigen::Vector3d vBs   = Eigen::Vector3d::Zero();
-        NUClear::clock::time_point robot_time{};
-        NUClear::clock::time_point ball_time{};
+        /// @brief Latest robot ground truth sample, emitted for each message on robot_topic
+        struct RobotSample {
+            /// @brief Torso {t} in NUSim's world {s}
+            Eigen::Isometry3d Hst = Eigen::Isometry3d::Identity();
+            /// @brief When the sample arrived
+            NUClear::clock::time_point time{};
+        };
 
-        booster::robot::ChannelPtr<nav_msgs::msg::Odometry> robot_channel;
-        booster::robot::ChannelPtr<nav_msgs::msg::Odometry> ball_channel;
+        /// @brief Latest ball ground truth sample, emitted for each message on ball_topic
+        struct BallSample {
+            /// @brief Ball position in NUSim's world {s}
+            Eigen::Vector3d rBSs = Eigen::Vector3d::Zero();
+            /// @brief Ball velocity in NUSim's world {s}
+            Eigen::Vector3d vBs = Eigen::Vector3d::Zero();
+            /// @brief When the sample arrived
+            NUClear::clock::time_point time{};
+        };
+
+        /// @brief NUSim's ground truth topics (nav_msgs/Odometry, simulator world frame), see NUSim's
+        /// SdkBridge/PROTOCOL.md
+        static constexpr const char* ROBOT_TOPIC = "rt/nusim/gt/robot";
+        static constexpr const char* BALL_TOPIC  = "rt/nusim/gt/ball";
 
         /// @brief Whether ground truth is currently replacing vision + localisation
         bool active = false;

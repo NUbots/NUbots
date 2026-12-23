@@ -16,14 +16,16 @@ policy_joints: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
 
 # Time (s) to blend from the measured pose into the policy target after a walk starts
 handoff_blend: 0.3
+# How recent (s) the last servo targets must be for the walk to continue from them instead of blending in
+handover_window: 0.1
+
+# Reporting of ticks off the 50 Hz the policy was trained at
+loop_rate:
+  tolerance: 0.005 # s, error in the control period past which a tick counts as off rate
+  report_period: 2.0 # s
 
 # Global multiplier on action_scale_joint
 action_scale: 1.0
-
-head:
-  # Gains for tracking the latest BoosterHeadRot from the look skills
-  kp: 10.0
-  kd: 0.5
 
 # In-walk kick emulation: a velocity burst [vx, vy, wz] held for duration (s)
 kick:

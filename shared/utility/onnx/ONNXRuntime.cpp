@@ -135,6 +135,14 @@ namespace utility::onnx {
         return impl->output_shape;
     }
 
+    std::size_t ONNXRuntime::input_size() const {
+        return impl->input_count;
+    }
+
+    std::size_t ONNXRuntime::output_size() const {
+        return impl->output_count;
+    }
+
     std::vector<float> ONNXRuntime::infer(const std::vector<float>& input) {
         if (input.size() != impl->input_count) {
             throw std::runtime_error("Input size " + std::to_string(input.size()) + " does not match model input "

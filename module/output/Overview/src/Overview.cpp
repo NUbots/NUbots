@@ -111,8 +111,8 @@ namespace module::output {
                 msg->timestamp = NUClear::clock::now();
                 msg->robot_id  = global ? global->player_id : 0;
                 msg->role_name = cli ? cli->at(0) : "";
-                msg->battery   = sensors ? sensors->battery : 0;
-                msg->voltage   = sensors ? sensors->voltage : 0;
+                msg->battery   = sensors ? sensors->battery.soc : 0;
+                msg->voltage   = sensors ? sensors->battery.voltage : 0;
 
                 if (sensors) {
                     // Get our world transform
