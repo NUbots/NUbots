@@ -56,9 +56,9 @@ namespace utility::nbs {
         uint32_t size = data.size() + sizeof(hash) + sizeof(timestamp_us);
 
         // Write radiation symbol
-        output_file.put(char(0xE2));
-        output_file.put(char(0x98));
-        output_file.put(char(0xA2));
+        output_file.put(static_cast<char>(0xE2));
+        output_file.put(static_cast<char>(0x98));
+        output_file.put(static_cast<char>(0xA2));
 
         // Write the size of the packet
         output_file.write(reinterpret_cast<const char*>(&size), sizeof(size));

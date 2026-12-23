@@ -106,7 +106,7 @@ namespace module::input {
          */
         explicit WhistleDetection(std::unique_ptr<NUClear::Environment> environment);
 
-        ~WhistleDetection();
+        ~WhistleDetection() override;
     };
 
 }  // namespace module::input

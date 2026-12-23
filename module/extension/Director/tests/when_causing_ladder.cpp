@@ -62,36 +62,36 @@ namespace {
     public:
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
-            on<Provide<SimpleTask>, When<Condition, std::equal_to, Condition::LEVEL_4>>().then([this] {  //
-                events.push_back("task executed");
+            on<Provide<SimpleTask>, When<Condition, std::equal_to, Condition::LEVEL_4>>().then([] {  //
+                events.emplace_back("task executed");
             });
 
-            on<Provide<Helper>>().then([this] {  //
-                events.push_back("helper waiting");
+            on<Provide<Helper>>().then([] {  //
+                events.emplace_back("helper waiting");
             });
             on<Provide<Helper>,
                Causing<Condition, Condition::LEVEL_4>,
                When<Condition, std::equal_to, Condition::LEVEL_3>>()
                 .then([this] {
-                    events.push_back("helper causing level 4");
+                    events.emplace_back("helper causing level 4");
                     emit(std::make_unique<Condition>(Condition::LEVEL_4));
                 });
             on<Provide<Helper>,
                Causing<Condition, Condition::LEVEL_3>,
                When<Condition, std::equal_to, Condition::LEVEL_2>>()
                 .then([this] {
-                    events.push_back("helper causing level 3");
+                    events.emplace_back("helper causing level 3");
                     emit(std::make_unique<Condition>(Condition::LEVEL_3));
                 });
             on<Provide<Helper>,
                Causing<Condition, Condition::LEVEL_2>,
                When<Condition, std::equal_to, Condition::LEVEL_1>>()
                 .then([this] {
-                    events.push_back("helper causing level 2");
+                    events.emplace_back("helper causing level 2");
                     emit(std::make_unique<Condition>(Condition::LEVEL_2));
                 });
             on<Provide<Helper>, Causing<Condition, Condition::LEVEL_1>>().then([this] {
-                events.push_back("helper causing level 1");
+                events.emplace_back("helper causing level 1");
                 emit(std::make_unique<Condition>(Condition::LEVEL_1));
             });
 
@@ -100,12 +100,12 @@ namespace {
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
                 // Start up the helper
-                events.push_back("emitting helper task");
+                events.emplace_back("emitting helper task");
                 emit<Task>(std::make_unique<Helper>(), 10);
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
                 // Emit the task
-                events.push_back("emitting task");
+                events.emplace_back("emitting task");
                 emit<Task>(std::make_unique<SimpleTask>(), 50);
             });
         }

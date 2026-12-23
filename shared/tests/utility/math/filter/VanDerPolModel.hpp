@@ -54,7 +54,7 @@ namespace shared::tests {
         int n_particles = 100;
 
         StateVec time(const StateVec& state, const Scalar& deltaT) {
-            StateVec new_state(state[X2], (Scalar(1) - state[X1] * state[X1]) * state[X2] - state[X1]);
+            StateVec new_state(state[X2], (static_cast<Scalar>(1) - state[X1] * state[X1]) * state[X2] - state[X1]);
             return state + new_state * deltaT;
         }
 
@@ -77,7 +77,7 @@ namespace shared::tests {
         }
 
         // Getters
-        int getRogueCount() const {
+        [[nodiscard]] int getRogueCount() const {
             return n_rogues;
         }
         [[nodiscard]] StateVec get_rogue() const {

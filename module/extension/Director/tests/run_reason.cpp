@@ -63,12 +63,12 @@ namespace {
                 // If we get a new task then emit a subtask
                 // When we re-run because of SUBTASK_DONE we won't re-emit this subtask making it stop
                 if (run_reason == RunReason::NEW_TASK) {
-                    events.push_back("emitting subtask");
+                    events.emplace_back("emitting subtask");
                     emit<Task>(std::make_unique<Subtask>());
                 }
 
                 if (run_reason == RunReason::OTHER_TRIGGER) {
-                    events.push_back("emitting simple task done");
+                    events.emplace_back("emitting simple task done");
                     emit<Task>(std::make_unique<Done>());
                 }
             });
@@ -83,7 +83,7 @@ namespace {
             // This subtask will immediately return done
             on<Provide<Subtask>, Trigger<TriggerTest>>().then([this](const RunReason& run_reason) {
                 events.push_back("subtask ran because: " + decode_reason(run_reason));
-                events.push_back("emitting subtask done");
+                events.emplace_back("emitting subtask done");
                 emit<Task>(std::make_unique<Done>());
             });
 
@@ -101,12 +101,12 @@ namespace {
                 // Emit initial trigger test so we can run the task
                 emit(std::make_unique<TriggerTest>());
                 // Checks STARTED, NEW_TASK, SUBTASK_DONE and STOPPED for subtask
-                events.push_back("emitting simple task");
+                events.emplace_back("emitting simple task");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
                 // Checks OTHER_TRIGGER and STOPPED for simple task
-                events.push_back("emitting trigger test");
+                events.emplace_back("emitting trigger test");
                 emit(std::make_unique<TriggerTest>());
             });
         }

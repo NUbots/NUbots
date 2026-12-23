@@ -50,7 +50,7 @@ namespace {
                         events.push_back("testing Level<1,1> children: a:" + std::to_string(a.done)
                                          + ", b:" + std::to_string(b.done));
                         if (a.done && b.done) {
-                            events.push_back("Level<1,1> done");
+                            events.emplace_back("Level<1,1> done");
                             emit<Task>(std::make_unique<Done>());
                         }
                         else {
@@ -59,7 +59,7 @@ namespace {
                     }
                     else {
                         // Emit the two level 2 tasks
-                        events.push_back("emitting Level<2,{1,2}> tasks");
+                        events.emplace_back("emitting Level<2,{1,2}> tasks");
                         emit<Task>(std::make_unique<Level<2, 1>>());
                         emit<Task>(std::make_unique<Level<2, 2>>());
                     }
@@ -72,7 +72,7 @@ namespace {
                         events.push_back("testing Level<2,1> children: a:" + std::to_string(a.done)
                                          + ", b:" + std::to_string(b.done));
                         if (a.done && b.done) {
-                            events.push_back("Level<2,1> done");
+                            events.emplace_back("Level<2,1> done");
                             emit<Task>(std::make_unique<Done>());
                         }
                         else {
@@ -81,7 +81,7 @@ namespace {
                     }
                     else {
                         // Emit the two level 3 tasks
-                        events.push_back("emitting Level<3,{1,2}> tasks");
+                        events.emplace_back("emitting Level<3,{1,2}> tasks");
                         emit<Task>(std::make_unique<Level<3, 1>>());
                         emit<Task>(std::make_unique<Level<3, 2>>());
                     }
@@ -93,7 +93,7 @@ namespace {
                         events.push_back("testing Level<2,2> children: a:" + std::to_string(a.done)
                                          + ", b:" + std::to_string(b.done));
                         if (a.done && b.done) {
-                            events.push_back("Level<2,2> done");
+                            events.emplace_back("Level<2,2> done");
                             emit<Task>(std::make_unique<Done>());
                         }
                         else {
@@ -102,7 +102,7 @@ namespace {
                     }
                     else {
                         // Emit the two level 3 tasks
-                        events.push_back("emitting Level<3,{3,4}> tasks");
+                        events.emplace_back("emitting Level<3,{3,4}> tasks");
                         emit<Task>(std::make_unique<Level<3, 3>>());
                         emit<Task>(std::make_unique<Level<3, 4>>());
                     }
@@ -110,19 +110,19 @@ namespace {
 
             // Provides for level 3 tasks
             on<Provide<Level<3, 1>>>().then([this] {
-                events.push_back("Level<3,1> done");
+                events.emplace_back("Level<3,1> done");
                 emit<Task>(std::make_unique<Done>());
             });
             on<Provide<Level<3, 2>>>().then([this] {
-                events.push_back("Level<3,2> done");
+                events.emplace_back("Level<3,2> done");
                 emit<Task>(std::make_unique<Done>());
             });
             on<Provide<Level<3, 3>>>().then([this] {
-                events.push_back("Level<3,3> done");
+                events.emplace_back("Level<3,3> done");
                 emit<Task>(std::make_unique<Done>());
             });
             on<Provide<Level<3, 4>>>().then([this] {
-                events.push_back("Level<3,4> done");
+                events.emplace_back("Level<3,4> done");
                 emit<Task>(std::make_unique<Done>());
             });
 
@@ -130,7 +130,7 @@ namespace {
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting initial task");
+                events.emplace_back("emitting initial task");
                 emit<Task>(std::make_unique<Level<1, 1>>());
             });
         }

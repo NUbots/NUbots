@@ -28,8 +28,10 @@ Configuration is read from `Soccer.yaml`:
 Control flow:
 
 - Left button (`ButtonLeftDown`) enables idle mode (pauses soccer tasks)
-- Middle button (`ButtonMiddleDown`) disables idle mode after `disable_idle_delay`
-- On penalisation (`GameEvents::Penalisation` for self), purpose tasks are cancelled and localisation/servo state is reset
+- Middle button (`ButtonMiddleDown`) resets localisation and odometry (`ResetFieldLocalisation`) and disables idle
+  mode after `disable_idle_delay`. Press it once the robot has been placed on its own sideline; nothing else in
+  Soccer resets localisation.
+- On penalisation (`GameEvents::Penalisation` for self), purpose tasks are cancelled and servo state is reset
 - On unpenalisation, purpose and fall-recovery tasks are restarted (unless idling)
 
 ## Consumes

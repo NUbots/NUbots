@@ -57,31 +57,31 @@ namespace {
 
                 // First time emit two dependent tasks
                 if (t.id == 1) {
-                    events.push_back("emitting initial dependent task");
+                    events.emplace_back("emitting initial dependent task");
                     emit<Task>(std::make_unique<DependentTask>(t.id));
                 }
 
                 // Second time emit continue
                 else if (t.id == 2) {
-                    events.push_back("emitting continue");
+                    events.emplace_back("emitting continue");
                     emit<Task>(std::make_unique<Continue>());
                 }
 
                 // Third time emit no tasks
                 else if (t.id == 3) {
-                    events.push_back("emitting no tasks");
+                    events.emplace_back("emitting no tasks");
                 }
 
                 // Fourth time emit two dependent tasks
                 else if (t.id == 4) {
-                    events.push_back("emitting final dependent task");
+                    events.emplace_back("emitting final dependent task");
                     emit<Task>(std::make_unique<DependentTask>(t.id));
                 }
             });
 
             // These will alternate on and off depending on the state of simple task
             // Some of the time the providers won't be active and shouldn't be able to run
-            on<Provide<DependentTask>, Trigger<TriggerTest>>().then([this](const DependentTask& d) {  //
+            on<Provide<DependentTask>, Trigger<TriggerTest>>().then([](const DependentTask& d) {  //
                 events.push_back("dependent run with " + std::to_string(d.id));
             });
 
@@ -89,40 +89,40 @@ namespace {
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting trigger 0");
+                events.emplace_back("emitting trigger 0");
                 emit(std::make_unique<TriggerTest>());
-                events.push_back("emitting task 1");
+                events.emplace_back("emitting task 1");
                 emit<Task>(std::make_unique<SimpleTask>(1));
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
-                events.push_back("emitting trigger 1");
+                events.emplace_back("emitting trigger 1");
                 emit(std::make_unique<TriggerTest>());
             });
 
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
-                events.push_back("emitting task 2");
+                events.emplace_back("emitting task 2");
                 emit<Task>(std::make_unique<SimpleTask>(2));
             });
             on<Trigger<Step<4>>, Priority::LOW>().then([this] {
-                events.push_back("emitting trigger 2");
+                events.emplace_back("emitting trigger 2");
                 emit(std::make_unique<TriggerTest>());
             });
 
             on<Trigger<Step<5>>, Priority::LOW>().then([this] {
-                events.push_back("emitting task 3");
+                events.emplace_back("emitting task 3");
                 emit<Task>(std::make_unique<SimpleTask>(3));
             });
             on<Trigger<Step<6>>, Priority::LOW>().then([this] {
-                events.push_back("emitting trigger 3");
+                events.emplace_back("emitting trigger 3");
                 emit(std::make_unique<TriggerTest>());
             });
 
             on<Trigger<Step<7>>, Priority::LOW>().then([this] {
-                events.push_back("emitting task 4");
+                events.emplace_back("emitting task 4");
                 emit<Task>(std::make_unique<SimpleTask>(4));
             });
             on<Trigger<Step<8>>, Priority::LOW>().then([this] {
-                events.push_back("emitting trigger 4");
+                events.emplace_back("emitting trigger 4");
                 emit(std::make_unique<TriggerTest>());
             });
         }

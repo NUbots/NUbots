@@ -59,7 +59,6 @@ namespace module::platform::Booster {
     using message::booster::BoosterWalk;
     using message::booster::K1Mode;
     using message::booster::VisualKickVer;
-    using message::localisation::ResetFieldLocalisation;
 
     HardwareIO::HardwareIO(std::unique_ptr<NUClear::Environment> environment)
         : NUClear::Reactor(std::move(environment)) {
@@ -81,11 +80,6 @@ namespace module::platform::Booster {
             // Publish the initial mode so other modules can query it before the first poll
             publish_current_mode();
 
-            if (int32_t res = booster_client.ResetOdometry(); res != 0) {
-                log<ERROR>("Failed to reset odometry on startup:", res_code_to_string(res));
-            }
-
-            // Subscribe after the odometry reset so we don't emit odometry from before it
             // Each reader is closed automatically when HardwareIO is destroyed
             on<BoosterTopic<LowState>, Optional<With<BatteryState>>, Optional<With<Buttons>>>("rt/low_state")
                 .then("Low State",
@@ -176,7 +170,7 @@ namespace module::platform::Booster {
             b1_booster::VisualKickVersion version = kick.version == VisualKickVer::V2
                                                         ? b1_booster::VisualKickVersion::kV2
                                                         : b1_booster::VisualKickVersion::kV1;
-            log<DEBUG>("Sending visual kick command: start=", kick.start, ", version={}", int(version));
+            log<DEBUG>("Sending visual kick command: start=", kick.start, ", version={}", static_cast<int>(version));
             const int32_t res = booster_client.VisualKick(kick.start, version);
             if (res != 0) {
                 log<ERROR>("Failed to visual kick:", res_code_to_string(res));
@@ -233,12 +227,6 @@ namespace module::platform::Booster {
         on<Trigger<BoosterGetUp>>().then([this]() {
             if (const int32_t res = booster_client.GetUpWithMode(RobotMode::kSoccer); res != 0) {
                 log<ERROR>("Failed to get up:", res_code_to_string(res));
-            }
-        });
-
-        on<Trigger<ResetFieldLocalisation>>().then([this] {
-            if (const int32_t res = booster_client.ResetOdometry(); res != 0) {
-                log<ERROR>("Failed to reset odometry:", res_code_to_string(res));
             }
         });
 

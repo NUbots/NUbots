@@ -214,7 +214,6 @@ namespace module::purpose {
                                                    false,
                                                    game_state.team.team_colour));
                     emit(std::make_unique<Stability>(Stability::UNKNOWN));
-                    emit(std::make_unique<ResetFieldLocalisation>());
                     emit<Task>(std::unique_ptr<FindPurpose>(nullptr));
                 }
             });
@@ -234,7 +233,6 @@ namespace module::purpose {
 
         // Left button pauses the soccer scenario
         on<Trigger<ButtonLeftDown>>().then([this] {
-            emit<Scope::INLINE>(std::make_unique<ResetFieldLocalisation>());
             emit<Scope::INLINE>(std::make_unique<EnableIdle>());
             emit<Scope::INLINE>(std::make_unique<Buzzer>(1000));
             idle = true;
@@ -252,6 +250,7 @@ namespace module::purpose {
 
         // Middle button resumes the soccer scenario
         on<Trigger<ButtonMiddleDown>>().then([this] {
+            // Pressed once a human has placed the robot on its own sideline: reset localisation and odometry
             emit<Scope::INLINE>(std::make_unique<ResetFieldLocalisation>());
             // Restart the Director graph for the soccer scenario after a delay
             emit<Scope::DELAY>(std::make_unique<DisableIdle>(), std::chrono::seconds(cfg.disable_idle_delay));

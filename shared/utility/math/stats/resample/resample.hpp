@@ -68,12 +68,12 @@ namespace utility::math::stats::resample {
         Generator<Scalar> fn(count);
 
         // Normalise the weights
-        std::vector<Scalar> normalised(n_weights, Scalar(0));
-        const Scalar sum = std::accumulate(begin, end, Scalar(0));
+        std::vector<Scalar> normalised(n_weights, static_cast<Scalar>(0));
+        const Scalar sum = std::accumulate(begin, end, static_cast<Scalar>(0));
         std::transform(begin, end, normalised.begin(), [&](const Scalar& w) { return w / sum; });
 
         // Make a cumulative sum of the weights
-        std::vector<Scalar> cumsum(n_weights, Scalar(0));
+        std::vector<Scalar> cumsum(n_weights, static_cast<Scalar>(0));
         std::partial_sum(normalised.begin(), normalised.end(), cumsum.begin());
 
         // Randomly sample from the distribution using our random number generator

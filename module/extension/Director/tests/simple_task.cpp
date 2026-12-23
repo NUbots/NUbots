@@ -43,16 +43,16 @@ namespace {
     public:
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
-            on<Provide<SimpleTask>>().then([this] {
+            on<Provide<SimpleTask>>().then([] {
                 // Task has been executed!
-                events.push_back("task executed");
+                events.emplace_back("task executed");
             });
 
             /**************
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting task");
+                events.emplace_back("emitting task");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
         }

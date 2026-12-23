@@ -60,7 +60,7 @@ namespace {
             on<Provide<SubTask>, Needs<SubSubTask>>().then(
                 [this](const SubTask& t) { emit<Task>(std::make_unique<SubSubTask>(t.msg)); });
 
-            on<Provide<SubSubTask>>().then([this](const SubSubTask& t) { events.push_back(t.msg); });
+            on<Provide<SubSubTask>>().then([](const SubSubTask& t) { events.push_back(t.msg); });
 
             on<Provide<SecondaryTask>, Needs<SubTask>>().then(
                 [this] { emit<Task>(std::make_unique<SubTask>("secondary task")); });
@@ -73,25 +73,25 @@ namespace {
              **************/
             // PrimaryTask takes ahold of SubTask and SubSubTask
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting primary task");
+                events.emplace_back("emitting primary task");
                 emit<Task>(std::make_unique<PrimaryTask>(), 2);
             });
 
             // SecondaryTask needs SubTask, so it will watch
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
-                events.push_back("emitting secondary task");
+                events.emplace_back("emitting secondary task");
                 emit<Task>(std::make_unique<SecondaryTask>(), 1);
             });
 
             // TertiaryTask needs SubTask, so it will watch
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
-                events.push_back("emitting tertiary task");
+                events.emplace_back("emitting tertiary task");
                 emit<Task>(std::make_unique<TertiaryTask>(), 0);
             });
 
             // Remove PrimaryTask so SecondaryTask can take over
             on<Trigger<Step<4>>, Priority::LOW>().then([this] {
-                events.push_back("removing primary task");
+                events.emplace_back("removing primary task");
                 emit<Task>(std::unique_ptr<PrimaryTask>(nullptr), 2);
             });
         }
