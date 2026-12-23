@@ -190,6 +190,7 @@ namespace module::purpose {
                 // Higher priority than LookAtBall so it can take the head to re-localise when needed.
                 // It only emits a LookAround when the ball is stale or localisation cost is too high, so it
                 // releases the head back to ball tracking as soon as features are fresh again.
+                // Attack is higher than both, as the ball skills look for the ball themselves and need the head to run.
                 emit<Task>(std::make_unique<LookForStaleFeatures>(), 2);
 
                 // If there's no ball message, we can't play, just look for the ball
@@ -319,7 +320,7 @@ namespace module::purpose {
                                                        true,
                                                        true,
                                                        game_state.team.team_colour));
-                        emit<Task>(std::make_unique<Attack>(ball_pos));
+                        emit<Task>(std::make_unique<Attack>(ball_pos), 3);
                     }
                     else {
                         if (!supporting) {
@@ -347,7 +348,7 @@ namespace module::purpose {
                                                    true,
                                                    game_state.team.team_colour));
                     // Emit attack task with ball position information
-                    emit<Task>(std::make_unique<Attack>(ball_pos));
+                    emit<Task>(std::make_unique<Attack>(ball_pos), 3);
                     return;
                 }
 
