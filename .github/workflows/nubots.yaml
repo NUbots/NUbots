@@ -176,6 +176,7 @@ jobs:
           -DCMAKE_C_COMPILER_LAUNCHER=/usr/bin/ccache \
           -DCMAKE_CXX_COMPILER_LAUNCHER=/usr/bin/ccache \
           -DCI_BUILD=ON \
+          -DENABLE_CLANG_TIDY=ON \
           -DBUILD_TESTS=ON
 
       # The tool requires some cmake variables, but configure needs to be run again after this role is made
@@ -192,6 +193,7 @@ jobs:
           -DCMAKE_C_COMPILER_LAUNCHER=/usr/bin/ccache \
           -DCMAKE_CXX_COMPILER_LAUNCHER=/usr/bin/ccache \
           -DCI_BUILD=ON \
+          -DENABLE_CLANG_TIDY=ON \
           -DBUILD_TESTS=ON
 
       - name: Build the code
