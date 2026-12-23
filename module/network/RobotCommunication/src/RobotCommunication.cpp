@@ -41,6 +41,7 @@
 #include "message/planning/WalkPath.hpp"
 #include "message/purpose/Purpose.hpp"
 #include "message/skill/Kick.hpp"
+#include "message/strategy/PlayBall.hpp"
 #include "message/support/GlobalConfig.hpp"
 
 #include "utility/math/angle.hpp"
@@ -58,6 +59,7 @@ namespace module::network {
     using message::purpose::Purpose;
     using message::purpose::SoccerPosition;
     using message::skill::Kick;
+    using message::strategy::PlayBallState;
     using message::support::GlobalConfig;
 
     using utility::math::angle::normalise_angle;
@@ -161,7 +163,9 @@ namespace module::network {
             }
         });
 
-        on<Every<2, Per<std::chrono::seconds>>,
+        // Ticks faster than messages go out: a message goes every send_period, and straight away when the robot starts
+        // aiming a pass, so the receiver hears in time
+        on<Every<10, Per<std::chrono::seconds>>,
            With<StartupDelay>,
            Optional<With<Ball>>,
            Optional<With<WalkState>>,
@@ -171,6 +175,7 @@ namespace module::network {
            Optional<With<GameState>>,
            Optional<With<Purpose>>,
            Optional<With<WalkToDebug>>,
+           Optional<With<PlayBallState>>,
            With<GlobalConfig>>()
             .then([this](const std::shared_ptr<const Ball>& loc_ball,
                          const std::shared_ptr<const WalkState>& walk_state,
@@ -180,8 +185,32 @@ namespace module::network {
                          const std::shared_ptr<const GameState>& game_state,
                          const std::shared_ptr<const Purpose>& purpose,
                          const std::shared_ptr<const WalkToDebug>& walk_to,
+                         const std::shared_ptr<const PlayBallState>& play_ball,
                          const GlobalConfig& config) {
-                auto msg = std::make_unique<RoboCup>();
+                const auto now = NUClear::clock::now();
+                // The pass this robot is about to play, if it is still playing the ball
+                const unsigned int pass_target = play_ball && purpose
+                                                         && purpose->purpose.value == SoccerPosition::ATTACK
+                                                         && now - play_ball->timestamp < std::chrono::milliseconds(500)
+                                                     ? play_ball->pass_target
+                                                     : 0;
+                const bool fresh             = play_ball && now - play_ball->timestamp < std::chrono::milliseconds(500);
+                const unsigned int ready_for = fresh ? play_ball->ready_for : 0;
+                const bool has_ball          = fresh && play_ball->has_ball;
+                const bool announce          = (pass_target != 0 && pass_target != last_pass_target)
+                                      || (ready_for != 0 && ready_for != last_ready_for) || (has_ball != last_has_ball);
+                last_has_ball    = has_ball;
+                last_pass_target = pass_target;
+                last_ready_for   = ready_for;
+                if (!announce && now - last_sent < std::chrono::milliseconds(500)) {
+                    return;
+                }
+                last_sent = now;
+
+                auto msg                = std::make_unique<RoboCup>();
+                msg->nubots_pass_target = pass_target;
+                msg->nubots_ready_for   = ready_for;
+                msg->nubots_has_ball    = has_ball;
 
                 // Timestamp
                 msg->timestamp = NUClear::clock::now();
