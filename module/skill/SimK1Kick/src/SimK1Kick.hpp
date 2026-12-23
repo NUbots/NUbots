@@ -37,15 +37,15 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/onnx/ONNXRuntime.hpp"
 
 namespace module::skill {
 
     /// Runs the mujoco_playground K1Kick policy (v5 side-sweep, 80-obs / 22-action ONNX) at
-    /// 50 Hz and streams joint targets to the platform as BoosterLowCmd, the same low-level
-    /// path skill::SimK1Walk uses. Like the walk policy (and unlike SimK1GetUp),
+    /// 50 Hz and emits its joint targets as a Body task. Like the walk policy (and unlike SimK1GetUp),
     /// actions are offsets on the *default* pose, not the current configuration. The policy
-    /// owns all 22 joints including the head.
+    /// uses all joints, including the head.
     ///
     /// v5 obs layout (80): gyro(3), projected gravity(3), commanded kick direction in the
     /// torso frame (2), ball xy in the torso frame (2), gait phase [cos_L,cos_R,sin_L,sin_R]
@@ -56,7 +56,7 @@ namespace module::skill {
     /// (the task acts as a trigger); the sweep side is chosen from the ball's lateral offset.
     class SimK1Kick : public ::extension::behaviour::BehaviourReactor {
     public:
-        static constexpr std::size_t JOINT_COUNT = 22;  // SDK JointIndexK1 serial order
+        static constexpr std::size_t JOINT_COUNT = utility::actuation::k1::JOINT_COUNT;
         static constexpr std::size_t OBS_DIM     = 80;  // gyro+grav+kick_dir+ball+phase+q+dq+last_action
 
         explicit SimK1Kick(std::unique_ptr<NUClear::Environment> environment);

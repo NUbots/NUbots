@@ -1,5 +1,2 @@
 # Controls the minimum log level that NUClear log will display
 log_level: INFO
-
-# How often to ask for CUSTOM mode (s) while there are servo commands and the robot is not in it
-mode_request_period: 1.0

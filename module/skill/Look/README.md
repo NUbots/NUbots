@@ -2,28 +2,18 @@
 
 ## Description
 
-Converts head look-at commands into head rotation commands for the Booster Robotics SDK, to move the K1's
-head using its built-in head control.
-
-Takes the look direction from a `message::skill::Look` task, optionally smooths it with an exponential
-filter, converts it into head yaw/pitch angles, and emits a `message::booster::BoosterHeadRot` for the
-Booster HardwareIO to forward to the SDK.
+Moves the head so that the robot is looking in a given direction, with the option for smoothing.
 
 ## Usage
 
-Include this module to allow the robot to look in a given direction on the K1.
+Include this module to make the robot look in the given direction.
 
 ## Consumes
 
-- `message::skill::Look` A Task requesting to look in a direction, containing the vector `rPCt` (camera to
-  target, in torso space) and a `smooth` flag.
+- `message::skill::Look` A Task requesting to look in a direction, containing the vector from the camera to the target and whether to smooth the movement.
 
 ## Emits
 
-- `message::booster::BoosterHeadRot` containing the desired head yaw/pitch rotation, consumed by the
-  Booster HardwareIO.
+- `message::actuation::HeadIK` Task requesting the head is moved, containing the look direction and head servo gains.
 
 ## Dependencies
-
-- Director
-- Eigen

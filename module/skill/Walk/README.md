@@ -3,12 +3,12 @@
 ## Description
 
 Runs an mjlab K1 velocity-tracking walk policy at 50 Hz and emits the resulting joint position targets as a
-Director-arbitrated `message::actuation::Servos` subtask.
+Director-arbitrated `message::actuation::Limbs` subtask. The head is left to the look skills.
 
 ## Usage
 
 Include this module in a role and emit a `message::skill::Walk` Task. The walk runs while the Director gives it the
-servos, so a Task of a higher priority that needs them stops it, and it starts again once they are free.
+limbs, so a Task of a higher priority that needs them stops it, and it starts again once they are free.
 
 A role can have more than one Provider of `message::skill::Walk`. The Director uses the first in the role whose
 conditions are met, so a walk for some situations only (a `When`) goes before a general one.
@@ -17,16 +17,14 @@ conditions are met, so a walk for some situations only (a `When`) goes before a 
 
 - `message::skill::Walk` Task with the target velocity
 - `message::input::Sensors` for joint feedback, gyro and the torso attitude (`Htw`)
-- `message::behaviour::state::Stability`, ticks are skipped while FALLEN, when the get-up skill owns the servos
-- `message::booster::BoosterHeadRot` for the head targets
-- `message::booster::BoosterModeState` (optional) logged with every observation
-- `message::platform::JointLimits` the ranges the joint targets and the head targets are kept in. The walk does not run
-  until it has them
-- `message::booster::BoosterLowCmd` (optional) the last servo command, which the walk continues from
+- `message::behaviour::state::Stability`, ticks are skipped while FALLEN, when the get-up skill owns the limbs
+- `message::booster::K1Mode` (optional) logged with every observation
+- `message::actuation::ServoTargets` (optional) the servo targets last sent to the robot, which the walk continues from
 
 ## Emits
 
-- `message::actuation::Servos` Task (22 motors, SDK `JointIndexK1` serial order)
+- `message::actuation::Limbs` Task with the arm and leg targets
+- `message::booster::BoosterMode` (CUSTOM) when the walk starts, as the robot only follows servo targets in it
 - `message::behaviour::state::WalkState`
 
 ## Dependencies
@@ -85,9 +83,8 @@ The policy's joint order is `JointIndexK1`, so `policy_joints` is `0..21`.
 Joint target offsets around the training keyframe:
 
 ```
-q_ref[j]    = default_pose[j] + action_scale * action_scale_joint[j] * action[j]
-q_ref[head] = clamp(latest BoosterHeadRot)
-q_cmd       = clamp(lerp(measured, q_ref, time since walk start / handoff_blend), JointLimits)
+q_ref[j] = default_pose[j] + action_scale * action_scale_joint[j] * action[j]
+q_cmd[j] = clamp(lerp(measured, q_ref, time since walk start / handoff_blend), joint_lower[j], joint_upper[j])
 ```
 
 - `default_pose` is the booster_mjlab `HOME_KEYFRAME`.
@@ -96,13 +93,12 @@ q_cmd       = clamp(lerp(measured, q_ref, time since walk start / handoff_blend)
 - `handoff_blend` blends from the measured pose into the policy target when a walk starts, as training always
   starts from the default pose.
 
-A walk that starts within `handover_window` of the last servo command continues from it instead: it does not blend, and
-its last action starts as that command's joint positions, written as `(target - default_pose) / scale`.
+A walk that starts within `handover_window` of the last servo targets continues from them instead: it does not blend, and
+its last action starts as those joint positions, written as `(target - default_pose) / scale`.
 
 ### Head
 
-The look skills always supply the head targets through `BoosterHeadRot`. Walk tracks them with `head.kp` and
-`head.kd`. The head stays in `policy_joints` because the policy was trained with head observations. Its head
+The look skills command the head through `actuation::Kinematics`. The head stays in `policy_joints` because the policy was trained with head observations. Its head
 actions remain in the observation history but never drive the motors.
 
 ### Loop rate

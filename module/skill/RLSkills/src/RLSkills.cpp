@@ -37,14 +37,15 @@
 
 #include "extension/Configuration.hpp"
 
-#include "message/actuation/Servos.hpp"
+#include "message/actuation/Limbs.hpp"
+#include "message/booster/BoosterMode.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/GroundTruthMode.hpp"
 #include "message/skill/BallSkills.hpp"
 #include "message/vision/Ball.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/math/euler.hpp"
-#include "utility/platform/Booster/k1_joints.hpp"
 #include "utility/skill/policy.hpp"
 #include "utility/support/yaml_expression.hpp"
 
@@ -52,12 +53,13 @@ namespace module::skill {
 
     using extension::Configuration;
 
-    using message::actuation::Servos;
+    using message::actuation::Body;
+    using message::actuation::ServoTargets;
     using message::behaviour::state::Stability;
-    using message::booster::BoosterLowCmd;
+    using message::booster::BoosterMode;
+    using message::booster::K1Mode;
     using message::input::Sensors;
     using message::localisation::GroundTruthMode;
-    using message::platform::JointLimits;
     using message::skill::AirKick;
     using message::skill::Dribble;
     using message::skill::FirstPass;
@@ -67,10 +69,11 @@ namespace module::skill {
     using LocalisationBall = message::localisation::Ball;
     using VisionBalls      = message::vision::Balls;
 
+    using utility::actuation::k1::fill_group;
+    using utility::actuation::k1::is_head;
+    using utility::actuation::k1::SDK_ORDER;
     using utility::math::euler::rpy_intrinsic_to_mat;
-    using utility::platform::Booster::k1::HEAD_PITCH;
-    using utility::platform::Booster::k1::HEAD_YAW;
-    using utility::platform::Booster::k1::servos_of;
+    using utility::skill::last_targets;
     using utility::skill::to_action;
     using utility::support::Expression;
 
@@ -91,24 +94,26 @@ namespace module::skill {
     template <typename Skill>
     void RLSkills::add_skill(const std::string& name, const std::function<Eigen::Vector2d(const Skill&)>& command) {
 
-        on<Start<Skill>, Optional<With<BoosterLowCmd>>, Sync<RLSkills>>().then(
-            [this, name](const std::shared_ptr<const BoosterLowCmd>& last_command) {
+        on<Start<Skill>, Optional<With<ServoTargets>>, Sync<RLSkills>>().then(
+            [this, name](const std::shared_ptr<const ServoTargets>& servo_targets) {
                 if (policies.contains(name)) {
                     log<INFO>("Starting", name);
-                    take_over(*policies.at(name), last_command);
+                    // The robot only follows joint targets in CUSTOM mode
+                    emit(std::make_unique<BoosterMode>(K1Mode::CUSTOM));
+                    take_over(*policies.at(name), servo_targets);
                 }
             });
 
-        // Only while the Director gives the skill the servos, so that it never steps alongside the walk or a get-up.
-        // High priority so a busy thread pool does not run the step late, and Single so that a late one is dropped
-        // rather than run straight after the next.
+        // Only while the Director gives the skill the whole body, so that it never steps alongside the walk or a
+        // get-up. That includes the head, as the policies look for the ball themselves. High priority so a busy thread
+        // pool does not run the step late, and Single so that a late one is dropped rather than run straight after the
+        // next.
         on<Provide<Skill>,
-           Needs<Servos>,
+           Needs<Body>,
            Every<POLICY_RATE, Per<std::chrono::seconds>>,
            With<Sensors>,
            With<Stability>,
-           With<JointLimits>,
-           Optional<With<BoosterLowCmd>>,
+           Optional<With<ServoTargets>>,
            Single,
            Sync<RLSkills>,
            Priority::HIGH>()
@@ -116,8 +121,7 @@ namespace module::skill {
                                         const RunReason& run_reason,
                                         const Sensors& sensors,
                                         const Stability& stability,
-                                        const JointLimits& limits,
-                                        const std::shared_ptr<const BoosterLowCmd>& last_command) {
+                                        const std::shared_ptr<const ServoTargets>& servo_targets) {
                 // The Director also runs this when the Task is emitted again, and stepping then would break the trained
                 // period
                 if (run_reason != RunReason::OTHER_TRIGGER) {
@@ -135,7 +139,7 @@ namespace module::skill {
                     take_over(*policies.at(name), nullptr);
                     return;
                 }
-                step(name, command(skill), sensors, limits, last_command);
+                step(name, command(skill), sensors, servo_targets);
             });
     }
 
@@ -193,6 +197,8 @@ namespace module::skill {
             cfg.limits.first_touch_max = limits["first_touch"][1].as<double>();
             cfg.limits.first_pass_min  = limits["first_pass"][0].as<double>();
             cfg.limits.first_pass_max  = limits["first_pass"][1].as<double>();
+            cfg.joint_lower            = config["joint_lower"].as<std::array<double, JOINT_COUNT>>();
+            cfg.joint_upper            = config["joint_upper"].as<std::array<double, JOINT_COUNT>>();
             cfg.head_rate_limit        = config["head_rate_limit"].as<double>();
             cfg.handoff_blend          = config["handoff_blend"].as<double>();
             cfg.handover_window        = to_duration(config["handover_window"].as<double>());
@@ -248,13 +254,8 @@ namespace module::skill {
             });
     }
 
-    bool RLSkills::is_recent(const std::shared_ptr<const BoosterLowCmd>& command) const {
-        return command != nullptr && command->motor_cmd.size() == JOINT_COUNT
-               && NUClear::clock::now() - command->timestamp < cfg.handover_window;
-    }
-
     void RLSkills::take_over(const ball_skill::Policy& policy,
-                             const std::shared_ptr<const BoosterLowCmd>& last_command) {
+                             const std::shared_ptr<const ServoTargets>& servo_targets) {
         const auto now = NUClear::clock::now();
 
         // Straight on from another ball skill, the observation and the last action carry on, as in training
@@ -267,11 +268,11 @@ namespace module::skill {
         running_since = now;
 
         // Straight on from another skill, such as the walk, the last action is what it last asked of the joints
-        blend_in = !is_recent(last_command);
+        const auto targets = last_targets(servo_targets, now - cfg.handover_window);
+        blend_in           = !targets.has_value();
         if (!blend_in) {
             for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                last_action[j] =
-                    to_action(last_command->motor_cmd[j].q, policy.default_pose()[j], policy.action_scale()[j]);
+                last_action[j] = to_action((*targets)[j], policy.default_pose()[j], policy.action_scale()[j]);
             }
         }
     }
@@ -279,13 +280,11 @@ namespace module::skill {
     void RLSkills::step(const std::string& name,
                         const Eigen::Vector2d& command,
                         const Sensors& sensors,
-                        const JointLimits& limits,
-                        const std::shared_ptr<const BoosterLowCmd>& last_command) {
+                        const std::shared_ptr<const ServoTargets>& servo_targets) {
         const auto now             = NUClear::clock::now();
         ball_skill::Policy& policy = *policies.at(name);
 
         // Observe
-        const auto servos             = servos_of(sensors);
         const Eigen::Vector3d gravity = sensors.Htw.linear() * -Eigen::Vector3d::UnitZ();
         ball_skill::Frame frame{};
         for (int k = 0; k < 3; ++k) {
@@ -293,8 +292,9 @@ namespace module::skill {
             frame.gravity[k] = static_cast<float>(gravity[k]);
         }
         for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-            frame.q[j]  = static_cast<float>(servos[j]->present_position - policy.default_pose()[j]);
-            frame.dq[j] = static_cast<float>(servos[j]->present_velocity);
+            const auto& servo = sensors.servo[SDK_ORDER[j]];
+            frame.q[j]        = static_cast<float>(servo.present_position - policy.default_pose()[j]);
+            frame.dq[j]       = static_cast<float>(servo.present_velocity);
         }
         frame.action  = last_action;
         frame.command = {static_cast<float>(command.x()), static_cast<float>(command.y())};
@@ -319,27 +319,23 @@ namespace module::skill {
         const double alpha     = blend_in && cfg.handoff_blend > 0.0 ? std::min(1.0, age / cfg.handoff_blend) : 1.0;
         const double head_step = cfg.head_rate_limit / POLICY_RATE;
 
-        const bool limit_head = is_recent(last_command) && head_step > 0.0;
+        const auto last_sent  = last_targets(servo_targets, now - cfg.handover_window);
+        const bool limit_head = last_sent.has_value() && head_step > 0.0;
 
-        BoosterLowCmd low{};
-        low.cmd_type = BoosterLowCmd::CmdType::SERIAL;
-        low.motor_cmd.resize(JOINT_COUNT);
+        std::array<double, JOINT_COUNT> targets{};
         for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
             double target = policy.default_pose()[j] + policy.action_scale()[j] * last_action[j];
             // The policy looks for the ball itself, within the head motors' speed
-            if (limit_head && (j == HEAD_YAW || j == HEAD_PITCH)) {
-                const double last = last_command->motor_cmd[j].q;
+            if (limit_head && is_head(SDK_ORDER[j])) {
+                const double last = (*last_sent)[j];
                 target            = std::clamp(target, last - head_step, last + head_step);
             }
-            const double blended = (1.0 - alpha) * servos[j]->present_position + alpha * target;
-
-            auto& motor = low.motor_cmd[j];
-            motor.mode  = 1;
-            motor.q     = static_cast<float>(std::clamp(blended, limits.lower[j], limits.upper[j]));
-            motor.kp    = static_cast<float>(policy.kp()[j]);
-            motor.kd    = static_cast<float>(policy.kd()[j]);
+            const double blended = (1.0 - alpha) * sensors.servo[SDK_ORDER[j]].present_position + alpha * target;
+            targets[j]           = std::clamp(blended, cfg.joint_lower[j], cfg.joint_upper[j]);
         }
-        emit<Task>(std::make_unique<Servos>(low));
+        auto body = std::make_unique<Body>();
+        fill_group(*body, now, targets, policy.kp(), policy.kd(), [](const auto& /*id*/) { return true; });
+        emit<Task>(std::move(body));
 
         if (log_level <= DEBUG && tick % POLICY_RATE == 0) {
             log<DEBUG>(fmt::format("{} cmd=({:.2f}, {:.2f}) ball=({:.2f}, {:.2f}, {:.2f}) seen={}",
