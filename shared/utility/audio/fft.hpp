@@ -28,6 +28,7 @@
 #define UTILITY_AUDIO_FFT_HPP
 
 #include <complex>
+#include <numbers>
 #include <vector>
 
 namespace utility::audio {
@@ -38,8 +39,8 @@ namespace utility::audio {
 
         // Bit-reversal permutation
         for (size_t i = 1, j = 0; i < N; i++) {
-            size_t bit = N >> 1;
-            for (; j & bit; bit >>= 1) {
+            size_t bit = N >> 1U;
+            for (; (j & bit) != 0; bit >>= 1U) {
                 j ^= bit;
             }
             j ^= bit;
@@ -49,16 +50,16 @@ namespace utility::audio {
         }
 
         // Butterfly stages
-        for (size_t len = 2; len <= N; len <<= 1) {
-            const Scalar ang = -2.0f * static_cast<Scalar>(M_PI) / static_cast<Scalar>(len);
+        for (size_t len = 2; len <= N; len <<= 1U) {
+            const Scalar ang = Scalar(-2) * std::numbers::pi_v<Scalar> / static_cast<Scalar>(len);
             const std::complex<Scalar> wlen(std::cos(ang), std::sin(ang));
             for (size_t i = 0; i < N; i += len) {
                 std::complex<Scalar> w(1.0f, 0.0f);
                 for (size_t j = 0; j < len / 2; j++) {
                     const auto u       = x[i + j];
-                    const auto v       = x[i + j + len / 2] * w;
+                    const auto v       = x[i + j + (len / 2)] * w;
                     x[i + j]           = u + v;
-                    x[i + j + len / 2] = u - v;
+                    x[i + j + (len / 2)] = u - v;
                     w *= wlen;
                 }
             }

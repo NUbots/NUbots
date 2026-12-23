@@ -30,6 +30,8 @@
 #include <algorithm>
 #include <cmath>
 #include <complex>
+#include <limits>
+#include <numbers>
 
 #include "extension/Configuration.hpp"
 
@@ -94,8 +96,8 @@ namespace module::input {
                           cfg.fft_size);
             }
             catch (const std::runtime_error& err) {
-                // Usually only happens if the K1's user account isn't in the audio group or doesn't have all the ALSA
-                // deps installed
+                // Usually only happens if the user account isn't in the audio group or doesn't have all the ALSA
+                // dependencies installed
                 log<WARN>(err.what(), "- whistle detection disabled");
             }
 
@@ -114,8 +116,8 @@ namespace module::input {
             }
 
             // Read up to half a window of frames at a time (each frame is `channels` samples)
-            const int read_size     = cfg.fft_size / 2;
-            const auto channels     = capture->channels();
+            const int read_size = cfg.fft_size / 2;
+            const auto channels = capture->channels();
             std::vector<int16_t> raw(static_cast<size_t>(read_size) * channels);
             const snd_pcm_sframes_t frames_read = capture->read(raw.data(), read_size);
 
@@ -124,13 +126,15 @@ namespace module::input {
                 return;
             }
 
-            // Convert S16_LE to normalised float [-1, 1], taking channel 0 of each frame
+            // Convert S16_LE to normalised float [-1, 1), taking channel 0 of each frame. Dividing by the magnitude of
+            // the most negative sample maps the full int16 range into [-1, 1)
+            constexpr float int16_scale = -static_cast<float>(std::numeric_limits<int16_t>::min());
             for (snd_pcm_sframes_t i = 0; i < frames_read; i++) {
-                sample_buffer.push_back(static_cast<float>(raw[i * channels]) / 32768.0f);
+                sample_buffer.push_back(static_cast<float>(raw[i * channels]) / int16_scale);
             }
 
             // Process all available complete windows (50% overlap → hop = fft_size/2)
-            while (static_cast<int>(sample_buffer.size()) >= cfg.fft_size) {
+            while (sample_buffer.size() >= static_cast<size_t>(cfg.fft_size)) {
                 process_frame(std::vector<float>(sample_buffer.begin(), sample_buffer.begin() + cfg.fft_size));
                 sample_buffer.erase(sample_buffer.begin(), sample_buffer.begin() + cfg.fft_size / 2);
             }
@@ -143,14 +147,17 @@ namespace module::input {
         // Apply Hanning window and load into complex vector
         std::vector<std::complex<float>> x(N);
         for (int i = 0; i < N; i++) {
-            const float hann = 0.5f * (1.0f - std::cos(2.0f * static_cast<float>(M_PI) * i / (N - 1)));
-            x[i]             = {samples[i] * hann, 0.0f};
+            const float hann =
+                0.5f
+                * (1.0f
+                   - std::cos(2.0f * std::numbers::pi_v<float> * static_cast<float>(i) / static_cast<float>(N - 1)));
+            x[i] = {samples[i] * hann, 0.0f};
         }
 
         fft(x);
 
         // Power spectrum over the one-sided range [1, N/2] (skip DC at bin 0)
-        const int bins = N / 2 + 1;
+        const int bins = (N / 2) + 1;
 
         const float bin_hz = static_cast<float>(cfg.sample_rate) / static_cast<float>(N);
         const int bin_min  = std::max(1, static_cast<int>(cfg.freq_min / bin_hz));
