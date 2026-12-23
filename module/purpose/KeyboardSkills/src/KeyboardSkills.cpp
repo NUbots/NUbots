@@ -40,7 +40,7 @@
 #include "message/behaviour/state/WalkState.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/platform/NUSimBallCommand.hpp"
-#include "message/skill/BallSkill.hpp"
+#include "message/skill/BallSkills.hpp"
 #include "message/skill/Look.hpp"
 #include "message/skill/Walk.hpp"
 #include "message/strategy/FallRecovery.hpp"
@@ -53,8 +53,13 @@ namespace module::purpose {
     using message::behaviour::state::WalkState;
     using message::input::Sensors;
     using message::platform::NUSimBallCommand;
-    using message::skill::BallSkill;
+    using message::skill::AirKick;
+    using message::skill::Dribble;
+    using message::skill::FirstPass;
+    using message::skill::FirstTouch;
+    using message::skill::GroundKick;
     using message::skill::Look;
+    using message::skill::Receive;
     using message::skill::Walk;
     using message::strategy::FallRecovery;
     using NUClear::message::LogMessage;
@@ -69,7 +74,10 @@ namespace module::purpose {
             int key;
         };
 
-        /// Priority of the walk and ball-skill tasks, under FallRecovery's
+        /// Task to run whatever the keys drive
+        struct KeyboardPlay {};
+
+        /// Priority of that task, under FallRecovery's
         constexpr int SKILL_PRIORITY = 2;
 
         enum Colour : short { DEFAULT = 1, DEBUG = 2, INFO = 3, WARN = 4, ERROR = 5 };
@@ -83,6 +91,28 @@ namespace module::purpose {
 
     KeyboardSkills::KeyboardSkills(std::unique_ptr<NUClear::Environment> environment)
         : BehaviourReactor(std::move(environment)) {
+
+        // One Task for the mode. The Director removes the last mode's, as it is not emitted again.
+        on<Provide<KeyboardPlay>, Sync<KeyboardSkills>>().then([this] {
+            switch (mode) {
+                case Mode::WALK: {
+                    emit<Task>(std::make_unique<Walk>(walk_command));
+                    // The look skill owns the head while walking; the ball skills drive it themselves
+                    const Eigen::Vector3d uPCt = (Eigen::AngleAxisd(head_yaw, Eigen::Vector3d::UnitZ())
+                                                  * Eigen::AngleAxisd(-head_pitch, Eigen::Vector3d::UnitY()))
+                                                     .toRotationMatrix()
+                                                 * Eigen::Vector3d::UnitX();
+                    emit<Task>(std::make_unique<Look>(uPCt, false));
+                    break;
+                }
+                case Mode::RECEIVE: emit<Task>(std::make_unique<Receive>()); break;
+                case Mode::DRIBBLE: emit<Task>(std::make_unique<Dribble>(ball_command_robot())); break;
+                case Mode::KICK: emit<Task>(std::make_unique<GroundKick>(ball_command_robot())); break;
+                case Mode::KICK_AIR: emit<Task>(std::make_unique<AirKick>(ball_command_robot())); break;
+                case Mode::FIRST_TOUCH: emit<Task>(std::make_unique<FirstTouch>(ball_command_robot())); break;
+                case Mode::FIRST_PASS: emit<Task>(std::make_unique<FirstPass>(ball_command_robot())); break;
+            }
+        });
 
         on<Configuration, Sync<KeyboardSkills>>("KeyboardSkills.yaml").then([this](const Configuration& config) {
             log_level         = config["log_level"].as<NUClear::LogLevel>();
@@ -286,23 +316,7 @@ namespace module::purpose {
     }
 
     void KeyboardSkills::update_command() {
-        if (mode == Mode::WALK) {
-            emit<Task>(std::unique_ptr<BallSkill>(nullptr));
-            emit<Task>(std::make_unique<Walk>(walk_command), SKILL_PRIORITY);
-            // The look skill owns the head while walking; the ball skills drive it themselves
-            const Eigen::Vector3d uPCt = (Eigen::AngleAxisd(head_yaw, Eigen::Vector3d::UnitZ())
-                                          * Eigen::AngleAxisd(-head_pitch, Eigen::Vector3d::UnitY()))
-                                             .toRotationMatrix()
-                                         * Eigen::Vector3d::UnitX();
-            emit<Task>(std::make_unique<Look>(uPCt, false));
-        }
-        else {
-            emit<Task>(std::unique_ptr<Walk>(nullptr));
-            auto task      = std::make_unique<BallSkill>();
-            task->type     = static_cast<BallSkill::Type>(static_cast<int>(mode) - 1);
-            task->velocity = ball_command_robot();
-            emit<Task>(std::move(task), SKILL_PRIORITY);
-        }
+        emit<Task>(std::make_unique<KeyboardPlay>(), SKILL_PRIORITY);
     }
 
     void KeyboardSkills::roll_pass() {

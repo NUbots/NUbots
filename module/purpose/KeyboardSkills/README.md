@@ -2,7 +2,7 @@
 
 ## Description
 
-Plays one K1 from the keyboard with the mjlab policies that `skill::RLSkills` runs: the walk and the six ball skills
+Plays one K1 from the keyboard with the mjlab policies that `skill::Walk` and `skill::RLSkills` run: the walk and the six ball skills
 (receive, dribble, ground kick, air shot, directional first touch, first-time pass). It is the NUbots counterpart of
 NUSim's `./b skills`, but runs the policies on the NUbots side, over DDS, with NUbots' own ball observation.
 
@@ -29,9 +29,8 @@ Ball commands are in the robot's yaw frame (x forward, y left). `skill::RLSkills
 ## Usage
 
 Run `nusim/keyboardskills` against NUSim (`./b run sim/soccer` there), or `keyboardskills` on the robot. On the robot
-`p` and `b` do nothing, as only NUSim listens for ball commands, and the ball observation comes from vision
-(`skill::RLSkills`' `config/bin/keyboardskills/BallSkills.yaml`). The ball skills have not run on a real robot before. With `interactive: false` and a `script` in
-`KeyboardSkills.yaml` it plays the scripted keys with no terminal, printing the log.
+`p` and `b` do nothing, as only NUSim listens for ball commands, and the ball observation comes from vision.
+The ball skills have not run on a real robot before. With `interactive: false` and a `script` in `KeyboardSkills.yaml` it plays the scripted keys with no terminal, printing the log.
 
 ## Consumes
 
@@ -39,7 +38,7 @@ Nothing; the keys and the script drive it.
 
 ## Emits
 
-- `message::skill::Walk` Task, or `message::skill::BallSkill` Task, never both
+- `message::skill::Walk` and `message::skill::Look` Tasks while walking, or the Task of the chosen ball skill
 - `message::skill::Look` Task while walking
 - `message::strategy::FallRecovery` Task
 - `message::platform::NUSimBallCommand` for `p` and `b`, which `input::NUSimGroundTruth` sends to NUSim
@@ -47,4 +46,4 @@ Nothing; the keys and the script drive it.
 ## Dependencies
 
 - ncurses
-- `skill::RLSkills` for both tasks
+- `skill::Walk` and `skill::RLSkills` for the tasks

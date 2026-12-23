@@ -45,6 +45,7 @@ namespace module::input {
             bool ground_truth = false;
             std::string robot_topic;
             std::string ball_topic;
+            /// @brief Topic NUSim takes ball commands on
             std::string ball_command_topic;
             double world_to_field_yaw = 0.0;
             double timeout            = 0.5;
