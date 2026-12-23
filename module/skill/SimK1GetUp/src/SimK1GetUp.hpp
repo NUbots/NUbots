@@ -35,6 +35,7 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/onnx/ONNXRuntime.hpp"
 
 namespace module::skill {
@@ -46,7 +47,7 @@ namespace module::skill {
     /// the policy owns the head.
     class SimK1GetUp : public ::extension::behaviour::BehaviourReactor {
     public:
-        static constexpr std::size_t JOINT_COUNT = 22;  // SDK JointIndexK1 serial order
+        static constexpr std::size_t JOINT_COUNT = utility::actuation::k1::JOINT_COUNT;
         static constexpr std::size_t OBS_DIM     = 72;  // gyro+gravity+q+dq+last_action
 
         explicit SimK1GetUp(std::unique_ptr<NUClear::Environment> environment);

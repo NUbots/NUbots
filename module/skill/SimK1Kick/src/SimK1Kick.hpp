@@ -37,6 +37,7 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/onnx/ONNXRuntime.hpp"
 
 namespace module::skill {
@@ -55,7 +56,7 @@ namespace module::skill {
     /// (the task acts as a trigger); the sweep side is chosen from the ball's lateral offset.
     class SimK1Kick : public ::extension::behaviour::BehaviourReactor {
     public:
-        static constexpr std::size_t JOINT_COUNT = 22;  // SDK JointIndexK1 serial order
+        static constexpr std::size_t JOINT_COUNT = utility::actuation::k1::JOINT_COUNT;
         static constexpr std::size_t OBS_DIM     = 80;  // gyro+grav+kick_dir+ball+phase+q+dq+last_action
 
         explicit SimK1Kick(std::unique_ptr<NUClear::Environment> environment);

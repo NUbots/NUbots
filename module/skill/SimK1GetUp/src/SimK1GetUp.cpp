@@ -203,7 +203,7 @@ namespace module::skill {
                 const bool settled = raw.gyroscope.norm() < cfg.settled_gyro;
                 const bool upright = knees_extended && settled && std::abs(raw.imu_rpy.x()) < cfg.upright_angle
                                      && std::abs(raw.imu_rpy.y()) < cfg.upright_angle;
-                const auto now     = NUClear::clock::now();
+                const auto now = NUClear::clock::now();
                 if (upright && !was_upright) {
                     upright_since = now;
                 }
