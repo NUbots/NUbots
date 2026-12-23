@@ -209,35 +209,38 @@ namespace module::input {
 
         emit(graph("Whistle/consecutive_detections", static_cast<float>(consecutive_detections)));
 
-        if (consecutive_detections >= cfg.confirm_frames) {
-            const auto now        = NUClear::clock::now();
-            const auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_detection).count();
-
-            const auto startup_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - start_time).count();
-            if (elapsed_ms >= cfg.cooldown_ms && startup_ms >= cfg.startup_delay && cfg.use_whistle_detection) {
-                const float confidence = std::min(1.0f, band_ratio / cfg.band_ratio_threshold);
-
-                auto msg        = std::make_unique<Whistle>();
-                msg->time       = now;
-                msg->confidence = confidence;
-                emit(std::move(msg));
-
-                if (log_level <= NUClear::LogLevel::DEBUG) {
-                    emit(graph("Whistle/confidence", confidence));
-                    emit(graph("Whistle/detected", 1.0f));
-                }
-
-                log<INFO>("Whistle detected! confidence=", confidence, "band_ratio=", band_ratio);
-
-                last_detection         = now;
-                consecutive_detections = 0;
-            }
-        }
-        else {
+        // Not enough consecutive frames to confirm a whistle yet
+        if (consecutive_detections < cfg.confirm_frames) {
             if (log_level <= NUClear::LogLevel::DEBUG) {
                 emit(graph("Whistle/confidence", 0.0f));
             }
+            return;
         }
+
+        // Hold off during the startup delay, during the cooldown after the last whistle, or if detection is disabled
+        const auto now        = NUClear::clock::now();
+        const auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_detection).count();
+        const auto startup_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now - start_time).count();
+        if (elapsed_ms < cfg.cooldown_ms || startup_ms < cfg.startup_delay || !cfg.use_whistle_detection) {
+            return;
+        }
+
+        const float confidence = std::min(1.0f, band_ratio / cfg.band_ratio_threshold);
+
+        auto msg        = std::make_unique<Whistle>();
+        msg->time       = now;
+        msg->confidence = confidence;
+        emit(std::move(msg));
+
+        if (log_level <= NUClear::LogLevel::DEBUG) {
+            emit(graph("Whistle/confidence", confidence));
+            emit(graph("Whistle/detected", 1.0f));
+        }
+
+        log<INFO>("Whistle detected! confidence=", confidence, "band_ratio=", band_ratio);
+
+        last_detection         = now;
+        consecutive_detections = 0;
     }
 
 }  // namespace module::input
