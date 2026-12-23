@@ -5,6 +5,24 @@
  *
  * This file is part of the NUbots codebase.
  * See https://github.com/NUbots/NUbots for further info.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 #include "DribbleBench.hpp"
 
@@ -17,7 +35,7 @@
 #include "message/behaviour/state/Stability.hpp"
 #include "message/behaviour/state/WalkState.hpp"
 #include "message/platform/NUSimBallCommand.hpp"
-#include "message/skill/BallSkill.hpp"
+#include "message/skill/BallSkills.hpp"
 #include "message/skill/Look.hpp"
 #include "message/skill/Walk.hpp"
 #include "message/strategy/FallRecovery.hpp"
@@ -31,7 +49,7 @@ namespace module::purpose {
     using message::behaviour::state::Stability;
     using message::behaviour::state::WalkState;
     using message::platform::NUSimBallCommand;
-    using message::skill::BallSkill;
+    using message::skill::Dribble;
     using message::skill::Look;
     using message::skill::Walk;
     using message::strategy::FallRecovery;
@@ -117,7 +135,7 @@ namespace module::purpose {
     }
 
     void DribbleBench::walk(double vx, double wz) {
-        emit<Task>(std::unique_ptr<BallSkill>(nullptr));
+        emit<Task>(std::unique_ptr<Dribble>(nullptr));
         emit<Task>(std::make_unique<Walk>(Eigen::Vector3d(vx, 0.0, wz)), SKILL_PRIORITY);
         // Gaze ahead and down at the pitch, as a walk up to the ball would
         emit<Task>(std::make_unique<Look>(Eigen::Vector3d(std::cos(0.4), 0.0, -std::sin(0.4)), false));
@@ -125,10 +143,7 @@ namespace module::purpose {
 
     void DribbleBench::dribble(const Eigen::Vector2d& command_world) {
         emit<Task>(std::unique_ptr<Walk>(nullptr));
-        auto task      = std::make_unique<BallSkill>();
-        task->type     = BallSkill::Type::DRIBBLE;
-        task->velocity = rot(-robot_yaw, command_world);
-        emit<Task>(std::move(task), SKILL_PRIORITY);
+        emit<Task>(std::make_unique<Dribble>(rot(-robot_yaw, command_world)), SKILL_PRIORITY);
     }
 
     void DribbleBench::place_ball(double distance, double bearing) {
