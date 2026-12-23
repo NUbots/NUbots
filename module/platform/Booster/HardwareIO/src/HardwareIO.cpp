@@ -34,6 +34,8 @@
 
 #include "utility/math/comparison.hpp"
 #include "utility/platform/Booster/channel_factory.hpp"
+#include "utility/platform/Booster/k1_joints.hpp"
+#include "utility/support/yaml_expression.hpp"
 
 namespace module::platform::Booster {
 
@@ -57,7 +59,10 @@ namespace module::platform::Booster {
     using message::booster::FallDownStateType;
     using message::booster::K1Mode;
     using message::booster::VisualKickVer;
+    using message::platform::JointLimits;
     using message::platform::RawSensors;
+    using utility::platform::Booster::k1::JOINT_COUNT;
+    using utility::support::Expression;
 
     /// Internal event used to switch into prep mode once the gait has had time to stop.
     struct EnterPrep {};
@@ -77,6 +82,18 @@ namespace module::platform::Booster {
             this->log_level      = config["log_level"].as<NUClear::LogLevel>();
             cfg.prep_settle_time = std::chrono::duration_cast<NUClear::clock::duration>(
                 std::chrono::duration<double>(config["prep_settle_time"].as<double>()));
+
+            // Everything that commands the joints takes their limits from here
+            const auto lower   = config["joint_limits"]["lower"].as<std::array<double, JOINT_COUNT>>();
+            const auto upper   = config["joint_limits"]["upper"].as<std::array<double, JOINT_COUNT>>();
+            cfg.head_lower     = config["head_limits"]["lower"].as<Expression>();
+            cfg.head_upper     = config["head_limits"]["upper"].as<Expression>();
+            auto limits        = std::make_unique<JointLimits>();
+            limits->lower      = {lower.begin(), lower.end()};
+            limits->upper      = {upper.begin(), upper.end()};
+            limits->head_lower = cfg.head_lower;
+            limits->head_upper = cfg.head_upper;
+            emit(std::move(limits));
         });
 
         on<Startup>().then([this]() {
@@ -169,16 +186,8 @@ namespace module::platform::Booster {
                 return;
             }
 
-            // Clamp to the Booster SDK RotateHead limits (radians):
-            //   pitch: downward positive, range [-0.3, 1.0]
-            //   yaw:   leftward positive, range [-0.785, 0.785]
-            constexpr double MIN_PITCH = -0.3;
-            constexpr double MAX_PITCH = 1.0;
-            constexpr double MIN_YAW   = -0.785;
-            constexpr double MAX_YAW   = 0.785;
-
-            const Eigen::Vector2d rot(utility::math::clamp(MIN_YAW, head.rot.x(), MAX_YAW),
-                                      utility::math::clamp(MIN_PITCH, head.rot.y(), MAX_PITCH));
+            // Keep the head within the range the Booster SDK's RotateHead takes
+            const Eigen::Vector2d rot = head.rot.cwiseMax(cfg.head_lower).cwiseMin(cfg.head_upper);
 
             if (rot.isApprox(last_head_rot)) {
                 return;
@@ -342,6 +351,8 @@ namespace module::platform::Booster {
             case RobotMode::kSoccer: state->mode = K1Mode::SOCCER; break;
             default: log<WARN>("Booster reported an unknown motion mode"); return;
         }
+        // The mode on its own, so that Providers can require one with When
+        emit(std::make_unique<K1Mode>(state->mode));
         emit(std::move(state));
     }
 

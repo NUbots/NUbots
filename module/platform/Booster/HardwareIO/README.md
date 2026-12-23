@@ -27,6 +27,8 @@ This module is built when the subcontroller CMake flag is set to `Booster`. Usin
 - `message::booster::BoosterOdometryTwist` with the twist from the controller's ROS odometry (`rt/odom`).
 - `message::booster::BoosterFallDownState` with the robot's fall state and whether recovery is available.
 - `message::booster::BoosterModeState` with the robot's current motion mode.
+- `message::booster::K1Mode`, the same mode on its own, for Providers to require with `When`.
+- `message::platform::JointLimits` with the joint and head limits in `HardwareIO.yaml`.
 
 ## Dependencies
 

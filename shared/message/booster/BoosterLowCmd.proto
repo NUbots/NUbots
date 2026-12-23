@@ -26,6 +26,8 @@ syntax = "proto3";
 
 package message.booster;
 
+import "google/protobuf/timestamp.proto";
+
 // Low-level joint command forwarded by platform::Booster::HardwareIO to the Booster SDK
 // rt/joint_ctrl topic (LowCmd). Only honoured by the robot in CUSTOM mode. Motors are in
 // the SDK JointIndexK1 serial order (22 entries; the ankle pitch/roll values occupy the
@@ -48,4 +50,7 @@ message BoosterLowCmd {
 
     CmdType           cmd_type  = 1;
     repeated MotorCmd motor_cmd = 2;
+
+    /// When actuation::Servos sent the command. A policy that takes over from another continues from its last command.
+    google.protobuf.Timestamp timestamp = 3;
 }

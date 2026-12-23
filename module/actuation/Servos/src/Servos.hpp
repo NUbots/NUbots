@@ -27,12 +27,28 @@
 #ifndef MODULE_ACTUATION_SERVOS_HPP
 #define MODULE_ACTUATION_SERVOS_HPP
 
+#include <chrono>
 #include <nuclear>
 
 #include "extension/Behaviour.hpp"
 
+#include "message/booster/BoosterLowCmd.hpp"
+
 namespace module::actuation {
     class Servos : public ::extension::behaviour::BehaviourReactor {
+    private:
+        /// @brief Stores configuration values
+        struct Config {
+            /// @brief How often to ask for CUSTOM mode while the robot is not in it
+            NUClear::clock::duration mode_request_period = std::chrono::seconds(1);
+        } cfg;
+
+        /// @brief When CUSTOM mode was last asked for
+        NUClear::clock::time_point last_mode_request{};
+
+        /// @brief Sends a command to the robot, with the time it is sent
+        void send(const message::booster::BoosterLowCmd& command);
+
     public:
         explicit Servos(std::unique_ptr<NUClear::Environment> environment);
     };

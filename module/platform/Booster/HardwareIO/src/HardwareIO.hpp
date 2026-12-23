@@ -55,6 +55,7 @@
 #include "message/booster/BoosterOdometryTwist.hpp"
 #include "message/booster/BoosterVisualKick.hpp"
 #include "message/booster/BoosterWalk.hpp"
+#include "message/platform/JointLimits.hpp"
 #include "message/platform/RawSensors.hpp"
 
 
@@ -66,6 +67,10 @@ namespace module::platform::Booster {
             /// @brief Time to wait after commanding the gait to stop before switching into prep mode,
             /// so the robot comes to a complete stop and does not fall from switching mid-stride
             NUClear::clock::duration prep_settle_time{};
+            /// @brief Lowest head yaw and pitch to ask the SDK for (rad)
+            Eigen::Vector2d head_lower = Eigen::Vector2d::Zero();
+            /// @brief Highest head yaw and pitch to ask the SDK for (rad)
+            Eigen::Vector2d head_upper = Eigen::Vector2d::Zero();
         } cfg;
 
         /// @brief Whether a switch into prep mode is pending (waiting for the gait to stop). Used to

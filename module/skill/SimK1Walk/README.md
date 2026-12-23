@@ -18,7 +18,6 @@ It is the walk used by the `nusim/*` roles.
 ## Emits
 
 - `message::booster::BoosterLowCmd` (22 motors, SDK JointIndexK1 serial order)
-- `message::booster::BoosterMode` (CUSTOM) when the walk task starts
 - `message::behaviour::state::WalkState`
 
 ## Contract

@@ -34,7 +34,6 @@
 #include "message/actuation/Servos.hpp"
 #include "message/behaviour/state/Stability.hpp"
 #include "message/booster/BoosterLowCmd.hpp"
-#include "message/booster/BoosterMode.hpp"
 #include "message/platform/RawSensors.hpp"
 #include "message/skill/GetUp.hpp"
 
@@ -46,8 +45,6 @@ namespace module::skill {
 
     using message::behaviour::state::Stability;
     using message::booster::BoosterLowCmd;
-    using message::booster::BoosterMode;
-    using message::booster::K1Mode;
     using message::platform::RawSensors;
     using GetUpTask = message::skill::GetUp;
 
@@ -118,9 +115,8 @@ namespace module::skill {
         });
 
         on<Start<GetUpTask>>().then([this]() {
-            // Never take the robot into CUSTOM with nothing to stream (see SimK1Walk)
             if (!model_loaded) {
-                log<ERROR>("GetUp task started but no get-up policy is loaded; staying out of CUSTOM mode");
+                log<ERROR>("GetUp task started but no get-up policy is loaded");
                 return;
             }
             log<INFO>("Getting up (policy)...");
@@ -128,9 +124,6 @@ namespace module::skill {
             was_upright = false;
             // Make sure other policy skills yield the low-level channel until we finish
             emit(std::make_unique<Stability>(Stability::FALLEN));
-            auto mode  = std::make_unique<BoosterMode>();
-            mode->mode = K1Mode::CUSTOM;
-            emit(std::move(mode));
         });
 
         // 50 Hz inference loop, matching the training control rate (ctrl_dt = 0.02 s)

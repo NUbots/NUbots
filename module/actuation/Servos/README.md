@@ -12,15 +12,25 @@ controller (e.g. the Booster IO module) consume `BoosterLowCmd`.
 
 Other modules request servo movement by emitting a `message::actuation::Servos` task. The command it carries is
 passed through unchanged, so any joint limiting or smoothing needs to happen before the task is emitted. The
-`Provide` runs at `Priority::HIGH` so commands reach the robot with minimal delay.
+Providers run at `Priority::HIGH` so commands reach the robot with minimal delay.
+
+A skill that drives the servos should declare `Needs<Servos>`, so that it only runs while the Director gives it the
+servos.
+
+The robot only follows these commands in CUSTOM mode, and this module looks after that so that no skill has to. The task
+has two Providers: one for `When` the mode is CUSTOM, and one `Causing` it, which the Director uses otherwise. The second
+asks for CUSTOM mode every `mode_request_period`, and sends the commands as well, as a robot that enters CUSTOM mode with
+none to follow goes limp.
 
 ## Consumes
 
 - `message::actuation::Servos` as a Director task (via `Provide`)
+- `message::booster::K1Mode`, the mode the robot is in
 
 ## Emits
 
 - `message::booster::BoosterLowCmd`
+- `message::booster::BoosterMode` asking for CUSTOM mode
 
 ## Dependencies
 

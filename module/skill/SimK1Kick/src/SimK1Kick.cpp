@@ -36,7 +36,6 @@
 #include "message/actuation/Servos.hpp"
 #include "message/behaviour/state/Stability.hpp"
 #include "message/booster/BoosterLowCmd.hpp"
-#include "message/booster/BoosterMode.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/platform/RawSensors.hpp"
@@ -50,8 +49,6 @@ namespace module::skill {
 
     using message::behaviour::state::Stability;
     using message::booster::BoosterLowCmd;
-    using message::booster::BoosterMode;
-    using message::booster::K1Mode;
     using message::input::Sensors;
     using message::platform::RawSensors;
     using LocalisationBall = message::localisation::Ball;
@@ -142,7 +139,7 @@ namespace module::skill {
 
         on<Start<KickTask>>().then([this]() {
             if (!model_loaded) {
-                log<ERROR>("Kick task started but no kick policy is loaded; staying out of CUSTOM mode");
+                log<ERROR>("Kick task started but no kick policy is loaded");
                 return;
             }
             log<INFO>("Kicking (policy)...");
@@ -152,10 +149,6 @@ namespace module::skill {
             phase        = {0.0, M_PI};
             kick_dir_set = false;
             kick_since   = NUClear::clock::now();
-            // Low-level joint commands are only honoured in CUSTOM mode
-            auto mode  = std::make_unique<BoosterMode>();
-            mode->mode = K1Mode::CUSTOM;
-            emit(std::move(mode));
         });
 
         // 50 Hz inference loop, matching the training control rate (ctrl_dt = 0.02 s)

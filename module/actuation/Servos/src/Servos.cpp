@@ -31,21 +31,46 @@
 
 #include "message/actuation/Servos.hpp"
 #include "message/booster/BoosterLowCmd.hpp"
+#include "message/booster/BoosterMode.hpp"
 
 namespace module::actuation {
 
     using extension::Configuration;
     using message::booster::BoosterLowCmd;
+    using message::booster::BoosterMode;
+    using message::booster::K1Mode;
     using ServosTask = message::actuation::Servos;
 
     Servos::Servos(std::unique_ptr<NUClear::Environment> environment) : BehaviourReactor(std::move(environment)) {
 
         on<Configuration>("Servos.yaml").then([this](const Configuration& config) {
-            log_level = config["log_level"].as<NUClear::LogLevel>();
+            log_level               = config["log_level"].as<NUClear::LogLevel>();
+            cfg.mode_request_period = std::chrono::duration_cast<NUClear::clock::duration>(
+                std::chrono::duration<double>(config["mode_request_period"].as<double>()));
         });
 
-        on<Provide<ServosTask>, Priority::HIGH>().then(
-            [this](const ServosTask& servos) { emit(std::make_unique<BoosterLowCmd>(servos.command)); });
+        // The robot only follows joint commands in CUSTOM mode
+        on<Provide<ServosTask>, When<K1Mode, std::equal_to, K1Mode::CUSTOM>, Priority::HIGH>().then(
+            [this](const ServosTask& servos) { send(servos.command); });
+
+        // In any other mode, or before the mode is known, ask for CUSTOM. The commands are sent too, so that the robot
+        // has one to follow the moment it changes mode: without one it goes limp.
+        on<Provide<ServosTask>, Causing<K1Mode, K1Mode::CUSTOM>, Sync<Servos>, Priority::HIGH>().then(
+            [this](const ServosTask& servos) {
+                send(servos.command);
+
+                const auto now = NUClear::clock::now();
+                if (now - last_mode_request > cfg.mode_request_period) {
+                    last_mode_request = now;
+                    emit(std::make_unique<BoosterMode>(K1Mode::CUSTOM));
+                }
+            });
+    }
+
+    void Servos::send(const BoosterLowCmd& command) {
+        auto stamped       = std::make_unique<BoosterLowCmd>(command);
+        stamped->timestamp = NUClear::clock::now();
+        emit(std::move(stamped));
     }
 
 }  // namespace module::actuation
