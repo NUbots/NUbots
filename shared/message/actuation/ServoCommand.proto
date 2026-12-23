@@ -31,11 +31,15 @@ package message.actuation;
 import "google/protobuf/timestamp.proto";
 
 message ServoState {
-    /// Proportional gain. In proportion to the servo's position error. Gain
-    /// values are in range 0-100.
+    /// Proportional gain (kp) of the servo's position controller, in the platform's units
+    /// (Nm/rad on the Booster K1)
     float gain = 1;
-    /// Used to set the servo on or off. Typically either 0 (off) or 100 (on)
+    /// Used to set the servo on or off. Typically either 0 (off) or 100 (on). An off servo is
+    /// sent with zero gains, so it is passive
     float torque = 2;
+    /// Derivative gain (kd) of the servo's position controller, in the platform's units
+    /// (Nms/rad on the Booster K1)
+    float kd = 3;
 }
 
 message ServoCommand {

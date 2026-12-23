@@ -1,6 +1,6 @@
 // MIT License
 //
-// Copyright (c) 2022 NUbots
+// Copyright (c) 2023 NUbots
 //
 // This file is part of the NUbots codebase.
 // See https://github.com/NUbots/NUbots for further info.
@@ -31,11 +31,7 @@ import "google/protobuf/timestamp.proto";
 import "message/actuation/ServoCommand.proto";
 import "Vector.proto";
 
-/**
- * Head motion information: the direction to look in, the time and the gain and torque for each servo.
- * Provided by module::actuation::Kinematics, which turns it into head joint targets in the way the
- * robot's current K1Mode requires.
- */
+/// Head motion information including look direction, time and gain and torque for each servo
 message HeadIK {
     /// When the command should execute
     google.protobuf.Timestamp time = 1;

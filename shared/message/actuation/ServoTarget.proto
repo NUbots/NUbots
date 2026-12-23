@@ -1,6 +1,6 @@
 // MIT License
 //
-// Copyright (c) 2013 NUbots
+// Copyright (c) 2024 NUbots
 //
 // This file is part of the NUbots codebase.
 // See https://github.com/NUbots/NUbots for further info.
@@ -30,10 +30,6 @@ package message.actuation;
 import "google/protobuf/timestamp.proto";
 
 /**
- * A single servo's target, emitted by module::actuation::Servos for the platform module.
- * The Booster HardwareIO keeps the latest target for each servo and streams them all to the
- * robot as one low-level command while the robot is in CUSTOM mode.
- *
  * @author Trent Houliston
  */
 message ServoTarget {
