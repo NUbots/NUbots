@@ -28,7 +28,8 @@ nuclear_role(
   # Director
   extension::Director
   # Servos
-  actuation::Servos # Director-arbitrated sink for the K1 low-level channel
+  actuation::Servos
+  actuation::Kinematics
   # Skills
   skill::Walk # ONNX walk policy
   skill::RLSkills # ONNX ball-skill policies

@@ -2,13 +2,14 @@
 
 ## Description
 
-Reads the ground truth pose of the robot and the ball published by **NUSim** over DDS and, while `ground_truth` is
+Reads the ground truth pose of the robot and the ball published by **NUSim** over DDS (`rt/nusim/gt/robot` and
+`rt/nusim/gt/ball`, `nav_msgs/Odometry` in NUSim's world frame) and, while `ground_truth` is
 enabled, emits `message::localisation::Field` and `message::localisation::Ball` directly from it. This lets behaviour
 be tested in the simulator without vision or localisation in the loop.
 
-It also forwards `message::platform::NUSimBallCommand` to NUSim, to place or roll the ball for repeatable ball-skill
-tests. A command in the robot frame is converted to NUSim's world frame using this robot's ground truth pose when one is
-arriving, as NUSim's own `robot` frame is that of the first robot in the scene.
+It also forwards `message::platform::NUSimBallCommand` to NUSim (`rt/nusim/ball_command`), to place or roll the ball for
+repeatable ball-skill tests. A command in the robot frame is converted to NUSim's world frame using this robot's ground
+truth pose when one is arriving, as NUSim's own `robot` frame is that of the first robot in the scene.
 
 While ground truth is active the module emits `message::localisation::GroundTruthMode` so that the vision-based
 localisation modules (`localisation::FieldLocalisationNLopt` and `localisation::BallLocalisation`) stop emitting their
@@ -26,11 +27,6 @@ Use this module in `roles/nusim/*` only.
 
 - `ground_truth`: whether to use NUSim's ground truth in place of vision and localisation. NUSim's match launcher sets
   this per robot when "Perception: Ground truth" is chosen
-- `robot_topic`: DDS topic for the robot's ground truth pose (`nav_msgs/Odometry` in NUSim's world frame). Only read at
-  startup
-- `ball_topic`: DDS topic for the ball's ground truth position and velocity (`nav_msgs/Odometry` in NUSim's world
-  frame). Only read at startup
-- `ball_command_topic`: DDS topic `NUSimBallCommand` is published on (`nav_msgs/Odometry`). Only read at startup
 - `world_to_field_yaw`: yaw from NUSim's world frame to this robot's field frame {f}, which has our own goal on +x
 - `timeout`: ground truth older than this (in seconds) is treated as missing
 - `warning_period`: how often (in seconds) the missing ground truth warning repeats, and how long after startup ground

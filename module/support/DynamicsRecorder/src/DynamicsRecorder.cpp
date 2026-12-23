@@ -26,23 +26,24 @@
  */
 #include "DynamicsRecorder.hpp"
 
-#include <array>
 #include <cmath>
 #include <sstream>
 
 #include "extension/Configuration.hpp"
 
-#include "message/booster/BoosterLowCmd.hpp"
+#include "message/actuation/ServoTarget.hpp"
 #include "message/input/Sensors.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/input/ServoID.hpp"
 #include "utility/nusim/ground_truth.hpp"
 
 namespace module::support {
 
     using extension::Configuration;
-    using message::booster::BoosterLowCmd;
+    using message::actuation::ServoTargets;
     using message::input::Sensors;
+    using utility::actuation::k1::SDK_ORDER;
     using utility::input::ServoID;
     using utility::nusim::GroundTruthState;
 
@@ -50,14 +51,6 @@ namespace module::support {
         double seconds(NUClear::clock::time_point t) {
             return std::chrono::duration<double>(t.time_since_epoch()).count();
         }
-        // ServoID of each joint, in the Booster JointIndexK1 order the commands use (utility::skill::k1)
-        constexpr std::array<ServoID::Value, 22> SERVO_IDS = {
-            ServoID::HEAD_YAW,      ServoID::HEAD_PITCH,  ServoID::L_SHOULDER_PITCH, ServoID::L_SHOULDER_ROLL,
-            ServoID::L_ELBOW,       ServoID::L_ELBOW_YAW, ServoID::R_SHOULDER_PITCH, ServoID::R_SHOULDER_ROLL,
-            ServoID::R_ELBOW,       ServoID::R_ELBOW_YAW, ServoID::L_HIP_PITCH,      ServoID::L_HIP_ROLL,
-            ServoID::L_HIP_YAW,     ServoID::L_KNEE,      ServoID::L_ANKLE_PITCH,    ServoID::L_ANKLE_ROLL,
-            ServoID::R_HIP_PITCH,   ServoID::R_HIP_ROLL,  ServoID::R_HIP_YAW,        ServoID::R_KNEE,
-            ServoID::R_ANKLE_PITCH, ServoID::R_ANKLE_ROLL};
     }  // namespace
 
     DynamicsRecorder::DynamicsRecorder(std::unique_ptr<NUClear::Environment> environment)
@@ -74,9 +67,11 @@ namespace module::support {
             }
         });
 
-        on<Trigger<BoosterLowCmd>, With<Sensors>, Sync<DynamicsRecorder>>().then(
-            [this](const BoosterLowCmd& cmd, const Sensors& s) {
-                if (cmd.motor_cmd.size() < 22 || truth.size() < 2 || s.servo.size() < ServoID::NUMBER_OF_SERVOS) {
+        // At the rate the policies run
+        on<Every<50, Per<std::chrono::seconds>>, With<ServoTargets>, With<Sensors>, Sync<DynamicsRecorder>>().then(
+            [this](const ServoTargets& sent, const Sensors& s) {
+                if (sent.targets.size() < ServoID::NUMBER_OF_SERVOS || truth.size() < 2
+                    || s.servo.size() < ServoID::NUMBER_OF_SERVOS) {
                     return;
                 }
                 const auto now = NUClear::clock::now();
@@ -102,23 +97,23 @@ namespace module::support {
                 std::ostringstream line;
                 line.precision(5);
                 line << std::fixed << "DYNREC " << seconds(now) << ' ' << seconds(ts) << ' ' << seconds(g.time);
-                for (const auto id : SERVO_IDS) {
+                for (const auto id : SDK_ORDER) {
                     line << ' ' << s.servo[id].present_position;
                 }
-                for (const auto id : SERVO_IDS) {
+                for (const auto id : SDK_ORDER) {
                     line << ' ' << s.servo[id].present_velocity;
                 }
                 for (int k = 0; k < 3; ++k) {
                     line << ' ' << s.gyroscope[k];
                 }
-                for (std::size_t j = 0; j < 22; ++j) {
-                    line << ' ' << cmd.motor_cmd[j].q;
+                for (const auto id : SDK_ORDER) {
+                    line << ' ' << sent.targets[id].position;
                 }
-                for (std::size_t j = 0; j < 22; ++j) {
-                    line << ' ' << cmd.motor_cmd[j].kp;
+                for (const auto id : SDK_ORDER) {
+                    line << ' ' << sent.targets[id].gain;
                 }
-                for (std::size_t j = 0; j < 22; ++j) {
-                    line << ' ' << cmd.motor_cmd[j].kd;
+                for (const auto id : SDK_ORDER) {
+                    line << ' ' << sent.targets[id].kd;
                 }
                 const auto& p = g.Hst.translation();
                 line << ' ' << p.x() << ' ' << p.y() << ' ' << p.z() << ' ' << q.w() << ' ' << q.x() << ' ' << q.y()

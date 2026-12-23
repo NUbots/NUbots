@@ -1,6 +1,6 @@
 // MIT License
 //
-// Copyright (c) 2026 NUbots
+// Copyright (c) 2023 NUbots
 //
 // This file is part of the NUbots codebase.
 // See https://github.com/NUbots/NUbots for further info.
@@ -22,20 +22,21 @@
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
+
 syntax = "proto3";
 
-package message.platform;
+package message.actuation;
 
+import "google/protobuf/timestamp.proto";
+import "message/actuation/ServoCommand.proto";
 import "Vector.proto";
 
-/// The limits of the robot's joints, emitted by the platform's hardware module so that they are configured in one place
-message JointLimits {
-    /// Lowest position of each joint (rad), in the platform's own joint order
-    repeated double lower = 1;
-    /// Highest position of each joint (rad), in the platform's own joint order
-    repeated double upper = 2;
-    /// Lowest head yaw and pitch the look skills may ask for (rad), yaw positive left and pitch positive down
-    vec2 head_lower = 3;
-    /// Highest head yaw and pitch the look skills may ask for (rad)
-    vec2 head_upper = 4;
+/// Head motion information including look direction, time and gain and torque for each servo
+message HeadIK {
+    /// When the command should execute
+    google.protobuf.Timestamp time = 1;
+    /// Vector for the head to look towards (camera to point in torso space)
+    vec3 uPCt = 2;
+    /// Gain and torque of each servo, with the key corresponding to ServoID
+    map<uint32, ServoState> servos = 3;
 }

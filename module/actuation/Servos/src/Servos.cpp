@@ -27,50 +27,173 @@
 
 #include "Servos.hpp"
 
+#include "extension/Behaviour.hpp"
 #include "extension/Configuration.hpp"
 
+#include "message/actuation/Limbs.hpp"
 #include "message/actuation/Servos.hpp"
-#include "message/booster/BoosterLowCmd.hpp"
-#include "message/booster/BoosterMode.hpp"
+
+#include "utility/input/ServoID.hpp"
 
 namespace module::actuation {
 
     using extension::Configuration;
-    using message::booster::BoosterLowCmd;
-    using message::booster::BoosterMode;
-    using message::booster::K1Mode;
-    using ServosTask = message::actuation::Servos;
+    using message::actuation::Arms;
+    using message::actuation::Body;
+    using message::actuation::Head;
+    using message::actuation::HeadPitch;
+    using message::actuation::HeadYaw;
+    using message::actuation::LeftAnklePitch;
+    using message::actuation::LeftAnkleRoll;
+    using message::actuation::LeftArm;
+    using message::actuation::LeftElbow;
+    using message::actuation::LeftElbowYaw;
+    using message::actuation::LeftHipPitch;
+    using message::actuation::LeftHipRoll;
+    using message::actuation::LeftHipYaw;
+    using message::actuation::LeftKnee;
+    using message::actuation::LeftLeg;
+    using message::actuation::LeftShoulderPitch;
+    using message::actuation::LeftShoulderRoll;
+    using message::actuation::Legs;
+    using message::actuation::Limbs;
+    using message::actuation::RightAnklePitch;
+    using message::actuation::RightAnkleRoll;
+    using message::actuation::RightArm;
+    using message::actuation::RightElbow;
+    using message::actuation::RightElbowYaw;
+    using message::actuation::RightHipPitch;
+    using message::actuation::RightHipRoll;
+    using message::actuation::RightHipYaw;
+    using message::actuation::RightKnee;
+    using message::actuation::RightLeg;
+    using message::actuation::RightShoulderPitch;
+    using message::actuation::RightShoulderRoll;
+    using message::actuation::UpperBody;
+    using utility::input::ServoID;
 
     Servos::Servos(std::unique_ptr<NUClear::Environment> environment) : BehaviourReactor(std::move(environment)) {
 
-        on<Configuration, Sync<Servos>>("Servos.yaml").then([this](const Configuration& config) {
-            log_level               = config["log_level"].as<NUClear::LogLevel>();
-            cfg.mode_request_period = std::chrono::duration_cast<NUClear::clock::duration>(
-                std::chrono::duration<double>(config["mode_request_period"].as<double>()));
+        on<Configuration>("Servos.yaml").then([this](const Configuration& cfg) {
+            // Use configuration here from file Servos.yaml
+            this->log_level = cfg["log_level"].as<NUClear::LogLevel>();
         });
 
-        // The robot only follows joint commands in CUSTOM mode
-        on<Provide<ServosTask>, When<K1Mode, std::equal_to, K1Mode::CUSTOM>, Priority::HIGH>().then(
-            [this](const ServosTask& servos) { send(servos.command); });
+        // Create providers for each servo
+        add_servo_provider<RightShoulderPitch, ServoID::R_SHOULDER_PITCH>();
+        add_servo_provider<LeftShoulderPitch, ServoID::L_SHOULDER_PITCH>();
+        add_servo_provider<RightShoulderRoll, ServoID::R_SHOULDER_ROLL>();
+        add_servo_provider<LeftShoulderRoll, ServoID::L_SHOULDER_ROLL>();
+        add_servo_provider<RightElbow, ServoID::R_ELBOW>();
+        add_servo_provider<LeftElbow, ServoID::L_ELBOW>();
+        add_servo_provider<RightElbowYaw, ServoID::R_ELBOW_YAW>();
+        add_servo_provider<LeftElbowYaw, ServoID::L_ELBOW_YAW>();
+        add_servo_provider<RightHipYaw, ServoID::R_HIP_YAW>();
+        add_servo_provider<LeftHipYaw, ServoID::L_HIP_YAW>();
+        add_servo_provider<RightHipRoll, ServoID::R_HIP_ROLL>();
+        add_servo_provider<LeftHipRoll, ServoID::L_HIP_ROLL>();
+        add_servo_provider<RightHipPitch, ServoID::R_HIP_PITCH>();
+        add_servo_provider<LeftHipPitch, ServoID::L_HIP_PITCH>();
+        add_servo_provider<RightKnee, ServoID::R_KNEE>();
+        add_servo_provider<LeftKnee, ServoID::L_KNEE>();
+        add_servo_provider<RightAnklePitch, ServoID::R_ANKLE_PITCH>();
+        add_servo_provider<LeftAnklePitch, ServoID::L_ANKLE_PITCH>();
+        add_servo_provider<RightAnkleRoll, ServoID::R_ANKLE_ROLL>();
+        add_servo_provider<LeftAnkleRoll, ServoID::L_ANKLE_ROLL>();
+        add_servo_provider<HeadYaw, ServoID::HEAD_YAW>();
+        add_servo_provider<HeadPitch, ServoID::HEAD_PITCH>();
 
-        // In any other mode, or before the mode is known, ask for CUSTOM. The commands are sent too, so that the robot
-        // has one to follow the moment it changes mode: without one it goes limp.
-        on<Provide<ServosTask>, Causing<K1Mode, K1Mode::CUSTOM>, Sync<Servos>, Priority::HIGH>().then(
-            [this](const ServosTask& servos) {
-                send(servos.command);
+        // Create providers for each limb and the head
+        add_group_provider<RightLeg,
+                           RightHipYaw,
+                           RightHipRoll,
+                           RightHipPitch,
+                           RightKnee,
+                           RightAnklePitch,
+                           RightAnkleRoll>();
+        add_group_provider<LeftLeg, LeftHipYaw, LeftHipRoll, LeftHipPitch, LeftKnee, LeftAnklePitch, LeftAnkleRoll>();
+        add_group_provider<RightArm, RightShoulderPitch, RightShoulderRoll, RightElbow, RightElbowYaw>();
+        add_group_provider<LeftArm, LeftShoulderPitch, LeftShoulderRoll, LeftElbow, LeftElbowYaw>();
+        add_group_provider<Head, HeadYaw, HeadPitch>();
 
-                const auto now = NUClear::clock::now();
-                if (now - last_mode_request > cfg.mode_request_period) {
-                    last_mode_request = now;
-                    emit(std::make_unique<BoosterMode>(K1Mode::CUSTOM));
-                }
-            });
-    }
-
-    void Servos::send(const BoosterLowCmd& command) {
-        auto stamped       = std::make_unique<BoosterLowCmd>(command);
-        stamped->timestamp = NUClear::clock::now();
-        emit(std::move(stamped));
+        // Create providers for each limb/head grouping
+        add_group_provider<Body,
+                           LeftHipYaw,
+                           LeftHipRoll,
+                           LeftHipPitch,
+                           LeftKnee,
+                           LeftAnklePitch,
+                           LeftAnkleRoll,
+                           RightHipYaw,
+                           RightHipRoll,
+                           RightHipPitch,
+                           RightKnee,
+                           RightAnklePitch,
+                           RightAnkleRoll,
+                           RightShoulderPitch,
+                           RightShoulderRoll,
+                           RightElbow,
+                           RightElbowYaw,
+                           LeftShoulderPitch,
+                           LeftShoulderRoll,
+                           LeftElbow,
+                           LeftElbowYaw,
+                           HeadYaw,
+                           HeadPitch>();
+        add_group_provider<UpperBody,
+                           RightShoulderPitch,
+                           RightShoulderRoll,
+                           RightElbow,
+                           RightElbowYaw,
+                           LeftShoulderPitch,
+                           LeftShoulderRoll,
+                           LeftElbow,
+                           LeftElbowYaw,
+                           HeadYaw,
+                           HeadPitch>();
+        add_group_provider<Limbs,
+                           LeftHipYaw,
+                           LeftHipRoll,
+                           LeftHipPitch,
+                           LeftKnee,
+                           LeftAnklePitch,
+                           LeftAnkleRoll,
+                           RightHipYaw,
+                           RightHipRoll,
+                           RightHipPitch,
+                           RightKnee,
+                           RightAnklePitch,
+                           RightAnkleRoll,
+                           RightShoulderPitch,
+                           RightShoulderRoll,
+                           RightElbow,
+                           RightElbowYaw,
+                           LeftShoulderPitch,
+                           LeftShoulderRoll,
+                           LeftElbow,
+                           LeftElbowYaw>();
+        add_group_provider<Legs,
+                           LeftHipYaw,
+                           LeftHipRoll,
+                           LeftHipPitch,
+                           LeftKnee,
+                           LeftAnklePitch,
+                           LeftAnkleRoll,
+                           RightHipYaw,
+                           RightHipRoll,
+                           RightHipPitch,
+                           RightKnee,
+                           RightAnklePitch,
+                           RightAnkleRoll>();
+        add_group_provider<Arms,
+                           RightShoulderPitch,
+                           RightShoulderRoll,
+                           RightElbow,
+                           RightElbowYaw,
+                           LeftShoulderPitch,
+                           LeftShoulderRoll,
+                           LeftElbow,
+                           LeftElbowYaw>();
     }
 
 }  // namespace module::actuation

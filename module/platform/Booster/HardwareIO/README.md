@@ -19,6 +19,7 @@ This module is built when the subcontroller CMake flag is set to `Booster`. Usin
 - `message::booster::BoosterVisualKick` to trigger a vision-guided kick.
 - `message::booster::BoosterGetUp` to trigger the get-up routine.
 - `message::booster::BoosterMode` to change the robot's motion mode.
+- `message::actuation::ServoTarget` requesting a single servo command be performed when in CUSTOM mode.
 
 ## Emits
 
@@ -26,9 +27,8 @@ This module is built when the subcontroller CMake flag is set to `Booster`. Usin
 - `message::booster::BoosterOdometry` with the SDK's odometry pose.
 - `message::booster::BoosterOdometryTwist` with the twist from the controller's ROS odometry (`rt/odom`).
 - `message::booster::BoosterFallDownState` with the robot's fall state and whether recovery is available.
-- `message::booster::BoosterModeState` with the robot's current motion mode.
-- `message::booster::K1Mode`, the same mode on its own, for Providers to require with `When`.
-- `message::platform::JointLimits` with the joint and head limits in `HardwareIO.yaml`.
+- `message::booster::K1Mode` with the robot's current motion mode.
+- `message::actuation::ServoTargets` with the servo targets last sent to the robot, while it is in CUSTOM mode.
 
 ## Dependencies
 

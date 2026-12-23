@@ -30,6 +30,7 @@
 #include <cmath>
 #include <fmt/format.h>
 
+#include "extension/BoosterTopic.hpp"
 #include "extension/Configuration.hpp"
 
 #include "message/input/Sensors.hpp"
@@ -44,6 +45,7 @@
 namespace module::input {
 
     using booster::robot::ChannelFactory;
+    using extension::BoosterTopic;
     using extension::Configuration;
     using message::input::Sensors;
     using message::localisation::Ball;
@@ -51,6 +53,7 @@ namespace module::input {
     using message::localisation::GroundTruthMode;
     using message::localisation::RobotPoseGroundTruth;
     using message::platform::NUSimBallCommand;
+    using nav_msgs::msg::Odometry;
 
     NUSimGroundTruth::NUSimGroundTruth(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)) {
@@ -63,49 +66,43 @@ namespace module::input {
             cfg.timeout            = config["timeout"].as<double>();
             cfg.warning_period     = config["warning_period"].as<double>();
             cfg.log_probe          = config["log_probe"].as<bool>();
-            // The DDS readers are created once at startup, so the topics only apply then
-            if (robot_channel == nullptr) {
-                cfg.robot_topic        = config["robot_topic"].as<std::string>();
-                cfg.ball_topic         = config["ball_topic"].as<std::string>();
-                cfg.ball_command_topic = config["ball_command_topic"].as<std::string>();
-            }
         });
 
-        on<Startup, Sync<NUSimGroundTruth>>().then("Subscribe to NUSim ground truth", [this] {
-            utility::platform::Booster::ensure_channel_factory();
+        on<BoosterTopic<Odometry>>(ROBOT_TOPIC).then("Robot Ground Truth", [this](const Odometry& odometry) {
+            const auto& p = odometry.pose().pose().position();
+            const auto& q = odometry.pose().pose().orientation();
+            auto sample   = std::make_unique<RobotSample>();
+            sample->time  = NUClear::clock::now();
+            sample->Hst.translation() << p.x(), p.y(), p.z();
+            sample->Hst.linear() = Eigen::Quaterniond(q.w(), q.x(), q.y(), q.z()).normalized().toRotationMatrix();
+            emit(sample);
+        });
+        on<BoosterTopic<Odometry>>(BALL_TOPIC).then("Ball Ground Truth", [this](const Odometry& odometry) {
+            const auto& p = odometry.pose().pose().position();
+            const auto& v = odometry.twist().twist().linear();
+            auto sample   = std::make_unique<BallSample>();
+            sample->time  = NUClear::clock::now();
+            sample->rBSs << p.x(), p.y(), p.z();
+            sample->vBs << v.x(), v.y(), v.z();
+            emit(sample);
+        });
 
-            robot_channel = ChannelFactory::Instance()->CreateRecvChannel<nav_msgs::msg::Odometry>(
-                cfg.robot_topic,
-                [this](const void* msg) {
-                    const auto& odometry = *static_cast<const nav_msgs::msg::Odometry*>(msg);
-                    const auto& p        = odometry.pose().pose().position();
-                    const auto& q        = odometry.pose().pose().orientation();
-                    std::lock_guard<std::mutex> lock(mutex);
-                    Hst.translation() << p.x(), p.y(), p.z();
-                    Hst.linear() = Eigen::Quaterniond(q.w(), q.x(), q.y(), q.z()).normalized().toRotationMatrix();
-                    robot_time   = NUClear::clock::now();
-                });
-            ball_channel = ChannelFactory::Instance()->CreateRecvChannel<nav_msgs::msg::Odometry>(
-                cfg.ball_topic,
-                [this](const void* msg) {
-                    const auto& odometry = *static_cast<const nav_msgs::msg::Odometry*>(msg);
-                    const auto& p        = odometry.pose().pose().position();
-                    const auto& v        = odometry.twist().twist().linear();
-                    std::lock_guard<std::mutex> lock(mutex);
-                    rBSs << p.x(), p.y(), p.z();
-                    vBs << v.x(), v.y(), v.z();
-                    ball_time = NUClear::clock::now();
-                });
-            ball_command_channel =
-                ChannelFactory::Instance()->CreateSendChannel<nav_msgs::msg::Odometry>(cfg.ball_command_topic);
-            log<INFO>("Listening for NUSim ground truth on", cfg.robot_topic, "and", cfg.ball_topic);
+        on<Startup>().then("Open NUSim ball command channel", [this] {
+            utility::platform::Booster::ensure_channel_factory();
+            ball_command_channel = ChannelFactory::Instance()->CreateSendChannel<Odometry>(BALL_COMMAND_TOPIC);
+        });
+
+        on<Shutdown>().then([this] {
+            if (ball_command_channel != nullptr) {
+                ChannelFactory::Instance()->CloseWriter(BALL_COMMAND_TOPIC);
+            }
         });
 
         // Place or roll the ball. A command in the robot frame is turned into the world frame with this robot's
         // ground truth pose when there is one, as NUSim's own "robot" frame is the first robot's, not this one's.
-        on<Trigger<NUSimBallCommand>, Sync<NUSimGroundTruth>>().then(
+        on<Trigger<NUSimBallCommand>, Optional<With<RobotSample>>, Sync<NUSimGroundTruth>>().then(
             "Send NUSim ball command",
-            [this](const NUSimBallCommand& command) {
+            [this](const NUSimBallCommand& command, const std::shared_ptr<const RobotSample>& robot) {
                 if (ball_command_channel == nullptr) {
                     log<WARN>("Ball command before the DDS writer was created, dropped");
                     return;
@@ -113,17 +110,13 @@ namespace module::input {
                 Eigen::Vector3d position = command.position;
                 Eigen::Vector3d velocity = command.velocity;
                 std::string frame        = command.frame == NUSimBallCommand::Frame::WORLD ? "world" : "robot";
-                Eigen::Isometry3d torso;
-                bool robot_fresh = false;
-                {
-                    std::lock_guard<std::mutex> lock(mutex);
-                    torso       = Hst;
-                    robot_fresh = NUClear::clock::now() - robot_time < std::chrono::duration<double>(cfg.timeout);
-                }
+                const bool robot_fresh =
+                    robot != nullptr
+                    && NUClear::clock::now() - robot->time < std::chrono::duration<double>(cfg.timeout);
                 if (frame == "robot" && robot_fresh) {
-                    const double yaw = std::atan2(torso(1, 0), torso(0, 0));
+                    const double yaw = std::atan2(robot->Hst(1, 0), robot->Hst(0, 0));
                     const Eigen::Matrix3d Rsr(Eigen::AngleAxisd(yaw, Eigen::Vector3d::UnitZ()));
-                    const Eigen::Vector3d rRSs(torso.translation().x(), torso.translation().y(), 0.0);
+                    const Eigen::Vector3d rRSs(robot->Hst.translation().x(), robot->Hst.translation().y(), 0.0);
                     const double z = position.z();
                     position       = Rsr * Eigen::Vector3d(position.x(), position.y(), 0.0) + rRSs;
                     position.z()   = z;  // a negative z still rests it on the floor
@@ -131,7 +124,7 @@ namespace module::input {
                     frame          = "world";
                 }
 
-                nav_msgs::msg::Odometry msg;
+                Odometry msg;
                 msg.header().frame_id(frame);
                 msg.child_frame_id(command.rolling ? "rolling" : "");
                 msg.pose().pose().position().x(position.x());
@@ -142,7 +135,7 @@ namespace module::input {
                 msg.twist().twist().linear().y(velocity.y());
                 msg.twist().twist().linear().z(velocity.z());
                 if (!ball_command_channel->Write(&msg)) {
-                    log<WARN>("Failed to send the ball command on", cfg.ball_command_topic);
+                    log<WARN>("Failed to send the ball command on", BALL_COMMAND_TOPIC);
                     return;
                 }
                 log<INFO>("Ball command (",
@@ -153,35 +146,29 @@ namespace module::input {
                           velocity.transpose());
             });
 
-        on<Shutdown>().then([this] {
-            if (robot_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader(cfg.robot_topic);
-                ChannelFactory::Instance()->CloseReader(cfg.ball_topic);
-                ChannelFactory::Instance()->CloseWriter(cfg.ball_command_topic);
-            }
-        });
+        on<Every<50, Per<std::chrono::seconds>>,
+           With<Sensors>,
+           Optional<With<RobotSample>>,
+           Optional<With<BallSample>>,
+           Sync<NUSimGroundTruth>,
+           Single>()
+            .then([this](const Sensors& sensors,
+                         const std::shared_ptr<const RobotSample>& robot,
+                         const std::shared_ptr<const BallSample>& ball_sample) {
+                // A missing sample counts as one received at the epoch, so it is never fresh
+                const RobotSample robot_now                     = robot != nullptr ? *robot : RobotSample{};
+                const BallSample ball_now                       = ball_sample != nullptr ? *ball_sample : BallSample{};
+                const Eigen::Isometry3d& torso                  = robot_now.Hst;
+                const Eigen::Vector3d& ball_position            = ball_now.rBSs;
+                const Eigen::Vector3d& ball_velocity            = ball_now.vBs;
+                const NUClear::clock::time_point robot_received = robot_now.time;
+                const NUClear::clock::time_point ball_received  = ball_now.time;
 
-        on<Every<50, Per<std::chrono::seconds>>, With<Sensors>, Sync<NUSimGroundTruth>, Single>().then(
-            [this](const Sensors& sensors) {
-                Eigen::Isometry3d torso;
-                Eigen::Vector3d ball_position;
-                Eigen::Vector3d ball_velocity;
-                NUClear::clock::time_point robot_received;
-                NUClear::clock::time_point ball_received;
-                bool robot_fresh = false;
-                bool ball_fresh  = false;
-                {
-                    const auto now     = NUClear::clock::now();
-                    const auto timeout = std::chrono::duration<double>(cfg.timeout);
-                    std::lock_guard<std::mutex> lock(mutex);
-                    torso          = Hst;
-                    ball_position  = rBSs;
-                    ball_velocity  = vBs;
-                    robot_received = robot_time;
-                    ball_received  = ball_time;
-                    robot_fresh    = now - robot_received < timeout;
-                    ball_fresh     = now - ball_received < timeout;
-                }
+                const auto now         = NUClear::clock::now();
+                const auto timeout     = std::chrono::duration<double>(cfg.timeout);
+                const bool robot_fresh = now - robot_received < timeout;
+                const bool ball_fresh  = now - ball_received < timeout;
+
                 // True robot and ball for benchmarks, simulator world frame
                 if (robot_fresh && ball_fresh) {
                     auto state  = std::make_unique<utility::nusim::GroundTruthState>();
@@ -191,25 +178,23 @@ namespace module::input {
                     state->time = NUClear::clock::now();
                     emit(state);
                 }
-                if (cfg.log_probe && robot_fresh && ball_fresh) {
-                    if (probe_tick++ % 5 == 0) {
-                        const Eigen::Vector3d rel = torso.linear().transpose() * (ball_position - torso.translation());
-                        log<INFO>(
-                            fmt::format("GTPROBE robot=({:.3f},{:.3f},{:.3f}) ball=({:.3f},{:.3f}) "
-                                        "ball_in_robot=({:.3f},{:.3f})",
-                                        torso.translation().x(),
-                                        torso.translation().y(),
-                                        torso.translation().z(),
-                                        ball_position.x(),
-                                        ball_position.y(),
-                                        rel.x(),
-                                        rel.y()));
-                    }
+                if (cfg.log_probe && robot_fresh && ball_fresh && probe_tick++ % 5 == 0) {
+                    const Eigen::Vector3d rel = torso.linear().transpose() * (ball_position - torso.translation());
+                    log<INFO>(
+                        fmt::format("GTPROBE robot=({:.3f},{:.3f},{:.3f}) ball=({:.3f},{:.3f}) "
+                                    "ball_in_robot=({:.3f},{:.3f})",
+                                    torso.translation().x(),
+                                    torso.translation().y(),
+                                    torso.translation().z(),
+                                    ball_position.x(),
+                                    ball_position.y(),
+                                    rel.x(),
+                                    rel.y()));
                 }
 
                 if (cfg.ground_truth) {
                     check_feed(robot_feed,
-                               cfg.robot_topic,
+                               ROBOT_TOPIC,
                                robot_received,
                                robot_fresh,
                                "vision and localisation are being used instead");
@@ -222,7 +207,7 @@ namespace module::input {
                 }
 
                 // The localisation modules are standing down, so nothing else will provide a ball
-                check_feed(ball_feed, cfg.ball_topic, ball_received, ball_fresh, "no Ball is being emitted");
+                check_feed(ball_feed, BALL_TOPIC, ball_received, ball_fresh, "no Ball is being emitted");
 
                 // NUSim world {s} -> field {f}: a yaw about the centre mark
                 Eigen::Isometry3d Hfs = Eigen::Isometry3d::Identity();
