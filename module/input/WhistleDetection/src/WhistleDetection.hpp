@@ -38,64 +38,59 @@ namespace module::input {
 
     class WhistleDetection : public NUClear::Reactor {
     private:
+        /// @brief Stores configuration values
         struct Config {
-            /// ALSA device name
+            /// @brief ALSA device name
             std::string device = "";
-            /// Capture sample rate in Hz
+            /// @brief Capture sample rate in Hz
             unsigned int sample_rate = 0;
-            /// FFT window size (must be a power of two)
+            /// @brief FFT window size (must be a power of two)
             int fft_size = 0;
-            /// Lower bound of the whistle frequency band in Hz
+            /// @brief Lower bound of the whistle frequency band in Hz
             float freq_min = 0.0;
-            /// Upper bound of the whistle frequency band in Hz
+            /// @brief Upper bound of the whistle frequency band in Hz
             float freq_max = 0.0;
-            /// Fraction of total spectral power that must lie in the whistle band
+            /// @brief Fraction of total spectral power that must lie in the whistle band
             float band_ratio_threshold = 0.0;
-            /// Minimum total energy threshold
+            /// @brief Minimum total energy threshold
             float min_total_energy_threshold = 1e-10f;
-            /// Minimum absolute in-band power (filters near-silence)
+            /// @brief Minimum absolute in-band power (filters near-silence)
             float min_band_energy = 0.0;
-            /// Number of consecutive FFT frames above threshold required to confirm a whistle
+            /// @brief Number of consecutive FFT frames above threshold required to confirm a whistle
             int confirm_frames = 0;
-            /// Minimum time between consecutive whistle events in milliseconds
+            /// @brief Minimum time between consecutive whistle events in milliseconds
             int cooldown_ms = 0;
-            /// Milliseconds to suppress detections after startup (avoids triggering on boot beep)
+            /// @brief Milliseconds to suppress detections after startup (avoids triggering on boot beep)
             int startup_delay = 0;
-            /// Whether to use whistle detection or not
+            /// @brief Whether to use whistle detection or not
             bool use_whistle_detection = false;
         } cfg;
 
         /// @brief Microphone capture stream, null if the device could not be opened
-        std::unique_ptr<utility::audio::CaptureStream> capture;
+        std::unique_ptr<utility::audio::CaptureStream> capture = nullptr;
 
-        /// Rolling audio sample buffer used to accumulate frames for FFT
-        std::vector<float> sample_buffer{};
+        /// @brief Rolling audio sample buffer used to accumulate frames for FFT
+        std::vector<float> sample_buffer;
 
-        /// Number of consecutive FFT frames that have exceeded the detection threshold
+        /// @brief Number of consecutive FFT frames that have exceeded the detection threshold
         int consecutive_detections{0};
 
-        /// Time of the last emitted Whistle event (used for cooldown)
-        NUClear::clock::time_point last_detection{};
+        /// @brief Time of the last emitted Whistle event (used for cooldown)
+        NUClear::clock::time_point last_detection;
 
-        /// Time the module was configured (used to suppress detections during startup)
-        NUClear::clock::time_point start_time{};
+        /// @brief Time the module was configured (used to suppress detections during startup)
+        NUClear::clock::time_point start_time;
 
-        /// Handle for the periodic audio-read reaction (allows disabling during reconfiguration)
+        /// @brief Handle for the periodic audio-read reaction
         ReactionHandle audio_handle{};
 
-        /**
-         * @brief Runs the FFT-based whistle detection pipeline on one window of audio samples.
-         *        Applies a Hanning window, computes the power spectrum, calculates the in-band
-         *        energy ratio, and emits a Whistle message when the detection criteria are met.
-         * @param samples One full FFT window of normalised float samples (size must equal cfg.fft_size).
-         */
+        /// @brief Run whistle detection on one window of audio: apply a Hann window, compute the power spectrum, and
+        /// emit a Whistle message when enough consecutive windows have enough power in the whistle band
+        /// @param samples one full FFT window of normalised samples, cfg.fft_size long
         void process_frame(const std::vector<float>& samples);
 
     public:
-        /**
-         * @brief Called by the powerplant to build and setup the WhistleDetection reactor.
-         * @param environment The NUClear environment provided by the powerplant.
-         */
+        /// @brief Called by the powerplant to build and setup the WhistleDetection reactor.
         explicit WhistleDetection(std::unique_ptr<NUClear::Environment> environment);
     };
 
