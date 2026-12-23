@@ -2,7 +2,8 @@
 
 ## Description
 
-See the Director NUbook page for details on how to use the Director in modules.
+See [Director in NUbook](https://nubook.nubots.net/system/foundations/director/) for the behaviour model.
+The [Director engineering guide](../../../.agents/skills/nuclear-director/SKILL.md) links each decision to local tests.
 
 This module triggers on `BehaviourTasks` from the Behaviour extension and turns them into a `DirectorTask` TaskPack for the `run_task_pack` function. This function:
 
@@ -23,7 +24,7 @@ The easiest way to use the Director in a module is to generate the module using 
 ./b module generate <module_name> --director
 ```
 
-Check the Director NUbook page for information on functionality.
+This sets up a BehaviourReactor and configuration callback. Add the provider and its tests for your task.
 
 ## Dependencies
 
