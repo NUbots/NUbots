@@ -39,17 +39,13 @@ namespace module::actuation {
 
     using extension::Configuration;
     using message::actuation::Arms;
-    using message::actuation::ArmsSequence;
     using message::actuation::Body;
-    using message::actuation::BodySequence;
     using message::actuation::Head;
     using message::actuation::HeadPitch;
-    using message::actuation::HeadSequence;
     using message::actuation::HeadYaw;
     using message::actuation::LeftAnklePitch;
     using message::actuation::LeftAnkleRoll;
     using message::actuation::LeftArm;
-    using message::actuation::LeftArmSequence;
     using message::actuation::LeftElbow;
     using message::actuation::LeftElbowYaw;
     using message::actuation::LeftHipPitch;
@@ -57,17 +53,13 @@ namespace module::actuation {
     using message::actuation::LeftHipYaw;
     using message::actuation::LeftKnee;
     using message::actuation::LeftLeg;
-    using message::actuation::LeftLegSequence;
     using message::actuation::LeftShoulderPitch;
     using message::actuation::LeftShoulderRoll;
     using message::actuation::Legs;
-    using message::actuation::LegsSequence;
     using message::actuation::Limbs;
-    using message::actuation::LimbsSequence;
     using message::actuation::RightAnklePitch;
     using message::actuation::RightAnkleRoll;
     using message::actuation::RightArm;
-    using message::actuation::RightArmSequence;
     using message::actuation::RightElbow;
     using message::actuation::RightElbowYaw;
     using message::actuation::RightHipPitch;
@@ -75,11 +67,9 @@ namespace module::actuation {
     using message::actuation::RightHipYaw;
     using message::actuation::RightKnee;
     using message::actuation::RightLeg;
-    using message::actuation::RightLegSequence;
     using message::actuation::RightShoulderPitch;
     using message::actuation::RightShoulderRoll;
     using message::actuation::UpperBody;
-    using message::actuation::UpperBodySequence;
     using utility::input::ServoID;
 
     Servos::Servos(std::unique_ptr<NUClear::Environment> environment) : BehaviourReactor(std::move(environment)) {
@@ -204,18 +194,6 @@ namespace module::actuation {
                            LeftShoulderRoll,
                            LeftElbow,
                            LeftElbowYaw>();
-
-        // Sequences of servos
-        add_sequence_provider<BodySequence, Body>();
-        add_sequence_provider<UpperBodySequence, UpperBody>();
-        add_sequence_provider<LimbsSequence, Limbs>();
-        add_sequence_provider<RightLegSequence, RightLeg>();
-        add_sequence_provider<LeftLegSequence, LeftLeg>();
-        add_sequence_provider<LegsSequence, Legs>();
-        add_sequence_provider<RightArmSequence, RightArm>();
-        add_sequence_provider<LeftArmSequence, LeftArm>();
-        add_sequence_provider<ArmsSequence, Arms>();
-        add_sequence_provider<HeadSequence, Head>();
     }
 
 }  // namespace module::actuation

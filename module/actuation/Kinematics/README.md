@@ -17,7 +17,6 @@ Emit a `message::actuation::HeadIK` message as a task.
 
 - `message::actuation::Head` Task requesting the head is moved, containing head servo commands, when in CUSTOM mode.
 - `message::booster::BoosterHeadRot` to rotate the head using the Booster SDK, when not in CUSTOM mode.
-- `Done` when the Head Task is Done.
 
 ## Dependencies
 

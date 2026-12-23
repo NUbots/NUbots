@@ -64,13 +64,7 @@ namespace module::actuation {
 
         /// @brief Calculates head kinematics and makes a task for the Head servos, in CUSTOM mode
         on<Provide<HeadIK>, When<K1Mode, std::equal_to, K1Mode::CUSTOM>, Needs<Head>>().then(
-            [this](const HeadIK& head_ik, const RunReason& run_reason) {
-                // If the head is done moving, then IK is done
-                if (run_reason == RunReason::SUBTASK_DONE) {
-                    emit<Task>(std::make_unique<Done>());
-                    return;
-                }
-
+            [this](const HeadIK& head_ik) {
                 const Eigen::Vector2d angles = head_angles(head_ik.uPCt);
 
                 auto head = std::make_unique<Head>();
