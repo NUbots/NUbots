@@ -50,10 +50,10 @@ namespace module::platform::Booster {
     using booster_interface::msg::Odometer;
     using extension::BoosterTopic;
     using extension::Configuration;
+    using message::actuation::ServoTarget;
     using message::booster::BoosterGetUp;
     using message::booster::BoosterHeadRot;
     using message::booster::BoosterKick;
-    using message::booster::BoosterLowCmd;
     using message::booster::BoosterMode;
     using message::booster::BoosterVisualKick;
     using message::booster::BoosterWalk;
@@ -183,31 +183,37 @@ namespace module::platform::Booster {
             }
         });
 
-        // Low-level joint commands (policy inference output). Only honoured by the robot in
-        // CUSTOM mode; forwarded verbatim to rt/joint_ctrl in SDK JointIndexK1 serial order.
-        on<Trigger<BoosterLowCmd>>().then([this](const BoosterLowCmd& cmd) {
-            booster_interface::msg::LowCmd low{};
-            low.cmd_type(cmd.cmd_type == BoosterLowCmd::CmdType::PARALLEL ? booster_interface::msg::PARALLEL
-                                                                          : booster_interface::msg::SERIAL);
-            std::vector<booster_interface::msg::MotorCmd> motors{};
-            motors.reserve(cmd.motor_cmd.size());
+        // Keep the latest target for each servo, to be sent to the robot as one LowCmd
+        on<Trigger<ServoTarget>, Sync<ServoTargets>>().then("Servo Target", [this](const ServoTarget& target) {
+            if (target.id >= utility::input::ServoID::NUMBER_OF_SERVOS) {
+                log<WARN>("Ignoring a ServoTarget for unknown servo id", target.id);
+                return;
+            }
+            // Move to the target from the position last sent, reaching it at the target's time. With no time in the
+            // future, or nothing sent yet, go straight to the target.
+            const auto now         = NUClear::clock::now();
+            const auto& sent       = servo_targets.sent_positions[target.id];
+            const bool interpolate = target.time > now && sent.has_value();
+            servo_targets.targets[target.id] =
+                ServoMove{target, interpolate ? *sent : target.position, interpolate ? now : target.time};
+        });
 
-            // Populate a Booster SDK LowCmd from the received BoosterLowCmd
-            for (const auto& mc : cmd.motor_cmd) {
-                booster_interface::msg::MotorCmd motor{};
-                motor.mode(mc.mode);
-                motor.q(mc.q);
-                motor.dq(mc.dq);
-                motor.tau(mc.tau);
-                motor.kp(mc.kp);
-                motor.kd(mc.kd);
-                motor.weight(mc.weight);
-                motors.push_back(motor);
+        // Stream the latest servo targets. The robot holds the last command it received, and follows it at its own
+        // control rate. Only enabled while in CUSTOM mode, the only mode in which the robot follows rt/joint_ctrl.
+        send_servo_targets_handle = on<Every<300, Per<std::chrono::seconds>>, Single, Sync<ServoTargets>>()
+                                        .then("Send Servo Targets", [this] { send_servo_targets(); })
+                                        .disable();
+
+        // Stream servo targets only in CUSTOM mode. Clear the targets outside of it so a new CUSTOM session does not
+        // start from old targets.
+        on<Trigger<K1Mode>, Sync<ServoTargets>>().then("Servo Targets Mode", [this](const K1Mode& mode) {
+            if (mode == K1Mode::CUSTOM) {
+                send_servo_targets_handle.enable();
+                return;
             }
-            low.motor_cmd(std::move(motors));
-            if (low_cmd_channel == nullptr || !low_cmd_channel->Write(&low)) {
-                log<WARN>("Failed to write LowCmd to rt/joint_ctrl");
-            }
+            send_servo_targets_handle.disable();
+            servo_targets.targets.fill(std::nullopt);
+            servo_targets.sent_positions.fill(std::nullopt);
         });
 
         on<Trigger<BoosterKick>>().then([this](const BoosterKick& kick) {
@@ -289,7 +295,7 @@ namespace module::platform::Booster {
             change_mode(RobotMode::kPrepare);
         });
 
-        // Periodically poll the robot for its actual motion mode so the published BoosterModeState
+        // Periodically poll the robot for its actual motion mode so the emitted K1Mode
         // stays correct even if the mode changes outside of a BoosterMode command (or a change is
         // still in progress).
         on<Every<2, Per<std::chrono::seconds>>>().then([this] { publish_current_mode(); });

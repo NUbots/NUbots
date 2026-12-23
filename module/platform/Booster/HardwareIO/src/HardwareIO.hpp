@@ -27,6 +27,7 @@
 #ifndef MODULE_PLATFORM_BOOSTER_HARDWAREIO_HPP
 #define MODULE_PLATFORM_BOOSTER_HARDWAREIO_HPP
 
+#include <array>
 #include <atomic>
 #include <booster/idl/b1/BatteryState.h>
 #include <booster/idl/b1/ButtonEvent.h>
@@ -39,24 +40,26 @@
 #include <booster/robot/b1/b1_loco_client.hpp>
 #include <booster/robot/channel/channel_factory.hpp>
 #include <nuclear>
+#include <optional>
 #include <string>
 
 #include "extension/Behaviour.hpp"
 #include "extension/BoosterTopic.hpp"
 
+#include "message/actuation/ServoTarget.hpp"
 #include "message/booster/BoosterFallDownState.hpp"
 #include "message/booster/BoosterGetUp.hpp"
 #include "message/booster/BoosterHeadRot.hpp"
 #include "message/booster/BoosterKick.hpp"
-#include "message/booster/BoosterLowCmd.hpp"
 #include "message/booster/BoosterMode.hpp"
-#include "message/booster/BoosterModeState.hpp"
 #include "message/booster/BoosterOdometry.hpp"
 #include "message/booster/BoosterOdometryTwist.hpp"
 #include "message/booster/BoosterVisualKick.hpp"
 #include "message/booster/BoosterWalk.hpp"
 #include "message/localisation/Field.hpp"
 #include "message/platform/RawSensors.hpp"
+
+#include "utility/input/ServoID.hpp"
 
 
 namespace module::platform::Booster {
@@ -95,6 +98,26 @@ namespace module::platform::Booster {
         /// @brief The robot's last known motion mode, refreshed whenever we poll the SDK. Used to drop
         /// movement/look commands while the robot is in prep mode (where it must not move).
         booster::robot::RobotMode current_mode = booster::robot::RobotMode::kUnknown;
+
+        /// @brief A servo's target and the move towards it
+        struct ServoMove {
+            /// @brief The target to reach
+            message::actuation::ServoTarget target{};
+            /// @brief The position the move started from
+            float start_position = 0.0f;
+            /// @brief When the move started
+            NUClear::clock::time_point start_time{};
+        };
+        /// @brief The latest target for each servo, indexed by ServoID, sent to the robot in CUSTOM mode
+        struct ServoTargets {
+            std::array<std::optional<ServoMove>, utility::input::ServoID::NUMBER_OF_SERVOS> targets{};
+            /// @brief The position last sent for each servo, indexed by ServoID
+            std::array<std::optional<float>, utility::input::ServoID::NUMBER_OF_SERVOS> sent_positions{};
+        };
+        /// @brief Working copy of the servo targets, only touched by reactions synced on ServoTargets
+        ServoTargets servo_targets{};
+        /// @brief Handle for the reaction that sends the servo targets, enabled only in CUSTOM mode
+        ReactionHandle send_servo_targets_handle{};
 
         /// @brief The last commanded walk velocity, used to avoid requesting the same velocity
         Eigen::Vector3d last_walk_velocity = Eigen::Vector3d::Zero();
@@ -138,9 +161,11 @@ namespace module::platform::Booster {
         /// @param msg The ROS odometry message
         void ros_odometry_handler(const nav_msgs::msg::Odometry& msg);
 
-        /// @brief Query the robot's current motion mode from the SDK
-        /// Used to publish it as a BoosterModeState so that other modules can read the actual mode the robot is in.
+        /// @brief Query the robot's current motion mode from the SDK and emit it as a K1Mode
         void publish_current_mode();
+
+        /// @brief Assemble the latest servo targets into a LowCmd and write it to rt/joint_ctrl
+        void send_servo_targets();
 
         /// @brief Change the robot's motion mode and publish the resulting mode.
         /// @param robot_mode The new robot mode
