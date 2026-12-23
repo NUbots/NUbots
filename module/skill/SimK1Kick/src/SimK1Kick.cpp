@@ -43,6 +43,7 @@
 
 #include "utility/actuation/K1Joints.hpp"
 #include "utility/math/euler.hpp"
+#include "utility/platform/RawSensors.hpp"
 
 namespace module::skill {
 
@@ -54,6 +55,8 @@ namespace module::skill {
     using message::booster::K1Mode;
     using message::input::Sensors;
     using message::platform::RawSensors;
+    using utility::actuation::k1::SDK_ORDER;
+    using utility::platform::get_raw_servo;
     using LocalisationBall = message::localisation::Ball;
     using KickTask         = message::skill::Kick;
 
@@ -166,18 +169,6 @@ namespace module::skill {
                     return;
                 }
 
-                // Servo feedback in JointIndexK1 order (ankles pre-converted to serial)
-                const RawSensors::Servo* servos[JOINT_COUNT] = {
-                    &raw.servo.head_pan,         &raw.servo.head_tilt,       &raw.servo.l_shoulder_pitch,
-                    &raw.servo.l_shoulder_roll,  &raw.servo.l_elbow,         &raw.servo.l_elbow_yaw,
-                    &raw.servo.r_shoulder_pitch, &raw.servo.r_shoulder_roll, &raw.servo.r_elbow,
-                    &raw.servo.r_elbow_yaw,      &raw.servo.l_hip_pitch,     &raw.servo.l_hip_roll,
-                    &raw.servo.l_hip_yaw,        &raw.servo.l_knee,          &raw.servo.l_ankle_pitch,
-                    &raw.servo.l_ankle_roll,     &raw.servo.r_hip_pitch,     &raw.servo.r_hip_roll,
-                    &raw.servo.r_hip_yaw,        &raw.servo.r_knee,          &raw.servo.r_ankle_pitch,
-                    &raw.servo.r_ankle_roll,
-                };
-
                 // --- observation (v5, 80): gyro(3), gravity(3), kick_dir(2), ball_xy(2),
                 //     phase(4), q-default(22), dq(22), last_action(22) ---
                 std::array<float, OBS_DIM> obs{};
@@ -236,10 +227,11 @@ namespace module::skill {
                 obs[idx++] = static_cast<float>(std::sin(phase[1]));
 
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    obs[idx++] = static_cast<float>(servos[j]->present_position - cfg.default_pose[j]);
+                    obs[idx++] =
+                        static_cast<float>(get_raw_servo(SDK_ORDER[j], raw).present_position - cfg.default_pose[j]);
                 }
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    obs[idx++] = servos[j]->present_velocity;
+                    obs[idx++] = get_raw_servo(SDK_ORDER[j], raw).present_velocity;
                 }
                 for (std::size_t k = 0; k < JOINT_COUNT; ++k) {
                     obs[idx++] = last_action[k];
@@ -272,7 +264,7 @@ namespace module::skill {
                 std::array<double, JOINT_COUNT> cmd_q{};
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
                     const double target = cfg.default_pose[j] + cfg.action_scale_joint[j] * last_action[j];
-                    cmd_q[j]            = (1.0 - alpha) * servos[j]->present_position + alpha * target;
+                    cmd_q[j] = (1.0 - alpha) * get_raw_servo(SDK_ORDER[j], raw).present_position + alpha * target;
                 }
                 // --- completion: run the policy for a fixed window then hand back ---
                 const auto now = NUClear::clock::now();

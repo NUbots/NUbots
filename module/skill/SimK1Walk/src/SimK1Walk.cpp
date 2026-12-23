@@ -45,6 +45,7 @@
 #include "utility/math/comparison.hpp"
 #include "utility/math/euler.hpp"
 #include "utility/nusight/NUhelpers.hpp"
+#include "utility/platform/RawSensors.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::skill {
@@ -57,6 +58,8 @@ namespace module::skill {
     using message::booster::BoosterMode;
     using message::booster::K1Mode;
     using message::platform::RawSensors;
+    using utility::actuation::k1::SDK_ORDER;
+    using utility::platform::get_raw_servo;
     using WalkTask = message::skill::Walk;
 
     using utility::math::euler::rpy_intrinsic_to_mat;
@@ -243,30 +246,17 @@ namespace module::skill {
                 obs[idx++] = static_cast<float>(cmd.y());
                 obs[idx++] = static_cast<float>(cmd.z());
 
-                // Servo feedback in JointIndexK1 order (ankles come pre-converted to serial
-                // pitch/roll by the platform)
-                const RawSensors::Servo* servos[JOINT_COUNT] = {
-                    &raw.servo.head_pan,         &raw.servo.head_tilt,       &raw.servo.l_shoulder_pitch,
-                    &raw.servo.l_shoulder_roll,  &raw.servo.l_elbow,         &raw.servo.l_elbow_yaw,
-                    &raw.servo.r_shoulder_pitch, &raw.servo.r_shoulder_roll, &raw.servo.r_elbow,
-                    &raw.servo.r_elbow_yaw,      &raw.servo.l_hip_pitch,     &raw.servo.l_hip_roll,
-                    &raw.servo.l_hip_yaw,        &raw.servo.l_knee,          &raw.servo.l_ankle_pitch,
-                    &raw.servo.l_ankle_roll,     &raw.servo.r_hip_pitch,     &raw.servo.r_hip_roll,
-                    &raw.servo.r_hip_yaw,        &raw.servo.r_knee,          &raw.servo.r_ankle_pitch,
-                    &raw.servo.r_ankle_roll,
-                };
-
                 // [9:31] q - default_pose, [31:53] dq. Head entries are masked to the default
                 // pose / zero velocity: the policy was trained with the head near default, and
                 // real head deflections push the observation out of distribution.
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    const bool head      = utility::actuation::k1::is_head(utility::actuation::k1::SDK_ORDER[j]);
-                    const double rel_pos = servos[j]->present_position - cfg.default_pose[j];
+                    const bool head      = utility::actuation::k1::is_head(SDK_ORDER[j]);
+                    const double rel_pos = get_raw_servo(SDK_ORDER[j], raw).present_position - cfg.default_pose[j];
                     obs[idx++]           = head ? 0.0f : static_cast<float>(rel_pos);
                 }
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    const bool head = utility::actuation::k1::is_head(utility::actuation::k1::SDK_ORDER[j]);
-                    obs[idx++]      = head ? 0.0f : servos[j]->present_velocity;
+                    const bool head = utility::actuation::k1::is_head(SDK_ORDER[j]);
+                    obs[idx++]      = head ? 0.0f : get_raw_servo(SDK_ORDER[j], raw).present_velocity;
                 }
 
                 // [53:75] previous raw network output
@@ -361,9 +351,10 @@ namespace module::skill {
                             cmd_q_stream << ',';
                         }
                         action_stream << last_action[j];
-                        joint_pos_stream << servos[j]->present_position;
-                        joint_pos_rel_stream << (servos[j]->present_position - cfg.default_pose[j]);
-                        joint_vel_stream << servos[j]->present_velocity;
+                        joint_pos_stream << get_raw_servo(SDK_ORDER[j], raw).present_position;
+                        joint_pos_rel_stream
+                            << (get_raw_servo(SDK_ORDER[j], raw).present_position - cfg.default_pose[j]);
+                        joint_vel_stream << get_raw_servo(SDK_ORDER[j], raw).present_velocity;
                         cmd_q_stream << cmd_q[j];
                     }
                     out << " action=[" << action_stream.str() << ']' << " joint_pos=[" << joint_pos_stream.str() << ']'

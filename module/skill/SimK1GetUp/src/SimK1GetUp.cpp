@@ -39,6 +39,7 @@
 
 #include "utility/actuation/K1Joints.hpp"
 #include "utility/math/euler.hpp"
+#include "utility/platform/RawSensors.hpp"
 
 namespace module::skill {
 
@@ -49,6 +50,8 @@ namespace module::skill {
     using message::booster::BoosterMode;
     using message::booster::K1Mode;
     using message::platform::RawSensors;
+    using utility::actuation::k1::SDK_ORDER;
+    using utility::platform::get_raw_servo;
     using GetUpTask = message::skill::GetUp;
 
     using utility::math::euler::rpy_intrinsic_to_mat;
@@ -141,18 +144,6 @@ namespace module::skill {
                     return;
                 }
 
-                // Servo feedback in JointIndexK1 order (ankles pre-converted to serial)
-                const RawSensors::Servo* servos[JOINT_COUNT] = {
-                    &raw.servo.head_pan,         &raw.servo.head_tilt,       &raw.servo.l_shoulder_pitch,
-                    &raw.servo.l_shoulder_roll,  &raw.servo.l_elbow,         &raw.servo.l_elbow_yaw,
-                    &raw.servo.r_shoulder_pitch, &raw.servo.r_shoulder_roll, &raw.servo.r_elbow,
-                    &raw.servo.r_elbow_yaw,      &raw.servo.l_hip_pitch,     &raw.servo.l_hip_roll,
-                    &raw.servo.l_hip_yaw,        &raw.servo.l_knee,          &raw.servo.l_ankle_pitch,
-                    &raw.servo.l_ankle_roll,     &raw.servo.r_hip_pitch,     &raw.servo.r_hip_roll,
-                    &raw.servo.r_hip_yaw,        &raw.servo.r_knee,          &raw.servo.r_ankle_pitch,
-                    &raw.servo.r_ankle_roll,
-                };
-
                 // --- observation: gyro(3), gravity(3), q-default(22), dq(22), last_action(22) ---
                 std::array<float, OBS_DIM> obs{};
                 std::size_t idx = 0;
@@ -169,10 +160,11 @@ namespace module::skill {
                 obs[idx++]                 = static_cast<float>(grav.z());
 
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    obs[idx++] = static_cast<float>(servos[j]->present_position - cfg.default_pose[j]);
+                    obs[idx++] =
+                        static_cast<float>(get_raw_servo(SDK_ORDER[j], raw).present_position - cfg.default_pose[j]);
                 }
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    obs[idx++] = servos[j]->present_velocity;
+                    obs[idx++] = get_raw_servo(SDK_ORDER[j], raw).present_velocity;
                 }
                 for (std::size_t k = 0; k < JOINT_COUNT; ++k) {
                     obs[idx++] = last_action[k];
@@ -188,7 +180,8 @@ namespace module::skill {
                 // --- action -> joint targets: offsets on the CURRENT pose ---
                 std::array<double, JOINT_COUNT> cmd_q{};
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    cmd_q[j] = servos[j]->present_position + cfg.action_scale_joint[j] * last_action[j];
+                    cmd_q[j] =
+                        get_raw_servo(SDK_ORDER[j], raw).present_position + cfg.action_scale_joint[j] * last_action[j];
                 }
                 // --- completion: upright attitude AND knees near extension, sustained ---
                 // Attitude alone fires mid-rise (torso is vertical while still deep in a
