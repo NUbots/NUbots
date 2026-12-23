@@ -21,7 +21,7 @@ This module is configured by `GameController.yaml` and consumes:
 At runtime it:
 
 - Listens for UDP broadcast packets on `receive_port`
-- Accepts only supported packet version `19`
+- Accepts only supported packet version `20`
 - Optionally filters incoming packets by source IP using `udp_filter_address`
 - Tracks the sender address and sends reply packets to that address on `send_port`
 - Sends a reply packet with the robot's fallen state, pose and ball estimate every 2 seconds
