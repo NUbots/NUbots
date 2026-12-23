@@ -29,10 +29,11 @@
 #define MODULES_INPUT_GAMECONTROLLERDATA_HPP
 
 namespace module::input::gamecontroller {
-    constexpr const size_t MAX_NUM_PLAYERS = 20;
-    constexpr const char RECEIVE_HEADER[4] = {'R', 'G', 'm', 'e'};
-    constexpr const char RETURN_HEADER[4]  = {'R', 'G', 'r', 't'};
-    constexpr const size_t RETURN_VERSION  = 4;
+    constexpr const size_t MAX_NUM_PLAYERS              = 20;
+    constexpr const std::array<char, 4> RECEIVE_HEADER = {'R', 'G', 'm', 'e'};
+    constexpr const size_t SUPPORTED_VERSION            = 20;  // GameControllerPacket version we can parse
+    constexpr const std::array<char, 4> RETURN_HEADER  = {'R', 'G', 'r', 't'};
+    constexpr const size_t RETURN_VERSION               = 4;
 
 #pragma pack(push, 1)
     enum class State : uint8_t { INITIAL = 0, READY = 1, SET = 2, PLAYING = 3, FINISHED = 4 };
