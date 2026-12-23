@@ -357,11 +357,6 @@ export class LocalisationController {
   };
 
   @action
-  toggleBoundedBoxVisibility = (model: LocalisationModel) => {
-    model.boundedBoxVisible = !model.boundedBoxVisible;
-  };
-
-  @action
   togglePurposeLabelVisibility = (model: LocalisationModel) => {
     model.purposeLabelVisible = !model.purposeLabelVisible;
   };
