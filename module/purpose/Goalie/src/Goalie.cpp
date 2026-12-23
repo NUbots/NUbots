@@ -267,7 +267,8 @@ namespace module::purpose {
                                                                                         cfg.ball_threshold,
                                                                                         cfg.equidistant_threshold,
                                                                                         global_config.player_id,
-                                                                                        std::vector<unsigned int>{})));
+                                                                                        std::vector<unsigned int>{})),
+                            3);
                         return;
                     }
                     const auto up_spot =
@@ -355,7 +356,7 @@ namespace module::purpose {
                                                                fd.dimensions.field_length)
                     && !teammate_has_ball) {
                     log<DEBUG>("Goalie is taking our goal kick.");
-                    emit<Task>(std::make_unique<Attack>(ball_pos));
+                    emit<Task>(std::make_unique<Attack>(ball_pos), 3);
                     return;
                 }
 

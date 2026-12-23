@@ -147,7 +147,7 @@ TEST_CASE("The last defender stands between the ball and our goal, on the field"
     REQUIRE(far.x() == Approx(4.0));
     REQUIRE(far.y() == Approx(2.0 * 3.0 / 8.0));
     // The ball beside our penalty area: still our goal's side of it, not out past the touchline
-    for (const Vec2 ball : {Vec2(5.0, 4.0), Vec2(6.9, 4.4), Vec2(7.0, -4.4), Vec2(6.5, 0.2), Vec2(7.0, 0.0)}) {
+    for (const Vec2& ball : {Vec2(5.0, 4.0), Vec2(6.9, 4.4), Vec2(7.0, -4.4), Vec2(6.5, 0.2), Vec2(7.0, 0.0)}) {
         const Vec2 p = defend_spot(ball, 3.0, 1.0, m);
         REQUIRE(on_field(p, m));
         REQUIRE((p - Vec2(7.0, 0.0)).norm() <= (ball - Vec2(7.0, 0.0)).norm());

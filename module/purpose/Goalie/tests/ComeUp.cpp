@@ -36,6 +36,7 @@
 #include "extension/Behaviour.hpp"
 #include "extension/FileWatch.hpp"
 
+#include "message/actuation/Limbs.hpp"
 #include "message/input/GameState.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
@@ -52,6 +53,7 @@ namespace {
 
     using ::extension::FileWatch;
     using ::extension::FileWatchRequest;
+    using message::actuation::Head;
     using message::input::GameState;
     using message::input::Sensors;
     using message::localisation::Ball;
@@ -98,10 +100,12 @@ namespace {
                 // In goal is within 1.5 m of the goal line, which is at x = 7 m
                 note(walk.Hfd.translation().x() > FIELD_LENGTH / 2.0 - 1.5 ? "in goal" : "come up");
             });
-            on<Provide<Attack>>().then([] { note("play the ball"); });
+            // The ball skills move the head themselves, so playing the ball has to win it from the looks
+            on<Provide<Attack>, Needs<Head>>().then([] { note("play the ball"); });
             // Asked for along with the walk, which only runs if these can too
-            on<Provide<LookAround>>().then([] {});
-            on<Provide<LookAtBall>>().then([] {});
+            on<Provide<LookAround>>().then([this] { emit<Task>(std::make_unique<Head>()); });
+            on<Provide<LookAtBall>>().then([this] { emit<Task>(std::make_unique<Head>()); });
+            on<Provide<Head>>().then([] {});
 
             // One step each time everything has settled
             on<Idle<>>().then([this] {
