@@ -71,7 +71,8 @@ namespace module::skill {
             double ball_radius = 0.0;
             /// @brief How old a sighting can be for the ball to count as seen
             NUClear::clock::duration max_age{};
-            /// @brief How long after its image a sighting is first used, to make a simulator's ball as late as the robot's
+            /// @brief How long after its image a sighting is first used, to make a simulator's ball as late as the
+            /// robot's
             NUClear::clock::duration sighting_delay{};
             /// @brief The camera the policies were trained with
             ball_skill::Camera camera{};
