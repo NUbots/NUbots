@@ -7,10 +7,9 @@ import { Field } from "@proto/message/localisation/Field";
 import { Robots as LocalisationRobots } from "@proto/message/localisation/Robot";
 import { CompressedImage } from "@proto/message/output/CompressedImage";
 import { WalkToDebug } from "@proto/message/planning/WalkPath";
+import { SupportPosition } from "@proto/message/purpose/Player";
 import { Purpose, SoccerPositionFromEnum } from "@proto/message/purpose/Purpose";
-import { SupportPosition } from "@proto/message/purpose/SupportPosition";
 import { TimeToBall } from "@proto/message/strategy/TimeToBall";
-import { WalkInsideBoundedBox } from "@proto/message/strategy/WalkInsideBoundedBox";
 import { FieldDescription, IFieldDescription } from "@proto/message/support/FieldDescription";
 import { Overview } from "@proto/message/support/nusight/Overview";
 import { FieldIntersections } from "@proto/message/vision/FieldIntersections";
@@ -53,7 +52,6 @@ export class LocalisationNetwork {
     this.network.on(Goals, this.onGoals);
     this.network.on(WalkToDebug, this.onWalkToDebug);
     this.network.on(FieldIntersections, this.onFieldIntersections);
-    this.network.on(WalkInsideBoundedBox, this.WalkInsideBoundedBox);
     this.network.on(Purpose, this.onPurpose);
     this.network.on(SupportPosition, this.onSupportPosition);
     this.network.on(TimeToBall, this.onTimeToBall);
@@ -188,17 +186,6 @@ export class LocalisationNetwork {
     robot.maxAngleError = walkToDebug.maxAngleError;
     robot.velocityTarget = Vector3.from(walkToDebug.velocityTarget);
   };
-
-  @action.bound
-  private WalkInsideBoundedBox(robotModel: RobotModel, boundedBox: WalkInsideBoundedBox) {
-    const robot = LocalisationRobotModel.of(robotModel);
-    robot.boundingBox = {
-      minX: boundedBox.xMin,
-      maxX: boundedBox.xMax,
-      minY: boundedBox.yMin,
-      maxY: boundedBox.yMax,
-    };
-  }
 
   @action.bound
   private onPurpose(robotModel: RobotModel, purpose: Purpose) {
