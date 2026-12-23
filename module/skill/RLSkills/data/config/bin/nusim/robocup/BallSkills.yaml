@@ -1,0 +1,3 @@
+# Take the ball from NUSim's ground truth when the match launcher switches it on, otherwise from vision
+ball:
+  source: ground_truth

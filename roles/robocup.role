@@ -33,15 +33,15 @@ nuclear_role(
   actuation::Servos
   actuation::Kinematics
   # Skills
-  skill::BoosterWalk
-  # skill::KickWalk
-  skill::VisualKick
+  skill::Walk # ONNX walk policy
+  skill::RLSkills # ONNX ball-skill policies: receive, dribble, kick, ...
+  # No skill::KickWalk or skill::VisualKick: strategy::PlayBall kicks with the kick policy
   skill::GetUp
   skill::Look
   # Planners
   planning::PlanWalkPath
   planning::PlanLook
-  planning::PlanKick
+  # planning::PlanKick # KickTo -> Kick: needs a Kick provider in the role (VisualKick); unused with PlayBall
   planning::GetUpPlanner
   # Strategies
   strategy::FallRecovery
@@ -50,6 +50,7 @@ nuclear_role(
   strategy::StrategiseLook
   strategy::WalkToBall
   strategy::FindObject
+  strategy::PlayBall # walk to, receive, dribble, pass and shoot the ball with the ball skills
   # Purposes
   purpose::Soccer
   purpose::FieldPlayer
