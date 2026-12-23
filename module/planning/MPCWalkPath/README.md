@@ -5,8 +5,7 @@
 Plans walk velocity commands to a target pose with model predictive control, as a drop-in for PlanWalkPath's `WalkTo`
 (target pose in, `skill::Walk` velocity out). It is MPC-1 of the walk-mpc prototype: a kinematic MPC, ported with its
 cost function and solver, using PlanWalkPath's velocity limits. It only provides `WalkTo`; PlanWalkPath still provides
-`TurnOnSpot`, `PivotAroundPoint` and `Adjust`, and can be in the same role with its own `WalkTo` turned off
-(`provide_walk_to: false` in `PlanWalkPath.yaml`).
+`TurnOnSpot`, `PivotAroundPoint` and `Adjust`.
 
 Every time `WalkTo` is run (10 Hz under the Director), it solves, in the robot frame, over 25 steps of 0.1 s:
 
@@ -68,8 +67,8 @@ and the fallback has none, so the command is also slowed towards any robot it cl
 
 ## Usage
 
-Include this module in a role with PlanWalkPath's `provide_walk_to` off, and emit a `WalkTo` Task. `nusim/robocup` runs
-it for `strategy::PlayBall`'s approach (and every other walk to a field position).
+Include this module in a role and emit a `WalkTo` Task. If another planner in the role provides `WalkTo` as well, the
+Director uses the one that comes first in the role. `nusim/robocup` has both, with PlanWalkPath first.
 
 ## Consumes
 
