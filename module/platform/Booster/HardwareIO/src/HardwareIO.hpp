@@ -98,20 +98,10 @@ namespace module::platform::Booster {
         /// movement/look commands while the robot is in prep mode (where it must not move).
         booster::robot::RobotMode current_mode = booster::robot::RobotMode::kUnknown;
 
-        /// @brief A servo's target and the move towards it
-        struct ServoMove {
-            /// @brief The target to reach
-            message::actuation::ServoTarget target{};
-            /// @brief The position the move started from
-            float start_position = 0.0f;
-            /// @brief When the move started
-            NUClear::clock::time_point start_time{};
-        };
         /// @brief The latest target for each servo, indexed by ServoID, sent to the robot in CUSTOM mode
         struct ServoTargets {
-            std::array<std::optional<ServoMove>, utility::input::ServoID::NUMBER_OF_SERVOS> targets{};
-            /// @brief The position last sent for each servo, indexed by ServoID
-            std::array<std::optional<float>, utility::input::ServoID::NUMBER_OF_SERVOS> sent_positions{};
+            std::array<std::optional<message::actuation::ServoTarget>, utility::input::ServoID::NUMBER_OF_SERVOS>
+                targets{};
         };
         /// @brief Working copy of the servo targets, only touched by reactions synced on ServoTargets
         ServoTargets servo_targets{};

@@ -183,13 +183,7 @@ namespace module::platform::Booster {
                 log<WARN>("Ignoring a ServoTarget for unknown servo id", target.id);
                 return;
             }
-            // Move to the target from the position last sent, reaching it at the target's time. With no time in the
-            // future, or nothing sent yet, go straight to the target.
-            const auto now         = NUClear::clock::now();
-            const auto& sent       = servo_targets.sent_positions[target.id];
-            const bool interpolate = target.time > now && sent.has_value();
-            servo_targets.targets[target.id] =
-                ServoMove{target, interpolate ? *sent : target.position, interpolate ? now : target.time};
+            servo_targets.targets[target.id] = target;
         });
 
         // Stream the latest servo targets. The robot holds the last command it received, and follows it at its own
@@ -207,7 +201,6 @@ namespace module::platform::Booster {
             }
             send_servo_targets_handle.disable();
             servo_targets.targets.fill(std::nullopt);
-            servo_targets.sent_positions.fill(std::nullopt);
         });
 
         on<Trigger<BoosterKick>>().then([this](const BoosterKick& kick) {

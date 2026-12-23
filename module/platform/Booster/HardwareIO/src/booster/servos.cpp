@@ -25,7 +25,6 @@
  * SOFTWARE.
  */
 #include <booster/robot/b1/b1_api_const.hpp>
-#include <chrono>
 #include <string>
 #include <vector>
 
@@ -47,30 +46,18 @@ namespace module::platform::Booster {
             return;
         }
 
-        const auto now = NUClear::clock::now();
-
         booster_interface::msg::LowCmd low{};
         low.cmd_type(booster_interface::msg::SERIAL);
         std::vector<booster_interface::msg::MotorCmd> motors(SDK_ORDER.size());
         for (size_t joint = 0; joint < SDK_ORDER.size(); ++joint) {
             const ServoID::Value id = SDK_ORDER[joint];
-            const auto& move        = *servo_targets.targets[id];
-            const auto& target      = move.target;
-
-            // Interpolate from the start of the movement to the target
-            float position = target.position;
-            if (move.start_time < now && now < target.time) {
-                const double progress = std::chrono::duration<double>(now - move.start_time).count()
-                                        / std::chrono::duration<double>(target.time - move.start_time).count();
-                position = move.start_position + static_cast<float>(progress) * (target.position - move.start_position);
-            }
-            servo_targets.sent_positions[id] = position;
+            const auto& target      = *servo_targets.targets[id];
 
             // A servo with its torque off has no position control
             const bool enabled = target.torque > 0.0f;
             auto& motor        = motors[joint];
             motor.mode(1);
-            motor.q(position);
+            motor.q(target.position);
             motor.dq(0.0f);
             motor.tau(0.0f);
             motor.kp(enabled ? target.gain : 0.0f);
