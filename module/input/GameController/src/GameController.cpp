@@ -102,10 +102,7 @@ namespace module::input {
 
                                       // Apply filtering of packets if udp_filter_address is set in config
                                       if (!udp_filter_address.empty() && remote_addr != udp_filter_address) {
-                                          if (std::find(ignored_ip_addresses.begin(),
-                                                        ignored_ip_addresses.end(),
-                                                        remote_addr)
-                                              == ignored_ip_addresses.end()) {
+                                          if (!ignored_ip_addresses.contains(remote_addr)) {
                                               ignored_ip_addresses.insert(remote_addr);
                                               log<INFO>("Ignoring UDP packet from",
                                                         remote_addr,
@@ -123,9 +120,9 @@ namespace module::input {
 
                                       // Get our packet contents
                                       const GameControllerPacket& new_packet =
-                                          *reinterpret_cast<const GameControllerPacket*>(p.payload.data());
+                                          *reinterpret_cast<const GameControllerPacket*>(udp_packet.payload.data());
 
-                                      if (new_packet.version == SUPPORTED_VERSION) {
+                                      if (new_packet.version == gamecontroller::SUPPORTED_VERSION) {
                                           try {
                                               process(game_state, packet, new_packet);
                                           }
