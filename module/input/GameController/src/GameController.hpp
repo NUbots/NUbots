@@ -121,9 +121,6 @@ namespace module::input {
                      const gamecontroller::GameControllerPacket& old_packet,
                      const gamecontroller::GameControllerPacket& new_packet);
 
-        /// @brief Sends a reply packet to the GameController
-        void send_reply_message();
-
         /// @brief Returns the team from the packet that matches our team ID
         [[nodiscard]] const gamecontroller::Team& get_own_team(const gamecontroller::GameControllerPacket& state) const;
 

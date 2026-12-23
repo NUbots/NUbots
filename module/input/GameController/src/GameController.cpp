@@ -138,77 +138,65 @@ namespace module::input {
                       reset_state();
                   });
 
-        on<Every<2, Per<std::chrono::seconds>>>().then("GameController Reply", [this] { send_reply_message(); });
+        on<Every<2, Per<std::chrono::seconds>>,
+           Optional<With<Sensors>>,
+           Optional<With<Field>>,
+           Optional<With<Ball>>,
+           Optional<With<Stability>>>()
+            .then("GameController Reply",
+                  [this](const std::shared_ptr<const Sensors>& sensors,
+                         const std::shared_ptr<const Field>& field,
+                         const std::shared_ptr<const Ball>& ball,
+                         const std::shared_ptr<const Stability>& stability) {
+                      auto packet     = std::make_unique<GameControllerReplyPacket>();
+                      packet->header  = gamecontroller::RETURN_HEADER;
+                      packet->version = gamecontroller::RETURN_VERSION;
+                      packet->team    = TEAM_ID;
+                      packet->player  = PLAYER_ID;
 
-        on<Trigger<Sensors>>().then([this](const Sensors& sensors) {
-            latest_Htw   = Eigen::Isometry3d(sensors.Htw);
-            have_sensors = true;
-        });
+                      // 1 = fallen, 0 = upright; drawn as lying down / standing in the visualiser
+                      packet->fallen = stability != nullptr && *stability <= Stability::FALLING ? 1 : 0;
 
-        on<Trigger<Field>>().then([this](const Field& field) {
-            latest_Hfw = Eigen::Isometry3d(field.Hfw);
-            have_field = true;
-        });
+                      if (sensors != nullptr && field != nullptr) {
+                          // Robot's torso pose in field space
+                          const Eigen::Isometry3d Hft =
+                              Eigen::Isometry3d(field->Hfw) * Eigen::Isometry3d(sensors->Htw).inverse();
+                          const Eigen::Vector3d rTFf = Hft.translation();
+                          const double yaw           = mat_to_rpy_intrinsic(Hft.rotation()).z();
 
-        on<Trigger<Ball>>().then([this](const Ball& ball) {
-            latest_rBWw      = ball.rBWw;
-            latest_ball_time = ball.time_of_measurement;
-            have_ball        = true;
-        });
+                          // GameController convention: 0,0 is the centre of the field and +ve x-axis points towards the
+                          // goal we are attempting to score on. This is our internal field frame rotated 180 degrees
+                          // about the centre, so negate x and y and rotate the yaw by pi. Convert metres to the
+                          // millimetres GameController expects.
+                          packet->pose[0] = static_cast<float>(-rTFf.x() * 1000.0);
+                          packet->pose[1] = static_cast<float>(-rTFf.y() * 1000.0);
+                          packet->pose[2] = static_cast<float>(normalise_angle(yaw + M_PI));
+                      }
+                      else {
+                          packet->pose[0] = 0.0f;
+                          packet->pose[1] = 0.0f;
+                          packet->pose[2] = 0.0f;
+                      }
 
-        on<Trigger<Stability>>().then(
-            [this](const Stability& stability) { is_fallen = stability <= Stability::FALLING; });
-    }
+                      if (ball != nullptr && sensors != nullptr) {
+                          // Ball position relative to the robot in millimetres: +x forward, +y to the robot's left
+                          const Eigen::Vector3d rBTt = Eigen::Isometry3d(sensors->Htw) * ball->rBWw;
+                          packet->ball_age =
+                              std::chrono::duration<float>(NUClear::clock::now() - ball->time_of_measurement).count();
+                          packet->ball[0] = static_cast<float>(rBTt.x() * 1000.0);
+                          packet->ball[1] = static_cast<float>(rBTt.y() * 1000.0);
+                      }
+                      else {
+                          packet->ball_age = -1.0f;
+                          packet->ball[0]  = 0.0f;
+                          packet->ball[1]  = 0.0f;
+                      }
 
-    void GameController::send_reply_message() {
-        auto packet     = std::make_unique<GameControllerReplyPacket>();
-        packet->header  = {gamecontroller::RETURN_HEADER[0],
-                           gamecontroller::RETURN_HEADER[1],
-                           gamecontroller::RETURN_HEADER[2],
-                           gamecontroller::RETURN_HEADER[3]};
-        packet->version = gamecontroller::RETURN_VERSION;
-        packet->team    = TEAM_ID;
-        packet->player  = PLAYER_ID;
-
-        // 1 = fallen, 0 = upright; drawn as lying down / standing in the visualiser
-        packet->fallen = is_fallen ? 1 : 0;
-
-        if (have_sensors && have_field) {
-            // Robot's torso pose in field space
-            const Eigen::Isometry3d Hft = latest_Hfw * latest_Htw.inverse();
-            const Eigen::Vector3d rTFf  = Hft.translation();
-            const double yaw            = mat_to_rpy_intrinsic(Hft.rotation()).z();
-
-            // GameController convention: 0,0 is the centre of the field and +ve x-axis points towards the goal
-            // we are attempting to score on. This is our internal field frame rotated 180 degrees about the
-            // centre, so negate x and y and rotate the yaw by pi. Convert metres to the millimetres
-            // GameController expects.
-            packet->pose[0] = static_cast<float>(-rTFf.x() * 1000.0);
-            packet->pose[1] = static_cast<float>(-rTFf.y() * 1000.0);
-            packet->pose[2] = static_cast<float>(normalise_angle(yaw + M_PI));
-        }
-        else {
-            packet->pose[0] = 0.f;
-            packet->pose[1] = 0.f;
-            packet->pose[2] = 0.f;
-        }
-
-        if (have_ball && have_sensors) {
-            // Ball position relative to the robot in millimetres: +x forward, +y to the robot's left
-            const Eigen::Vector3d rBTt = latest_Htw * latest_rBWw;
-            packet->ball_age           = std::chrono::duration<float>(NUClear::clock::now() - latest_ball_time).count();
-            packet->ball[0]            = static_cast<float>(rBTt.x() * 1000.0);
-            packet->ball[1]            = static_cast<float>(rBTt.y() * 1000.0);
-        }
-        else {
-            packet->ball_age = -1.f;
-            packet->ball[0]  = 0.f;
-            packet->ball[1]  = 0.f;
-        }
-
-        if (game_controller_address != "") {
-            emit<Scope::UDP>(packet, game_controller_address, send_port);
-        }
+                      // Send the packet to the game controller if we have an address for it
+                      if (!game_controller_address.empty()) {
+                          emit<Scope::UDP>(packet, game_controller_address, send_port);
+                      }
+                  });
     }
 
     void GameController::reset_state() {
