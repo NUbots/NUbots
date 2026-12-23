@@ -31,21 +31,27 @@
 
 #include "extension/Configuration.hpp"
 
-#include "message/actuation/Servos.hpp"
+#include "message/actuation/Limbs.hpp"
 #include "message/behaviour/state/Stability.hpp"
-#include "message/booster/BoosterLowCmd.hpp"
+#include "message/booster/BoosterMode.hpp"
 #include "message/platform/RawSensors.hpp"
 #include "message/skill/GetUp.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/math/euler.hpp"
+#include "utility/platform/RawSensors.hpp"
 
 namespace module::skill {
 
     using extension::Configuration;
 
+    using message::actuation::Body;
     using message::behaviour::state::Stability;
-    using message::booster::BoosterLowCmd;
+    using message::booster::BoosterMode;
+    using message::booster::K1Mode;
     using message::platform::RawSensors;
+    using utility::actuation::k1::SDK_ORDER;
+    using utility::platform::get_raw_servo;
     using GetUpTask = message::skill::GetUp;
 
     using utility::math::euler::rpy_intrinsic_to_mat;
@@ -115,8 +121,9 @@ namespace module::skill {
         });
 
         on<Start<GetUpTask>>().then([this]() {
+            // Never take the robot into CUSTOM with nothing to stream (see SimK1Walk)
             if (!model_loaded) {
-                log<ERROR>("GetUp task started but no get-up policy is loaded");
+                log<ERROR>("GetUp task started but no get-up policy is loaded; staying out of CUSTOM mode");
                 return;
             }
             log<INFO>("Getting up (policy)...");
@@ -124,6 +131,9 @@ namespace module::skill {
             was_upright = false;
             // Make sure other policy skills yield the low-level channel until we finish
             emit(std::make_unique<Stability>(Stability::FALLEN));
+            auto mode  = std::make_unique<BoosterMode>();
+            mode->mode = K1Mode::CUSTOM;
+            emit(std::move(mode));
         });
 
         // 50 Hz inference loop, matching the training control rate (ctrl_dt = 0.02 s)
@@ -133,18 +143,6 @@ namespace module::skill {
                     emit<Task>(std::make_unique<Continue>());
                     return;
                 }
-
-                // Servo feedback in JointIndexK1 order (ankles pre-converted to serial)
-                const RawSensors::Servo* servos[JOINT_COUNT] = {
-                    &raw.servo.head_pan,         &raw.servo.head_tilt,       &raw.servo.l_shoulder_pitch,
-                    &raw.servo.l_shoulder_roll,  &raw.servo.l_elbow,         &raw.servo.l_elbow_yaw,
-                    &raw.servo.r_shoulder_pitch, &raw.servo.r_shoulder_roll, &raw.servo.r_elbow,
-                    &raw.servo.r_elbow_yaw,      &raw.servo.l_hip_pitch,     &raw.servo.l_hip_roll,
-                    &raw.servo.l_hip_yaw,        &raw.servo.l_knee,          &raw.servo.l_ankle_pitch,
-                    &raw.servo.l_ankle_roll,     &raw.servo.r_hip_pitch,     &raw.servo.r_hip_roll,
-                    &raw.servo.r_hip_yaw,        &raw.servo.r_knee,          &raw.servo.r_ankle_pitch,
-                    &raw.servo.r_ankle_roll,
-                };
 
                 // --- observation: gyro(3), gravity(3), q-default(22), dq(22), last_action(22) ---
                 std::array<float, OBS_DIM> obs{};
@@ -162,10 +160,11 @@ namespace module::skill {
                 obs[idx++]                 = static_cast<float>(grav.z());
 
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    obs[idx++] = static_cast<float>(servos[j]->present_position - cfg.default_pose[j]);
+                    obs[idx++] =
+                        static_cast<float>(get_raw_servo(SDK_ORDER[j], raw).present_position - cfg.default_pose[j]);
                 }
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    obs[idx++] = servos[j]->present_velocity;
+                    obs[idx++] = get_raw_servo(SDK_ORDER[j], raw).present_velocity;
                 }
                 for (std::size_t k = 0; k < JOINT_COUNT; ++k) {
                     obs[idx++] = last_action[k];
@@ -178,20 +177,11 @@ namespace module::skill {
                 }
                 std::copy(action.begin(), action.end(), last_action.begin());
 
-                // --- action -> low-level joint command: offsets on the CURRENT pose ---
-                auto low      = std::make_unique<BoosterLowCmd>();
-                low->cmd_type = BoosterLowCmd::CmdType::SERIAL;
-                low->motor_cmd.resize(JOINT_COUNT);
+                // --- action -> joint targets: offsets on the CURRENT pose ---
+                std::array<double, JOINT_COUNT> cmd_q{};
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
-                    auto& motor = low->motor_cmd[j];
-                    motor.mode  = 1;
-                    motor.q =
-                        static_cast<float>(servos[j]->present_position + cfg.action_scale_joint[j] * last_action[j]);
-                    motor.dq     = 0.0f;
-                    motor.tau    = 0.0f;
-                    motor.kp     = static_cast<float>(cfg.kp[j]);
-                    motor.kd     = static_cast<float>(cfg.kd[j]);
-                    motor.weight = 0.0f;
+                    cmd_q[j] =
+                        get_raw_servo(SDK_ORDER[j], raw).present_position + cfg.action_scale_joint[j] * last_action[j];
                 }
                 // --- completion: upright attitude AND knees near extension, sustained ---
                 // Attitude alone fires mid-rise (torso is vertical while still deep in a
@@ -221,12 +211,10 @@ namespace module::skill {
                     return;
                 }
 
-                // Emit the command as a Director-arbitrated Servos subtask (not a raw
-                // BoosterLowCmd), so get-up owns the low-level channel by priority while it
-                // runs. The subtask keeps the GetUp task alive, so no Continue is needed.
-                auto k1_servos     = std::make_unique<message::actuation::Servos>();
-                k1_servos->command = *low;
-                emit<Task>(std::move(k1_servos));
+                // Request control of the full body
+                auto body = std::make_unique<Body>();
+                utility::actuation::k1::fill_group(*body, now, cmd_q, cfg.kp, cfg.kd, [](auto) { return true; });
+                emit<Task>(std::move(body));
             });
     }
 
