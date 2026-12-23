@@ -27,9 +27,3 @@ SOFTWARE.
 
 # Build our NUClear module
 nuclear_module()
-
-# The tests run the module under the Director
-if(BUILD_TESTS)
-  target_link_libraries(TestactuationServos extensionDirector)
-  target_include_directories(TestactuationServos PRIVATE "${PROJECT_SOURCE_DIR}/module/extension/Director/tests")
-endif()

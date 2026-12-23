@@ -31,12 +31,12 @@
 #include <cstddef>
 #include <vector>
 
-#include "utility/platform/Booster/k1_joints.hpp"
+#include "utility/actuation/K1Joints.hpp"
 
 namespace module::skill::ball_skill {
 
     /// @brief Number of joints the policies observe and move, in JointIndexK1 order
-    inline constexpr std::size_t JOINT_COUNT = utility::platform::Booster::k1::JOINT_COUNT;
+    inline constexpr std::size_t JOINT_COUNT = utility::actuation::k1::JOINT_COUNT;
     /// @brief Every term is observed over the last three control steps, oldest first
     inline constexpr std::size_t HISTORY = 3;
     /// @brief Length of the ball velocity command (vx, vy)

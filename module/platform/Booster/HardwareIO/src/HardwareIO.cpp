@@ -29,51 +29,36 @@
 #include <booster/robot/b1/b1_api_const.hpp>
 #include <booster/robot/channel/channel_factory.hpp>
 #include <booster/robot/common/robot_shared.hpp>
+#include <fmt/format.h>
+#include <vector>
 
 #include "extension/Configuration.hpp"
 
 #include "utility/math/comparison.hpp"
 #include "utility/platform/Booster/channel_factory.hpp"
-#include "utility/platform/Booster/k1_joints.hpp"
-#include "utility/support/yaml_expression.hpp"
 
 namespace module::platform::Booster {
 
+    namespace b1_booster = ::booster::robot::b1;
+
     using booster::robot::ChannelFactory;
     using booster::robot::RobotMode;
-    using booster::robot::b1::GetModeResponse;
-    using booster::robot::b1::JointIndexK1;
+    using booster_interface::msg::BatteryState;
+    using booster_interface::msg::ButtonEventMsg;
+    using booster_interface::msg::FallDownState;
+    using booster_interface::msg::LowState;
+    using booster_interface::msg::Odometer;
+    using extension::BoosterTopic;
     using extension::Configuration;
-    using extension::behaviour::RunReason;
-    using message::booster::BoosterFallDownState;
+    using message::actuation::ServoTarget;
     using message::booster::BoosterGetUp;
     using message::booster::BoosterHeadRot;
     using message::booster::BoosterKick;
-    using message::booster::BoosterLowCmd;
     using message::booster::BoosterMode;
-    using message::booster::BoosterModeState;
-    using message::booster::BoosterOdometry;
-    using message::booster::BoosterOdometryTwist;
     using message::booster::BoosterVisualKick;
     using message::booster::BoosterWalk;
-    using message::booster::FallDownStateType;
     using message::booster::K1Mode;
     using message::booster::VisualKickVer;
-    using message::platform::JointLimits;
-    using message::platform::RawSensors;
-    using utility::platform::Booster::k1::JOINT_COUNT;
-    using utility::support::Expression;
-
-    /// Internal event used to switch into prep mode once the gait has had time to stop.
-    struct EnterPrep {};
-
-    static void fill_servo(RawSensors::Servo& servo, const booster_interface::msg::MotorState& motor) {
-        servo.present_position = motor.q();
-        servo.present_velocity = motor.dq();
-        servo.present_current  = motor.tau_est();
-        servo.temperature      = static_cast<float>(motor.temperature());
-        servo.torque_enabled   = (motor.mode() != 0);
-    }
 
     HardwareIO::HardwareIO(std::unique_ptr<NUClear::Environment> environment)
         : NUClear::Reactor(std::move(environment)) {
@@ -82,18 +67,8 @@ namespace module::platform::Booster {
             this->log_level      = config["log_level"].as<NUClear::LogLevel>();
             cfg.prep_settle_time = std::chrono::duration_cast<NUClear::clock::duration>(
                 std::chrono::duration<double>(config["prep_settle_time"].as<double>()));
-
-            // Everything that commands the joints takes their limits from here
-            const auto lower   = config["joint_limits"]["lower"].as<std::array<double, JOINT_COUNT>>();
-            const auto upper   = config["joint_limits"]["upper"].as<std::array<double, JOINT_COUNT>>();
-            cfg.head_lower     = config["head_limits"]["lower"].as<Expression>();
-            cfg.head_upper     = config["head_limits"]["upper"].as<Expression>();
-            auto limits        = std::make_unique<JointLimits>();
-            limits->lower      = {lower.begin(), lower.end()};
-            limits->upper      = {upper.begin(), upper.end()};
-            limits->head_lower = cfg.head_lower;
-            limits->head_upper = cfg.head_upper;
-            emit(std::move(limits));
+            cfg.servo_limits.head_pitch = config["servo_limits"]["pitch"].as<std::vector<double>>();
+            cfg.servo_limits.head_yaw   = config["servo_limits"]["yaw"].as<std::vector<double>>();
         });
 
         on<Startup>().then([this]() {
@@ -105,148 +80,131 @@ namespace module::platform::Booster {
             // Publish the initial mode so other modules can query it before the first poll
             publish_current_mode();
 
-            low_state_channel = ChannelFactory::Instance()->CreateRecvChannel<booster_interface::msg::LowState>(
-                "rt/low_state",
-                [this](const void* msg) { low_state_handler(msg); });
+            // Each reader is closed automatically when HardwareIO is destroyed
+            on<BoosterTopic<LowState>, Optional<With<BatteryState>>, Optional<With<Buttons>>>("rt/low_state")
+                .then("Low State",
+                      [this](const LowState& msg,
+                             const std::shared_ptr<const BatteryState>& battery,
+                             const std::shared_ptr<const Buttons>& buttons) {
+                          // Emits RawSensors
+                          low_state_handler(msg, battery, buttons);
+                      });
 
-            battery_channel = ChannelFactory::Instance()->CreateRecvChannel<booster_interface::msg::BatteryState>(
-                "rt/battery_state",
-                [this](const void* msg) { battery_handler(msg); });
+            // Re-emit the battery state so the low state reaction can read the latest one
+            on<BoosterTopic<BatteryState>>("rt/battery_state").then("Battery State", [this](const BatteryState& msg) {
+                emit(std::make_unique<BatteryState>(msg));
+            });
 
-            fall_down_channel = ChannelFactory::Instance()->CreateRecvChannel<booster_interface::msg::FallDownState>(
-                "rt/fall_down",
-                [this](const void* msg) { fall_down_handler(msg); });
+            // Sync so button events are applied one at a time and in order
+            on<BoosterTopic<ButtonEventMsg>, Sync<Buttons>>("rt/button_event")
+                .then("Button Event", [this](const ButtonEventMsg& msg) { button_event_handler(msg); });
 
-            button_event_channel =
-                ChannelFactory::Instance()->CreateRecvChannel<booster_interface::msg::ButtonEventMsg>(
-                    "rt/button_event",
-                    [this](const void* msg) { button_event_handler(msg); });
+            on<BoosterTopic<FallDownState>>("rt/fall_down").then("Fall Down State", [this](const FallDownState& msg) {
+                fall_down_handler(msg);
+            });
 
-            odometer_channel = ChannelFactory::Instance()->CreateRecvChannel<booster_interface::msg::Odometer>(
-                "rt/odometer_state",
-                [this](const void* msg) { odometer_handler(msg); });
+            on<BoosterTopic<Odometer>>("rt/odometer_state").then("Odometer", [this](const Odometer& msg) {
+                odometer_handler(msg);
+            });
 
-            // The controller's full ROS odometry; rt/odometer_state above has only its planar pose
-            ros_odometry_channel = ChannelFactory::Instance()->CreateRecvChannel<nav_msgs::msg::Odometry>(
-                booster::robot::b1::kTopicRosOdometer,
-                [this](const void* msg) { ros_odometry_handler(msg); });
+            // The controller's full ROS odometry; rt/odometer_state has only its planar pose
+            on<BoosterTopic<nav_msgs::msg::Odometry>>(b1_booster::kTopicRosOdometer)
+                .then("ROS Odometry", [this](const nav_msgs::msg::Odometry& msg) { ros_odometry_handler(msg); });
 
             low_cmd_channel =
                 ChannelFactory::Instance()->CreateSendChannel<booster_interface::msg::LowCmd>("rt/joint_ctrl");
 
-            kick_channel = ChannelFactory::Instance()->CreateSendChannel<brain::msg::Kick>(
-                booster::robot::b1::kTopicKickReference);
+            kick_channel =
+                ChannelFactory::Instance()->CreateSendChannel<brain::msg::Kick>(b1_booster::kTopicKickReference);
         });
 
-        on<Shutdown>().then([this]() {
-            booster_client.ChangeMode(RobotMode::kPrepare);
-
-            log<INFO>("Closing HardwareIO channels");
-            if (low_state_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader("rt/low_state");
-            }
-            if (battery_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader("rt/battery_state");
-            }
-            if (fall_down_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader("rt/fall_down");
-            }
-            if (button_event_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader("rt/button_event");
-            }
-            if (odometer_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader("rt/odometer_state");
-            }
-            if (ros_odometry_channel != nullptr) {
-                ChannelFactory::Instance()->CloseReader(booster::robot::b1::kTopicRosOdometer);
-            }
-        });
+        on<Shutdown>().then([this]() { booster_client.ChangeMode(RobotMode::kPrepare); });
 
         on<Trigger<BoosterWalk>>().then([this](const BoosterWalk& move) {
             // The robot must not move in prep mode, so drop walk commands while in (or entering) prep.
             if (current_mode == RobotMode::kPrepare || prep_pending) {
                 return;
             }
+            // Don't update if already in the requested velocity
             if (move.velocity.isApprox(last_walk_velocity)) {
                 return;
             }
             last_walk_velocity = move.velocity;
-            log<DEBUG>("Sending move command with velocity: " + std::to_string(move.velocity.x()) + " "
-                       + std::to_string(move.velocity.y()) + " " + std::to_string(move.velocity.z()));
+            log<DEBUG>(fmt::format("Sending move command with velocity: {}, {}, {}",
+                                   move.velocity.x(),
+                                   move.velocity.y(),
+                                   move.velocity.z()));
             int32_t res = booster_client.Move(move.velocity.x(), move.velocity.y(), move.velocity.z());
             if (res != 0) {
-                log<ERROR>("Failed to move: " + res_code_to_string(res));
+                log<ERROR>("Failed to move:", res_code_to_string(res));
             }
         });
 
         on<Trigger<BoosterHeadRot>>().then([this](const BoosterHeadRot& head) {
-            // The robot must not move in prep mode, so drop head/look commands while in (or entering)
-            // prep.
+            // The robot must not move in prep mode, so drop head/look commands while in/entering prep
             if (current_mode == RobotMode::kPrepare || prep_pending) {
                 return;
             }
 
-            // Keep the head within the range the Booster SDK's RotateHead takes
-            const Eigen::Vector2d rot = head.rot.cwiseMax(cfg.head_lower).cwiseMin(cfg.head_upper);
+            // Clamp to the Booster SDK RotateHead limits (radians):
+            const Eigen::Vector2d rot(
+                utility::math::clamp(cfg.servo_limits.head_yaw[0], head.rot.x(), cfg.servo_limits.head_yaw[1]),
+                utility::math::clamp(cfg.servo_limits.head_pitch[0], head.rot.y(), cfg.servo_limits.head_pitch[1]));
 
+            // Don't move if already in position
             if (rot.isApprox(last_head_rot)) {
                 return;
             }
             last_head_rot = rot;
-            log<DEBUG>("Sending head rotation command with yaw=" + std::to_string(rot.x())
-                       + ", pitch=" + std::to_string(rot.y()));
-            int32_t res = booster_client.RotateHead(rot.y(), rot.x());
+
+            // Send the command and check for errors
+            log<DEBUG>(fmt::format("Sending head rotation command with yaw={}, pitch={}", rot.x(), rot.y()));
+            const int32_t res = booster_client.RotateHead(rot.y(), rot.x());
             if (res != 0) {
-                log<ERROR>("Failed to rotate head: " + res_code_to_string(res));
+                log<ERROR>("Failed to rotate head:", res_code_to_string(res));
             }
         });
 
         on<Trigger<BoosterVisualKick>>().then([this](const BoosterVisualKick& kick) {
-            booster::robot::b1::VisualKickVersion version;
-            if (kick.version == VisualKickVer::V1) {
-                version = booster::robot::b1::VisualKickVersion::kV1;
-            }
-            else if (kick.version == VisualKickVer::V2) {
-                version = booster::robot::b1::VisualKickVersion::kV2;
-            }
-            else {
-                version = booster::robot::b1::VisualKickVersion::kV1;
-            }
-            log<DEBUG>("Sending visual kick command: start=" + std::to_string(kick.start)
-                       + ", version=" + std::to_string(static_cast<int>(version)));
-            int32_t res = booster_client.VisualKick(kick.start, version);
+            // Use V1 unless V2 is requested
+            b1_booster::VisualKickVersion version = kick.version == VisualKickVer::V2
+                                                        ? b1_booster::VisualKickVersion::kV2
+                                                        : b1_booster::VisualKickVersion::kV1;
+            log<DEBUG>("Sending visual kick command: start=", kick.start, ", version={}", static_cast<int>(version));
+            const int32_t res = booster_client.VisualKick(kick.start, version);
             if (res != 0) {
-                log<ERROR>("Failed to visual kick: " + res_code_to_string(res));
+                log<ERROR>("Failed to visual kick:", res_code_to_string(res));
             }
         });
 
-        // Low-level joint commands (policy inference output). Only honoured by the robot in
-        // CUSTOM mode; forwarded verbatim to rt/joint_ctrl in SDK JointIndexK1 serial order.
-        on<Trigger<BoosterLowCmd>>().then([this](const BoosterLowCmd& cmd) {
-            booster_interface::msg::LowCmd low;
-            low.cmd_type(cmd.cmd_type == BoosterLowCmd::CmdType::PARALLEL ? booster_interface::msg::PARALLEL
-                                                                          : booster_interface::msg::SERIAL);
-            std::vector<booster_interface::msg::MotorCmd> motors;
-            motors.reserve(cmd.motor_cmd.size());
-            for (const auto& mc : cmd.motor_cmd) {
-                booster_interface::msg::MotorCmd motor;
-                motor.mode(mc.mode);
-                motor.q(mc.q);
-                motor.dq(mc.dq);
-                motor.tau(mc.tau);
-                motor.kp(mc.kp);
-                motor.kd(mc.kd);
-                motor.weight(mc.weight);
-                motors.push_back(motor);
+        // Keep the latest target for each servo, to be sent to the robot as one LowCmd
+        on<Trigger<ServoTarget>, Sync<ServoTargets>>().then("Servo Target", [this](const ServoTarget& target) {
+            if (target.id >= utility::input::ServoID::NUMBER_OF_SERVOS) {
+                log<WARN>("Ignoring a ServoTarget for unknown servo id", target.id);
+                return;
             }
-            low.motor_cmd(std::move(motors));
-            if (low_cmd_channel == nullptr || !low_cmd_channel->Write(&low)) {
-                log<WARN>("Failed to write LowCmd to rt/joint_ctrl");
+            servo_targets.targets[target.id] = target;
+        });
+
+        // Stream the latest servo targets. The robot holds the last command it received, and follows it at its own
+        // control rate. Only enabled while in CUSTOM mode, the only mode in which the robot follows rt/joint_ctrl.
+        send_servo_targets_handle = on<Every<300, Per<std::chrono::seconds>>, Single, Sync<ServoTargets>>()
+                                        .then("Send Servo Targets", [this] { send_servo_targets(); })
+                                        .disable();
+
+        // Stream servo targets only in CUSTOM mode. Clear the targets outside of it so a new CUSTOM session does not
+        // start from old targets.
+        on<Trigger<K1Mode>, Sync<ServoTargets>>().then("Servo Targets Mode", [this](const K1Mode& mode) {
+            if (mode == K1Mode::CUSTOM) {
+                send_servo_targets_handle.enable();
+                return;
             }
+            send_servo_targets_handle.disable();
+            servo_targets.targets.fill(std::nullopt);
         });
 
         on<Trigger<BoosterKick>>().then([this](const BoosterKick& kick) {
-            brain::msg::Kick msg;
+            brain::msg::Kick msg{};
             msg.x(kick.x);
             msg.y(kick.y);
             msg.dir(kick.dir);
@@ -254,17 +212,20 @@ namespace module::platform::Booster {
             msg.goal_y(kick.goal_y);
             msg.robot_theta_to_field(kick.robot_theta_to_field);
             msg.power(kick.power);
-            log<DEBUG>("Sending kick reference: x=" + std::to_string(kick.x) + ", y=" + std::to_string(kick.y)
-                       + ", dir=" + std::to_string(kick.dir) + ", power=" + std::to_string(kick.power));
+
+            log<DEBUG>(fmt::format("Sending kick reference: x={}, y={}, dir={}, power={}",
+                                   kick.x,
+                                   kick.y,
+                                   kick.dir,
+                                   kick.power));
             if (kick_channel == nullptr || !kick_channel->Write(&msg)) {
                 log<ERROR>("Failed to publish kick reference");
             }
         });
 
         on<Trigger<BoosterGetUp>>().then([this]() {
-            int32_t res = booster_client.GetUpWithMode(RobotMode::kSoccer);
-            if (res != 0) {
-                log<ERROR>("Failed to get up: " + res_code_to_string(res));
+            if (const int32_t res = booster_client.GetUpWithMode(RobotMode::kSoccer); res != 0) {
+                log<ERROR>("Failed to get up:", res_code_to_string(res));
             }
         });
 
@@ -281,7 +242,7 @@ namespace module::platform::Booster {
 
             // Skip if the robot is already in the requested mode (avoids re-commanding and the
             // unnecessary stop-then-prep sequence when we're already in prep).
-            GetModeResponse current_mode{};
+            b1_booster::GetModeResponse current_mode{};
             if (booster_client.GetMode(current_mode) == 0 && current_mode.mode_ == robot_mode) {
                 log<DEBUG>("Booster is already in the requested mode, ignoring request");
                 prep_pending = false;
@@ -292,8 +253,8 @@ namespace module::platform::Booster {
             // and only switch to prep once it has had time to come to a complete stop.
             if (robot_mode == RobotMode::kPrepare) {
                 log<DEBUG>("Stopping the gait before switching to prep mode");
-                if (int32_t res = booster_client.Move(0.0, 0.0, 0.0); res != 0) {
-                    log<ERROR>("Failed to stop before prep: " + res_code_to_string(res));
+                if (const int32_t res = booster_client.Move(0.0, 0.0, 0.0); res != 0) {
+                    log<ERROR>("Failed to stop before prep:", res_code_to_string(res));
                 }
                 last_walk_velocity = Eigen::Vector3d::Zero();
                 prep_pending       = true;
@@ -315,181 +276,10 @@ namespace module::platform::Booster {
             change_mode(RobotMode::kPrepare);
         });
 
-        // Periodically poll the robot for its actual motion mode so the published BoosterModeState
+        // Periodically poll the robot for its actual motion mode so the emitted K1Mode
         // stays correct even if the mode changes outside of a BoosterMode command (or a change is
         // still in progress).
         on<Every<2, Per<std::chrono::seconds>>>().then([this] { publish_current_mode(); });
-    }
-
-    void HardwareIO::change_mode(RobotMode robot_mode) {
-        int32_t res = booster_client.ChangeMode(robot_mode);
-        if (res != 0) {
-            log<ERROR>("Failed to change mode: " + res_code_to_string(res));
-            return;
-        }
-        // Publish the mode the robot is now in so other modules can query the current mode
-        publish_current_mode();
-    }
-
-    void HardwareIO::publish_current_mode() {
-        GetModeResponse mode_response{};
-        int32_t res = booster_client.GetMode(mode_response);
-        if (res != 0) {
-            log<WARN>("Failed to get current mode: " + res_code_to_string(res));
-            return;
-        }
-
-        // Cache the mode so movement/look commands can be gated without a per-command SDK round-trip
-        current_mode = mode_response.mode_;
-
-        auto state = std::make_unique<BoosterModeState>();
-        switch (mode_response.mode_) {
-            case RobotMode::kDamping: state->mode = K1Mode::DAMP; break;
-            case RobotMode::kPrepare: state->mode = K1Mode::PREP; break;
-            case RobotMode::kWalking: state->mode = K1Mode::WALK; break;
-            case RobotMode::kCustom: state->mode = K1Mode::CUSTOM; break;
-            case RobotMode::kSoccer: state->mode = K1Mode::SOCCER; break;
-            default: log<WARN>("Booster reported an unknown motion mode"); return;
-        }
-        // The mode on its own, so that Providers can require one with When
-        emit(std::make_unique<K1Mode>(state->mode));
-        emit(std::move(state));
-    }
-
-    void HardwareIO::low_state_handler(const void* msg) {
-        const auto* low_msg = static_cast<const booster_interface::msg::LowState*>(msg);
-
-        auto sensors       = std::make_unique<RawSensors>();
-        sensors->timestamp = NUClear::clock::now();
-
-        // IMU
-        const auto& imu            = low_msg->imu_state();
-        sensors->accelerometer.x() = imu.acc()[0];
-        sensors->accelerometer.y() = imu.acc()[1];
-        sensors->accelerometer.z() = imu.acc()[2];
-        sensors->gyroscope.x()     = imu.gyro()[0];
-        sensors->gyroscope.y()     = imu.gyro()[1];
-        sensors->gyroscope.z()     = imu.gyro()[2];
-        sensors->imu_rpy.x()       = imu.rpy()[0];
-        sensors->imu_rpy.y()       = imu.rpy()[1];
-        sensors->imu_rpy.z()       = imu.rpy()[2];
-
-        // Read joint-space feedback from the serial chain (the SDK converts the parallel ankle
-        // mechanism for us). Indices match the JointIndex enum directly; the ankles occupy the
-        // slots the enum labels kCrank{Up,Down}{Left,Right}.
-        const auto& serial = low_msg->motor_state_serial();
-
-        auto fill_serial = [&](RawSensors::Servo& servo, JointIndexK1 idx) {
-            auto i = static_cast<size_t>(idx);
-            if (i < serial.size()) {
-                fill_servo(servo, serial[i]);
-            }
-        };
-
-        fill_serial(sensors->servo.head_pan, JointIndexK1::kHeadYaw);
-        fill_serial(sensors->servo.head_tilt, JointIndexK1::kHeadPitch);
-        fill_serial(sensors->servo.l_shoulder_pitch, JointIndexK1::kLeftShoulderPitch);
-        fill_serial(sensors->servo.l_shoulder_roll, JointIndexK1::kLeftShoulderRoll);
-        fill_serial(sensors->servo.l_elbow, JointIndexK1::kLeftElbowPitch);
-        fill_serial(sensors->servo.l_elbow_yaw, JointIndexK1::kLeftElbowYaw);
-        fill_serial(sensors->servo.r_shoulder_pitch, JointIndexK1::kRightShoulderPitch);
-        fill_serial(sensors->servo.r_shoulder_roll, JointIndexK1::kRightShoulderRoll);
-        fill_serial(sensors->servo.r_elbow, JointIndexK1::kRightElbowPitch);
-        fill_serial(sensors->servo.r_elbow_yaw, JointIndexK1::kRightElbowYaw);
-
-        fill_serial(sensors->servo.l_hip_pitch, JointIndexK1::kLeftHipPitch);
-        fill_serial(sensors->servo.l_hip_roll, JointIndexK1::kLeftHipRoll);
-        fill_serial(sensors->servo.l_hip_yaw, JointIndexK1::kLeftHipYaw);
-        fill_serial(sensors->servo.l_knee, JointIndexK1::kLeftKneePitch);
-        fill_serial(sensors->servo.l_ankle_pitch, JointIndexK1::kCrankUpLeft);   // L ankle pitch
-        fill_serial(sensors->servo.l_ankle_roll, JointIndexK1::kCrankDownLeft);  // L ankle roll
-        fill_serial(sensors->servo.r_hip_pitch, JointIndexK1::kRightHipPitch);
-        fill_serial(sensors->servo.r_hip_roll, JointIndexK1::kRightHipRoll);
-        fill_serial(sensors->servo.r_hip_yaw, JointIndexK1::kRightHipYaw);
-        fill_serial(sensors->servo.r_knee, JointIndexK1::kRightKneePitch);
-        fill_serial(sensors->servo.r_ankle_pitch, JointIndexK1::kCrankUpRight);   // R ankle pitch
-        fill_serial(sensors->servo.r_ankle_roll, JointIndexK1::kCrankDownRight);  // R ankle roll
-
-        // Battery SOC (updated by battery_handler)
-        {
-            std::lock_guard<std::mutex> lock(battery_mutex);
-            sensors->battery = battery_soc;
-        }
-
-        // Buttons (updated by button_event_handler)
-        {
-            std::lock_guard<std::mutex> lock(buttons_mutex);
-            sensors->buttons.left   = buttons.left;
-            sensors->buttons.middle = buttons.middle;
-            sensors->buttons.right  = buttons.right;
-        }
-
-        emit(std::move(sensors));
-    }
-
-    void HardwareIO::odometer_handler(const void* msg) {
-        const auto* odo_msg = static_cast<const booster_interface::msg::Odometer*>(msg);
-        auto out            = std::make_unique<BoosterOdometry>();
-        out->x              = odo_msg->x();
-        out->y              = odo_msg->y();
-        out->theta          = odo_msg->theta();
-        log<DEBUG>("Received odometry: x=" + std::to_string(out->x) + ", y=" + std::to_string(out->y)
-                   + ", theta=" + std::to_string(out->theta));
-        emit(out);
-    }
-
-    void HardwareIO::ros_odometry_handler(const void* msg) {
-        const auto* odom  = static_cast<const nav_msgs::msg::Odometry*>(msg);
-        const auto& twist = odom->twist().twist();
-
-        // Which frames the controller publishes in is not documented, so leave a record of them
-        if (!ros_odometry_frames_logged.exchange(true)) {
-            log<INFO>("Receiving " + booster::robot::b1::kTopicRosOdometer + " odometry: pose in frame '"
-                      + odom->header().frame_id() + "', twist in frame '" + odom->child_frame_id() + "'");
-        }
-
-        auto out            = std::make_unique<BoosterOdometryTwist>();
-        out->timestamp      = NUClear::clock::now();
-        out->linear         = Eigen::Vector3d(twist.linear().x(), twist.linear().y(), twist.linear().z());
-        out->angular        = Eigen::Vector3d(twist.angular().x(), twist.angular().y(), twist.angular().z());
-        out->frame_id       = odom->header().frame_id();
-        out->child_frame_id = odom->child_frame_id();
-        emit(out);
-    }
-
-    void HardwareIO::battery_handler(const void* msg) {
-        const auto* bat_msg = static_cast<const booster_interface::msg::BatteryState*>(msg);
-        std::lock_guard<std::mutex> lock(battery_mutex);
-        battery_soc = bat_msg->soc();
-    }
-
-    void HardwareIO::fall_down_handler(const void* msg) {
-        const auto* fd_msg = static_cast<const booster_interface::msg::FallDownState*>(msg);
-        auto out           = std::make_unique<BoosterFallDownState>();
-        switch (fd_msg->fall_down_state()) {
-            case booster_interface::msg::IS_READY: out->fall_down_state = FallDownStateType::IS_READY; break;
-            case booster_interface::msg::IS_FALLING: out->fall_down_state = FallDownStateType::IS_FALLING; break;
-            case booster_interface::msg::HAS_FALLEN: out->fall_down_state = FallDownStateType::HAS_FALLEN; break;
-            case booster_interface::msg::IS_GETTING_UP: out->fall_down_state = FallDownStateType::IS_GETTING_UP; break;
-            default: out->fall_down_state = FallDownStateType::IS_READY; break;
-        }
-        out->is_recovery_available = fd_msg->is_recovery_available();
-        emit(std::move(out));
-    }
-
-    void HardwareIO::button_event_handler(const void* msg) {
-        const auto* btn_msg = static_cast<const booster_interface::msg::ButtonEventMsg*>(msg);
-        const bool pressed  = (btn_msg->event() == booster_interface::msg::PRESS_DOWN
-                              || btn_msg->event() == booster_interface::msg::LONG_PRESS_START
-                              || btn_msg->event() == booster_interface::msg::LONG_PRESS_HOLD);
-
-        std::lock_guard<std::mutex> lock(buttons_mutex);
-        switch (btn_msg->button()) {
-            case 0: buttons.left = pressed; break;
-            case 1: buttons.middle = pressed; break;
-            case 2: buttons.right = pressed; break;
-            default: break;
-        }
     }
 
 }  // namespace module::platform::Booster
