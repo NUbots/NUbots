@@ -38,6 +38,9 @@ zone (`walk_path::apply_dead_zone`):
 Include this module in the role and emit the provide Task for either reaction. The reactions cannot
 run at the same time, since they all Need the Walk.
 
+With `avoidance.enabled`, `WalkTo` also slows down towards other robots, led by their velocity, steps round one straight in
+the way, and backs off from one that comes too near (`utility::motion::avoidance`, shared with MPCWalkPath).
+
 ## Consumes
 
 - `message::planning::WalkTo` Task requesting to walk towards a given pose in robot space.

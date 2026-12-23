@@ -24,23 +24,22 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "avoidance.hpp"
+#include "utility/motion/avoidance.hpp"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 using Catch::Approx;
-using module::planning::avoidance::lead;
-using module::planning::avoidance::limit_closing_speed;
+using utility::motion::avoidance::lead;
+using utility::motion::avoidance::limit_closing_speed;
 
-TEST_CASE("A moving robot is led, by no more than the fastest one can go", "[MPCWalkPath][Avoidance]") {
+TEST_CASE("A moving robot is led, by no more than the fastest one can go", "[Avoidance]") {
     REQUIRE((lead({2.0, 0.0}, {-0.5, 0.0}, 0.4, 1.0) - Eigen::Vector2d(1.8, 0.0)).norm() == Approx(0.0).margin(1e-9));
     REQUIRE((lead({2.0, 0.0}, {-9.0, 0.0}, 0.4, 1.0) - Eigen::Vector2d(1.6, 0.0)).norm() == Approx(0.0).margin(1e-9));
     REQUIRE(lead({2.0, 1.0}, {0.0, 0.0}, 0.4, 1.0) == Eigen::Vector2d(2.0, 1.0));
 }
 
-TEST_CASE("Walking at another robot at a ball beside it slows with the distance, but not to a stop",
-          "[MPCWalkPath][Avoidance]") {
+TEST_CASE("Walking at another robot at a ball beside it slows with the distance, but not to a stop", "[Avoidance]") {
     const Eigen::Vector2d ahead(1.5, 0.0);
     const auto to = [&](double x) {
         return limit_closing_speed(ahead, {{x, 0.0}}, {x, 0.3}, 0.6, 1.0, 0.3, 1.0, 0.45).x();
@@ -50,14 +49,14 @@ TEST_CASE("Walking at another robot at a ball beside it slows with the distance,
     REQUIRE(to(0.5) == Approx(0.3));
 }
 
-TEST_CASE("Walking away from or past another robot is not slowed", "[MPCWalkPath][Avoidance]") {
+TEST_CASE("Walking away from or past another robot is not slowed", "[Avoidance]") {
     const Eigen::Vector2d ahead(1.5, 0.0);
     const Eigen::Vector2d far(4.0, 0.0);
     REQUIRE(limit_closing_speed(ahead, {{-0.5, 0.0}}, far, 0.6, 1.0, 0.3, 1.0, 0.45) == ahead);
     REQUIRE(limit_closing_speed(ahead, {{0.1, 0.7}}, far, 0.6, 1.0, 0.3, 1.0, 0.45) == ahead);
 }
 
-TEST_CASE("A robot in the way of somewhere else is not walked into, but stepped round", "[MPCWalkPath][Avoidance]") {
+TEST_CASE("A robot in the way of somewhere else is not walked into, but stepped round", "[Avoidance]") {
     const Eigen::Vector2d v =
         limit_closing_speed({1.0, 0.0}, {{0.5, 0.0}}, Eigen::Vector2d(4.0, 0.0), 0.5, 1.5, 0.45, 1.0, 0.45);
     REQUIRE(v.x() == Approx(0.0).margin(1e-9));
@@ -68,7 +67,7 @@ TEST_CASE("A robot in the way of somewhere else is not walked into, but stepped 
     REQUIRE(left.y() == Approx(0.45));
 }
 
-TEST_CASE("Two robots walking the same way don't drift into each other", "[MPCWalkPath][Avoidance]") {
+TEST_CASE("Two robots walking the same way don't drift into each other", "[Avoidance]") {
     // Ahead and a little towards the one beside us
     const Eigen::Vector2d v =
         limit_closing_speed({1.0, 0.3}, {{0.0, 0.55}}, Eigen::Vector2d(4.0, 0.0), 0.5, 1.5, 0.45, 1.0, 0.45);
@@ -80,11 +79,21 @@ TEST_CASE("Two robots walking the same way don't drift into each other", "[MPCWa
     REQUIRE(past.y() == Approx(0.3));
 }
 
-TEST_CASE("A robot that comes too near is backed away from, unless we are going there", "[MPCWalkPath][Avoidance]") {
+TEST_CASE("A robot that comes too near is backed away from, unless we are going there", "[Avoidance]") {
     const Eigen::Vector2d still(0.0, 0.0), near(0.5, 0.0);
     // Standing where we are
     REQUIRE(limit_closing_speed(still, {near}, still, 0.75, 1.5, 0.45, 0.0, 0.45, 0.4).x() == Approx(-0.375));
     REQUIRE(limit_closing_speed(still, {{0.3, 0.0}}, still, 0.75, 1.5, 0.45, 0.0, 0.45, 0.4).x() == Approx(-0.4));
     // At a ball beside it
     REQUIRE(limit_closing_speed({0.4, 0.0}, {near}, {0.4, 0.2}, 0.75, 1.5, 0.45, 0.8, 0.45, 0.4).x() == Approx(0.4));
+}
+
+TEST_CASE("Making way backs off from a robot beside the target, and going to the target does not", "[Avoidance]") {
+    const utility::motion::avoidance::Config cfg{};
+    const std::vector<Eigen::Vector2d> robots{{0.6, 0.0}};
+    const Eigen::Vector2d ahead(1.0, 0.0);
+    const Eigen::Vector2d target(0.6, 0.3);
+    CHECK(utility::motion::avoidance::walk_carefully(ahead, robots, target, false, cfg).x()
+          == Approx(cfg.min_closing_speed));
+    CHECK(utility::motion::avoidance::walk_carefully(ahead, robots, target, true, cfg).x() < 0.0);
 }

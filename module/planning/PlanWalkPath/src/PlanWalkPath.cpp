@@ -42,6 +42,7 @@
 #include "utility/math/angle.hpp"
 #include "utility/math/euler.hpp"
 #include "utility/math/geometry/intersection.hpp"
+#include "utility/motion/avoidance.hpp"
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/support/yaml_expression.hpp"
 
@@ -112,6 +113,17 @@ namespace module::planning {
             cfg.adjust_turn_first_threshold  = config["adjust_turn_first_threshold"].as<double>();
 
             cfg.obstacle_radius = config["obstacle_radius"].as<double>();
+
+            const auto& avoidance           = config["avoidance"];
+            cfg.avoid                       = avoidance["enabled"].as<bool>();
+            cfg.avoidance.lead_time         = avoidance["lead_time"].as<double>();
+            cfg.avoidance.max_robot_speed   = avoidance["max_robot_speed"].as<double>();
+            cfg.avoidance.stop_distance     = avoidance["stop_distance"].as<double>();
+            cfg.avoidance.closing_gain      = avoidance["closing_gain"].as<double>();
+            cfg.avoidance.min_closing_speed = avoidance["min_closing_speed"].as<double>();
+            cfg.avoidance.beside_distance   = avoidance["beside_distance"].as<double>();
+            cfg.avoidance.sidestep_speed    = avoidance["sidestep_speed"].as<double>();
+            cfg.avoidance.back_off_speed    = avoidance["back_off_speed"].as<double>();
 
             // Exponential smoothing configuration
             cfg.tau = config["tau"].as<Expression>();
@@ -194,10 +206,28 @@ namespace module::planning {
                 const auto result = walk_path::walk_to_velocity(rDRr, angle_to_final_heading, cfg.walk_to);
 
                 // Limit the velocity to the maximum translational and angular velocity
-                const Eigen::Vector3d velocity_target =
-                    walk_path::constrain_velocity(result.velocity,
-                                                  cfg.walk_to.max_velocity,
-                                                  cfg.walk_to.max_backward_velocity);
+                Eigen::Vector3d velocity_target = walk_path::constrain_velocity(result.velocity,
+                                                                                cfg.walk_to.max_velocity,
+                                                                                cfg.walk_to.max_backward_velocity);
+
+                // Never walk quickly at another robot: going round them above only changes the direction, and not for
+                // one at the target
+                if (cfg.avoid && robots) {
+                    std::vector<Eigen::Vector2d> led{};
+                    for (const auto& robot : robots->robots) {
+                        const Eigen::Vector2d rBRr = (Hrw * robot.rRWw).head<2>();
+                        const Eigen::Vector2d vBr  = (Hrw.linear() * robot.vRw).head<2>();
+                        led.push_back(utility::motion::avoidance::lead(rBRr,
+                                                                       vBr,
+                                                                       cfg.avoidance.lead_time,
+                                                                       cfg.avoidance.max_robot_speed));
+                    }
+                    velocity_target.head<2>() = utility::motion::avoidance::walk_carefully(velocity_target.head<2>(),
+                                                                                           led,
+                                                                                           Hrd.translation().head<2>(),
+                                                                                           walk_to.make_way,
+                                                                                           cfg.avoidance);
+                }
 
                 // Emit the walk task with the calculated velocities
                 emit<Task>(std::make_unique<WalkProposal>(velocity_target));

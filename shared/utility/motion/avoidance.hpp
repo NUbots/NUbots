@@ -24,15 +24,35 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#ifndef MODULE_PLANNING_MPCWALKPATH_AVOIDANCE_HPP
-#define MODULE_PLANNING_MPCWALKPATH_AVOIDANCE_HPP
+#ifndef UTILITY_MOTION_AVOIDANCE_HPP
+#define UTILITY_MOTION_AVOIDANCE_HPP
 
 #include <Eigen/Core>
 #include <algorithm>
 #include <cmath>
 #include <vector>
 
-namespace module::planning::avoidance {
+namespace utility::motion::avoidance {
+
+    /// @brief How carefully to walk near other robots
+    struct Config {
+        /// @brief Robots are taken to be where they will be this much later (s)
+        double lead_time = 0.4;
+        /// @brief The fastest a robot is taken to move (m/s)
+        double max_robot_speed = 1.0;
+        /// @brief Distance between robot centres at which no speed towards a robot is left (m)
+        double stop_distance = 0.75;
+        /// @brief Speed towards a robot allowed per metre beyond stop_distance (1/s)
+        double closing_gain = 1.5;
+        /// @brief Speed always allowed towards a robot that the target is within beside_distance of (m/s)
+        double min_closing_speed = 0.45;
+        /// @brief How near a robot the target is for that (m)
+        double beside_distance = 0.8;
+        /// @brief Speed round a robot straight in the way (m/s)
+        double sidestep_speed = 0.45;
+        /// @brief Speed away from a robot nearer than stop_distance that the target is not beside (m/s)
+        double back_off_speed = 0.4;
+    };
 
     /// @brief Where a robot will be shortly, from where it is and how fast it is going
     /// @param position Where it is
@@ -97,6 +117,29 @@ namespace module::planning::avoidance {
         return velocity;
     }
 
-}  // namespace module::planning::avoidance
+    /// @brief limit_closing_speed with the settings in cfg
+    /// @param velocity Commanded translational velocity in the robot frame (m/s)
+    /// @param robots Other robots' positions in the robot frame (m), led by lead()
+    /// @param target Where we are walking to, in the robot frame (m)
+    /// @param make_way Whether we are going nowhere in particular, so back away even from a robot beside the target
+    /// @param cfg How carefully to walk
+    /// @return The velocity to walk at instead (m/s)
+    [[nodiscard]] inline Eigen::Vector2d walk_carefully(const Eigen::Vector2d& velocity,
+                                                        const std::vector<Eigen::Vector2d>& robots,
+                                                        const Eigen::Vector2d& target,
+                                                        bool make_way,
+                                                        const Config& cfg) {
+        return limit_closing_speed(velocity,
+                                   robots,
+                                   target,
+                                   cfg.stop_distance,
+                                   cfg.closing_gain,
+                                   cfg.min_closing_speed,
+                                   make_way ? 0.0 : cfg.beside_distance,
+                                   cfg.sidestep_speed,
+                                   cfg.back_off_speed);
+    }
 
-#endif  // MODULE_PLANNING_MPCWALKPATH_AVOIDANCE_HPP
+}  // namespace utility::motion::avoidance
+
+#endif  // UTILITY_MOTION_AVOIDANCE_HPP
