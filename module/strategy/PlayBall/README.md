@@ -103,7 +103,9 @@ give the other team (`decide`):
   no further from it than us, by `hold_off_lead`). It stands `hold_off_distance` from the ball on our goal's side, for up to
   `hold_off_time`, and with `hold_off_pickup` leaves the ball even when it is at its feet. Fighting for it is most of the
   contact between robots, and a kick with an opponent within 0.5 m misses by a median of 32° in NUSim, against 5° in
-  space. `give_up_lead` also gives up a dribble to an opponent that is nearer the ball. Off by default.
+  space. `give_up_lead` also gives up a dribble to an opponent that is nearer the ball, and within `hold_off_own_goal` of our goal
+  the ball is challenged for all the same. Off (`hold_off_distance: 0`): in NUSim it cost far more goals than it saved
+  contacts.
 - **A contested ball**: with an opponent within `approach.opponent_distance` of it, the robot comes at the ball from the
   other side, rather than into them.
 - **One robot on the ball**: a robot dribbling or kicking says so over the team message (`PlayBallState.has_ball`).

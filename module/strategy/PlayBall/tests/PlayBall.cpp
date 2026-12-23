@@ -429,6 +429,22 @@ TEST_CASE("An opponent that has the ball is stood off from for a while, then cha
     REQUIRE_FALSE(held(run(fresh, w, 0.4)));
 }
 
+TEST_CASE("An opponent that has the ball near our goal is challenged, not stood off from", "[PlayBall]") {
+    Config cfg;
+    cfg.hold_off_distance = 0.8;
+    cfg.hold_off_time     = 60.0;
+    cfg.hold_off_own_goal = 4.0;
+    // The opponent at the ball, us between it and our goal
+    const auto held = [&](double ball_x) {
+        Logic logic(cfg);
+        World w     = world_with_ball(Vec2(ball_x + 2.0, 0.0), M_PI, Vec2(ball_x, 0));
+        w.opponents = {Vec2(ball_x - 0.3, 0.0)};
+        return (run(logic, w, 1.0).walk_position - Vec2(ball_x + 0.8, 0.0)).norm() < 1e-6;
+    };
+    REQUIRE(held(0.0));
+    REQUIRE_FALSE(held(4.0));
+}
+
 TEST_CASE("A ball at our feet is left to an opponent that is on it, and taken once they go", "[PlayBall]") {
     Config cfg;
     cfg.hold_off_distance = 0.8;

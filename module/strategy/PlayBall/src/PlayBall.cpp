@@ -92,6 +92,7 @@ namespace module::strategy {
             c.hold_off_lead              = a["hold_off_lead"].as<double>();
             c.hold_off_pickup            = a["hold_off_pickup"].as<bool>() ? 1.0 : 0.0;
             c.give_up_lead               = a["give_up_lead"].as<double>();
+            c.hold_off_own_goal          = a["hold_off_own_goal"].as<double>();
             c.pickup_distance            = a["pickup_distance"].as<double>();
             c.pickup_cone                = a["pickup_cone"].as<double>();
             c.pickup_max_ball_speed      = a["pickup_max_ball_speed"].as<double>();

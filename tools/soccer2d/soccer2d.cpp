@@ -185,6 +185,7 @@ namespace {
                                  P(hold_off_lead),
                                  P(hold_off_pickup),
                                  P(give_up_lead),
+                                 P(hold_off_own_goal),
                                  P(kick_good_near),
                                  P(kick_good_far),
                                  P(kick_good_side),

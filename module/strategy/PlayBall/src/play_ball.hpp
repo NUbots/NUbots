@@ -140,6 +140,8 @@ namespace module::strategy::play_ball {
         double hold_off_lead  = 0.2;
         /// Whether a ball being stood off from is left even when it is close enough to dribble
         double hold_off_pickup = 0.0;
+        /// With the ball this near our goal (m) it is challenged for all the same
+        double hold_off_own_goal = 0.0;
         /// A dribble is given up to an opponent this much nearer the ball than us (m), to stand off instead. 0: never
         double give_up_lead = 0.0;
         /// Walking up to a still or slow ball hands over to the dribble once it is this close, in front and inside this
@@ -1122,7 +1124,8 @@ namespace module::strategy::play_ball {
                 const double od = (o - w.ball).norm();
                 return od < cfg.hold_off_range && od < d - cfg.hold_off_lead;
             });
-            if (cfg.hold_off_distance <= 0.0 || w.restart != World::Restart::NONE || !theirs || reach < 1e-3) {
+            if (cfg.hold_off_distance <= 0.0 || w.restart != World::Restart::NONE || !theirs || reach < 1e-3
+                || reach < cfg.hold_off_own_goal) {
                 return std::nullopt;
             }
             return Vec2(w.ball + out / reach * std::min(cfg.hold_off_distance, reach / 2.0));
