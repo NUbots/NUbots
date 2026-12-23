@@ -204,7 +204,7 @@ namespace module::input {
         game_phase = static_cast<gamecontroller::GamePhase>(-1);
         set_play   = static_cast<gamecontroller::SetPlay>(-1);
 
-        packet.header = gamecontroller::RECEIVE_HEADER;
+        packet.header           = gamecontroller::RECEIVE_HEADER;
         packet.version          = gamecontroller::SUPPORTED_VERSION;
         packet.packet_number    = 0;
         packet.players_per_team = 0;
@@ -424,8 +424,8 @@ namespace module::input {
 
             // Get the new kick off team to emit the team change
             const GameEvents::Context team = new_packet.kicking_team == new_own_team.team_id
-                                           ? GameEvents::Context::Value::TEAM
-                                           : GameEvents::Context::Value::OPPONENT;
+                                                 ? GameEvents::Context::Value::TEAM
+                                                 : GameEvents::Context::Value::OPPONENT;
 
             state_changes.emplace_back([this, team] { emit(std::make_unique<KickOffTeam>(KickOffTeam{team})); });
         }
