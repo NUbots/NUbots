@@ -43,39 +43,6 @@ namespace module::output {
     using message::input::Image;
     using message::output::CompressedImage;
 
-    /**
-     * Get the new fourcc code that we will use to describe this image after it has been compressed
-     */
-    uint32_t compressed_fourcc(const uint32_t old_fourcc) {
-        using utility::vision::fourcc;
-        switch (old_fourcc) {
-            case fourcc("BGGR"): return fourcc("JPBG");  // Permuted Bayer
-            case fourcc("RGGB"): return fourcc("JPRG");  // Permuted Bayer
-            case fourcc("GRBG"): return fourcc("JPGR");  // Permuted Bayer
-            case fourcc("GBRG"): return fourcc("JPGB");  // Permuted Bayer
-
-            case fourcc("PBG8"): return fourcc("PJBG");  // Polarized Colour
-            case fourcc("PRG8"): return fourcc("PJRG");  // Polarized Colour
-            case fourcc("PGR8"): return fourcc("PJGR");  // Polarized Colour
-            case fourcc("PGB8"): return fourcc("PJGB");  // Polarized Colour
-
-            case fourcc("PY8 "): return fourcc("PJPG");  // Polarized Monochrome
-
-            case fourcc("BGRA"):                         // RGB formats
-            case fourcc("BGR8"):                         // RGB formats
-            case fourcc("BGR3"):                         // RGB formats
-            case fourcc("RGBA"):                         // RGB formats
-            case fourcc("RGB8"):                         // RGB formats
-            case fourcc("RGB3"):                         // RGB formats
-            case fourcc("GRAY"):                         // Monochrome formats
-            case fourcc("GREY"):                         // Monochrome formats
-            case fourcc("Y8  "):                         // Monochrome formats
-            case fourcc("Y16 "): return fourcc("JPEG");  // Monochrome formats
-
-            default: throw std::runtime_error("Unhandled format");
-        }
-    }
-
     ImageCompressor::ImageCompressor(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)) {
 
@@ -137,7 +104,7 @@ namespace module::output {
                     msg->data = ctx.compressor->compress(image.data);
 
                     // The format depends on what kind of data we took in
-                    msg->format = compressed_fourcc(image.format);
+                    msg->format = utility::vision::compressed_fourcc(image.format);
 
                     // Copy across the other attributes
                     msg->dimensions        = image.dimensions;
