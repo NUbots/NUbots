@@ -27,6 +27,7 @@
 #ifndef UTILITY_ONNX_ONNXRUNTIME_HPP
 #define UTILITY_ONNX_ONNXRUNTIME_HPP
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -52,6 +53,12 @@ namespace utility::onnx {
 
         /// Shape of the model's output tensor, e.g. {1, 10, 8400}
         [[nodiscard]] const std::vector<int64_t>& output_shape() const;
+
+        /// Number of elements in the model's input tensor
+        [[nodiscard]] std::size_t input_size() const;
+
+        /// Number of elements in the model's output tensor
+        [[nodiscard]] std::size_t output_size() const;
 
         /// Run inference on the model
         /// @param input Input tensor data, must match the input tensor's element count

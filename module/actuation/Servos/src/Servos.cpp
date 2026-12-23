@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2022 NUbots
+ * Copyright (c) 2024 NUbots
  *
  * This file is part of the NUbots codebase.
  * See https://github.com/NUbots/NUbots for further info.
@@ -43,7 +43,7 @@ namespace module::actuation {
 
     Servos::Servos(std::unique_ptr<NUClear::Environment> environment) : BehaviourReactor(std::move(environment)) {
 
-        on<Configuration>("Servos.yaml").then([this](const Configuration& config) {
+        on<Configuration, Sync<Servos>>("Servos.yaml").then([this](const Configuration& config) {
             log_level               = config["log_level"].as<NUClear::LogLevel>();
             cfg.mode_request_period = std::chrono::duration_cast<NUClear::clock::duration>(
                 std::chrono::duration<double>(config["mode_request_period"].as<double>()));

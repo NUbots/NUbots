@@ -31,11 +31,9 @@
 #include <chrono>
 #include <cmath>
 #include <fmt/format.h>
-#include <iomanip>
+#include <fmt/ranges.h>
 #include <limits>
-#include <numeric>
 #include <set>
-#include <sstream>
 #include <stdexcept>
 #include <vector>
 
@@ -46,13 +44,15 @@
 #include "message/behaviour/state/WalkState.hpp"
 #include "message/booster/BoosterHeadRot.hpp"
 #include "message/booster/BoosterLowCmd.hpp"
-#include "message/booster/BoosterMode.hpp"
 #include "message/booster/BoosterModeState.hpp"
 #include "message/input/Sensors.hpp"
+#include "message/platform/JointLimits.hpp"
 #include "message/skill/Walk.hpp"
 
 #include "utility/input/ServoID.hpp"
 #include "utility/nusight/NUhelpers.hpp"
+#include "utility/platform/Booster/k1_joints.hpp"
+#include "utility/skill/policy.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::skill {
@@ -64,68 +64,24 @@ namespace module::skill {
     using message::behaviour::state::WalkState;
     using message::booster::BoosterHeadRot;
     using message::booster::BoosterLowCmd;
-    using message::booster::BoosterMode;
     using message::booster::BoosterModeState;
-    using message::booster::K1Mode;
     using message::input::Sensors;
+    using message::platform::JointLimits;
     using WalkTask = message::skill::Walk;
 
     using utility::input::ServoID;
     using utility::nusight::graph;
+    using utility::platform::Booster::k1::HEAD_PITCH;
+    using utility::platform::Booster::k1::HEAD_YAW;
+    using utility::platform::Booster::k1::servos_of;
+    using utility::skill::to_action;
     using utility::support::Expression;
 
     namespace {
 
-        // Booster SDK RotateHead limits: pitch down-positive [-0.3, 1.0], yaw [-0.785, 0.785]
-        constexpr double HEAD_PITCH_MIN = -0.3;
-        constexpr double HEAD_PITCH_MAX = 1.0;
-        constexpr double HEAD_YAW_LIMIT = 0.785;
-
-        // The training control period, and the error in it past which a tick counts as off rate
-        constexpr double NOMINAL_TICK_DT   = 0.02;
-        constexpr double TICK_DT_TOLERANCE = 0.005;
-
-        // How often the loop-rate warning may be logged
-        constexpr std::chrono::seconds TIMING_REPORT_PERIOD{2};
-
-        // How often to re-ask for CUSTOM while the robot is not in it
-        constexpr std::chrono::seconds MODE_RETRY_PERIOD{1};
-
-        template <std::size_t N>
-        std::array<double, N> load_joint_array(const Configuration& config, const char* key) {
-            const auto values = config[key].as<std::vector<double>>();
-            if (values.size() != N) {
-                throw std::runtime_error(std::string("Walk.yaml: ") + key + " must have " + std::to_string(N)
-                                         + " entries (JointIndexK1 order), got " + std::to_string(values.size()));
-            }
-            std::array<double, N> out{};
-            std::copy(values.begin(), values.end(), out.begin());
-            return out;
-        }
-
-        /// ServoID of each joint, in JointIndexK1 order
-        constexpr std::array<ServoID::Value, Walk::JOINT_COUNT> K1_SERVO_IDS = {
-            ServoID::HEAD_YAW,      ServoID::HEAD_PITCH,  ServoID::L_SHOULDER_PITCH, ServoID::L_SHOULDER_ROLL,
-            ServoID::L_ELBOW,       ServoID::L_ELBOW_YAW, ServoID::R_SHOULDER_PITCH, ServoID::R_SHOULDER_ROLL,
-            ServoID::R_ELBOW,       ServoID::R_ELBOW_YAW, ServoID::L_HIP_PITCH,      ServoID::L_HIP_ROLL,
-            ServoID::L_HIP_YAW,     ServoID::L_KNEE,      ServoID::L_ANKLE_PITCH,    ServoID::L_ANKLE_ROLL,
-            ServoID::R_HIP_PITCH,   ServoID::R_HIP_ROLL,  ServoID::R_HIP_YAW,        ServoID::R_KNEE,
-            ServoID::R_ANKLE_PITCH, ServoID::R_ANKLE_ROLL};
-
-        /// Servo feedback in JointIndexK1 order. Sensors::servo is indexed by ServoID.
-        std::array<const Sensors::Servo*, Walk::JOINT_COUNT> servos_of(const Sensors& sensors) {
-            std::array<const Sensors::Servo*, Walk::JOINT_COUNT> servos{};
-            for (std::size_t j = 0; j < Walk::JOINT_COUNT; ++j) {
-                servos[j] = &sensors.servo[K1_SERVO_IDS[j]];
-            }
-            return servos;
-        }
-
-        template <typename Shape>
-        std::size_t numel(const Shape& shape) {
-            return std::accumulate(shape.begin(), shape.end(), std::size_t{1}, [](std::size_t n, auto d) {
-                return n * static_cast<std::size_t>(d);
-            });
+        /// @brief Converts a configured number of seconds
+        NUClear::clock::duration to_duration(const double& seconds) {
+            return std::chrono::duration_cast<NUClear::clock::duration>(std::chrono::duration<double>(seconds));
         }
 
     }  // namespace
@@ -148,15 +104,17 @@ namespace module::skill {
         on<Configuration, Sync<Walk>>("Walk.yaml").then([this](const Configuration& config) {
             log_level = config["log_level"].as<NUClear::LogLevel>();
 
-            cfg.model_path     = config["model_path"].as<std::string>();
-            cfg.device         = config["device"].as<std::string>();
-            cfg.history_window = config["history_window"].as<std::size_t>();
-            cfg.handoff_blend  = config["handoff_blend"].as<double>();
-            cfg.head_kp        = config["head"]["kp"].as<double>();
-            cfg.head_kd        = config["head"]["kd"].as<double>();
-            cfg.kick_velocity  = Eigen::Vector3d(config["kick"]["velocity"].as<Expression>());
-            cfg.kick_duration  = std::chrono::duration_cast<NUClear::clock::duration>(
-                std::chrono::duration<double>(config["kick"]["duration"].as<double>()));
+            cfg.model_path       = config["model_path"].as<std::string>();
+            cfg.device           = config["device"].as<std::string>();
+            cfg.history_window   = config["history_window"].as<std::size_t>();
+            cfg.handoff_blend    = config["handoff_blend"].as<double>();
+            cfg.head_kp          = config["head"]["kp"].as<double>();
+            cfg.head_kd          = config["head"]["kd"].as<double>();
+            cfg.kick_velocity    = Eigen::Vector3d(config["kick"]["velocity"].as<Expression>());
+            cfg.kick_duration    = to_duration(config["kick"]["duration"].as<double>());
+            cfg.handover_window  = to_duration(config["handover_window"].as<double>());
+            cfg.tick_tolerance   = config["loop_rate"]["tolerance"].as<double>();
+            cfg.loop_rate_period = to_duration(config["loop_rate"]["report_period"].as<double>());
 
             if (cfg.history_window < 1) {
                 throw std::runtime_error("Walk.yaml: history_window must be >= 1");
@@ -167,17 +125,17 @@ namespace module::skill {
             std::set<std::size_t> seen{};
             for (const std::size_t j : cfg.policy_joints) {
                 if (j >= JOINT_COUNT || !seen.insert(j).second) {
-                    throw std::runtime_error("Walk.yaml: policy_joints must be distinct JointIndexK1 indices in [0, "
-                                             + std::to_string(JOINT_COUNT) + "), got " + std::to_string(j));
+                    throw std::runtime_error(
+                        fmt::format("Walk.yaml: policy_joints must be distinct JointIndexK1 indices in [0, {}), got {}",
+                                    JOINT_COUNT,
+                                    j));
                 }
             }
 
-            cfg.kp                    = load_joint_array<JOINT_COUNT>(config, "kp");
-            cfg.kd                    = load_joint_array<JOINT_COUNT>(config, "kd");
-            cfg.action_scale_joint    = load_joint_array<JOINT_COUNT>(config, "action_scale_joint");
-            cfg.default_pose          = load_joint_array<JOINT_COUNT>(config, "default_pose");
-            cfg.joint_lower           = load_joint_array<JOINT_COUNT>(config, "joint_lower");
-            cfg.joint_upper           = load_joint_array<JOINT_COUNT>(config, "joint_upper");
+            cfg.kp                    = config["kp"].as<std::array<double, JOINT_COUNT>>();
+            cfg.kd                    = config["kd"].as<std::array<double, JOINT_COUNT>>();
+            cfg.action_scale_joint    = config["action_scale_joint"].as<std::array<double, JOINT_COUNT>>();
+            cfg.default_pose          = config["default_pose"].as<std::array<double, JOINT_COUNT>>();
             const double action_scale = config["action_scale"].as<double>();
             for (double& s : cfg.action_scale_joint) {
                 s *= action_scale;
@@ -190,36 +148,39 @@ namespace module::skill {
             emit(std::make_unique<Stability>(Stability::UNKNOWN));
         });
 
-        // Cached rather than a With<>, as BoosterModeState is not emitted in NUSim
-        on<Trigger<BoosterModeState>, Sync<Walk>>().then([this](const BoosterModeState& state) {  //
-            last_mode = static_cast<int>(state.mode);
-        });
-
         // Cache the head target the look skills last asked for
-        on<Trigger<BoosterHeadRot>, Sync<Walk>>().then([this](const BoosterHeadRot& head) {
-            head_target.x() = std::clamp(head.rot.x(), -HEAD_YAW_LIMIT, HEAD_YAW_LIMIT);
-            head_target.y() = std::clamp(head.rot.y(), HEAD_PITCH_MIN, HEAD_PITCH_MAX);
-        });
+        on<Trigger<BoosterHeadRot>, With<JointLimits>, Sync<Walk>>().then(
+            [this](const BoosterHeadRot& head, const JointLimits& limits) {
+                head_target = head.rot.cwiseMax(limits.head_lower).cwiseMin(limits.head_upper);
+            });
 
-        on<Start<WalkTask>, Sync<Walk>>().then([this]() {
-            // Without a policy to stream joint commands the robot would collapse in CUSTOM mode
-            if (!model_loaded) {
-                log<ERROR>("Walk task started but no walk policy is loaded; staying out of CUSTOM mode");
-                return;
-            }
-            tick = 0;
-            reset_policy_state();
-            walk_since = NUClear::clock::now();
+        on<Start<WalkTask>, Optional<With<BoosterLowCmd>>, Sync<Walk>>().then(
+            [this](const std::shared_ptr<const BoosterLowCmd>& last_command) {
+                if (!model_loaded) {
+                    log<ERROR>("Walk task started but no walk policy is loaded");
+                    return;
+                }
+                tick = 0;
+                reset_policy_state();
+                walk_since = NUClear::clock::now();
 
-            // Low-level joint commands are only honoured in CUSTOM mode
-            auto mode  = std::make_unique<BoosterMode>();
-            mode->mode = K1Mode::CUSTOM;
-            emit(std::move(mode));
+                // Straight on from another skill: no blend, and the previous action is what that skill last asked of
+                // the joints, as this policy would have written it
+                taking_over = last_command != nullptr && last_command->motor_cmd.size() == JOINT_COUNT
+                              && walk_since - last_command->timestamp < cfg.handover_window;
+                if (taking_over) {
+                    for (std::size_t k = 0; k < cfg.policy_joints.size(); ++k) {
+                        const std::size_t j = cfg.policy_joints[k];
+                        last_action[k] =
+                            to_action(last_command->motor_cmd[j].q, cfg.default_pose[j], cfg.action_scale_joint[j]);
+                    }
+                    log<DEBUG>("Walk continuing from the last servo command");
+                }
 
-            emit(std::make_unique<WalkState>(WalkState::State::STOPPED, Eigen::Vector3d::Zero()));
-            last_walk_state   = static_cast<int>(WalkState::State::STOPPED);
-            last_walk_command = Eigen::Vector3d::Zero();
-        });
+                emit(std::make_unique<WalkState>(WalkState::State::STOPPED, Eigen::Vector3d::Zero()));
+                last_walk_state   = static_cast<int>(WalkState::State::STOPPED);
+                last_walk_command = Eigen::Vector3d::Zero();
+            });
 
         on<Stop<WalkTask>, Sync<Walk>>().then([this] {
             emit(std::make_unique<WalkState>(WalkState::State::STOPPED, Eigen::Vector3d::Zero()));
@@ -227,19 +188,26 @@ namespace module::skill {
             last_walk_command = Eigen::Vector3d::Zero();
         });
 
-        // 50 Hz inference loop, matching the training control rate. High priority so a busy thread
-        // pool does not run the tick late.
+        // Inference loop at the training control rate. Only while the Director gives the walk the servos, so that it
+        // never steps alongside a kick, ball skill or get-up. High priority so a busy thread pool does not run the tick
+        // late. Single drops a tick that comes while one is still running, where Sync alone would queue it and then
+        // step the policy twice in quick succession.
         on<Provide<WalkTask>,
-           Every<50, Per<std::chrono::seconds>>,
+           Needs<Servos>,
+           Every<POLICY_RATE, Per<std::chrono::seconds>>,
            With<Sensors>,
            With<Stability>,
+           With<JointLimits>,
+           Optional<With<BoosterModeState>>,
            Single,
            Sync<Walk>,
            Priority::HIGH>()
             .then([this](const WalkTask& walk,
                          const RunReason& run_reason,
                          const Sensors& sensors,
-                         const Stability& stability) {
+                         const Stability& stability,
+                         const JointLimits& limits,
+                         const std::shared_ptr<const BoosterModeState>& mode_state) {
                 if (!model_loaded) {
                     return;
                 }
@@ -268,16 +236,6 @@ namespace module::skill {
                     return;
                 }
 
-                // Re-request CUSTOM until the robot reports it, as the Walk task can start before the
-                // model has loaded, in which case Start<WalkTask> did not request it
-                if (last_mode != static_cast<int>(K1Mode::CUSTOM)
-                    && NUClear::clock::now() - last_mode_request > MODE_RETRY_PERIOD) {
-                    last_mode_request = NUClear::clock::now();
-                    auto mode         = std::make_unique<BoosterMode>();
-                    mode->mode        = K1Mode::CUSTOM;
-                    emit(std::move(mode));
-                }
-
                 // The policy has no kick, so emulate one as a velocity burst held for kick_duration
                 Eigen::Vector3d cmd = walk.velocity_target;
                 if (walk.kick) {
@@ -292,10 +250,10 @@ namespace module::skill {
 
                 // Measured control period
                 const auto now = NUClear::clock::now();
-                double tick_dt = NOMINAL_TICK_DT;
+                double tick_dt = TICK_DT;
                 if (have_last_tick) {
                     tick_dt = std::chrono::duration<double>(now - last_tick_time).count();
-                    off_rate_ticks += std::abs(tick_dt - NOMINAL_TICK_DT) > TICK_DT_TOLERANCE ? 1 : 0;
+                    off_rate_ticks += std::abs(tick_dt - TICK_DT) > cfg.tick_tolerance ? 1 : 0;
                     min_tick_dt = std::min(min_tick_dt, tick_dt);
                     max_tick_dt = std::max(max_tick_dt, tick_dt);
                 }
@@ -303,7 +261,7 @@ namespace module::skill {
                 have_last_tick = true;
 
                 // Report ticks that missed the trained period
-                if (now - last_timing_report > TIMING_REPORT_PERIOD) {
+                if (now - last_timing_report > cfg.loop_rate_period) {
                     if (off_rate_ticks > 0) {
                         log<DEBUG>(
                             fmt::format("Walk missed the trained 50 Hz on {} of the last {} ticks "
@@ -383,15 +341,12 @@ namespace module::skill {
 
                 // Observation trace, with the tick, mode and time to segment a capture on
                 if (log_level <= TRACE) {
-                    // K1Mode's string conversion throws on -1 (no mode seen yet)
-                    const std::string mode = last_mode < 0 ? "UNKNOWN" : std::string(K1Mode(last_mode));
-                    std::ostringstream line;
-                    line << "WALKOBS " << tick << " mode=" << mode
-                         << " t=" << std::chrono::duration<double>(now.time_since_epoch()).count() << " dt=" << tick_dt;
-                    for (const float v : frame) {
-                        line << ' ' << v;
-                    }
-                    log<TRACE>(line.str());
+                    log<TRACE>(fmt::format("WALKOBS {} mode={} t={:.6f} dt={:.6f} {}",
+                                           tick,
+                                           mode_state != nullptr ? std::string(mode_state->mode) : "UNKNOWN",
+                                           std::chrono::duration<double>(now.time_since_epoch()).count(),
+                                           tick_dt,
+                                           fmt::join(frame, " ")));
                 }
                 ++tick;
 
@@ -411,17 +366,17 @@ namespace module::skill {
 
                 // Blend from the measured pose into the policy target after a walk starts
                 const double blend_age = std::chrono::duration<double>(now - walk_since).count();
-                const double alpha     = cfg.handoff_blend > 0.0 ? std::min(1.0, blend_age / cfg.handoff_blend) : 1.0;
+                const double alpha =
+                    !taking_over && cfg.handoff_blend > 0.0 ? std::min(1.0, blend_age / cfg.handoff_blend) : 1.0;
 
                 auto low      = std::make_unique<BoosterLowCmd>();
                 low->cmd_type = BoosterLowCmd::CmdType::SERIAL;
                 low->motor_cmd.resize(JOINT_COUNT);
-                std::array<double, JOINT_COUNT> cmd_q{};
                 // Number of targets the joint-range clamp moved this tick
                 int clamped = 0;
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
                     const double blended = (1.0 - alpha) * servos[j]->present_position + alpha * target[j];
-                    const double q       = std::clamp(blended, cfg.joint_lower[j], cfg.joint_upper[j]);
+                    const double q       = std::clamp(blended, limits.lower[j], limits.upper[j]);
                     clamped += q != blended ? 1 : 0;
 
                     auto& motor  = low->motor_cmd[j];
@@ -432,7 +387,6 @@ namespace module::skill {
                     motor.kp     = static_cast<float>(kp[j]);
                     motor.kd     = static_cast<float>(kd[j]);
                     motor.weight = 0.0f;
-                    cmd_q[j]     = q;
                 }
                 if (clamped > 0) {
                     log<DEBUG>("Clamped", clamped, "joint targets to the joint limits");
@@ -461,15 +415,6 @@ namespace module::skill {
 
         const std::size_t expected_in  = cfg.history_window * frame_dim();
         const std::size_t expected_out = cfg.policy_joints.size();
-        const auto check               = [&](std::size_t in, std::size_t out) {
-            if (in != expected_in || out != expected_out) {
-                throw std::runtime_error("ONNX I/O is " + std::to_string(in) + " -> " + std::to_string(out)
-                                         + " but the configured contract is " + std::to_string(cfg.history_window)
-                                         + " x " + std::to_string(frame_dim()) + " = " + std::to_string(expected_in)
-                                         + " -> " + std::to_string(expected_out));
-            }
-        };
-
         // Only a failure to set up the GPU falls back to the CPU.
         try {
             std::string device = cfg.device;
@@ -484,7 +429,16 @@ namespace module::skill {
                 device  = "cpu";
                 onnx_rt = std::make_unique<utility::onnx::ONNXRuntime>(cfg.model_path, device);
             }
-            check(numel(onnx_rt->input_shape()), numel(onnx_rt->output_shape()));
+            if (onnx_rt->input_size() != expected_in || onnx_rt->output_size() != expected_out) {
+                throw std::runtime_error(
+                    fmt::format("ONNX I/O is {} -> {} but the configured contract is {} x {} = {} -> {}",
+                                onnx_rt->input_size(),
+                                onnx_rt->output_size(),
+                                cfg.history_window,
+                                frame_dim(),
+                                expected_in,
+                                expected_out));
+            }
             model_loaded = true;
             log<INFO>("Loaded walk policy on", device, cfg.model_path);
         }
