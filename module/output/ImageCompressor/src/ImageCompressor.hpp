@@ -63,7 +63,7 @@ namespace module::output {
         struct {
             /// The compressor factories that will be used to create a compression context
             std::vector<std::pair<std::shared_ptr<compressor::CompressorFactory>, int>> factories;
-        } config;
+        } cfg;
 
         /// The compressors that are available for use
         std::mutex compressor_mutex;

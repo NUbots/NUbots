@@ -34,7 +34,7 @@ namespace module::output::compressor::turbojpeg {
 
     class Factory : public CompressorFactory {
     public:
-        Factory(const int& quality) : quality(quality){};
+        explicit Factory(const int& quality) : quality(quality) {}
 
         std::shared_ptr<compressor::Compressor> make_compressor(const uint32_t& width,
                                                                 const uint32_t& height,
