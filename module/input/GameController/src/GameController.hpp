@@ -49,9 +49,7 @@ namespace module::input {
      */
     class GameController : public NUClear::Reactor {
     private:
-        static constexpr const uint PLAYERS_PER_TEAM        = 6;
         static constexpr const uint ACTIVE_PLAYERS_PER_TEAM = 4;
-        static constexpr const uint NUM_TEAMS               = 2;
 
         /// @brief Port to receive GameController packets on
         uint receive_port{0};
@@ -66,40 +64,13 @@ namespace module::input {
         uint PLAYER_ID{0};
 
         /// @brief The address to use to send reply packets back to game controller (unicast)
-        std::string game_controller_address{};
+        std::string game_controller_address;
 
         /// @brief Optional IP address to filter incoming packets by source, ignoring all others if set
-        std::string udp_filter_address{};
+        std::string udp_filter_address;
 
         /// @brief Set of IP addresses that have been ignored due to not matching the udp_filter_address
-        std::set<std::string> ignored_ip_addresses{};
-
-        /// @brief Indicates if the current player is penalised
-        bool self_penalised{true};
-
-        /// @brief Latest torso-to-world transform, cached for the reply packet's pose field
-        Eigen::Isometry3d latest_Htw{Eigen::Isometry3d::Identity()};
-
-        /// @brief Latest world-to-field transform, cached for the reply packet's pose field
-        Eigen::Isometry3d latest_Hfw{Eigen::Isometry3d::Identity()};
-
-        /// @brief Whether latest_Htw has been populated by a Sensors message yet
-        bool have_sensors{false};
-
-        /// @brief Whether latest_Hfw has been populated by a Field message yet
-        bool have_field{false};
-
-        /// @brief Latest ball position in world space, cached for the reply packet's ball fields
-        Eigen::Vector3d latest_rBWw{Eigen::Vector3d::Zero()};
-
-        /// @brief Time the cached ball estimate was measured
-        NUClear::clock::time_point latest_ball_time{};
-
-        /// @brief Whether latest_rBWw has been populated by a Ball message yet
-        bool have_ball{false};
-
-        /// @brief Whether the robot is currently fallen or falling, for the reply packet's fallen field
-        bool is_fallen{false};
+        std::set<std::string> ignored_ip_addresses;
 
         /// @brief Handle for our registered UDP receive callback
         ReactionHandle listen_handle;

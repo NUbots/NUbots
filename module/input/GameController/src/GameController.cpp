@@ -204,12 +204,10 @@ namespace module::input {
         game_phase = static_cast<gamecontroller::GamePhase>(-1);
         set_play   = static_cast<gamecontroller::SetPlay>(-1);
 
-        std::copy(std::begin(gamecontroller::RECEIVE_HEADER),
-                  std::end(gamecontroller::RECEIVE_HEADER),
-                  std::begin(packet.header));
-        packet.version          = SUPPORTED_VERSION;
+        packet.header = gamecontroller::RECEIVE_HEADER;
+        packet.version          = gamecontroller::SUPPORTED_VERSION;
         packet.packet_number    = 0;
-        packet.players_per_team = PLAYERS_PER_TEAM;
+        packet.players_per_team = 0;
         packet.state            = static_cast<gamecontroller::State>(-1);
         packet.first_half       = true;
         packet.kicking_team     = 0;
@@ -217,7 +215,7 @@ namespace module::input {
         packet.set_play         = static_cast<gamecontroller::SetPlay>(-1);
         packet.secs_remaining   = 0;
         packet.secondary_time   = 0;
-        for (uint i = 0; i < NUM_TEAMS; i++) {
+        for (uint i = 0; i < packet.teams.size(); i++) {
             auto& own_team               = packet.teams[i];
             own_team.team_id             = (i == 0 ? TEAM_ID : 0);
             own_team.field_player_colour = static_cast<gamecontroller::TeamColour>(-1);
@@ -267,7 +265,7 @@ namespace module::input {
             state_changes.emplace_back(
                 [this, new_packet] { log<DEBUG>("Stopped state changed:", static_cast<uint>(new_packet.stopped)); });
         }
-        state->stopped = new_packet.stopped;
+        state->stopped = new_packet.stopped != 0;
 
         // Game score
         const auto& old_own_team = get_own_team(old_packet);
@@ -323,7 +321,7 @@ namespace module::input {
 
         // Note: assumes players_per_team never changes
         for (uint i = 0; i < new_packet.players_per_team; i++) {
-            uint player_id             = i + 1;
+            const uint player_id       = i + 1;
             const auto& old_own_player = old_own_team.players[i];
             const auto& new_own_player = new_own_team.players[i];
 
@@ -331,7 +329,7 @@ namespace module::input {
             const auto& new_opponent_player = new_opponent_team.players[i];
 
             // Update our state
-            GameState::Robot own_player =
+            const GameState::Robot own_player =
                 GameState::Robot(player_id,
                                  get_penalty_reason(new_own_player.penalty_state),
                                  NUClear::clock::now() + std::chrono::seconds(new_own_player.penalised_time_left),
@@ -350,16 +348,14 @@ namespace module::input {
             if (new_own_player.penalty_state != old_own_player.penalty_state
                 && new_own_player.penalty_state != gamecontroller::PenaltyState::UNPENALISED) {
 
-                auto unpenalised_time =
+                const auto unpenalised_time =
                     NUClear::clock::now() + std::chrono::seconds(new_own_player.penalised_time_left);
-                auto reason = get_penalty_reason(new_own_player.penalty_state);
+                const auto reason = get_penalty_reason(new_own_player.penalty_state);
                 state_changes.emplace_back([this, player_id, unpenalised_time, reason] {
                     if (player_id == PLAYER_ID) {
                         // Self penalised :@
                         emit(std::make_unique<Penalisation>(
                             Penalisation{GameEvents::Context::Value::SELF, player_id, unpenalised_time, reason}));
-                        send_reply_message();
-                        self_penalised = true;
                     }
                     else {
                         // Team mate penalised :'(
@@ -375,8 +371,6 @@ namespace module::input {
                         // Self unpenalised :)
                         emit(std::make_unique<Unpenalisation>(
                             Unpenalisation{GameEvents::Context::Value::SELF, player_id}));
-                        send_reply_message();
-                        self_penalised = false;
                     }
                     else {
                         // Team mate unpenalised :)
@@ -388,9 +382,9 @@ namespace module::input {
 
             if (new_opponent_player.penalty_state != old_opponent_player.penalty_state
                 && new_opponent_player.penalty_state != gamecontroller::PenaltyState::UNPENALISED) {
-                auto unpenalised_time =
+                const auto unpenalised_time =
                     NUClear::clock::now() + std::chrono::seconds(new_opponent_player.penalised_time_left);
-                auto reason = get_penalty_reason(new_opponent_player.penalty_state);
+                const auto reason = get_penalty_reason(new_opponent_player.penalty_state);
                 // Opponent penalised :D
                 state_changes.emplace_back([this, player_id, unpenalised_time, reason] {
                     emit(std::make_unique<Penalisation>(
@@ -429,7 +423,7 @@ namespace module::input {
             state->our_kick_off = new_packet.kicking_team == new_own_team.team_id;
 
             // Get the new kick off team to emit the team change
-            GameEvents::Context team = new_packet.kicking_team == new_own_team.team_id
+            const GameEvents::Context team = new_packet.kicking_team == new_own_team.team_id
                                            ? GameEvents::Context::Value::TEAM
                                            : GameEvents::Context::Value::OPPONENT;
 
@@ -441,7 +435,7 @@ namespace module::input {
          * Process our team colour
          ******************************************************************************************/
         if (old_own_team.field_player_colour != new_own_team.field_player_colour) {
-            TeamColour colour = get_team_colour(new_own_team.field_player_colour);
+            const TeamColour colour = get_team_colour(new_own_team.field_player_colour);
             state_changes.emplace_back([this, colour] { emit(std::make_unique<TeamColour>(colour)); });
         }
 
@@ -454,7 +448,7 @@ namespace module::input {
             && new_packet.game_phase == gamecontroller::GamePhase::TIMEOUT) {
 
             // Change the game state to timeout
-            auto time = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
+            const auto time = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
 
             state->phase          = GameState::Phase::Value::TIMEOUT;
             state->secondary_time = time;
@@ -491,7 +485,7 @@ namespace module::input {
                     // if (old_packet.state == State::PLAYING) {
                     //     // DROPPED BALL
                     // }
-                    auto time = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
+                    const auto time = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
 
                     state->phase          = GameState::Phase::Value::READY;
                     state->secondary_time = time;
@@ -516,8 +510,8 @@ namespace module::input {
                     break;
                 }
                 case gamecontroller::State::PLAYING: {
-                    auto end_half  = NUClear::clock::now() + std::chrono::seconds(new_packet.secs_remaining);
-                    auto ball_free = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
+                    const auto end_half  = NUClear::clock::now() + std::chrono::seconds(new_packet.secs_remaining);
+                    const auto ball_free = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
 
                     // technically, the game phase being set to PLAYING is done by the whistle detector, but this is a
                     // backup for when it doesn't detect properly.
@@ -542,7 +536,7 @@ namespace module::input {
                 }
                 case gamecontroller::State::FINISHED: {
 
-                    auto next_half = NUClear::clock::now() + std::chrono::seconds(new_packet.secs_remaining);
+                    const auto next_half = NUClear::clock::now() + std::chrono::seconds(new_packet.secs_remaining);
 
                     state->primary_time = next_half;
                     state->phase        = GameState::Phase::Value::FINISHED;
@@ -631,7 +625,7 @@ namespace module::input {
             emit(std::move(state));
 
             // emit individual state change events
-            for (auto& change : state_changes) {
+            for (const auto& change : state_changes) {
                 change();
             }
         }
