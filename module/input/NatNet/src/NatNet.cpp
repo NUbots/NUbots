@@ -46,98 +46,99 @@ namespace module::input {
     NatNet::NatNet(std::unique_ptr<NUClear::Environment> environment) : Reactor(std::move(environment)) {
 
         on<Configuration>("NatNet.yaml").then([this](const Configuration& config) {
-            this->log_level = config["log_level"].as<NUClear::LogLevel>();
-            // We are updating to a new multicast address
-            if (cfg.multicast_address != config["multicast_address"].as<std::string>()
-                || cfg.data_port != config["data_port"].as<uint32_t>()
-                || cfg.command_port != config["command_port"].as<uint32_t>()) {
-
-                if (command_handle) {
-                    command_handle.unbind();
-                }
-                if (data_handle) {
-                    data_handle.unbind();
-                }
-
-                // TODO: Convert this so that it uses the cfg struct
-                // Set our new variables
-                cfg.multicast_address = config["multicast_address"].as<std::string>();
-                cfg.data_port         = config["data_port"].as<uint16_t>();
-                cfg.command_port      = config["command_port"].as<uint16_t>();
-
-                log<INFO>("Connecting to NatNet network", cfg.multicast_address);
-
-                // Create a listening UDP port for commands
-                std::tie(command_handle, std::ignore, commandFd) =
-                    on<UDP>().then("NatNet Command", [this](const UDP::Packet& packet) { process(packet.payload); });
-
-                // Create a listening UDP port for data
-                std::tie(data_handle, std::ignore, std::ignore) =
-                    on<UDP::Broadcast>(cfg.data_port).then("NatNet Data", [this](const UDP::Packet& packet) {
-                        // Test if we are "connected" to this remote
-                        // And if we are we can use the data
-                        std::string address = packet.remote.address().first;
-                        if (remote == address && version != 0) {
-                            process(packet.payload);
-                        }
-                        // We have started connecting but haven't received a return ping
-                        else if (remote == address && version == 0) {
-                            // TODO(HardwareTeam): maybe set a timeout here to try again
-                        }
-                        // We haven't connected to anything yet
-                        else if (remote.empty()) {
-                            // This is now our remote
-                            remote = address;
-
-                            // Send a ping command
-                            send_command(Packet::Type::PING);
-                        }
-                        else if (remote != address) {
-                            log<WARN>("There is more than one NatNet server running on this network");
-                        }
-                    });
-            }
+            this->log_level       = config["log_level"].as<NUClear::LogLevel>();
             cfg.dump_packets      = config["dump_packets"].as<bool>();
             cfg.MAX_DELAY_SAMPLES = config["max_delay_samples"].as<size_t>();
+
+            // Only rebind our sockets if the network settings have changed
+            if (cfg.multicast_address == config["multicast_address"].as<std::string>()
+                && cfg.data_port == config["data_port"].as<uint16_t>()
+                && cfg.command_port == config["command_port"].as<uint16_t>()) {
+                return;
+            }
+
+            if (command_handle) {
+                command_handle.unbind();
+            }
+            if (data_handle) {
+                data_handle.unbind();
+            }
+
+            // Set our new variables
+            cfg.multicast_address = config["multicast_address"].as<std::string>();
+            cfg.data_port         = config["data_port"].as<uint16_t>();
+            cfg.command_port      = config["command_port"].as<uint16_t>();
+
+            log<INFO>("Connecting to NatNet network", cfg.multicast_address);
+
+            // Create a listening UDP port for commands
+            std::tie(command_handle, std::ignore, command_fd) =
+                on<UDP>().then("NatNet Command", [this](const UDP::Packet& packet) { process(packet.payload); });
+
+            // Create a listening UDP port for data
+            std::tie(data_handle, std::ignore, std::ignore) =
+                on<UDP::Broadcast>(cfg.data_port).then("NatNet Data", [this](const UDP::Packet& packet) {
+                    const std::string address = packet.remote.address().first;
+
+                    // We haven't connected to anything yet, so this is now our remote and we ping it
+                    if (remote.empty()) {
+                        remote = address;
+                        send_command(Packet::Type::PING);
+                        return;
+                    }
+
+                    if (remote != address) {
+                        log<WARN>("There is more than one NatNet server running on this network");
+                        return;
+                    }
+
+                    // We have started connecting but haven't received a return ping
+                    // TODO(HardwareTeam): maybe set a timeout here to try again
+                    if (version == 0) {
+                        return;
+                    }
+
+                    process(packet.payload);
+                });
         });
     }
 
     void NatNet::send_command(Packet::Type type, std::vector<char> data) {
-        if (!remote.empty()) {
-            // Make a vector to hold our packet
-            std::vector<char> packet(sizeof(Packet) - 1);
-
-            // Fill in the header
-            auto* header   = reinterpret_cast<Packet*>(packet.data());
-            header->type   = type;
-            header->length = data.size();
-
-            // Fill in the data
-            packet.insert(packet.end(), data.begin(), data.end());
-
-            // Work out our remotes address
-            sockaddr_in address{};
-            memset(&address, 0, sizeof(sockaddr_in));
-            address.sin_family = AF_INET;
-            address.sin_port   = htons(cfg.command_port);
-
-            // Convert IP address from string to binary form
-            if (inet_pton(AF_INET, remote.c_str(), &address.sin_addr) <= 0) {
-                log<ERROR>("Invalid remote IP address");
-                return;
-            }
-
-            // Send to our remote server
-            ::sendto(commandFd,
-                     packet.data(),
-                     packet.size(),
-                     0,
-                     reinterpret_cast<sockaddr*>(&address),
-                     sizeof(sockaddr));
-        }
-        else {
+        if (remote.empty()) {
             log<WARN>("NatNet is not yet connected to a remote server");
+            return;
         }
+
+        // Make a vector to hold our packet
+        std::vector<char> packet(sizeof(Packet) - 1);
+
+        // Fill in the header
+        auto* header   = reinterpret_cast<Packet*>(packet.data());
+        header->type   = type;
+        header->length = data.size();
+
+        // Fill in the data
+        packet.insert(packet.end(), data.begin(), data.end());
+
+        // Work out our remotes address
+        sockaddr_in address{};
+        memset(&address, 0, sizeof(sockaddr_in));
+        address.sin_family = AF_INET;
+        address.sin_port   = htons(cfg.command_port);
+
+        // Convert IP address from string to binary form
+        if (inet_pton(AF_INET, remote.c_str(), &address.sin_addr) <= 0) {
+            log<ERROR>("Invalid remote IP address");
+            return;
+        }
+
+        // Send to our remote server
+        ::sendto(command_fd,
+                 packet.data(),
+                 packet.size(),
+                 0,
+                 reinterpret_cast<sockaddr*>(&address),
+                 sizeof(sockaddr));
     }
 
     void NatNet::process_frame(const Packet& packet) {
@@ -227,59 +228,41 @@ namespace module::input {
             return;
         }
 
-        // Apply the model information we have to the objects
-        for (auto& marker_set : mocap->marker_sets) {
+        // If the frame references a model we don't have, request fresh definitions and drop this frame
+        auto request_models = [this] {
+            log<INFO>("NatNet models are out of date, updating before resuming data");
+            send_command(Packet::Type::REQUEST_MODEL_DEFINITIONS);
+        };
 
-            auto model = marker_set_models.find(marker_set.name);
-
-            // We have a model
-            if (model != marker_set_models.end()) {
-            }
-            // We need to update our models
-            else {
-                // Inform that we are updating our models
-                log<INFO>("NatNet models are out of date, updating before resuming data");
-
-                // Request model definitions
-                send_command(Packet::Type::REQUEST_MODEL_DEFINITIONS);
-
-                // Stop processing
+        // Check we have a model for every marker set
+        for (const auto& marker_set : mocap->marker_sets) {
+            if (!marker_set_models.contains(marker_set.name)) {
+                request_models();
                 return;
             }
         }
 
+        // Apply the model information we have to the rigid bodies
         for (auto& rigid_body : mocap->rigid_bodies) {
-
             auto model = rigid_body_models.find(rigid_body.id);
-
-            // We have a model
-            if (model != rigid_body_models.end()) {
-
-                rigid_body.name   = model->second.name;
-                rigid_body.offset = model->second.offset;
-
-                auto parent =
-                    std::find_if(mocap->rigid_bodies.begin(),
-                                 mocap->rigid_bodies.end(),
-                                 [model](const MotionCapture::RigidBody& rb) { return rb.id == model->second.id; });
-
-                // Get a pointer to our parent if it exists and is not us
-                rigid_body.parent = parent->id == rigid_body.id ? 0
-                                    : parent == mocap->rigid_bodies.end()
-                                        ? -1
-                                        : std::distance(mocap->rigid_bodies.begin(), parent);
-            }
-            // We need to update our models
-            else {
-                // Inform that we are updating our models
-                log<INFO>("NatNet models are out of date, updating before resuming data");
-
-                // Request model definitions
-                send_command(Packet::Type::REQUEST_MODEL_DEFINITIONS);
-
-                // Stop processing
+            if (model == rigid_body_models.end()) {
+                request_models();
                 return;
             }
+
+            rigid_body.name   = model->second.name;
+            rigid_body.offset = model->second.offset;
+
+            auto parent =
+                std::find_if(mocap->rigid_bodies.begin(),
+                             mocap->rigid_bodies.end(),
+                             [model](const MotionCapture::RigidBody& rb) { return rb.id == model->second.id; });
+
+            // Get a pointer to our parent if it exists and is not us
+            rigid_body.parent = parent->id == rigid_body.id ? 0
+                                : parent == mocap->rigid_bodies.end()
+                                    ? -1
+                                    : std::distance(mocap->rigid_bodies.begin(), parent);
         }
 
         // Now we reverse link all our rigid bodies
@@ -290,54 +273,33 @@ namespace module::input {
             }
         }
 
+        // Apply the model information we have to the skeletons and their bones
         for (auto& skeleton : mocap->skeletons) {
-
             auto model = skeleton_models.find(skeleton.id);
-
-            // We have a model
-            if (model != skeleton_models.end()) {
-
-                for (auto& bone : skeleton.bones) {
-                    auto bone_model = model->second.bone_models.find(bone.id);
-                    // We have a model for this bone
-                    if (bone_model != model->second.bone_models.end()) {
-
-                        bone.name   = bone_model->second.name;
-                        bone.offset = bone_model->second.offset;
-
-                        auto parent = std::find_if(skeleton.bones.begin(),
-                                                   skeleton.bones.end(),
-                                                   [bone_model](const MotionCapture::RigidBody& rb) {
-                                                       return rb.id == bone_model->second.id;
-                                                   });
-
-                        bone.parent = parent->id == bone.id            ? 0
-                                      : parent == skeleton.bones.end() ? -1
-                                                                       : std::distance(skeleton.bones.begin(), parent);
-                    }
-                    // We need to update our models
-                    else {
-                        // Inform that we are updating our models
-                        log<INFO>("NatNet models are out of date, updating before resuming data");
-
-                        // Request model definitions
-                        send_command(Packet::Type::REQUEST_MODEL_DEFINITIONS);
-
-                        // Stop processing
-                        return;
-                    }
-                }
-            }
-            // We need to update our models
-            else {
-                // Inform that we are updating our models
-                log<INFO>("NatNet models are out of date, updating before resuming data");
-
-                // Request model definitions
-                send_command(Packet::Type::REQUEST_MODEL_DEFINITIONS);
-
-                // Stop processing
+            if (model == skeleton_models.end()) {
+                request_models();
                 return;
+            }
+
+            for (auto& bone : skeleton.bones) {
+                auto bone_model = model->second.bone_models.find(bone.id);
+                if (bone_model == model->second.bone_models.end()) {
+                    request_models();
+                    return;
+                }
+
+                bone.name   = bone_model->second.name;
+                bone.offset = bone_model->second.offset;
+
+                auto parent = std::find_if(skeleton.bones.begin(),
+                                           skeleton.bones.end(),
+                                           [bone_model](const MotionCapture::RigidBody& rb) {
+                                               return rb.id == bone_model->second.id;
+                                           });
+
+                bone.parent = parent->id == bone.id            ? 0
+                              : parent == skeleton.bones.end() ? -1
+                                                               : std::distance(skeleton.bones.begin(), parent);
             }
 
             // Now we reverse link all our bones
@@ -357,14 +319,14 @@ namespace module::input {
         // Convert our receive time to seconds since epoch (matching NatNet timestamp format)
         auto receive_time_seconds = std::chrono::duration<double>(receive_time.time_since_epoch()).count();
 
-        // If this is our first frame, initialize clock offset estimation
-        if (!clock_offset_initialized) {
+        // If this is our first frame, initialise clock offset estimation
+        if (!clock_offset_initialised) {
             // Assume the first frame has minimal delay and use it to estimate clock offset
             estimated_clock_offset   = receive_time_seconds - natnet_timestamp;
-            clock_offset_initialized = true;
+            clock_offset_initialised = true;
             last_frame_receive_time  = receive_time;
             last_natnet_timestamp    = natnet_timestamp;
-            log<INFO>("Initialized clock offset estimation: {} seconds", estimated_clock_offset);
+            log<INFO>("Initialised clock offset estimation: {} seconds", estimated_clock_offset);
             return;
         }
 
@@ -527,7 +489,6 @@ namespace module::input {
         // TODO(HardwareTeam): do something with this string?
     }
 
-
     void NatNet::process(const std::vector<uint8_t>& input) {
         // Get our packet
         const Packet& packet = *reinterpret_cast<const Packet*>(input.data());
@@ -541,19 +502,13 @@ namespace module::input {
         // Work out it's type
         switch (packet.type) {
             case Packet::Type::PING_RESPONSE: process_ping(packet); break;
-
             case Packet::Type::RESPONSE: process_response(packet); break;
-
             case Packet::Type::MODEL_DEF: process_model(packet); break;
-
             case Packet::Type::FRAME_OF_DATA: process_frame(packet); break;
-
             case Packet::Type::UNRECOGNIZED_REQUEST:
                 log<ERROR>("An unrecognized request was made to the NatNet server");
                 break;
-
             case Packet::Type::MESSAGE_STRING: process_string(packet); break;
-
             default: log<ERROR>("The NatNet server sent an unexpected packet type"); break;
         }
     }
