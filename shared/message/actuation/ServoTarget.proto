@@ -1,6 +1,6 @@
 // MIT License
 //
-// Copyright (c) 2026 NUbots
+// Copyright (c) 2013 NUbots
 //
 // This file is part of the NUbots codebase.
 // See https://github.com/NUbots/NUbots for further info.
@@ -22,14 +22,35 @@
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
+
 syntax = "proto3";
 
-package message.booster;
+package message.actuation;
 
-import "message/booster/BoosterMode.proto";
+import "google/protobuf/timestamp.proto";
 
-// The Booster's current movement mode, emitted by the Booster HardwareIO so other modules can
-// query which mode the robot is currently in.
-message BoosterModeState {
-    K1Mode mode = 1;
+/**
+ * A single servo's target, emitted by module::actuation::Servos for the platform module.
+ * The Booster HardwareIO keeps the latest target for each servo and streams them all to the
+ * robot as one low-level command while the robot is in CUSTOM mode.
+ *
+ * @author Trent Houliston
+ */
+message ServoTarget {
+    /// The time the servo should reach the target
+    google.protobuf.Timestamp time = 1;
+    /// The ID of the servo being controlled (utility::input::ServoID)
+    uint32 id = 2;
+    /// The target position in radians
+    float position = 3;
+    /// Proportional gain (kp) of the servo's position controller
+    float gain = 4;
+    /// Used to set the servo on or off. Typically either 0 (off) or 100 (on)
+    float torque = 5;
+    /// Derivative gain (kd) of the servo's position controller
+    float kd = 6;
+}
+
+message ServoTargets {
+    repeated ServoTarget targets = 1;
 }
