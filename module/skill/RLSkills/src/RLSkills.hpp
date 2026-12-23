@@ -46,10 +46,9 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "message/actuation/ServoTarget.hpp"
 #include "message/behaviour/state/Stability.hpp"
-#include "message/booster/BoosterLowCmd.hpp"
 #include "message/input/Sensors.hpp"
-#include "message/platform/JointLimits.hpp"
 
 namespace module::skill {
 
@@ -75,11 +74,15 @@ namespace module::skill {
             ball_skill::Camera camera{};
             /// @brief The ball velocities the policies were trained on
             ball_skill::CommandLimits limits{};
+            /// @brief Lowest position each joint is sent to (rad), in JointIndexK1 order
+            std::array<double, JOINT_COUNT> joint_lower{};
+            /// @brief Highest position each joint is sent to (rad), in JointIndexK1 order
+            std::array<double, JOINT_COUNT> joint_upper{};
             /// @brief Fastest the head may be moved, as the ground kick can exceed the head motors' rating (rad/s)
             double head_rate_limit = 0.0;
             /// @brief Time to blend in from the measured pose for a skill that does not take over from a policy (s)
             double handoff_blend = 0.0;
-            /// @brief How recent the last servo command must be for a skill to continue from it
+            /// @brief How recent the last servo targets must be for a skill to continue from them
             NUClear::clock::duration handover_window{};
         } cfg;
 
@@ -90,26 +93,21 @@ namespace module::skill {
         template <typename Skill>
         void add_skill(const std::string& name, const std::function<Eigen::Vector2d(const Skill&)>& command);
 
-        /// @brief Steps a skill's policy and emits its joint targets as a Servos Task
+        /// @brief Steps a skill's policy and emits its joint targets as a Body Task
         /// @param name The skill's name
         /// @param command Ball velocity command in the robot's yaw frame (m/s)
         /// @param sensors The robot's sensors
-        /// @param limits The ranges to keep the joints in
-        /// @param last_command The last servo command, if there has been one
+        /// @param servo_targets The servo targets the robot was last sent, if there have been any
         void step(const std::string& name,
                   const Eigen::Vector2d& command,
                   const message::input::Sensors& sensors,
-                  const message::platform::JointLimits& limits,
-                  const std::shared_ptr<const message::booster::BoosterLowCmd>& last_command);
+                  const std::shared_ptr<const message::actuation::ServoTargets>& servo_targets);
 
         /// @brief Sets a skill up to follow whatever was running before it
         /// @param policy The skill's policy
-        /// @param last_command The last servo command, if there has been one
+        /// @param servo_targets The servo targets the robot was last sent, if there have been any
         void take_over(const ball_skill::Policy& policy,
-                       const std::shared_ptr<const message::booster::BoosterLowCmd>& last_command);
-
-        /// @brief Checks whether a servo command is recent enough to continue from
-        [[nodiscard]] bool is_recent(const std::shared_ptr<const message::booster::BoosterLowCmd>& command) const;
+                       const std::shared_ptr<const message::actuation::ServoTargets>& servo_targets);
 
         /// @brief Takes a sighting of the ball
         /// @param rBWw The ball in the world (m)

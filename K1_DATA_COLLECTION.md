@@ -165,4 +165,4 @@ Then zip and send:
 - The notes and videos, and how the robot was hung (rope length, where it was tied).
 
 Quick checks before you pack up: the motor run's `summary.txt` shows non-zero torques, and a keyboardskills
-`.nbs.idx` lists `message.booster.BoosterLowCmd`. If either is missing, tell me before the robot goes away.
+`.nbs.idx` lists `message.actuation.ServoTargets`. If either is missing, tell me before the robot goes away.

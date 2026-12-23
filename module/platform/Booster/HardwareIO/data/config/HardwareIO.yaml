@@ -5,61 +5,6 @@ log_level: INFO
 # robot comes to a complete stop and does not fall from switching mid-stride
 prep_settle_time: 1.0
 
-# Range each joint may be commanded in (rad), in JointIndexK1 order: head (2), left arm (4), right arm (4), left leg (6),
-# right leg (6). Every module that commands the joints takes them from here.
-joint_limits:
-  lower:
-    [
-      -1.000,
-      -0.349,
-      -3.316,
-      -1.740,
-      -2.270,
-      -2.440,
-      -3.316,
-      -1.570,
-      -2.270,
-      0.000,
-      -1.800,
-      -0.400,
-      -1.000,
-      0.000,
-      -0.870,
-      -0.345,
-      -1.800,
-      -1.570,
-      -1.000,
-      0.000,
-      -0.870,
-      -0.345,
-    ]
-  upper:
-    [
-      1.000,
-      0.855,
-      1.220,
-      1.570,
-      2.270,
-      0.000,
-      1.220,
-      1.740,
-      2.270,
-      2.440,
-      1.570,
-      1.570,
-      1.000,
-      2.230,
-      0.345,
-      0.345,
-      1.570,
-      0.400,
-      1.000,
-      2.230,
-      0.345,
-      0.345,
-    ]
-
-# Range of head [yaw, pitch] (rad) the Booster SDK's RotateHead takes, yaw positive left and pitch positive down
-head_limits:
-  lower: [-0.785, -0.3]
-  upper: [0.785, 1.0]
+servo_limits:
+  pitch: [-0.3, 1.0] # Downward is positive
+  yaw: [-0.785, 0.785] # Leftward is positive

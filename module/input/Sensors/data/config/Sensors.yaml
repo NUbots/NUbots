@@ -1,9 +1,6 @@
 # Controls the minimum log level that NUClear log will display
 log_level: INFO
 
-head_pose:
-  topic: rt/head_pose
-
 # Deadband (metres for x/y, radians for theta) below which normalized odometry components are
 # snapped to zero, avoiding tiny floating-point residuals (~1e-10) being treated as real motion
 odometry_deadband: 1.0e-6
