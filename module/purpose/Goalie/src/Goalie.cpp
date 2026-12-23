@@ -225,7 +225,8 @@ namespace module::purpose {
                 // The ball is in our half, and we are closest to the ball, defend the goals!
                 if (is_closest && !set_play) {
                     log<DEBUG>("Goalie is attacking.");
-                    emit<Task>(std::make_unique<Attack>(ball_pos));
+                    // Above the looks, as the ball skills look for the ball themselves and need the head to run
+                    emit<Task>(std::make_unique<Attack>(ball_pos), 3);
                     return;
                 }
 
