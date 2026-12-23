@@ -3,3 +3,8 @@ log_level: INFO
 
 # Smoothing factor for goal angle to reduce look judder and oscillation, https://en.wikipedia.org/wiki/Exponential_smoothing
 smoothing_factor: 0.1
+
+# Head servo gains and torque
+head_gain: 10.0 # kp
+head_kd: 0.5
+head_torque: 100

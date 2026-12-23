@@ -27,7 +27,38 @@
 #ifndef UTILITY_SKILL_POLICY_HPP
 #define UTILITY_SKILL_POLICY_HPP
 
+#include <array>
+#include <cstddef>
+#include <memory>
+#include <nuclear>
+#include <optional>
+
+#include "message/actuation/ServoTarget.hpp"
+
+#include "utility/actuation/K1Joints.hpp"
+
 namespace utility::skill {
+
+    /// @brief Gets where each joint was last sent, for a policy to continue from
+    /// @param servo_targets The servo targets the robot was last sent, or nullptr if there have been none
+    /// @param oldest How old a joint's target can be. Older ones are from a skill that has since stopped.
+    /// @return Position of each joint (rad) in SDK serial order, or nothing if any joint has no target that recent
+    [[nodiscard]] inline std::optional<std::array<double, actuation::k1::JOINT_COUNT>> last_targets(
+        const std::shared_ptr<const message::actuation::ServoTargets>& servo_targets,
+        const NUClear::clock::time_point& oldest) {
+        if (servo_targets == nullptr || servo_targets->targets.size() != actuation::k1::JOINT_COUNT) {
+            return std::nullopt;
+        }
+        std::array<double, actuation::k1::JOINT_COUNT> positions{};
+        for (std::size_t j = 0; j < positions.size(); ++j) {
+            const auto& target = servo_targets->targets[actuation::k1::SDK_ORDER[j]];
+            if (target.time < oldest) {
+                return std::nullopt;
+            }
+            positions[j] = target.position;
+        }
+        return positions;
+    }
 
     /// @brief Writes a joint target as the raw action a policy would have given for it. A policy that takes over from
     /// another is given the other's last targets this way, as its own previous action.
