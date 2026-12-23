@@ -105,34 +105,21 @@ namespace module::output {
                 msg->battery   = sensors ? sensors->battery : 0;
                 msg->voltage   = sensors ? sensors->voltage : 0;
 
-                if (sensors) {
-                    // Get our world transform
-                    Eigen::Isometry3d Htw(sensors->Htw);
+                // Robot position in field space
+                if (sensors && field) {
+                    const Eigen::Isometry3d Hft = Eigen::Isometry3d(field->Hfw) * Eigen::Isometry3d(sensors->Htw).inverse();
+                    const Eigen::Vector3d rTFf  = Hft.translation();
+                    const double yaw            = Hft.rotation().matrix().eulerAngles(0, 1, 2).z();
 
-                    // If we have field information
-                    if (field) {
-                        // Transform the field state into Hfw
-                        Eigen::Isometry3d Hfw = Eigen::Isometry3d(field->Hfw);
+                    msg->robot_position            = Eigen::Vector3d(rTFf.x(), rTFf.y(), yaw).cast<float>();
+                    msg->robot_position_covariance = field->covariance.cast<float>();
+                }
 
-                        // Get our torso in field space
-                        Eigen::Isometry3d Hft = Hfw * Htw.inverse();
-                        Eigen::Vector3d rTFf  = Hft.translation();
-
-                        // Store our position from field to torso
-                        msg->robot_position =
-                            Eigen::Vector3f(rTFf.x(), rTFf.y(), Hft.rotation().matrix().eulerAngles(0, 1, 2).z());
-                        msg->robot_position_covariance = field->covariance.cast<float>();
-
-                        if (loc_ball) {
-                            // Get our ball in field space
-                            Eigen::Vector3d rBWw = loc_ball->rBWw;
-                            Eigen::Vector3d rBFf = Hfw * rBWw;
-
-                            // Store our position from field to ball
-                            msg->ball_position            = Eigen::Vector2f(rBFf.x(), rBFf.y());
-                            msg->ball_position_covariance = loc_ball->covariance.block(0, 0, 2, 2).cast<float>();
-                        }
-                    }
+                // Ball position in field space
+                if (field && loc_ball) {
+                    const Eigen::Vector3d rBFf    = Eigen::Isometry3d(field->Hfw) * loc_ball->rBWw;
+                    msg->ball_position            = rBFf.head<2>().cast<float>();
+                    msg->ball_position_covariance = loc_ball->covariance.block(0, 0, 2, 2).cast<float>();
                 }
 
                 if (kick) {
