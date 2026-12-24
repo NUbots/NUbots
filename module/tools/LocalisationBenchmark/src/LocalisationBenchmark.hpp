@@ -52,17 +52,17 @@ namespace module::tools {
         double total_localisation_rotation_error = 0.0;
 
         /// @brief Sum of squared localisation errors in x [m^2]
-        double total_error_x     = 0.0;
+        double total_error_x = 0.0;
         /// @brief Sum of squared localisation errors in y [m^2]
-        double total_error_y     = 0.0;
+        double total_error_y = 0.0;
         /// @brief Sum of squared localisation errors in z [m^2]
-        double total_error_z     = 0.0;
+        double total_error_z = 0.0;
         /// @brief Sum of squared localisation errors in roll [rad^2]
-        double total_error_roll  = 0.0;
+        double total_error_roll = 0.0;
         /// @brief Sum of squared localisation errors in pitch [rad^2]
         double total_error_pitch = 0.0;
         /// @brief Sum of squared localisation errors in yaw [rad^2]
-        double total_error_yaw   = 0.0;
+        double total_error_yaw = 0.0;
 
         /// @brief The total number of field messages
         size_t count = 0;

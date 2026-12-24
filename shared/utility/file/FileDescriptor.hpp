@@ -98,7 +98,7 @@ namespace utility::file {
 
     private:
         /// @brief The held file descriptor
-        int fd{-1};
+        int fd = -1;
         /// @brief An optional cleanup function to call on close
         std::function<void(int)> cleanup;
     };

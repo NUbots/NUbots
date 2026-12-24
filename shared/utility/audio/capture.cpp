@@ -117,8 +117,8 @@ namespace utility::audio {
 
         // raw_to_mp3 assumes this rate and channel count, so the mp3 would be garbled if the hardware gave us others
         if (capture.sample_rate() != SAMPLE_RATE || capture.channels() != CHANNELS) {
-            throw std::runtime_error("Microphone '" + device_name + "' does not support "
-                                     + std::to_string(SAMPLE_RATE) + " Hz stereo capture");
+            throw std::runtime_error("Microphone '" + device_name + "' does not support " + std::to_string(SAMPLE_RATE)
+                                     + " Hz stereo capture");
         }
 
         std::ofstream out_file(filename, std::ios::binary);

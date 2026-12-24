@@ -112,7 +112,7 @@ namespace module::localisation::measurement {
         /// @brief Measured angular velocity [rad/s]
         Eigen::Vector3d y_;
         /// @brief Noise standard deviation [rad/s]
-        double sigma_{};
+        double sigma_ = 0.0;
     };
 
     /**
@@ -180,7 +180,7 @@ namespace module::localisation::measurement {
         /// @brief Measured torso velocity [m/s]
         Eigen::Vector3d y_;
         /// @brief Noise standard deviation [m/s]
-        double sigma_{};
+        double sigma_ = 0.0;
     };
 
 }  // namespace module::localisation::measurement

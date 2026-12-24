@@ -37,11 +37,11 @@ namespace {
 
     struct DependentTask {
         DependentTask(const int& id_) : id(id_) {}
-        int id{};
+        int id = 0;
     };
     struct SimpleTask {
         SimpleTask(const int& id_) : id(id_) {}
-        int id{};
+        int id = 0;
     };
     struct TriggerTest {};
 

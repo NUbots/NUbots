@@ -42,13 +42,14 @@ namespace extension::behaviour::information {
     struct TaskDataStore {
     private:
         /// @brief The ID of the reaction that emitted the task, and the task's data
-        using TaskData    = std::pair<NUClear::id_t, std::shared_ptr<const T>>;
+        using TaskData = std::pair<NUClear::id_t, std::shared_ptr<const T>>;
         /// @brief Global store holding the latest TaskData for type T
         using GlobalStore = NUClear::util::TypeMap<T, T, TaskData>;
 
     public:
         /**
-         * @brief Set the TaskData for this thread and return a lock that when will upgrade the data to the global store.
+         * @brief Set the TaskData for this thread and return a lock that when will upgrade the data to the global
+         * store.
          *
          * @param allowed_id the ID of the provider that is allowed to access this data
          * @param raw_data   the data to be stored

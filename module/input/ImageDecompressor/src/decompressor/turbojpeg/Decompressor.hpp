@@ -50,7 +50,7 @@ namespace module::input::decompressor::turbojpeg {
         utility::vision::Mosaic mosaic;
 
         /// @brief The fourcc code we output
-        uint32_t output_fourcc{};
+        uint32_t output_fourcc = 0;
     };
 
 }  // namespace module::input::decompressor::turbojpeg

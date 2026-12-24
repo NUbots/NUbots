@@ -71,24 +71,24 @@ namespace module::skill {
             std::string model_path;
             /// @brief Inference device: "cpu", or "gpu" for ONNX Runtime's TensorRT EP (fp16). gpu falls
             /// back to cpu when it cannot load (no CUDA device, driver mismatch, ...).
-            std::string device = "cpu";
+            std::string device;
             /// @brief how long to run the policy before the Kick Task reports Done (s)
-            double kick_duration = 4.0;
+            double kick_duration = 0.0;
             /// @brief ignore ball estimates below this localisation confidence
-            double ball_confidence_threshold = 0.1;
+            double ball_confidence_threshold = 0.0;
             /// @brief treat the ball obs as absent if the last estimate is older than this (s)
-            double ball_stale_timeout = 1.0;
+            double ball_stale_timeout = 0.0;
             /// @brief gait-phase advance rate (Hz), shared with the walk policy for a
             /// phase-continuous walk<->kick handoff
-            double gait_frequency = 1.5;
+            double gait_frequency = 0.0;
             /// @brief walk->kick handoff cross-fade duration (s): the commanded pose is
             /// blended from the robot's current stance into the policy output over this
             /// window so the kick does not snap the mid-walk robot to the default crouch
             /// (training always starts from the default pose; deployment does not)
-            double handoff_blend = 0.3;
+            double handoff_blend = 0.0;
             /// @brief default commanded lateral sweep direction in the torso frame (unit xy),
             /// used when no ball is visible to pick a side
-            std::array<double, 2> kick_direction{0.0, 1.0};
+            std::array<double, 2> kick_direction{};
             /// @brief PD gains + per-joint action scale + home pose (training-time values,
             /// shared with the walk policy since both train against the same model)
             std::array<double, JOINT_COUNT> kp{};
@@ -119,9 +119,9 @@ namespace module::skill {
         /// @brief Latest ball estimate in world space {W}, refreshed from localisation::Ball
         Eigen::Vector3d ball_rBWw = Eigen::Vector3d::Zero();
         /// @brief Whether a ball estimate has been received
-        bool ball_seen            = false;
+        bool ball_seen = false;
         /// @brief Confidence of the latest ball estimate
-        double ball_confidence    = 0.0;
+        double ball_confidence = 0.0;
         /// @brief When the latest ball estimate was received
         NUClear::clock::time_point ball_time;
 

@@ -156,7 +156,7 @@ namespace module::extension::component {
         std::type_index type;
 
         /// @brief The data setter for this provider group
-        DataSetter data_setter{};
+        DataSetter data_setter = nullptr;
 
         /// @brief List of individual Providers that can service tasks for this type
         std::vector<std::shared_ptr<Provider>> providers;

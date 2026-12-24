@@ -53,16 +53,16 @@ namespace module::input {
         static constexpr const uint ACTIVE_PLAYERS_PER_TEAM = 4;
 
         /// @brief Port to receive GameController packets on
-        uint receive_port{0};
+        uint receive_port = 0;
 
         /// @brief Port to send reply packets to the GameController on
-        uint send_port{0};
+        uint send_port = 0;
 
         /// @brief Team ID of the robot's team
-        uint TEAM_ID{0};
+        uint TEAM_ID = 0;
 
         /// @brief Player ID of this robot
-        uint PLAYER_ID{0};
+        uint PLAYER_ID = 0;
 
         /// @brief The address to use to send reply packets back to game controller (unicast)
         std::string game_controller_address;

@@ -43,9 +43,9 @@ namespace module::support::logging {
             /// @brief The timestamp this message was emitted at
             NUClear::clock::time_point timestamp;
             /// @brief The timestamp inside the message or, if message does not exist, the emit timestamp
-            uint64_t message_timestamp{};
+            uint64_t message_timestamp = 0;
             /// @brief The type hash generated via NUClear serialise
-            uint64_t hash{};
+            uint64_t hash = 0;
             /// @brief The id field of the message or, if id does not exist, 0.
             uint32_t subtype = 0;
             /// @brief The raw data we will be writing
@@ -71,7 +71,7 @@ namespace module::support::logging {
                 /// @brief The name of the binary (role) that we are running
                 std::string binary;
                 /// @brief The threshold of bytes where after this we split the file
-                uint64_t split_size{};
+                uint64_t split_size = 0;
                 /// @brief The encryption passphrase to use or empty if not encrypting
                 std::string passphrase = "";
             } output;

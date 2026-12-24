@@ -52,7 +52,7 @@ namespace module::input {
             bool dump_packets = false;
 
             /// @brief Maximum number of delay samples to store
-            size_t max_delay_samples{};
+            size_t max_delay_samples = 0;
         } cfg;
 
         /// @brief Time point when the last frame was received
@@ -94,9 +94,9 @@ namespace module::input {
             /// @brief The type of message this packet holds
             Type type{Type::PING};
             /// @brief Number of bytes of payload following the header
-            uint16_t length{0};
+            uint16_t length = 0;
             /// @brief First byte of the payload; take its address to read the whole payload
-            char data{0};
+            char data = 0;
         };
 
         /// @brief Definition of a named set of markers, used to name the markers in each frame's marker sets
@@ -113,7 +113,7 @@ namespace module::input {
             /// @brief Position of the marker relative to the rigid body
             Eigen::Vector3f position = Eigen::Vector3f::Zero();
             /// @brief Active marker label, used as this marker's key in RigidBodyModel::rigid_body_markers
-            uint32_t active_label{};
+            uint32_t active_label = 0;
             /// @brief Name of the marker (NatNet 4.0 and later, otherwise empty)
             std::string marker_name;
         };
@@ -124,9 +124,9 @@ namespace module::input {
             /// @brief Name of the rigid body (NatNet 2.0 and later, otherwise empty)
             std::string name;
             /// @brief ID of the rigid body, matching the IDs in frame data
-            uint32_t id{0};
+            uint32_t id = 0;
             /// @brief ID of the parent rigid body, used for skeleton bones
-            uint32_t parent_id{0};
+            uint32_t parent_id = 0;
             /// @brief Position offset of the rigid body from its parent
             Eigen::Vector3f offset = Eigen::Vector3f::Zero();
             /// @brief Rotation of the rigid body. Not filled in by the parser, so always zero
@@ -141,7 +141,7 @@ namespace module::input {
             /// @brief Name of the skeleton
             std::string name;
             /// @brief ID of the skeleton, matching the IDs in frame data
-            uint32_t id{0};
+            uint32_t id = 0;
             /// @brief The skeleton's bones, keyed by rigid body ID
             std::map<uint32_t, RigidBodyModel> bone_models;
         };
@@ -152,11 +152,11 @@ namespace module::input {
             /// @brief Name (serial number) of the force plate
             std::string name;
             /// @brief ID of the force plate, matching the IDs in frame data
-            uint32_t id{0};
+            uint32_t id = 0;
             /// @brief Width of the force plate
-            uint32_t width{0};
+            uint32_t width = 0;
             /// @brief Length of the force plate
-            uint32_t length{0};
+            uint32_t length = 0;
             /// @brief Position of the force plate's origin
             Eigen::Vector3f origin = Eigen::Vector3f::Zero();
             /// @brief Calibration matrix of the force plate
@@ -164,11 +164,11 @@ namespace module::input {
             /// @brief Positions of the force plate's four corners
             Eigen::Matrix<uint32_t, 4, 3> corners;
             /// @brief Type of force plate
-            uint32_t plate_type{0};
+            uint32_t plate_type = 0;
             /// @brief Data type of the force plate's channels
-            uint32_t channel_type{0};
+            uint32_t channel_type = 0;
             /// @brief Number of data channels
-            uint32_t channels{0};
+            uint32_t channels = 0;
         };
 
         /// @brief Definition of a peripheral device, such as an analogue input (NatNet 3.0 and later)
@@ -177,15 +177,15 @@ namespace module::input {
             /// @brief Name of the device
             std::string name;
             /// @brief ID of the device, matching the IDs in frame data
-            uint32_t id{0};
+            uint32_t id = 0;
             /// @brief Serial number of the device
             std::string serial_no;
             /// @brief Type of device
-            uint32_t device_type{0};
+            uint32_t device_type = 0;
             /// @brief Data type of the device's channels
-            uint32_t channel_data_type{0};
+            uint32_t channel_data_type = 0;
             /// @brief Number of data channels
-            uint32_t channels{0};
+            uint32_t channels = 0;
         };
 
         /// @brief Definition of a Motive camera (NatNet 3.0 and later)

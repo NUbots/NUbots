@@ -52,7 +52,7 @@ namespace module::support::logging {
         /// @brief Stores configuration values
         struct Config {
             /// @brief Whether to display timestamps alongside logs
-            bool display_timestamp = true;
+            bool display_timestamp = false;
         } cfg;
 
         /**

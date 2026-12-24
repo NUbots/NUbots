@@ -37,7 +37,8 @@
 
 namespace module::tools {
 
-    /// @brief Terminal UI for setting up a robot for RoboCup games: robot name, team and player ID, field type and network
+    /// @brief Terminal UI for setting up a robot for RoboCup games: robot name, team and player ID, field type and
+    /// network
     class RoboCupConfiguration : public NUClear::Reactor {
     private:
         /// @brief Stores configuration values

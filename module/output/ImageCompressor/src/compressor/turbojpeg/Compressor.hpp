@@ -48,13 +48,13 @@ namespace module::output::compressor::turbojpeg {
 
     private:
         /// @brief The JPEG quality to compress with
-        int quality{};
+        int quality = 0;
         /// @brief The image width
-        uint32_t width{};
+        uint32_t width = 0;
         /// @brief The image height
-        uint32_t height{};
+        uint32_t height = 0;
         /// @brief The image format
-        uint32_t format{};
+        uint32_t format = 0;
         /// @brief The mosaic permutation table if this is a mosaic pattern
         utility::vision::Mosaic mosaic;
     };

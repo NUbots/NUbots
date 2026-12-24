@@ -78,7 +78,7 @@ namespace utility::gaussian_filtering::system {
 
     protected:
         /// @brief The current system time.
-        double time_{};
+        double time_ = 0.0;
     };
 
 }  // namespace utility::gaussian_filtering::system

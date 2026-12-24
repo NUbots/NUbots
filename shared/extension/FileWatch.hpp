@@ -51,7 +51,7 @@ namespace extension {
         /// @brief Path of the file that changed
         std::filesystem::path path;
         /// @brief Which events happened, as a combination of Event values
-        int events{};
+        int events = 0;
 
         /// @brief Checks if this is a real file event, rather than an empty one
         /// @return True if the path is not empty
@@ -66,7 +66,7 @@ namespace extension {
         /// @brief The path to watch
         std::filesystem::path path;
         /// @brief Which events to watch for, as a combination of Event values
-        int events{};
+        int events = 0;
         /// @brief The reaction to run when the path changes
         std::shared_ptr<NUClear::threading::Reaction> reaction;
     };

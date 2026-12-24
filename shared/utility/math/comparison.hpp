@@ -89,19 +89,21 @@ namespace utility::math {
         return num_to_round + multiple - remainder;
     }
 
-    /// @brief Rounds a floating point number up to a multiple of a base, away from zero. From http://stackoverflow.com/a/3409892/4795763
+    /// @brief Rounds a floating point number up to a multiple of a base, away from zero. From
+    /// http://stackoverflow.com/a/3409892/4795763
     /// @param number The number to round
     /// @param fixed_base The base to round to a multiple of
     /// @return The rounded number
     template <typename T>
-    inline constexpr typename std::enable_if<std::is_floating_point<T>::value, T>::type round_up(T number, T fixed_base) {
+    inline constexpr typename std::enable_if<std::is_floating_point<T>::value, T>::type round_up(T number,
+                                                                                                 T fixed_base) {
         if ((fixed_base != 0.0) && (number != 0.0)) {
             T sign = sgn(number);
             number *= sign;
             number /= fixed_base;
 
             int fixed_point = static_cast<int>(std::ceil(number));
-            number         = fixed_point * fixed_base;
+            number          = fixed_point * fixed_base;
             number *= sign;
         }
 

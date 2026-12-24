@@ -31,8 +31,8 @@
 #include <ranges>
 #include <sstream>
 #include <string_view>
-#include <utility>
 #include <termios.h>
+#include <utility>
 
 #include "extension/Configuration.hpp"
 
@@ -171,8 +171,8 @@ namespace module::tools {
 
     void RoboCupConfiguration::get_config_values() {
         // Information for loading the config file
-        hostname      = utility::support::get_hostname();
-        robot_name    = utility::platform::get_robot_alias(hostname);
+        hostname            = utility::support::get_hostname();
+        robot_name          = utility::platform::get_robot_alias(hostname);
         const auto platform = ::extension::Configuration::get_platform(hostname);
         const auto binary   = NUClear::dsl::operation::get_first_command_line_arg();
 
@@ -251,9 +251,9 @@ namespace module::tools {
         {
             // Write team_id and player_id to the global config
             const std::string global_file = get_config_file("GlobalConfig.yaml");
-            YAML::Node config       = YAML::LoadFile(global_file);
-            config["team_id"]       = team_id;
-            config["player_id"]     = player_id;
+            YAML::Node config             = YAML::LoadFile(global_file);
+            config["team_id"]             = team_id;
+            config["player_id"]           = player_id;
             std::ofstream file(global_file);
             file << config;
         }
@@ -261,8 +261,8 @@ namespace module::tools {
         {
             // Write selected field type to FieldDescription.yaml
             const std::string fd_file = get_config_file("FieldDescription.yaml");
-            YAML::Node config    = YAML::LoadFile(fd_file);
-            config["field_type"] = field_type;
+            YAML::Node config         = YAML::LoadFile(fd_file);
+            config["field_type"]      = field_type;
             std::ofstream file(fd_file);
             file << config;
         }
@@ -353,8 +353,8 @@ namespace module::tools {
                 if (current != cfg.wifi_networks.end()) {
                     // If it is, set the SSID and password to the next value in the map
                     const auto next = std::next(current);
-                    ssid      = next == cfg.wifi_networks.end() ? cfg.wifi_networks.begin()->first : next->first;
-                    password  = next == cfg.wifi_networks.end() ? cfg.wifi_networks.begin()->second : next->second;
+                    ssid            = next == cfg.wifi_networks.end() ? cfg.wifi_networks.begin()->first : next->first;
+                    password = next == cfg.wifi_networks.end() ? cfg.wifi_networks.begin()->second : next->second;
                 }
                 else {
                     // If it isn't, set the SSID and password to the first value in the map
@@ -386,7 +386,7 @@ namespace module::tools {
                 if (current != player_ips.end()) {
                     // If it is, set the IP address to the next value in the vector
                     const auto next = std::next(current);
-                    ip_address = next == player_ips.end() ? player_ips.front() : *next;
+                    ip_address      = next == player_ips.end() ? player_ips.front() : *next;
                 }
                 else {
                     // If it isn't, set the IP address to the first value in the vector
@@ -583,20 +583,21 @@ namespace module::tools {
         attroff(A_BOLD);
 
         // Each command key and its meaning, printed in two rows, alternating between the rows
-        constexpr std::array<std::pair<const char*, const char*>, 12> COMMANDS = {{
-            {"ENTER", "Edit"},
-            {"SPACE", "Toggle"},
-            {"F", "Refresh"},
-            {"R", "Reset"},
-            {"C", "Configure"},
-            {"N", "Network"},
-            {"S", "Start RoboCup"},
-            {"D", "Stop RoboCup"},
-            {"E", "Enable Wifi"},
-            {"W", "Disable Wifi"},
-            {"X", "Shutdown"},
-            {"B", "Restart Booster"},
-        },
+        constexpr std::array<std::pair<const char*, const char*>, 12> COMMANDS = {
+            {
+                {"ENTER", "Edit"},
+                {"SPACE", "Toggle"},
+                {"F", "Refresh"},
+                {"R", "Reset"},
+                {"C", "Configure"},
+                {"N", "Network"},
+                {"S", "Start RoboCup"},
+                {"D", "Stop RoboCup"},
+                {"E", "Enable Wifi"},
+                {"W", "Disable Wifi"},
+                {"X", "Shutdown"},
+                {"B", "Restart Booster"},
+            },
         };
 
         for (size_t i = 0; i < COMMANDS.size(); ++i) {

@@ -67,9 +67,9 @@ namespace extension::behaviour::commands {
      */
     struct ProvideReaction {
 
-        /// @brief A function that can be used to set data into the correct caches and return a Lock for when the task is
-        /// executed. This is provided as a function pointer rather than an std::function to ensure that it is stateless
-        /// for the given Provider type (ProviderGroup).
+        /// @brief A function that can be used to set data into the correct caches and return a Lock for when the task
+        /// is executed. This is provided as a function pointer rather than an std::function to ensure that it is
+        /// stateless for the given Provider type (ProviderGroup).
         using DataSetter = Lock (*)(const NUClear::id_t&,
                                     const RunReason&,
                                     const std::shared_ptr<const void>&,
@@ -96,7 +96,7 @@ namespace extension::behaviour::commands {
         /// @brief The action type that this Provider is using
         ProviderClassification classification{};
         /// @brief A function that will place data into the correct caches and return a Lock
-        DataSetter data_setter{};
+        DataSetter data_setter = nullptr;
     };
 
     /**
@@ -140,7 +140,7 @@ namespace extension::behaviour::commands {
         /// @brief The expected state as a string
         std::string expected_state_string;
         /// @brief The expected state as an int
-        int expected_state_value{};
+        int expected_state_value = 0;
         /// @brief Function to determine if the passed state is valid
         std::function<bool(const int&)> validator;
         /// @brief Function to get the current state from the global cache
@@ -174,7 +174,7 @@ namespace extension::behaviour::commands {
         /// @brief The enum type that this `When` expression claims to manipulate
         std::type_index type;
         /// @brief The resulting state this Provider is claiming to provide if it is executed
-        int resulting_state_value{};
+        int resulting_state_value = 0;
         /// @brief The resulting state as a string
         std::string resulting_state_string;
     };
@@ -213,9 +213,9 @@ namespace extension::behaviour::commands {
             : requester_id(requester_id_), requester_task_id(requester_task_id_) {}
 
         /// @brief The reaction_id of the Provider that finished
-        NUClear::id_t requester_id{};
+        NUClear::id_t requester_id = 0;
         /// @brief The specific task_id of the Provider that finished
-        NUClear::id_t requester_task_id{};
+        NUClear::id_t requester_task_id = 0;
     };
 
     /**
@@ -241,14 +241,15 @@ namespace extension::behaviour::commands {
 
         /// @brief The Provider type this task is for
         std::type_index type;
-        /// @brief The data for the command, (the data that will be given to the Provider). If it is null it counts as no task
+        /// @brief The data for the command, (the data that will be given to the Provider). If it is null it counts as
+        /// no task
         std::shared_ptr<void> data;
         /// @brief A name for this task to be shown in debugging systems
         std::string name;
         /// @brief The priority with which this task is to be executed
-        int priority{};
+        int priority = 0;
         /// @brief If this task is optional
-        bool optional{};
+        bool optional = false;
     };
 
     /**
@@ -278,11 +279,11 @@ namespace extension::behaviour::commands {
         /// @brief The type of the requester, will be either the provider type or RootProvider<type> for root tasks
         std::type_index requester_type;
         /// @brief The reaction id of the requester if it is a Provider, otherwise it will be 0 (for root tasks)
-        NUClear::id_t requester_reaction_id{};
+        NUClear::id_t requester_reaction_id = 0;
         /// @brief The reaction task id of the provider
-        NUClear::id_t requester_task_id{};
+        NUClear::id_t requester_task_id = 0;
         /// @brief If this task pack is a root task
-        bool root{};
+        bool root = false;
         /// @brief The tasks that are to be executed
         std::vector<BehaviourTask> tasks;
     };

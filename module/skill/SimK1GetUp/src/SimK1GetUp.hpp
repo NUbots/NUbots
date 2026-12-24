@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2026 NUbots
+ * Copyright (c) 2023 NUbots
  *
  * This file is part of the NUbots codebase.
  * See https://github.com/NUbots/NUbots for further info.
@@ -62,15 +62,15 @@ namespace module::skill {
             std::string model_path;
             /// @brief Inference device: "cpu", or "gpu" for ONNX Runtime's TensorRT EP (fp16). gpu falls
             /// back to cpu when it cannot load (no CUDA device, driver mismatch, ...).
-            std::string device = "cpu";
+            std::string device;
             /// @brief |roll| and |pitch| below this count as upright (rad)
-            double upright_angle = 0.35;
+            double upright_angle = 0.0;
             /// @brief how long the robot must stay upright before the get-up is Done (s)
-            double upright_time = 1.0;
+            double upright_time = 0.0;
             /// @brief both knees must be flexed less than this to count as standing (rad)
-            double knee_extended_angle = 0.9;
+            double knee_extended_angle = 0.0;
             /// @brief gyro norm must stay below this for the robot to count as settled (rad/s)
-            double settled_gyro = 0.5;
+            double settled_gyro = 0.0;
             /// @brief PD gains + per-joint action scale (training-time values, shared
             /// with the walk policy since both train against the same model)
             std::array<double, JOINT_COUNT> kp{};

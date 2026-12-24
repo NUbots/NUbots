@@ -199,9 +199,9 @@ namespace module::localisation::measurement {
             /// @brief Kind of landmark that was detected
             LandmarkType type{};
             /// @brief Index into the vision sample's detection list (for display)
-            std::size_t detection{};
+            std::size_t detection = 0;
             /// @brief Mixture inlier weight implied by this detection's confidence
-            double inlier_weight{};
+            double inlier_weight = 0.0;
         };
 
         /**

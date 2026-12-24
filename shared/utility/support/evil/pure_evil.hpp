@@ -50,11 +50,11 @@ namespace utility::support::evil {
             : pc(pc), file(std::move(file)), lineno(lineno), function(std::move(function)) {}
 
         /// @brief Program counter of the frame
-        uintptr_t pc{};
+        uintptr_t pc = 0;
         /// @brief Source file of the frame
         std::string file;
         /// @brief Line number in the source file
-        int lineno{};
+        int lineno = 0;
         /// @brief Name of the function
         std::string function;
     };

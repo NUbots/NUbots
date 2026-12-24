@@ -54,11 +54,11 @@ namespace module::input {
             std::vector<Decompressor> decompressors;
 
             /// @brief The format so that if these change we can regenerate the decompressors
-            uint32_t width{};
+            uint32_t width = 0;
             /// @brief Height of the images in pixels
-            uint32_t height{};
+            uint32_t height = 0;
             /// @brief FOURCC code of the compressed images
-            uint32_t format{};
+            uint32_t format = 0;
         };
 
         /// @brief Stores configuration values

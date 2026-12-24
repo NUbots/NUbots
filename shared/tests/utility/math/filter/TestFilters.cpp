@@ -133,7 +133,7 @@ TEST_CASE("Test the ParticleFilter", "[utility][math][filter][ParticleFilter]") 
     const Eigen::Vector2d initial_state = config["parameters"]["initial"]["state"].as<Expression>();
     const Eigen::Matrix2d initial_covariance =
         Eigen::Vector2d(config["parameters"]["initial"]["covariance"].as<Expression>()).asDiagonal();
-    const double delta_t           = config["parameters"]["delta_t"].as<Expression>();
+    const double delta_t          = config["parameters"]["delta_t"].as<Expression>();
     const int number_of_particles = config["parameters"]["num_particles"].as<Expression>();
 
     // Resolve the Expression list types into actual types

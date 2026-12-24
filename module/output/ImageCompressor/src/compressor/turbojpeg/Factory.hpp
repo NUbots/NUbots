@@ -49,7 +49,7 @@ namespace module::output::compressor::turbojpeg {
 
     private:
         /// @brief The quality that this compressor is configured for
-        int quality{0};
+        int quality = 0;
     };
 
 }  // namespace module::output::compressor::turbojpeg

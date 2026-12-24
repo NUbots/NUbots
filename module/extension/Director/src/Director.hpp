@@ -225,7 +225,7 @@ namespace module::extension {
 
             /// @brief This value is true if this solution is a pushing solution. Meaning that the main solution cannot
             /// run but running solution can enable a when condition to be met
-            bool pushed{};
+            bool pushed = false;
             /// @brief The list of options for this solution
             std::vector<Option> options;
         };
@@ -316,7 +316,7 @@ namespace module::extension {
                 , blocking_groups(blocking_groups_) {}
 
             /// @brief If this entire path is blocked and unusable
-            bool blocked{};
+            bool blocked = false;
             /// @brief The main provider that this solution is for
             std::shared_ptr<component::Provider> provider;
             /// @brief The list of providers that are needed for each of the requirements

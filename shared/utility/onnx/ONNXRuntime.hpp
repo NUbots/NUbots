@@ -63,7 +63,8 @@ namespace utility::onnx {
         struct Impl;
         /// @brief The ONNX Runtime session and its buffers, hidden here to keep ONNX Runtime out of this header
         std::unique_ptr<Impl> impl;
-        /// @brief TensorRT execution provider option names, passed with option_values as separate arrays as its API needs. See https://onnxruntime.ai/docs/execution-providers/TensorRT-ExecutionProvider.html#configurations
+        /// @brief TensorRT execution provider option names, passed with option_values as separate arrays as its API
+        /// needs. See https://onnxruntime.ai/docs/execution-providers/TensorRT-ExecutionProvider.html#configurations
         std::vector<const char*> option_keys = {
             "trt_fp16_enable",
             "trt_engine_cache_enable",
@@ -71,7 +72,8 @@ namespace utility::onnx {
             "trt_timing_cache_enable",
             "trt_timing_cache_path",
         };
-        /// @brief TensorRT execution provider option values, matching option_keys. The engine cache is relative to the working directory, so built engines are kept between runs
+        /// @brief TensorRT execution provider option values, matching option_keys. The engine cache is relative to the
+        /// working directory, so built engines are kept between runs
         std::vector<const char*> option_values = {
             "1",
             "1",

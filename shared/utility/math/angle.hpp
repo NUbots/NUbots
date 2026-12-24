@@ -76,7 +76,8 @@ namespace utility::math::angle {
     }
 
     /**
-     * @brief  Finds the angle between two vectors. This method is numerically stable when the vectors are close to parallel.
+     * @brief  Finds the angle between two vectors. This method is numerically stable when the vectors are close to
+     * parallel.
      *
      * @details Based on the implementation found here https://www.plunk.org/~hatch/rightway.html
      *

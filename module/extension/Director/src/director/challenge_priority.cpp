@@ -48,9 +48,9 @@ namespace module::extension {
                 : requester(requester_), priority(priority_), optional(optional_), dying(dying_) {}
 
             std::type_index requester;
-            int priority{};
-            bool optional{};
-            bool dying{};
+            int priority = 0;
+            bool optional = false;
+            bool dying = false;
         };
     }  // namespace
 

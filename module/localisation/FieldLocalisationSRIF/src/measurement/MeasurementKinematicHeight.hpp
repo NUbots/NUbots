@@ -91,9 +91,9 @@ namespace module::localisation::measurement {
 
     protected:
         /// @brief Measured torso height [m]
-        double y_{};
+        double y_ = 0.0;
         /// @brief Noise standard deviation [m]
-        double sigma_{};
+        double sigma_ = 0.0;
     };
 }  // namespace module::localisation::measurement
 #endif  // MODULE_LOCALISATION_MEASUREMENT_MEASUREMENTKINEMATICHEIGHT_HPP

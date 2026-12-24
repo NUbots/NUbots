@@ -323,7 +323,8 @@ namespace extension {
             return config.end();
         }
 
-        /// @brief Converts the node to a value. Strings, characters and allocators are excluded, as std::string's constructors would make the conversion ambiguous
+        /// @brief Converts the node to a value. Strings, characters and allocators are excluded, as std::string's
+        /// constructors would make the conversion ambiguous
         /// @tparam T The type to convert to
         /// @return The node's value
         template <typename T,

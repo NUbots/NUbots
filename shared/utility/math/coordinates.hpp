@@ -41,11 +41,13 @@
  */
 namespace utility::math::coordinates {
 
-    /// @brief Converts spherical coordinates (distance, theta, phi) to Cartesian, where theta is the azimuth and phi the elevation
+    /// @brief Converts spherical coordinates (distance, theta, phi) to Cartesian, where theta is the azimuth and phi
+    /// the elevation
     /// @param spherical_coordinates The spherical coordinates
     /// @return The Cartesian coordinates
     template <typename T, typename U = typename T::Scalar>
-    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> spherical_to_cartesian(const Eigen::MatrixBase<T>& spherical_coordinates) {
+    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> spherical_to_cartesian(
+        const Eigen::MatrixBase<T>& spherical_coordinates) {
         double distance  = spherical_coordinates.x();
         double cos_theta = std::cos(spherical_coordinates.y());
         double sin_theta = std::sin(spherical_coordinates.y());
@@ -60,11 +62,13 @@ namespace utility::math::coordinates {
         return result;
     }
 
-    /// @brief Converts Cartesian coordinates to spherical (distance, theta, phi), where theta is the azimuth and phi the elevation
+    /// @brief Converts Cartesian coordinates to spherical (distance, theta, phi), where theta is the azimuth and phi
+    /// the elevation
     /// @param cartesian_coordinates The Cartesian coordinates
     /// @return The spherical coordinates
     template <typename T, typename U = typename T::Scalar>
-    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> cartesian_to_spherical(const Eigen::MatrixBase<T>& cartesian_coordinates) {
+    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> cartesian_to_spherical(
+        const Eigen::MatrixBase<T>& cartesian_coordinates) {
         const U x = cartesian_coordinates.x();
         const U y = cartesian_coordinates.y();
         const U z = cartesian_coordinates.z();

@@ -46,7 +46,7 @@ namespace module::strategy {
         /// @brief Stores configuration values
         struct Config {
             /// @brief Length of time before the ball detection is too old and we should search for the ball
-            NUClear::clock::duration ball_search_timeout = std::chrono::seconds(0);
+            NUClear::clock::duration ball_search_timeout{};
             /// @brief Distance from field border that triggers moving to centre
             double border_threshold = 0.0;
             /// @brief How far to move towards centre
@@ -58,7 +58,7 @@ namespace module::strategy {
             /// @brief Angular threshold for completing a turn (radians)
             double turn_completion_threshold = 0.0;
             /// @brief Duration to turn on the spot (seconds)
-            NUClear::clock::duration turn_duration = std::chrono::seconds(0);
+            NUClear::clock::duration turn_duration{};
         } cfg;
 
         /// @brief Current state of the search state machine

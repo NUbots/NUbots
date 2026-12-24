@@ -216,16 +216,16 @@ namespace module::localisation {
             size_t min_field_line_intersections = 0;
 
             /// @brief Start time delay for the particle filter
-            std::chrono::seconds start_time_delay = std::chrono::seconds(0);
+            std::chrono::seconds start_time_delay{};
 
             /// @brief Bool to enable/disable using ground truth for localisation
-            bool use_ground_truth_localisation{};
+            bool use_ground_truth_localisation = false;
 
             /// @brief Bool to enable the use of Hungarian algorithm for landmark association
             bool use_hungarian = false;
 
             /// @brief Starting side of the field (LEFT, RIGHT, EITHER, or CUSTOM)
-            StartingSide starting_side = StartingSide::UNKNOWN;
+            StartingSide starting_side;
 
             /// @brief Scalar weighting of cost associated with distance to field intersections
             double field_line_intersection_weight = 0.0;
@@ -249,7 +249,7 @@ namespace module::localisation {
             size_t normal_maxeval = 0;
 
             /// @brief Normal optimisation - Algorithm to use
-            nlopt::algorithm normal_algorithm = nlopt::LN_COBYLA;
+            nlopt::algorithm normal_algorithm{};
 
             /// @brief Uncertainty optimisation - Relative tolerance on the optimisation parameters
             double uncertainty_xtol_rel = 0.0;
@@ -258,10 +258,10 @@ namespace module::localisation {
             double uncertainty_ftol_rel = 0.0;
 
             /// @brief Uncertainty optimisation - Maximum number of evaluations for the optimisation
-            size_t uncertainty_maxeval = 100;
+            size_t uncertainty_maxeval = 0;
 
             /// @brief Algorithm to use when localisation is uncertain
-            nlopt::algorithm uncertainty_algorithm = nlopt::LN_SBPLX;
+            nlopt::algorithm uncertainty_algorithm{};
 
             /// @brief Goal error tolerance [m]
             double goal_post_error_tolerance = 0.0;
@@ -289,7 +289,7 @@ namespace module::localisation {
 
             /// @brief Exponential filter smoothing factor for each state component (0 < alpha <= 1)
             /// @brief [x, y, theta] - Higher values = more responsive, Lower values = more smoothed
-            Eigen::Vector3d alpha = Eigen::Vector3d(0.1, 0.1, 0.1);
+            Eigen::Vector3d alpha;
 
             /// @brief Number of accepted measurements since the last reset before the pose is trusted
             int min_localised_measurements = 0;

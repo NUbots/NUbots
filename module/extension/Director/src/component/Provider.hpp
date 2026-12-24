@@ -72,7 +72,7 @@ namespace module::extension::component {
             /// @brief Expression to determine if the passed state is valid
             std::function<bool(const int&)> validator;
             /// @brief The current state of the condition when it was last seen by the Director
-            bool current{};
+            bool current = false;
             /// @brief The reaction handle which is monitoring this state for a valid condition
             NUClear::threading::ReactionHandle handle;
         };
@@ -93,7 +93,7 @@ namespace module::extension::component {
         /// @brief The provider group this provider belongs to
         ProviderGroup& group;
         /// @brief The id for this provider. Will either be reaction->id or a generated one for root providers
-        NUClear::id_t id{};
+        NUClear::id_t id = 0;
         /// @brief The classification of this Provider
         Classification classification{};
         /// @brief The data type this Provider is for

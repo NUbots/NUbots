@@ -120,21 +120,21 @@ namespace utility::strutil {
     /// @brief Shortcuts for styling text with a colour
     struct Colour {
         /// @brief Black text
-        static constexpr ANSISGR<ANSICode::BLACK> black     = ANSISGR<ANSICode::BLACK>();
+        static constexpr ANSISGR<ANSICode::BLACK> black = ANSISGR<ANSICode::BLACK>();
         /// @brief Red text
-        static constexpr ANSISGR<ANSICode::RED> red         = ANSISGR<ANSICode::RED>();
+        static constexpr ANSISGR<ANSICode::RED> red = ANSISGR<ANSICode::RED>();
         /// @brief Green text
-        static constexpr ANSISGR<ANSICode::GREEN> green     = ANSISGR<ANSICode::GREEN>();
+        static constexpr ANSISGR<ANSICode::GREEN> green = ANSISGR<ANSICode::GREEN>();
         /// @brief Yellow text
-        static constexpr ANSISGR<ANSICode::YELLOW> yellow   = ANSISGR<ANSICode::YELLOW>();
+        static constexpr ANSISGR<ANSICode::YELLOW> yellow = ANSISGR<ANSICode::YELLOW>();
         /// @brief Blue text
-        static constexpr ANSISGR<ANSICode::BLUE> blue       = ANSISGR<ANSICode::BLUE>();
+        static constexpr ANSISGR<ANSICode::BLUE> blue = ANSISGR<ANSICode::BLUE>();
         /// @brief Magenta text
         static constexpr ANSISGR<ANSICode::MAGENTA> magenta = ANSISGR<ANSICode::MAGENTA>();
         /// @brief Cyan text
-        static constexpr ANSISGR<ANSICode::CYAN> cyan       = ANSISGR<ANSICode::CYAN>();
+        static constexpr ANSISGR<ANSICode::CYAN> cyan = ANSISGR<ANSICode::CYAN>();
         /// @brief Grey text
-        static constexpr ANSISGR<ANSICode::GRAY> gray       = ANSISGR<ANSICode::GRAY>();
+        static constexpr ANSISGR<ANSICode::GRAY> gray = ANSISGR<ANSICode::GRAY>();
         /// @brief Bright black text
         static constexpr ANSISGR<ANSICode::BRIGHT, ANSICode::BLACK> brightblack =
             ANSISGR<ANSICode::BRIGHT, ANSICode::BLACK>();

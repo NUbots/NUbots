@@ -66,15 +66,15 @@ namespace module::skill {
             std::string model_path;
             /// @brief Inference device: "cpu", or "gpu" for ONNX Runtime's TensorRT EP (fp16). gpu falls
             /// back to cpu when it cannot load (no CUDA device, driver mismatch, ...).
-            std::string device = "cpu";
+            std::string device;
             /// @brief Hz, gait phase advance rate (training randomizes U(1.25, 1.75))
-            double gait_frequency = 1.5;
+            double gait_frequency = 0.0;
             /// @brief command norm below which the phase observation pins to [pi, pi]
-            double stand_threshold = 0.01;
+            double stand_threshold = 0.0;
             /// @brief PD gains for the two head joints (the policy does not own the head)
-            double head_kp = 10.0;
+            double head_kp = 0.0;
             /// @brief Derivative gain for the two head joints
-            double head_kd = 0.5;
+            double head_kd = 0.0;
             /// @brief Velocity command applied while performing an in-walk kick
             Eigen::Vector3d kick_velocity = Eigen::Vector3d::Zero();
             /// @brief How long to drive the kick velocity before reporting the kick as done
@@ -119,7 +119,7 @@ namespace module::skill {
         /// frozen non-CUSTOM ticks describe a policy shouting at a robot that isn't listening.
         std::uint64_t tick = 0;
         /// @brief The robot's motion mode on the previous control step, or -1 if unknown
-        int last_mode      = -1;
+        int last_mode = -1;
 
         /// @brief Latest clamped head target (yaw, pitch) from BoosterHeadRot
         Eigen::Vector2d head_target = Eigen::Vector2d::Zero();
@@ -128,7 +128,7 @@ namespace module::skill {
         NUClear::clock::time_point kick_start_time;
 
         /// @brief Last emitted walk state and command, to avoid re-emitting unchanged ones at 50 Hz
-        int last_walk_state           = -1;
+        int last_walk_state = -1;
         /// @brief Last emitted walk command
         Eigen::Vector3d last_walk_cmd = Eigen::Vector3d::Zero();
 

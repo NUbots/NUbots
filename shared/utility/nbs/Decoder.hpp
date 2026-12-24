@@ -59,7 +59,7 @@ namespace utility::nbs {
                 }
 
                 /// @brief The message's entry in the index
-                const IndexItemFile* item{};
+                const IndexItemFile* item = nullptr;
 
                 /// @brief Creates a message reference
                 /// @param item The message's entry in the index
@@ -74,13 +74,13 @@ namespace utility::nbs {
             /// @brief Iterator category, for the standard library
             using iterator_category = std::random_access_iterator_tag;
             /// @brief Type of the elements being iterated over
-            using value_type        = Type;
+            using value_type = Type;
             /// @brief Type of the distance between two iterators
-            using difference_type   = std::ptrdiff_t;
+            using difference_type = std::ptrdiff_t;
             /// @brief Pointer to an element
-            using pointer           = value_type*;
+            using pointer = value_type*;
             /// @brief Reference to an element
-            using reference         = value_type&;
+            using reference = value_type&;
 
             /// @brief Moves to the next message
             /// @return This iterator
@@ -208,7 +208,7 @@ namespace utility::nbs {
 
         private:
             /// @brief The current message's entry in the index
-            const IndexItemFile* item{};
+            const IndexItemFile* item = nullptr;
             /// @brief The decoder being iterated over
             Decoder& decoder;
         };

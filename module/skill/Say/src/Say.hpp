@@ -39,9 +39,9 @@ namespace module::skill {
         /// @brief Stores configuration values
         struct Config {
             /// @brief Mimic3 voice to use
-            std::string voice = "en_US/vctk_low";
+            std::string voice;
             /// @brief Device name to play audio to
-            std::string device_name = "default";
+            std::string device_name;
             /// @brief Text to say on startup
             std::string startup_text = "";
         } cfg;

@@ -161,7 +161,7 @@ namespace module::purpose {
 
                 // Strip to the last semicolon if we have one
                 size_t last_colon = reactor.find_last_of(':');
-                reactor      = last_colon == std::string::npos ? reactor : reactor.substr(last_colon + 1);
+                reactor           = last_colon == std::string::npos ? reactor : reactor.substr(last_colon + 1);
 
                 // This is our source
                 source = reactor + " "

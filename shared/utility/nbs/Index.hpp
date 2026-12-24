@@ -211,11 +211,11 @@ namespace utility::nbs {
                         /// The current state of the binary tree partitions
                         std::vector<std::array<IndexItemFile*, 2>> ranges;
                         /// The number of elements we have loaded from the tree
-                        int64_t n_loaded{0};
+                        int64_t n_loaded = 0;
                         /// The number of elements that are available in this type
-                        int64_t n_elements{0};
+                        int64_t n_elements = 0;
                         /// The number of bytes that have been loaded from this type
-                        int64_t size{0};
+                        int64_t size = 0;
 
                         InterleaveTracking(const std::array<IndexItemFile*, 2>& ranges)
                             : ranges({ranges}), n_elements(ranges[1] - ranges[0]) {}

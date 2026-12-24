@@ -39,7 +39,8 @@
 namespace utility::vision {
 
     namespace equidistant {
-        /// @brief Distance from the image centre that a ray at angle theta from the optical axis projects to, for an equidistant lens
+        /// @brief Distance from the image centre that a ray at angle theta from the optical axis projects to, for an
+        /// equidistant lens
         /// @param theta Angle of the ray from the optical axis [rad]
         /// @param f Focal length [pixels]
         /// @return Distance from the image centre [pixels]
@@ -48,7 +49,8 @@ namespace utility::vision {
             return f * theta;
         }
 
-        /// @brief Angle from the optical axis of the ray that projects to a distance r from the image centre, for an equidistant lens
+        /// @brief Angle from the optical axis of the ray that projects to a distance r from the image centre, for an
+        /// equidistant lens
         /// @param r Distance from the image centre [pixels]
         /// @param f Focal length [pixels]
         /// @return Angle of the ray from the optical axis [rad]
@@ -59,7 +61,8 @@ namespace utility::vision {
     }  // namespace equidistant
 
     namespace equisolid {
-        /// @brief Distance from the image centre that a ray at angle theta from the optical axis projects to, for an equisolid lens
+        /// @brief Distance from the image centre that a ray at angle theta from the optical axis projects to, for an
+        /// equisolid lens
         /// @param theta Angle of the ray from the optical axis [rad]
         /// @param f Focal length [pixels]
         /// @return Distance from the image centre [pixels]
@@ -68,7 +71,8 @@ namespace utility::vision {
             return static_cast<T>(2.0) * f * std::sin(theta * static_cast<T>(0.5));
         }
 
-        /// @brief Angle from the optical axis of the ray that projects to a distance r from the image centre, for an equisolid lens
+        /// @brief Angle from the optical axis of the ray that projects to a distance r from the image centre, for an
+        /// equisolid lens
         /// @param r Distance from the image centre [pixels]
         /// @param f Focal length [pixels]
         /// @return Angle of the ray from the optical axis [rad]
@@ -81,7 +85,8 @@ namespace utility::vision {
     }  // namespace equisolid
 
     namespace rectilinear {
-        /// @brief Distance from the image centre that a ray at angle theta from the optical axis projects to, for a rectilinear lens
+        /// @brief Distance from the image centre that a ray at angle theta from the optical axis projects to, for a
+        /// rectilinear lens
         /// @param theta Angle of the ray from the optical axis [rad]
         /// @param f Focal length [pixels]
         /// @return Distance from the image centre [pixels]
@@ -90,7 +95,8 @@ namespace utility::vision {
             return f * std::tan(std::min(std::max(theta, static_cast<T>(0.0)), static_cast<T>(M_PI_2)));
         }
 
-        /// @brief Angle from the optical axis of the ray that projects to a distance r from the image centre, for a rectilinear lens
+        /// @brief Angle from the optical axis of the ray that projects to a distance r from the image centre, for a
+        /// rectilinear lens
         /// @param r Distance from the image centre [pixels]
         /// @param f Focal length [pixels]
         /// @return Angle of the ray from the optical axis [rad]

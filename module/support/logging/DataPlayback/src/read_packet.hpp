@@ -38,7 +38,7 @@ namespace module::support::logging {
     struct Packet {
 
         /// @brief Hash of the message type
-        uint64_t hash{};
+        uint64_t hash = 0;
         /// @brief When the message was emitted, relative to the clock's epoch
         std::chrono::microseconds timecode{};
         /// @brief The serialised message

@@ -56,7 +56,7 @@ namespace utility::openai {
             /// @brief The response body
             std::string text;
             /// @brief Whether the request failed
-            bool is_error{};
+            bool is_error = false;
             /// @brief Why the request failed, empty if it succeeded
             std::string error_message;
         };
@@ -166,7 +166,7 @@ namespace utility::openai {
 
         private:
             /// @brief The curl request handle
-            CURL* curl_{};
+            CURL* curl_ = nullptr;
             /// @brief The result of the last request
             CURLcode res_{};
             /// @brief The multipart form for the next request, if any
@@ -181,7 +181,7 @@ namespace utility::openai {
             std::string organization_;
 
             /// @brief Whether a failed request throws, rather than logging to stderr
-            bool throw_exception_{};
+            bool throw_exception_ = false;
             /// @brief Stops two requests using the handle at the same time
             std::mutex mutex_request_;
         };
@@ -387,7 +387,8 @@ namespace utility::openai {
             /// @return The generated images
             Json create(Json input);
             /// @brief POST images/edits: edits or extends an image given a prompt
-            /// @param input Must contain "image" and "prompt"; "mask", "n", "size", "response_format" and "user" are optional
+            /// @param input Must contain "image" and "prompt"; "mask", "n", "size", "response_format" and "user" are
+            /// optional
             /// @return The edited images
             Json edit(Json input);
             /// @brief POST images/variations: creates variations of an image
@@ -779,7 +780,7 @@ namespace utility::openai {
             /// @brief The organisation ID, or empty for none
             std::string organization_;
             /// @brief Whether errors throw, rather than logging to stderr
-            bool throw_exception_{};
+            bool throw_exception_ = false;
         };
 
         /// @brief Converts a bool to "true" or "false"

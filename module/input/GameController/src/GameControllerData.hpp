@@ -100,29 +100,29 @@ namespace module::input::gamecontroller {
         /// @brief Penalty state of the player
         PenaltyState penalty_state{};
         /// @brief Estimate of time until the player is unpenalised [s]
-        uint8_t penalised_time_left{};
+        uint8_t penalised_time_left = 0;
         /// @brief Number of cautions (yellow cards)
-        uint8_t cautions{};
+        uint8_t cautions = 0;
     };
 
     /// @brief A team's state in the game
     struct Team {
         /// @brief Unique team number
-        uint8_t team_id{};
+        uint8_t team_id = 0;
         /// @brief Colour of the field players
         TeamColour field_player_colour{};
         /// @brief Colour of the goalkeeper
         TeamColour goalkeeper_colour{};
         /// @brief Player number of the goalkeeper, between 0 and MAX_NUM_PLAYERS
-        uint8_t goalkeeper{};
+        uint8_t goalkeeper = 0;
         /// @brief Team's score
-        uint8_t score{};
+        uint8_t score = 0;
         /// @brief Penalty shot counter
-        uint8_t penalty_shot{};
+        uint8_t penalty_shot = 0;
         /// @brief Penalty shot results, one bit per shot, set for a success
-        uint16_t single_shots{};
+        uint16_t single_shots = 0;
         /// @brief Remaining team message budget
-        uint16_t message_budget{};
+        uint16_t message_budget = 0;
         /// @brief The team's players
         std::array<Robot, MAX_NUM_PLAYERS> players;
     };
@@ -132,15 +132,15 @@ namespace module::input::gamecontroller {
         /// @brief Header to identify the structure, RECEIVE_HEADER
         std::array<char, 4> header{};
         /// @brief Version of the data structure
-        uint8_t version{};
+        uint8_t version = 0;
         /// @brief Number incremented with each packet sent
-        uint8_t packet_number{};
+        uint8_t packet_number = 0;
         /// @brief Number of players on a team
-        uint8_t players_per_team{};
+        uint8_t players_per_team = 0;
         /// @brief Type of the competition (small/middle/large)
-        uint8_t competition_type{};
+        uint8_t competition_type = 0;
         /// @brief 1 if play is currently stopped, 0 otherwise
-        uint8_t stopped{};
+        uint8_t stopped = 0;
         /// @brief Phase of the game
         GamePhase game_phase{};
         /// @brief State of the game
@@ -148,13 +148,13 @@ namespace module::input::gamecontroller {
         /// @brief Active set play
         SetPlay set_play{};
         /// @brief True in the first half of the game
-        bool first_half{};
+        bool first_half = false;
         /// @brief Team number of the next team to kick off or take a free kick
-        uint8_t kicking_team{};
+        uint8_t kicking_team = 0;
         /// @brief Estimate of seconds remaining in the half
-        int16_t secs_remaining{};
+        int16_t secs_remaining = 0;
         /// @brief Seconds shown as secondary time
-        int16_t secondary_time{};
+        int16_t secondary_time = 0;
         /// @brief Both teams in the game
         std::array<Team, 2> teams;
     };
@@ -164,17 +164,17 @@ namespace module::input::gamecontroller {
         /// @brief Header to identify the structure, RETURN_HEADER
         std::array<char, 4> header{};
         /// @brief Version of the data structure, RETURN_VERSION
-        uint8_t version{};
+        uint8_t version = 0;
         /// @brief Player number, starting from 1
-        uint8_t player{};
+        uint8_t player = 0;
         /// @brief Team number
-        uint8_t team{};
+        uint8_t team = 0;
         /// @brief 1 if fallen, 0 if upright
-        uint8_t fallen{};
+        uint8_t fallen = 0;
         /// @brief Robot's pose on the field as x, y [mm] and heading theta [rad]
         std::array<float, 3> pose{};
         /// @brief Seconds since the ball was last seen, or -1 if it has never been seen
-        float ball_age{};
+        float ball_age = 0.0f;
         /// @brief Ball position relative to the robot [mm]
         std::array<float, 2> ball{};
     };

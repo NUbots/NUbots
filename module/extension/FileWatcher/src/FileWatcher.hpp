@@ -46,7 +46,7 @@ namespace module::extension {
             /// @brief Handle for filesystem events
             std::unique_ptr<uv_fs_event_t> handle{nullptr};
             /// @brief Indicates that the handle is actively watching the path
-            bool active{false};
+            bool active = false;
         };
 
         /// @brief All of the watches for one FileWatch reaction
@@ -60,9 +60,9 @@ namespace module::extension {
             /// @brief Regular expression for filtering file events
             std::regex re{"", std::regex_constants::ECMAScript};
             /// @brief Indicates whether the watched directory also includes all sub-directories
-            bool recursive{false};
+            bool recursive = false;
             /// @brief The events that this reaction is interested in
-            int events{0};
+            int events = 0;
         };
 
         /// @brief The storage for paths

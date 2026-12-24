@@ -41,7 +41,7 @@ namespace module::localisation::srif {
      */
     struct SensorsSample {
         /// @brief capture time [s since the first Sensors message]
-        double t{};
+        double t = 0.0;
         /// @brief world -> torso
         Eigen::Isometry3d Htw = Eigen::Isometry3d::Identity();
         /// @brief [m/s^2], torso frame
@@ -60,7 +60,7 @@ namespace module::localisation::srif {
         /// @brief YOLO class name
         std::string name;
         /// @brief Detection confidence reported by YOLO, between 0 and 1
-        double confidence{};
+        double confidence = 0.0;
         /// @brief unit rays in camera frame {c}; columns TL, TR, BR, BL
         Eigen::Matrix<double, 3, 4> corners;
     };
@@ -70,7 +70,7 @@ namespace module::localisation::srif {
      */
     struct VisionSample {
         /// @brief image capture time [s since the first Sensors message]
-        double t{};
+        double t = 0.0;
         /// @brief world -> camera
         Eigen::Isometry3d Hcw = Eigen::Isometry3d::Identity();
         /// @brief Field detections in this image

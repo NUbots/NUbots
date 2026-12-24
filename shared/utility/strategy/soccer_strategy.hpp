@@ -81,8 +81,8 @@ namespace utility::strategy {
 
         struct Candidate {
             // Opponents share id 0 so they always win a tie-break against any (non-zero) teammate id
-            unsigned int id{};
-            double distance_to_ball{};
+            unsigned int id = 0;
+            double distance_to_ball = 0.0;
         };
 
         std::vector<Candidate> candidates{{self_id, self_distance_to_ball}};
@@ -269,8 +269,8 @@ namespace utility::strategy {
         double self_heading   = utility::math::euler::mat_to_rpy_intrinsic(Hfr.rotation()).z();
 
         struct Candidate {
-            unsigned int id{};
-            double time{};
+            unsigned int id = 0;
+            double time = 0.0;
         };
 
         std::vector<Candidate> candidates{{self_id, time_to_ball(rTFf, rRFf, self_heading, walk_speed, turn_speed)}};

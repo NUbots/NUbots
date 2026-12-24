@@ -53,8 +53,8 @@ namespace utility::nusight {
         /// @param remainder The remaining values
         template <typename First, typename... Remainder>
         typename std::enable_if<!is_iterable<First>::value>::type build_graph(DataPoint& data_point,
-                                                                             First first,
-                                                                             Remainder... remainder) {
+                                                                              First first,
+                                                                              Remainder... remainder) {
             data_point.value.push_back(first);
             build_graph(data_point, remainder...);
         }
@@ -65,8 +65,8 @@ namespace utility::nusight {
         /// @param remainder The remaining values
         template <typename First, typename... Remainder>
         typename std::enable_if<is_iterable<First>::value>::type build_graph(DataPoint& data_point,
-                                                                            First first,
-                                                                            Remainder... remainder) {
+                                                                             First first,
+                                                                             Remainder... remainder) {
             for (const auto& value : first) {
                 data_point.value.push_back(value);
             }

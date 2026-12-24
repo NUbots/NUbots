@@ -116,7 +116,7 @@ namespace module::localisation::measurement {
 
     protected:
         /// @brief Std dev on |q|
-        double sigma_{};
+        double sigma_ = 0.0;
     };
 
 }  // namespace module::localisation::measurement

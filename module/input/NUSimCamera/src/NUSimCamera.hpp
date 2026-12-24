@@ -45,7 +45,7 @@ namespace module::input {
         struct CameraContext {
             std::string segment_name;
             std::string camera_name;
-            uint32_t id{0};
+            uint32_t id = 0;
             std::atomic<bool> running{true};
             std::thread thread;
         };

@@ -38,7 +38,7 @@ namespace {
     struct SimpleTask {};
     struct Runner {
         Runner(const bool& task_) : task(task_) {}
-        bool task{};
+        bool task = false;
     };
 
     std::vector<std::string> events;

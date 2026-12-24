@@ -41,11 +41,11 @@ namespace utility::vision {
         for (size_t row = 0; row < image.dimensions[1]; row++) {
             for (size_t col = 0; col < image.dimensions[0]; col++) {
                 Pixel p = get_pixel(col,
-                                   row,
-                                   image.dimensions[0],
-                                   image.dimensions[1],
-                                   image.data,
-                                   static_cast<FOURCC>(image.format));
+                                    row,
+                                    image.dimensions[0],
+                                    image.dimensions[1],
+                                    image.data,
+                                    static_cast<FOURCC>(image.format));
                 ofs.write(reinterpret_cast<char*>(&p.components.r), sizeof(p.components.r));
                 ofs.write(reinterpret_cast<char*>(&p.components.g), sizeof(p.components.g));
                 ofs.write(reinterpret_cast<char*>(&p.components.b), sizeof(p.components.b));

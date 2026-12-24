@@ -66,21 +66,21 @@ namespace module::extension::component {
         /// @brief The Provider type this task is for
         const std::type_index type;
         /// @brief The Provider id of the requester
-        NUClear::id_t requester_id{};
+        NUClear::id_t requester_id = 0;
         /// @brief The reaction task id of the requester (if it is a Provider later a ProviderDone will be emitted)
-        NUClear::id_t requester_task_id{};
+        NUClear::id_t requester_task_id = 0;
         /// @brief The data for the command, (the data that will be given to the Provider) if null counts as no task
         std::shared_ptr<void> data;
         /// @brief A name for this task to be shown in debugging systems
         std::string name;
         /// @brief The priority with which this task is to be executed
-        int priority{};
+        int priority = 0;
         /// @brief If this task is optional
-        bool optional{};
+        bool optional = false;
         /// @brief Whether this task is currently about to be removed
-        bool dying{};
+        bool dying = false;
         /// @brief If this task is a root task
-        bool root{};
+        bool root = false;
     };
 }  // namespace module::extension::component
 

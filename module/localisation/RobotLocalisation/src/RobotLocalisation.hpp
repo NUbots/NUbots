@@ -116,7 +116,7 @@ namespace module::localisation {
             /// @brief The number of vision updates applied to this robot
             unsigned long vision_updates = 0;
             /// @brief A unique identifier for the robot
-            unsigned long id{};
+            unsigned long id = 0;
 
             /// @brief Whether this robot is a teammate, rather than an opponent or unknown robot
             bool teammate = false;

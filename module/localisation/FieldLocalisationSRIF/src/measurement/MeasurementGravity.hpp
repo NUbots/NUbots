@@ -107,7 +107,7 @@ namespace module::localisation::measurement {
         /// @brief Measured specific force in torso frame [m/s^2]
         Eigen::Vector3d y_;
         /// @brief Noise standard deviation [m/s^2]
-        double sigma_{};
+        double sigma_ = 0.0;
     };
 
     template <typename Scalar>

@@ -75,8 +75,8 @@ namespace extension::behaviour {
 
         public:
             /**
-             * @brief Set the group info for this thread and return a lock that when destroyed will upgrade the data to the
-             * global store.
+             * @brief Set the group info for this thread and return a lock that when destroyed will upgrade the data to
+             * the global store.
              *
              * @param info the group info to set
              *

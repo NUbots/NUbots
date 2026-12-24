@@ -57,7 +57,7 @@ namespace module::input {
             /// @brief Name of the camera being used.
             std::string camera_name;
             /// @brief ID of the camera being used.
-            uint32_t id{0};
+            uint32_t id = 0;
 
             /// @brief Booster SDK low-level channel for images.
             booster::robot::ChannelPtr<sensor_msgs::msg::Image> image_channel;

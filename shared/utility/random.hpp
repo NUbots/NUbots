@@ -37,6 +37,6 @@ namespace utility::random {
     /// @return The random string
     std::string generate_alphanum_string(unsigned int length);
 
-}
+}  // namespace utility::random
 
 #endif  // UTILITY_RANDOM_HPP

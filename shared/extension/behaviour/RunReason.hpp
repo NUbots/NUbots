@@ -59,7 +59,8 @@ namespace extension::behaviour {
         struct RunReasonStore {
         public:
             /**
-             * @brief Set the RunReason for this thread and return a lock that when destroyed will default to OTHER_TRIGGER.
+             * @brief Set the RunReason for this thread and return a lock that when destroyed will default to
+             * OTHER_TRIGGER.
              *
              * @param info the RunReason to set
              *

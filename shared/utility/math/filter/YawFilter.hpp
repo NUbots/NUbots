@@ -37,7 +37,8 @@ namespace utility {
     namespace math {
         namespace filter {
 
-            /// @brief Complementary filter that fuses gyroscope yaw rate with a kinematic yaw, while learning the gyro bias
+            /// @brief Complementary filter that fuses gyroscope yaw rate with a kinematic yaw, while learning the gyro
+            /// bias
             /// @tparam Scalar The scalar type
             template <typename Scalar>
             class YawFilter {

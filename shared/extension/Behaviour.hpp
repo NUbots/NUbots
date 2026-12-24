@@ -43,9 +43,10 @@
 namespace extension::behaviour {
 
     namespace state {
-        /// @brief ID of the reaction task this thread is running, used to tell when a Provider is run as a root provider
+        /// @brief ID of the reaction task this thread is running, used to tell when a Provider is run as a root
+        /// provider
         static thread_local NUClear::id_t current_task_id = 0;
-    }
+    }  // namespace state
 
     /**
      * @brief This type is used as a base extension type for the different Provider DSL keywords (Start, Stop, Provide)
@@ -109,7 +110,8 @@ namespace extension::behaviour {
         }
 
         /**
-         * @brief Scopes provider reaction calls so they can accumulate tasks to be emitted together when the provider is done.
+         * @brief Scopes provider reaction calls so they can accumulate tasks to be emitted together when the provider
+         * is done.
          *
          * @tparam DSL the DSL from NUClear for the on statement
          *
@@ -234,9 +236,9 @@ namespace extension::behaviour {
     };
 
     /**
-     * @brief Create a promise that at some point when running this reaction the state indicated by `State` will be `value`. It
-     * may not be on any particular run of the Provider, in which case it will continue to run that reaction when new
-     * tasks arrive until it is true, or a change elsewhere changes which Provider to run.
+     * @brief Create a promise that at some point when running this reaction the state indicated by `State` will be
+     * `value`. It may not be on any particular run of the Provider, in which case it will continue to run that reaction
+     * when new tasks arrive until it is true, or a change elsewhere changes which Provider to run.
      *
      * @tparam State    the smart enum that this causing condition is going to manipulate
      * @tparam value    the value that will result when the causing is successful
@@ -291,7 +293,7 @@ namespace extension::behaviour {
         /// @brief The current run state of the group
         RunState run_state{};
         /// @brief Whether the task is done or not, regardless of if this provider group is running it
-        bool done{};
+        bool done = false;
 
         /// @brief Gets the Uses information for a reaction task, used by the NUClear DSL
         /// @tparam DSL The reaction's DSL
@@ -444,17 +446,17 @@ namespace extension::behaviour {
         template <typename T>
         using Uses = ::extension::behaviour::Uses<T>;
         template <typename T>
-        using Task      = ::extension::behaviour::Task<T>;
+        using Task = ::extension::behaviour::Task<T>;
         /// @brief Why a Provider is being run
         using RunReason = ::extension::behaviour::RunReason;
         /// @brief Whether a provider group is running a task, and if not, why not
-        using RunState  = ::extension::behaviour::RunState;
+        using RunState = ::extension::behaviour::RunState;
         /// @brief Emit as a task to say that this Provider is done
-        using Done      = ::extension::behaviour::Done;
+        using Done = ::extension::behaviour::Done;
         /// @brief Emit as a task to keep running the tasks this Provider emitted last time
-        using Continue  = ::extension::behaviour::Continue;
+        using Continue = ::extension::behaviour::Continue;
         /// @brief Emit as a task to say that this Provider is waiting for something before it does anything
-        using Wait      = ::extension::behaviour::Wait;
+        using Wait = ::extension::behaviour::Wait;
     };
 
 }  // namespace extension::behaviour

@@ -57,31 +57,31 @@ namespace module::localisation::srif {
     struct FieldDimensions {
         // Values come from FieldDescription.yaml
         /// @brief Width of field lines
-        double line_width{};
+        double line_width = 0.0;
         /// @brief Touchline (sideline) length
-        double field_length{};
+        double field_length = 0.0;
         /// @brief Goal line (baseline) length
-        double field_width{};
+        double field_width = 0.0;
         /// @brief Distance behind the goal line to the back of the net
-        double goal_depth{};
+        double goal_depth = 0.0;
         /// @brief Distance between the inner edges of the goal posts
-        double goal_width{};
+        double goal_width = 0.0;
         /// @brief Goal area (6-yard box) length, from the goal line
-        double goal_area_length{};
+        double goal_area_length = 0.0;
         /// @brief Goal area (6-yard box) width
-        double goal_area_width{};
+        double goal_area_width = 0.0;
         /// @brief Distance from the goal line to the penalty mark
-        double penalty_mark_distance{};
+        double penalty_mark_distance = 0.0;
         /// @brief Diameter of the centre circle
-        double centre_circle_diameter{};
+        double centre_circle_diameter = 0.0;
         /// @brief Penalty area (18-yard box) length, from the goal line
-        double penalty_area_length{};
+        double penalty_area_length = 0.0;
         /// @brief Penalty area (18-yard box) width
-        double penalty_area_width{};
+        double penalty_area_width = 0.0;
         /// @brief Diameter of a (circular) goal post
-        double goalpost_width{};
+        double goalpost_width = 0.0;
         /// @brief Minimum width of the border strip around the field
-        double border_strip_min_width{};
+        double border_strip_min_width = 0.0;
     };
 
     /**
@@ -126,7 +126,7 @@ namespace module::localisation::srif {
             /// @brief Circle centre (x, y) in {f}
             Eigen::Vector2d centre;
             /// @brief Circle radius
-            double radius{};
+            double radius = 0.0;
         };
 
         /**

@@ -38,15 +38,15 @@ namespace utility::nbs {
     /// @brief An entry in an .nbs index file. Packed so it matches the layout in the file
     struct IndexItem {
         /// @brief The hash type of the message
-        uint64_t type{};
+        uint64_t type = 0;
         /// @brief The id field of the message if it exists, else 0 (used for things like camera's id)
-        uint32_t subtype{};
+        uint32_t subtype = 0;
         /// @brief The timestamp from the protocol buffer if it exists, else the timestamp from the NBS file
-        uint64_t timestamp{};
+        uint64_t timestamp = 0;
         /// @brief The offset of the message from the start of the file
-        uint64_t offset{};
+        uint64_t offset = 0;
         /// @brief The length of the packet (including the header)
-        uint32_t length{};
+        uint32_t length = 0;
     } __attribute__((packed));
 
     /// @brief An index entry, and which of the open .nbs files it belongs to
@@ -54,7 +54,7 @@ namespace utility::nbs {
         /// @brief The actual index.
         IndexItem item;
         /// @brief When we are opening multiple nbs files at once, this indicates which file it is from
-        int fileno{};
+        int fileno = 0;
     };
 
     /// @brief Storage for index entries, kept in memory or, for big indexes, in a memory mapped temporary file
@@ -106,13 +106,13 @@ namespace utility::nbs {
 
     private:
         /// @brief Whether the entries are kept in a memory mapped temporary file instead of memory
-        bool big_index{};
+        bool big_index = false;
         /// @brief Whether finalise has been called, so the entries can be read
-        bool finalised       = false;
+        bool finalised = false;
         /// @brief The first entry
         IndexItemFile* first = nullptr;
         /// @brief One past the last entry
-        IndexItemFile* last  = nullptr;
+        IndexItemFile* last = nullptr;
 
         /// @brief Storage for the data if it is in memory as a vector
         std::vector<IndexItemFile> vector_storage;

@@ -35,7 +35,8 @@
 
 namespace utility::math::filter {
 
-    /// @brief Unscented Kalman filter, which estimates a nonlinear system's state by propagating sigma points through the model
+    /// @brief Unscented Kalman filter, which estimates a nonlinear system's state by propagating sigma points through
+    /// the model
     /// @tparam Scalar The scalar type to use for all calculations
     /// @tparam FilterModel The model of the system, which provides its time update, measurement predictions and noise
     template <typename Scalar, template <typename> class FilterModel>
@@ -57,16 +58,16 @@ namespace utility::math::filter {
         /// @brief Default secondary scaling parameter for the sigma points
         static constexpr Scalar KAPPA_DEFAULT = static_cast<Scalar>(0.0);
         /// @brief Default prior knowledge of the distribution; 2 is optimal for Gaussians
-        static constexpr Scalar BETA_DEFAULT  = static_cast<Scalar>(2.0);
+        static constexpr Scalar BETA_DEFAULT = static_cast<Scalar>(2.0);
 
     private:
         /// @brief The number of sigma points
         static constexpr unsigned int NUM_SIGMA_POINTS = (Model::size * 2) + 1;
 
         /// @brief Vector type with one element per sigma point
-        using SigmaVec       = Eigen::Matrix<Scalar, NUM_SIGMA_POINTS, 1>;
+        using SigmaVec = Eigen::Matrix<Scalar, NUM_SIGMA_POINTS, 1>;
         /// @brief Matrix type holding one sigma point per column
-        using SigmaMat       = Eigen::Matrix<Scalar, Model::size, NUM_SIGMA_POINTS>;
+        using SigmaMat = Eigen::Matrix<Scalar, Model::size, NUM_SIGMA_POINTS>;
         /// @brief Square matrix type with one row and column per sigma point
         using SigmaSquareMat = Eigen::Matrix<Scalar, NUM_SIGMA_POINTS, NUM_SIGMA_POINTS>;
 

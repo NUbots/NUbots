@@ -53,7 +53,7 @@ namespace module::input {
             /// @brief Fraction of total spectral power that must lie in the whistle band
             float band_ratio_threshold = 0.0;
             /// @brief Minimum total energy threshold
-            float min_total_energy_threshold = 1e-10f;
+            float min_total_energy_threshold = 0.0f;
             /// @brief Minimum absolute in-band power (filters near-silence)
             float min_band_energy = 0.0;
             /// @brief Number of consecutive FFT frames above threshold required to confirm a whistle
@@ -73,7 +73,7 @@ namespace module::input {
         std::vector<float> sample_buffer;
 
         /// @brief Number of consecutive FFT frames that have exceeded the detection threshold
-        int consecutive_detections{0};
+        int consecutive_detections = 0;
 
         /// @brief Time of the last emitted Whistle event (used for cooldown)
         NUClear::clock::time_point last_detection;

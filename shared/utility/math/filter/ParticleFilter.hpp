@@ -197,7 +197,7 @@ namespace utility::math::filter {
 
     private:
         /// @brief Matrix type holding one particle per column
-        using ParticleList    = Eigen::Matrix<Scalar, Model::size, Eigen::Dynamic>;
+        using ParticleList = Eigen::Matrix<Scalar, Model::size, Eigen::Dynamic>;
         /// @brief Type holding one weight per particle
         using ParticleWeights = std::vector<Scalar>;
 

@@ -31,15 +31,16 @@
 
 namespace module::support::logging {
 
-    /// @brief Converts NUClear log messages and reaction statistics into protobuf messages, so they can be forwarded or recorded
+    /// @brief Converts NUClear log messages and reaction statistics into protobuf messages, so they can be forwarded or
+    /// recorded
     class MessageLogHandler : public NUClear::Reactor {
     private:
         /// @brief The configuration variables for this reactor
         struct {
             /// @brief The minimum log level to forward
-            NUClear::LogLevel min_level{TRACE};
+            NUClear::LogLevel min_level{};
             /// @brief If the display level should be ignored and all messages logged
-            bool log_all{true};
+            bool log_all = false;
         } cfg;
 
     public:

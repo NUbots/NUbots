@@ -119,18 +119,18 @@ namespace utility::support {
         static int max_index;
 
         /// @brief Our index into the set of progress bars (index_list), or -1 if we are an invalid progress bar
-        int index{-1};
+        int index = -1;
 
         /// @brief The previous value that was passed in for current
-        double previous{0.0};
+        double previous = 0.0;
         /// @brief The current calculated rate in units per second
-        double rate{std::numeric_limits<double>::quiet_NaN()};
+        double rate = std::numeric_limits<double>::quiet_NaN();
         /// @brief The start time for this progress bar to use when calculating rates
         std::chrono::steady_clock::time_point start_time{std::chrono::steady_clock::now()};
         /// @brief The last time the update function was called so we can rate limit updates when they are too frequent
         std::chrono::steady_clock::time_point last_update;
         /// @brief The number of updates we have done in the last second so we can handle burst updates
-        double updates_per_second{0};
+        double updates_per_second = 0;
 
         /// @brief The characters used to make up the progress bar
         static constexpr std::array<const char*, 9> bars = {" ", "▏", "▎", "▍", "▌", "▋", "▊", "▉", "█"};

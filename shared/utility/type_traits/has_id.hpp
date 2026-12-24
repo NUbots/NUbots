@@ -43,7 +43,7 @@ namespace utility::type_traits {
         /// @brief Type returned when the test succeeds
         using yes = std::true_type;
         /// @brief Type returned when the test fails
-        using no  = std::false_type;
+        using no = std::false_type;
 
         /// @brief Chosen when U has an id member, returning yes
         /// @return yes

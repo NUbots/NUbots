@@ -40,7 +40,8 @@ namespace extension::behaviour {
      * While running in a ProviderScope, the behaviour of task emits will be different.
      */
     struct ProviderScope {
-        /// @brief Enters a provider scope, so tasks emitted from this thread are collected instead of emitted straight away
+        /// @brief Enters a provider scope, so tasks emitted from this thread are collected instead of emitted straight
+        /// away
         /// @param provider_type The type of the Provider that is running
         /// @param reaction_task The reaction task running the Provider
         ProviderScope(const std::type_index& provider_type, NUClear::threading::ReactionTask& reaction_task)
@@ -87,7 +88,8 @@ namespace extension::behaviour {
                                                                                           std::move(tasks)));
         }
 
-        /// @brief Emits a task, either collecting it in the current provider scope or emitting it straight away from a root provider
+        /// @brief Emits a task, either collecting it in the current provider scope or emitting it straight away from a
+        /// root provider
         /// @tparam T The type of the task
         /// @param powerplant The powerplant to emit with
         /// @param data The task data

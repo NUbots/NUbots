@@ -53,7 +53,7 @@ namespace utility::support {
             /// @brief Type of the range's own iterator
             using iterator_type = std::ranges::iterator_t<T>;
             /// @brief Index of the current element
-            int i{0};
+            int i = 0;
             /// @brief The range's own iterator
             iterator_type iter{};
 
