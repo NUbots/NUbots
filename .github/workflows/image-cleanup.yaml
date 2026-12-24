@@ -10,17 +10,25 @@ on:
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
+  # Use our self-hosted runner if it's online, otherwise fall back to a GitHub-hosted runner
+  select_runner:
+    name: "Select runner"
+    uses: ./.github/workflows/select-runner.yaml
+    secrets:
+      RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+
   # Remove the extra container tag from DockerHub
   clear_extra_container:
     name: "Remove extra DockerHub container"
+    needs: select_runner
 
     # The type of runner that the job will run on
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-22.04' || 'self-hosted' }}
+    runs-on: ${{ needs.select_runner.outputs.runner }}
 
     # We need `jq` for the script, so we run in a container with it installed
     container:
       image: dwdraju/alpine-curl-jq
-      options: --user ${{ github.event.pull_request.head.repo.fork && '0:0' || '1000:1000' }}
+      options: --user ${{ needs.select_runner.outputs.container_user }}
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
