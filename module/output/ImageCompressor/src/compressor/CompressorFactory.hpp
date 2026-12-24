@@ -43,6 +43,11 @@ namespace module::output::compressor {
         CompressorFactory& operator=(const CompressorFactory&)     = default;
         CompressorFactory& operator=(CompressorFactory&&) noexcept = default;
 
+        /// @brief Makes a compressor for images with the given dimensions and format
+        /// @param width Width of the images in pixels
+        /// @param height Height of the images in pixels
+        /// @param format FOURCC code of the raw images
+        /// @return A compressor for images of this shape
         virtual std::shared_ptr<Compressor> make_compressor(const uint32_t& width,
                                                             const uint32_t& height,
                                                             const uint32_t& format) = 0;

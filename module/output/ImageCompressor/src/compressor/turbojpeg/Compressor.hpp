@@ -35,19 +35,27 @@ namespace module::output::compressor::turbojpeg {
 
     class Compressor : public compressor::Compressor {
     public:
+        /// @brief Creates a compressor for images with the given dimensions and format
+        /// @param quality The JPEG quality to compress with, from 0 to 100
+        /// @param width Width of the images in pixels
+        /// @param height Height of the images in pixels
+        /// @param format FOURCC code of the raw images
         Compressor(const int& quality, const uint32_t& width, const uint32_t& height, const uint32_t& format);
+        /// @brief Compresses an image into a JPEG
+        /// @param data The raw image data
+        /// @return The JPEG image data
         std::vector<uint8_t> compress(const std::vector<uint8_t>& data) override;
 
     private:
-        /// The JPEG quality to compress with
-        int quality;
-        /// The image width
-        uint32_t width;
-        /// The image height
-        uint32_t height;
-        /// The image format
-        uint32_t format;
-        /// The mosaic permutation table if this is a mosaic pattern
+        /// @brief The JPEG quality to compress with
+        int quality{};
+        /// @brief The image width
+        uint32_t width{};
+        /// @brief The image height
+        uint32_t height{};
+        /// @brief The image format
+        uint32_t format{};
+        /// @brief The mosaic permutation table if this is a mosaic pattern
         utility::vision::Mosaic mosaic;
     };
 
