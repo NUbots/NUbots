@@ -33,26 +33,33 @@
 namespace module::localisation {
 
     namespace MeasurementType {
+        /// @brief Measurement of a robot position in world space
         struct ROBOT_POSITION {};
     }  // namespace MeasurementType
 
+    /// @brief Constant velocity model of a robot on the field, for the UKF
     template <typename Scalar>
     class RobotModel {
     public:
+        /// @brief The UKF state: position and velocity in world {w} space
         struct StateVec {
 
-            // Robot position in world {w} space (x, y)
+            /// @brief Robot position in world {w} space (x, y)
             Eigen::Matrix<Scalar, 2, 1> rRWw = Eigen::Matrix<Scalar, 2, 1>::Zero();
 
-            // Robot velocity in world {w} space (dx, dy)
+            /// @brief Robot velocity in world {w} space (dx, dy)
             Eigen::Matrix<Scalar, 2, 1> vRw = Eigen::Matrix<Scalar, 2, 1>::Zero();
 
+            /// @brief The number of elements in the state
             static constexpr size_t size = 4;
 
+            /// @brief Gets the size of the state vector
+            /// @return The number of elements in the state
             [[nodiscard]] constexpr static size_t getSize() {
                 return size;
             }
 
+            /// @brief Index of each element in the state vector
             enum Values {
                 // rRWw
                 PX = 0,
@@ -65,10 +72,14 @@ namespace module::localisation {
 
             StateVec() = default;
 
+            /// @brief Creates a state from a state vector
+            /// @param state Vector holding the elements in the order of Values
             template <typename OtherDerived>
             StateVec(const Eigen::MatrixBase<OtherDerived>& state)
                 : rRWw(state.template segment<2>(PX)), vRw(state.template segment<2>(VX)) {}
 
+            /// @brief Gets the state as a vector
+            /// @return The elements in the order of Values
             [[nodiscard]] Eigen::Matrix<Scalar, size, 1> getStateVec() const {
                 Eigen::Matrix<Scalar, size, 1> state = Eigen::Matrix<Scalar, size, 1>::Zero();
                 state.template segment<2>(PX)        = rRWw;
@@ -76,21 +87,31 @@ namespace module::localisation {
                 return state;
             }
 
+            /// @brief Gets the state as a diagonal matrix
+            /// @return A matrix with the elements of the state on its diagonal
             [[nodiscard]] Eigen::Matrix<Scalar, size, size> asDiagonal() const {
                 return getStateVec().asDiagonal();
             }
 
+            /// @brief Converts the state to a vector, in the order of Values
             [[nodiscard]] operator Eigen::Matrix<Scalar, size, 1>() const {
                 return getStateVec();
             }
         };
 
+        /// @brief The number of elements in the state, as the UKF expects
         static constexpr size_t size = StateVec::getSize();
 
+        /// @brief Matrix type for the state covariance
         using StateMat = Eigen::Matrix<Scalar, size, size>;
 
-        StateVec process_noise{};
+        /// @brief Process noise for each element of the state, per second
+        StateVec process_noise;
 
+        /// @brief Moves the state forward in time, assuming constant velocity
+        /// @param state The current state
+        /// @param dt Time step [s]
+        /// @return The predicted state
         [[nodiscard]] Eigen::Matrix<Scalar, size, 1> time(const StateVec& state, const Scalar dt) const {
 
             StateVec new_state(state);
@@ -101,21 +122,34 @@ namespace module::localisation {
             return new_state;
         }
 
+        /// @brief Predicts the robot position measurement for a state
+        /// @param state The state to predict from
+        /// @return The expected robot position in world space
         [[nodiscard]] static Eigen::Matrix<Scalar, 2, 1> predict(
             const StateVec& state,
             const MeasurementType::ROBOT_POSITION& /* position_indicator */) {
             return state.rRWw;
         }
 
+        /// @brief Difference between two measurements
+        /// @param a The first measurement
+        /// @param b The second measurement
+        /// @return a - b
         [[nodiscard]] static Eigen::Matrix<Scalar, 2, 1> difference(const Eigen::Matrix<Scalar, 2, 1>& a,
                                                                     const Eigen::Matrix<Scalar, 2, 1>& b) {
             return a - b;
         }
 
+        /// @brief Limits the state to valid values. The state has no limits, so it is returned unchanged
+        /// @param state The state to limit
+        /// @return The state
         [[nodiscard]] static StateVec limit(const StateVec& state) {
             return state;
         }
 
+        /// @brief Process noise for a time step
+        /// @param deltaT Time step [s]
+        /// @return Process noise covariance
         [[nodiscard]] Eigen::Matrix<Scalar, size, size> noise(const Scalar& deltaT) {
             return process_noise.asDiagonal() * deltaT;
         }

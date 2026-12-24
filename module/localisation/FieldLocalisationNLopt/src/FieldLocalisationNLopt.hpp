@@ -56,20 +56,30 @@ namespace module::localisation {
     using utility::localisation::Landmark;
     using utility::localisation::OccupancyMap;
 
+    /// @brief Maps the NLopt algorithm names used in configuration to the algorithms
     inline const std::map<std::string, nlopt::algorithm> nlopt_algorithm_map = {{"LN_COBYLA", nlopt::LN_COBYLA},
                                                                                 {"LN_BOBYQA", nlopt::LN_BOBYQA},
                                                                                 {"LN_NEWUOA", nlopt::LN_NEWUOA},
                                                                                 {"LN_NELDERMEAD", nlopt::LN_NELDERMEAD},
                                                                                 {"LN_SBPLX", nlopt::LN_SBPLX}};
 
+    /// @brief Which side of the field the robot starts on, used to set its initial hypotheses
     struct StartingSide {
+        /// @brief The possible starting sides
         enum Value { UNKNOWN = 0, LEFT = 1, RIGHT = 2, EITHER = 3, CUSTOM = 4 };
+        /// @brief The starting side
         Value value = Value::UNKNOWN;
 
         // Constructors
         StartingSide() = default;
+        /// @brief Creates a starting side from its integer value
+        /// @param v The integer value of the side
         StartingSide(int const& v) : value(static_cast<Value>(v)) {}
+        /// @brief Creates a starting side
+        /// @param v The side
         StartingSide(Value const& v) : value(v) {}
+        /// @brief Creates a starting side from its name, such as "LEFT" or "RIGHT"
+        /// @param str The name of the side
         StartingSide(std::string const& str) {
             // clang-format off
             if      (str == "LEFT") { value = Value::LEFT; }
@@ -83,10 +93,12 @@ namespace module::localisation {
             // clang-format on
         }
 
-        // Conversions
+        /// @brief Gets the side as an enum value
         [[nodiscard]] operator Value() const {
             return value;
         }
+        /// @brief Gets the name of the side, such as "LEFT"
+        /// @throws std::runtime_error if the stored value is not a named side
         [[nodiscard]] operator std::string() const {
             switch (value) {
                 case Value::LEFT: return "LEFT";
@@ -173,14 +185,17 @@ namespace module::localisation {
         return result;
     }
 
+    /// @brief Positions of a goal's two posts
     struct GoalPost {
+        /// @brief Position of the left goal post
         Eigen::Vector3d left;
+        /// @brief Position of the right goal post
         Eigen::Vector3d right;
     };
 
     class FieldLocalisationNLopt : public NUClear::Reactor {
     private:
-        // Define the model dimensions
+        /// @brief Number of states in the model: x, y and heading
         static constexpr size_t n_states = 3;
 
         /// @brief Stores configuration values
@@ -189,10 +204,10 @@ namespace module::localisation {
             double grid_size = 0.0;
 
             /// @brief Initial hypothesis of the robot's state (x,y,theta), saved for resetting
-            std::vector<Eigen::Vector3d> initial_hypotheses{};
+            std::vector<Eigen::Vector3d> initial_hypotheses;
 
             /// @brief Initial state (x,y,theta) of the robot, saved for resetting
-            Eigen::Vector3d initial_state{};
+            Eigen::Vector3d initial_state;
 
             /// @brief Bool to enable/disable saving the generated map as a csv file
             bool save_map = false;
@@ -204,7 +219,7 @@ namespace module::localisation {
             std::chrono::seconds start_time_delay = std::chrono::seconds(0);
 
             /// @brief Bool to enable/disable using ground truth for localisation
-            bool use_ground_truth_localisation;
+            bool use_ground_truth_localisation{};
 
             /// @brief Bool to enable the use of Hungarian algorithm for landmark association
             bool use_hungarian = false;
@@ -290,13 +305,14 @@ namespace module::localisation {
         bool first_measurement = true;
 
         /// @brief Field line distance map (encodes the minimum distance to a field line)
-        OccupancyMap<double> fieldline_distance_map{};
+        OccupancyMap<double> fieldline_distance_map;
 
         /// @brief List of landmarks (field intersections rLFf) in field space
-        std::vector<Landmark> landmarks{};
+        std::vector<Landmark> landmarks;
 
-        /// @brief Goal posts
+        /// @brief Positions of our own goal's posts
         GoalPost own_goal_posts;
+        /// @brief Positions of the opponent's goal posts
         GoalPost opp_goal_posts;
 
         /// @brief Expected goal post width
@@ -316,7 +332,7 @@ namespace module::localisation {
 
         /// @brief The main localisation reaction. Disabled while input::NUSimGroundTruth is providing Field, so this
         /// module does not emit its own
-        ReactionHandle localisation_reaction{};
+        ReactionHandle localisation_reaction;
 
         /// @brief Ground truth Hfw
         Eigen::Isometry3d ground_truth_Hfw = Eigen::Isometry3d::Identity();
