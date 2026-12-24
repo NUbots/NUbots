@@ -82,7 +82,7 @@ namespace module::input {
         NUClear::clock::time_point start_time;
 
         /// @brief Handle for the periodic audio-read reaction
-        ReactionHandle audio_handle{};
+        ReactionHandle audio_handle;
 
         /// @brief Run whistle detection on one window of audio: apply a Hann window, compute the power spectrum, and
         /// emit a Whistle message when enough consecutive windows have enough power in the whistle band
