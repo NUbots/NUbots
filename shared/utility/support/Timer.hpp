@@ -28,6 +28,7 @@
 #define TIMER_HPP
 
 #include <chrono>
+#include <iostream>
 
 /// @brief Simple stopwatch for timing sections of code, printing each lap to stdout
 class Timer {
