@@ -107,9 +107,10 @@ namespace module::output {
 
                 // Robot position in field space
                 if (sensors && field) {
-                    const Eigen::Isometry3d Hft = Eigen::Isometry3d(field->Hfw) * Eigen::Isometry3d(sensors->Htw).inverse();
-                    const Eigen::Vector3d rTFf  = Hft.translation();
-                    const double yaw            = Hft.rotation().matrix().eulerAngles(0, 1, 2).z();
+                    const Eigen::Isometry3d Hft =
+                        Eigen::Isometry3d(field->Hfw) * Eigen::Isometry3d(sensors->Htw).inverse();
+                    const Eigen::Vector3d rTFf = Hft.translation();
+                    const double yaw           = Hft.rotation().matrix().eulerAngles(0, 1, 2).z();
 
                     msg->robot_position            = Eigen::Vector3d(rTFf.x(), rTFf.y(), yaw).cast<float>();
                     msg->robot_position_covariance = field->covariance.cast<float>();

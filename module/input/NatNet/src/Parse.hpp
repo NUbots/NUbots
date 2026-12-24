@@ -37,19 +37,19 @@
 namespace module::input {
 
     /// @brief Motion capture marker message
-    using Marker        = message::input::MotionCapture::Marker;
+    using Marker = message::input::MotionCapture::Marker;
     /// @brief Motion capture marker set message
-    using MarkerSet     = message::input::MotionCapture::MarkerSet;
+    using MarkerSet = message::input::MotionCapture::MarkerSet;
     /// @brief Motion capture rigid body message
-    using RigidBody     = message::input::MotionCapture::RigidBody;
+    using RigidBody = message::input::MotionCapture::RigidBody;
     /// @brief Motion capture skeleton message
-    using Skeleton      = message::input::MotionCapture::Skeleton;
+    using Skeleton = message::input::MotionCapture::Skeleton;
     /// @brief Motion capture labelled marker message
     using LabeledMarker = message::input::MotionCapture::LabeledMarker;
     /// @brief Motion capture force plate message
-    using ForcePlate    = message::input::MotionCapture::ForcePlate;
+    using ForcePlate = message::input::MotionCapture::ForcePlate;
     /// @brief Motion capture device message
-    using Device        = message::input::MotionCapture::Device;
+    using Device = message::input::MotionCapture::Device;
 
     /// @brief Reads plain old data such as integers and floats from a NatNet packet
     template <typename T>
@@ -58,9 +58,7 @@ namespace module::input {
         /// @param ptr Pointer into the packet, moved past the data that was read
         /// @param version NatNet version of the server, which decides the packet layout
         /// @return The value, referencing the packet
-        static const std::enable_if_t<std::is_trivial_v<T>, T>& read(
-            const char*& ptr,
-            const uint32_t /*version*/) {
+        static const std::enable_if_t<std::is_trivial_v<T>, T>& read(const char*& ptr, const uint32_t /*version*/) {
 
             const T& val = *reinterpret_cast<const T*>(ptr);
             ptr += sizeof(T);
@@ -166,7 +164,7 @@ namespace module::input {
 
             MarkerSet set;
 
-            set.name               = ReadData<std::string>::read(ptr, version);
+            set.name                     = ReadData<std::string>::read(ptr, version);
             const auto markers_positions = ReadData<std::vector<Eigen::Matrix<float, 3, 1>>>::read(ptr, version);
             set.markers.reserve(markers_positions.size());
 
@@ -343,8 +341,8 @@ namespace module::input {
             model.offset    = ReadData<Eigen::Matrix<float, 3, 1>>::read(ptr, version);
 
             const uint32_t n_markers = ReadData<uint32_t>::read(ptr, version);
-            const char* ptr2   = ptr + (static_cast<size_t>(n_markers) * 3 * sizeof(float));
-            const char* ptr3   = ptr2 + (n_markers * (sizeof(int)));
+            const char* ptr2         = ptr + (static_cast<size_t>(n_markers) * 3 * sizeof(float));
+            const char* ptr3         = ptr2 + (n_markers * (sizeof(int)));
 
             if (version >= 0x03000000) {
 

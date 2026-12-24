@@ -42,7 +42,8 @@
 
 namespace module::extension {
 
-    /// @brief Runs the behaviour system: works out which Providers should run for each emitted task, by priority and availability
+    /// @brief Runs the behaviour system: works out which Providers should run for each emitted task, by priority and
+    /// availability
     class Director : public NUClear::Reactor {
     public:
         /// @brief A task list holds a list of tasks
@@ -115,8 +116,8 @@ namespace module::extension {
         void add_needs(const ::extension::behaviour::commands::NeedsExpression& needs);
 
         /**
-         * @brief Compares the challenge priorities of two director tasks and returns true if the challenger has priority over
-         * the incumbent using challenge priority.
+         * @brief Compares the challenge priorities of two director tasks and returns true if the challenger has
+         * priority over the incumbent using challenge priority.
          *
          * i.e. incumbent < challenger
          *
@@ -135,8 +136,8 @@ namespace module::extension {
                                               const std::shared_ptr<component::DirectorTask>& challenger);
 
         /**
-         * @brief Compares the direct priorities of two director tasks and returns true if the challenger has priority over the
-         * incumbent.
+         * @brief Compares the direct priorities of two director tasks and returns true if the challenger has priority
+         * over the incumbent.
          *
          * i.e. incumbent < challenger
          *
@@ -222,8 +223,8 @@ namespace module::extension {
                 State state{};
             };
 
-            /// @brief This value is true if this solution is a pushing solution. Meaning that the main solution cannot run but
-            /// running solution can enable a when condition to be met
+            /// @brief This value is true if this solution is a pushing solution. Meaning that the main solution cannot
+            /// run but running solution can enable a when condition to be met
             bool pushed{};
             /// @brief The list of options for this solution
             std::vector<Option> options;
@@ -275,9 +276,9 @@ namespace module::extension {
                              const std::set<std::type_index>& visited);
 
         /**
-         * @brief Finds a solution for a given task. It will start with the provider group for the given task and recursively
-         * work its way down to find all possible solutions. It will use the passed task as an authority token for the
-         * permission checks on providers that it needs to run.
+         * @brief Finds a solution for a given task. It will start with the provider group for the given task and
+         * recursively work its way down to find all possible solutions. It will use the passed task as an authority
+         * token for the permission checks on providers that it needs to run.
          *
          * @param task      the task we are finding solutions for, also used for authority checks
          *
@@ -337,8 +338,8 @@ namespace module::extension {
         OkSolution find_ok_solution(const Solution::Option& option, std::set<std::type_index> used_types);
 
         /**
-         * @brief Finds the first available option for a solution that we can run now for this solution. Or if there is no
-         * option that can be run now, it will return that it is blocked and which groups we wanted to run but wasn't
+         * @brief Finds the first available option for a solution that we can run now for this solution. Or if there is
+         * no option that can be run now, it will return that it is blocked and which groups we wanted to run but wasn't
          * able to.
          *
          * @param requirement the requirement that we are searching for options we can execute
@@ -349,8 +350,8 @@ namespace module::extension {
         OkSolution find_ok_solution(const Solution& requirement, const std::set<std::type_index>& used_types);
 
         /**
-         * @brief Solves each of a series of Solutions and returns a list of OkSolutions that represents the first solution
-         * that can execute, or a blocked solution if none of the solutions can execute.
+         * @brief Solves each of a series of Solutions and returns a list of OkSolutions that represents the first
+         * solution that can execute, or a blocked solution if none of the solutions can execute.
          *
          * @param solutions  the set of solutions that we are trying to find an OkSolution for
          * @param used_types types that have already been used higher in the solution tree that are blocked to us
@@ -444,7 +445,8 @@ namespace module::extension {
         /// @brief Maps reaction_id to the Provider which implements it
         std::map<NUClear::id_t, std::shared_ptr<component::Provider>> providers;
 
-        /// @brief A source for unique reaction ids when making root task providers. Starts at 0 and wraps around to maxvalue.
+        /// @brief A source for unique reaction ids when making root task providers. Starts at 0 and wraps around to
+        /// maxvalue.
         NUClear::id_t unique_id_source = 0;
 
         /// @brief The protobuf message that holds the current state of the director

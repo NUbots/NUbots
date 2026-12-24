@@ -82,7 +82,7 @@ namespace module::localisation::measurement {
             /// @brief Inlier ray angular noise std dev [rad]
             double sigma_angular = 0.25;
             /// @brief Max association residual angle [rad]
-            double gate_angle    = 0.35;
+            double gate_angle = 0.35;
 
             /// @brief Yaw std devs the pre-gate widens by, so an uncertain belief can re-associate
             double gate_yaw_scale = 2.0;
@@ -90,12 +90,12 @@ namespace module::localisation::measurement {
             double gate_angle_max = 1.0;
 
             /// @brief Reject detections below this confidence outright
-            double min_confidence     = 0.5;
+            double min_confidence = 0.5;
             /// @brief Inlier mixture weight at confidence_reference
             double inlier_probability = 0.7;
 
             /// @brief Confidence that maps to inlier_probability
-            double confidence_reference   = 0.7;
+            double confidence_reference = 0.7;
             /// @brief Cap on the inlier weight
             double max_inlier_probability = 0.95;
         };

@@ -101,7 +101,8 @@ namespace module::nbs {
         /// @brief Emits the playback state
         void emit_playback_state();
 
-        /// @brief Adds and enables skip idle player, which will run when the system is idle and try to emit the next message
+        /// @brief Adds and enables skip idle player, which will run when the system is idle and try to emit the next
+        /// message
         void enable_skip_idle_player();
 
         /// @brief Adds and enable realtime player, which will always run trying to emit the next message

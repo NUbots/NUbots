@@ -52,7 +52,7 @@ namespace module::input {
             bool dump_packets = false;
 
             /// @brief Maximum number of delay samples to store
-            size_t MAX_DELAY_SAMPLES = 100;
+            size_t MAX_DELAY_SAMPLES{};
         } cfg;
 
         /// @brief Time point when the last frame was received

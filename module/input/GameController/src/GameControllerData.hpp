@@ -30,15 +30,15 @@
 
 namespace module::input::gamecontroller {
     /// @brief Maximum number of players per team in a GameController packet
-    constexpr const size_t MAX_NUM_PLAYERS             = 20;
+    constexpr const size_t MAX_NUM_PLAYERS = 20;
     /// @brief Header that starts every GameController packet
     constexpr const std::array<char, 4> RECEIVE_HEADER = {'R', 'G', 'm', 'e'};
     /// @brief GameController packet version we can parse
-    constexpr const size_t SUPPORTED_VERSION           = 20;
+    constexpr const size_t SUPPORTED_VERSION = 20;
     /// @brief Header that starts every reply packet we send to the GameController
-    constexpr const std::array<char, 4> RETURN_HEADER  = {'R', 'G', 'r', 't'};
+    constexpr const std::array<char, 4> RETURN_HEADER = {'R', 'G', 'r', 't'};
     /// @brief Reply packet version we send
-    constexpr const size_t RETURN_VERSION              = 4;
+    constexpr const size_t RETURN_VERSION = 4;
 
 #pragma pack(push, 1)
     /// @brief State of the game

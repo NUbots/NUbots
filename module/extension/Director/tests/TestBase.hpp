@@ -47,7 +47,8 @@
 template <typename BaseClass, int NSteps>
 class TestBase : public extension::behaviour::BehaviourReactor {
 public:
-    /// @brief Emit each step of the test from its own reaction, so everything has finished changing before the next step runs
+    /// @brief Emit each step of the test from its own reaction, so everything has finished changing before the next
+    /// step runs
     template <int i>
     struct Step {};
 

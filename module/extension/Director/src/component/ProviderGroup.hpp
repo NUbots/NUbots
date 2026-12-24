@@ -45,9 +45,9 @@ namespace module::extension::component {
         /// @brief Function that sets the data a Provider will see when it runs
         using DataSetter = ::extension::behaviour::commands::ProvideReaction::DataSetter;
         /// @brief Information about the group, given to Providers that use GroupInfo
-        using GroupInfo  = ::extension::behaviour::GroupInfo;
+        using GroupInfo = ::extension::behaviour::GroupInfo;
         /// @brief Why a Provider is being run
-        using RunReason  = ::extension::behaviour::RunReason;
+        using RunReason = ::extension::behaviour::RunReason;
 
         /// @brief A task list holds a list of tasks
         using TaskList = std::vector<std::shared_ptr<DirectorTask>>;
@@ -171,8 +171,8 @@ namespace module::extension::component {
         std::shared_ptr<DirectorTask> active_task;
         /// @brief The currently active provider that is executing
         std::shared_ptr<Provider> active_provider;
-        /// @brief The tasks who are interested in interacting with this provider. We use it to notify people in priority order
-        /// when something changes they might want to know about.
+        /// @brief The tasks who are interested in interacting with this provider. We use it to notify people in
+        /// priority order when something changes they might want to know about.
         TaskList watchers;
         /// @brief A list of handles for things we are watching, will be deleted when the list is cleared
         std::vector<std::shared_ptr<WatchHandle>> watch_handles;

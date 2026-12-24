@@ -63,10 +63,11 @@ namespace module::localisation {
                 /// @brief Initial state covariance of a new track
                 struct InitialCovariance {
                     /// @brief Initial covariance of the robot position
-                    Eigen::Vector2d position        = Eigen::Vector2d::Zero();
+                    Eigen::Vector2d position = Eigen::Vector2d::Zero();
                     /// @brief Initial covariance of the robot velocity
-                    Eigen::Vector2d velocity        = Eigen::Vector2d::Zero();
-                    /// @brief Initial covariance of the robot velocity for a track created from vision, as the velocity is unknown at first sight
+                    Eigen::Vector2d velocity = Eigen::Vector2d::Zero();
+                    /// @brief Initial covariance of the robot velocity for a track created from vision, as the velocity
+                    /// is unknown at first sight
                     Eigen::Vector2d vision_velocity = Eigen::Vector2d::Zero();
                 } initial_covariance;
             } ukf;
@@ -74,13 +75,13 @@ namespace module::localisation {
             /// @brief Parameters of the per-detection vision measurement covariance
             struct VisionMeasurement {
                 /// @brief Range standard deviation at zero range [m]
-                double range_base        = 0.0;
+                double range_base = 0.0;
                 /// @brief Range standard deviation that grows with the square of the range [1/m]
-                double range_quad        = 0.0;
+                double range_quad = 0.0;
                 /// @brief Tangential standard deviation per metre of range [m/m]
                 double bearing_per_metre = 0.0;
                 /// @brief Uncertainty of the camera's own position in the world [m]
-                double pose_std          = 0.0;
+                double pose_std = 0.0;
             } measurement;
 
             /// @brief Squared Mahalanobis distance above which a detection cannot update a track
@@ -118,7 +119,7 @@ namespace module::localisation {
             unsigned long id{};
 
             /// @brief Whether this robot is a teammate, rather than an opponent or unknown robot
-            bool teammate                     = false;
+            bool teammate = false;
             /// @brief The teammate's purpose, if it is a teammate
             message::purpose::Purpose purpose = message::purpose::Purpose();
             /// @brief The last time a comms message was received for this teammate. Only meaningful when

@@ -39,8 +39,8 @@
 namespace module::extension::component {
 
     /**
-     * @brief A Task to use in the Director algorithm based on the BehaviourTask, with added state fields for the Director
-     * algorithm
+     * @brief A Task to use in the Director algorithm based on the BehaviourTask, with added state fields for the
+     * Director algorithm
      */
     struct DirectorTask {
 

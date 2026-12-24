@@ -107,35 +107,35 @@ namespace module::localisation::srif {
             /// @brief Position process noise PSD, horizontal [m/sqrt(s)]
             double sigma_pos_xy = 0.02;
             /// @brief Position process noise PSD, vertical [m/sqrt(s)]
-            double sigma_pos_z  = 0.01;
+            double sigma_pos_z = 0.01;
             /// @brief Roll/pitch process noise PSD [rad/sqrt(s)]
-            double sigma_att    = 0.01;
+            double sigma_att = 0.01;
             /// @brief Yaw process noise PSD [rad/sqrt(s)]
-            double sigma_yaw    = 0.01;
+            double sigma_yaw = 0.01;
 
             // How fast the torso-fixed rates may change; the dominant process noise
             /// @brief Torso linear velocity process noise PSD [m/s/sqrt(s)]
-            double sigma_vel       = 0.35;
+            double sigma_vel = 0.35;
             /// @brief Torso angular velocity process noise PSD [rad/s/sqrt(s)]
-            double sigma_omega     = 1.50;
+            double sigma_omega = 1.50;
             /// @brief Gyroscope bias random walk PSD [rad/s/sqrt(s)]: thermal drift only
             double sigma_gyro_bias = 2e-4;
             /// @brief Camera mount bias process noise PSD [rad/sqrt(s)]
-            double sigma_cam_bias  = 3e-4;
+            double sigma_cam_bias = 3e-4;
 
             // PSDs while the robot is not upright
             /// @brief Torso linear velocity PSD while not upright [m/s/sqrt(s)]
-            double sigma_vel_disturbed    = 1.00;
+            double sigma_vel_disturbed = 1.00;
             /// @brief Torso angular velocity PSD while not upright [rad/s/sqrt(s)]
-            double sigma_omega_disturbed  = 3.00;
+            double sigma_omega_disturbed = 3.00;
             /// @brief Horizontal position PSD while not upright [m/sqrt(s)]
             double sigma_pos_xy_disturbed = 0.20;
             /// @brief Vertical position PSD while not upright [m/sqrt(s)]
-            double sigma_pos_z_disturbed  = 0.20;
+            double sigma_pos_z_disturbed = 0.20;
             /// @brief Roll/pitch PSD while not upright [rad/sqrt(s)]
-            double sigma_att_disturbed    = 0.20;
+            double sigma_att_disturbed = 0.20;
             /// @brief Yaw PSD while not upright [rad/sqrt(s)]
-            double sigma_yaw_disturbed    = 0.20;
+            double sigma_yaw_disturbed = 0.20;
             /// @brief How long into a non-upright episode the PSDs above apply [s]. Bounds the
             /// PSDs only; odometry stays suppressed for the whole episode, see set_posture().
             double disturbed_window = 2.0;
@@ -156,17 +156,17 @@ namespace module::localisation::srif {
         static constexpr Eigen::Index nx = 18;
 
         /// @brief First position index
-        static constexpr Eigen::Index i_pos       = 0;
+        static constexpr Eigen::Index i_pos = 0;
         /// @brief First quaternion index
-        static constexpr Eigen::Index i_quat      = 3;
+        static constexpr Eigen::Index i_quat = 3;
         /// @brief First torso linear velocity index
-        static constexpr Eigen::Index i_vel       = 7;
+        static constexpr Eigen::Index i_vel = 7;
         /// @brief First torso angular velocity index
-        static constexpr Eigen::Index i_omega     = 10;
+        static constexpr Eigen::Index i_omega = 10;
         /// @brief First gyroscope bias index
         static constexpr Eigen::Index i_gyro_bias = 13;
         /// @brief First camera-bias index
-        static constexpr Eigen::Index i_bias      = 16;
+        static constexpr Eigen::Index i_bias = 16;
 
         /// @brief Creates the system model with an initial state density
         /// @param density The initial state density

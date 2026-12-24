@@ -133,12 +133,7 @@ namespace module::input {
         }
 
         // Send to our remote server
-        ::sendto(command_fd,
-                 packet.data(),
-                 packet.size(),
-                 0,
-                 reinterpret_cast<sockaddr*>(&address),
-                 sizeof(sockaddr));
+        ::sendto(command_fd, packet.data(), packet.size(), 0, reinterpret_cast<sockaddr*>(&address), sizeof(sockaddr));
     }
 
     void NatNet::process_frame(const Packet& packet) {
@@ -295,9 +290,9 @@ namespace module::input {
                 bone.offset = bone_model->second.offset;
 
                 // TODO: same as the rigid bodies above, this finds the bone itself rather than its parent
-                const auto parent = std::ranges::find_if(skeleton.bones, [bone_model](const MotionCapture::RigidBody& body) {
-                    return body.id == bone_model->second.id;
-                });
+                const auto parent = std::ranges::find_if(
+                    skeleton.bones,
+                    [bone_model](const MotionCapture::RigidBody& body) { return body.id == bone_model->second.id; });
 
                 bone.parent = parent->id == bone.id            ? 0
                               : parent == skeleton.bones.end() ? -1
@@ -349,8 +344,8 @@ namespace module::input {
 
             // Calculate statistics every 50 frames
             if (delay_samples.size() % 50 == 0) {
-                const auto count = static_cast<double>(delay_samples.size());
-                const double sum = std::accumulate(delay_samples.begin(), delay_samples.end(), 0.0);
+                const auto count  = static_cast<double>(delay_samples.size());
+                const double sum  = std::accumulate(delay_samples.begin(), delay_samples.end(), 0.0);
                 const double mean = sum / count;
 
                 // Calculate standard deviation
@@ -405,13 +400,13 @@ namespace module::input {
             switch (type) {
                 // Marker Set
                 case 0: {
-                    const MarkerSetModel model = ReadData<MarkerSetModel>::read(ptr, version);
+                    const MarkerSetModel model    = ReadData<MarkerSetModel>::read(ptr, version);
                     marker_set_models[model.name] = model;
                 } break;
 
                 // Rigid Body
                 case 1: {
-                    const RigidBodyModel model = ReadData<RigidBodyModel>::read(ptr, version);
+                    const RigidBodyModel model  = ReadData<RigidBodyModel>::read(ptr, version);
                     rigid_body_models[model.id] = model;
                 } break;
 
@@ -423,7 +418,7 @@ namespace module::input {
 
                 // Force Plate
                 case 3: {
-                    const ForcePlateModel model = ReadData<ForcePlateModel>::read(ptr, version);
+                    const ForcePlateModel model  = ReadData<ForcePlateModel>::read(ptr, version);
                     force_plate_models[model.id] = model;
                 } break;
 
@@ -438,8 +433,8 @@ namespace module::input {
                     // TODO: this counter is never reset, so if the models are requested again the cameras
                     // are added under new keys rather than replacing the old ones
                     static uint32_t camera_count = 0;
-                    const CameraModel model     = ReadData<CameraModel>::read(ptr, version);
-                    camera_models[camera_count] = model;
+                    const CameraModel model      = ReadData<CameraModel>::read(ptr, version);
+                    camera_models[camera_count]  = model;
                     camera_count++;
                 } break;
 
@@ -462,15 +457,15 @@ namespace module::input {
         version = ntohl(*reinterpret_cast<const uint32_t*>(nat_net_version));
         // Make our app version a string (removing trailing 0 version numbers)
         const std::string str_app_version = std::to_string(static_cast<int>(app_version[0]))
-                                      + (app_version[1] == 0 ? "" : "." + std::to_string(app_version[1]))
-                                      + (app_version[2] == 0 ? "" : "." + std::to_string(app_version[2]))
-                                      + (app_version[3] == 0 ? "" : "." + std::to_string(app_version[3]));
+                                            + (app_version[1] == 0 ? "" : "." + std::to_string(app_version[1]))
+                                            + (app_version[2] == 0 ? "" : "." + std::to_string(app_version[2]))
+                                            + (app_version[3] == 0 ? "" : "." + std::to_string(app_version[3]));
 
         // Make our nat_net_version a string
         const std::string str_nat_version = std::to_string(nat_net_version[0])
-                                      + (nat_net_version[1] == 0 ? "" : "." + std::to_string(nat_net_version[1]))
-                                      + (nat_net_version[2] == 0 ? "" : "." + std::to_string(nat_net_version[2]))
-                                      + (nat_net_version[3] == 0 ? "" : "." + std::to_string(nat_net_version[3]));
+                                            + (nat_net_version[1] == 0 ? "" : "." + std::to_string(nat_net_version[1]))
+                                            + (nat_net_version[2] == 0 ? "" : "." + std::to_string(nat_net_version[2]))
+                                            + (nat_net_version[3] == 0 ? "" : "." + std::to_string(nat_net_version[3]));
 
         log<INFO>(
             fmt::format("Connected to {} ({} {}) over NatNet {}", remote, name, str_app_version, str_nat_version));

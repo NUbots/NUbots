@@ -89,7 +89,7 @@ namespace module::localisation {
                  ).finished();
             // clang-format on
             /// @brief Grid search step for the initial pose solve in x and y [m]
-            double grid_step_xy  = 0.35;
+            double grid_step_xy = 0.35;
             /// @brief Grid search step for the initial pose solve in heading [rad]
             double grid_step_yaw = 18.0 * M_PI / 180.0;
             /// @brief Minimum landmark associations to trust an initial grid solve

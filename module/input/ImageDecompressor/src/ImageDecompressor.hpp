@@ -36,7 +36,8 @@
 
 namespace module::input {
 
-    /// @brief Decompresses compressed images such as JPEGs into raw images, using a pool of decompressors for each camera
+    /// @brief Decompresses compressed images such as JPEGs into raw images, using a pool of decompressors for each
+    /// camera
     class ImageDecompressor : public NUClear::Reactor {
     private:
         /// @brief The decompressors for one camera, and the image shape they were made for
