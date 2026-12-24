@@ -48,7 +48,7 @@ namespace module::input {
         on<Configuration>("NatNet.yaml").then([this](const Configuration& config) {
             this->log_level       = config["log_level"].as<NUClear::LogLevel>();
             cfg.dump_packets      = config["dump_packets"].as<bool>();
-            cfg.MAX_DELAY_SAMPLES = config["max_delay_samples"].as<size_t>();
+            cfg.max_delay_samples = config["max_delay_samples"].as<size_t>();
 
             // Only rebind our sockets if the network settings have changed
             if (cfg.multicast_address == config["multicast_address"].as<std::string>()
@@ -338,7 +338,7 @@ namespace module::input {
             delay_samples.push_back(delay);
 
             // Keep only the most recent samples
-            if (delay_samples.size() > cfg.MAX_DELAY_SAMPLES) {
+            if (delay_samples.size() > cfg.max_delay_samples) {
                 delay_samples.erase(delay_samples.begin());
             }
 
