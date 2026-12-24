@@ -17,13 +17,22 @@ Read [NUbook on NUClear](https://nubook.nubots.net/system/foundations/nuclear/).
   sample does not reprocess that sample. Test both arrival orders.
 - For timeouts, identify what wakes the callback when the input goes silent. Check parent reissues, `Every` or
   Director `Wait`. Reading `NUClear::clock::now()` alone cannot schedule a wake-up.
-- `Single` can drop another invocation of the same reaction while it has work outstanding. For mutable state
-  shared by several reactions, check all readers and writers, including configuration reloads. `Sync<Group>`
-  serialises reactions using that group. External SDK threads need their own synchronisation.
 - `Priority::HIGH` affects NUClear scheduling. Director task priority is a separate decision.
 
 For new components, see [module scaffolding](../add-nuclear-module/SKILL.md) and
 [message definitions](../add-message/SKILL.md).
+
+## Prefer NUClear synchronisation
+
+- Pass data between reactions with messages and `Trigger<T>` or `With<T>` where possible.
+- For shared mutable state, put the same `Sync<Group>` on every reader and writer, including configuration
+  reloads. [WhistleDetection](../../../module/input/WhistleDetection/src/WhistleDetection.cpp) uses
+  `Sync<WhistleDetection>` so reconfiguration cannot close the audio device during a read.
+- Use `Single` when dropping extra invocations of one busy reaction is acceptable. It cannot serialise
+  two different reactions.
+- `Sync` only covers participating reactions. For an external SDK callback, prefer copying the data into
+  a message and handling it in NUClear. Reserve an explicit mutex for unavoidable shared access across
+  that boundary and document what it protects.
 
 ## Resolve the actual configuration
 

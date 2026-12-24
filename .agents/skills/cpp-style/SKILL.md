@@ -1,6 +1,6 @@
 ---
 name: cpp-style
-description: Apply NUbots C++20 conventions when writing or reviewing reactors, headers and utilities. Covers naming, Eigen frame notation, documentation, ownership and formatting.
+description: Apply NUbots C++20 conventions when writing or reviewing reactors, headers and utilities. Covers naming, configuration, Eigen frame notation, documentation, ownership and formatting.
 ---
 
 # C++ in NUbots
@@ -14,7 +14,7 @@ Use Australian English in new names, comments and log messages. Preserve existin
 | Classes, structs and type aliases            | `PascalCase`           | `PlanWalkPath`, `WalkTask` |
 | Functions and methods                        | `snake_case`           | `ball_in_own_half()`       |
 | Variables, parameters, members and YAML keys | `snake_case`           | `max_velocity`             |
-| Named constants                              | `SCREAMING_SNAKE_CASE` | `MAX_RETRIES`              |
+| Named constants                              | `SCREAMING_SNAKE_CASE` | `JOINT_COUNT`              |
 
 A local `const` result still uses the ordinary variable convention. Keep the mathematical notation below
 even when the surrounding names use `snake_case`.
@@ -67,6 +67,19 @@ towards our own goal. The equality matters when the ball is on the halfway line.
     return rBFf.x() >= 0.0;
 }
 ```
+
+## Keep tuning values in YAML
+
+- Put thresholds, gains, timeouts and other tunable values in `data/config/<Module>.yaml` with their units.
+  Reserve C++ constants for invariants such as the number of joints in a fixed packet format.
+- Value-initialise `Config` members with `{}`. Load required settings in `on<Configuration>` with `.as<T>()`.
+  Keep the operational default in YAML only. Avoid duplicating it in a member initialiser or `.as<T>(fallback)`.
+  Wait for the first successful load before running reactions that depend on these values.
+
+For example, [StrategiseLook.yaml](../../../module/strategy/StrategiseLook/data/config/StrategiseLook.yaml)
+sets `ball_search_timeout` in seconds. The [header](../../../module/strategy/StrategiseLook/src/StrategiseLook.hpp)
+declares `NUClear::clock::duration ball_search_timeout{};` and the
+[configuration callback](../../../module/strategy/StrategiseLook/src/StrategiseLook.cpp) converts seconds to a duration.
 
 ## Organise the implementation
 
