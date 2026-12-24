@@ -71,7 +71,10 @@ namespace utility::vision {
         // Size the output first and point a Mat at it, so cvtColor writes the pixels straight into the vector
         std::vector<uint8_t> rgb(static_cast<std::size_t>(width) * height * 3);
         // cv::Mat has no const constructor, but cvtColor only reads its source
-        const cv::Mat src(static_cast<int>(height * 3 / 2), static_cast<int>(width), CV_8UC1, const_cast<uint8_t*>(nv12.data()));
+        const cv::Mat src(static_cast<int>(height * 3 / 2),
+                          static_cast<int>(width),
+                          CV_8UC1,
+                          const_cast<uint8_t*>(nv12.data()));
         cv::Mat dst(static_cast<int>(height), static_cast<int>(width), CV_8UC3, rgb.data());
         cv::cvtColor(src, dst, cv::COLOR_YUV2RGB_NV12);
         return rgb;
