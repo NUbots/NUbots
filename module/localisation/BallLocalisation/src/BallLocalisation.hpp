@@ -43,32 +43,46 @@ namespace module::localisation {
 
     class BallLocalisation : public NUClear::Reactor {
     private:
+        /// @brief Stores configuration values
         struct Config {
             Config() = default;
             /// @brief UKF config
             struct UKF {
+                /// @brief Noise parameters for the UKF
                 struct Noise {
                     Noise() = default;
+                    /// @brief Measurement noise
                     struct Measurement {
+                        /// @brief Covariance of ball position measurements
                         Eigen::Matrix2d position = Eigen::Matrix2d::Zero();
-                    } measurement{};
+                    } measurement;
+                    /// @brief Process noise, per second
                     struct Process {
+                        /// @brief Process noise of the ball position
                         Eigen::Vector2d position = Eigen::Vector2d::Zero();
+                        /// @brief Process noise of the ball velocity
                         Eigen::Vector2d velocity = Eigen::Vector2d::Zero();
-                    } process{};
-                } noise{};
+                    } process;
+                } noise;
+                /// @brief Initial state of the UKF
                 struct Initial {
                     Initial() = default;
+                    /// @brief Initial state mean
                     struct Mean {
+                        /// @brief Initial ball position
                         Eigen::Vector2d position = Eigen::Vector2d::Zero();
+                        /// @brief Initial ball velocity
                         Eigen::Vector2d velocity = Eigen::Vector2d::Zero();
-                    } mean{};
+                    } mean;
+                    /// @brief Initial state covariance
                     struct Covariance {
+                        /// @brief Initial covariance of the ball position
                         Eigen::Vector2d position = Eigen::Vector2d::Zero();
+                        /// @brief Initial covariance of the ball velocity
                         Eigen::Vector2d velocity = Eigen::Vector2d::Zero();
-                    } covariance{};
-                } initial{};
-            } ukf{};
+                    } covariance;
+                } initial;
+            } ukf;
 
             /// @brief Initial state of the for the UKF filter
             BallModel<double>::StateVec initial_mean;
@@ -106,11 +120,12 @@ namespace module::localisation {
 
         /// @brief The reactions that update the ball estimate. Disabled while input::NUSimGroundTruth is providing
         /// Ball, so this module does not emit its own
-        ReactionHandle vision_ball_reaction{};
-        ReactionHandle team_ball_reaction{};
+        ReactionHandle vision_ball_reaction;
+        /// @brief Updates the ball estimate from teammates' ball measurements
+        ReactionHandle team_ball_reaction;
 
         /// @brief Unscented Kalman Filter for ball filtering
-        utility::math::filter::UKF<double, BallModel> ukf{};
+        utility::math::filter::UKF<double, BallModel> ukf;
 
         /// @brief Calculates ball position using robot to robot communication
         /// @param average_rBFf The average position of the ball in field space
@@ -125,7 +140,7 @@ namespace module::localisation {
             Eigen::Vector3d rBFf = Eigen::Vector3d::Zero();
         };
         /// @brief A vector of guesses from teammates, where the index is the player ID - 1
-        std::vector<TeamGuess> team_guesses{};
+        std::vector<TeamGuess> team_guesses;
 
         /// @brief The last Hcw from a ball measurement, to use with teammate balls
         Eigen::Isometry3d last_Hcw = Eigen::Isometry3d::Identity();
