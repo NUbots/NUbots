@@ -36,17 +36,28 @@
 
 namespace module::input {
 
+    /// @brief Motion capture marker message
     using Marker        = message::input::MotionCapture::Marker;
+    /// @brief Motion capture marker set message
     using MarkerSet     = message::input::MotionCapture::MarkerSet;
+    /// @brief Motion capture rigid body message
     using RigidBody     = message::input::MotionCapture::RigidBody;
+    /// @brief Motion capture skeleton message
     using Skeleton      = message::input::MotionCapture::Skeleton;
+    /// @brief Motion capture labelled marker message
     using LabeledMarker = message::input::MotionCapture::LabeledMarker;
+    /// @brief Motion capture force plate message
     using ForcePlate    = message::input::MotionCapture::ForcePlate;
+    /// @brief Motion capture device message
     using Device        = message::input::MotionCapture::Device;
 
-    // Read plain old datatypes
+    /// @brief Reads plain old data such as integers and floats from a NatNet packet
     template <typename T>
     struct ReadData {
+        /// @brief Reads the next value and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The value, referencing the packet
         static const std::enable_if_t<std::is_trivial_v<T>, T>& read(
             const char*& ptr,
             const uint32_t /*version*/) {
@@ -57,9 +68,13 @@ namespace module::input {
         }
     };
 
-    // Read std::strings
+    /// @brief Reads null-terminated strings from a NatNet packet
     template <>
     struct ReadData<std::string> {
+        /// @brief Reads the next string and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The string
         static std::string read(const char*& ptr, const uint32_t /*version*/) {
 
             std::string str(ptr);
@@ -68,9 +83,12 @@ namespace module::input {
         }
     };
 
-    // Read Eigen vectors
+    /// @brief Reads a fixed-size Eigen matrix
     template <typename Scalar, int rows, int cols>
     struct ReadData<Eigen::Matrix<Scalar, rows, cols>> {
+        /// @brief Reads the matrix and moves the pointer past it
+        /// @param ptr Pointer to the data, advanced past what was read
+        /// @return The matrix
         static Eigen::Matrix<Scalar, rows, cols> read(const char*& ptr, const uint32_t /*version*/) {
 
             const auto data =
@@ -80,9 +98,13 @@ namespace module::input {
         }
     };
 
-    // Read std::vectors of things
+    /// @brief Reads a vector, stored as a 32-bit count followed by the elements
     template <typename T>
     struct ReadData<std::vector<T>> {
+        /// @brief Reads the vector and moves the pointer past it
+        /// @param ptr Pointer to the data, advanced past what was read
+        /// @param version The NatNet version, passed on to each element
+        /// @return The vector
         static std::vector<T> read(const char*& ptr, const uint32_t version) {
 
             // Make a vector of the correct length
@@ -96,9 +118,13 @@ namespace module::input {
         }
     };
 
-    // Read Markers (they must be read as a vector as they are split into parallel arrays)
+    /// @brief Reads markers, which are stored as parallel arrays of positions, IDs and sizes from a NatNet packet
     template <>
     struct ReadData<std::vector<Marker>> {
+        /// @brief Reads the next markers and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The markers
         static std::vector<Marker> read(const char*& ptr, const uint32_t version) {
 
             // Create a vector of the correct length to hold the markers
@@ -129,9 +155,13 @@ namespace module::input {
         }
     };
 
-    // Read Marker Sets
+    /// @brief Reads marker sets from a NatNet packet
     template <>
     struct ReadData<MarkerSet> {
+        /// @brief Reads the next marker set and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The marker set
         static MarkerSet read(const char*& ptr, const uint32_t version) {
 
             MarkerSet set;
@@ -153,9 +183,13 @@ namespace module::input {
         }
     };
 
-    // Read Rigid Bodies
+    /// @brief Reads rigid bodies from a NatNet packet
     template <>
     struct ReadData<RigidBody> {
+        /// @brief Reads the next rigid body and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The rigid body
         static RigidBody read(const char*& ptr, const uint32_t version) {
 
             RigidBody rigid_body;
@@ -176,9 +210,13 @@ namespace module::input {
         }
     };
 
-    // Read Skeletons
+    /// @brief Reads skeletons from a NatNet packet
     template <>
     struct ReadData<Skeleton> {
+        /// @brief Reads the next skeleton and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The skeleton
         static Skeleton read(const char*& ptr, const uint32_t version) {
 
             Skeleton skeleton;
@@ -190,9 +228,13 @@ namespace module::input {
         }
     };
 
-    // Read Labeled Markers
+    /// @brief Reads labelled markers from a NatNet packet
     template <>
     struct ReadData<LabeledMarker> {
+        /// @brief Reads the next labelled marker and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The labelled marker
         static LabeledMarker read(const char*& ptr, const uint32_t version) {
 
             LabeledMarker marker;
@@ -223,9 +265,13 @@ namespace module::input {
         }
     };
 
-    // Read Force Plates
+    /// @brief Reads force plate frame data from a NatNet packet
     template <>
     struct ReadData<ForcePlate> {
+        /// @brief Reads the next force plate and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The force plate
         static ForcePlate read(const char*& ptr, const uint32_t version) {
 
             ForcePlate force_plate;
@@ -243,9 +289,13 @@ namespace module::input {
         }
     };
 
-    // Read Device Models
+    /// @brief Reads device frame data from a NatNet packet
     template <>
     struct ReadData<Device> {
+        /// @brief Reads the next device and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The device
         static Device read(const char*& ptr, const uint32_t version) {
             Device device;
 
@@ -261,9 +311,13 @@ namespace module::input {
         }
     };
 
-    // Read Marker Set Models
+    /// @brief Reads marker set models from a NatNet packet
     template <>
     struct ReadData<NatNet::MarkerSetModel> {
+        /// @brief Reads the next marker set model and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The marker set model
         static NatNet::MarkerSetModel read(const char*& ptr, const uint32_t version) {
 
             NatNet::MarkerSetModel model;
@@ -273,9 +327,13 @@ namespace module::input {
         }
     };
 
-    // Read Rigid Body Models
+    /// @brief Reads rigid body models from a NatNet packet
     template <>
     struct ReadData<NatNet::RigidBodyModel> {
+        /// @brief Reads the next rigid body model and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The rigid body model
         static NatNet::RigidBodyModel read(const char*& ptr, const uint32_t version) {
 
             NatNet::RigidBodyModel model;
@@ -310,9 +368,13 @@ namespace module::input {
         }
     };
 
-    // Read Skeleton Models
+    /// @brief Reads skeleton models from a NatNet packet
     template <>
     struct ReadData<NatNet::SkeletonModel> {
+        /// @brief Reads the next skeleton model and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The skeleton model
         static NatNet::SkeletonModel read(const char*& ptr, const uint32_t version) {
 
             NatNet::SkeletonModel model;
@@ -329,9 +391,13 @@ namespace module::input {
         }
     };
 
-    // Read ForcePlate Models
+    /// @brief Reads force plate models from a NatNet packet
     template <>
     struct ReadData<NatNet::ForcePlateModel> {
+        /// @brief Reads the next force plate model and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The force plate model
         static NatNet::ForcePlateModel read(const char*& ptr, const uint32_t version) {
 
             NatNet::ForcePlateModel model;
@@ -357,9 +423,13 @@ namespace module::input {
         }
     };
 
-    // Read Device Models
+    /// @brief Reads device models from a NatNet packet
     template <>
     struct ReadData<NatNet::DeviceModel> {
+        /// @brief Reads the next device model and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The device model
         static NatNet::DeviceModel read(const char*& ptr, const uint32_t version) {
 
             NatNet::DeviceModel model;
@@ -381,9 +451,13 @@ namespace module::input {
         }
     };
 
-    // Read Camera Models
+    /// @brief Reads camera models from a NatNet packet
     template <>
     struct ReadData<NatNet::CameraModel> {
+        /// @brief Reads the next camera model and moves ptr past it
+        /// @param ptr Pointer into the packet, moved past the data that was read
+        /// @param version NatNet version of the server, which decides the packet layout
+        /// @return The camera model
         static NatNet::CameraModel read(const char*& ptr, const uint32_t version) {
 
             NatNet::CameraModel model;

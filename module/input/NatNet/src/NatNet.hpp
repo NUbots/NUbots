@@ -220,9 +220,9 @@ namespace module::input {
         uint32_t version = 0;
 
         /// @brief Handle for the UDP reaction that receives command replies
-        ReactionHandle command_handle{};
+        ReactionHandle command_handle;
         /// @brief Handle for the UDP reaction that receives frame data broadcasts
-        ReactionHandle data_handle{};
+        ReactionHandle data_handle;
         /// @brief File descriptor of the command socket, used to send commands to the server
         int command_fd = 0;
 
