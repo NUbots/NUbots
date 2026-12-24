@@ -105,8 +105,9 @@ namespace utility::math::stats {
          * This function can be used to determine the relative likelihood that x was sampled from this distribution.
          */
         [[nodiscard]] Scalar density(const Eigen::Matrix<Scalar, N, 1>& x) {
-            const auto z = Scalar(-0.5) * ((x - mean).transpose() * covariance.inverse() * (x - mean))(0);
-            return std::exp(z) / std::sqrt(std::pow(Scalar(2.0 * M_PI), N) * std::abs(covariance.determinant()));
+            const auto z = static_cast<Scalar>(-0.5) * ((x - mean).transpose() * covariance.inverse() * (x - mean))(0);
+            return std::exp(z)
+                   / std::sqrt(std::pow(static_cast<Scalar>(2.0 * M_PI), N) * std::abs(covariance.determinant()));
         }
 
     private:

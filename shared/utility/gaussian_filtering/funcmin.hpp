@@ -274,7 +274,7 @@ namespace utility::gaussian_filtering::funcmin {
      */
     template <typename T>
     int sgn(T val) {
-        return (T(0) < val) - (val < T(0));
+        return (static_cast<T>(0) < val) - (val < static_cast<T>(0));
     }
 
     /**

@@ -40,7 +40,6 @@
 #include "message/behaviour/state/WalkState.hpp"
 #include "message/input/Buttons.hpp"
 #include "message/localisation/Field.hpp"
-#include "message/output/Buzzer.hpp"
 #include "message/skill/Kick.hpp"
 #include "message/skill/Look.hpp"
 #include "message/skill/Walk.hpp"
@@ -56,7 +55,6 @@ namespace module::purpose {
     using message::input::ButtonMiddleDown;
     using message::input::ButtonMiddleUp;
     using message::localisation::ResetFieldLocalisation;
-    using message::output::Buzzer;
     using message::skill::Kick;
     using message::skill::Look;
     using message::skill::Walk;
@@ -73,12 +71,8 @@ namespace module::purpose {
             this->log_level = config["log_level"].as<NUClear::LogLevel>();
         });
 
-        on<Trigger<ButtonMiddleDown>, Single>().then([this] {
-            emit<Scope::INLINE>(std::make_unique<ResetFieldLocalisation>());
-            emit<Scope::INLINE>(std::make_unique<Buzzer>(1000));
-        });
-
-        on<Trigger<ButtonMiddleUp>, Single>().then([this] { emit<Scope::INLINE>(std::make_unique<Buzzer>(0)); });
+        on<Trigger<ButtonMiddleDown>, Single>().then(
+            [this] { emit<Scope::INLINE>(std::make_unique<ResetFieldLocalisation>()); });
 
         // Start the Director graph for the KeyboardWalk.
         on<Startup>().then([this] {
@@ -103,12 +97,12 @@ namespace module::purpose {
             if (has_colors()) {
                 colours_enabled = true;
                 start_color();
-                init_pair(short(LogColours::TRACE_COLOURS), COLOR_WHITE, COLOR_BLACK);
-                init_pair(short(LogColours::DEBUG_COLOURS), COLOR_GREEN, COLOR_BLACK);
-                init_pair(short(LogColours::INFO_COLOURS), COLOR_CYAN, COLOR_BLACK);
-                init_pair(short(LogColours::WARN_COLOURS), COLOR_YELLOW, COLOR_BLACK);
-                init_pair(short(LogColours::ERROR_COLOURS), COLOR_MAGENTA, COLOR_BLACK);
-                init_pair(short(LogColours::FATAL_COLOURS), COLOR_RED, COLOR_BLACK);
+                init_pair(static_cast<short>(LogColours::TRACE_COLOURS), COLOR_WHITE, COLOR_BLACK);
+                init_pair(static_cast<short>(LogColours::DEBUG_COLOURS), COLOR_GREEN, COLOR_BLACK);
+                init_pair(static_cast<short>(LogColours::INFO_COLOURS), COLOR_CYAN, COLOR_BLACK);
+                init_pair(static_cast<short>(LogColours::WARN_COLOURS), COLOR_YELLOW, COLOR_BLACK);
+                init_pair(static_cast<short>(LogColours::ERROR_COLOURS), COLOR_MAGENTA, COLOR_BLACK);
+                init_pair(static_cast<short>(LogColours::FATAL_COLOURS), COLOR_RED, COLOR_BLACK);
             }
             else {
                 colours_enabled = false;
@@ -406,8 +400,8 @@ namespace module::purpose {
             walk_command.y(),
             walk_command.z(),
             walk_enabled,
-            head_yaw * 180.0f / float(M_PI),
-            head_pitch * 180.0f / float(M_PI));
+            head_yaw * 180.0f / static_cast<float>(M_PI),
+            head_pitch * 180.0f / static_cast<float>(M_PI));
 
         // Update the command window
         update_window(command_window, LogColours::TRACE_COLOURS, "", message, false);

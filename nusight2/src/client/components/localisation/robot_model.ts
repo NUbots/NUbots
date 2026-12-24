@@ -3,6 +3,7 @@ import { observable } from "mobx";
 import { computed } from "mobx";
 import { action } from "mobx";
 
+import { Matrix3 } from "../../../shared/math/matrix3";
 import { Matrix4 } from "../../../shared/math/matrix4";
 import { Quaternion } from "../../../shared/math/quaternion";
 import { Vector2 } from "../../../shared/math/vector2";
@@ -141,20 +142,6 @@ export class Line {
   }
 }
 
-export class BoundingBox {
-  @observable minX: number;
-  @observable minY: number;
-  @observable maxX: number;
-  @observable maxY: number;
-
-  constructor({ minX, minY, maxX, maxY }: { minX: number; minY: number; maxX: number; maxY: number }) {
-    this.minX = minX;
-    this.minY = minY;
-    this.maxX = maxX;
-    this.maxY = maxY;
-  }
-}
-
 /** A camera image along with everything needed to project it out into the world */
 export interface CameraImage {
   bitmap: ImageBitmap;
@@ -182,7 +169,7 @@ export class LocalisationRobotModel {
   @observable Rwt: Quaternion; // Torso to world rotation.
   @observable motors: ServoMotorSet;
   @observable fieldLinePoints: { rPWw: Vector3[] };
-  @observable particles: Vector3[]; // Particle filter particles.
+  @observable hypotheses: Vector3[]; // Pose hypotheses (x, y, theta)
   @observable ball?: { rBWw: Vector3 };
   @observable rIWw?: FieldIntersection[];
   // Both bottom and top points of goal are in world space.
@@ -200,6 +187,8 @@ export class LocalisationRobotModel {
   // fields on this model, which store world-space data and expose field-space via a computed).
   @observable desiredSupportPosition?: Vector2;
   @observable associationLines?: Line[];
+  // Covariance of the localisation (x, y, theta) estimate; undefined until a Field message arrives
+  @observable covariance?: Matrix3;
   @observable maxAlignRadius: number;
   @observable minAlignRadius: number;
   @observable angleToFinalHeading: number;
@@ -208,7 +197,6 @@ export class LocalisationRobotModel {
   @observable minAngleError: number;
   @observable maxAngleError: number;
   @observable velocityTarget: Vector3;
-  @observable boundingBox?: BoundingBox;
   @observable playerId: number;
   @observable teamColour: "red" | "blue" = "blue";
   @observable torsoTrajectory: Matrix4[];
@@ -235,7 +223,7 @@ export class LocalisationRobotModel {
     Rwt,
     motors,
     fieldLinePoints,
-    particles,
+    hypotheses,
     ball,
     rIWw,
     goals,
@@ -243,6 +231,7 @@ export class LocalisationRobotModel {
     purpose,
     desiredSupportPosition,
     associationLines,
+    covariance,
     maxAlignRadius,
     minAlignRadius,
     angleToFinalHeading,
@@ -251,7 +240,6 @@ export class LocalisationRobotModel {
     minAngleError,
     maxAngleError,
     velocityTarget,
-    boundingBox,
     playerId,
     teamColour,
     torsoTrajectory,
@@ -271,7 +259,7 @@ export class LocalisationRobotModel {
     Rwt: Quaternion;
     motors: ServoMotorSet;
     fieldLinePoints: { rPWw: Vector3[] };
-    particles: Vector3[];
+    hypotheses: Vector3[];
     ball?: { rBWw: Vector3 };
     rIWw?: FieldIntersection[];
     goals: { points: { bottom: Vector3; top: Vector3 }[] };
@@ -279,6 +267,7 @@ export class LocalisationRobotModel {
     purpose: string;
     desiredSupportPosition?: Vector2;
     associationLines?: Line[];
+    covariance?: Matrix3;
     maxAlignRadius: number;
     minAlignRadius: number;
     angleToFinalHeading: number;
@@ -287,7 +276,6 @@ export class LocalisationRobotModel {
     minAngleError: number;
     maxAngleError: number;
     velocityTarget: Vector3;
-    boundingBox?: BoundingBox;
     playerId: number;
     teamColour?: "red" | "blue";
     torsoTrajectory: Matrix4[];
@@ -313,7 +301,7 @@ export class LocalisationRobotModel {
     this.Rwt = Rwt;
     this.motors = motors;
     this.fieldLinePoints = fieldLinePoints;
-    this.particles = particles;
+    this.hypotheses = hypotheses;
     this.ball = ball;
     this.rIWw = rIWw;
     this.goals = goals;
@@ -322,6 +310,7 @@ export class LocalisationRobotModel {
     this.desiredSupportPosition = desiredSupportPosition;
     this.teamColour = teamColour || "blue";
     this.associationLines = associationLines;
+    this.covariance = covariance;
     this.maxAlignRadius = maxAlignRadius;
     this.minAlignRadius = minAlignRadius;
     this.angleToFinalHeading = angleToFinalHeading;
@@ -330,7 +319,6 @@ export class LocalisationRobotModel {
     this.minAngleError = minAngleError;
     this.maxAngleError = maxAngleError;
     this.velocityTarget = velocityTarget;
-    this.boundingBox = boundingBox;
     this.playerId = playerId;
     this.torsoTrajectory = torsoTrajectory;
     this.swingFootTrajectory = swingFootTrajectory;
@@ -351,7 +339,7 @@ export class LocalisationRobotModel {
       Rwt: Quaternion.of(),
       motors: ServoMotorSet.of(),
       fieldLinePoints: { rPWw: [] },
-      particles: [],
+      hypotheses: [],
       goals: { points: [] },
       robots: [],
       purpose: "",

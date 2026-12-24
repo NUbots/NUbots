@@ -108,7 +108,7 @@ namespace module::input {
                     msg->name              = image.name;
                     msg->timestamp         = image.timestamp;
                     msg->Hcw               = image.Hcw;
-                    msg->lens.projection   = int(image.lens.projection);
+                    msg->lens.projection   = static_cast<int>(image.lens.projection);
                     msg->lens.focal_length = image.lens.focal_length;
                     msg->lens.fov          = image.lens.fov;
                     msg->lens.centre       = image.lens.centre;
@@ -127,11 +127,12 @@ namespace module::input {
         });
 
         on<Every<1, std::chrono::seconds>>().then("Stats", [this] {
-            log<DEBUG>(fmt::format("Receiving {}/s, Decompressing {}/s,  Dropping {}/s ({}%)",
-                                   decompressed + dropped,
-                                   decompressed,
-                                   dropped,
-                                   100 * double(decompressed) / double(decompressed + dropped)));
+            log<DEBUG>(
+                fmt::format("Receiving {}/s, Decompressing {}/s,  Dropping {}/s ({}%)",
+                            decompressed + dropped,
+                            decompressed,
+                            dropped,
+                            100 * static_cast<double>(decompressed) / static_cast<double>(decompressed + dropped)));
             decompressed = 0;
             dropped      = 0;
         });

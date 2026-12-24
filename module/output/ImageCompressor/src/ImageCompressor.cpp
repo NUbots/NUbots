@@ -145,7 +145,7 @@ namespace module::output {
                     msg->name              = image.name;
                     msg->timestamp         = image.timestamp;
                     msg->Hcw               = image.Hcw;
-                    msg->lens.projection   = int(image.lens.projection);
+                    msg->lens.projection   = static_cast<int>(image.lens.projection);
                     msg->lens.focal_length = image.lens.focal_length;
                     msg->lens.fov          = image.lens.fov;
                     msg->lens.centre       = image.lens.centre;
@@ -168,7 +168,7 @@ namespace module::output {
                                    compressed + dropped,
                                    compressed,
                                    dropped,
-                                   100 * double(compressed) / double(compressed + dropped)));
+                                   100 * static_cast<double>(compressed) / static_cast<double>(compressed + dropped)));
             compressed = 0;
             dropped    = 0;
         });

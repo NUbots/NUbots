@@ -64,7 +64,7 @@ namespace module::purpose {
         static constexpr const double ROT_DIFF = 0.1f;
 
         /// @brief Increments the value of head yaw/pitch by this amount when a key is pressed
-        static constexpr const double HEAD_DIFF = 1.0f * double(M_PI) / 180.0f;
+        static constexpr const double HEAD_DIFF = 1.0f * (M_PI) / 180.0f;
 
         /// @brief Whether or not the walk is enabled
         bool walk_enabled = false;

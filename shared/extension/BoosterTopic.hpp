@@ -47,9 +47,9 @@ namespace extension {
      * `on<BoosterTopic<T>>(topic, reliable, executor_options)`
      *
      * Each reaction gets its own DDS reader, which is closed when the reaction is unbound (including when its
-     * reactor is destroyed at shutdown). The message is moved out of the SDK's buffer, so large messages are not
-     * copied, and the reaction runs on the NUClear thread pool, so it can be combined with words like With, Sync and
-     * Single as usual.
+     * reactor is destroyed at shutdown). The reaction stays alive until then. The message is moved out of the SDK's
+     * buffer, so large messages are not copied, and the reaction runs on the NUClear thread pool, so it can be
+     * combined with words like With, Sync and Single as usual.
      *
      * @tparam T The SDK message type published on the topic
      */
@@ -67,24 +67,21 @@ namespace extension {
 
             utility::platform::Booster::ensure_channel_factory();
 
-            // The channel is owned by the reaction (through its unbinder), so hold the reaction weakly here
-            std::weak_ptr<NUClear::threading::Reaction> weak_reaction = reaction;
+            // The reactor only holds its reactions weakly, so the callback holds this one to keep it alive. The
+            // unbinder breaks the cycle (reaction -> unbinder -> channel -> callback -> reaction) by releasing the
+            // channel.
             auto channel = ::booster::robot::ChannelFactory::Instance()->CreateRecvChannel<T>(
                 topic,
-                [weak_reaction](const void* msg) {
-                    auto r = weak_reaction.lock();
-                    if (r == nullptr) {
-                        return;
-                    }
+                [reaction](const void* msg) {
                     // The SDK takes each sample into its own (non-const) message, hands it to this callback and then
                     // discards it, so we can take its contents rather than copying them. Only this reader's listener
                     // sees the message, so nothing else can be reading it.
                     auto data = std::make_shared<const T>(std::move(*const_cast<T*>(static_cast<const T*>(msg))));
                     MessageStore::value = &data;
-                    auto task           = r->get_task();
+                    auto task           = reaction->get_task();
                     MessageStore::value = nullptr;
                     if (task) {
-                        r->reactor.powerplant.submit(std::move(task));
+                        reaction->reactor.powerplant.submit(std::move(task));
                     }
                 },
                 reliable,
@@ -95,17 +92,20 @@ namespace extension {
             }
 
             // Delete this reaction's reader specifically: ChannelFactory::CloseReader(topic) closes whichever reader
-            // on that topic it finds first, which may belong to another reaction. The channel (and the listener it
-            // owns) is kept alive by this unbinder until the reaction itself is destroyed.
-            reaction->unbinders.emplace_back([channel, closed = false](const NUClear::threading::Reaction&) mutable {
+            // on that topic it finds first, which may belong to another reaction. The channel owns the listener the
+            // reader calls, so it is only released once the reader is gone.
+            reaction->unbinders.emplace_back([channel](const NUClear::threading::Reaction&) mutable {
                 // A reaction can be unbound by hand and then again when its reactor is destroyed
-                if (std::exchange(closed, true)) {
+                if (channel == nullptr) {
                     return;
                 }
                 const auto& reader = channel->GetReader();
                 // Fast DDS only hands out a const Subscriber from a reader, but deleting a reader is a mutation
                 auto* subscriber = const_cast<::booster::common::DdsSubscriber*>(reader->get_subscriber());
                 subscriber->delete_datareader(reader.get());
+                // Releasing the channel drops the callback's hold on the reaction. This is safe here, as whoever is
+                // unbinding the reaction holds it for the duration of the call.
+                channel.reset();
             });
         }
 

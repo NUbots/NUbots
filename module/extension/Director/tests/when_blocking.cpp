@@ -58,18 +58,18 @@ namespace {
     public:
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
-            on<Provide<SimpleTask>, When<Condition, std::equal_to, Condition::ALLOW>>().then([this] {
+            on<Provide<SimpleTask>, When<Condition, std::equal_to, Condition::ALLOW>>().then([] {
                 // Task has been executed!
-                events.push_back("task executed");
+                events.emplace_back("task executed");
             });
 
-            on<Start<SimpleTask>>().then([this] {
+            on<Start<SimpleTask>>().then([] {
                 // Task has been started!
-                events.push_back("task started");
+                events.emplace_back("task started");
             });
-            on<Stop<SimpleTask>>().then([this] {
+            on<Stop<SimpleTask>>().then([] {
                 // Task has been stopped!
-                events.push_back("task stopped");
+                events.emplace_back("task stopped");
             });
 
             /**************
@@ -77,32 +77,32 @@ namespace {
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
                 // At this point condition hasn't been emitted, so this task should be blocked by default
-                events.push_back("emitting task #1");
+                events.emplace_back("emitting task #1");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
                 // Emitting a blocked condition
-                events.push_back("emitting blocked condition #1");
+                events.emplace_back("emitting blocked condition #1");
                 emit(std::make_unique<Condition>(Condition::BLOCK));
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
                 // Emitting the task again to ensure it's not executed
-                events.push_back("emitting task #2");
+                events.emplace_back("emitting task #2");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
             on<Trigger<Step<4>>, Priority::LOW>().then([this] {
                 // This should make it run since it's now allowed
-                events.push_back("emitting allowed condition");
+                events.emplace_back("emitting allowed condition");
                 emit(std::make_unique<Condition>(Condition::ALLOW));
             });
             on<Trigger<Step<5>>, Priority::LOW>().then([this] {
                 // This task should run fine since it's allowed
-                events.push_back("emitting task #3");
+                events.emplace_back("emitting task #3");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
             on<Trigger<Step<6>>, Priority::LOW>().then([this] {
                 // This should stop the running task
-                events.push_back("emitting blocked condition #2");
+                events.emplace_back("emitting blocked condition #2");
                 emit(std::make_unique<Condition>(Condition::BLOCK));
             });
         }
