@@ -123,7 +123,7 @@ export class ChartNetwork {
 
   @action
   private onSensorData = (robotModel: RobotModel, sensorData: Sensors) => {
-    const { accelerometer, gyroscope, battery, voltage, button, servo, feet } = sensorData;
+    const { accelerometer, gyroscope, battery, button, servo } = sensorData;
     const timestamp = sensorData.timestamp!;
 
     if (accelerometer) {
@@ -152,19 +152,26 @@ export class ChartNetwork {
       this.onDataPoint(
         robotModel,
         new DataPoint({
-          label: "Sensor/Battery",
-          value: [battery],
+          label: "Sensor/Battery/State of Charge",
+          value: [battery.soc!],
           timestamp,
         }),
       );
-    }
 
-    if (voltage) {
       this.onDataPoint(
         robotModel,
         new DataPoint({
-          label: "Sensor/CM740 Voltage",
-          value: [voltage],
+          label: "Sensor/Battery/Voltage",
+          value: [battery.voltage!],
+          timestamp,
+        }),
+      );
+
+      this.onDataPoint(
+        robotModel,
+        new DataPoint({
+          label: "Sensor/Battery/Current",
+          value: [battery.current!],
           timestamp,
         }),
       );
@@ -179,60 +186,10 @@ export class ChartNetwork {
       }),
     );
 
-    if (feet.length == 2) {
-      this.onDataPoint(
-        robotModel,
-        new DataPoint({
-          label: "Sensor/Foot Down/Right",
-          value: [feet[0].down ? 1 : 0],
-          timestamp,
-        }),
-      );
-
-      this.onDataPoint(
-        robotModel,
-        new DataPoint({
-          label: "Sensor/Foot Down/Left",
-          value: [feet[1].down ? 1 : 0],
-          timestamp,
-        }),
-      );
-    }
-
     // Servos
     if (servo.length) {
       servo.forEach((servo: ISensors_Servo, index: number) => {
         const name = ServoIds[index];
-
-        // PID gain
-        this.onDataPoint(
-          robotModel,
-          new DataPoint({
-            label: `Sensor/Servos/${name}/Gain`,
-            value: [servo.pGain!, servo.iGain!, servo.dGain!],
-            timestamp,
-          }),
-        );
-
-        // Goal position
-        this.onDataPoint(
-          robotModel,
-          new DataPoint({
-            label: `Sensor/Servos/${name}/Position/Goal`,
-            value: [servo.goalPosition!],
-            timestamp,
-          }),
-        );
-
-        // Goal Velocity
-        this.onDataPoint(
-          robotModel,
-          new DataPoint({
-            label: `Sensor/Servos/${name}/Velocity/Goal`,
-            value: [servo.goalVelocity!],
-            timestamp,
-          }),
-        );
 
         // Present position
         this.onDataPoint(
@@ -254,22 +211,22 @@ export class ChartNetwork {
           }),
         );
 
-        // Load
+        // Present acceleration
         this.onDataPoint(
           robotModel,
           new DataPoint({
-            label: `Sensor/Servos/${name}/Load`,
-            value: [servo.load!],
+            label: `Sensor/Servos/${name}/Acceleration/Present`,
+            value: [servo.presentAcceleration!],
             timestamp,
           }),
         );
 
-        // Voltage
+        // Estimated torque
         this.onDataPoint(
           robotModel,
           new DataPoint({
-            label: `Sensor/Servos/${name}/Voltage`,
-            value: [servo.voltage!],
+            label: `Sensor/Servos/${name}/Torque`,
+            value: [servo.presentTorque!],
             timestamp,
           }),
         );
@@ -280,6 +237,36 @@ export class ChartNetwork {
           new DataPoint({
             label: `Sensor/Servos/${name}/Temperature`,
             value: [servo.temperature!],
+            timestamp,
+          }),
+        );
+
+        // Packet loss count
+        this.onDataPoint(
+          robotModel,
+          new DataPoint({
+            label: `Sensor/Servos/${name}/Packet Loss`,
+            value: [servo.packetLoss!],
+            timestamp,
+          }),
+        );
+
+        // Communication frequency
+        this.onDataPoint(
+          robotModel,
+          new DataPoint({
+            label: `Sensor/Servos/${name}/Communication Frequency`,
+            value: [servo.commFreq!],
+            timestamp,
+          }),
+        );
+
+        // Error flags
+        this.onDataPoint(
+          robotModel,
+          new DataPoint({
+            label: `Sensor/Servos/${name}/Error`,
+            value: [servo.error!],
             timestamp,
           }),
         );

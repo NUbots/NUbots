@@ -4,3 +4,7 @@ log_level: INFO
 # Time in seconds to wait after commanding the gait to stop before switching into prep mode, so the
 # robot comes to a complete stop and does not fall from switching mid-stride
 prep_settle_time: 1.0
+
+servo_limits:
+  pitch: [-0.3, 1.0] # Downward is positive
+  yaw: [-0.785, 0.785] # Leftward is positive
