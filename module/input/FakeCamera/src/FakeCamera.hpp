@@ -37,10 +37,13 @@ namespace module::input {
 
     class FakeCamera : public NUClear::Reactor {
     private:
-        /// The configuration variables for this reactor
+        /// @brief The configuration variables for this reactor
         struct {
+            /// @brief Folder containing the images and their lens files
             std::string image_folder;
+            /// @brief Filename prefix of the image files
             std::string image_prefix;
+            /// @brief Filename prefix of the lens files
             std::string lens_prefix;
         } config;
 

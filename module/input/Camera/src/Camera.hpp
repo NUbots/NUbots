@@ -48,13 +48,14 @@ namespace module::input {
 
     class Camera : public NUClear::Reactor {
     private:
+        /// @brief Everything needed to receive images from one camera, and its lens parameters
         struct CameraContext {
             /// @brief DDS topic carrying sensor_msgs/Image.
-            std::string image_topic{};
+            std::string image_topic;
             /// @brief DDS topic carrying sensor_msgs/CameraInfo, always image_topic + "/camera_info".
-            std::string info_topic{};
+            std::string info_topic;
             /// @brief Name of the camera being used.
-            std::string camera_name{};
+            std::string camera_name;
             /// @brief ID of the camera being used.
             uint32_t id{0};
 
