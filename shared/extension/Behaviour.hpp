@@ -43,11 +43,12 @@
 namespace extension::behaviour {
 
     namespace state {
+        /// @brief ID of the reaction task this thread is running, used to tell when a Provider is run as a root provider
         static thread_local NUClear::id_t current_task_id = 0;
     }
 
     /**
-     * This type is used as a base extension type for the different Provider DSL keywords (Start, Stop, Provide)
+     * @brief This type is used as a base extension type for the different Provider DSL keywords (Start, Stop, Provide)
      * to handle their common code.
      *
      * @tparam T        The type that this Provider services
@@ -57,7 +58,7 @@ namespace extension::behaviour {
     struct ProviderBase {
 
         /**
-         * Binds a Provider object, sending it to the Director so it can control its execution.
+         * @brief Binds a Provider object, sending it to the Director so it can control its execution.
          *
          * @tparam DSL the NUClear DSL for the on statement
          *
@@ -91,7 +92,7 @@ namespace extension::behaviour {
         }
 
         /**
-         * Gets the information needed by the callbacks of the Provider.
+         * @brief Gets the information needed by the callbacks of the Provider.
          *
          * @tparam DSL the NUClear DSL for the on statement
          *
@@ -108,7 +109,7 @@ namespace extension::behaviour {
         }
 
         /**
-         * Scopes provider reaction calls so they can accumulate tasks to be emitted together when the provider is done.
+         * @brief Scopes provider reaction calls so they can accumulate tasks to be emitted together when the provider is done.
          *
          * @tparam DSL the DSL from NUClear for the on statement
          *
@@ -122,7 +123,7 @@ namespace extension::behaviour {
         }
 
         /**
-         * Precondition that sets the current task id into a thread local variable.
+         * @brief Precondition that sets the current task id into a thread local variable.
          *
          * Within the Get function it can be checked against to see if the reactor is a provider.
          * This is specifically because of the ordering of execution when it comes to NUClear.
@@ -148,7 +149,7 @@ namespace extension::behaviour {
     };
 
     /**
-     * Define a Provider for a type.
+     * @brief Define a Provider for a type.
      * It will execute in the same way as an on<Trigger<T>> statement except that when it executes will be
      * determined by the Director. This ensures that it will only run when it has permission to run and will
      * transition between Providers in a sensible way.
@@ -159,7 +160,7 @@ namespace extension::behaviour {
     struct Provide : public ProviderBase<T, commands::ProviderClassification::PROVIDE> {};
 
     /**
-     * Define a Start provider for a type
+     * @brief Define a Start provider for a type
      * It will execute before a task is first provided to the provider group.
      * It is not allowed to have any other words such as when/causing/needs and must not emit any tasks.
      *
@@ -169,7 +170,7 @@ namespace extension::behaviour {
     struct Start : public ProviderBase<T, commands::ProviderClassification::START> {};
 
     /**
-     * Define a Stop provider for a type
+     * @brief Define a Stop provider for a type
      * It will execute after a task is no longer provided to the provider group.
      * It is not allowed to have any other words such as when/causing/needs and must not emit any tasks.
      *
@@ -179,7 +180,7 @@ namespace extension::behaviour {
     struct Stop : public ProviderBase<T, commands::ProviderClassification::STOP> {};
 
     /**
-     * Limit access to this Provider unless a condition is true.
+     * @brief Limit access to this Provider unless a condition is true.
      * This will prevent a Provider from running if the state is false.
      * However if there is a `Provide` reaction that has a Causing relationship for this When, then
      * depending on the priority of this task, it can force a change in which provider will be run
@@ -192,7 +193,7 @@ namespace extension::behaviour {
     struct When {
 
         /**
-         * Bind a when expression in the Director.
+         * @brief Bind a when expression in the Director.
          *
          * @tparam DSL the DSL from NUClear
          *
@@ -233,7 +234,7 @@ namespace extension::behaviour {
     };
 
     /**
-     * Create a promise that at some point when running this reaction the state indicated by `State` will be `value`. It
+     * @brief Create a promise that at some point when running this reaction the state indicated by `State` will be `value`. It
      * may not be on any particular run of the Provider, in which case it will continue to run that reaction when new
      * tasks arrive until it is true, or a change elsewhere changes which Provider to run.
      *
@@ -244,7 +245,7 @@ namespace extension::behaviour {
     struct Causing {
 
         /**
-         * Bind a causing expression in the Director.
+         * @brief Bind a causing expression in the Director.
          *
          * @tparam DSL the DSL from NUClear
          *
@@ -261,6 +262,7 @@ namespace extension::behaviour {
         }
     };
 
+    /// @brief Whether a provider group is running a task, and if not, why not
     enum class RunState {
         /// The group has not emitted the task
         NO_TASK,
@@ -271,7 +273,7 @@ namespace extension::behaviour {
     };
 
     /**
-     * Adds a Uses object to the callback to allow access to information from the context of this provider.
+     * @brief Adds a Uses object to the callback to allow access to information from the context of this provider.
      *
      * The uses object provides information about what would happen if you were to emit a specific task from this
      * provider as well as what has happened in previous calls.
@@ -286,11 +288,15 @@ namespace extension::behaviour {
     template <typename T>
     struct Uses {
 
-        /// The current run state of the group
-        RunState run_state;
-        /// Whether the task is done or not, regardless of if this provider group is running it
-        bool done;
+        /// @brief The current run state of the group
+        RunState run_state{};
+        /// @brief Whether the task is done or not, regardless of if this provider group is running it
+        bool done{};
 
+        /// @brief Gets the Uses information for a reaction task, used by the NUClear DSL
+        /// @tparam DSL The reaction's DSL
+        /// @param t The reaction task being run
+        /// @return The Uses information for the provider group of type T
         template <typename DSL>
         static std::optional<Uses<T>> get(NUClear::threading::ReactionTask& t) {
 
@@ -337,7 +343,7 @@ namespace extension::behaviour {
     };
 
     /**
-     * Create a Needs relationship between this provider and the provider specified by `T`.
+     * @brief Create a Needs relationship between this provider and the provider specified by `T`.
      *
      * A needs relationship ensures that this provider will only run if it is able to run the provider specified by `T`.
      * This relationship operates recursively, as if the provider specified by `T` needs another provider, this provider
@@ -349,7 +355,7 @@ namespace extension::behaviour {
     struct Needs : public Uses<Provider> {  // Needs implies uses
 
         /**
-         * Bind a needs expression in the Director.
+         * @brief Bind a needs expression in the Director.
          *
          * @tparam DSL the DSL from NUClear
          *
@@ -363,7 +369,7 @@ namespace extension::behaviour {
     };
 
     /**
-     * A Task to be executed by the director and a priority with which to execute this task.
+     * @brief A Task to be executed by the director and a priority with which to execute this task.
      * Higher priority tasks are preferred over lower priority tasks.
      *
      * There are two different types of tasks that can be created using this emit, root level tasks and subtasks.
@@ -393,7 +399,7 @@ namespace extension::behaviour {
     struct Task {
 
         /**
-         * Emits a new task for the behaviour system to handle.
+         * @brief Emits a new task for the behaviour system to handle.
          *
          * @param powerplant the powerplant context provided by NUClear
          * @param data       the data element of the task
@@ -413,7 +419,7 @@ namespace extension::behaviour {
     };
 
     /**
-     * A reactor subtype that can be used when making a behaviour reactor.
+     * @brief A reactor subtype that can be used when making a behaviour reactor.
      *
      * It exposes the additional DSL words that are added by the Behaviour DSL so they can be used without the need for
      * using statements
@@ -439,10 +445,15 @@ namespace extension::behaviour {
         using Uses = ::extension::behaviour::Uses<T>;
         template <typename T>
         using Task      = ::extension::behaviour::Task<T>;
+        /// @brief Why a Provider is being run
         using RunReason = ::extension::behaviour::RunReason;
+        /// @brief Whether a provider group is running a task, and if not, why not
         using RunState  = ::extension::behaviour::RunState;
+        /// @brief Emit as a task to say that this Provider is done
         using Done      = ::extension::behaviour::Done;
+        /// @brief Emit as a task to keep running the tasks this Provider emitted last time
         using Continue  = ::extension::behaviour::Continue;
+        /// @brief Emit as a task to say that this Provider is waiting for something before it does anything
         using Wait      = ::extension::behaviour::Wait;
     };
 

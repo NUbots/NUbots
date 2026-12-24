@@ -35,9 +35,12 @@
 
 namespace extension {
 
+    /// @brief A change to a file being watched, given to on<FileWatch> reactions
     struct FileWatch {
+        /// @brief Thread store used to pass the file event to the reaction
         using FileWatchStore = NUClear::dsl::store::ThreadStore<FileWatch>;
 
+        /// @brief Kinds of file event
         enum Event {
             NO_OP   = 0,  // No event
             RENAMED = 1,  // File created or renamed
@@ -45,22 +48,30 @@ namespace extension {
             DELETED = 3   // File was deleted
         };
 
+        /// @brief Path of the file that changed
         std::filesystem::path path;
+        /// @brief Which events happened, as a combination of Event values
         int events{};
 
+        /// @brief Checks if this is a real file event, rather than an empty one
+        /// @return True if the path is not empty
         inline operator bool() const {
             // Empty path is invalid
             return !path.empty();
         }
     };
 
+    /// @brief Asks the FileWatcher to watch a path for a reaction
     struct FileWatchRequest {
+        /// @brief The path to watch
         std::filesystem::path path;
+        /// @brief Which events to watch for, as a combination of Event values
         int events{};
+        /// @brief The reaction to run when the path changes
         std::shared_ptr<NUClear::threading::Reaction> reaction;
     };
 
-    /// Emitted once the FileWatcher has started up and is watching files
+    /// @brief Emitted once the FileWatcher has started up and is watching files
     struct FileWatcherReady {};
 
 }  // namespace extension
@@ -68,9 +79,15 @@ namespace extension {
 // NUClear configuration extension
 namespace NUClear::dsl {
     namespace operation {
+        /// @brief Lets FileWatch be used in NUClear reactions as on<FileWatch>(path, events)
         template <>
         struct DSLProxy<::extension::FileWatch> {
 
+            /// @brief Binds a reaction to file events on a path, by asking the FileWatcher to watch it
+            /// @tparam DSL The reaction's DSL
+            /// @param reaction The reaction to bind
+            /// @param path The path to watch
+            /// @param events Which events to watch for
             template <typename DSL>
             static inline void bind(const std::shared_ptr<threading::Reaction>& reaction,
                                     const std::filesystem::path& path,
@@ -92,6 +109,9 @@ namespace NUClear::dsl {
                 reaction->reactor.powerplant.emit<word::emit::Inline>(fw);
             }
 
+            /// @brief Gets the file event that triggered the reaction
+            /// @tparam DSL The reaction's DSL
+            /// @return The file event, or an empty one if there isn't one
             template <typename DSL>
             static inline ::extension::FileWatch get(threading::ReactionTask& /*unused*/) {
 
@@ -109,8 +129,8 @@ namespace NUClear::dsl {
         };
     }  // namespace operation
 
-    // FileWatch is transient
     namespace trait {
+        /// @brief Marks FileWatch as transient
         template <>
         struct is_transient<::extension::FileWatch> : public std::true_type {};
     }  // namespace trait

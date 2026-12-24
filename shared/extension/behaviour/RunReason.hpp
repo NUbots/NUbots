@@ -36,7 +36,7 @@
 namespace extension::behaviour {
 
     /**
-     * Provides information about how and why this provider was executed.
+     * @brief Provides information about how and why this provider was executed.
      */
     enum class RunReason {
         /// Something other than the Director caused this reaction to execute
@@ -55,10 +55,11 @@ namespace extension::behaviour {
 
     namespace information {
 
+        /// @brief Stores the RunReason for the current thread, so Providers can read why they were run
         struct RunReasonStore {
         public:
             /**
-             * Set the RunReason for this thread and return a lock that when destroyed will default to OTHER_TRIGGER.
+             * @brief Set the RunReason for this thread and return a lock that when destroyed will default to OTHER_TRIGGER.
              *
              * @param info the RunReason to set
              *
@@ -71,7 +72,7 @@ namespace extension::behaviour {
             }
 
             /**
-             * Retrieves a shared pointer to a current RunReason object.
+             * @brief Retrieves a shared pointer to a current RunReason object.
              *
              * This function returns a shared pointer to the current RunReason object provided by Director.
              * If the RunReasonStore's value is null, it returns a shared pointer to a new RunReason  with
@@ -85,6 +86,7 @@ namespace extension::behaviour {
             }
 
         private:
+            /// @brief The run reason for the reaction running on this thread
             static thread_local RunReason current_reason;
         };
 

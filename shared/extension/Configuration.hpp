@@ -48,6 +48,8 @@ namespace fs = ::std::filesystem;
 namespace extension {
 
     /**
+     * @brief A configuration file, loaded and merged from the default, platform, hostname, robot and binary configs.
+     *
      * @author Trent Houliston
      */
     struct [[nodiscard]] Configuration {
@@ -68,13 +70,24 @@ namespace extension {
         // We have to merge the YAML trees to account for situations where a sub-node is not defined in a higher
         // priority tree.
 
-        fs::path file_name{};
-        std::string hostname{};
-        std::string binary{};
-        std::string platform{};
-        YAML::Node config{};
+        /// @brief Name of the configuration file
+        fs::path file_name;
+        /// @brief Hostname of this device, which picks the hostname specific config
+        std::string hostname;
+        /// @brief Name of the binary (role) being run, which picks the binary specific config
+        std::string binary;
+        /// @brief Platform of this device, which picks the platform specific config
+        std::string platform;
+        /// @brief The merged configuration
+        YAML::Node config;
 
         Configuration() = default;
+        /// @brief Creates a configuration from an already loaded node
+        /// @param file_name Name of the configuration file
+        /// @param hostname Hostname of this device
+        /// @param binary Name of the binary being run
+        /// @param platform Platform of this device
+        /// @param config The configuration node
         Configuration(const std::string& file_name,
                       const std::string& hostname,
                       const std::string& binary,
@@ -147,6 +160,10 @@ namespace extension {
             }
         }
 
+        /// @brief Merges two YAML trees, with values in override replacing those in base
+        /// @param base The lower priority tree
+        /// @param override The higher priority tree
+        /// @return The merged tree
         [[nodiscard]] static YAML::Node merge_yaml_nodes(const YAML::Node& base, const YAML::Node& override) {
             YAML::Node ret(base);
 
@@ -198,6 +215,9 @@ namespace extension {
             return ret;
         }
 
+        /// @brief Gets the platform from a hostname such as "booster1"
+        /// @param hostname The hostname of the device
+        /// @return The platform, or an empty string if it can't be found
         static inline std::string get_platform(const std::string& hostname) {
             // It is assumed that all hostnames are in the format <platform name><robot number>,
             // such that the regular expression
@@ -217,58 +237,95 @@ namespace extension {
             return "";
         }
 
+        /// @brief Gets a child node by key
+        /// @param key The key of the child
+        /// @return The child node
         [[nodiscard]] Configuration operator[](const std::string& key) {
             return Configuration(file_name, hostname, binary, platform, config[key]);
         }
 
+        /// @brief Gets a child node by key
+        /// @param key The key of the child
+        /// @return The child node
         [[nodiscard]] Configuration operator[](const std::string& key) const {
             return Configuration(file_name, hostname, binary, platform, config[key]);
         }
 
+        /// @brief Gets a child node by key
+        /// @param key The key of the child
+        /// @return The child node
         [[nodiscard]] Configuration operator[](const char* key) {
             return Configuration(file_name, hostname, binary, platform, config[key]);
         }
 
+        /// @brief Gets a child node by key
+        /// @param key The key of the child
+        /// @return The child node
         [[nodiscard]] Configuration operator[](const char* key) const {
             return Configuration(file_name, hostname, binary, platform, config[key]);
         }
 
+        /// @brief Gets a child node of a sequence by index
+        /// @param index The index of the child
+        /// @return The child node
         [[nodiscard]] Configuration operator[](size_t index) {
             return Configuration(file_name, hostname, binary, platform, config[index]);
         }
 
+        /// @brief Gets a child node of a sequence by index
+        /// @param index The index of the child
+        /// @return The child node
         [[nodiscard]] Configuration operator[](size_t index) const {
             return Configuration(file_name, hostname, binary, platform, config[index]);
         }
 
+        /// @brief Gets a child node of a sequence by index
+        /// @param index The index of the child
+        /// @return The child node
         [[nodiscard]] Configuration operator[](int index) {
             return Configuration(file_name, hostname, binary, platform, config[index]);
         }
 
+        /// @brief Gets a child node of a sequence by index
+        /// @param index The index of the child
+        /// @return The child node
         [[nodiscard]] Configuration operator[](int index) const {
             return Configuration(file_name, hostname, binary, platform, config[index]);
         }
 
+        /// @brief Converts the node to a value, as YAML::Node::as does
+        /// @tparam T The type to convert to
+        /// @param args Arguments passed to YAML::Node::as, such as a fallback value
+        /// @return The node's value
         template <typename T, typename... Args>
         [[nodiscard]] T as(Args&&... args) const {
             return config.as<T>(std::forward<Args>(args)...);
         }
 
-        // Allow iterating through configuration
+        /// @brief Iterator to the first child node
+        /// @return The iterator
         [[nodiscard]] YAML::iterator begin() {
             return config.begin();
         }
+        /// @brief Iterator to the first child node
+        /// @return The iterator
         [[nodiscard]] YAML::const_iterator begin() const {
             return config.begin();
         }
+        /// @brief Iterator past the last child node
+        /// @return The iterator
         [[nodiscard]] YAML::iterator end() {
             return config.end();
         }
+        /// @brief Iterator past the last child node
+        /// @return The iterator
         [[nodiscard]] YAML::const_iterator end() const {
             return config.end();
         }
 
-        // All of these disables for this template are because the std::string constructor is magic and screwy
+        /// @brief Converts the node to a value. Strings, characters and allocators are excluded, as std::string's constructors would make the conversion ambiguous
+        /// @tparam T The type to convert to
+        /// @return The node's value
         template <typename T,
                   typename Decayed = typename std::decay<T>::type,
                   typename         = typename std::enable_if<!std::is_same<const char*, Decayed>::value
@@ -279,8 +336,9 @@ namespace extension {
             return config.as<T>();
         }
 
-        // The conversion for string is fully specialised because strings get screwy
-        // because of their auto conversion to const char* etc
+        /// @brief Converts the node to a string. This is a separate overload because std::string's automatic
+        /// conversions from const char* and friends confuse the template above
+        /// @return The node's value as a string
         [[nodiscard]] operator std::string() const {
             return config.as<std::string>();
         }
@@ -305,6 +363,7 @@ namespace NUClear::dsl {
             return std::string{};  // Empty string
         }
 
+        /// @brief Lets Configuration be used in NUClear reactions as on<Configuration>("file.yaml")
         template <>
         struct DSLProxy<::extension::Configuration> {
             /// @brief Sets up the NUClear Reaction for Configuration
@@ -484,6 +543,7 @@ namespace NUClear::dsl {
 
     // Configuration is transient
     namespace trait {
+        /// @brief Marks Configuration as transient, so a reaction keeps the last config if a load fails
         template <>
         struct is_transient<std::shared_ptr<::extension::Configuration>> : public std::true_type {};
     }  // namespace trait

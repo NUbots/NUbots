@@ -33,17 +33,18 @@
 
 namespace extension::behaviour {
 
+    /// @brief Runs a function when destroyed, unless it has been released or moved from
     class Lock {
     public:
         /**
-         * Constructs a Lock with an optional on_destroy function.
+         * @brief Constructs a Lock with an optional on_destroy function.
          *
          * @param on_destroy A function to be called when the Lock is destroyed.
          */
         explicit Lock(std::function<void()> on_destroy = nullptr) : on_destroy(std::move(on_destroy)) {}
 
         /**
-         * Move constructor.
+         * @brief Move constructor.
          *
          * @param other The Lock to move from.
          */
@@ -52,7 +53,7 @@ namespace extension::behaviour {
         }
 
         /**
-         * Constructs a Lock from multiple locks.
+         * @brief Constructs a Lock from multiple locks.
          *
          * @tparam Lock1 The type of the first lock.
          * @tparam Lock2 The type of the second lock.
@@ -80,7 +81,7 @@ namespace extension::behaviour {
         }
 
         /**
-         * Move assignment operator.
+         * @brief Move assignment operator.
          *
          * @param other The Lock to move from.
          *
@@ -98,9 +99,7 @@ namespace extension::behaviour {
         Lock(const Lock&)            = delete;
         Lock& operator=(const Lock&) = delete;
 
-        /**
-         * Destructor. Calls the on_destroy function if it exists.
-         */
+        /// @brief Calls the on_destroy function, if there is one
         ~Lock() {
             if (on_destroy) {
                 on_destroy();
@@ -108,6 +107,7 @@ namespace extension::behaviour {
         }
 
     private:
+        /// @brief The function to run when this lock is destroyed
         std::function<void()> on_destroy;
     };
 

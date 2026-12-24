@@ -36,42 +36,46 @@
 namespace extension::behaviour {
 
     /**
-     * Provides information about the current state of a provider group
+     * @brief Provides information about the current state of a provider group
      */
     struct GroupInfo {
+        /// @brief Information about a task
         struct TaskInfo {
-            /// The unique ID of the task
+            /// @brief The unique ID of the task
             NUClear::id_t id = 0;
-            /// The type of the task
+            /// @brief The type of the task
             std::type_index type = std::type_index(typeid(void));
-            /// The ID of the provider that requested the task
+            /// @brief The ID of the provider that requested the task
             NUClear::id_t requester_id = 0;
-            // If the requester of this task is a root provider
+            /// @brief If the requester of this task is a root provider
             bool root = false;
         };
 
-        /// The ID of the active provider
+        /// @brief The ID of the active provider
         NUClear::id_t active_provider_id = 0;
-        /// The TaskInfo of the active task (zeroed if there is no active task)
+        /// @brief The TaskInfo of the active task (zeroed if there is no active task)
         TaskInfo active_task = TaskInfo();
 
-        /// Queue of tasks that are waiting to be run on this provider group
+        /// @brief Queue of tasks that are waiting to be run on this provider group
         std::vector<TaskInfo> watchers;
 
-        /// Whether the provider group is done or not
+        /// @brief Whether the provider group is done or not
         bool done = false;
     };
 
     namespace information {
 
+        /// @brief Stores the GroupInfo for each provider type, so it can be read by the reactions that use it
+        /// @tparam T The provider type
         template <typename T>
         struct GroupInfoStore {
         private:
+            /// @brief Global store holding the latest GroupInfo for type T
             using GlobalStore = NUClear::util::TypeMap<T, T, const GroupInfo>;
 
         public:
             /**
-             * Set the group info for this thread and return a lock that when destroyed will upgrade the data to the
+             * @brief Set the group info for this thread and return a lock that when destroyed will upgrade the data to the
              * global store.
              *
              * @param info the group info to set
@@ -88,11 +92,14 @@ namespace extension::behaviour {
                 return lock;
             }
 
+            /// @brief Gets the GroupInfo for type T, preferring one set for this thread
+            /// @return The GroupInfo
             static std::shared_ptr<const GroupInfo> get() {
                 return local_data == nullptr ? GlobalStore::get() : local_data;
             }
 
         private:
+            /// @brief The group info for the reaction running on this thread
             static thread_local std::shared_ptr<const GroupInfo> local_data;
         };
 
