@@ -34,6 +34,7 @@
 namespace module::actuation {
     class Servos : public ::extension::behaviour::BehaviourReactor {
     public:
+        /// @brief Called by the powerplant to build and setup the Servos reactor.
         explicit Servos(std::unique_ptr<NUClear::Environment> environment);
     };
 
