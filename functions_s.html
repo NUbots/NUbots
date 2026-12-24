@@ -211,9 +211,6 @@ $(document).ready(function(){initNavTree('functions_s.html',''); initResizable()
 <li>SearchState
 : <a class="el" href="classmodule_1_1strategy_1_1FindObject.html#af5ed40fad4a3d6181f6a66e847b22ab7">module::strategy::FindObject</a>
 </li>
-<li>seen
-: <a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#abbd5ead6444a9e92181221310ec2a17e">module::localisation::RobotLocalisation::TrackedRobot</a>
-</li>
 <li>SELECT_WIDTH
 : <a class="el" href="structmodule_1_1tools_1_1RoboCupConfiguration_1_1Display.html#a8c3141a3808245753df80c123c7acf1b">module::tools::RoboCupConfiguration::Display</a>
 </li>
@@ -237,14 +234,16 @@ $(document).ready(function(){initNavTree('functions_s.html',''); initResizable()
 <li>sensors_mutex
 : <a class="el" href="classmodule_1_1input_1_1Camera.html#a38dbe990d0cb8bb0bcbbbafefe8780bf">module::input::Camera</a>
 </li>
+<li>sensors_window
+: <a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a23b369ac75287c65b63862ef7376597c">module::localisation::FieldLocalisationSRIF</a>
+</li>
+<li>sensors_window_seconds
+: <a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a5f07801a3e0e18e09e91077790d00aac">module::localisation::FieldLocalisationSRIF::Config</a>
+</li>
 <li>set()
 : <a class="el" href="structextension_1_1behaviour_1_1information_1_1GroupInfoStore.html#ad2a535fcf3e3803ef7257ae55d738e57">extension::behaviour::information::GroupInfoStore&lt; T &gt;</a>
 , <a class="el" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a7c3e77e6e035960cf2ccb29a5228272f">extension::behaviour::information::RunReasonStore</a>
 , <a class="el" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a867e90a0f9235f6470182e1fb734dd1f">extension::behaviour::information::TaskDataStore&lt; T &gt;</a>
-, <a class="el" href="classutility_1_1math_1_1geometry_1_1Quad.html#ae0584f43a9d87176070d15994f8bb5d3">utility::math::geometry::Quad&lt; Scalar, R, C &gt;</a>
-</li>
-<li>set_baud()
-: <a class="el" href="classutility_1_1io_1_1uart.html#aa692a36f0b648bd70a44d72848ae6d5d">utility::io::uart</a>
 </li>
 <li>set_config_values()
 : <a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#ab8b3216f2bdaee9d5f113c3e131acbba">module::tools::RoboCupConfiguration</a>
@@ -261,6 +260,9 @@ $(document).ready(function(){initNavTree('functions_s.html',''); initResizable()
 <li>set_play
 : <a class="el" href="classmodule_1_1input_1_1GameController.html#a5f1647754624c102a732355764f4b77c">module::input::GameController</a>
 </li>
+<li>set_posture()
+: <a class="el" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af409f4261f75b3589d9b74bec81acd0d">module::localisation::srif::SystemLocalisation</a>
+</li>
 <li>set_state()
 : <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac4a6f637aa504789ce99664a43e09141">utility::math::filter::KalmanFilter&lt; Scalar, NumStates, NumInputs, NumMeasurements &gt;</a>
 , <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#af2097e7413690f39f6ee619cbe971d44">utility::math::filter::MahonyFilter&lt; Scalar &gt;</a>
@@ -274,6 +276,67 @@ $(document).ready(function(){initNavTree('functions_s.html',''); initResizable()
 </li>
 <li>shutdown
 : <a class="el" href="classmodule_1_1extension_1_1FileWatcher.html#a1296002db47739c079e7f7b1d62bfcd7">module::extension::FileWatcher</a>
+</li>
+<li>sigma_
+: <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#acfdadd863af6a07321d14d496c6b0b68">module::localisation::measurement::MeasurementBodyVelocity</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementGravity.html#a5ace2635ba9ea9bdc122ed8ddc4d8a79">module::localisation::measurement::MeasurementGravity</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementGyroscope.html#a548dd6f5abc4dbb85c9c3a6118c457cf">module::localisation::measurement::MeasurementGyroscope</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementKinematicHeight.html#a89ca01e940b916e78be4fffd1c60c0d6">module::localisation::measurement::MeasurementKinematicHeight</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementQuaternionNorm.html#ac13bb855bf259c70e9cfc0069e30f6a1">module::localisation::measurement::MeasurementQuaternionNorm</a>
+</li>
+<li>sigma_angular
+: <a class="el" href="structmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1Options.html#af1e63dab31fb55d095a69deefe8a5322">module::localisation::measurement::MeasurementFieldLandmarks::Options</a>
+</li>
+<li>sigma_att
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a58419013afc3ce4370c3809675e41e13">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>sigma_att_disturbed
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a2d81fd3e54fd7caa9672f245579a59c1">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>sigma_cam_bias
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a4b314a916afcd0a97dae150459c80187">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>sigma_gyro_bias
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a79ef3270edd098813d318c938952384f">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>sigma_omega
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a34c61782701a6805ed4080d897c0aad3">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>sigma_omega_disturbed
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#af6929b89a3c580643cd2524e79384c78">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>sigma_pos_xy
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#abd111c85da57217645695e645e427947">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>sigma_pos_xy_disturbed
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a342f70574c7ff663ff9aac16df60f2f6">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>sigma_pos_z
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#ae03572fd6920ad690d6122aa970e300f">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>sigma_pos_z_disturbed
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a4b9ff083a2b6393dc2944ab155c80d24">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>sigma_vel
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a773b6d56f2ab1e3604b8014dcb8d08f1">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>sigma_vel_disturbed
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a7fcc0535300f90b7a68ff3d6901427d5">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>sigma_yaw
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a2988d624249a32f3147c98b590c41edf">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>sigma_yaw_disturbed
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a5b29ac71e1980781094c1f3bf4209566">module::localisation::srif::SystemLocalisation::Parameters</a>
+</li>
+<li>simulate()
+: <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a40f5a4ac00cdb429e6cbd96085f39a71">module::localisation::measurement::MeasurementBodyVelocity</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a071715627211db6a3040dd2bd067d250">module::localisation::measurement::MeasurementFieldLandmarks</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementGravity.html#a01bbf511548e60488df6373562b93dd7">module::localisation::measurement::MeasurementGravity</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementGyroscope.html#abb833cc9f9386e138fde3ab50b346bcc">module::localisation::measurement::MeasurementGyroscope</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementKinematicHeight.html#a6ab459602a2ffdc47a2fa9979743e19a">module::localisation::measurement::MeasurementKinematicHeight</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementQuaternionNorm.html#a03a1f60d2837b69f996477617160bb61">module::localisation::measurement::MeasurementQuaternionNorm</a>
+, <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a3781830d2f1291702daf5a733c26042e">utility::gaussian_filtering::measurement::Measurement</a>
 </li>
 <li>size()
 : <a class="el" href="classutility_1_1vision_1_1Mosaic.html#a1993578307d88e50c76a6e429866b262">utility::vision::Mosaic</a>
@@ -296,6 +359,9 @@ $(document).ready(function(){initNavTree('functions_s.html',''); initResizable()
 <li>solve_group()
 : <a class="el" href="classmodule_1_1extension_1_1Director.html#afedb2bfa4e97b1c4ea03645541bb59f7">module::extension::Director</a>
 </li>
+<li>solve_initial_pose()
+: <a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a3fe2b46c4ff6fa67026c0931b4d6591a">module::localisation::FieldLocalisationSRIF</a>
+</li>
 <li>solve_provider()
 : <a class="el" href="classmodule_1_1extension_1_1Director.html#a6441c5661adb6df1a67bc76571e2aea0">module::extension::Director</a>
 </li>
@@ -308,6 +374,14 @@ $(document).ready(function(){initNavTree('functions_s.html',''); initResizable()
 <li>split_size
 : <a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a1f957f20a75d0601c350b95e7641aef4">module::support::logging::DataLogging</a>
 </li>
+<li>sqrt_cov()
+: <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html#afc8dde1c49d2e1dd5a648170f31f0d6c">utility::gaussian_filtering::gaussian::GaussianBase&lt; Scalar &gt;</a>
+, <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#abc03d0066d2d4877e78163f1188da116">utility::gaussian_filtering::gaussian::GaussianInfo&lt; Scalar &gt;</a>
+</li>
+<li>sqrt_info_mat()
+: <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html#a13b6c0c0c0d3f801f982714eacaf6331">utility::gaussian_filtering::gaussian::GaussianBase&lt; Scalar &gt;</a>
+, <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a5a7d2eec39d434322842000d16f6b0e3">utility::gaussian_filtering::gaussian::GaussianInfo&lt; Scalar &gt;</a>
+</li>
 <li>ssid
 : <a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a2f6b8494f9360baffa684ba960adcad0">module::tools::RoboCupConfiguration</a>
 </li>
@@ -319,6 +393,9 @@ $(document).ready(function(){initNavTree('functions_s.html',''); initResizable()
 </li>
 <li>stand_threshold
 : <a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a414de094eb32fede41d0cfe887d88b60">module::skill::SimK1Walk::Config</a>
+</li>
+<li>STANDARD_GRAVITY
+: <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementGravity.html#a616b9b0bfd1d708648c3fdd430ba38f4">module::localisation::measurement::MeasurementGravity</a>
 </li>
 <li>StandStill()
 : <a class="el" href="classmodule_1_1strategy_1_1StandStill.html#ab7e51789cadbcb439e6db9871dd7fcde">module::strategy::StandStill</a>
@@ -369,6 +446,9 @@ $(document).ready(function(){initNavTree('functions_s.html',''); initResizable()
 <li>state_start_time
 : <a class="el" href="classmodule_1_1strategy_1_1FindObject.html#a22ece22d1abddc2208138266b9512e1e">module::strategy::FindObject</a>
 </li>
+<li>stationary()
+: <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a20db36ce4660a2df1ecc8eb15e684364">module::localisation::measurement::MeasurementBodyVelocity</a>
+</li>
 <li>step_size
 : <a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#aab913d6391edc0f63d1f78919843a117">module::localisation::FieldLocalisationNLopt::Config</a>
 </li>
@@ -392,8 +472,11 @@ $(document).ready(function(){initNavTree('functions_s.html',''); initResizable()
 <li>Stratified()
 : <a class="el" href="structutility_1_1math_1_1stats_1_1resample_1_1Stratified.html#a109ecaa7668cf2103598c26088bae44e">utility::math::stats::resample::Stratified&lt; Scalar &gt;</a>
 </li>
-<li>StreamReactor()
-: <a class="el" href="classutility_1_1reactor_1_1StreamReactor.html#af3d521ac0613eed80a5fdd116edabb16">utility::reactor::StreamReactor&lt; T, Parser, TimeoutTicks, TimeoutPeriod &gt;</a>
+<li>stuck_twist_speed
+: <a class="el" href="structmodule_1_1input_1_1Sensors_1_1Config.html#a66b552defd34d91ac734ea83ceab9cb9">module::input::Sensors::Config</a>
+</li>
+<li>subscribe()
+: <a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#abacceb1d3594863984c88f7c9ce6c8e0">module::platform::Booster::HardwareIO</a>
 </li>
 <li>subtasks
 : <a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a5632196a74e477663fb9feb1edd388b7">module::extension::component::ProviderGroup</a>
@@ -408,11 +491,20 @@ $(document).ready(function(){initNavTree('functions_s.html',''); initResizable()
 <li>supporting
 : <a class="el" href="classmodule_1_1purpose_1_1FieldPlayer.html#a9e97acacdd1471bb97599ff18b81a22f">module::purpose::FieldPlayer</a>
 </li>
+<li>system
+: <a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a11e82ae2eec425cdbd56ac04536810bb">module::localisation::FieldLocalisationSRIF</a>
+</li>
 <li>Systematic()
 : <a class="el" href="structutility_1_1math_1_1stats_1_1resample_1_1Systematic.html#a412ccf2b0b4b3aedb0b82b084babadb0">utility::math::stats::resample::Systematic&lt; Scalar &gt;</a>
 </li>
+<li>SystemBase()
+: <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemBase.html#a6cafab23e64a704c5ee159b8b3f8624f">utility::gaussian_filtering::system::SystemBase</a>
+</li>
 <li>SystemConfiguration()
 : <a class="el" href="classmodule_1_1tools_1_1SystemConfiguration.html#a272ed36c30b133276492cb8f4bcfecfd">module::tools::SystemConfiguration</a>
+</li>
+<li>SystemEstimator()
+: <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html#a4d42f2d687fbdb76170dc2a90ca972e4">utility::gaussian_filtering::system::SystemEstimator</a>
 </li>
 </ul>
 </div><!-- contents -->
@@ -420,7 +512,7 @@ $(document).ready(function(){initNavTree('functions_s.html',''); initResizable()
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:35 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:05 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

@@ -1,0 +1,392 @@
+<!-- HTML header for doxygen 1.9.3-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=11" />
+    <meta name="generator" content="Doxygen 1.9.1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NUbots: module/localisation/FieldLocalisationSRIF/src/srif/FieldMap.hpp Source File</title>
+    <link href="tabs.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="jquery.js"></script>
+    <script type="text/javascript" src="dynsections.js"></script>
+    <!--START doxygen_awesome-->
+    <script type="text/javascript" src="styles/doxygen-awesome-darkmode-toggle.js"></script>
+    <script type="text/javascript">
+      DoxygenAwesomeDarkModeToggle.init();
+    </script>
+    <!--END doxygen_awesome-->
+    <link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+ <link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <link href="doxygen.css" rel="stylesheet" type="text/css" />
+    <link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only-darkmode-toggle.css" rel="stylesheet" type="text/css"/>
+<link href="custom.css" rel="stylesheet" type="text/css"/>
+  </head>
+  <body>
+    <a href="https://github.com/NUbots/NUbots" class="github-corner" title="View source on GitHub" target="_blank">
+      <svg
+        viewBox="0 0 250 250"
+        width="40"
+        height="40"
+        style="position: absolute; top: 0; border: 0; right: 0; z-index: 99"
+        aria-hidden="true"
+      >
+        <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path>
+        <path
+          d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2"
+          fill="currentColor"
+          style="transform-origin: 130px 106px"
+          class="octo-arm"
+        ></path>
+        <path
+          d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z"
+          fill="currentColor"
+          class="octo-body"
+        ></path></svg></a
+    ><style>
+      .github-corner:hover .octo-arm {
+        animation: octocat-wave 560ms ease-in-out;
+      }
+      @keyframes octocat-wave {
+        0%,
+        100% {
+          transform: rotate(0);
+        }
+        20%,
+        60% {
+          transform: rotate(-25deg);
+        }
+        40%,
+        80% {
+          transform: rotate(10deg);
+        }
+      }
+      @media (max-width: 500px) {
+        .github-corner:hover .octo-arm {
+          animation: none;
+        }
+        .github-corner .octo-arm {
+          animation: octocat-wave 560ms ease-in-out;
+        }
+      }
+    </style>
+      <div id="top">
+        <!-- do not remove this div, it is closed by doxygen! -->
+        <div id="titlearea">
+          <table cellspacing="0" cellpadding="0">
+            <tbody>
+              <tr id="projectrow">
+                <td id="projectlogo"><img alt="Logo" src="banner.png" /></td>
+                <td id="projectalign">
+                  <div id="projectname">
+                    NUbots
+                  </div>
+                  <div id="projectbrief">NUbots Main Codebase</div>
+                </td>
+              </tr>
+              <!--BEGIN FULL_SIDEBAR-->
+              <tr>
+                <td colspan="2">        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <img id="MSearchSelect" src="search/mag_sel.svg"
+               onmouseover="return searchBox.OnSearchSelectShow()"
+               onmouseout="return searchBox.OnSearchSelectHide()"
+               alt=""/>
+          <input type="text" id="MSearchField" value="Search" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><img id="MSearchCloseImg" border="0" src="search/close.svg" alt=""/></a>
+          </span>
+        </div>
+</td>
+              </tr>
+              <!--END FULL_SIDEBAR-->
+            </tbody>
+          </table>
+        </div>
+        <!-- end header part -->
+      </div>
+    </div>
+  </body>
+</html>
+<!-- Generated by Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "search",false,'Search','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('',true,false,'search.php','Search');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('FieldMap_8hpp_source.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">FieldMap.hpp</div>  </div>
+</div><!--header-->
+<div class="contents">
+<div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * MIT License</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> * Copyright (c) 2026 NUbots</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * This file is part of the NUbots codebase.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * See https://github.com/NUbots/NUbots for further info.</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * Permission is hereby granted, free of charge, to any person obtaining a copy</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> * of this software and associated documentation files (the &quot;Software&quot;), to deal</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * in the Software without restriction, including without limitation the rights</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * copies of the Software, and to permit persons to whom the Software is</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * furnished to do so, subject to the following conditions:</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> * The above copyright notice and this permission notice shall be included in all</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> * copies or substantial portions of the Software.</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="comment"> * THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR</span></div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="comment"> * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,</span></div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="comment"> * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE</span></div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment"> * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER</span></div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="comment"> * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,</span></div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="comment"> * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE</span></div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment"> * SOFTWARE.</span></div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">/**</span></div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="comment"> * @file FieldMap.hpp</span></div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="comment"> * @brief Defines a static map of known landmark positions on a RoboCup humanoid soccer field</span></div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="comment"> * @section field_frame Field coordinate frame {f}</span></div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="comment"> * The field frame {f} is a right-handed frame with:</span></div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="comment"> *  - Origin at the centre of the field</span></div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="comment"> *  - +x axis directed along the long axis of the field</span></div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment"> *  - +y axis directed along the short axis of the field</span></div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment"> *  - +z axis normal to the field surface, pointing up out of the ground (right-handed frame);</span></div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment"> *    all landmarks in this file lie on the ground plane, so z = 0 for every landmark.</span></div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="preprocessor">#ifndef MODULE_LOCALISATION_SRIF_FIELDMAP_HPP</span></div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="preprocessor">#define MODULE_LOCALISATION_SRIF_FIELDMAP_HPP</span></div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="preprocessor">#include &lt;Eigen/Core&gt;</span></div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="preprocessor">#include &lt;vector&gt;</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="preprocessor">#include &quot;message/support/FieldDescription.hpp&quot;</span></div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="keyword">namespace </span>module::localisation::srif {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="comment">    /**</span></div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="comment">     * @brief Physical measurements of a RoboCup humanoid soccer field, in metres</span></div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="comment">     * Names and defaults mirror FieldDescription.FieldDimensions (FieldDescription.proto).</span></div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="comment">     */</span></div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html">   57</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html">FieldDimensions</a> {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="comment">// Values come from FieldDescription.yaml</span></div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#ae962594c3652e769ba1843fa597abf9c">   59</a></span>&#160;        <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#ae962594c3652e769ba1843fa597abf9c">line_width</a>;              <span class="comment">///&lt; Width of field lines</span></div>
+<div class="line"><a name="l00060"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a1ca09f6e208bab05db4eb153a01c81f2">   60</a></span>&#160;        <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a1ca09f6e208bab05db4eb153a01c81f2">field_length</a>;            <span class="comment">///&lt; Touchline (sideline) length</span></div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#aa0e99d7985694a8097d53ca348570162">   61</a></span>&#160;        <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#aa0e99d7985694a8097d53ca348570162">field_width</a>;             <span class="comment">///&lt; Goal line (baseline) length</span></div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a4f8b488a8faa57369a11fa31dfeaa3b4">   62</a></span>&#160;        <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a4f8b488a8faa57369a11fa31dfeaa3b4">goal_depth</a>;              <span class="comment">///&lt; Distance behind the goal line to the back of the net</span></div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#abeb7e81469865b286c790a3a90d4263a">   63</a></span>&#160;        <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#abeb7e81469865b286c790a3a90d4263a">goal_width</a>;              <span class="comment">///&lt; Distance between the inner edges of the goal posts</span></div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a8ce71eb1dfb8d2a499009a0f4d98943b">   64</a></span>&#160;        <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a8ce71eb1dfb8d2a499009a0f4d98943b">goal_area_length</a>;        <span class="comment">///&lt; Goal area (6-yard box) length, from the goal line</span></div>
+<div class="line"><a name="l00065"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#afa5fd5dc13a019a9b6f924eae7d97148">   65</a></span>&#160;        <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#afa5fd5dc13a019a9b6f924eae7d97148">goal_area_width</a>;         <span class="comment">///&lt; Goal area (6-yard box) width</span></div>
+<div class="line"><a name="l00066"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a222529fc79002de84fe9913d9c85427b">   66</a></span>&#160;        <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a222529fc79002de84fe9913d9c85427b">penalty_mark_distance</a>;   <span class="comment">///&lt; Distance from the goal line to the penalty mark</span></div>
+<div class="line"><a name="l00067"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a5eb79c405516efe39fb3125e2653ee0d">   67</a></span>&#160;        <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a5eb79c405516efe39fb3125e2653ee0d">centre_circle_diameter</a>;  <span class="comment">///&lt; Diameter of the centre circle</span></div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#ae87f9ca084f52baf14ede02068eb8321">   68</a></span>&#160;        <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#ae87f9ca084f52baf14ede02068eb8321">penalty_area_length</a>;     <span class="comment">///&lt; Penalty area (18-yard box) length, from the goal line</span></div>
+<div class="line"><a name="l00069"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#aba8a0671a3b01e6c6e9a49365dadfab6">   69</a></span>&#160;        <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#aba8a0671a3b01e6c6e9a49365dadfab6">penalty_area_width</a>;      <span class="comment">///&lt; Penalty area (18-yard box) width</span></div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a1512a8828f4f94ed5fb24f922b0bb9ce">   70</a></span>&#160;        <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a1512a8828f4f94ed5fb24f922b0bb9ce">goalpost_width</a>;          <span class="comment">///&lt; Diameter of a (circular) goal post</span></div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a41f99165ac8225cd7506747ca45ca0e0">   71</a></span>&#160;        <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a41f99165ac8225cd7506747ca45ca0e0">border_strip_min_width</a>;  <span class="comment">///&lt; Minimum width of the border strip around the field</span></div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    };</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;<span class="comment">    /**</span></div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;<span class="comment">     * @brief FieldDimensions from a NUbots FieldDescription message.</span></div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;<span class="comment">     * Fields the map does not use (goalpost cross-section, crossbar, net, etc.) are ignored.</span></div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;<span class="comment">     */</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;    <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html">FieldDimensions</a> field_dimensions(<span class="keyword">const</span> message::support::FieldDescription&amp; fd);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;<span class="comment">    /**</span></div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;<span class="comment">     * @brief Classification of a field landmark</span></div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;<span class="comment">     */</span></div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;    <span class="keyword">enum class</span> LandmarkType { L_INTERSECTION, T_INTERSECTION, X_INTERSECTION, GOAL_POST };</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;<span class="comment">    /**</span></div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;<span class="comment">     * @brief A static map of known field landmark positions in the field frame {f}</span></div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;<span class="comment">     * See @ref field_frame &quot;the file-level documentation&quot; for the field frame convention.</span></div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;<span class="comment">     */</span></div>
+<div class="line"><a name="l00091"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html">   91</a></span>&#160;    <span class="keyword">class </span><a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html">FieldMap</a> {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;    <span class="keyword">public</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;<span class="comment">         * @brief Construct the field map from a set of field dimensions</span></div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;<span class="comment">         * @param dims Field dimensions to build the landmark map from (see srif::field_dimensions)</span></div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <span class="keyword">explicit</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a5749cf688b534f700c7d5cccc810de79">FieldMap</a>(<span class="keyword">const</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html">FieldDimensions</a>&amp; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a28e094ce0fbb1c364c2af21c771eaec7">dims</a>);</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;<span class="comment">         * @brief A painted line segment on the field (centreline coordinates, ground plane)</span></div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00102"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html">  102</a></span>&#160;        <span class="keyword">struct </span><a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html">LineSegment</a> {</div>
+<div class="line"><a name="l00103"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html#a37b2d4beb04458cd8372a31856cefddc">  103</a></span>&#160;            Eigen::Vector2d <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html#a37b2d4beb04458cd8372a31856cefddc">a</a>;  <span class="comment">///&lt; Segment start (x, y) in {f}</span></div>
+<div class="line"><a name="l00104"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html#a2829d55a48c145f6c58364e3d89df10e">  104</a></span>&#160;            Eigen::Vector2d <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html#a2829d55a48c145f6c58364e3d89df10e">b</a>;  <span class="comment">///&lt; Segment end (x, y) in {f}</span></div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        };</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;<span class="comment">         * @brief A painted circle on the field (centreline coordinates, ground plane)</span></div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00110"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle.html">  110</a></span>&#160;        <span class="keyword">struct </span><a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle.html">Circle</a> {</div>
+<div class="line"><a name="l00111"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle.html#a006b42fb5fd6921f18a0735f68d2b115">  111</a></span>&#160;            Eigen::Vector2d <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle.html#a006b42fb5fd6921f18a0735f68d2b115">centre</a>;  <span class="comment">///&lt; Circle centre (x, y) in {f}</span></div>
+<div class="line"><a name="l00112"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle.html#ad1cb78d21ad6ef5f6e2f67153795a5ba">  112</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle.html#ad1cb78d21ad6ef5f6e2f67153795a5ba">radius</a>;           <span class="comment">///&lt; Circle radius</span></div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        };</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;<span class="comment">         * @brief Get all known landmark positions of a given type</span></div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;<span class="comment">         * @param type Landmark type to retrieve</span></div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;<span class="comment">         * @return Landmark positions rLFf (landmark relative to field origin, expressed in the</span></div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;<span class="comment">         *         field frame {f}), each with z = 0 (ground plane)</span></div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        [[nodiscard]] <span class="keyword">const</span> std::vector&lt;Eigen::Vector3d&gt;&amp; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a0b453376ffa06c1c2d61836141e9ebdc">landmarks</a>(LandmarkType type) <span class="keyword">const</span>;</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;<span class="comment">         * @brief Squared distance from a ground-plane point to the nearest painted line.</span></div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;<span class="comment">         * Analytic minimum over all segments and circles; squared so it is smooth through zero.</span></div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;<span class="comment">         * @param p Point (x, y) in the field frame {f}</span></div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;<span class="comment">         * @return Squared distance to the nearest line centreline [m^2]</span></div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Scalar&gt;</div>
+<div class="line"><a name="l00132"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#aa699f23cc37ba20c031cc3f061e2f260">  132</a></span>&#160;        Scalar <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#aa699f23cc37ba20c031cc3f061e2f260">distance_squared_to_nearest_line</a>(<span class="keyword">const</span> Eigen::Vector2&lt;Scalar&gt;&amp; p)<span class="keyword"> const </span>{</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;            <span class="keyword">using</span> std::sqrt;</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;            Scalar best = Scalar(1e12);</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;            <span class="keywordflow">for</span> (<span class="keyword">const</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html">LineSegment</a>&amp; seg : <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a470b35a2cdee2217a40858c6ed8a9115">line_segments_</a>) {</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;                <span class="keyword">const</span> Eigen::Vector2&lt;Scalar&gt; a  = seg.a.cast&lt;Scalar&gt;();</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;                <span class="keyword">const</span> Eigen::Vector2&lt;Scalar&gt; ab = (seg.b - seg.a).cast&lt;Scalar&gt;();</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;                <span class="keyword">const</span> <span class="keywordtype">double</span> len2               = (seg.b - seg.a).squaredNorm();</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;                Scalar t                        = (p - a).dot(ab) / Scalar(len2);</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;                <span class="keywordflow">if</span> (t &lt; Scalar(0))</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;                    t = Scalar(0);</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;                <span class="keywordflow">if</span> (t &gt; Scalar(1))</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;                    t = Scalar(1);</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;                Scalar d2 = (p - (a + t * ab)).squaredNorm();</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;                <span class="keywordflow">if</span> (d2 &lt; best)</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;                    best = d2;</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;            }</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;            <span class="keywordflow">for</span> (<span class="keyword">const</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle.html">Circle</a>&amp; c : <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#adb26fd1ee09bdd17224df0918f06bba9">line_circles_</a>) {</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;                <span class="keyword">const</span> Eigen::Vector2&lt;Scalar&gt; pc = p - c.centre.cast&lt;Scalar&gt;();</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;                Scalar n2                       = pc.squaredNorm();</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;                <span class="keywordflow">if</span> (n2 &lt; Scalar(1e-12))</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;                    n2 = Scalar(1e-12);  <span class="comment">// Guard sqrt at the circle centre</span></div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;                Scalar n  = sqrt(n2);</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;                Scalar d  = n - Scalar(c.radius);</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;                Scalar d2 = d * d;</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;                <span class="keywordflow">if</span> (d2 &lt; best)</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;                    best = d2;</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;            }</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;            <span class="keywordflow">return</span> best;</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;        }</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160; </div>
+<div class="line"><a name="l00162"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a28e094ce0fbb1c364c2af21c771eaec7">  162</a></span>&#160;        <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html">FieldDimensions</a> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a28e094ce0fbb1c364c2af21c771eaec7">dims</a>;  <span class="comment">///&lt; Field dimensions used to build this map</span></div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160; </div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;    <span class="keyword">private</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;<span class="comment">        /// @brief Populate the landmarks and line primitives from #dims</span></div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;<span class="comment"></span>        <span class="keywordtype">void</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a72a8c90f90ee7db0443e0be1d63b2585">build</a>();</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160; </div>
+<div class="line"><a name="l00168"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#ae5519498b8f94b5ec42f05ca5a63dacc">  168</a></span>&#160;        std::vector&lt;Eigen::Vector3d&gt; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#ae5519498b8f94b5ec42f05ca5a63dacc">landmarks_l_</a>;          <span class="comment">///&lt; L-intersection landmarks rLFf</span></div>
+<div class="line"><a name="l00169"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#afa552dbfe365087484a6cf02063f851c">  169</a></span>&#160;        std::vector&lt;Eigen::Vector3d&gt; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#afa552dbfe365087484a6cf02063f851c">landmarks_t_</a>;          <span class="comment">///&lt; T-intersection landmarks rLFf</span></div>
+<div class="line"><a name="l00170"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a31e38de902db9b38679517f764efc7ce">  170</a></span>&#160;        std::vector&lt;Eigen::Vector3d&gt; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a31e38de902db9b38679517f764efc7ce">landmarks_x_</a>;          <span class="comment">///&lt; X-intersection landmarks rLFf</span></div>
+<div class="line"><a name="l00171"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#ae62b5a2015cb15a7148240877dac92f6">  171</a></span>&#160;        std::vector&lt;Eigen::Vector3d&gt; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#ae62b5a2015cb15a7148240877dac92f6">landmarks_goal_post_</a>;  <span class="comment">///&lt; Goal post landmarks rLFf</span></div>
+<div class="line"><a name="l00172"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a470b35a2cdee2217a40858c6ed8a9115">  172</a></span>&#160;        std::vector&lt;LineSegment&gt; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a470b35a2cdee2217a40858c6ed8a9115">line_segments_</a>;            <span class="comment">///&lt; Painted line segments</span></div>
+<div class="line"><a name="l00173"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#adb26fd1ee09bdd17224df0918f06bba9">  173</a></span>&#160;        std::vector&lt;Circle&gt; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#adb26fd1ee09bdd17224df0918f06bba9">line_circles_</a>;                  <span class="comment">///&lt; Painted circles</span></div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;    };</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;}  <span class="comment">// namespace module::localisation::srif</span></div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160; </div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// MODULE_LOCALISATION_SRIF_FIELDMAP_HPP</span></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1FieldMap_html"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html">module::localisation::srif::FieldMap</a></div><div class="ttdoc">A static map of known field landmark positions in the field frame {f}.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:91</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1FieldMap_html_a0b453376ffa06c1c2d61836141e9ebdc"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a0b453376ffa06c1c2d61836141e9ebdc">module::localisation::srif::FieldMap::landmarks</a></div><div class="ttdeci">const std::vector&lt; Eigen::Vector3d &gt; &amp; landmarks(LandmarkType type) const</div><div class="ttdoc">Get all known landmark positions of a given type.</div><div class="ttdef"><b>Definition:</b> FieldMap.cpp:55</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1FieldMap_html_a28e094ce0fbb1c364c2af21c771eaec7"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a28e094ce0fbb1c364c2af21c771eaec7">module::localisation::srif::FieldMap::dims</a></div><div class="ttdeci">FieldDimensions dims</div><div class="ttdoc">Field dimensions used to build this map.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:162</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1FieldMap_html_a31e38de902db9b38679517f764efc7ce"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a31e38de902db9b38679517f764efc7ce">module::localisation::srif::FieldMap::landmarks_x_</a></div><div class="ttdeci">std::vector&lt; Eigen::Vector3d &gt; landmarks_x_</div><div class="ttdoc">X-intersection landmarks rLFf.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:170</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1FieldMap_html_a470b35a2cdee2217a40858c6ed8a9115"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a470b35a2cdee2217a40858c6ed8a9115">module::localisation::srif::FieldMap::line_segments_</a></div><div class="ttdeci">std::vector&lt; LineSegment &gt; line_segments_</div><div class="ttdoc">Painted line segments.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:172</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1FieldMap_html_a5749cf688b534f700c7d5cccc810de79"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a5749cf688b534f700c7d5cccc810de79">module::localisation::srif::FieldMap::FieldMap</a></div><div class="ttdeci">FieldMap(const FieldDimensions &amp;dims)</div><div class="ttdoc">Construct the field map from a set of field dimensions.</div><div class="ttdef"><b>Definition:</b> FieldMap.cpp:51</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1FieldMap_html_a72a8c90f90ee7db0443e0be1d63b2585"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a72a8c90f90ee7db0443e0be1d63b2585">module::localisation::srif::FieldMap::build</a></div><div class="ttdeci">void build()</div><div class="ttdoc">Populate the landmarks and line primitives from dims.</div><div class="ttdef"><b>Definition:</b> FieldMap.cpp:65</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1FieldMap_html_aa699f23cc37ba20c031cc3f061e2f260"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#aa699f23cc37ba20c031cc3f061e2f260">module::localisation::srif::FieldMap::distance_squared_to_nearest_line</a></div><div class="ttdeci">Scalar distance_squared_to_nearest_line(const Eigen::Vector2&lt; Scalar &gt; &amp;p) const</div><div class="ttdoc">Squared distance from a ground-plane point to the nearest painted line.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:132</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1FieldMap_html_adb26fd1ee09bdd17224df0918f06bba9"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#adb26fd1ee09bdd17224df0918f06bba9">module::localisation::srif::FieldMap::line_circles_</a></div><div class="ttdeci">std::vector&lt; Circle &gt; line_circles_</div><div class="ttdoc">Painted circles.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:173</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1FieldMap_html_ae5519498b8f94b5ec42f05ca5a63dacc"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#ae5519498b8f94b5ec42f05ca5a63dacc">module::localisation::srif::FieldMap::landmarks_l_</a></div><div class="ttdeci">std::vector&lt; Eigen::Vector3d &gt; landmarks_l_</div><div class="ttdoc">L-intersection landmarks rLFf.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:168</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1FieldMap_html_ae62b5a2015cb15a7148240877dac92f6"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#ae62b5a2015cb15a7148240877dac92f6">module::localisation::srif::FieldMap::landmarks_goal_post_</a></div><div class="ttdeci">std::vector&lt; Eigen::Vector3d &gt; landmarks_goal_post_</div><div class="ttdoc">Goal post landmarks rLFf.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:171</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1FieldMap_html_afa552dbfe365087484a6cf02063f851c"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#afa552dbfe365087484a6cf02063f851c">module::localisation::srif::FieldMap::landmarks_t_</a></div><div class="ttdeci">std::vector&lt; Eigen::Vector3d &gt; landmarks_t_</div><div class="ttdoc">T-intersection landmarks rLFf.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:169</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html">module::localisation::srif::FieldDimensions</a></div><div class="ttdoc">Physical measurements of a RoboCup humanoid soccer field, in metres.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:57</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html_a1512a8828f4f94ed5fb24f922b0bb9ce"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a1512a8828f4f94ed5fb24f922b0bb9ce">module::localisation::srif::FieldDimensions::goalpost_width</a></div><div class="ttdeci">double goalpost_width</div><div class="ttdoc">Diameter of a (circular) goal post.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:70</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html_a1ca09f6e208bab05db4eb153a01c81f2"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a1ca09f6e208bab05db4eb153a01c81f2">module::localisation::srif::FieldDimensions::field_length</a></div><div class="ttdeci">double field_length</div><div class="ttdoc">Touchline (sideline) length.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:60</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html_a222529fc79002de84fe9913d9c85427b"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a222529fc79002de84fe9913d9c85427b">module::localisation::srif::FieldDimensions::penalty_mark_distance</a></div><div class="ttdeci">double penalty_mark_distance</div><div class="ttdoc">Distance from the goal line to the penalty mark.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:66</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html_a41f99165ac8225cd7506747ca45ca0e0"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a41f99165ac8225cd7506747ca45ca0e0">module::localisation::srif::FieldDimensions::border_strip_min_width</a></div><div class="ttdeci">double border_strip_min_width</div><div class="ttdoc">Minimum width of the border strip around the field.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:71</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html_a4f8b488a8faa57369a11fa31dfeaa3b4"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a4f8b488a8faa57369a11fa31dfeaa3b4">module::localisation::srif::FieldDimensions::goal_depth</a></div><div class="ttdeci">double goal_depth</div><div class="ttdoc">Distance behind the goal line to the back of the net.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:62</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html_a5eb79c405516efe39fb3125e2653ee0d"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a5eb79c405516efe39fb3125e2653ee0d">module::localisation::srif::FieldDimensions::centre_circle_diameter</a></div><div class="ttdeci">double centre_circle_diameter</div><div class="ttdoc">Diameter of the centre circle.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:67</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html_a8ce71eb1dfb8d2a499009a0f4d98943b"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a8ce71eb1dfb8d2a499009a0f4d98943b">module::localisation::srif::FieldDimensions::goal_area_length</a></div><div class="ttdeci">double goal_area_length</div><div class="ttdoc">Goal area (6-yard box) length, from the goal line.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:64</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html_aa0e99d7985694a8097d53ca348570162"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#aa0e99d7985694a8097d53ca348570162">module::localisation::srif::FieldDimensions::field_width</a></div><div class="ttdeci">double field_width</div><div class="ttdoc">Goal line (baseline) length.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:61</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html_aba8a0671a3b01e6c6e9a49365dadfab6"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#aba8a0671a3b01e6c6e9a49365dadfab6">module::localisation::srif::FieldDimensions::penalty_area_width</a></div><div class="ttdeci">double penalty_area_width</div><div class="ttdoc">Penalty area (18-yard box) width.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:69</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html_abeb7e81469865b286c790a3a90d4263a"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#abeb7e81469865b286c790a3a90d4263a">module::localisation::srif::FieldDimensions::goal_width</a></div><div class="ttdeci">double goal_width</div><div class="ttdoc">Distance between the inner edges of the goal posts.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:63</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html_ae87f9ca084f52baf14ede02068eb8321"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#ae87f9ca084f52baf14ede02068eb8321">module::localisation::srif::FieldDimensions::penalty_area_length</a></div><div class="ttdeci">double penalty_area_length</div><div class="ttdoc">Penalty area (18-yard box) length, from the goal line.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:68</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html_ae962594c3652e769ba1843fa597abf9c"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#ae962594c3652e769ba1843fa597abf9c">module::localisation::srif::FieldDimensions::line_width</a></div><div class="ttdeci">double line_width</div><div class="ttdoc">Width of field lines.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:59</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html_afa5fd5dc13a019a9b6f924eae7d97148"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#afa5fd5dc13a019a9b6f924eae7d97148">module::localisation::srif::FieldDimensions::goal_area_width</a></div><div class="ttdeci">double goal_area_width</div><div class="ttdoc">Goal area (6-yard box) width.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:65</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle_html"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle.html">module::localisation::srif::FieldMap::Circle</a></div><div class="ttdoc">A painted circle on the field (centreline coordinates, ground plane)</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:110</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle_html_a006b42fb5fd6921f18a0735f68d2b115"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle.html#a006b42fb5fd6921f18a0735f68d2b115">module::localisation::srif::FieldMap::Circle::centre</a></div><div class="ttdeci">Eigen::Vector2d centre</div><div class="ttdoc">Circle centre (x, y) in {f}.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:111</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle_html_ad1cb78d21ad6ef5f6e2f67153795a5ba"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle.html#ad1cb78d21ad6ef5f6e2f67153795a5ba">module::localisation::srif::FieldMap::Circle::radius</a></div><div class="ttdeci">double radius</div><div class="ttdoc">Circle radius.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:112</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment_html"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html">module::localisation::srif::FieldMap::LineSegment</a></div><div class="ttdoc">A painted line segment on the field (centreline coordinates, ground plane)</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:102</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment_html_a2829d55a48c145f6c58364e3d89df10e"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html#a2829d55a48c145f6c58364e3d89df10e">module::localisation::srif::FieldMap::LineSegment::b</a></div><div class="ttdeci">Eigen::Vector2d b</div><div class="ttdoc">Segment end (x, y) in {f}.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:104</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment_html_a37b2d4beb04458cd8372a31856cefddc"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html#a37b2d4beb04458cd8372a31856cefddc">module::localisation::srif::FieldMap::LineSegment::a</a></div><div class="ttdeci">Eigen::Vector2d a</div><div class="ttdoc">Segment start (x, y) in {f}.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:103</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="dir_a7b0466279106ea0b8f86f609f621680.html">module</a></li><li class="navelem"><a class="el" href="dir_033e104c2ead1f4a62ad583bb66b5a18.html">localisation</a></li><li class="navelem"><a class="el" href="dir_3b72c9ded4f1abff265947a8ea5a3b7a.html">FieldLocalisationSRIF</a></li><li class="navelem"><a class="el" href="dir_e627d753e524d7d9bbad8fcacd5c4979.html">src</a></li><li class="navelem"><a class="el" href="dir_5c0aa2a99f0540590fbfef22f91e1e14.html">srif</a></li><li class="navelem"><b>FieldMap.hpp</b></li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

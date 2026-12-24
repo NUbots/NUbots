@@ -17,6 +17,13 @@ var hierarchy =
     [ "utility::strutil::ANSISGR< ANSICode::RED >", "structutility_1_1strutil_1_1ANSISGR.html", null ],
     [ "utility::strutil::ANSISGR< ANSICode::YELLOW >", "structutility_1_1strutil_1_1ANSISGR.html", null ],
     [ "module::localisation::BallModel< double >", "classmodule_1_1localisation_1_1BallModel.html", null ],
+    [ "utility::gaussian_filtering::gaussian::DensityBase< double >", "classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html", [
+      [ "utility::gaussian_filtering::gaussian::GaussianBase< double >", "classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html", [
+        [ "utility::gaussian_filtering::gaussian::GaussianInfo< double >", "classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html", null ],
+        [ "utility::gaussian_filtering::gaussian::GaussianInfo< Scalar >", "classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html", null ]
+      ] ],
+      [ "utility::gaussian_filtering::gaussian::GaussianBase< Scalar >", "classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html", null ]
+    ] ],
     [ "extension::behaviour::Causing< State, value >", "structextension_1_1behaviour_1_1Causing.html", null ],
     [ "extension::behaviour::commands::BehaviourTask", "structextension_1_1behaviour_1_1commands_1_1BehaviourTask.html", null ],
     [ "extension::behaviour::commands::BehaviourTasks", "structextension_1_1behaviour_1_1commands_1_1BehaviourTasks.html", null ],
@@ -40,10 +47,14 @@ var hierarchy =
     [ "extension::behaviour::Uses< T >", "structextension_1_1behaviour_1_1Uses.html", null ],
     [ "extension::behaviour::Wait", "structextension_1_1behaviour_1_1Wait.html", null ],
     [ "extension::behaviour::When< State, expr, value >", "structextension_1_1behaviour_1_1When.html", null ],
+    [ "extension::BoosterTopic< T >", "structextension_1_1BoosterTopic.html", null ],
     [ "extension::Configuration", "structextension_1_1Configuration.html", null ],
     [ "extension::FileWatch", "structextension_1_1FileWatch.html", null ],
     [ "extension::FileWatcherReady", "structextension_1_1FileWatcherReady.html", null ],
     [ "extension::FileWatchRequest", "structextension_1_1FileWatchRequest.html", null ],
+    [ "MeasurementFieldLandmarks", "classMeasurementFieldLandmarks.html", null ],
+    [ "MeasurementGravity", "classMeasurementGravity.html", null ],
+    [ "MeasurementKinematicHeight", "classMeasurementKinematicHeight.html", null ],
     [ "module::extension::component::DirectorTask", "structmodule_1_1extension_1_1component_1_1DirectorTask.html", null ],
     [ "module::extension::component::Provider", "structmodule_1_1extension_1_1component_1_1Provider.html", null ],
     [ "module::extension::component::Provider::WhenCondition", "structmodule_1_1extension_1_1component_1_1Provider_1_1WhenCondition.html", null ],
@@ -81,6 +92,10 @@ var hierarchy =
     [ "module::input::NatNet::RigidBodyModel", "structmodule_1_1input_1_1NatNet_1_1RigidBodyModel.html", null ],
     [ "module::input::NatNet::SkeletonModel", "structmodule_1_1input_1_1NatNet_1_1SkeletonModel.html", null ],
     [ "module::input::NUSimCamera::CameraContext", "structmodule_1_1input_1_1NUSimCamera_1_1CameraContext.html", null ],
+    [ "module::input::NUSimGroundTruth::BallSample", "structmodule_1_1input_1_1NUSimGroundTruth_1_1BallSample.html", null ],
+    [ "module::input::NUSimGroundTruth::Config", "structmodule_1_1input_1_1NUSimGroundTruth_1_1Config.html", null ],
+    [ "module::input::NUSimGroundTruth::Feed", "structmodule_1_1input_1_1NUSimGroundTruth_1_1Feed.html", null ],
+    [ "module::input::NUSimGroundTruth::RobotSample", "structmodule_1_1input_1_1NUSimGroundTruth_1_1RobotSample.html", null ],
     [ "module::input::ReadData< T >", "structmodule_1_1input_1_1ReadData.html", null ],
     [ "module::input::ReadData< Device >", "structmodule_1_1input_1_1ReadData_3_01Device_01_4.html", null ],
     [ "module::input::ReadData< Eigen::Matrix< Scalar, rows, cols > >", "structmodule_1_1input_1_1ReadData_3_01Eigen_1_1Matrix_3_01Scalar_00_01rows_00_01cols_01_4_01_4.html", null ],
@@ -113,7 +128,10 @@ var hierarchy =
     [ "module::localisation::BallModel< Scalar >", "classmodule_1_1localisation_1_1BallModel.html", null ],
     [ "module::localisation::BallModel< Scalar >::StateVec", "structmodule_1_1localisation_1_1BallModel_1_1StateVec.html", null ],
     [ "module::localisation::FieldLocalisationNLopt::Config", "structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html", null ],
+    [ "module::localisation::FieldLocalisationSRIF::Config", "structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html", null ],
     [ "module::localisation::GoalPost", "structmodule_1_1localisation_1_1GoalPost.html", null ],
+    [ "module::localisation::measurement::MeasurementFieldLandmarks::CandidateDetection", "structmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1CandidateDetection.html", null ],
+    [ "module::localisation::measurement::MeasurementFieldLandmarks::Options", "structmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1Options.html", null ],
     [ "module::localisation::MeasurementType::BALL_POSITION", "structmodule_1_1localisation_1_1MeasurementType_1_1BALL__POSITION.html", null ],
     [ "module::localisation::MeasurementType::ROBOT_POSITION", "structmodule_1_1localisation_1_1MeasurementType_1_1ROBOT__POSITION.html", null ],
     [ "module::localisation::Mocap::Config", "structmodule_1_1localisation_1_1Mocap_1_1Config.html", null ],
@@ -123,9 +141,18 @@ var hierarchy =
     [ "module::localisation::RobotLocalisation::Config::UKF::Noise", "structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise.html", null ],
     [ "module::localisation::RobotLocalisation::Config::UKF::Noise::Measurement", "structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Measurement.html", null ],
     [ "module::localisation::RobotLocalisation::Config::UKF::Noise::Process", "structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Process.html", null ],
+    [ "module::localisation::RobotLocalisation::Config::VisionMeasurement", "structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1VisionMeasurement.html", null ],
     [ "module::localisation::RobotLocalisation::TrackedRobot", "structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html", null ],
     [ "module::localisation::RobotModel< Scalar >", "classmodule_1_1localisation_1_1RobotModel.html", null ],
     [ "module::localisation::RobotModel< Scalar >::StateVec", "structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html", null ],
+    [ "module::localisation::srif::Detection", "structmodule_1_1localisation_1_1srif_1_1Detection.html", null ],
+    [ "module::localisation::srif::FieldDimensions", "structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html", null ],
+    [ "module::localisation::srif::FieldMap", "classmodule_1_1localisation_1_1srif_1_1FieldMap.html", null ],
+    [ "module::localisation::srif::FieldMap::Circle", "structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1Circle.html", null ],
+    [ "module::localisation::srif::FieldMap::LineSegment", "structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html", null ],
+    [ "module::localisation::srif::SensorsSample", "structmodule_1_1localisation_1_1srif_1_1SensorsSample.html", null ],
+    [ "module::localisation::srif::SystemLocalisation::Parameters", "structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html", null ],
+    [ "module::localisation::srif::VisionSample", "structmodule_1_1localisation_1_1srif_1_1VisionSample.html", null ],
     [ "module::localisation::StartingSide", "structmodule_1_1localisation_1_1StartingSide.html", null ],
     [ "module::network::NetworkForwarder::Handle", "structmodule_1_1network_1_1NetworkForwarder_1_1Handle.html", null ],
     [ "module::network::NetworkForwarder::Handle::TargetHandle", "structmodule_1_1network_1_1NetworkForwarder_1_1Handle_1_1TargetHandle.html", null ],
@@ -145,9 +172,10 @@ var hierarchy =
     [ "module::planning::PlanWalkPath::Config", "structmodule_1_1planning_1_1PlanWalkPath_1_1Config.html", null ],
     [ "module::planning::walk_path::WalkToParams", "structmodule_1_1planning_1_1walk__path_1_1WalkToParams.html", null ],
     [ "module::planning::walk_path::WalkToResult", "structmodule_1_1planning_1_1walk__path_1_1WalkToResult.html", null ],
-    [ "module::platform::Booster::EnterPrep", "structmodule_1_1platform_1_1Booster_1_1EnterPrep.html", null ],
     [ "module::platform::Booster::HardwareIO::Buttons", "structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Buttons.html", null ],
     [ "module::platform::Booster::HardwareIO::Config", "structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Config.html", null ],
+    [ "module::platform::Booster::HardwareIO::Config::ServoLimits", "structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Config_1_1ServoLimits.html", null ],
+    [ "module::platform::Booster::HardwareIO::EnterPrep", "structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1EnterPrep.html", null ],
     [ "module::purpose::Attack::Config", "structmodule_1_1purpose_1_1Attack_1_1Config.html", null ],
     [ "module::purpose::DisableIdle", "structmodule_1_1purpose_1_1DisableIdle.html", null ],
     [ "module::purpose::EnableIdle", "structmodule_1_1purpose_1_1EnableIdle.html", null ],
@@ -228,11 +256,13 @@ var hierarchy =
       [ "module::input::GameController", "classmodule_1_1input_1_1GameController.html", null ],
       [ "module::input::ImageDecompressor", "classmodule_1_1input_1_1ImageDecompressor.html", null ],
       [ "module::input::NUSimCamera", "classmodule_1_1input_1_1NUSimCamera.html", null ],
+      [ "module::input::NUSimGroundTruth", "classmodule_1_1input_1_1NUSimGroundTruth.html", null ],
       [ "module::input::NatNet", "classmodule_1_1input_1_1NatNet.html", null ],
       [ "module::input::Sensors", "classmodule_1_1input_1_1Sensors.html", null ],
       [ "module::input::WhistleDetection", "classmodule_1_1input_1_1WhistleDetection.html", null ],
       [ "module::localisation::BallLocalisation", "classmodule_1_1localisation_1_1BallLocalisation.html", null ],
       [ "module::localisation::FieldLocalisationNLopt", "classmodule_1_1localisation_1_1FieldLocalisationNLopt.html", null ],
+      [ "module::localisation::FieldLocalisationSRIF", "classmodule_1_1localisation_1_1FieldLocalisationSRIF.html", null ],
       [ "module::localisation::Mocap", "classmodule_1_1localisation_1_1Mocap.html", null ],
       [ "module::localisation::RobotLocalisation", "classmodule_1_1localisation_1_1RobotLocalisation.html", null ],
       [ "module::nbs::Player", "classmodule_1_1nbs_1_1Player.html", null ],
@@ -261,8 +291,7 @@ var hierarchy =
       [ "module::tools::RoboCupConfiguration", "classmodule_1_1tools_1_1RoboCupConfiguration.html", null ],
       [ "module::tools::SystemConfiguration", "classmodule_1_1tools_1_1SystemConfiguration.html", null ],
       [ "module::vision::Yolo", "classmodule_1_1vision_1_1Yolo.html", null ],
-      [ "module::vision::YoloCoco", "classmodule_1_1vision_1_1YoloCoco.html", null ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >", "classutility_1_1reactor_1_1StreamReactor.html", null ]
+      [ "module::vision::YoloCoco", "classmodule_1_1vision_1_1YoloCoco.html", null ]
     ] ],
     [ "utility::localisation::OccupancyMap< double >", "classutility_1_1localisation_1_1OccupancyMap.html", null ],
     [ "extension::behaviour::ProviderBase< T, commands::ProviderClassification::PROVIDE >", "structextension_1_1behaviour_1_1ProviderBase.html", [
@@ -275,8 +304,7 @@ var hierarchy =
       [ "extension::behaviour::Stop< T >", "structextension_1_1behaviour_1_1Stop.html", null ]
     ] ],
     [ "std::false_type", null, [
-      [ "NUClear::dsl::operation::EmitStats< module::extension::Director::WaitFinished >", "structNUClear_1_1dsl_1_1operation_1_1EmitStats_3_01module_1_1extension_1_1Director_1_1WaitFinished_01_4.html", null ],
-      [ "NUClear::dsl::operation::EmitStats<::extension::behaviour::commands::BehaviourTasks >", "structNUClear_1_1dsl_1_1operation_1_1EmitStats_3_1_1extension_1_1behaviour_1_1commands_1_1BehaviourTasks_01_4.html", null ]
+      [ "NUClear::dsl::operation::EmitStats< module::extension::Director::WaitFinished >", "structNUClear_1_1dsl_1_1operation_1_1EmitStats_3_01module_1_1extension_1_1Director_1_1WaitFinished_01_4.html", null ]
     ] ],
     [ "std::runtime_error", null, [
       [ "utility::reflection::unknown_message", "structutility_1_1reflection_1_1unknown__message.html", null ]
@@ -285,73 +313,31 @@ var hierarchy =
       [ "NUClear::dsl::trait::is_transient< std::shared_ptr<::extension::Configuration > >", "structNUClear_1_1dsl_1_1trait_1_1is__transient_3_01std_1_1shared__ptr_3_1_1extension_1_1Configuration_01_4_01_4.html", null ],
       [ "NUClear::dsl::trait::is_transient<::extension::FileWatch >", "structNUClear_1_1dsl_1_1trait_1_1is__transient_3_1_1extension_1_1FileWatch_01_4.html", null ]
     ] ],
-    [ "Step", null, [
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::Do< Step >", "structutility_1_1reactor_1_1StreamReactor_1_1Do.html", null ]
-    ] ],
-    [ "Sync", null, [
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< Reconnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", [
-        [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::Reconnect", "structutility_1_1reactor_1_1StreamReactor_1_1Reconnect.html", null ]
-      ] ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< TransmitData >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", [
-        [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::TransmitData", "structutility_1_1reactor_1_1StreamReactor_1_1TransmitData.html", null ]
-      ] ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< Do< Step > >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", [
-        [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::Do< Step >", "structutility_1_1reactor_1_1StreamReactor_1_1Do.html", null ]
-      ] ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< Disconnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", [
-        [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::Disconnect", "structutility_1_1reactor_1_1StreamReactor_1_1Disconnect.html", null ]
-      ] ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< DoConnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", [
-        [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::DoConnect", "structutility_1_1reactor_1_1StreamReactor_1_1DoConnect.html", null ]
-      ] ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< ConnectTCP >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", [
-        [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::ConnectTCP", "structutility_1_1reactor_1_1StreamReactor_1_1ConnectTCP.html", null ]
-      ] ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< PreDisconnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", [
-        [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::PreDisconnect", "structutility_1_1reactor_1_1StreamReactor_1_1PreDisconnect.html", null ]
-      ] ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< PostDisconnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", [
-        [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::PostDisconnect", "structutility_1_1reactor_1_1StreamReactor_1_1PostDisconnect.html", null ]
-      ] ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< ConnectSerial >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", [
-        [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::ConnectSerial", "structutility_1_1reactor_1_1StreamReactor_1_1ConnectSerial.html", null ]
-      ] ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< PreConnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", [
-        [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::PreConnect", "structutility_1_1reactor_1_1StreamReactor_1_1PreConnect.html", null ]
-      ] ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< PostConnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", [
-        [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::PostConnect", "structutility_1_1reactor_1_1StreamReactor_1_1PostConnect.html", null ]
-      ] ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< DoDisconnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", [
-        [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::DoDisconnect", "structutility_1_1reactor_1_1StreamReactor_1_1DoDisconnect.html", null ]
-      ] ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< U >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ]
-    ] ],
     [ "Timer", "classTimer.html", null ],
-    [ "Trigger", null, [
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< Reconnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< TransmitData >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< Do< Step > >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< Disconnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< DoConnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< ConnectTCP >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< PreDisconnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< PostDisconnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< ConnectSerial >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< PreConnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< PostConnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< DoDisconnect >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ],
-      [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::NUClearArgs< U >", "structutility_1_1reactor_1_1StreamReactor_1_1NUClearArgs.html", null ]
-    ] ],
     [ "utility::math::filter::UKF< double, module::localisation::BallModel >", "classutility_1_1math_1_1filter_1_1UKF.html", null ],
     [ "utility::math::filter::UKF< double, module::localisation::RobotModel >", "classutility_1_1math_1_1filter_1_1UKF.html", null ],
     [ "extension::behaviour::Uses< Provider >", "structextension_1_1behaviour_1_1Uses.html", [
       [ "extension::behaviour::Needs< Provider >", "structextension_1_1behaviour_1_1Needs.html", null ]
     ] ],
     [ "utility::file::FileDescriptor", "classutility_1_1file_1_1FileDescriptor.html", null ],
+    [ "utility::gaussian_filtering::Event", "classutility_1_1gaussian__filtering_1_1Event.html", [
+      [ "utility::gaussian_filtering::measurement::Measurement", "classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html", [
+        [ "module::localisation::measurement::MeasurementBodyVelocity", "classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html", null ],
+        [ "module::localisation::measurement::MeasurementFieldLandmarks", "classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html", null ],
+        [ "module::localisation::measurement::MeasurementGravity", "classmodule_1_1localisation_1_1measurement_1_1MeasurementGravity.html", null ],
+        [ "module::localisation::measurement::MeasurementGyroscope", "classmodule_1_1localisation_1_1measurement_1_1MeasurementGyroscope.html", null ],
+        [ "module::localisation::measurement::MeasurementKinematicHeight", "classmodule_1_1localisation_1_1measurement_1_1MeasurementKinematicHeight.html", null ],
+        [ "module::localisation::measurement::MeasurementQuaternionNorm", "classmodule_1_1localisation_1_1measurement_1_1MeasurementQuaternionNorm.html", null ]
+      ] ]
+    ] ],
+    [ "utility::gaussian_filtering::gaussian::DensityBase< Scalar >", "classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html", null ],
+    [ "utility::gaussian_filtering::system::SystemBase", "classutility_1_1gaussian__filtering_1_1system_1_1SystemBase.html", [
+      [ "utility::gaussian_filtering::system::SystemEstimator", "classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html", [
+        [ "module::localisation::srif::SystemLocalisation", "classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html", null ]
+      ] ]
+    ] ],
     [ "utility::input::LimbID", "structutility_1_1input_1_1LimbID.html", null ],
     [ "utility::input::ServoID", "structutility_1_1input_1_1ServoID.html", null ],
-    [ "utility::io::uart", "classutility_1_1io_1_1uart.html", null ],
     [ "utility::localisation::Landmark", "structutility_1_1localisation_1_1Landmark.html", null ],
     [ "utility::localisation::OccupancyMap< Scalar >", "classutility_1_1localisation_1_1OccupancyMap.html", null ],
     [ "utility::math::filter::KalmanFilter< Scalar, NumStates, NumInputs, NumMeasurements >", "classutility_1_1math_1_1filter_1_1KalmanFilter.html", null ],
@@ -359,10 +345,6 @@ var hierarchy =
     [ "utility::math::filter::ParticleFilter< Scalar, FilterModel >", "classutility_1_1math_1_1filter_1_1ParticleFilter.html", null ],
     [ "utility::math::filter::UKF< Scalar, FilterModel >", "classutility_1_1math_1_1filter_1_1UKF.html", null ],
     [ "utility::math::filter::YawFilter< Scalar >", "classutility_1_1math_1_1filter_1_1YawFilter.html", null ],
-    [ "utility::math::geometry::Quad< Scalar, R, C >", "classutility_1_1math_1_1geometry_1_1Quad.html", null ],
-    [ "utility::math::ransac::NPartiteRansac< Model >", "structutility_1_1math_1_1ransac_1_1NPartiteRansac.html", null ],
-    [ "utility::math::ransac::Ransac< Model >", "structutility_1_1math_1_1ransac_1_1Ransac.html", null ],
-    [ "utility::math::ransac::RansacResult< Iterator, Model >", "structutility_1_1math_1_1ransac_1_1RansacResult.html", null ],
     [ "utility::math::stats::MultivariateNormal< Scalar, N >", "structutility_1_1math_1_1stats_1_1MultivariateNormal.html", null ],
     [ "utility::math::stats::resample::Multinomial< Scalar >", "structutility_1_1math_1_1stats_1_1resample_1_1Multinomial.html", null ],
     [ "utility::math::stats::resample::Stratified< Scalar >", "structutility_1_1math_1_1stats_1_1resample_1_1Stratified.html", null ],
@@ -391,12 +373,6 @@ var hierarchy =
     [ "utility::openai::_detail::OpenAI", "classutility_1_1openai_1_1__detail_1_1OpenAI.html", null ],
     [ "utility::openai::_detail::Response", "structutility_1_1openai_1_1__detail_1_1Response.html", null ],
     [ "utility::openai::_detail::Session", "classutility_1_1openai_1_1__detail_1_1Session.html", null ],
-    [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::SerialConnection", "structutility_1_1reactor_1_1StreamReactor_1_1SerialConnection.html", null ],
-    [ "utility::reactor::StreamReactor< T, Parser, TimeoutTicks, TimeoutPeriod >::TCPConnection", "structutility_1_1reactor_1_1StreamReactor_1_1TCPConnection.html", null ],
-    [ "utility::skill::Frame", "structutility_1_1skill_1_1Frame.html", null ],
-    [ "utility::skill::Frame::Target", "structutility_1_1skill_1_1Frame_1_1Target.html", null ],
-    [ "utility::skill::Script< Sequence >", "structutility_1_1skill_1_1Script.html", null ],
-    [ "utility::skill::ScriptRequest", "structutility_1_1skill_1_1ScriptRequest.html", null ],
     [ "utility::strutil::ANSISGR< First, Codes >", "structutility_1_1strutil_1_1ANSISGR.html", null ],
     [ "utility::strutil::ANSISGR< First, Codes >::Apply", "structutility_1_1strutil_1_1ANSISGR_1_1Apply.html", null ],
     [ "utility::strutil::Colour", "structutility_1_1strutil_1_1Colour.html", null ],
@@ -415,8 +391,5 @@ var hierarchy =
     [ "utility::vision::Pixel", "structutility_1_1vision_1_1Pixel.html", null ],
     [ "YAML::convert< Eigen::Matrix< double, Rows, Cols > >", "structYAML_1_1convert_3_01Eigen_1_1Matrix_3_01double_00_01Rows_00_01Cols_01_4_01_4.html", null ],
     [ "YAML::convert< utility::support::Expression >", "structYAML_1_1convert_3_01utility_1_1support_1_1Expression_01_4.html", null ],
-    [ "YAML::convert<::NUClear::LogLevel >", "structYAML_1_1convert_3_1_1NUClear_1_1LogLevel_01_4.html", null ],
-    [ "YAML::convert<::utility::skill::Frame >", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Frame_01_4.html", null ],
-    [ "YAML::convert<::utility::skill::Frame::Target >", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Frame_1_1Target_01_4.html", null ],
-    [ "YAML::convert<::utility::skill::Script< Sequence > >", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Script_3_01Sequence_01_4_01_4.html", null ]
+    [ "YAML::convert<::NUClear::LogLevel >", "structYAML_1_1convert_3_1_1NUClear_1_1LogLevel_01_4.html", null ]
 ];

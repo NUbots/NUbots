@@ -1,0 +1,609 @@
+<!-- HTML header for doxygen 1.9.3-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=11" />
+    <meta name="generator" content="Doxygen 1.9.1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NUbots: module/localisation/FieldLocalisationSRIF/src/srif/SystemLocalisation.hpp Source File</title>
+    <link href="tabs.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="jquery.js"></script>
+    <script type="text/javascript" src="dynsections.js"></script>
+    <!--START doxygen_awesome-->
+    <script type="text/javascript" src="styles/doxygen-awesome-darkmode-toggle.js"></script>
+    <script type="text/javascript">
+      DoxygenAwesomeDarkModeToggle.init();
+    </script>
+    <!--END doxygen_awesome-->
+    <link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+ <link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <link href="doxygen.css" rel="stylesheet" type="text/css" />
+    <link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only-darkmode-toggle.css" rel="stylesheet" type="text/css"/>
+<link href="custom.css" rel="stylesheet" type="text/css"/>
+  </head>
+  <body>
+    <a href="https://github.com/NUbots/NUbots" class="github-corner" title="View source on GitHub" target="_blank">
+      <svg
+        viewBox="0 0 250 250"
+        width="40"
+        height="40"
+        style="position: absolute; top: 0; border: 0; right: 0; z-index: 99"
+        aria-hidden="true"
+      >
+        <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path>
+        <path
+          d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2"
+          fill="currentColor"
+          style="transform-origin: 130px 106px"
+          class="octo-arm"
+        ></path>
+        <path
+          d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z"
+          fill="currentColor"
+          class="octo-body"
+        ></path></svg></a
+    ><style>
+      .github-corner:hover .octo-arm {
+        animation: octocat-wave 560ms ease-in-out;
+      }
+      @keyframes octocat-wave {
+        0%,
+        100% {
+          transform: rotate(0);
+        }
+        20%,
+        60% {
+          transform: rotate(-25deg);
+        }
+        40%,
+        80% {
+          transform: rotate(10deg);
+        }
+      }
+      @media (max-width: 500px) {
+        .github-corner:hover .octo-arm {
+          animation: none;
+        }
+        .github-corner .octo-arm {
+          animation: octocat-wave 560ms ease-in-out;
+        }
+      }
+    </style>
+      <div id="top">
+        <!-- do not remove this div, it is closed by doxygen! -->
+        <div id="titlearea">
+          <table cellspacing="0" cellpadding="0">
+            <tbody>
+              <tr id="projectrow">
+                <td id="projectlogo"><img alt="Logo" src="banner.png" /></td>
+                <td id="projectalign">
+                  <div id="projectname">
+                    NUbots
+                  </div>
+                  <div id="projectbrief">NUbots Main Codebase</div>
+                </td>
+              </tr>
+              <!--BEGIN FULL_SIDEBAR-->
+              <tr>
+                <td colspan="2">        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <img id="MSearchSelect" src="search/mag_sel.svg"
+               onmouseover="return searchBox.OnSearchSelectShow()"
+               onmouseout="return searchBox.OnSearchSelectHide()"
+               alt=""/>
+          <input type="text" id="MSearchField" value="Search" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><img id="MSearchCloseImg" border="0" src="search/close.svg" alt=""/></a>
+          </span>
+        </div>
+</td>
+              </tr>
+              <!--END FULL_SIDEBAR-->
+            </tbody>
+          </table>
+        </div>
+        <!-- end header part -->
+      </div>
+    </div>
+  </body>
+</html>
+<!-- Generated by Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "search",false,'Search','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('',true,false,'search.php','Search');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('SystemLocalisation_8hpp_source.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">SystemLocalisation.hpp</div>  </div>
+</div><!--header-->
+<div class="contents">
+<div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * MIT License</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> * Copyright (c) 2026 NUbots</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * This file is part of the NUbots codebase.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * See https://github.com/NUbots/NUbots for further info.</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * Permission is hereby granted, free of charge, to any person obtaining a copy</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> * of this software and associated documentation files (the &quot;Software&quot;), to deal</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * in the Software without restriction, including without limitation the rights</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * copies of the Software, and to permit persons to whom the Software is</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * furnished to do so, subject to the following conditions:</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> * The above copyright notice and this permission notice shall be included in all</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> * copies or substantial portions of the Software.</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="comment"> * THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR</span></div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="comment"> * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,</span></div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="comment"> * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE</span></div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment"> * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER</span></div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="comment"> * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,</span></div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="comment"> * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE</span></div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment"> * SOFTWARE.</span></div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">/**</span></div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="comment"> * @file SystemLocalisation.hpp</span></div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="comment"> * @brief Defines the SystemLocalisation class for humanoid robot field localisation.</span></div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="preprocessor">#ifndef MODULE_LOCALISATION_SRIF_SYSTEMLOCALISATION_HPP</span></div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="preprocessor">#define MODULE_LOCALISATION_SRIF_SYSTEMLOCALISATION_HPP</span></div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="preprocessor">#include &lt;Eigen/Core&gt;</span></div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="preprocessor">#include &lt;Eigen/Geometry&gt;</span></div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="preprocessor">#include &lt;algorithm&gt;</span></div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="preprocessor">#include &lt;autodiff/forward/dual.hpp&gt;</span></div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="preprocessor">#include &lt;autodiff/forward/dual/eigen.hpp&gt;</span></div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="preprocessor">#include &lt;cassert&gt;</span></div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="preprocessor">#include &lt;cmath&gt;</span></div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="preprocessor">#include &lt;limits&gt;</span></div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="preprocessor">#include &lt;numeric&gt;</span></div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="preprocessor">#include &lt;vector&gt;</span></div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="preprocessor">#include &quot;srif/FieldSamples.hpp&quot;</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="preprocessor">#include &quot;utility/gaussian_filtering/Event.hpp&quot;</span></div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="preprocessor">#include &quot;utility/gaussian_filtering/gaussian/GaussianInfo.hpp&quot;</span></div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="preprocessor">#include &quot;utility/gaussian_filtering/measurement/Measurement.hpp&quot;</span></div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="preprocessor">#include &quot;utility/gaussian_filtering/system/SystemEstimator.hpp&quot;</span></div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="preprocessor">#include &quot;utility/math/euler.hpp&quot;</span></div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="preprocessor">#include &quot;utility/math/quaternion.hpp&quot;</span></div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="keyword">namespace </span>module::localisation::srif {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="comment">    /// @brief Isometry in any scalar type, for autodiff</span></div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;<span class="comment"></span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Scalar&gt;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    <span class="keyword">using</span> Isometry3 = Eigen::Transform&lt;Scalar, 3, Eigen::Isometry&gt;;</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    <span class="keyword">using</span> <a class="code" href="classutility_1_1gaussian__filtering_1_1Event.html">utility::gaussian_filtering::Event</a>;</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    <span class="keyword">using</span> <a class="code" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>;</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    <span class="keyword">using</span> <a class="code" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html">utility::gaussian_filtering::measurement::Measurement</a>;</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;    <span class="keyword">using</span> <a class="code" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html">utility::gaussian_filtering::system::SystemEstimator</a>;</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    <span class="keyword">using</span> utility::math::euler::mat_to_rpy_intrinsic;</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;    <span class="keyword">using</span> utility::math::euler::rpy_intrinsic_to_mat;</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    <span class="keyword">using</span> utility::math::quaternion::wxyz_kinematics;</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;    <span class="keyword">using</span> utility::math::quaternion::wxyz_to_mat;</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;    <span class="comment">/*</span></div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;<span class="comment">     * State contains the 6-DOF torso pose in the field frame {f}, its torso-fixed</span></div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;<span class="comment">     * velocity, the gyroscope bias, and a 2-DOF camera-mount attitude bias:</span></div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;<span class="comment">     *     [ rTFf    ] Torso position in field frame (3)</span></div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;<span class="comment">     *     [ q       ] Torso orientation quaternion (4), Rft = wxyz_to_mat(q)</span></div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;<span class="comment">     * x = [ vTt     ] Torso-fixed translational velocity (3)</span></div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;<span class="comment">     *     [ omegaTt ] Torso-fixed angular velocity (3)</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;<span class="comment">     *     [ bGyro   ] Gyroscope bias, torso frame (3)</span></div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;<span class="comment">     *     [ deltaC  ] Camera mount attitude bias (roll, pitch) about the camera axes (2)</span></div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;<span class="comment">     * Field frame {f}: origin at centre of field on the ground plane, z up,</span></div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;<span class="comment">     * consistent with the NUbots Hfw convention.</span></div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;<span class="comment">     * Pose is held in {f} and velocity in {t} (Fossen&#39;s eta, nu), so torso-fixed velocity</span></div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;<span class="comment">     * measurements have h(x) = identity. There is no known input: the gyroscope and odometry</span></div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;<span class="comment">     * are measurements of omegaTt and vTt.</span></div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;<span class="comment">     * Process model:</span></div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;<span class="comment">     *   d(rTFf)/dt = Rft*vTt,   dq/dt = 0.5*Xi(q)*omegaTt,</span></div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;<span class="comment">     *   d(vTt)/dt  = dw_v,      d(omegaTt)/dt = dw_omega,</span></div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;<span class="comment">     *   d(bGyro)/dt = dw_b,     d(deltaC)/dt  = dw_c</span></div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;<span class="comment">     * The camera bias models a constant error in the torso-to-camera chain, applied as</span></div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;<span class="comment">     * Hfc = Hft(x) * Htc * R(deltaC).</span></div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;<span class="comment">     */</span></div>
+<div class="line"><a name="l00098"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html">   98</a></span>&#160;    <span class="keyword">class </span><a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html">SystemLocalisation</a> : <span class="keyword">public</span> <a class="code" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html">SystemEstimator</a> {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;    <span class="keyword">public</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;<span class="comment">         * @brief Process noise parameters.</span></div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00103"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html">  103</a></span>&#160;        <span class="keyword">struct </span><a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html">Parameters</a> {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            <span class="comment">// Pose PSDs are a floor; growth comes from integrating the velocity states</span></div>
+<div class="line"><a name="l00105"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#abd111c85da57217645695e645e427947">  105</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#abd111c85da57217645695e645e427947">sigma_pos_xy</a> = 0.02;  <span class="comment">///&lt; Position process noise PSD, horizontal [m/sqrt(s)]</span></div>
+<div class="line"><a name="l00106"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#ae03572fd6920ad690d6122aa970e300f">  106</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#ae03572fd6920ad690d6122aa970e300f">sigma_pos_z</a>  = 0.01;  <span class="comment">///&lt; Position process noise PSD, vertical [m/sqrt(s)]</span></div>
+<div class="line"><a name="l00107"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a58419013afc3ce4370c3809675e41e13">  107</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a58419013afc3ce4370c3809675e41e13">sigma_att</a>    = 0.01;  <span class="comment">///&lt; Roll/pitch process noise PSD [rad/sqrt(s)]</span></div>
+<div class="line"><a name="l00108"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a2988d624249a32f3147c98b590c41edf">  108</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a2988d624249a32f3147c98b590c41edf">sigma_yaw</a>    = 0.01;  <span class="comment">///&lt; Yaw process noise PSD [rad/sqrt(s)]</span></div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160; </div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;            <span class="comment">// How fast the torso-fixed rates may change; the dominant process noise</span></div>
+<div class="line"><a name="l00111"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a773b6d56f2ab1e3604b8014dcb8d08f1">  111</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a773b6d56f2ab1e3604b8014dcb8d08f1">sigma_vel</a>       = 0.35;  <span class="comment">///&lt; Torso linear velocity process noise PSD [m/s/sqrt(s)]</span></div>
+<div class="line"><a name="l00112"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a34c61782701a6805ed4080d897c0aad3">  112</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a34c61782701a6805ed4080d897c0aad3">sigma_omega</a>     = 1.50;  <span class="comment">///&lt; Torso angular velocity process noise PSD [rad/s/sqrt(s)]</span></div>
+<div class="line"><a name="l00113"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a79ef3270edd098813d318c938952384f">  113</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a79ef3270edd098813d318c938952384f">sigma_gyro_bias</a> = 2e-4;  <span class="comment">///&lt; Gyroscope bias random walk PSD [rad/s/sqrt(s)]: thermal drift only</span></div>
+<div class="line"><a name="l00114"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a4b314a916afcd0a97dae150459c80187">  114</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a4b314a916afcd0a97dae150459c80187">sigma_cam_bias</a>  = 3e-4;  <span class="comment">///&lt; Camera mount bias process noise PSD [rad/sqrt(s)]</span></div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160; </div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;            <span class="comment">// PSDs while the robot is not upright</span></div>
+<div class="line"><a name="l00117"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a7fcc0535300f90b7a68ff3d6901427d5">  117</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a7fcc0535300f90b7a68ff3d6901427d5">sigma_vel_disturbed</a>    = 1.00;  <span class="comment">///&lt; Torso linear velocity PSD while not upright [m/s/sqrt(s)]</span></div>
+<div class="line"><a name="l00118"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#af6929b89a3c580643cd2524e79384c78">  118</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#af6929b89a3c580643cd2524e79384c78">sigma_omega_disturbed</a>  = 3.00;  <span class="comment">///&lt; Torso angular velocity PSD while not upright [rad/s/sqrt(s)]</span></div>
+<div class="line"><a name="l00119"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a342f70574c7ff663ff9aac16df60f2f6">  119</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a342f70574c7ff663ff9aac16df60f2f6">sigma_pos_xy_disturbed</a> = 0.20;  <span class="comment">///&lt; Horizontal position PSD while not upright [m/sqrt(s)]</span></div>
+<div class="line"><a name="l00120"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a4b9ff083a2b6393dc2944ab155c80d24">  120</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a4b9ff083a2b6393dc2944ab155c80d24">sigma_pos_z_disturbed</a>  = 0.20;  <span class="comment">///&lt; Vertical position PSD while not upright [m/sqrt(s)]</span></div>
+<div class="line"><a name="l00121"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a2d81fd3e54fd7caa9672f245579a59c1">  121</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a2d81fd3e54fd7caa9672f245579a59c1">sigma_att_disturbed</a>    = 0.20;  <span class="comment">///&lt; Roll/pitch PSD while not upright [rad/sqrt(s)]</span></div>
+<div class="line"><a name="l00122"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a5b29ac71e1980781094c1f3bf4209566">  122</a></span>&#160;            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a5b29ac71e1980781094c1f3bf4209566">sigma_yaw_disturbed</a>    = 0.20;  <span class="comment">///&lt; Yaw PSD while not upright [rad/sqrt(s)]</span><span class="comment"></span></div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;<span class="comment">            /// How long into a non-upright episode the PSDs above apply [s]. Bounds the</span></div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;<span class="comment">            /// PSDs only; odometry stays suppressed for the whole episode, see set_posture().</span></div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;<span class="comment"></span>            <span class="keywordtype">double</span> disturbed_window = 2.0;</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        };</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160; </div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        <span class="comment">// State layout (nx = 18):</span></div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        <span class="comment">//   0..2    rTFf         torso position in {f} [m]</span></div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        <span class="comment">//   3..6    q            attitude quaternion (w, x, y, z), Rft = wxyz_to_mat(q)</span></div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        <span class="comment">//   7..9    vTt          torso-fixed linear velocity [m/s]</span></div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;        <span class="comment">//   10..12  omegaTt      torso-fixed angular velocity [rad/s]</span></div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;        <span class="comment">//   13..15  bGyro        gyroscope bias in {t} [rad/s]</span></div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        <span class="comment">//   16..17  camera mount bias (roll, pitch) [rad]</span></div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;        <span class="comment">//</span></div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;        <span class="comment">// A quaternion stays valid through a topple, where Euler angles are singular.</span></div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        <span class="comment">// wxyz_to_mat normalises, so only MeasurementQuaternionNorm informs |q|. No index is the</span></div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        <span class="comment">// heading; use heading() and attitude_tangent().</span></div>
+<div class="line"><a name="l00139"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aba6e2ad1fb14adc1095ef2b4ca9cbd5b">  139</a></span>&#160;        <span class="keyword">static</span> constexpr Eigen::Index <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aba6e2ad1fb14adc1095ef2b4ca9cbd5b">nx</a> = 18;  <span class="comment">///&lt; State dimension</span></div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160; </div>
+<div class="line"><a name="l00141"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a829e673f1e2ce9c75c264e2ca4ad1a4f">  141</a></span>&#160;        <span class="keyword">static</span> constexpr Eigen::Index <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a829e673f1e2ce9c75c264e2ca4ad1a4f">i_pos</a>       = 0;   <span class="comment">///&lt; First position index</span></div>
+<div class="line"><a name="l00142"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af267fbab83cbeab413e86345e03b08e0">  142</a></span>&#160;        <span class="keyword">static</span> constexpr Eigen::Index <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af267fbab83cbeab413e86345e03b08e0">i_quat</a>      = 3;   <span class="comment">///&lt; First quaternion index</span></div>
+<div class="line"><a name="l00143"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#acc7e556d56036dcad1f827821de48cd9">  143</a></span>&#160;        <span class="keyword">static</span> constexpr Eigen::Index <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#acc7e556d56036dcad1f827821de48cd9">i_vel</a>       = 7;   <span class="comment">///&lt; First torso linear velocity index</span></div>
+<div class="line"><a name="l00144"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af17ab330408198b8073748ea7e87d08a">  144</a></span>&#160;        <span class="keyword">static</span> constexpr Eigen::Index <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af17ab330408198b8073748ea7e87d08a">i_omega</a>     = 10;  <span class="comment">///&lt; First torso angular velocity index</span></div>
+<div class="line"><a name="l00145"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aa9aa890ad9c04c624bac575f840a4b37">  145</a></span>&#160;        <span class="keyword">static</span> constexpr Eigen::Index <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aa9aa890ad9c04c624bac575f840a4b37">i_gyro_bias</a> = 13;  <span class="comment">///&lt; First gyroscope bias index</span></div>
+<div class="line"><a name="l00146"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a050d7d4d3e74371ea38732e291b26cd2">  146</a></span>&#160;        <span class="keyword">static</span> constexpr Eigen::Index <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a050d7d4d3e74371ea38732e291b26cd2">i_bias</a>      = 16;  <span class="comment">///&lt; First camera-bias index</span></div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160; </div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;        <span class="keyword">explicit</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html">SystemLocalisation</a>(<span class="keyword">const</span> <a class="code" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo&lt;double&gt;</a>&amp; <a class="code" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html#a44e8f4ec8d54347c47392e28f819670f">density</a>);</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        [[nodiscard]] <span class="keyword">virtual</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html">SystemLocalisation</a>* clone() <span class="keyword">const</span>;</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160; </div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        <span class="keywordtype">void</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a5172558d10bf90ea21219671841f0fd2">predict</a>(<span class="keywordtype">double</span> time) <span class="keyword">override</span>;</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;        Eigen::VectorXd <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aa8346352fd957635f19050d8c3f92114">dynamics</a>(<span class="keywordtype">double</span> t,</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;                                 <span class="keyword">const</span> Eigen::VectorXd&amp; x,</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;                                 <span class="keyword">const</span> Eigen::VectorXd&amp; u,</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;                                 Eigen::MatrixXd&amp; J) <span class="keyword">const override</span>;</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;        [[nodiscard]] Eigen::VectorXd <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a9e874ab04311464c5706fbb755db4586">input</a>(<span class="keywordtype">double</span> t, <span class="keyword">const</span> Eigen::VectorXd&amp; x) <span class="keyword">const override</span>;</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;        [[nodiscard]] <a class="code" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo&lt;double&gt;</a> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a9c458e2f81e9af1f28c6dd7bcddca0e0">process_noise_density</a>(<span class="keywordtype">double</span> dt) <span class="keyword">const override</span>;</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;        [[nodiscard]] std::vector&lt;Eigen::Index&gt; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a21bf3499b9df8911be1966bb27fc3eba">process_noise_index</a>() <span class="keyword">const override</span>;</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;<span class="comment">         * @brief Torso pose in field frame from a state vector.</span></div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;<span class="comment">         * @param x State vector (nx)</span></div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;<span class="comment">         * @return Hft with rotation Rft and translation rTFf</span></div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Scalar&gt;</div>
+<div class="line"><a name="l00166"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#abf970441008b2fd8b36e6dfa79371317">  166</a></span>&#160;        <span class="keyword">static</span> Isometry3&lt;Scalar&gt; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#abf970441008b2fd8b36e6dfa79371317">field_pose</a>(<span class="keyword">const</span> Eigen::VectorX&lt;Scalar&gt;&amp; x) {</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;            Isometry3&lt;Scalar&gt; Hft = Isometry3&lt;Scalar&gt;::Identity();</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;            Hft.linear()          = wxyz_to_mat(Eigen::Vector4&lt;Scalar&gt;(x.template segment&lt;4&gt;(<a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af267fbab83cbeab413e86345e03b08e0">i_quat</a>)));</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;            Hft.translation()     = x.template segment&lt;3&gt;(<a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a829e673f1e2ce9c75c264e2ca4ad1a4f">i_pos</a>);</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;            <span class="keywordflow">return</span> Hft;</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        }</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;<span class="comment">         * @brief Camera-mount attitude bias correction from a state vector.</span></div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;<span class="comment">         * @param x State vector (nx)</span></div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;<span class="comment">         * @return Rotation applied on the camera side of the extrinsic: R(deltaC)</span></div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Scalar&gt;</div>
+<div class="line"><a name="l00179"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ac961b9ab579cb33b44b7f5d41700b022">  179</a></span>&#160;        <span class="keyword">static</span> Eigen::Matrix3&lt;Scalar&gt; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ac961b9ab579cb33b44b7f5d41700b022">camera_bias_rotation</a>(<span class="keyword">const</span> Eigen::VectorX&lt;Scalar&gt;&amp; x) {</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;            Eigen::Vector3&lt;Scalar&gt; rpy;</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;            rpy &lt;&lt; x(i_bias), x(i_bias + 1), static_cast&lt;Scalar&gt;(0);</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;            <span class="keywordflow">return</span> rpy_intrinsic_to_mat(rpy);</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;        }</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;<span class="comment">         * @brief Roll, pitch and yaw of the estimated attitude, for reporting.</span></div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;<span class="comment">         * Always read heading through this: no state element is the yaw.</span></div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;<span class="comment">         * @param x State vector (nx)</span></div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;<span class="comment">         * @return [roll, pitch, yaw] in radians</span></div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00193"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a7d82a01b9dc3bb0b251ba8b4e7a6b403">  193</a></span>&#160;        <span class="keyword">static</span> Eigen::Vector3d <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a7d82a01b9dc3bb0b251ba8b4e7a6b403">attitude_rpy</a>(<span class="keyword">const</span> Eigen::VectorXd&amp; x) {</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;            <span class="keywordflow">return</span> mat_to_rpy_intrinsic(wxyz_to_mat(Eigen::Vector4d(x.segment&lt;4&gt;(<a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af267fbab83cbeab413e86345e03b08e0">i_quat</a>))));</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;        }</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;<span class="comment">        /// @brief Heading (yaw) of the estimated attitude [rad].</span></div>
+<div class="line"><a name="l00198"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af9cd98e0a36971769c3a94d957a9ceeb">  198</a></span>&#160;<span class="comment"></span>        <span class="keyword">static</span> <span class="keywordtype">double</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af9cd98e0a36971769c3a94d957a9ceeb">heading</a>(<span class="keyword">const</span> Eigen::VectorXd&amp; x) {</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a7d82a01b9dc3bb0b251ba8b4e7a6b403">attitude_rpy</a>(x)(2);</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;        }</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;<span class="comment">         * @brief Jacobian of a torso-frame rotation vector w.r.t. the quaternion states.</span></div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;<span class="comment">         * A small torso rotation dtheta perturbs the quaternion by dq = 0.5*Xi(q)*dtheta,</span></div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160;<span class="comment">         * so this 4x3 matrix maps 3-DOF attitude quantities (process noise, yaw</span></div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;<span class="comment">         * variance, an inflation) into the four components; its pseudo-inverse maps back.</span></div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;<span class="comment">         * @param x State vector (nx)</span></div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;<span class="comment">         * @return 4x3 matrix dq/dtheta at the state&#39;s attitude</span></div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00212"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aa8b53747a272fc12d596c4e36de7b1fb">  212</a></span>&#160;        <span class="keyword">static</span> Eigen::Matrix&lt;double, 4, 3&gt; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aa8b53747a272fc12d596c4e36de7b1fb">attitude_tangent</a>(<span class="keyword">const</span> Eigen::VectorXd&amp; x) {</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;            Eigen::Vector4d q = x.segment&lt;4&gt;(<a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af267fbab83cbeab413e86345e03b08e0">i_quat</a>);</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;            q.normalize();</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;            <span class="keywordflow">return</span> 0.5 * wxyz_kinematics(q);</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;        }</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;<span class="comment">         * @brief Jacobian mapping a field-frame rotation vector to the quaternion states.</span></div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160;<span class="comment">         * dq = 0.5*Xi(q)*Rft^T*dtheta_f, for uncertainties stated about a field axis,</span></div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;<span class="comment">         * chiefly yaw about field z.</span></div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;<span class="comment">         * @param x State vector (nx)</span></div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;<span class="comment">         * @return 4x3 matrix dq/dtheta_f at the state&#39;s attitude</span></div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00227"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a81fef3f98d4a846a15dca3b4806ef561">  227</a></span>&#160;        <span class="keyword">static</span> Eigen::Matrix&lt;double, 4, 3&gt; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a81fef3f98d4a846a15dca3b4806ef561">attitude_tangent_field</a>(<span class="keyword">const</span> Eigen::VectorXd&amp; x) {</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;            <span class="keyword">const</span> Eigen::Matrix3d Rft = wxyz_to_mat(Eigen::Vector4d(x.segment&lt;4&gt;(<a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af267fbab83cbeab413e86345e03b08e0">i_quat</a>)));</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aa8b53747a272fc12d596c4e36de7b1fb">attitude_tangent</a>(x) * Rft.transpose();</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;        }</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;<span class="comment">         * @brief Attitude covariance as a 3x3 in the field-frame tangent [rad^2].</span></div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;<span class="comment">         * Maps the quaternion block of P back to three degrees of freedom on the field</span></div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;<span class="comment">         * axes. Element (2, 2) is the yaw variance.</span></div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160;<span class="comment">         * @param x State mean (nx)</span></div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160;<span class="comment">         * @param P State covariance (nx by nx)</span></div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;<span class="comment">         * @return Field-tangent attitude covariance (roll, pitch, yaw)</span></div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00242"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a3029dc98e0bd77749af04595dfc200fa">  242</a></span>&#160;        <span class="keyword">static</span> Eigen::Matrix3d <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a3029dc98e0bd77749af04595dfc200fa">attitude_covariance</a>(<span class="keyword">const</span> Eigen::VectorXd&amp; x, <span class="keyword">const</span> Eigen::MatrixXd&amp; P) {</div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;            <span class="keyword">const</span> Eigen::Matrix&lt;double, 3, 4&gt; G = <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ada58ab74f4262316b49c107660b2ba26">attitude_jacobian</a>(x);</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160;            <span class="keywordflow">return</span> G * P.block&lt;4, 4&gt;(<a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af267fbab83cbeab413e86345e03b08e0">i_quat</a>, <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af267fbab83cbeab413e86345e03b08e0">i_quat</a>) * G.transpose();</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;        }</div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160;<span class="comment">         * @brief Left inverse of attitude_tangent_field: field rotation vector per unit dq.</span></div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;<span class="comment">         * Row 2 maps a quaternion perturbation to a heading change, so any position-yaw</span></div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160;<span class="comment">         * cross-covariance goes through it.</span></div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160;<span class="comment">         * @param x State vector (nx)</span></div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160;<span class="comment">         * @return 3x4 matrix dtheta_f/dq at the state&#39;s attitude</span></div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00256"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ada58ab74f4262316b49c107660b2ba26">  256</a></span>&#160;        <span class="keyword">static</span> Eigen::Matrix&lt;double, 3, 4&gt; <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ada58ab74f4262316b49c107660b2ba26">attitude_jacobian</a>(<span class="keyword">const</span> Eigen::VectorXd&amp; x) {</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160;            <span class="comment">// Left inverse is dtheta = 2*Xi^T*dq. That is 2*Xi^T, NOT</span></div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;            <span class="comment">// 2*attitude_tangent^T, which already carries the 0.5.</span></div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160;            Eigen::Vector4d q = x.segment&lt;4&gt;(<a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af267fbab83cbeab413e86345e03b08e0">i_quat</a>);</div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160;            q.normalize();</div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160;            <span class="keywordflow">return</span> wxyz_to_mat(q) * (2.0 * wxyz_kinematics(q).transpose());</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;        }</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;<span class="comment">        /// @brief Variance of the field-frame yaw implied by the attitude covariance.</span></div>
+<div class="line"><a name="l00265"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#adcf5fabdb75806c4146640bd23869945">  265</a></span>&#160;<span class="comment"></span>        <span class="keyword">static</span> <span class="keywordtype">double</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#adcf5fabdb75806c4146640bd23869945">yaw_variance</a>(<span class="keyword">const</span> Eigen::VectorXd&amp; x, <span class="keyword">const</span> Eigen::MatrixXd&amp; P) {</div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a3029dc98e0bd77749af04595dfc200fa">attitude_covariance</a>(x, P)(2, 2);</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160;        }</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160;<span class="comment">        /// @brief Per-axis attitude std devs in the field tangent (roll, pitch, yaw) [rad].</span></div>
+<div class="line"><a name="l00270"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a0c54d151e915f264b3b49781e0dc07f4">  270</a></span>&#160;<span class="comment"></span>        <span class="keyword">static</span> Eigen::Vector3d <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a0c54d151e915f264b3b49781e0dc07f4">attitude_std</a>(<span class="keyword">const</span> Eigen::VectorXd&amp; x, <span class="keyword">const</span> Eigen::MatrixXd&amp; P) {</div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a3029dc98e0bd77749af04595dfc200fa">attitude_covariance</a>(x, P).diagonal().cwiseMax(0.0).cwiseSqrt();</div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;        }</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160;<span class="comment">        /// @brief Torso-fixed linear velocity of a state [m/s].</span></div>
+<div class="line"><a name="l00275"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ac2a6efb1fdabef5520130787e5f8dedf">  275</a></span>&#160;<span class="comment"></span>        <span class="keyword">static</span> Eigen::Vector3d <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ac2a6efb1fdabef5520130787e5f8dedf">body_velocity</a>(<span class="keyword">const</span> Eigen::VectorXd&amp; x) {</div>
+<div class="line"><a name="l00276"></a><span class="lineno">  276</span>&#160;            <span class="keywordflow">return</span> x.segment&lt;3&gt;(<a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#acc7e556d56036dcad1f827821de48cd9">i_vel</a>);</div>
+<div class="line"><a name="l00277"></a><span class="lineno">  277</span>&#160;        }</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160;<span class="comment">        /// @brief Torso-fixed angular velocity of a state [rad/s].</span></div>
+<div class="line"><a name="l00280"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a4d4de2041f441c44ce8af2d29958329e">  280</a></span>&#160;<span class="comment"></span>        <span class="keyword">static</span> Eigen::Vector3d <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a4d4de2041f441c44ce8af2d29958329e">body_rate</a>(<span class="keyword">const</span> Eigen::VectorXd&amp; x) {</div>
+<div class="line"><a name="l00281"></a><span class="lineno">  281</span>&#160;            <span class="keywordflow">return</span> x.segment&lt;3&gt;(<a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af17ab330408198b8073748ea7e87d08a">i_omega</a>);</div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160;        }</div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160;<span class="comment">        /// @brief Estimated gyroscope bias of a state [rad/s].</span></div>
+<div class="line"><a name="l00285"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ae3dcc713c1ab6fa88f1fa82176e9c5f3">  285</a></span>&#160;<span class="comment"></span>        <span class="keyword">static</span> Eigen::Vector3d <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ae3dcc713c1ab6fa88f1fa82176e9c5f3">gyro_bias</a>(<span class="keyword">const</span> Eigen::VectorXd&amp; x) {</div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;            <span class="keywordflow">return</span> x.segment&lt;3&gt;(<a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aa9aa890ad9c04c624bac575f840a4b37">i_gyro_bias</a>);</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160;        }</div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00290"></a><span class="lineno">  290</span>&#160;<span class="comment">         * @brief Reset the state density and system clock (initialisation / relocalisation).</span></div>
+<div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160;<span class="comment">         * @param density New state density</span></div>
+<div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160;<span class="comment">         * @param time New system time [s]</span></div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00295"></a><span class="lineno">  295</span>&#160;        <span class="keywordtype">void</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a486f8cee3effd3b720a67c642d16bb6a">reset_to</a>(<span class="keyword">const</span> <a class="code" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo&lt;double&gt;</a>&amp; <a class="code" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html#a44e8f4ec8d54347c47392e28f819670f">density</a>, <span class="keywordtype">double</span> time);</div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00297"></a><span class="lineno">  297</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160;<span class="comment">         * @brief Declare the robot&#39;s posture for this step.</span></div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;<span class="comment">         * While not upright the process noise uses the `*_disturbed` PSDs for the first</span></div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160;<span class="comment">         * params.disturbed_window seconds. Odometry suppression is the caller&#39;s job. Set</span></div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;<span class="comment">         * every frame.</span></div>
+<div class="line"><a name="l00303"></a><span class="lineno">  303</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160;<span class="comment">         * @param upright True when the robot is upright</span></div>
+<div class="line"><a name="l00305"></a><span class="lineno">  305</span>&#160;<span class="comment">         * @param disturbed_for Seconds since the current non-upright episode began (ignored</span></div>
+<div class="line"><a name="l00306"></a><span class="lineno">  306</span>&#160;<span class="comment">         *                     when upright; 0 means &quot;just started&quot;, i.e. fully disturbed)</span></div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00308"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af409f4261f75b3589d9b74bec81acd0d">  308</a></span>&#160;        <span class="keywordtype">void</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af409f4261f75b3589d9b74bec81acd0d">set_posture</a>(<span class="keywordtype">bool</span> upright, <span class="keywordtype">double</span> disturbed_for = 0.0) {</div>
+<div class="line"><a name="l00309"></a><span class="lineno">  309</span>&#160;            <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a4f99f99cd64fed97382af40debbd1473">diffusing_</a> = !upright &amp;&amp; !(disturbed_for &gt;= params.disturbed_window);</div>
+<div class="line"><a name="l00310"></a><span class="lineno">  310</span>&#160;        }</div>
+<div class="line"><a name="l00311"></a><span class="lineno">  311</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00312"></a><span class="lineno">  312</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00313"></a><span class="lineno">  313</span>&#160;<span class="comment">         * @brief Project the attitude mean back onto the unit sphere (and w &gt;= 0).</span></div>
+<div class="line"><a name="l00314"></a><span class="lineno">  314</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00315"></a><span class="lineno">  315</span>&#160;<span class="comment">         * Called after every predict and every measurement update; the soft prior from</span></div>
+<div class="line"><a name="l00316"></a><span class="lineno">  316</span>&#160;<span class="comment">         * MeasurementQuaternionNorm is not enough on its own to hold |q| = 1.</span></div>
+<div class="line"><a name="l00317"></a><span class="lineno">  317</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00318"></a><span class="lineno">  318</span>&#160;        <span class="keywordtype">void</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a32be0decc0b7154dc7f13db8740c1f10">normalise_quaternion</a>();</div>
+<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00320"></a><span class="lineno">  320</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160;<span class="comment">         * @brief 180 deg field rotation as a linear map on the quaternion components.</span></div>
+<div class="line"><a name="l00322"></a><span class="lineno">  322</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00323"></a><span class="lineno">  323</span>&#160;<span class="comment">         * qz(pi) (x) q for qz(pi) = (0, 0, 0, 1) sends (w, x, y, z) to (-z, -y, x, w).</span></div>
+<div class="line"><a name="l00324"></a><span class="lineno">  324</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00325"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aedfff9c44412726a66514a0527425cf9">  325</a></span>&#160;        <span class="keyword">static</span> Eigen::Matrix4d <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aedfff9c44412726a66514a0527425cf9">mirror_quat_map</a>() {</div>
+<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;            Eigen::Matrix4d M = Eigen::Matrix4d::Zero();</div>
+<div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;            M(0, 3)           = -1.0;</div>
+<div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;            M(1, 2)           = -1.0;</div>
+<div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160;            M(2, 1)           = 1.0;</div>
+<div class="line"><a name="l00330"></a><span class="lineno">  330</span>&#160;            M(3, 0)           = 1.0;</div>
+<div class="line"><a name="l00331"></a><span class="lineno">  331</span>&#160;            <span class="keywordflow">return</span> M;</div>
+<div class="line"><a name="l00332"></a><span class="lineno">  332</span>&#160;        }</div>
+<div class="line"><a name="l00333"></a><span class="lineno">  333</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00334"></a><span class="lineno">  334</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00335"></a><span class="lineno">  335</span>&#160;<span class="comment">         * @brief Per-component process-noise std devs for the quaternion block.</span></div>
+<div class="line"><a name="l00336"></a><span class="lineno">  336</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00337"></a><span class="lineno">  337</span>&#160;<span class="comment">         * The PSDs are specified in the 3-DOF torso tangent, where a tangent std of s</span></div>
+<div class="line"><a name="l00338"></a><span class="lineno">  338</span>&#160;<span class="comment">         * becomes a component std of s/2. The fourth (radial) component takes the same</span></div>
+<div class="line"><a name="l00339"></a><span class="lineno">  339</span>&#160;<span class="comment">         * magnitude, leaving MeasurementQuaternionNorm room to work.</span></div>
+<div class="line"><a name="l00340"></a><span class="lineno">  340</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00341"></a><span class="lineno">  341</span>&#160;<span class="comment">         * @param sigma_att Roll/pitch process noise PSD [rad/sqrt(s)]</span></div>
+<div class="line"><a name="l00342"></a><span class="lineno">  342</span>&#160;<span class="comment">         * @param sigma_yaw Yaw process noise PSD [rad/sqrt(s)]</span></div>
+<div class="line"><a name="l00343"></a><span class="lineno">  343</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00344"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a5c735843d898b70534c5c518c1f2eae1">  344</a></span>&#160;        <span class="keyword">static</span> Eigen::Vector4d <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a5c735843d898b70534c5c518c1f2eae1">quaternion_sigma</a>(<span class="keywordtype">double</span> sigma_att, <span class="keywordtype">double</span> sigma_yaw) {</div>
+<div class="line"><a name="l00345"></a><span class="lineno">  345</span>&#160;            <span class="keyword">const</span> <span class="keywordtype">double</span> s = 0.5 * std::max(sigma_att, sigma_yaw);</div>
+<div class="line"><a name="l00346"></a><span class="lineno">  346</span>&#160;            <span class="keywordflow">return</span> Eigen::Vector4d::Constant(s);</div>
+<div class="line"><a name="l00347"></a><span class="lineno">  347</span>&#160;        }</div>
+<div class="line"><a name="l00348"></a><span class="lineno">  348</span>&#160; </div>
+<div class="line"><a name="l00349"></a><span class="lineno">  349</span>&#160;        Parameters params;</div>
+<div class="line"><a name="l00350"></a><span class="lineno">  350</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00351"></a><span class="lineno">  351</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00352"></a><span class="lineno">  352</span>&#160;<span class="comment">         * @brief Process an event and project the attitude back onto the unit sphere.</span></div>
+<div class="line"><a name="l00353"></a><span class="lineno">  353</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00354"></a><span class="lineno">  354</span>&#160;<span class="comment">         * @param event The event to apply (typically a Measurement)</span></div>
+<div class="line"><a name="l00355"></a><span class="lineno">  355</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00356"></a><span class="lineno">  356</span>&#160;        <span class="keywordtype">void</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a37800446428b825113fa67c5ad0a9dd7">process</a>(<a class="code" href="classutility_1_1gaussian__filtering_1_1Event.html">Event</a>&amp; event);</div>
+<div class="line"><a name="l00357"></a><span class="lineno">  357</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00358"></a><span class="lineno">  358</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00359"></a><span class="lineno">  359</span>&#160;<span class="comment">         * @brief The 180 deg field-symmetry mirror of a state vector.</span></div>
+<div class="line"><a name="l00360"></a><span class="lineno">  360</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00361"></a><span class="lineno">  361</span>&#160;<span class="comment">         * Rotates the pose by pi about the field-centre z axis:</span></div>
+<div class="line"><a name="l00362"></a><span class="lineno">  362</span>&#160;<span class="comment">         *   (x, y) -&gt; (-x, -y),  q -&gt; mirror_quat_map()*q,  z/cam-bias unchanged.</span></div>
+<div class="line"><a name="l00363"></a><span class="lineno">  363</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00364"></a><span class="lineno">  364</span>&#160;        <span class="keyword">static</span> Eigen::VectorXd <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ae11185b1482de5b92f13c83414adb81d">mirror_state</a>(<span class="keyword">const</span> Eigen::VectorXd&amp; x);</div>
+<div class="line"><a name="l00365"></a><span class="lineno">  365</span>&#160; </div>
+<div class="line"><a name="l00366"></a><span class="lineno">  366</span>&#160;    <span class="keyword">protected</span>:</div>
+<div class="line"><a name="l00367"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a4f99f99cd64fed97382af40debbd1473">  367</a></span>&#160;        <span class="keywordtype">bool</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a4f99f99cd64fed97382af40debbd1473">diffusing_</a> = <span class="keyword">false</span>;  <span class="comment">///&lt; Elevated fall PSDs in force (bounded window, see set_posture)</span></div>
+<div class="line"><a name="l00368"></a><span class="lineno">  368</span>&#160;    };</div>
+<div class="line"><a name="l00369"></a><span class="lineno">  369</span>&#160; </div>
+<div class="line"><a name="l00370"></a><span class="lineno">  370</span>&#160;}  <span class="comment">// namespace module::localisation::srif</span></div>
+<div class="line"><a name="l00371"></a><span class="lineno">  371</span>&#160; </div>
+<div class="line"><a name="l00372"></a><span class="lineno">  372</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// MODULE_LOCALISATION_SRIF_SYSTEMLOCALISATION_HPP</span></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html">module::localisation::srif::SystemLocalisation</a></div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:98</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a050d7d4d3e74371ea38732e291b26cd2"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a050d7d4d3e74371ea38732e291b26cd2">module::localisation::srif::SystemLocalisation::i_bias</a></div><div class="ttdeci">static constexpr Eigen::Index i_bias</div><div class="ttdoc">First camera-bias index.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:146</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a0c54d151e915f264b3b49781e0dc07f4"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a0c54d151e915f264b3b49781e0dc07f4">module::localisation::srif::SystemLocalisation::attitude_std</a></div><div class="ttdeci">static Eigen::Vector3d attitude_std(const Eigen::VectorXd &amp;x, const Eigen::MatrixXd &amp;P)</div><div class="ttdoc">Per-axis attitude std devs in the field tangent (roll, pitch, yaw) [rad].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:270</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a21bf3499b9df8911be1966bb27fc3eba"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a21bf3499b9df8911be1966bb27fc3eba">module::localisation::srif::SystemLocalisation::process_noise_index</a></div><div class="ttdeci">std::vector&lt; Eigen::Index &gt; process_noise_index() const override</div><div class="ttdoc">Get the indices of state variables affected by process noise.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.cpp:118</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a3029dc98e0bd77749af04595dfc200fa"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a3029dc98e0bd77749af04595dfc200fa">module::localisation::srif::SystemLocalisation::attitude_covariance</a></div><div class="ttdeci">static Eigen::Matrix3d attitude_covariance(const Eigen::VectorXd &amp;x, const Eigen::MatrixXd &amp;P)</div><div class="ttdoc">Attitude covariance as a 3x3 in the field-frame tangent [rad^2].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:242</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a32be0decc0b7154dc7f13db8740c1f10"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a32be0decc0b7154dc7f13db8740c1f10">module::localisation::srif::SystemLocalisation::normalise_quaternion</a></div><div class="ttdeci">void normalise_quaternion()</div><div class="ttdoc">Project the attitude mean back onto the unit sphere (and w &gt;= 0).</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.cpp:153</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a37800446428b825113fa67c5ad0a9dd7"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a37800446428b825113fa67c5ad0a9dd7">module::localisation::srif::SystemLocalisation::process</a></div><div class="ttdeci">void process(Event &amp;event)</div><div class="ttdoc">Process an event and project the attitude back onto the unit sphere.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.cpp:160</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a486f8cee3effd3b720a67c642d16bb6a"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a486f8cee3effd3b720a67c642d16bb6a">module::localisation::srif::SystemLocalisation::reset_to</a></div><div class="ttdeci">void reset_to(const GaussianInfo&lt; double &gt; &amp;density, double time)</div><div class="ttdoc">Reset the state density and system clock (initialisation / relocalisation).</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.cpp:126</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a4d4de2041f441c44ce8af2d29958329e"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a4d4de2041f441c44ce8af2d29958329e">module::localisation::srif::SystemLocalisation::body_rate</a></div><div class="ttdeci">static Eigen::Vector3d body_rate(const Eigen::VectorXd &amp;x)</div><div class="ttdoc">Torso-fixed angular velocity of a state [rad/s].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:280</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a4f99f99cd64fed97382af40debbd1473"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a4f99f99cd64fed97382af40debbd1473">module::localisation::srif::SystemLocalisation::diffusing_</a></div><div class="ttdeci">bool diffusing_</div><div class="ttdoc">Elevated fall PSDs in force (bounded window, see set_posture)</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:367</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a5172558d10bf90ea21219671841f0fd2"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a5172558d10bf90ea21219671841f0fd2">module::localisation::srif::SystemLocalisation::predict</a></div><div class="ttdeci">void predict(double time) override</div><div class="ttdoc">Predict the system state at a given time.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.cpp:147</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a5c735843d898b70534c5c518c1f2eae1"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a5c735843d898b70534c5c518c1f2eae1">module::localisation::srif::SystemLocalisation::quaternion_sigma</a></div><div class="ttdeci">static Eigen::Vector4d quaternion_sigma(double sigma_att, double sigma_yaw)</div><div class="ttdoc">Per-component process-noise std devs for the quaternion block.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:344</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a7d82a01b9dc3bb0b251ba8b4e7a6b403"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a7d82a01b9dc3bb0b251ba8b4e7a6b403">module::localisation::srif::SystemLocalisation::attitude_rpy</a></div><div class="ttdeci">static Eigen::Vector3d attitude_rpy(const Eigen::VectorXd &amp;x)</div><div class="ttdoc">Roll, pitch and yaw of the estimated attitude, for reporting.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:193</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a81fef3f98d4a846a15dca3b4806ef561"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a81fef3f98d4a846a15dca3b4806ef561">module::localisation::srif::SystemLocalisation::attitude_tangent_field</a></div><div class="ttdeci">static Eigen::Matrix&lt; double, 4, 3 &gt; attitude_tangent_field(const Eigen::VectorXd &amp;x)</div><div class="ttdoc">Jacobian mapping a field-frame rotation vector to the quaternion states.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:227</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a829e673f1e2ce9c75c264e2ca4ad1a4f"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a829e673f1e2ce9c75c264e2ca4ad1a4f">module::localisation::srif::SystemLocalisation::i_pos</a></div><div class="ttdeci">static constexpr Eigen::Index i_pos</div><div class="ttdoc">First position index.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:141</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a9c458e2f81e9af1f28c6dd7bcddca0e0"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a9c458e2f81e9af1f28c6dd7bcddca0e0">module::localisation::srif::SystemLocalisation::process_noise_density</a></div><div class="ttdeci">GaussianInfo&lt; double &gt; process_noise_density(double dt) const override</div><div class="ttdoc">Compute the process noise density.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.cpp:95</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_a9e874ab04311464c5706fbb755db4586"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a9e874ab04311464c5706fbb755db4586">module::localisation::srif::SystemLocalisation::input</a></div><div class="ttdeci">Eigen::VectorXd input(double t, const Eigen::VectorXd &amp;x) const override</div><div class="ttdoc">Compute the system input.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.cpp:90</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_aa8346352fd957635f19050d8c3f92114"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aa8346352fd957635f19050d8c3f92114">module::localisation::srif::SystemLocalisation::dynamics</a></div><div class="ttdeci">Eigen::VectorXd dynamics(double t, const Eigen::VectorXd &amp;x, const Eigen::VectorXd &amp;u, Eigen::MatrixXd &amp;J) const override</div><div class="ttdoc">Compute the system dynamics and its Jacobian.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.cpp:66</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_aa8b53747a272fc12d596c4e36de7b1fb"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aa8b53747a272fc12d596c4e36de7b1fb">module::localisation::srif::SystemLocalisation::attitude_tangent</a></div><div class="ttdeci">static Eigen::Matrix&lt; double, 4, 3 &gt; attitude_tangent(const Eigen::VectorXd &amp;x)</div><div class="ttdoc">Jacobian of a torso-frame rotation vector w.r.t.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:212</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_aa9aa890ad9c04c624bac575f840a4b37"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aa9aa890ad9c04c624bac575f840a4b37">module::localisation::srif::SystemLocalisation::i_gyro_bias</a></div><div class="ttdeci">static constexpr Eigen::Index i_gyro_bias</div><div class="ttdoc">First gyroscope bias index.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:145</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_aba6e2ad1fb14adc1095ef2b4ca9cbd5b"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aba6e2ad1fb14adc1095ef2b4ca9cbd5b">module::localisation::srif::SystemLocalisation::nx</a></div><div class="ttdeci">static constexpr Eigen::Index nx</div><div class="ttdoc">State dimension.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:139</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_abf970441008b2fd8b36e6dfa79371317"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#abf970441008b2fd8b36e6dfa79371317">module::localisation::srif::SystemLocalisation::field_pose</a></div><div class="ttdeci">static Isometry3&lt; Scalar &gt; field_pose(const Eigen::VectorX&lt; Scalar &gt; &amp;x)</div><div class="ttdoc">Torso pose in field frame from a state vector.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:166</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_ac2a6efb1fdabef5520130787e5f8dedf"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ac2a6efb1fdabef5520130787e5f8dedf">module::localisation::srif::SystemLocalisation::body_velocity</a></div><div class="ttdeci">static Eigen::Vector3d body_velocity(const Eigen::VectorXd &amp;x)</div><div class="ttdoc">Torso-fixed linear velocity of a state [m/s].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:275</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_ac961b9ab579cb33b44b7f5d41700b022"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ac961b9ab579cb33b44b7f5d41700b022">module::localisation::srif::SystemLocalisation::camera_bias_rotation</a></div><div class="ttdeci">static Eigen::Matrix3&lt; Scalar &gt; camera_bias_rotation(const Eigen::VectorX&lt; Scalar &gt; &amp;x)</div><div class="ttdoc">Camera-mount attitude bias correction from a state vector.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:179</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_acc7e556d56036dcad1f827821de48cd9"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#acc7e556d56036dcad1f827821de48cd9">module::localisation::srif::SystemLocalisation::i_vel</a></div><div class="ttdeci">static constexpr Eigen::Index i_vel</div><div class="ttdoc">First torso linear velocity index.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:143</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_ada58ab74f4262316b49c107660b2ba26"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ada58ab74f4262316b49c107660b2ba26">module::localisation::srif::SystemLocalisation::attitude_jacobian</a></div><div class="ttdeci">static Eigen::Matrix&lt; double, 3, 4 &gt; attitude_jacobian(const Eigen::VectorXd &amp;x)</div><div class="ttdoc">Left inverse of attitude_tangent_field: field rotation vector per unit dq.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:256</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_adcf5fabdb75806c4146640bd23869945"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#adcf5fabdb75806c4146640bd23869945">module::localisation::srif::SystemLocalisation::yaw_variance</a></div><div class="ttdeci">static double yaw_variance(const Eigen::VectorXd &amp;x, const Eigen::MatrixXd &amp;P)</div><div class="ttdoc">Variance of the field-frame yaw implied by the attitude covariance.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:265</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_ae11185b1482de5b92f13c83414adb81d"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ae11185b1482de5b92f13c83414adb81d">module::localisation::srif::SystemLocalisation::mirror_state</a></div><div class="ttdeci">static Eigen::VectorXd mirror_state(const Eigen::VectorXd &amp;x)</div><div class="ttdoc">The 180 deg field-symmetry mirror of a state vector.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.cpp:165</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_ae3dcc713c1ab6fa88f1fa82176e9c5f3"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#ae3dcc713c1ab6fa88f1fa82176e9c5f3">module::localisation::srif::SystemLocalisation::gyro_bias</a></div><div class="ttdeci">static Eigen::Vector3d gyro_bias(const Eigen::VectorXd &amp;x)</div><div class="ttdoc">Estimated gyroscope bias of a state [rad/s].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:285</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_aedfff9c44412726a66514a0527425cf9"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aedfff9c44412726a66514a0527425cf9">module::localisation::srif::SystemLocalisation::mirror_quat_map</a></div><div class="ttdeci">static Eigen::Matrix4d mirror_quat_map()</div><div class="ttdoc">180 deg field rotation as a linear map on the quaternion components.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:325</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_af17ab330408198b8073748ea7e87d08a"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af17ab330408198b8073748ea7e87d08a">module::localisation::srif::SystemLocalisation::i_omega</a></div><div class="ttdeci">static constexpr Eigen::Index i_omega</div><div class="ttdoc">First torso angular velocity index.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:144</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_af267fbab83cbeab413e86345e03b08e0"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af267fbab83cbeab413e86345e03b08e0">module::localisation::srif::SystemLocalisation::i_quat</a></div><div class="ttdeci">static constexpr Eigen::Index i_quat</div><div class="ttdoc">First quaternion index.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:142</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_af409f4261f75b3589d9b74bec81acd0d"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af409f4261f75b3589d9b74bec81acd0d">module::localisation::srif::SystemLocalisation::set_posture</a></div><div class="ttdeci">void set_posture(bool upright, double disturbed_for=0.0)</div><div class="ttdoc">Declare the robot's posture for this step.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:308</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html_af9cd98e0a36971769c3a94d957a9ceeb"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af9cd98e0a36971769c3a94d957a9ceeb">module::localisation::srif::SystemLocalisation::heading</a></div><div class="ttdeci">static double heading(const Eigen::VectorXd &amp;x)</div><div class="ttdoc">Heading (yaw) of the estimated attitude [rad].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:198</div></div>
+<div class="ttc" id="aclassutility_1_1gaussian__filtering_1_1Event_html"><div class="ttname"><a href="classutility_1_1gaussian__filtering_1_1Event.html">utility::gaussian_filtering::Event</a></div><div class="ttdoc">Base class for all events in the system.</div><div class="ttdef"><b>Definition:</b> Event.hpp:45</div></div>
+<div class="ttc" id="aclassutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo_html"><div class="ttname"><a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a></div><div class="ttdoc">Represents a Gaussian distribution using the information form.</div><div class="ttdef"><b>Definition:</b> GaussianInfo.hpp:49</div></div>
+<div class="ttc" id="aclassutility_1_1gaussian__filtering_1_1measurement_1_1Measurement_html"><div class="ttname"><a href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html">utility::gaussian_filtering::measurement::Measurement</a></div><div class="ttdoc">Base class for measurement events in the system.</div><div class="ttdef"><b>Definition:</b> Measurement.hpp:49</div></div>
+<div class="ttc" id="aclassutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator_html"><div class="ttname"><a href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html">utility::gaussian_filtering::system::SystemEstimator</a></div><div class="ttdoc">Class for system state estimation.</div><div class="ttdef"><b>Definition:</b> SystemEstimator.hpp:44</div></div>
+<div class="ttc" id="aclassutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator_html_a44e8f4ec8d54347c47392e28f819670f"><div class="ttname"><a href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html#a44e8f4ec8d54347c47392e28f819670f">utility::gaussian_filtering::system::SystemEstimator::density</a></div><div class="ttdeci">gaussian::GaussianInfo&lt; double &gt; density</div><div class="ttdoc">The current state density estimate.</div><div class="ttdef"><b>Definition:</b> SystemEstimator.hpp:63</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html">module::localisation::srif::SystemLocalisation::Parameters</a></div><div class="ttdoc">Process noise parameters.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:103</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_a2988d624249a32f3147c98b590c41edf"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a2988d624249a32f3147c98b590c41edf">module::localisation::srif::SystemLocalisation::Parameters::sigma_yaw</a></div><div class="ttdeci">double sigma_yaw</div><div class="ttdoc">Yaw process noise PSD [rad/sqrt(s)].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:108</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_a2d81fd3e54fd7caa9672f245579a59c1"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a2d81fd3e54fd7caa9672f245579a59c1">module::localisation::srif::SystemLocalisation::Parameters::sigma_att_disturbed</a></div><div class="ttdeci">double sigma_att_disturbed</div><div class="ttdoc">Roll/pitch PSD while not upright [rad/sqrt(s)].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:121</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_a342f70574c7ff663ff9aac16df60f2f6"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a342f70574c7ff663ff9aac16df60f2f6">module::localisation::srif::SystemLocalisation::Parameters::sigma_pos_xy_disturbed</a></div><div class="ttdeci">double sigma_pos_xy_disturbed</div><div class="ttdoc">Horizontal position PSD while not upright [m/sqrt(s)].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:119</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_a34c61782701a6805ed4080d897c0aad3"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a34c61782701a6805ed4080d897c0aad3">module::localisation::srif::SystemLocalisation::Parameters::sigma_omega</a></div><div class="ttdeci">double sigma_omega</div><div class="ttdoc">Torso angular velocity process noise PSD [rad/s/sqrt(s)].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:112</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_a4b314a916afcd0a97dae150459c80187"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a4b314a916afcd0a97dae150459c80187">module::localisation::srif::SystemLocalisation::Parameters::sigma_cam_bias</a></div><div class="ttdeci">double sigma_cam_bias</div><div class="ttdoc">Camera mount bias process noise PSD [rad/sqrt(s)].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:114</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_a4b9ff083a2b6393dc2944ab155c80d24"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a4b9ff083a2b6393dc2944ab155c80d24">module::localisation::srif::SystemLocalisation::Parameters::sigma_pos_z_disturbed</a></div><div class="ttdeci">double sigma_pos_z_disturbed</div><div class="ttdoc">Vertical position PSD while not upright [m/sqrt(s)].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:120</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_a58419013afc3ce4370c3809675e41e13"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a58419013afc3ce4370c3809675e41e13">module::localisation::srif::SystemLocalisation::Parameters::sigma_att</a></div><div class="ttdeci">double sigma_att</div><div class="ttdoc">Roll/pitch process noise PSD [rad/sqrt(s)].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:107</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_a5b29ac71e1980781094c1f3bf4209566"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a5b29ac71e1980781094c1f3bf4209566">module::localisation::srif::SystemLocalisation::Parameters::sigma_yaw_disturbed</a></div><div class="ttdeci">double sigma_yaw_disturbed</div><div class="ttdoc">Yaw PSD while not upright [rad/sqrt(s)] How long into a non-upright episode the PSDs above apply [s]....</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:122</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_a773b6d56f2ab1e3604b8014dcb8d08f1"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a773b6d56f2ab1e3604b8014dcb8d08f1">module::localisation::srif::SystemLocalisation::Parameters::sigma_vel</a></div><div class="ttdeci">double sigma_vel</div><div class="ttdoc">Torso linear velocity process noise PSD [m/s/sqrt(s)].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:111</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_a79ef3270edd098813d318c938952384f"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a79ef3270edd098813d318c938952384f">module::localisation::srif::SystemLocalisation::Parameters::sigma_gyro_bias</a></div><div class="ttdeci">double sigma_gyro_bias</div><div class="ttdoc">Gyroscope bias random walk PSD [rad/s/sqrt(s)]: thermal drift only.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:113</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_a7fcc0535300f90b7a68ff3d6901427d5"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#a7fcc0535300f90b7a68ff3d6901427d5">module::localisation::srif::SystemLocalisation::Parameters::sigma_vel_disturbed</a></div><div class="ttdeci">double sigma_vel_disturbed</div><div class="ttdoc">Torso linear velocity PSD while not upright [m/s/sqrt(s)].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:117</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_abd111c85da57217645695e645e427947"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#abd111c85da57217645695e645e427947">module::localisation::srif::SystemLocalisation::Parameters::sigma_pos_xy</a></div><div class="ttdeci">double sigma_pos_xy</div><div class="ttdoc">Position process noise PSD, horizontal [m/sqrt(s)].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:105</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_ae03572fd6920ad690d6122aa970e300f"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#ae03572fd6920ad690d6122aa970e300f">module::localisation::srif::SystemLocalisation::Parameters::sigma_pos_z</a></div><div class="ttdeci">double sigma_pos_z</div><div class="ttdoc">Position process noise PSD, vertical [m/sqrt(s)].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:106</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html_af6929b89a3c580643cd2524e79384c78"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html#af6929b89a3c580643cd2524e79384c78">module::localisation::srif::SystemLocalisation::Parameters::sigma_omega_disturbed</a></div><div class="ttdeci">double sigma_omega_disturbed</div><div class="ttdoc">Torso angular velocity PSD while not upright [rad/s/sqrt(s)].</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:118</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="dir_a7b0466279106ea0b8f86f609f621680.html">module</a></li><li class="navelem"><a class="el" href="dir_033e104c2ead1f4a62ad583bb66b5a18.html">localisation</a></li><li class="navelem"><a class="el" href="dir_3b72c9ded4f1abff265947a8ea5a3b7a.html">FieldLocalisationSRIF</a></li><li class="navelem"><a class="el" href="dir_e627d753e524d7d9bbad8fcacd5c4979.html">src</a></li><li class="navelem"><a class="el" href="dir_5c0aa2a99f0540590fbfef22f91e1e14.html">srif</a></li><li class="navelem"><b>SystemLocalisation.hpp</b></li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

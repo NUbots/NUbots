@@ -1,0 +1,5 @@
+<map id="module::localisation::measurement::MeasurementGyroscope" name="module::localisation::measurement::MeasurementGyroscope">
+<area shape="rect" id="node1" title="Torso gyroscope as a measurement of the torso angular velocity." alt="" coords="5,184,293,225"/>
+<area shape="rect" id="node2" href="$classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html" title="Base class for measurement events in the system." alt="" coords="40,95,259,136"/>
+<area shape="rect" id="node3" href="$classutility_1_1gaussian__filtering_1_1Event.html" title="Base class for all events in the system." alt="" coords="58,5,241,47"/>
+</map>

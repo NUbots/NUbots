@@ -1,0 +1,410 @@
+<!-- HTML header for doxygen 1.9.3-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=11" />
+    <meta name="generator" content="Doxygen 1.9.1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NUbots: module/localisation/FieldLocalisationSRIF/src/FieldLocalisationSRIF.hpp Source File</title>
+    <link href="tabs.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="jquery.js"></script>
+    <script type="text/javascript" src="dynsections.js"></script>
+    <!--START doxygen_awesome-->
+    <script type="text/javascript" src="styles/doxygen-awesome-darkmode-toggle.js"></script>
+    <script type="text/javascript">
+      DoxygenAwesomeDarkModeToggle.init();
+    </script>
+    <!--END doxygen_awesome-->
+    <link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+ <link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <link href="doxygen.css" rel="stylesheet" type="text/css" />
+    <link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only-darkmode-toggle.css" rel="stylesheet" type="text/css"/>
+<link href="custom.css" rel="stylesheet" type="text/css"/>
+  </head>
+  <body>
+    <a href="https://github.com/NUbots/NUbots" class="github-corner" title="View source on GitHub" target="_blank">
+      <svg
+        viewBox="0 0 250 250"
+        width="40"
+        height="40"
+        style="position: absolute; top: 0; border: 0; right: 0; z-index: 99"
+        aria-hidden="true"
+      >
+        <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path>
+        <path
+          d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2"
+          fill="currentColor"
+          style="transform-origin: 130px 106px"
+          class="octo-arm"
+        ></path>
+        <path
+          d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z"
+          fill="currentColor"
+          class="octo-body"
+        ></path></svg></a
+    ><style>
+      .github-corner:hover .octo-arm {
+        animation: octocat-wave 560ms ease-in-out;
+      }
+      @keyframes octocat-wave {
+        0%,
+        100% {
+          transform: rotate(0);
+        }
+        20%,
+        60% {
+          transform: rotate(-25deg);
+        }
+        40%,
+        80% {
+          transform: rotate(10deg);
+        }
+      }
+      @media (max-width: 500px) {
+        .github-corner:hover .octo-arm {
+          animation: none;
+        }
+        .github-corner .octo-arm {
+          animation: octocat-wave 560ms ease-in-out;
+        }
+      }
+    </style>
+      <div id="top">
+        <!-- do not remove this div, it is closed by doxygen! -->
+        <div id="titlearea">
+          <table cellspacing="0" cellpadding="0">
+            <tbody>
+              <tr id="projectrow">
+                <td id="projectlogo"><img alt="Logo" src="banner.png" /></td>
+                <td id="projectalign">
+                  <div id="projectname">
+                    NUbots
+                  </div>
+                  <div id="projectbrief">NUbots Main Codebase</div>
+                </td>
+              </tr>
+              <!--BEGIN FULL_SIDEBAR-->
+              <tr>
+                <td colspan="2">        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <img id="MSearchSelect" src="search/mag_sel.svg"
+               onmouseover="return searchBox.OnSearchSelectShow()"
+               onmouseout="return searchBox.OnSearchSelectHide()"
+               alt=""/>
+          <input type="text" id="MSearchField" value="Search" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><img id="MSearchCloseImg" border="0" src="search/close.svg" alt=""/></a>
+          </span>
+        </div>
+</td>
+              </tr>
+              <!--END FULL_SIDEBAR-->
+            </tbody>
+          </table>
+        </div>
+        <!-- end header part -->
+      </div>
+    </div>
+  </body>
+</html>
+<!-- Generated by Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "search",false,'Search','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('',true,false,'search.php','Search');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('FieldLocalisationSRIF_8hpp_source.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">FieldLocalisationSRIF.hpp</div>  </div>
+</div><!--header-->
+<div class="contents">
+<div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * MIT License</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> * Copyright (c) 2026 NUbots</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * This file is part of the NUbots codebase.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * See https://github.com/NUbots/NUbots for further info.</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * Permission is hereby granted, free of charge, to any person obtaining a copy</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> * of this software and associated documentation files (the &quot;Software&quot;), to deal</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * in the Software without restriction, including without limitation the rights</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * copies of the Software, and to permit persons to whom the Software is</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * furnished to do so, subject to the following conditions:</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> * The above copyright notice and this permission notice shall be included in all</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> * copies or substantial portions of the Software.</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="comment"> * THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR</span></div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="comment"> * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,</span></div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="comment"> * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE</span></div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment"> * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER</span></div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="comment"> * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,</span></div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="comment"> * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE</span></div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment"> * SOFTWARE.</span></div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="preprocessor">#ifndef MODULE_LOCALISATION_FIELDLOCALISATIONSRIF_HPP</span></div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="preprocessor">#define MODULE_LOCALISATION_FIELDLOCALISATIONSRIF_HPP</span></div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="preprocessor">#include &lt;Eigen/Core&gt;</span></div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="preprocessor">#include &lt;Eigen/Geometry&gt;</span></div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="preprocessor">#include &lt;cmath&gt;</span></div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="preprocessor">#include &lt;memory&gt;</span></div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="preprocessor">#include &lt;nuclear&gt;</span></div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="preprocessor">#include &lt;vector&gt;</span></div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="preprocessor">#include &quot;measurement/MeasurementFieldLandmarks.hpp&quot;</span></div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="preprocessor">#include &quot;srif/FieldMap.hpp&quot;</span></div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="preprocessor">#include &quot;srif/FieldSamples.hpp&quot;</span></div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="preprocessor">#include &quot;srif/SystemLocalisation.hpp&quot;</span></div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">namespace </span>module::localisation {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment">    /// @brief Short local aliases for the estimator types this module drives.</span></div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="namespacemodule_1_1localisation_1_1filter.html">   45</a></span>&#160;<span class="comment"></span>    <span class="keyword">namespace </span>filter {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        <span class="keyword">using</span> <a class="code" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html">measurement::MeasurementFieldLandmarks</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        <span class="keyword">using</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1Detection.html">srif::Detection</a>;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <span class="keyword">using</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html">srif::FieldDimensions</a>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <span class="keyword">using</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html">srif::FieldMap</a>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="keyword">using</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SensorsSample.html">srif::SensorsSample</a>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keyword">using</span> <a class="code" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html">srif::SystemLocalisation</a>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <span class="keyword">using</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1VisionSample.html">srif::VisionSample</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    }  <span class="comment">// namespace filter</span></div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="comment">    /**</span></div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="comment">     * @brief Square-root information filter field localisation.</span></div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="comment">     * Estimates the torso pose in the field frame {f}, its torso-fixed velocity, the gyroscope bias</span></div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;<span class="comment">     * and a 2-DOF camera-mount attitude bias, as a Gaussian in square-root information form.</span></div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;<span class="comment">     * Landmarks, gyroscope, odometry velocity, gravity and kinematic height all enter as</span></div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="comment">     * measurements; updates are MAP optimisations (trust-region Newton). Initialisation is a coarse</span></div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;<span class="comment">     * grid search over (x, y, yaw) on the first usable vision frame.</span></div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;<span class="comment">     * See srif::SystemLocalisation for the state layout, and the module README for the design.</span></div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;<span class="comment">     */</span></div>
+<div class="line"><a name="l00066"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html">   66</a></span>&#160;    <span class="keyword">class </span><a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html">FieldLocalisationSRIF</a> : <span class="keyword">public</span> NUClear::Reactor {</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;    <span class="keyword">public</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;<span class="comment">        /// @brief Called by the powerplant to build and set up the FieldLocalisationSRIF reactor.</span></div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;<span class="comment"></span>        <span class="keyword">explicit</span> <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a343bf42a9c3e3ed427ddb2fb80d96634">FieldLocalisationSRIF</a>(std::unique_ptr&lt;NUClear::Environment&gt; environment);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;    <span class="keyword">private</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;<span class="comment">        /// @brief Fixed parameters; per-robot, venue or game ones are in the yaml</span></div>
+<div class="line"><a name="l00073"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html">   73</a></span>&#160;<span class="comment"></span>        <span class="keyword">struct </span><a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html">Config</a> {<span class="comment"></span></div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;<span class="comment">            /// @brief Process noise PSDs [m/sqrt(s), rad/sqrt(s)]</span></div>
+<div class="line"><a name="l00075"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a4db23759b3a91c05ac049b0904266166">   75</a></span>&#160;<span class="comment"></span>            <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html">filter::SystemLocalisation::Parameters</a> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a4db23759b3a91c05ac049b0904266166">process</a>{};<span class="comment"></span></div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;<span class="comment">            /// @brief Landmark measurement noise/association options</span></div>
+<div class="line"><a name="l00077"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a879bd997f46f521da686e80b3c84c870">   77</a></span>&#160;<span class="comment"></span>            <a class="code" href="structmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1Options.html">filter::MeasurementFieldLandmarks::Options</a> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a879bd997f46f521da686e80b3c84c870">measurement</a>{};<span class="comment"></span></div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;<span class="comment">            /// @brief Initial sqrt-covariance diagonal after the grid solve. Keep every entry well</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;<span class="comment">            ///        above zero: it is stored inverted.</span></div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;<span class="comment"></span>            <span class="comment">// clang-format off</span></div>
+<div class="line"><a name="l00081"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a67f3e3c422d01d6f11560bcc3d8ac5a7">   81</a></span>&#160;            Eigen::Matrix&lt;double, 18, 1&gt; <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a67f3e3c422d01d6f11560bcc3d8ac5a7">initial_sqrt_covariance</a> =</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                (Eigen::Matrix&lt;double, 18, 1&gt;() &lt;&lt;</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                 1.00, 1.00, 0.05,              <span class="comment">// x, y, z [m]</span></div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                 0.25, 0.25, 0.25, 0.25,        <span class="comment">// quaternion (w, x, y, z)</span></div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;                 0.30, 0.30, 0.10,              <span class="comment">// v [m/s]</span></div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                 0.50, 0.50, 0.50,              <span class="comment">// omega [rad/s]</span></div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                 0.05, 0.05, 0.05,              <span class="comment">// gyroscope bias [rad/s]</span></div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                 0.02, 0.02                     <span class="comment">// camera mount bias (roll, pitch) [rad]</span></div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;                 ).finished();</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            <span class="comment">// clang-format on</span><span class="comment"></span></div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;<span class="comment">            /// @brief Grid search steps for the initial pose solve</span></div>
+<div class="line"><a name="l00092"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a88961beaa68c63e3cb12876dcad4067f">   92</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a88961beaa68c63e3cb12876dcad4067f">grid_step_xy</a>  = 0.35;</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;            <span class="keywordtype">double</span> grid_step_yaw = 18.0 * M_PI / 180.0;<span class="comment"></span></div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;<span class="comment">            /// @brief Minimum landmark associations to trust an initial grid solve</span></div>
+<div class="line"><a name="l00095"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#adb0403d9c2cb21b66eb9b3d751e20a9b">   95</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">int</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#adb0403d9c2cb21b66eb9b3d751e20a9b">min_init_associations</a> = 4;<span class="comment"></span></div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;<span class="comment">            /// @brief Field.localised requires sqrt(trace(P_xy)) below localised_pos_std [m] and</span></div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;<span class="comment">            ///        the yaw std below localised_yaw_std [rad]. Both are under the initial widths, so</span></div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;<span class="comment">            ///        vision must confirm the pose first.</span></div>
+<div class="line"><a name="l00099"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#af449fb13099d8643763cb84bafbcb709">   99</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#af449fb13099d8643763cb84bafbcb709">localised_pos_std</a> = 0.5;</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;            <span class="keywordtype">double</span> localised_yaw_std = 0.35;<span class="comment"></span></div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;<span class="comment">            /// @brief Enable the accelerometer gravity measurement of torso roll/pitch</span></div>
+<div class="line"><a name="l00102"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#afdeae110ea38cbbf6320af91a0da35c4">  102</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">bool</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#afdeae110ea38cbbf6320af91a0da35c4">use_gravity</a> = <span class="keyword">true</span>;<span class="comment"></span></div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;<span class="comment">            /// @brief Accelerometer gravity-direction noise std dev [m/s^2]</span></div>
+<div class="line"><a name="l00104"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#ab9099cb062b2d60879a489b795e6197e">  104</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#ab9099cb062b2d60879a489b795e6197e">gravity_sigma</a> = 1.0;<span class="comment"></span></div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;<span class="comment">            /// @brief Maximum deviation of the specific-force magnitude from standard gravity that</span></div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;<span class="comment">            ///        is still treated as a gravity reading [m/s^2]</span></div>
+<div class="line"><a name="l00107"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a0ae1826924363c0bf2dd74ca99dd3124">  107</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a0ae1826924363c0bf2dd74ca99dd3124">gravity_quasi_static_tolerance</a> = 3.0;<span class="comment"></span></div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;<span class="comment">            /// @brief Enable the kinematic torso-height measurement (upright only)</span></div>
+<div class="line"><a name="l00109"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a34978c993aebab6cb31f511dc77c0a18">  109</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">bool</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a34978c993aebab6cb31f511dc77c0a18">use_kinematic_height</a> = <span class="keyword">true</span>;<span class="comment"></span></div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;<span class="comment">            /// @brief Kinematic torso-height noise std dev [m]</span></div>
+<div class="line"><a name="l00111"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a868a9d2d2eecb6982626ed1cded524de">  111</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a868a9d2d2eecb6982626ed1cded524de">height_sigma</a> = 0.02;<span class="comment"></span></div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;<span class="comment">            /// @brief Std dev of the |q| = 1 pseudo-measurement</span></div>
+<div class="line"><a name="l00113"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a5d26954b5064b8550aea093502d8541f">  113</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a5d26954b5064b8550aea093502d8541f">quaternion_norm_sigma</a> = 1e-3;</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;            <span class="comment">// --- torso-rate measurements ---</span><span class="comment"></span></div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;<span class="comment">            /// @brief Gyroscope noise std dev per axis [rad/s]</span></div>
+<div class="line"><a name="l00117"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#aa8310f1c390b07a45949fdbc1a934a20">  117</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#aa8310f1c390b07a45949fdbc1a934a20">gyroscope_sigma</a> = 0.02;<span class="comment"></span></div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;<span class="comment">            /// @brief Torso linear velocity measurement noise std dev per axis [m/s]</span></div>
+<div class="line"><a name="l00119"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a88dd787f24cc580b80fcef9b8aeb4e06">  119</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a88dd787f24cc580b80fcef9b8aeb4e06">odometry_velocity_sigma</a> = 0.15;<span class="comment"></span></div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;<span class="comment">            /// @brief Zero-velocity update noise while FALLEN (lying still) [m/s]</span></div>
+<div class="line"><a name="l00121"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a9da2e84307fddf2b0ae5cf95c84e8032">  121</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a9da2e84307fddf2b0ae5cf95c84e8032">zupt_sigma</a> = 0.02;<span class="comment"></span></div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;<span class="comment">            /// @brief Zero-velocity update noise while FALLING or getting up [m/s]</span></div>
+<div class="line"><a name="l00123"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a6adf3bdf31f23bec716dc487bbf72f76">  123</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a6adf3bdf31f23bec716dc487bbf72f76">zupt_dynamic_sigma</a> = 0.30;<span class="comment"></span></div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;<span class="comment">            /// @brief Length of the rolling odometry window vision frames are paired against [s]</span></div>
+<div class="line"><a name="l00125"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a5f07801a3e0e18e09e91077790d00aac">  125</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a5f07801a3e0e18e09e91077790d00aac">sensors_window_seconds</a> = 2.0;<span class="comment"></span></div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;<span class="comment">            /// @brief Maximum age of the odometry sample paired with a vision frame [s]</span></div>
+<div class="line"><a name="l00127"></a><span class="lineno"><a class="line" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a6b02f21f66773b28a8b7262415b30996">  127</a></span>&#160;<span class="comment"></span>            <span class="keywordtype">double</span> <a class="code" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a6b02f21f66773b28a8b7262415b30996">max_sensor_pairing_age</a> = 0.1;</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        } cfg;</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;<span class="comment">        /// @brief Time origin (first Sensors capture) that all event times are measured from</span></div>
+<div class="line"><a name="l00131"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a8304294669845544157e1d63d045df71">  131</a></span>&#160;<span class="comment"></span>        NUClear::clock::time_point <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a8304294669845544157e1d63d045df71">t0</a>{};<span class="comment"></span></div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;<span class="comment">        /// @brief Whether t0 has been captured yet</span></div>
+<div class="line"><a name="l00133"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a92204337c5a09371c07cdbc75f091429">  133</a></span>&#160;<span class="comment"></span>        <span class="keywordtype">bool</span> <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a92204337c5a09371c07cdbc75f091429">have_t0</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;<span class="comment">        /// @brief Recent odometry samples, newest last</span></div>
+<div class="line"><a name="l00136"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a23b369ac75287c65b63862ef7376597c">  136</a></span>&#160;<span class="comment"></span>        std::vector&lt;filter::SensorsSample&gt; <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a23b369ac75287c65b63862ef7376597c">sensors_window</a>;<span class="comment"></span></div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;<span class="comment">        /// @brief The estimator (null until the first successful initial-pose solve)</span></div>
+<div class="line"><a name="l00138"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a11e82ae2eec425cdbd56ac04536810bb">  138</a></span>&#160;<span class="comment"></span>        std::unique_ptr&lt;filter::SystemLocalisation&gt; <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a11e82ae2eec425cdbd56ac04536810bb">system</a>;<span class="comment"></span></div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;<span class="comment">        /// @brief Field landmark map (null until the first FieldDescription arrives)</span></div>
+<div class="line"><a name="l00140"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#abf26874ae2eaf5ab3a34c58f122d1b5e">  140</a></span>&#160;<span class="comment"></span>        std::unique_ptr&lt;filter::FieldMap&gt; <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#abf26874ae2eaf5ab3a34c58f122d1b5e">map</a>;<span class="comment"></span></div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;<span class="comment">        /// @brief Whether the estimator has been initialised from a landmark frame</span></div>
+<div class="line"><a name="l00142"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a762cd805edeaf05674b4653d45014126">  142</a></span>&#160;<span class="comment"></span>        <span class="keywordtype">bool</span> <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a762cd805edeaf05674b4653d45014126">initialised</a> = <span class="keyword">false</span>;<span class="comment"></span></div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;<span class="comment">        /// @brief The vision reaction, paused while ground truth perception is on</span></div>
+<div class="line"><a name="l00144"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#aebba39679fe81b4f079477ac8e8a6385">  144</a></span>&#160;<span class="comment"></span>        ReactionHandle <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#aebba39679fe81b4f079477ac8e8a6385">localisation_reaction</a>;</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;<span class="comment">        /// @brief Whether the robot was upright on the previous vision frame</span></div>
+<div class="line"><a name="l00147"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a06854825a93db781703dd01ee492d1ef">  147</a></span>&#160;<span class="comment"></span>        <span class="keywordtype">bool</span> <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a06854825a93db781703dd01ee492d1ef">was_upright</a> = <span class="keyword">true</span>;<span class="comment"></span></div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;<span class="comment">        /// @brief Time the current non-upright episode began [s since t0]</span></div>
+<div class="line"><a name="l00149"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a9820ad1714b7084906023f398d250ccf">  149</a></span>&#160;<span class="comment"></span>        <span class="keywordtype">double</span> <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a9820ad1714b7084906023f398d250ccf">fall_start_t</a> = 0.0;<span class="comment"></span></div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;<span class="comment">        /// @brief Time of the last ResetFieldLocalisation; earlier vision frames are ignored [s since t0]</span></div>
+<div class="line"><a name="l00151"></a><span class="lineno"><a class="line" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#adff8df7cb7505f25ca5dd0a80bb22977">  151</a></span>&#160;<span class="comment"></span>        <span class="keywordtype">double</span> <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#adff8df7cb7505f25ca5dd0a80bb22977">reset_t</a> = 0.0;</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;<span class="comment">         * @brief The odometry sample in the rolling window nearest a given time.</span></div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;<span class="comment">         * @param t Vision capture time [s since t0]</span></div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;<span class="comment">         * @return The nearest sample, or nullptr if the window is empty or the nearest is too old.</span></div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;        [[nodiscard]] <span class="keyword">const</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1SensorsSample.html">filter::SensorsSample</a>* <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a85c5f68e603fee7ee09115a5dadbbb85">nearest_sensors</a>(<span class="keywordtype">double</span> t) <span class="keyword">const</span>;</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;<span class="comment">         * @brief Emit the localisation Field message (and debug graphs) from the current belief.</span></div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;<span class="comment">         * @param Htw World-to-torso pose to compose with the field pose</span></div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;<span class="comment">         * @param measurement The frame&#39;s landmark measurement, or nullptr if none ran</span></div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;        <span class="keywordtype">void</span> <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#ada0a74622b217929faa2a8d1388b6bdd">emit_field</a>(<span class="keyword">const</span> Eigen::Isometry3d&amp; Htw, <span class="keyword">const</span> <a class="code" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html">filter::MeasurementFieldLandmarks</a>* measurement);</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;<span class="comment">         * @brief Coarse global grid search over (x, y, yaw) for the initial pose. Roll, pitch and</span></div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;<span class="comment">         *        height come from the kinematic chain; the own-half convention breaks the mirror.</span></div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;<span class="comment">         * @param sample Landmark rays extracted from the vision messages</span></div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;<span class="comment">         * @param Htc Camera pose w.r.t. torso at capture time</span></div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;<span class="comment">         * @param Hwt Torso pose in the odometry world frame at capture time</span></div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;<span class="comment">         * @param eta0 Output: initial 18-dim state estimate (attitude as a quaternion, rates zeroed)</span></div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;<span class="comment">         * @return True if enough landmarks associated to trust the solve</span></div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;        [[nodiscard]] <span class="keywordtype">bool</span> <a class="code" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a3fe2b46c4ff6fa67026c0931b4d6591a">solve_initial_pose</a>(<span class="keyword">const</span> <a class="code" href="structmodule_1_1localisation_1_1srif_1_1VisionSample.html">filter::VisionSample</a>&amp; sample,</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;                                              <span class="keyword">const</span> Eigen::Isometry3d&amp; Htc,</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;                                              <span class="keyword">const</span> Eigen::Isometry3d&amp; Hwt,</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;                                              Eigen::Matrix&lt;double, 18, 1&gt;&amp; eta0) <span class="keyword">const</span>;</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;    };</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160; </div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;}  <span class="comment">// namespace module::localisation</span></div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160; </div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// MODULE_LOCALISATION_FIELDLOCALISATIONSRIF_HPP</span></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html">module::localisation::FieldLocalisationSRIF</a></div><div class="ttdoc">Square-root information filter field localisation.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:66</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_a06854825a93db781703dd01ee492d1ef"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a06854825a93db781703dd01ee492d1ef">module::localisation::FieldLocalisationSRIF::was_upright</a></div><div class="ttdeci">bool was_upright</div><div class="ttdoc">Whether the robot was upright on the previous vision frame.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:147</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_a11e82ae2eec425cdbd56ac04536810bb"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a11e82ae2eec425cdbd56ac04536810bb">module::localisation::FieldLocalisationSRIF::system</a></div><div class="ttdeci">std::unique_ptr&lt; filter::SystemLocalisation &gt; system</div><div class="ttdoc">The estimator (null until the first successful initial-pose solve)</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:138</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_a23b369ac75287c65b63862ef7376597c"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a23b369ac75287c65b63862ef7376597c">module::localisation::FieldLocalisationSRIF::sensors_window</a></div><div class="ttdeci">std::vector&lt; filter::SensorsSample &gt; sensors_window</div><div class="ttdoc">Recent odometry samples, newest last.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:136</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_a343bf42a9c3e3ed427ddb2fb80d96634"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a343bf42a9c3e3ed427ddb2fb80d96634">module::localisation::FieldLocalisationSRIF::FieldLocalisationSRIF</a></div><div class="ttdeci">FieldLocalisationSRIF(std::unique_ptr&lt; NUClear::Environment &gt; environment)</div><div class="ttdoc">Called by the powerplant to build and set up the FieldLocalisationSRIF reactor.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.cpp:102</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_a3fe2b46c4ff6fa67026c0931b4d6591a"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a3fe2b46c4ff6fa67026c0931b4d6591a">module::localisation::FieldLocalisationSRIF::solve_initial_pose</a></div><div class="ttdeci">bool solve_initial_pose(const filter::VisionSample &amp;sample, const Eigen::Isometry3d &amp;Htc, const Eigen::Isometry3d &amp;Hwt, Eigen::Matrix&lt; double, 18, 1 &gt; &amp;eta0) const</div><div class="ttdoc">Coarse global grid search over (x, y, yaw) for the initial pose.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.cpp:353</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_a762cd805edeaf05674b4653d45014126"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a762cd805edeaf05674b4653d45014126">module::localisation::FieldLocalisationSRIF::initialised</a></div><div class="ttdeci">bool initialised</div><div class="ttdoc">Whether the estimator has been initialised from a landmark frame.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:142</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_a8304294669845544157e1d63d045df71"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a8304294669845544157e1d63d045df71">module::localisation::FieldLocalisationSRIF::t0</a></div><div class="ttdeci">NUClear::clock::time_point t0</div><div class="ttdoc">Time origin (first Sensors capture) that all event times are measured from.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:131</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_a85c5f68e603fee7ee09115a5dadbbb85"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a85c5f68e603fee7ee09115a5dadbbb85">module::localisation::FieldLocalisationSRIF::nearest_sensors</a></div><div class="ttdeci">const filter::SensorsSample * nearest_sensors(double t) const</div><div class="ttdoc">The odometry sample in the rolling window nearest a given time.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.cpp:340</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_a92204337c5a09371c07cdbc75f091429"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a92204337c5a09371c07cdbc75f091429">module::localisation::FieldLocalisationSRIF::have_t0</a></div><div class="ttdeci">bool have_t0</div><div class="ttdoc">Whether t0 has been captured yet.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:133</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_a9820ad1714b7084906023f398d250ccf"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a9820ad1714b7084906023f398d250ccf">module::localisation::FieldLocalisationSRIF::fall_start_t</a></div><div class="ttdeci">double fall_start_t</div><div class="ttdoc">Time the current non-upright episode began [s since t0].</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:149</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_abf26874ae2eaf5ab3a34c58f122d1b5e"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#abf26874ae2eaf5ab3a34c58f122d1b5e">module::localisation::FieldLocalisationSRIF::map</a></div><div class="ttdeci">std::unique_ptr&lt; filter::FieldMap &gt; map</div><div class="ttdoc">Field landmark map (null until the first FieldDescription arrives)</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:140</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_ada0a74622b217929faa2a8d1388b6bdd"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#ada0a74622b217929faa2a8d1388b6bdd">module::localisation::FieldLocalisationSRIF::emit_field</a></div><div class="ttdeci">void emit_field(const Eigen::Isometry3d &amp;Htw, const filter::MeasurementFieldLandmarks *measurement)</div><div class="ttdoc">Emit the localisation Field message (and debug graphs) from the current belief.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.cpp:412</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_adff8df7cb7505f25ca5dd0a80bb22977"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#adff8df7cb7505f25ca5dd0a80bb22977">module::localisation::FieldLocalisationSRIF::reset_t</a></div><div class="ttdeci">double reset_t</div><div class="ttdoc">Time of the last ResetFieldLocalisation; earlier vision frames are ignored [s since t0].</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:151</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1FieldLocalisationSRIF_html_aebba39679fe81b4f079477ac8e8a6385"><div class="ttname"><a href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#aebba39679fe81b4f079477ac8e8a6385">module::localisation::FieldLocalisationSRIF::localisation_reaction</a></div><div class="ttdeci">ReactionHandle localisation_reaction</div><div class="ttdoc">The vision reaction, paused while ground truth perception is on.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:144</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_html"><div class="ttname"><a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html">module::localisation::measurement::MeasurementFieldLandmarks</a></div><div class="ttdef"><b>Definition:</b> MeasurementFieldLandmarks.hpp:76</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1FieldMap_html"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html">module::localisation::srif::FieldMap</a></div><div class="ttdoc">A static map of known field landmark positions in the field frame {f}.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:91</div></div>
+<div class="ttc" id="aclassmodule_1_1localisation_1_1srif_1_1SystemLocalisation_html"><div class="ttname"><a href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html">module::localisation::srif::SystemLocalisation</a></div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:98</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html">module::localisation::FieldLocalisationSRIF::Config</a></div><div class="ttdoc">Fixed parameters; per-robot, venue or game ones are in the yaml.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:73</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_a0ae1826924363c0bf2dd74ca99dd3124"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a0ae1826924363c0bf2dd74ca99dd3124">module::localisation::FieldLocalisationSRIF::Config::gravity_quasi_static_tolerance</a></div><div class="ttdeci">double gravity_quasi_static_tolerance</div><div class="ttdoc">Maximum deviation of the specific-force magnitude from standard gravity that is still treated as a gr...</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:107</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_a34978c993aebab6cb31f511dc77c0a18"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a34978c993aebab6cb31f511dc77c0a18">module::localisation::FieldLocalisationSRIF::Config::use_kinematic_height</a></div><div class="ttdeci">bool use_kinematic_height</div><div class="ttdoc">Enable the kinematic torso-height measurement (upright only)</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:109</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_a4db23759b3a91c05ac049b0904266166"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a4db23759b3a91c05ac049b0904266166">module::localisation::FieldLocalisationSRIF::Config::process</a></div><div class="ttdeci">filter::SystemLocalisation::Parameters process</div><div class="ttdoc">Process noise PSDs [m/sqrt(s), rad/sqrt(s)].</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:75</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_a5d26954b5064b8550aea093502d8541f"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a5d26954b5064b8550aea093502d8541f">module::localisation::FieldLocalisationSRIF::Config::quaternion_norm_sigma</a></div><div class="ttdeci">double quaternion_norm_sigma</div><div class="ttdoc">Std dev of the |q| = 1 pseudo-measurement.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:113</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_a5f07801a3e0e18e09e91077790d00aac"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a5f07801a3e0e18e09e91077790d00aac">module::localisation::FieldLocalisationSRIF::Config::sensors_window_seconds</a></div><div class="ttdeci">double sensors_window_seconds</div><div class="ttdoc">Length of the rolling odometry window vision frames are paired against [s].</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:125</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_a67f3e3c422d01d6f11560bcc3d8ac5a7"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a67f3e3c422d01d6f11560bcc3d8ac5a7">module::localisation::FieldLocalisationSRIF::Config::initial_sqrt_covariance</a></div><div class="ttdeci">Eigen::Matrix&lt; double, 18, 1 &gt; initial_sqrt_covariance</div><div class="ttdoc">Initial sqrt-covariance diagonal after the grid solve. Keep every entry well above zero: it is stored...</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:81</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_a6adf3bdf31f23bec716dc487bbf72f76"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a6adf3bdf31f23bec716dc487bbf72f76">module::localisation::FieldLocalisationSRIF::Config::zupt_dynamic_sigma</a></div><div class="ttdeci">double zupt_dynamic_sigma</div><div class="ttdoc">Zero-velocity update noise while FALLING or getting up [m/s].</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:123</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_a6b02f21f66773b28a8b7262415b30996"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a6b02f21f66773b28a8b7262415b30996">module::localisation::FieldLocalisationSRIF::Config::max_sensor_pairing_age</a></div><div class="ttdeci">double max_sensor_pairing_age</div><div class="ttdoc">Maximum age of the odometry sample paired with a vision frame [s].</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:127</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_a868a9d2d2eecb6982626ed1cded524de"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a868a9d2d2eecb6982626ed1cded524de">module::localisation::FieldLocalisationSRIF::Config::height_sigma</a></div><div class="ttdeci">double height_sigma</div><div class="ttdoc">Kinematic torso-height noise std dev [m].</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:111</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_a879bd997f46f521da686e80b3c84c870"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a879bd997f46f521da686e80b3c84c870">module::localisation::FieldLocalisationSRIF::Config::measurement</a></div><div class="ttdeci">filter::MeasurementFieldLandmarks::Options measurement</div><div class="ttdoc">Landmark measurement noise/association options.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:77</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_a88961beaa68c63e3cb12876dcad4067f"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a88961beaa68c63e3cb12876dcad4067f">module::localisation::FieldLocalisationSRIF::Config::grid_step_xy</a></div><div class="ttdeci">double grid_step_xy</div><div class="ttdoc">Grid search steps for the initial pose solve.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:92</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_a88dd787f24cc580b80fcef9b8aeb4e06"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a88dd787f24cc580b80fcef9b8aeb4e06">module::localisation::FieldLocalisationSRIF::Config::odometry_velocity_sigma</a></div><div class="ttdeci">double odometry_velocity_sigma</div><div class="ttdoc">Torso linear velocity measurement noise std dev per axis [m/s].</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:119</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_a9da2e84307fddf2b0ae5cf95c84e8032"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a9da2e84307fddf2b0ae5cf95c84e8032">module::localisation::FieldLocalisationSRIF::Config::zupt_sigma</a></div><div class="ttdeci">double zupt_sigma</div><div class="ttdoc">Zero-velocity update noise while FALLEN (lying still) [m/s].</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:121</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_aa8310f1c390b07a45949fdbc1a934a20"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#aa8310f1c390b07a45949fdbc1a934a20">module::localisation::FieldLocalisationSRIF::Config::gyroscope_sigma</a></div><div class="ttdeci">double gyroscope_sigma</div><div class="ttdoc">Gyroscope noise std dev per axis [rad/s].</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:117</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_ab9099cb062b2d60879a489b795e6197e"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#ab9099cb062b2d60879a489b795e6197e">module::localisation::FieldLocalisationSRIF::Config::gravity_sigma</a></div><div class="ttdeci">double gravity_sigma</div><div class="ttdoc">Accelerometer gravity-direction noise std dev [m/s^2].</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:104</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_adb0403d9c2cb21b66eb9b3d751e20a9b"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#adb0403d9c2cb21b66eb9b3d751e20a9b">module::localisation::FieldLocalisationSRIF::Config::min_init_associations</a></div><div class="ttdeci">int min_init_associations</div><div class="ttdoc">Minimum landmark associations to trust an initial grid solve.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:95</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_af449fb13099d8643763cb84bafbcb709"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#af449fb13099d8643763cb84bafbcb709">module::localisation::FieldLocalisationSRIF::Config::localised_pos_std</a></div><div class="ttdeci">double localised_pos_std</div><div class="ttdoc">Field.localised requires sqrt(trace(P_xy)) below localised_pos_std [m] and the yaw std below localise...</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:99</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config_html_afdeae110ea38cbbf6320af91a0da35c4"><div class="ttname"><a href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#afdeae110ea38cbbf6320af91a0da35c4">module::localisation::FieldLocalisationSRIF::Config::use_gravity</a></div><div class="ttdeci">bool use_gravity</div><div class="ttdoc">Enable the accelerometer gravity measurement of torso roll/pitch.</div><div class="ttdef"><b>Definition:</b> FieldLocalisationSRIF.hpp:102</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1Options_html"><div class="ttname"><a href="structmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1Options.html">module::localisation::measurement::MeasurementFieldLandmarks::Options</a></div><div class="ttdoc">Association and noise options.</div><div class="ttdef"><b>Definition:</b> MeasurementFieldLandmarks.hpp:81</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1Detection_html"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1Detection.html">module::localisation::srif::Detection</a></div><div class="ttdoc">A single detected bounding box within a message.vision.BoundingBoxes sample.</div><div class="ttdef"><b>Definition:</b> FieldSamples.hpp:55</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1FieldDimensions_html"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html">module::localisation::srif::FieldDimensions</a></div><div class="ttdoc">Physical measurements of a RoboCup humanoid soccer field, in metres.</div><div class="ttdef"><b>Definition:</b> FieldMap.hpp:57</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SensorsSample_html"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SensorsSample.html">module::localisation::srif::SensorsSample</a></div><div class="ttdoc">A single message.input.Sensors sample (IMU + torso pose estimate at capture time)</div><div class="ttdef"><b>Definition:</b> FieldSamples.hpp:42</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters_html"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html">module::localisation::srif::SystemLocalisation::Parameters</a></div><div class="ttdoc">Process noise parameters.</div><div class="ttdef"><b>Definition:</b> SystemLocalisation.hpp:103</div></div>
+<div class="ttc" id="astructmodule_1_1localisation_1_1srif_1_1VisionSample_html"><div class="ttname"><a href="structmodule_1_1localisation_1_1srif_1_1VisionSample.html">module::localisation::srif::VisionSample</a></div><div class="ttdoc">A single message.vision.BoundingBoxes sample (camera pose + detections at capture time)</div><div class="ttdef"><b>Definition:</b> FieldSamples.hpp:64</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="dir_a7b0466279106ea0b8f86f609f621680.html">module</a></li><li class="navelem"><a class="el" href="dir_033e104c2ead1f4a62ad583bb66b5a18.html">localisation</a></li><li class="navelem"><a class="el" href="dir_3b72c9ded4f1abff265947a8ea5a3b7a.html">FieldLocalisationSRIF</a></li><li class="navelem"><a class="el" href="dir_e627d753e524d7d9bbad8fcacd5c4979.html">src</a></li><li class="navelem"><b>FieldLocalisationSRIF.hpp</b></li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

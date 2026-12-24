@@ -1,0 +1,5 @@
+<map id="module::localisation::measurement::MeasurementBodyVelocity" name="module::localisation::measurement::MeasurementBodyVelocity">
+<area shape="rect" id="node1" title="Torso&#45;fixed linear velocity, from odometry or a zero&#45;velocity update." alt="" coords="5,184,257,240"/>
+<area shape="rect" id="node2" href="$classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html" title="Base class for measurement events in the system." alt="" coords="22,95,241,136"/>
+<area shape="rect" id="node3" href="$classutility_1_1gaussian__filtering_1_1Event.html" title="Base class for all events in the system." alt="" coords="40,5,223,47"/>
+</map>

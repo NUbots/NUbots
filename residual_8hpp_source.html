@@ -248,14 +248,14 @@ $(document).ready(function(){initNavTree('residual_8hpp_source.html',''); initRe
 <div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        <span class="keyword">const</span> <span class="keyword">auto</span> n_weights = std::distance(begin, end);</div>
 <div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
 <div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        <span class="comment">// Normalise the weights and multiply out by our count</span></div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        std::vector&lt;Scalar&gt; normalised(n_weights, Scalar(0));</div>
-<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        <span class="keyword">const</span> Scalar factor = Scalar(count) / std::accumulate(begin, end, Scalar(0));</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        std::vector&lt;Scalar&gt; normalised(n_weights, <span class="keyword">static_cast&lt;</span>Scalar<span class="keyword">&gt;</span>(0));</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        <span class="keyword">const</span> Scalar factor = <span class="keyword">static_cast&lt;</span>Scalar<span class="keyword">&gt;</span>(count) / std::accumulate(begin, end, <span class="keyword">static_cast&lt;</span>Scalar<span class="keyword">&gt;</span>(0));</div>
 <div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        std::transform(begin, end, normalised.begin(), [&amp;](<span class="keyword">const</span> Scalar&amp; w) { return w * factor; });</div>
 <div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160; </div>
 <div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        <span class="comment">// Replicate the particle counts</span></div>
 <div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        std::vector&lt;int&gt; idx{};</div>
-<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; int(normalised.size()); ++i) {</div>
-<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> n = 0; n &lt; int(normalised[i]); ++n) {</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; static_cast&lt;int&gt;(normalised.size()); ++i) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> n = 0; n &lt; static_cast&lt;int&gt;(normalised[i]); ++n) {</div>
 <div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                idx.push_back(i);</div>
 <div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;            }</div>
 <div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        }</div>
@@ -286,7 +286,7 @@ $(document).ready(function(){initNavTree('residual_8hpp_source.html',''); initRe
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_d499556e56f9bb48a718ab4ccb1fa0c8.html">utility</a></li><li class="navelem"><a class="el" href="dir_5224ab8e38918af5170b4d41508acb75.html">math</a></li><li class="navelem"><a class="el" href="dir_5ad6abd53cc5dfb828c0666582684728.html">stats</a></li><li class="navelem"><a class="el" href="dir_3b846b1546f186781eafbdbe2549447b.html">resample</a></li><li class="navelem"><b>residual.hpp</b></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

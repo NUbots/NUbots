@@ -34,6 +34,7 @@ var annotated_dup =
         [ "Wait", "structextension_1_1behaviour_1_1Wait.html", "structextension_1_1behaviour_1_1Wait" ],
         [ "When", "structextension_1_1behaviour_1_1When.html", "structextension_1_1behaviour_1_1When" ]
       ] ],
+      [ "BoosterTopic", "structextension_1_1BoosterTopic.html", "structextension_1_1BoosterTopic" ],
       [ "Configuration", "structextension_1_1Configuration.html", "structextension_1_1Configuration" ],
       [ "FileWatch", "structextension_1_1FileWatch.html", "structextension_1_1FileWatch" ],
       [ "FileWatcherReady", "structextension_1_1FileWatcherReady.html", null ],
@@ -74,6 +75,7 @@ var annotated_dup =
         [ "ImageDecompressor", "classmodule_1_1input_1_1ImageDecompressor.html", "classmodule_1_1input_1_1ImageDecompressor" ],
         [ "NatNet", "classmodule_1_1input_1_1NatNet.html", "classmodule_1_1input_1_1NatNet" ],
         [ "NUSimCamera", "classmodule_1_1input_1_1NUSimCamera.html", "classmodule_1_1input_1_1NUSimCamera" ],
+        [ "NUSimGroundTruth", "classmodule_1_1input_1_1NUSimGroundTruth.html", "classmodule_1_1input_1_1NUSimGroundTruth" ],
         [ "ReadData", "structmodule_1_1input_1_1ReadData.html", "structmodule_1_1input_1_1ReadData" ],
         [ "ReadData< Device >", "structmodule_1_1input_1_1ReadData_3_01Device_01_4.html", "structmodule_1_1input_1_1ReadData_3_01Device_01_4" ],
         [ "ReadData< Eigen::Matrix< Scalar, rows, cols > >", "structmodule_1_1input_1_1ReadData_3_01Eigen_1_1Matrix_3_01Scalar_00_01rows_00_01cols_01_4_01_4.html", "structmodule_1_1input_1_1ReadData_3_01Eigen_1_1Matrix_3_01Scalar_00_01rows_00_01cols_01_4_01_4" ],
@@ -96,13 +98,30 @@ var annotated_dup =
         [ "WhistleDetection", "classmodule_1_1input_1_1WhistleDetection.html", "classmodule_1_1input_1_1WhistleDetection" ]
       ] ],
       [ "localisation", null, [
+        [ "measurement", null, [
+          [ "MeasurementBodyVelocity", "classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html", "classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity" ],
+          [ "MeasurementFieldLandmarks", "classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html", "classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks" ],
+          [ "MeasurementGravity", "classmodule_1_1localisation_1_1measurement_1_1MeasurementGravity.html", "classmodule_1_1localisation_1_1measurement_1_1MeasurementGravity" ],
+          [ "MeasurementGyroscope", "classmodule_1_1localisation_1_1measurement_1_1MeasurementGyroscope.html", "classmodule_1_1localisation_1_1measurement_1_1MeasurementGyroscope" ],
+          [ "MeasurementKinematicHeight", "classmodule_1_1localisation_1_1measurement_1_1MeasurementKinematicHeight.html", "classmodule_1_1localisation_1_1measurement_1_1MeasurementKinematicHeight" ],
+          [ "MeasurementQuaternionNorm", "classmodule_1_1localisation_1_1measurement_1_1MeasurementQuaternionNorm.html", "classmodule_1_1localisation_1_1measurement_1_1MeasurementQuaternionNorm" ]
+        ] ],
         [ "MeasurementType", null, [
           [ "BALL_POSITION", "structmodule_1_1localisation_1_1MeasurementType_1_1BALL__POSITION.html", null ],
           [ "ROBOT_POSITION", "structmodule_1_1localisation_1_1MeasurementType_1_1ROBOT__POSITION.html", null ]
         ] ],
+        [ "srif", null, [
+          [ "Detection", "structmodule_1_1localisation_1_1srif_1_1Detection.html", "structmodule_1_1localisation_1_1srif_1_1Detection" ],
+          [ "FieldDimensions", "structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html", "structmodule_1_1localisation_1_1srif_1_1FieldDimensions" ],
+          [ "FieldMap", "classmodule_1_1localisation_1_1srif_1_1FieldMap.html", "classmodule_1_1localisation_1_1srif_1_1FieldMap" ],
+          [ "SensorsSample", "structmodule_1_1localisation_1_1srif_1_1SensorsSample.html", "structmodule_1_1localisation_1_1srif_1_1SensorsSample" ],
+          [ "SystemLocalisation", "classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html", "classmodule_1_1localisation_1_1srif_1_1SystemLocalisation" ],
+          [ "VisionSample", "structmodule_1_1localisation_1_1srif_1_1VisionSample.html", "structmodule_1_1localisation_1_1srif_1_1VisionSample" ]
+        ] ],
         [ "BallLocalisation", "classmodule_1_1localisation_1_1BallLocalisation.html", "classmodule_1_1localisation_1_1BallLocalisation" ],
         [ "BallModel", "classmodule_1_1localisation_1_1BallModel.html", "classmodule_1_1localisation_1_1BallModel" ],
         [ "FieldLocalisationNLopt", "classmodule_1_1localisation_1_1FieldLocalisationNLopt.html", "classmodule_1_1localisation_1_1FieldLocalisationNLopt" ],
+        [ "FieldLocalisationSRIF", "classmodule_1_1localisation_1_1FieldLocalisationSRIF.html", "classmodule_1_1localisation_1_1FieldLocalisationSRIF" ],
         [ "GoalPost", "structmodule_1_1localisation_1_1GoalPost.html", "structmodule_1_1localisation_1_1GoalPost" ],
         [ "Mocap", "classmodule_1_1localisation_1_1Mocap.html", "classmodule_1_1localisation_1_1Mocap" ],
         [ "RobotLocalisation", "classmodule_1_1localisation_1_1RobotLocalisation.html", "classmodule_1_1localisation_1_1RobotLocalisation" ],
@@ -143,7 +162,6 @@ var annotated_dup =
       ] ],
       [ "platform", null, [
         [ "Booster", null, [
-          [ "EnterPrep", "structmodule_1_1platform_1_1Booster_1_1EnterPrep.html", null ],
           [ "HardwareIO", "classmodule_1_1platform_1_1Booster_1_1HardwareIO.html", "classmodule_1_1platform_1_1Booster_1_1HardwareIO" ]
         ] ]
       ] ],
@@ -219,8 +237,7 @@ var annotated_dup =
         [ "operation", null, [
           [ "DSLProxy<::extension::Configuration >", "structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1Configuration_01_4.html", "structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1Configuration_01_4" ],
           [ "DSLProxy<::extension::FileWatch >", "structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html", "structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4" ],
-          [ "EmitStats< module::extension::Director::WaitFinished >", "structNUClear_1_1dsl_1_1operation_1_1EmitStats_3_01module_1_1extension_1_1Director_1_1WaitFinished_01_4.html", null ],
-          [ "EmitStats<::extension::behaviour::commands::BehaviourTasks >", "structNUClear_1_1dsl_1_1operation_1_1EmitStats_3_1_1extension_1_1behaviour_1_1commands_1_1BehaviourTasks_01_4.html", null ]
+          [ "EmitStats< module::extension::Director::WaitFinished >", "structNUClear_1_1dsl_1_1operation_1_1EmitStats_3_01module_1_1extension_1_1Director_1_1WaitFinished_01_4.html", null ]
         ] ],
         [ "trait", null, [
           [ "is_transient< std::shared_ptr<::extension::Configuration > >", "structNUClear_1_1dsl_1_1trait_1_1is__transient_3_01std_1_1shared__ptr_3_1_1extension_1_1Configuration_01_4_01_4.html", null ],
@@ -232,12 +249,24 @@ var annotated_dup =
       [ "file", "namespaceutility_1_1file.html", [
         [ "FileDescriptor", "classutility_1_1file_1_1FileDescriptor.html", "classutility_1_1file_1_1FileDescriptor" ]
       ] ],
+      [ "gaussian_filtering", null, [
+        [ "gaussian", null, [
+          [ "DensityBase", "classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html", "classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase" ],
+          [ "GaussianBase", "classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html", "classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase" ],
+          [ "GaussianInfo", "classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html", "classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo" ]
+        ] ],
+        [ "measurement", null, [
+          [ "Measurement", "classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html", "classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement" ]
+        ] ],
+        [ "system", null, [
+          [ "SystemBase", "classutility_1_1gaussian__filtering_1_1system_1_1SystemBase.html", "classutility_1_1gaussian__filtering_1_1system_1_1SystemBase" ],
+          [ "SystemEstimator", "classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html", "classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator" ]
+        ] ],
+        [ "Event", "classutility_1_1gaussian__filtering_1_1Event.html", "classutility_1_1gaussian__filtering_1_1Event" ]
+      ] ],
       [ "input", null, [
         [ "LimbID", "structutility_1_1input_1_1LimbID.html", "structutility_1_1input_1_1LimbID" ],
         [ "ServoID", "structutility_1_1input_1_1ServoID.html", "structutility_1_1input_1_1ServoID" ]
-      ] ],
-      [ "io", null, [
-        [ "uart", "classutility_1_1io_1_1uart.html", "classutility_1_1io_1_1uart" ]
       ] ],
       [ "localisation", null, [
         [ "Landmark", "structutility_1_1localisation_1_1Landmark.html", "structutility_1_1localisation_1_1Landmark" ],
@@ -250,14 +279,6 @@ var annotated_dup =
           [ "ParticleFilter", "classutility_1_1math_1_1filter_1_1ParticleFilter.html", "classutility_1_1math_1_1filter_1_1ParticleFilter" ],
           [ "UKF", "classutility_1_1math_1_1filter_1_1UKF.html", "classutility_1_1math_1_1filter_1_1UKF" ],
           [ "YawFilter", "classutility_1_1math_1_1filter_1_1YawFilter.html", "classutility_1_1math_1_1filter_1_1YawFilter" ]
-        ] ],
-        [ "geometry", null, [
-          [ "Quad", "classutility_1_1math_1_1geometry_1_1Quad.html", "classutility_1_1math_1_1geometry_1_1Quad" ]
-        ] ],
-        [ "ransac", null, [
-          [ "NPartiteRansac", "structutility_1_1math_1_1ransac_1_1NPartiteRansac.html", "structutility_1_1math_1_1ransac_1_1NPartiteRansac" ],
-          [ "Ransac", "structutility_1_1math_1_1ransac_1_1Ransac.html", "structutility_1_1math_1_1ransac_1_1Ransac" ],
-          [ "RansacResult", "structutility_1_1math_1_1ransac_1_1RansacResult.html", "structutility_1_1math_1_1ransac_1_1RansacResult" ]
         ] ],
         [ "stats", null, [
           [ "resample", null, [
@@ -297,16 +318,8 @@ var annotated_dup =
           [ "Session", "classutility_1_1openai_1_1__detail_1_1Session.html", "classutility_1_1openai_1_1__detail_1_1Session" ]
         ] ]
       ] ],
-      [ "reactor", null, [
-        [ "StreamReactor", "classutility_1_1reactor_1_1StreamReactor.html", "classutility_1_1reactor_1_1StreamReactor" ]
-      ] ],
       [ "reflection", null, [
         [ "unknown_message", "structutility_1_1reflection_1_1unknown__message.html", "structutility_1_1reflection_1_1unknown__message" ]
-      ] ],
-      [ "skill", "namespaceutility_1_1skill.html", [
-        [ "Frame", "structutility_1_1skill_1_1Frame.html", "structutility_1_1skill_1_1Frame" ],
-        [ "Script", "structutility_1_1skill_1_1Script.html", "structutility_1_1skill_1_1Script" ],
-        [ "ScriptRequest", "structutility_1_1skill_1_1ScriptRequest.html", "structutility_1_1skill_1_1ScriptRequest" ]
       ] ],
       [ "strutil", "namespaceutility_1_1strutil.html", [
         [ "ANSISGR", "structutility_1_1strutil_1_1ANSISGR.html", [
@@ -338,10 +351,10 @@ var annotated_dup =
     [ "YAML", null, [
       [ "convert< Eigen::Matrix< double, Rows, Cols > >", "structYAML_1_1convert_3_01Eigen_1_1Matrix_3_01double_00_01Rows_00_01Cols_01_4_01_4.html", "structYAML_1_1convert_3_01Eigen_1_1Matrix_3_01double_00_01Rows_00_01Cols_01_4_01_4" ],
       [ "convert< utility::support::Expression >", "structYAML_1_1convert_3_01utility_1_1support_1_1Expression_01_4.html", "structYAML_1_1convert_3_01utility_1_1support_1_1Expression_01_4" ],
-      [ "convert<::NUClear::LogLevel >", "structYAML_1_1convert_3_1_1NUClear_1_1LogLevel_01_4.html", "structYAML_1_1convert_3_1_1NUClear_1_1LogLevel_01_4" ],
-      [ "convert<::utility::skill::Frame >", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Frame_01_4.html", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Frame_01_4" ],
-      [ "convert<::utility::skill::Frame::Target >", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Frame_1_1Target_01_4.html", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Frame_1_1Target_01_4" ],
-      [ "convert<::utility::skill::Script< Sequence > >", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Script_3_01Sequence_01_4_01_4.html", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Script_3_01Sequence_01_4_01_4" ]
+      [ "convert<::NUClear::LogLevel >", "structYAML_1_1convert_3_1_1NUClear_1_1LogLevel_01_4.html", "structYAML_1_1convert_3_1_1NUClear_1_1LogLevel_01_4" ]
     ] ],
+    [ "MeasurementFieldLandmarks", "classMeasurementFieldLandmarks.html", null ],
+    [ "MeasurementGravity", "classMeasurementGravity.html", null ],
+    [ "MeasurementKinematicHeight", "classMeasurementKinematicHeight.html", null ],
     [ "Timer", "classTimer.html", "classTimer" ]
 ];

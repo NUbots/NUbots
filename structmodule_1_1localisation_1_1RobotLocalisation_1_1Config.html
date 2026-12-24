@@ -179,12 +179,13 @@ Collaboration diagram for module::localisation::RobotLocalisation::Config:</div>
 <div class="dyncontent">
 <div class="center"><img src="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config__coll__graph.png" border="0" usemap="#amodule_1_1localisation_1_1RobotLocalisation_1_1Config_coll__map" alt="Collaboration graph"/></div>
 <map name="amodule_1_1localisation_1_1RobotLocalisation_1_1Config_coll__map" id="amodule_1_1localisation_1_1RobotLocalisation_1_1Config_coll__map">
-<area shape="rect" title=" " alt="" coords="1000,103,1155,159"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF.html" title="UKF config." alt="" coords="772,103,927,159"/>
+<area shape="rect" title=" " alt="" coords="1117,151,1272,207"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF.html" title="UKF config." alt="" coords="795,93,950,149"/>
 <area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise.html" title=" " alt="" coords="419,45,574,101"/>
 <area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Process.html" title=" " alt="" coords="25,5,225,61"/>
 <area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Measurement.html" title=" " alt="" coords="5,85,245,141"/>
 <area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1InitialCovariance.html" title=" " alt="" coords="389,125,604,181"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1VisionMeasurement.html" title="Parameters of the per&#45;detection vision measurement covariance." alt="" coords="772,173,973,229"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -193,13 +194,16 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF.html">UKF</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF.html" title="UKF config.">UKF</a> config.  <a href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1VisionMeasurement.html">VisionMeasurement</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parameters of the per-detection vision measurement covariance.  <a href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1VisionMeasurement.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:aa7fe138e00442bdbd062a1dd9e494ea1"><td class="memItemLeft" align="right" valign="top"><a id="aa7fe138e00442bdbd062a1dd9e494ea1"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html#aa7fe138e00442bdbd062a1dd9e494ea1">association_distance</a> = 0.0</td></tr>
-<tr class="memdesc:aa7fe138e00442bdbd062a1dd9e494ea1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The maximum distance a measurement or other robot can be from another robot to be associated. <br /></td></tr>
-<tr class="separator:aa7fe138e00442bdbd062a1dd9e494ea1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0e147196eaa9f2bcbc882462bd149039"><td class="memItemLeft" align="right" valign="top"><a id="a0e147196eaa9f2bcbc882462bd149039"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html#a0e147196eaa9f2bcbc882462bd149039">gate_chi2</a> = 0.0</td></tr>
+<tr class="memdesc:a0e147196eaa9f2bcbc882462bd149039"><td class="mdescLeft">&#160;</td><td class="mdescRight">Squared Mahalanobis distance above which a detection cannot update a track. <br /></td></tr>
+<tr class="separator:a0e147196eaa9f2bcbc882462bd149039"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8e27c1a88edcc6668340a28144988504"><td class="memItemLeft" align="right" valign="top"><a id="a8e27c1a88edcc6668340a28144988504"></a>
 double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html#a8e27c1a88edcc6668340a28144988504">max_distance_from_field</a> = 0.0</td></tr>
 <tr class="memdesc:a8e27c1a88edcc6668340a28144988504"><td class="mdescLeft">&#160;</td><td class="mdescRight">The maximum distance a robot can be outside the field before it is ignored. <br /></td></tr>
@@ -208,13 +212,28 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="st
 double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html#a3a2bf8ae574938c23d2b735c66b11018">max_localisation_cost</a> = 0.0</td></tr>
 <tr class="memdesc:a3a2bf8ae574938c23d2b735c66b11018"><td class="mdescLeft">&#160;</td><td class="mdescRight">The maximum cost for a localisation to be considered valid. <br /></td></tr>
 <tr class="separator:a3a2bf8ae574938c23d2b735c66b11018"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af27c4782b650b9c0f48bf214a447a1b9"><td class="memItemLeft" align="right" valign="top"><a id="af27c4782b650b9c0f48bf214a447a1b9"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html#af27c4782b650b9c0f48bf214a447a1b9">max_missed_count</a> = 0</td></tr>
-<tr class="memdesc:af27c4782b650b9c0f48bf214a447a1b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The maximum number of times a robot can be missed consecutively before it is removed. <br /></td></tr>
-<tr class="separator:af27c4782b650b9c0f48bf214a447a1b9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af84bc8a9010b71738735739488e22661"><td class="memItemLeft" align="right" valign="top"><a id="af84bc8a9010b71738735739488e22661"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html#af84bc8a9010b71738735739488e22661">max_robot_tracks</a> = 0</td></tr>
+<tr class="memdesc:af84bc8a9010b71738735739488e22661"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum number of non-teammate tracks (0 = unlimited) <br /></td></tr>
+<tr class="separator:af84bc8a9010b71738735739488e22661"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a62a02d70965e67e2c5584f0af01705d9"><td class="memItemLeft" align="right" valign="top"><a id="a62a02d70965e67e2c5584f0af01705d9"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html#a62a02d70965e67e2c5584f0af01705d9">max_track_age</a> = 0.0</td></tr>
+<tr class="memdesc:a62a02d70965e67e2c5584f0af01705d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seconds without a vision update after which a non-teammate track is removed. <br /></td></tr>
+<tr class="separator:a62a02d70965e67e2c5584f0af01705d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a693031bf8c0314031f54e454cee5b6da"><td class="memItemLeft" align="right" valign="top"><a id="a693031bf8c0314031f54e454cee5b6da"></a>
+struct <a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1VisionMeasurement.html">module::localisation::RobotLocalisation::Config::VisionMeasurement</a>&#160;</td><td class="memItemRight" valign="bottom"><b>measurement</b></td></tr>
+<tr class="separator:a693031bf8c0314031f54e454cee5b6da"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a46da56dfd53c88016eacf75c98a47198"><td class="memItemLeft" align="right" valign="top"><a id="a46da56dfd53c88016eacf75c98a47198"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html#a46da56dfd53c88016eacf75c98a47198">merge_distance</a> = 0.0</td></tr>
+<tr class="memdesc:a46da56dfd53c88016eacf75c98a47198"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tracks closer than this (m) to an older track are removed as duplicates. <br /></td></tr>
+<tr class="separator:a46da56dfd53c88016eacf75c98a47198"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1c5e88c5646a59006373bde8accf1689"><td class="memItemLeft" align="right" valign="top"><a id="a1c5e88c5646a59006373bde8accf1689"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html#a1c5e88c5646a59006373bde8accf1689">teammate_association_distance</a> = 0.0</td></tr>
+<tr class="memdesc:a1c5e88c5646a59006373bde8accf1689"><td class="mdescLeft">&#160;</td><td class="mdescRight">A detection can only update a teammate track if it is within this distance (m) of it. <br /></td></tr>
+<tr class="separator:a1c5e88c5646a59006373bde8accf1689"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aad5b8cbf771c3fbe62910b592b806b6d"><td class="memItemLeft" align="right" valign="top"><a id="aad5b8cbf771c3fbe62910b592b806b6d"></a>
 double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html#aad5b8cbf771c3fbe62910b592b806b6d">teammate_timeout</a> = 0.0</td></tr>
-<tr class="memdesc:aad5b8cbf771c3fbe62910b592b806b6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">How long (seconds) without a comms message before a teammate is removed. Teammates are pruned on comms staleness rather than the vision-driven missed_count, since they are frequently outside camera view but still broadcasting - see <a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#a767cb02d9117e7d7c2c1080ba489a3a1" title="Run Kalman filter prediction step for all tracked robots.">prediction()</a> and <a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#ac3c4823f068bbad045dbfd03a645ea29" title="Run maintenance on the tracked robots This will remove any viewable robots that have been missed too ...">maintenance()</a>. <br /></td></tr>
+<tr class="memdesc:aad5b8cbf771c3fbe62910b592b806b6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">How long (seconds) without a comms message before a teammate is considered silent. A silent teammate is removed once vision has not seen it for this long either. Until then it stays a teammate, but inactive. <br /></td></tr>
 <tr class="separator:aad5b8cbf771c3fbe62910b592b806b6d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7ac033f3108980bbfed9bfb7ae26cc71"><td class="memItemLeft" align="right" valign="top"><a id="a7ac033f3108980bbfed9bfb7ae26cc71"></a>
 struct <a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF.html">module::localisation::RobotLocalisation::Config::UKF</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ukf</b></td></tr>
@@ -229,7 +248,7 @@ struct <a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html">RobotLocalisation</a></li><li class="navelem"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html">Config</a></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

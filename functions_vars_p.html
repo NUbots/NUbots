@@ -172,9 +172,6 @@ $(document).ready(function(){initNavTree('functions_vars_p.html',''); initResiza
 <li>packet
 : <a class="el" href="classmodule_1_1input_1_1GameController.html#ab78f793343a94ccb3bf4461a3be8dc49">module::input::GameController</a>
 </li>
-<li>parser
-: <a class="el" href="classutility_1_1reactor_1_1StreamReactor.html#a635d4f7540db98594224ed880c6857b2">utility::reactor::StreamReactor&lt; T, Parser, TimeoutTicks, TimeoutPeriod &gt;</a>
-</li>
 <li>passphrase
 : <a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a7a21c07c53486da61b5e96dc620af672">module::support::logging::DataLogging</a>
 </li>
@@ -197,8 +194,17 @@ $(document).ready(function(){initNavTree('functions_vars_p.html',''); initResiza
 <li>pcm_handle
 : <a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#a15a1127cf261308e82d67cc6bc255871">module::input::WhistleDetection</a>
 </li>
+<li>penalty_area_length
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#ae87f9ca084f52baf14ede02068eb8321">module::localisation::srif::FieldDimensions</a>
+</li>
+<li>penalty_area_width
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#aba8a0671a3b01e6c6e9a49365dadfab6">module::localisation::srif::FieldDimensions</a>
+</li>
 <li>penalty_defend_distance
 : <a class="el" href="structmodule_1_1purpose_1_1ReadyAttack_1_1Config.html#a5026d0c77c31ed14aea6e02f6f3e813e">module::purpose::ReadyAttack::Config</a>
+</li>
+<li>penalty_mark_distance
+: <a class="el" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#a222529fc79002de84fe9913d9c85427b">module::localisation::srif::FieldDimensions</a>
 </li>
 <li>phase
 : <a class="el" href="classmodule_1_1skill_1_1SimK1Kick.html#a4e91eb761863b4d6841f7fd67e148f14">module::skill::SimK1Kick</a>
@@ -230,20 +236,8 @@ $(document).ready(function(){initNavTree('functions_vars_p.html',''); initResiza
 , <a class="el" href="classmodule_1_1skill_1_1SimK1Kick.html#a30cc02a36a11bfb59acf502522b54fae">module::skill::SimK1Kick</a>
 , <a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html#a6e38cbc3aa4715fde1cbe9cd99a03379">module::skill::SimK1Walk</a>
 </li>
-<li>port
-: <a class="el" href="structutility_1_1reactor_1_1StreamReactor_1_1TCPConnection.html#af89d1813b2e685482d98a58539bd8396">utility::reactor::StreamReactor&lt; T, Parser, TimeoutTicks, TimeoutPeriod &gt;::TCPConnection</a>
-</li>
-<li>pose_channel
-: <a class="el" href="classmodule_1_1input_1_1Sensors.html#a56fa41b6c37cfd72be2af5becb356195">module::input::Sensors</a>
-</li>
-<li>pose_mutex
-: <a class="el" href="classmodule_1_1input_1_1Sensors.html#a8da8e6fcf0d7ffb84f70a6ff0c781449">module::input::Sensors</a>
-</li>
 <li>pose_warned
 : <a class="el" href="classmodule_1_1input_1_1Sensors.html#a0e2f45764d37307eecb73bab265f5c62">module::input::Sensors</a>
-</li>
-<li>position
-: <a class="el" href="structutility_1_1skill_1_1Frame_1_1Target.html#a4f54751162f3e522ba160ce022f94845">utility::skill::Frame::Target</a>
 </li>
 <li>power_scale
 : <a class="el" href="structmodule_1_1skill_1_1VisualKick_1_1Config.html#ab3dec0bf9fb7da9c632914c7e6c8cbf1">module::skill::VisualKick::Config</a>
@@ -275,6 +269,9 @@ $(document).ready(function(){initNavTree('functions_vars_p.html',''); initResiza
 <li>priority
 : <a class="el" href="structextension_1_1behaviour_1_1commands_1_1BehaviourTask.html#a8e005b5c3bcdb4b3dc44d7e02afe6868">extension::behaviour::commands::BehaviourTask</a>
 , <a class="el" href="structmodule_1_1extension_1_1component_1_1DirectorTask.html#a567b7ec479f0fab978fa2984453c6651">module::extension::component::DirectorTask</a>
+</li>
+<li>process
+: <a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a4db23759b3a91c05ac049b0904266166">module::localisation::FieldLocalisationSRIF::Config</a>
 </li>
 <li>progress_bar
 : <a class="el" href="classmodule_1_1tools_1_1NBSPlayback.html#a20cabf9de0c5eeaa2d3d650625550b2a">module::tools::NBSPlayback</a>
@@ -310,7 +307,7 @@ $(document).ready(function(){initNavTree('functions_vars_p.html',''); initResiza
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:35 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:05 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

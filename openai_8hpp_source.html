@@ -288,7 +288,7 @@ $(document).ready(function(){initNavTree('openai_8hpp_source.html',''); initResi
 <div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
 <div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        <span class="keyword">private</span>:</div>
 <div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;            <span class="keyword">static</span> <span class="keywordtype">size_t</span> writeFunction(<span class="keywordtype">void</span>* ptr, <span class="keywordtype">size_t</span> size, <span class="keywordtype">size_t</span> nmemb, std::string* data) {</div>
-<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;                data-&gt;append((<span class="keywordtype">char</span>*) ptr, size * nmemb);</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;                data-&gt;append(<span class="keyword">static_cast&lt;</span><span class="keywordtype">char</span>*<span class="keyword">&gt;</span>(ptr), size * nmemb);</div>
 <div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;                <span class="keywordflow">return</span> size * nmemb;</div>
 <div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;            }</div>
 <div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160; </div>
@@ -677,7 +677,7 @@ $(document).ready(function(){initNavTree('openai_8hpp_source.html',''); initResi
 <div class="line"><a name="l00505"></a><span class="lineno">  505</span>&#160;                base_url = url;</div>
 <div class="line"><a name="l00506"></a><span class="lineno">  506</span>&#160;            }</div>
 <div class="line"><a name="l00507"></a><span class="lineno">  507</span>&#160; </div>
-<div class="line"><a name="l00508"></a><span class="lineno">  508</span>&#160;            std::string getBaseUrl()<span class="keyword"> const </span>{</div>
+<div class="line"><a name="l00508"></a><span class="lineno">  508</span>&#160;            [[nodiscard]] std::string getBaseUrl()<span class="keyword"> const </span>{</div>
 <div class="line"><a name="l00509"></a><span class="lineno">  509</span>&#160;                <span class="keywordflow">return</span> base_url;</div>
 <div class="line"><a name="l00510"></a><span class="lineno">  510</span>&#160;            }</div>
 <div class="line"><a name="l00511"></a><span class="lineno">  511</span>&#160; </div>
@@ -1053,7 +1053,7 @@ $(document).ready(function(){initNavTree('openai_8hpp_source.html',''); initResi
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_d499556e56f9bb48a718ab4ccb1fa0c8.html">utility</a></li><li class="navelem"><a class="el" href="dir_093c51f176c4fc5a5e68185175be6cac.html">openai</a></li><li class="navelem"><b>openai.hpp</b></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

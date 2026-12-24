@@ -360,7 +360,7 @@ $(document).ready(function(){initNavTree('Behaviour_8hpp_source.html',''); initR
 <div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;<span class="comment">     * @tparam expr     the function used for the comparison (e.g. std::less)</span></div>
 <div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;<span class="comment">     * @tparam value    the value that the when condition is looking for</span></div>
 <div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;<span class="comment">     */</span></div>
-<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> State, <span class="keyword">template</span> &lt;<span class="keyword">typename</span>&gt; <span class="keyword">class </span>expr, State::Value value&gt;</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> State, <span class="keyword">template</span> &lt;<span class="keyword">typename</span>&gt; <span class="keyword">class </span>expr, <span class="keyword">typename</span> State::Value value&gt;</div>
 <div class="line"><a name="l00192"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1When.html">  192</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structextension_1_1behaviour_1_1When.html">When</a> {</div>
 <div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;<span class="comment">        /**</span></div>
@@ -412,7 +412,7 @@ $(document).ready(function(){initNavTree('Behaviour_8hpp_source.html',''); initR
 <div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;<span class="comment">     * @tparam State    the smart enum that this causing condition is going to manipulate</span></div>
 <div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160;<span class="comment">     * @tparam value    the value that will result when the causing is successful</span></div>
 <div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160;<span class="comment">     */</span></div>
-<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> State, State::Value value&gt;</div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> State, <span class="keyword">typename</span> State::Value value&gt;</div>
 <div class="line"><a name="l00244"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1Causing.html">  244</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structextension_1_1behaviour_1_1Causing.html">Causing</a> {</div>
 <div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160;<span class="comment">        /**</span></div>
@@ -488,7 +488,7 @@ $(document).ready(function(){initNavTree('Behaviour_8hpp_source.html',''); initR
 <div class="line"><a name="l00316"></a><span class="lineno">  316</span>&#160;                                     ? RunState::RUNNING</div>
 <div class="line"><a name="l00317"></a><span class="lineno">  317</span>&#160;                                     : (std::any_of(group_info-&gt;watchers.begin(),</div>
 <div class="line"><a name="l00318"></a><span class="lineno">  318</span>&#160;                                                    group_info-&gt;watchers.end(),</div>
-<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;                                                    [&amp;t](<span class="keyword">const</span> <span class="keyword">auto</span>&amp; watcher) { return watcher.root; })</div>
+<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;                                                    [](<span class="keyword">const</span> <span class="keyword">auto</span>&amp; watcher) { return watcher.root; })</div>
 <div class="line"><a name="l00320"></a><span class="lineno">  320</span>&#160;                                            ? RunState::QUEUED</div>
 <div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160;                                            : RunState::NO_TASK);</div>
 <div class="line"><a name="l00322"></a><span class="lineno">  322</span>&#160; </div>
@@ -601,9 +601,9 @@ $(document).ready(function(){initNavTree('Behaviour_8hpp_source.html',''); initR
 <div class="line"><a name="l00429"></a><span class="lineno">  429</span>&#160;        <span class="keyword">using</span> <a class="code" href="structextension_1_1behaviour_1_1Start.html">Start</a> = <a class="code" href="structextension_1_1behaviour_1_1Start.html">::extension::behaviour::Start&lt;T&gt;</a>;</div>
 <div class="line"><a name="l00430"></a><span class="lineno">  430</span>&#160;        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
 <div class="line"><a name="l00431"></a><span class="lineno">  431</span>&#160;        <span class="keyword">using</span> <a class="code" href="structextension_1_1behaviour_1_1Stop.html">Stop</a> = <a class="code" href="structextension_1_1behaviour_1_1Stop.html">::extension::behaviour::Stop&lt;T&gt;</a>;</div>
-<div class="line"><a name="l00432"></a><span class="lineno">  432</span>&#160;        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> State, <span class="keyword">template</span> &lt;<span class="keyword">typename</span>&gt; <span class="keyword">class </span>expr, State::Value value&gt;</div>
+<div class="line"><a name="l00432"></a><span class="lineno">  432</span>&#160;        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> State, <span class="keyword">template</span> &lt;<span class="keyword">typename</span>&gt; <span class="keyword">class </span>expr, <span class="keyword">typename</span> State::Value value&gt;</div>
 <div class="line"><a name="l00433"></a><span class="lineno">  433</span>&#160;        <span class="keyword">using</span> <a class="code" href="structextension_1_1behaviour_1_1When.html">When</a> = <a class="code" href="structextension_1_1behaviour_1_1When.html">::extension::behaviour::When&lt;State, expr, value&gt;</a>;</div>
-<div class="line"><a name="l00434"></a><span class="lineno">  434</span>&#160;        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> State, State::Value value&gt;</div>
+<div class="line"><a name="l00434"></a><span class="lineno">  434</span>&#160;        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> State, <span class="keyword">typename</span> State::Value value&gt;</div>
 <div class="line"><a name="l00435"></a><span class="lineno">  435</span>&#160;        <span class="keyword">using</span> <a class="code" href="structextension_1_1behaviour_1_1Causing.html">Causing</a> = <a class="code" href="structextension_1_1behaviour_1_1Causing.html">::extension::behaviour::Causing&lt;State, value&gt;</a>;</div>
 <div class="line"><a name="l00436"></a><span class="lineno">  436</span>&#160;        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
 <div class="line"><a name="l00437"></a><span class="lineno">  437</span>&#160;        <span class="keyword">using</span> <a class="code" href="structextension_1_1behaviour_1_1Needs.html">Needs</a> = <a class="code" href="structextension_1_1behaviour_1_1Needs.html">::extension::behaviour::Needs&lt;T&gt;</a>;</div>
@@ -657,7 +657,7 @@ $(document).ready(function(){initNavTree('Behaviour_8hpp_source.html',''); initR
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_c23e0f9c1b229783d92a813e01cca46a.html">extension</a></li><li class="navelem"><b>Behaviour.hpp</b></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

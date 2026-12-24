@@ -188,10 +188,6 @@ $(document).ready(function(){initNavTree('functions_func_s.html',''); initResiza
 : <a class="el" href="structextension_1_1behaviour_1_1information_1_1GroupInfoStore.html#ad2a535fcf3e3803ef7257ae55d738e57">extension::behaviour::information::GroupInfoStore&lt; T &gt;</a>
 , <a class="el" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a7c3e77e6e035960cf2ccb29a5228272f">extension::behaviour::information::RunReasonStore</a>
 , <a class="el" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a867e90a0f9235f6470182e1fb734dd1f">extension::behaviour::information::TaskDataStore&lt; T &gt;</a>
-, <a class="el" href="classutility_1_1math_1_1geometry_1_1Quad.html#ae0584f43a9d87176070d15994f8bb5d3">utility::math::geometry::Quad&lt; Scalar, R, C &gt;</a>
-</li>
-<li>set_baud()
-: <a class="el" href="classutility_1_1io_1_1uart.html#aa692a36f0b648bd70a44d72848ae6d5d">utility::io::uart</a>
 </li>
 <li>set_config_values()
 : <a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#ab8b3216f2bdaee9d5f113c3e131acbba">module::tools::RoboCupConfiguration</a>
@@ -205,6 +201,9 @@ $(document).ready(function(){initNavTree('functions_func_s.html',''); initResiza
 <li>set_particle_weight()
 : <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#ac73befebf1cf6ab7b56206caea2f9176">utility::math::filter::ParticleFilter&lt; Scalar, FilterModel &gt;</a>
 </li>
+<li>set_posture()
+: <a class="el" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#af409f4261f75b3589d9b74bec81acd0d">module::localisation::srif::SystemLocalisation</a>
+</li>
 <li>set_state()
 : <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac4a6f637aa504789ce99664a43e09141">utility::math::filter::KalmanFilter&lt; Scalar, NumStates, NumInputs, NumMeasurements &gt;</a>
 , <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#af2097e7413690f39f6ee619cbe971d44">utility::math::filter::MahonyFilter&lt; Scalar &gt;</a>
@@ -212,6 +211,15 @@ $(document).ready(function(){initNavTree('functions_func_s.html',''); initResiza
 </li>
 <li>setup_audio()
 : <a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#acf2eda14c803c1b9e9b5f25d201417b0">module::input::WhistleDetection</a>
+</li>
+<li>simulate()
+: <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a40f5a4ac00cdb429e6cbd96085f39a71">module::localisation::measurement::MeasurementBodyVelocity</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a071715627211db6a3040dd2bd067d250">module::localisation::measurement::MeasurementFieldLandmarks</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementGravity.html#a01bbf511548e60488df6373562b93dd7">module::localisation::measurement::MeasurementGravity</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementGyroscope.html#abb833cc9f9386e138fde3ab50b346bcc">module::localisation::measurement::MeasurementGyroscope</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementKinematicHeight.html#a6ab459602a2ffdc47a2fa9979743e19a">module::localisation::measurement::MeasurementKinematicHeight</a>
+, <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementQuaternionNorm.html#a03a1f60d2837b69f996477617160bb61">module::localisation::measurement::MeasurementQuaternionNorm</a>
+, <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a3781830d2f1291702daf5a733c26042e">utility::gaussian_filtering::measurement::Measurement</a>
 </li>
 <li>size()
 : <a class="el" href="classutility_1_1vision_1_1Mosaic.html#a1993578307d88e50c76a6e429866b262">utility::vision::Mosaic</a>
@@ -228,6 +236,9 @@ $(document).ready(function(){initNavTree('functions_func_s.html',''); initResiza
 <li>solve_group()
 : <a class="el" href="classmodule_1_1extension_1_1Director.html#afedb2bfa4e97b1c4ea03645541bb59f7">module::extension::Director</a>
 </li>
+<li>solve_initial_pose()
+: <a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationSRIF.html#a3fe2b46c4ff6fa67026c0931b4d6591a">module::localisation::FieldLocalisationSRIF</a>
+</li>
 <li>solve_provider()
 : <a class="el" href="classmodule_1_1extension_1_1Director.html#a6441c5661adb6df1a67bc76571e2aea0">module::extension::Director</a>
 </li>
@@ -237,8 +248,19 @@ $(document).ready(function(){initNavTree('functions_func_s.html',''); initResiza
 <li>solve_when()
 : <a class="el" href="classmodule_1_1extension_1_1Director.html#a065cf29244da79d96ebd3c94fea7153f">module::extension::Director</a>
 </li>
+<li>sqrt_cov()
+: <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html#afc8dde1c49d2e1dd5a648170f31f0d6c">utility::gaussian_filtering::gaussian::GaussianBase&lt; Scalar &gt;</a>
+, <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#abc03d0066d2d4877e78163f1188da116">utility::gaussian_filtering::gaussian::GaussianInfo&lt; Scalar &gt;</a>
+</li>
+<li>sqrt_info_mat()
+: <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html#a13b6c0c0c0d3f801f982714eacaf6331">utility::gaussian_filtering::gaussian::GaussianBase&lt; Scalar &gt;</a>
+, <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a5a7d2eec39d434322842000d16f6b0e3">utility::gaussian_filtering::gaussian::GaussianInfo&lt; Scalar &gt;</a>
+</li>
 <li>StandStill()
 : <a class="el" href="classmodule_1_1strategy_1_1StandStill.html#ab7e51789cadbcb439e6db9871dd7fcde">module::strategy::StandStill</a>
+</li>
+<li>stationary()
+: <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a20db36ce4660a2df1ecc8eb15e684364">module::localisation::measurement::MeasurementBodyVelocity</a>
 </li>
 <li>StrategiseLook()
 : <a class="el" href="classmodule_1_1strategy_1_1StrategiseLook.html#a82d17383b39d62d163e6d8423090b3fd">module::strategy::StrategiseLook</a>
@@ -246,8 +268,8 @@ $(document).ready(function(){initNavTree('functions_func_s.html',''); initResiza
 <li>Stratified()
 : <a class="el" href="structutility_1_1math_1_1stats_1_1resample_1_1Stratified.html#a109ecaa7668cf2103598c26088bae44e">utility::math::stats::resample::Stratified&lt; Scalar &gt;</a>
 </li>
-<li>StreamReactor()
-: <a class="el" href="classutility_1_1reactor_1_1StreamReactor.html#af3d521ac0613eed80a5fdd116edabb16">utility::reactor::StreamReactor&lt; T, Parser, TimeoutTicks, TimeoutPeriod &gt;</a>
+<li>subscribe()
+: <a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#abacceb1d3594863984c88f7c9ce6c8e0">module::platform::Booster::HardwareIO</a>
 </li>
 <li>Support()
 : <a class="el" href="classmodule_1_1purpose_1_1Support.html#af55fc85ed08a86c475d081d24e12b401">module::purpose::Support</a>
@@ -255,8 +277,14 @@ $(document).ready(function(){initNavTree('functions_func_s.html',''); initResiza
 <li>Systematic()
 : <a class="el" href="structutility_1_1math_1_1stats_1_1resample_1_1Systematic.html#a412ccf2b0b4b3aedb0b82b084babadb0">utility::math::stats::resample::Systematic&lt; Scalar &gt;</a>
 </li>
+<li>SystemBase()
+: <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemBase.html#a6cafab23e64a704c5ee159b8b3f8624f">utility::gaussian_filtering::system::SystemBase</a>
+</li>
 <li>SystemConfiguration()
 : <a class="el" href="classmodule_1_1tools_1_1SystemConfiguration.html#a272ed36c30b133276492cb8f4bcfecfd">module::tools::SystemConfiguration</a>
+</li>
+<li>SystemEstimator()
+: <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html#a4d42f2d687fbdb76170dc2a90ca972e4">utility::gaussian_filtering::system::SystemEstimator</a>
 </li>
 </ul>
 </div><!-- contents -->
@@ -264,7 +292,7 @@ $(document).ready(function(){initNavTree('functions_func_s.html',''); initResiza
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:35 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:05 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

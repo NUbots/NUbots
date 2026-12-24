@@ -1,0 +1,6 @@
+<map id="module::input::NUSimGroundTruth" name="module::input::NUSimGroundTruth">
+<area shape="rect" id="node1" title="Reads NUSim&#39;s ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball). While ground_truth is on in the ..." alt="" coords="336,57,548,98"/>
+<area shape="rect" id="node2" title=" " alt="" coords="44,5,179,32"/>
+<area shape="rect" id="node3" href="$structmodule_1_1input_1_1NUSimGroundTruth_1_1Config.html" title=" " alt="" coords="5,57,217,98"/>
+<area shape="rect" id="node4" href="$structmodule_1_1input_1_1NUSimGroundTruth_1_1Feed.html" title="Tracks whether one of the ground truth topics is arriving, so dropouts are reported once when they ha..." alt="" coords="5,122,217,163"/>
+</map>

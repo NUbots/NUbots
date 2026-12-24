@@ -1,0 +1,1307 @@
+<!-- HTML header for doxygen 1.9.3-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=11" />
+    <meta name="generator" content="Doxygen 1.9.1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NUbots: utility::gaussian_filtering::gaussian::GaussianInfo&lt; Scalar &gt; Class Template Reference</title>
+    <link href="tabs.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="jquery.js"></script>
+    <script type="text/javascript" src="dynsections.js"></script>
+    <!--START doxygen_awesome-->
+    <script type="text/javascript" src="styles/doxygen-awesome-darkmode-toggle.js"></script>
+    <script type="text/javascript">
+      DoxygenAwesomeDarkModeToggle.init();
+    </script>
+    <!--END doxygen_awesome-->
+    <link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+ <link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <link href="doxygen.css" rel="stylesheet" type="text/css" />
+    <link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only-darkmode-toggle.css" rel="stylesheet" type="text/css"/>
+<link href="custom.css" rel="stylesheet" type="text/css"/>
+  </head>
+  <body>
+    <a href="https://github.com/NUbots/NUbots" class="github-corner" title="View source on GitHub" target="_blank">
+      <svg
+        viewBox="0 0 250 250"
+        width="40"
+        height="40"
+        style="position: absolute; top: 0; border: 0; right: 0; z-index: 99"
+        aria-hidden="true"
+      >
+        <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path>
+        <path
+          d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2"
+          fill="currentColor"
+          style="transform-origin: 130px 106px"
+          class="octo-arm"
+        ></path>
+        <path
+          d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z"
+          fill="currentColor"
+          class="octo-body"
+        ></path></svg></a
+    ><style>
+      .github-corner:hover .octo-arm {
+        animation: octocat-wave 560ms ease-in-out;
+      }
+      @keyframes octocat-wave {
+        0%,
+        100% {
+          transform: rotate(0);
+        }
+        20%,
+        60% {
+          transform: rotate(-25deg);
+        }
+        40%,
+        80% {
+          transform: rotate(10deg);
+        }
+      }
+      @media (max-width: 500px) {
+        .github-corner:hover .octo-arm {
+          animation: none;
+        }
+        .github-corner .octo-arm {
+          animation: octocat-wave 560ms ease-in-out;
+        }
+      }
+    </style>
+      <div id="top">
+        <!-- do not remove this div, it is closed by doxygen! -->
+        <div id="titlearea">
+          <table cellspacing="0" cellpadding="0">
+            <tbody>
+              <tr id="projectrow">
+                <td id="projectlogo"><img alt="Logo" src="banner.png" /></td>
+                <td id="projectalign">
+                  <div id="projectname">
+                    NUbots
+                  </div>
+                  <div id="projectbrief">NUbots Main Codebase</div>
+                </td>
+              </tr>
+              <!--BEGIN FULL_SIDEBAR-->
+              <tr>
+                <td colspan="2">        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <img id="MSearchSelect" src="search/mag_sel.svg"
+               onmouseover="return searchBox.OnSearchSelectShow()"
+               onmouseout="return searchBox.OnSearchSelectHide()"
+               alt=""/>
+          <input type="text" id="MSearchField" value="Search" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><img id="MSearchCloseImg" border="0" src="search/close.svg" alt=""/></a>
+          </span>
+        </div>
+</td>
+              </tr>
+              <!--END FULL_SIDEBAR-->
+            </tbody>
+          </table>
+        </div>
+        <!-- end header part -->
+      </div>
+    </div>
+  </body>
+</html>
+<!-- Generated by Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "search",false,'Search','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('',true,false,'search.php','Search');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
+<a href="#pro-methods">Protected Member Functions</a> &#124;
+<a href="#pro-attribs">Protected Attributes</a> &#124;
+<a href="#friends">Friends</a> &#124;
+<a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo-members.html">List of all members</a>  </div>
+  <div class="headertitle">
+<div class="title">utility::gaussian_filtering::gaussian::GaussianInfo&lt; Scalar &gt; Class Template Reference</div>  </div>
+</div><!--header-->
+<div class="contents">
+
+<p>Represents a Gaussian distribution using the information form.  
+ <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="GaussianInfo_8hpp_source.html">GaussianInfo.hpp</a>&gt;</code></p>
+<div class="dynheader">
+Inheritance diagram for utility::gaussian_filtering::gaussian::GaussianInfo&lt; Scalar &gt;:</div>
+<div class="dyncontent">
+<div class="center"><img src="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo__inherit__graph.png" border="0" usemap="#autility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo_3_01Scalar_01_4_inherit__map" alt="Inheritance graph"/></div>
+<map name="autility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo_3_01Scalar_01_4_inherit__map" id="autility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo_3_01Scalar_01_4_inherit__map">
+<area shape="rect" title="Represents a Gaussian distribution using the information form." alt="" coords="8,213,191,269"/>
+<area shape="rect" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html" title=" " alt="" coords="5,109,193,165"/>
+<area shape="rect" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html" title=" " alt="" coords="8,5,191,61"/>
+</map>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
+<div class="dynheader">
+Collaboration diagram for utility::gaussian_filtering::gaussian::GaussianInfo&lt; Scalar &gt;:</div>
+<div class="dyncontent">
+<div class="center"><img src="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo__coll__graph.png" border="0" usemap="#autility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo_3_01Scalar_01_4_coll__map" alt="Collaboration graph"/></div>
+<map name="autility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo_3_01Scalar_01_4_coll__map" id="autility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo_3_01Scalar_01_4_coll__map">
+<area shape="rect" title="Represents a Gaussian distribution using the information form." alt="" coords="8,213,191,269"/>
+<area shape="rect" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html" title=" " alt="" coords="5,109,193,165"/>
+<area shape="rect" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html" title=" " alt="" coords="8,5,191,61"/>
+</map>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a3f020c2f6744be819820310a65f755ec"><td class="memTemplParams" colspan="2">template&lt;typename Func &gt; </td></tr>
+<tr class="memitem:a3f020c2f6744be819820310a65f755ec"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a3f020c2f6744be819820310a65f755ec">affine_transform</a> (Func h) const</td></tr>
+<tr class="memdesc:a3f020c2f6744be819820310a65f755ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Propagate the Gaussian distribution through a nonlinear function.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a3f020c2f6744be819820310a65f755ec">More...</a><br /></td></tr>
+<tr class="separator:a3f020c2f6744be819820310a65f755ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2448eef778d1cfa701bf62be253d3bf0"><td class="memTemplParams" colspan="2">template&lt;typename OtherScalar &gt; </td></tr>
+<tr class="memitem:a2448eef778d1cfa701bf62be253d3bf0"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&lt; OtherScalar &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a2448eef778d1cfa701bf62be253d3bf0">cast</a> () const</td></tr>
+<tr class="memdesc:a2448eef778d1cfa701bf62be253d3bf0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Casts the <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> to a different scalar type.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a2448eef778d1cfa701bf62be253d3bf0">More...</a><br /></td></tr>
+<tr class="separator:a2448eef778d1cfa701bf62be253d3bf0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7f9028d7ec339443f1025fdcb9796a7c"><td class="memItemLeft" align="right" valign="top">Eigen::MatrixX&lt; Scalar &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a7f9028d7ec339443f1025fdcb9796a7c">cov</a> () const override</td></tr>
+<tr class="memdesc:a7f9028d7ec339443f1025fdcb9796a7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the covariance matrix of the Gaussian distribution.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a7f9028d7ec339443f1025fdcb9796a7c">More...</a><br /></td></tr>
+<tr class="separator:a7f9028d7ec339443f1025fdcb9796a7c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a120e2c2a2de30cbcfce83a1bc3e330fa"><td class="memItemLeft" align="right" valign="top">Eigen::Index&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a120e2c2a2de30cbcfce83a1bc3e330fa">dim</a> () const override</td></tr>
+<tr class="memdesc:a120e2c2a2de30cbcfce83a1bc3e330fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the dimension of the Gaussian distribution.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a120e2c2a2de30cbcfce83a1bc3e330fa">More...</a><br /></td></tr>
+<tr class="separator:a120e2c2a2de30cbcfce83a1bc3e330fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a502b416340b0b0386bfb1064efe49c12"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a502b416340b0b0386bfb1064efe49c12">join</a> (const <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> &amp;other) const</td></tr>
+<tr class="memdesc:a502b416340b0b0386bfb1064efe49c12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Join two Gaussian distributions into a joint distribution.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a502b416340b0b0386bfb1064efe49c12">More...</a><br /></td></tr>
+<tr class="separator:a502b416340b0b0386bfb1064efe49c12"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a59758b37c4e95c09ce39cdc963d9df85"><td class="memItemLeft" align="right" valign="top">Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a59758b37c4e95c09ce39cdc963d9df85">log</a> (const Eigen::VectorX&lt; Scalar &gt; &amp;x) const override</td></tr>
+<tr class="memdesc:a59758b37c4e95c09ce39cdc963d9df85"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the log-likelihood of a given vector.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a59758b37c4e95c09ce39cdc963d9df85">More...</a><br /></td></tr>
+<tr class="separator:a59758b37c4e95c09ce39cdc963d9df85"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aad6b47ca792d68b05e2ca9e083cb873b"><td class="memItemLeft" align="right" valign="top">Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#aad6b47ca792d68b05e2ca9e083cb873b">log</a> (const Eigen::VectorX&lt; Scalar &gt; &amp;x, Eigen::VectorX&lt; Scalar &gt; &amp;g) const</td></tr>
+<tr class="memdesc:aad6b47ca792d68b05e2ca9e083cb873b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the log-likelihood of a given vector and its gradient.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#aad6b47ca792d68b05e2ca9e083cb873b">More...</a><br /></td></tr>
+<tr class="separator:aad6b47ca792d68b05e2ca9e083cb873b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4e02cbce14aa489adfddd13cd5d6244e"><td class="memItemLeft" align="right" valign="top">Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a4e02cbce14aa489adfddd13cd5d6244e">log</a> (const Eigen::VectorX&lt; Scalar &gt; &amp;x, Eigen::VectorX&lt; Scalar &gt; &amp;g, Eigen::MatrixX&lt; Scalar &gt; &amp;H) const</td></tr>
+<tr class="memdesc:a4e02cbce14aa489adfddd13cd5d6244e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the log-likelihood of a given vector, its gradient, and its Hessian.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a4e02cbce14aa489adfddd13cd5d6244e">More...</a><br /></td></tr>
+<tr class="separator:a4e02cbce14aa489adfddd13cd5d6244e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad58021d29afb86e40a775cbc3a2190c9"><td class="memTemplParams" colspan="2">template&lt;typename IndexType &gt; </td></tr>
+<tr class="memitem:ad58021d29afb86e40a775cbc3a2190c9"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#ad58021d29afb86e40a775cbc3a2190c9">marginal</a> (const IndexType &amp;idx) const</td></tr>
+<tr class="memdesc:ad58021d29afb86e40a775cbc3a2190c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the marginal density for a subset of variables.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#ad58021d29afb86e40a775cbc3a2190c9">More...</a><br /></td></tr>
+<tr class="separator:ad58021d29afb86e40a775cbc3a2190c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4e7fdfe5e3d1666551541db5cce98bb2"><td class="memTemplParams" colspan="2">template&lt;typename IndexType , typename NotIndexType &gt; </td></tr>
+<tr class="memitem:a4e7fdfe5e3d1666551541db5cce98bb2"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a4e7fdfe5e3d1666551541db5cce98bb2">marginal</a> (const IndexType &amp;idx, const NotIndexType &amp;idx_not) const</td></tr>
+<tr class="memdesc:a4e7fdfe5e3d1666551541db5cce98bb2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Given joint density p(x), return marginal density p(x(idx))  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a4e7fdfe5e3d1666551541db5cce98bb2">More...</a><br /></td></tr>
+<tr class="separator:a4e7fdfe5e3d1666551541db5cce98bb2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9cbe905d61ffb01aa128ccf3f4468967"><td class="memItemLeft" align="right" valign="top">Eigen::VectorX&lt; Scalar &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a9cbe905d61ffb01aa128ccf3f4468967">mean</a> () const override</td></tr>
+<tr class="memdesc:a9cbe905d61ffb01aa128ccf3f4468967"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the mean of the Gaussian distribution.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a9cbe905d61ffb01aa128ccf3f4468967">More...</a><br /></td></tr>
+<tr class="separator:a9cbe905d61ffb01aa128ccf3f4468967"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aab3f650a255457eea9a2afff254c8b08"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#aab3f650a255457eea9a2afff254c8b08">operator*</a> (const <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> &amp;other) const</td></tr>
+<tr class="memdesc:aab3f650a255457eea9a2afff254c8b08"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiply two Gaussian distributions to create a joint distribution.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#aab3f650a255457eea9a2afff254c8b08">More...</a><br /></td></tr>
+<tr class="separator:aab3f650a255457eea9a2afff254c8b08"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7e7c534a9b81bad08d193255930e313f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a7e7c534a9b81bad08d193255930e313f">operator*=</a> (const <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> &amp;other)</td></tr>
+<tr class="memdesc:a7e7c534a9b81bad08d193255930e313f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiply and assign another Gaussian distribution to the current one.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a7e7c534a9b81bad08d193255930e313f">More...</a><br /></td></tr>
+<tr class="separator:a7e7c534a9b81bad08d193255930e313f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abc03d0066d2d4877e78163f1188da116"><td class="memItemLeft" align="right" valign="top">Eigen::MatrixX&lt; Scalar &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#abc03d0066d2d4877e78163f1188da116">sqrt_cov</a> () const override</td></tr>
+<tr class="memdesc:abc03d0066d2d4877e78163f1188da116"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the square root of the covariance matrix.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#abc03d0066d2d4877e78163f1188da116">More...</a><br /></td></tr>
+<tr class="separator:abc03d0066d2d4877e78163f1188da116"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5a7d2eec39d434322842000d16f6b0e3"><td class="memItemLeft" align="right" valign="top">Eigen::MatrixX&lt; Scalar &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a5a7d2eec39d434322842000d16f6b0e3">sqrt_info_mat</a> () const override</td></tr>
+<tr class="memdesc:a5a7d2eec39d434322842000d16f6b0e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the square root of the information matrix.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a5a7d2eec39d434322842000d16f6b0e3">More...</a><br /></td></tr>
+<tr class="separator:a5a7d2eec39d434322842000d16f6b0e3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase"><td colspan="2" onclick="javascript:toggleInherit('pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html">utility::gaussian_filtering::gaussian::GaussianBase&lt; double &gt;</a></td></tr>
+<tr class="memitem:a063bebe91951af62161798e427ed5074 inherit pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase"><td class="memItemLeft" align="right" valign="top"><a id="a063bebe91951af62161798e427ed5074"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html#a063bebe91951af62161798e427ed5074">~GaussianBase</a> () override=default</td></tr>
+<tr class="memdesc:a063bebe91951af62161798e427ed5074 inherit pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor. <br /></td></tr>
+<tr class="separator:a063bebe91951af62161798e427ed5074 inherit pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="inherit_header pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase"><td colspan="2" onclick="javascript:toggleInherit('pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html">utility::gaussian_filtering::gaussian::DensityBase&lt; double &gt;</a></td></tr>
+<tr class="memitem:a85c6f5804d334372902ff5351baa764a inherit pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase"><td class="memItemLeft" align="right" valign="top"><a id="a85c6f5804d334372902ff5351baa764a"></a>
+virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html#a85c6f5804d334372902ff5351baa764a">~DensityBase</a> ()=default</td></tr>
+<tr class="memdesc:a85c6f5804d334372902ff5351baa764a inherit pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor. <br /></td></tr>
+<tr class="separator:a85c6f5804d334372902ff5351baa764a inherit pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a440c8d62fb6bfa1cd12faa7fb9e453b0 inherit pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html#a440c8d62fb6bfa1cd12faa7fb9e453b0">eval</a> (const Eigen::VectorX&lt; double &gt; &amp;x) const</td></tr>
+<tr class="memdesc:a440c8d62fb6bfa1cd12faa7fb9e453b0 inherit pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluates the probability density function.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html#a440c8d62fb6bfa1cd12faa7fb9e453b0">More...</a><br /></td></tr>
+<tr class="separator:a440c8d62fb6bfa1cd12faa7fb9e453b0 inherit pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9eab92fb346d61fbb82d98453868371d inherit pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase"><td class="memItemLeft" align="right" valign="top">virtual double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html#a9eab92fb346d61fbb82d98453868371d">log</a> (const Eigen::VectorX&lt; double &gt; &amp;x) const=0</td></tr>
+<tr class="memdesc:a9eab92fb346d61fbb82d98453868371d inherit pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the log of the probability density function.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html#a9eab92fb346d61fbb82d98453868371d">More...</a><br /></td></tr>
+<tr class="separator:a9eab92fb346d61fbb82d98453868371d inherit pub_methods_classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a95cf0e37267cd97269eb1f3694d09beb"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a95cf0e37267cd97269eb1f3694d09beb">from_moment</a> (const Eigen::VectorX&lt; Scalar &gt; &amp;mu, const Eigen::MatrixX&lt; Scalar &gt; &amp;P)</td></tr>
+<tr class="memdesc:a95cf0e37267cd97269eb1f3694d09beb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object from moment parameters.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a95cf0e37267cd97269eb1f3694d09beb">More...</a><br /></td></tr>
+<tr class="separator:a95cf0e37267cd97269eb1f3694d09beb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4e1d211b7eedb230db2b5cae929cc19d"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a4e1d211b7eedb230db2b5cae929cc19d">from_sqrt_info</a> (const Eigen::MatrixX&lt; Scalar &gt; &amp;Xi)</td></tr>
+<tr class="memdesc:a4e1d211b7eedb230db2b5cae929cc19d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object from the square root information matrix.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a4e1d211b7eedb230db2b5cae929cc19d">More...</a><br /></td></tr>
+<tr class="separator:a4e1d211b7eedb230db2b5cae929cc19d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a23f65104536b0e057783c2dcc1edf10a"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a23f65104536b0e057783c2dcc1edf10a">from_sqrt_info</a> (const Eigen::VectorX&lt; Scalar &gt; &amp;nu, const Eigen::MatrixX&lt; Scalar &gt; &amp;Xi)</td></tr>
+<tr class="memdesc:a23f65104536b0e057783c2dcc1edf10a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object from square root information parameters.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a23f65104536b0e057783c2dcc1edf10a">More...</a><br /></td></tr>
+<tr class="separator:a23f65104536b0e057783c2dcc1edf10a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a394d91b940ff0caffd2b3b6e5bd52844"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a394d91b940ff0caffd2b3b6e5bd52844">from_sqrt_moment</a> (const Eigen::VectorX&lt; Scalar &gt; &amp;mu, const Eigen::MatrixX&lt; Scalar &gt; &amp;S)</td></tr>
+<tr class="memdesc:a394d91b940ff0caffd2b3b6e5bd52844"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object from square root moment parameters.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a394d91b940ff0caffd2b3b6e5bd52844">More...</a><br /></td></tr>
+<tr class="separator:a394d91b940ff0caffd2b3b6e5bd52844"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pro-methods"></a>
+Protected Member Functions</h2></td></tr>
+<tr class="memitem:a46be72cba2d4ca1595a2120e20fc13e4"><td class="memItemLeft" align="right" valign="top"><a id="a46be72cba2d4ca1595a2120e20fc13e4"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a46be72cba2d4ca1595a2120e20fc13e4">GaussianInfo</a> ()</td></tr>
+<tr class="memdesc:a46be72cba2d4ca1595a2120e20fc13e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor. <br /></td></tr>
+<tr class="separator:a46be72cba2d4ca1595a2120e20fc13e4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a28a047e3a362e57482628b34069131e2"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a28a047e3a362e57482628b34069131e2">GaussianInfo</a> (const Eigen::MatrixX&lt; Scalar &gt; &amp;Xi)</td></tr>
+<tr class="memdesc:a28a047e3a362e57482628b34069131e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor with square root information matrix.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a28a047e3a362e57482628b34069131e2">More...</a><br /></td></tr>
+<tr class="separator:a28a047e3a362e57482628b34069131e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a52a44dde8ed50296f99f721c8bb72926"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a52a44dde8ed50296f99f721c8bb72926">GaussianInfo</a> (const Eigen::VectorX&lt; Scalar &gt; &amp;nu, const Eigen::MatrixX&lt; Scalar &gt; &amp;Xi)</td></tr>
+<tr class="memdesc:a52a44dde8ed50296f99f721c8bb72926"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor with square root information vector and matrix.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a52a44dde8ed50296f99f721c8bb72926">More...</a><br /></td></tr>
+<tr class="separator:a52a44dde8ed50296f99f721c8bb72926"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9ea89cd79b449cd8460649d53126830c"><td class="memTemplParams" colspan="2">template&lt;typename OtherScalar &gt; </td></tr>
+<tr class="memitem:a9ea89cd79b449cd8460649d53126830c"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a9ea89cd79b449cd8460649d53126830c">GaussianInfo</a> (const <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&lt; OtherScalar &gt; &amp;p)</td></tr>
+<tr class="memdesc:a9ea89cd79b449cd8460649d53126830c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy constructor from a different scalar type.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a9ea89cd79b449cd8460649d53126830c">More...</a><br /></td></tr>
+<tr class="separator:a9ea89cd79b449cd8460649d53126830c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad14199c9a1938bbec3a69f9601b7ca92"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#ad14199c9a1938bbec3a69f9601b7ca92">GaussianInfo</a> (std::size_t n)</td></tr>
+<tr class="memdesc:ad14199c9a1938bbec3a69f9601b7ca92"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor with dimension.  <a href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#ad14199c9a1938bbec3a69f9601b7ca92">More...</a><br /></td></tr>
+<tr class="separator:ad14199c9a1938bbec3a69f9601b7ca92"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pro-attribs"></a>
+Protected Attributes</h2></td></tr>
+<tr class="memitem:aa9c8a2d0d770baeb96355202ce2f88fc"><td class="memItemLeft" align="right" valign="top"><a id="aa9c8a2d0d770baeb96355202ce2f88fc"></a>
+Eigen::VectorX&lt; Scalar &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#aa9c8a2d0d770baeb96355202ce2f88fc">nu_</a></td></tr>
+<tr class="memdesc:aa9c8a2d0d770baeb96355202ce2f88fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">The square root information vector. <br /></td></tr>
+<tr class="separator:aa9c8a2d0d770baeb96355202ce2f88fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7069e2902c2dfb38c1bcf7ba9c8077e7"><td class="memItemLeft" align="right" valign="top"><a id="a7069e2902c2dfb38c1bcf7ba9c8077e7"></a>
+Eigen::MatrixX&lt; Scalar &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a7069e2902c2dfb38c1bcf7ba9c8077e7">Xi_</a></td></tr>
+<tr class="memdesc:a7069e2902c2dfb38c1bcf7ba9c8077e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The square root information matrix. <br /></td></tr>
+<tr class="separator:a7069e2902c2dfb38c1bcf7ba9c8077e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="friends"></a>
+Friends</h2></td></tr>
+<tr class="memitem:ae54baf9bb8cc663c7effd9bb3ab4ae25"><td class="memTemplParams" colspan="2"><a id="ae54baf9bb8cc663c7effd9bb3ab4ae25"></a>
+template&lt;typename OtherScalar &gt; </td></tr>
+<tr class="memitem:ae54baf9bb8cc663c7effd9bb3ab4ae25"><td class="memTemplItemLeft" align="right" valign="top">class&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#ae54baf9bb8cc663c7effd9bb3ab4ae25">GaussianInfo</a></td></tr>
+<tr class="memdesc:ae54baf9bb8cc663c7effd9bb3ab4ae25"><td class="mdescLeft">&#160;</td><td class="mdescRight">Friend declaration to allow access to protected members for type conversion. <br /></td></tr>
+<tr class="separator:ae54baf9bb8cc663c7effd9bb3ab4ae25"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><h3>template&lt;typename Scalar = double&gt;<br />
+class utility::gaussian_filtering::gaussian::GaussianInfo&lt; Scalar &gt;</h3>
+
+<p>Represents a Gaussian distribution using the information form. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Scalar</td><td>The scalar type used for calculations (default: double). </td></tr>
+  </table>
+  </dd>
+</dl>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="ad14199c9a1938bbec3a69f9601b7ca92"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad14199c9a1938bbec3a69f9601b7ca92">&#9670;&nbsp;</a></span>GaussianInfo() <span class="overload">[1/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::<a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>n</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Constructor with dimension. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">n</td><td>The dimension of the Gaussian distribution. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a28a047e3a362e57482628b34069131e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a28a047e3a362e57482628b34069131e2">&#9670;&nbsp;</a></span>GaussianInfo() <span class="overload">[2/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::<a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::MatrixX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>Xi</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Constructor with square root information matrix. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">Xi</td><td>The square root information matrix. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a52a44dde8ed50296f99f721c8bb72926"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52a44dde8ed50296f99f721c8bb72926">&#9670;&nbsp;</a></span>GaussianInfo() <span class="overload">[3/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::<a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::VectorX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>nu</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::MatrixX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>Xi</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Constructor with square root information vector and matrix. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">nu</td><td>The square root information vector. </td></tr>
+    <tr><td class="paramname">Xi</td><td>The square root information matrix. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a9ea89cd79b449cd8460649d53126830c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9ea89cd79b449cd8460649d53126830c">&#9670;&nbsp;</a></span>GaussianInfo() <span class="overload">[4/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<div class="memtemplate">
+template&lt;typename OtherScalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::<a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&lt; OtherScalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>p</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Copy constructor from a different scalar type. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">OtherScalar</td><td>The scalar type of the source <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">p</td><td>The source <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> to copy from. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a3f020c2f6744be819820310a65f755ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f020c2f6744be819820310a65f755ec">&#9670;&nbsp;</a></span>affine_transform()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<div class="memtemplate">
+template&lt;typename Func &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::affine_transform </td>
+          <td>(</td>
+          <td class="paramtype">Func&#160;</td>
+          <td class="paramname"><em>h</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Propagate the Gaussian distribution through a nonlinear function. </p>
+<p>This method transforms the current Gaussian distribution p(x) through a given function y = h(x) by propagating information through the affine transformation. It returns a new Gaussian distribution representing p(y).</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Func</td><td>The type of the function object. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">h</td><td>The function object representing the nonlinear transformation. It should take two arguments: the input vector and a reference to the Jacobian matrix. The function should return the transformed vector and populate the Jacobian matrix. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A new Gaussian distribution representing p(y). </dd></dl>
+
+</div>
+</div>
+<a id="a2448eef778d1cfa701bf62be253d3bf0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2448eef778d1cfa701bf62be253d3bf0">&#9670;&nbsp;</a></span>cast()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<div class="memtemplate">
+template&lt;typename OtherScalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&lt;OtherScalar&gt; <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::cast </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Casts the <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> to a different scalar type. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">OtherScalar</td><td>The target scalar type. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The casted GaussianInfo&lt;OtherScalar&gt; object. </dd></dl>
+
+</div>
+</div>
+<a id="a7f9028d7ec339443f1025fdcb9796a7c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f9028d7ec339443f1025fdcb9796a7c">&#9670;&nbsp;</a></span>cov()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::MatrixX&lt;Scalar&gt; <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::cov </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the covariance matrix of the Gaussian distribution. </p>
+<p>This method computes and returns the covariance matrix by multiplying the square root of the covariance matrix with its transpose.</p>
+<dl class="section return"><dt>Returns</dt><dd>The covariance matrix of the distribution. </dd></dl>
+
+<p>Implements <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html#a08816a1a9148ca1c0d15137613aa2c6a">utility::gaussian_filtering::gaussian::GaussianBase&lt; double &gt;</a>.</p>
+
+</div>
+</div>
+<a id="a120e2c2a2de30cbcfce83a1bc3e330fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a120e2c2a2de30cbcfce83a1bc3e330fa">&#9670;&nbsp;</a></span>dim()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::Index <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::dim </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the dimension of the Gaussian distribution. </p>
+<dl class="section return"><dt>Returns</dt><dd>The dimension of the distribution. </dd></dl>
+
+<p>Implements <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html#ad0d355c77b39404a208deb15c6044536">utility::gaussian_filtering::gaussian::GaussianBase&lt; double &gt;</a>.</p>
+
+</div>
+</div>
+<a id="a95cf0e37267cd97269eb1f3694d09beb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95cf0e37267cd97269eb1f3694d09beb">&#9670;&nbsp;</a></span>from_moment()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::from_moment </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::VectorX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>mu</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::MatrixX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>P</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object from moment parameters. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">mu</td><td>The mean vector. </td></tr>
+    <tr><td class="paramname">P</td><td>The covariance matrix. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The resulting <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object. </dd></dl>
+
+</div>
+</div>
+<a id="a4e1d211b7eedb230db2b5cae929cc19d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e1d211b7eedb230db2b5cae929cc19d">&#9670;&nbsp;</a></span>from_sqrt_info() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::from_sqrt_info </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::MatrixX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>Xi</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object from the square root information matrix. </p>
+<p>This static factory method creates a <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object with zero mean and the given square root information matrix.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">Xi</td><td>The square root information matrix (upper triangular). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The resulting <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object. </dd></dl>
+
+</div>
+</div>
+<a id="a23f65104536b0e057783c2dcc1edf10a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23f65104536b0e057783c2dcc1edf10a">&#9670;&nbsp;</a></span>from_sqrt_info() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::from_sqrt_info </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::VectorX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>nu</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::MatrixX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>Xi</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object from square root information parameters. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">nu</td><td>The square root information vector. </td></tr>
+    <tr><td class="paramname">Xi</td><td>The square root information matrix (upper triangular). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The resulting <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object. </dd></dl>
+
+</div>
+</div>
+<a id="a394d91b940ff0caffd2b3b6e5bd52844"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a394d91b940ff0caffd2b3b6e5bd52844">&#9670;&nbsp;</a></span>from_sqrt_moment()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::from_sqrt_moment </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::VectorX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>mu</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::MatrixX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>S</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object from square root moment parameters. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">mu</td><td>The mean vector. </td></tr>
+    <tr><td class="paramname">S</td><td>The square root of the covariance matrix (upper triangular). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The resulting <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object. </dd></dl>
+
+</div>
+</div>
+<a id="a502b416340b0b0386bfb1064efe49c12"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a502b416340b0b0386bfb1064efe49c12">&#9670;&nbsp;</a></span>join()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::join </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>other</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Join two Gaussian distributions into a joint distribution. </p>
+<p>This method combines the current Gaussian distribution with another one, creating a joint distribution. The resulting distribution represents the joint probability of both input distributions, assuming they are independent.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">other</td><td>The other <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object to join with. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A new <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object representing the joint distribution. </dd></dl>
+
+</div>
+</div>
+<a id="a59758b37c4e95c09ce39cdc963d9df85"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a59758b37c4e95c09ce39cdc963d9df85">&#9670;&nbsp;</a></span>log() <span class="overload">[1/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Scalar <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::log </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::VectorX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>x</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compute the log-likelihood of a given vector. </p>
+<p>This method calculates the log-likelihood of the vector x under the current Gaussian distribution represented in information form.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">x</td><td>The input vector for which to compute the log-likelihood. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The log-likelihood value. </dd></dl>
+
+</div>
+</div>
+<a id="aad6b47ca792d68b05e2ca9e083cb873b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad6b47ca792d68b05e2ca9e083cb873b">&#9670;&nbsp;</a></span>log() <span class="overload">[2/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Scalar <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::log </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::VectorX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>x</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Eigen::VectorX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>g</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compute the log-likelihood of a given vector and its gradient. </p>
+<p>This method calculates the log-likelihood of the vector x under the current Gaussian distribution represented in information form. It also computes the gradient of the log-likelihood with respect to x.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">x</td><td>The input vector for which to compute the log-likelihood. </td></tr>
+    <tr><td class="paramname">g</td><td>Reference to a vector where the gradient will be stored. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The log-likelihood value. </dd></dl>
+
+</div>
+</div>
+<a id="a4e02cbce14aa489adfddd13cd5d6244e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e02cbce14aa489adfddd13cd5d6244e">&#9670;&nbsp;</a></span>log() <span class="overload">[3/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Scalar <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::log </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::VectorX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>x</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Eigen::VectorX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>g</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Eigen::MatrixX&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>H</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compute the log-likelihood of a given vector, its gradient, and its Hessian. </p>
+<p>This method calculates the log-likelihood of the vector x under the current Gaussian distribution represented in information form. It also computes the gradient and Hessian of the log-likelihood with respect to x.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">x</td><td>The input vector for which to compute the log-likelihood. </td></tr>
+    <tr><td class="paramname">g</td><td>Reference to a vector where the gradient will be stored. </td></tr>
+    <tr><td class="paramname">H</td><td>Reference to a matrix where the Hessian will be stored. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The log-likelihood value. </dd></dl>
+
+</div>
+</div>
+<a id="ad58021d29afb86e40a775cbc3a2190c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad58021d29afb86e40a775cbc3a2190c9">&#9670;&nbsp;</a></span>marginal() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<div class="memtemplate">
+template&lt;typename IndexType &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::marginal </td>
+          <td>(</td>
+          <td class="paramtype">const IndexType &amp;&#160;</td>
+          <td class="paramname"><em>idx</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compute the marginal density for a subset of variables. </p>
+<p>This method computes the marginal density for a subset of variables specified by idx. It automatically computes the complementary indices.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">IndexType</td><td>The type of the index container </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">idx</td><td>The indices of the variables to keep in the marginal </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The marginal Gaussian distribution </dd></dl>
+
+</div>
+</div>
+<a id="a4e7fdfe5e3d1666551541db5cce98bb2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e7fdfe5e3d1666551541db5cce98bb2">&#9670;&nbsp;</a></span>marginal() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<div class="memtemplate">
+template&lt;typename IndexType , typename NotIndexType &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::marginal </td>
+          <td>(</td>
+          <td class="paramtype">const IndexType &amp;&#160;</td>
+          <td class="paramname"><em>idx</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const NotIndexType &amp;&#160;</td>
+          <td class="paramname"><em>idx_not</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Given joint density p(x), return marginal density p(x(idx)) </p>
+<p>This method computes the marginal density for a subset of variables specified by idx.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">IndexType</td><td>The type of the index container </td></tr>
+    <tr><td class="paramname">NotIndexType</td><td>The type of the complementary index container </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">idx</td><td>The indices of the variables to keep in the marginal </td></tr>
+    <tr><td class="paramname">idx_not</td><td>The indices of the variables to marginalize out </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The marginal Gaussian distribution </dd></dl>
+
+</div>
+</div>
+<a id="a9cbe905d61ffb01aa128ccf3f4468967"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9cbe905d61ffb01aa128ccf3f4468967">&#9670;&nbsp;</a></span>mean()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::VectorX&lt;Scalar&gt; <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::mean </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the mean of the Gaussian distribution. </p>
+<dl class="section return"><dt>Returns</dt><dd>The mean vector of the distribution. </dd></dl>
+
+<p>Implements <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html#ababdce9ffe9ca2cbf2dd884383209a6a">utility::gaussian_filtering::gaussian::GaussianBase&lt; double &gt;</a>.</p>
+
+</div>
+</div>
+<a id="aab3f650a255457eea9a2afff254c8b08"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab3f650a255457eea9a2afff254c8b08">&#9670;&nbsp;</a></span>operator*()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a> <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::operator* </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>other</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Multiply two Gaussian distributions to create a joint distribution. </p>
+<p>This operator overload combines the current Gaussian distribution with another one, creating a joint distribution. The resulting distribution represents the joint probability of both input distributions, assuming they are independent.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">other</td><td>The other <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object to multiply with. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A new <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object representing the joint distribution. </dd></dl>
+
+</div>
+</div>
+<a id="a7e7c534a9b81bad08d193255930e313f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e7c534a9b81bad08d193255930e313f">&#9670;&nbsp;</a></span>operator*=()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&amp; <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::operator*= </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a>&lt; Scalar &gt; &amp;&#160;</td>
+          <td class="paramname"><em>other</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Multiply and assign another Gaussian distribution to the current one. </p>
+<p>This operator multiplies the current Gaussian distribution with another one, creating a joint distribution. The resulting distribution represents the joint probability of both input distributions, assuming they are independent. The result is stored in the current object.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">other</td><td>The other <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form.">GaussianInfo</a> object to multiply with. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A reference to the current object after multiplication. </dd></dl>
+
+</div>
+</div>
+<a id="abc03d0066d2d4877e78163f1188da116"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc03d0066d2d4877e78163f1188da116">&#9670;&nbsp;</a></span>sqrt_cov()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::MatrixX&lt;Scalar&gt; <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::sqrt_cov </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the square root of the covariance matrix. </p>
+<p>This method computes and returns the upper triangular square root of the covariance matrix, also known as the Cholesky factor.</p>
+<dl class="section return"><dt>Returns</dt><dd>The upper triangular square root of the covariance matrix. </dd></dl>
+
+<p>Implements <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html#afc8dde1c49d2e1dd5a648170f31f0d6c">utility::gaussian_filtering::gaussian::GaussianBase&lt; double &gt;</a>.</p>
+
+</div>
+</div>
+<a id="a5a7d2eec39d434322842000d16f6b0e3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a7d2eec39d434322842000d16f6b0e3">&#9670;&nbsp;</a></span>sqrt_info_mat()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar  = double&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::MatrixX&lt;Scalar&gt; <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">utility::gaussian_filtering::gaussian::GaussianInfo</a>&lt; Scalar &gt;::sqrt_info_mat </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the square root of the information matrix. </p>
+<p>This method returns the square root of the information matrix, which is stored internally as Xi_.</p>
+<dl class="section return"><dt>Returns</dt><dd>The square root of the information matrix. </dd></dl>
+
+<p>Implements <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html#a13b6c0c0c0d3f801f982714eacaf6331">utility::gaussian_filtering::gaussian::GaussianBase&lt; double &gt;</a>.</p>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following file:<ul>
+<li>shared/utility/gaussian_filtering/gaussian/<a class="el" href="GaussianInfo_8hpp_source.html">GaussianInfo.hpp</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><b>utility</b></li><li class="navelem"><b>gaussian_filtering</b></li><li class="navelem"><b>gaussian</b></li><li class="navelem"><a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html">GaussianInfo</a></li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:05 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

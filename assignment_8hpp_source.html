@@ -170,139 +170,165 @@ $(document).ready(function(){initNavTree('assignment_8hpp_source.html',''); init
 <div class="title">assignment.hpp</div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="preprocessor">#ifndef UTILITY_ALGORITHM_ASSIGNMENT_HPP</span></div>
-<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="preprocessor">#define UTILITY_ALGORITHM_ASSIGNMENT_HPP</span></div>
-<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160; </div>
-<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="preprocessor">#include &lt;Eigen/Dense&gt;</span></div>
-<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="preprocessor">#include &lt;map&gt;</span></div>
-<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="preprocessor">#include &lt;utility&gt;</span></div>
-<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="preprocessor">#include &lt;vector&gt;</span></div>
-<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160; </div>
-<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">namespace </span>utility::algorithm {</div>
-<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"></span> </div>
-<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment">    /**</span></div>
-<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment">     * Solve the assignment problem using the Hungarian algorithm given a MAX_DIMS x MAX_DIMS matrix where MAX_DIMS =</span></div>
-<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment">     * max{W, T}. This implementation will have a time complexity of O(n^3). See</span></div>
-<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment">     * https://cp-algorithms.com/graph/hungarian-algorithm.html for the relevant mathematical proofs. This algorithm may</span></div>
-<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment">     * not agree with brute force methods if there are multiple optimal assignments, or if the pairings are imbalanced.</span></div>
-<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment">     *</span></div>
-<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment">     * @tparam cost_type         The type of the cost matrix, e.g. float, double, int</span></div>
-<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="comment">     * @tparam number_of_workers The number of workers which correspond to the number of rows in the cost matrix</span></div>
-<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="comment">     * @tparam number_of_tasks   The number of tasks which correspond to the number of columns in the cost matrix</span></div>
-<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="comment">     *</span></div>
-<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="comment">     * @param cost_matrix         The cost matrix where each element represents the cost of assigning a worker to a task</span></div>
-<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment">     * @return std::map&lt;int, int&gt; The assignment of workers to tasks</span></div>
-<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="comment">     */</span></div>
-<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> cost_type, <span class="keywordtype">int</span> number_of_workers, <span class="keywordtype">int</span> number_of_tasks&gt;</div>
-<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;    [[nodiscard(<span class="stringliteral">&quot;Output is only useful when it has to be used&quot;</span>)]] <span class="keyword">inline</span> std::map&lt;int, int&gt; determine_assignment(</div>
-<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;        <span class="keyword">const</span> Eigen::Matrix&lt;cost_type, number_of_workers, number_of_tasks&gt;&amp; cost_matrix) {</div>
-<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        <span class="keyword">const</span> <span class="keywordtype">int</span> workers = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(cost_matrix.rows());</div>
-<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;        <span class="keyword">const</span> <span class="keywordtype">int</span> tasks   = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(cost_matrix.cols());</div>
+<div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * MIT License</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> * Copyright (c) 2025 NUbots</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * This file is part of the NUbots codebase.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * See https://github.com/NUbots/NUbots for further info.</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * Permission is hereby granted, free of charge, to any person obtaining a copy</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> * of this software and associated documentation files (the &quot;Software&quot;), to deal</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * in the Software without restriction, including without limitation the rights</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * copies of the Software, and to permit persons to whom the Software is</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * furnished to do so, subject to the following conditions:</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> * The above copyright notice and this permission notice shall be included in all</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> * copies or substantial portions of the Software.</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="comment"> * THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR</span></div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="comment"> * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,</span></div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="comment"> * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE</span></div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment"> * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER</span></div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="comment"> * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,</span></div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="comment"> * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE</span></div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment"> * SOFTWARE.</span></div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="preprocessor">#ifndef UTILITY_ALGORITHM_ASSIGNMENT_HPP</span></div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="preprocessor">#define UTILITY_ALGORITHM_ASSIGNMENT_HPP</span></div>
 <div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
-<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;        <span class="keyword">const</span> <span class="keywordtype">int</span> MAX_DIMS  = std::max(workers, tasks);</div>
-<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;        <span class="keyword">const</span> cost_type INF = std::numeric_limits&lt;cost_type&gt;::max();</div>
-<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
-<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;        <span class="comment">// Holds the values that have been subtracted from every element in row i (worker i mapped to these tasks)</span></div>
-<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        std::vector&lt;cost_type&gt; worker_potentials(MAX_DIMS + 1);</div>
-<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        <span class="comment">// The value subtracted from every element in the jth column</span></div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        std::vector&lt;cost_type&gt; task_potentials(MAX_DIMS + 1);</div>
-<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        <span class="comment">// Stores the smallest reduced cost of any path that can reach some task j from the current graph</span></div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        std::vector&lt;cost_type&gt; shortest_paths_to_task(MAX_DIMS + 1);</div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <span class="comment">// Storage for the current matching</span></div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        std::vector&lt;int&gt; task_to_worker(MAX_DIMS + 1);</div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        <span class="comment">// Storage for the links when the assignment cost to worker i is improved by some task j.</span></div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <span class="comment">// Used for back tracking once an unmatched column is reached to augment the matching</span></div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        std::vector&lt;int&gt; predecessor_tasks(MAX_DIMS + 1);</div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="comment">// Stores which tasks are already in the alternating tree for the current augmentation iterate.</span></div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        <span class="comment">// Differentiates between &quot;covered&quot; and &quot;uncovered&quot; tasks (columns)</span></div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        std::vector&lt;bool&gt; visited_tasks(MAX_DIMS + 1);</div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> w = 1; w &lt;= MAX_DIMS; ++w) {</div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;            task_to_worker[0] = w;</div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;            std::fill(shortest_paths_to_task.begin(), shortest_paths_to_task.end(), INF);</div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;            std::fill(visited_tasks.begin(), visited_tasks.end(), <span class="keyword">false</span>);</div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;            <span class="keywordtype">int</span> current_task = 0;</div>
-<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
-<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;            <span class="comment">// Search for the smallest augmenting path</span></div>
-<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;            <span class="keywordflow">do</span> {</div>
-<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;                visited_tasks[current_task] = <span class="keyword">true</span>;</div>
-<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;                <span class="keywordtype">int</span> current_worker          = task_to_worker[current_task];</div>
-<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;                <span class="keywordtype">int</span> next_task               = 0;</div>
-<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;                <span class="comment">// The most recent smallest uncovered slack that will be subtracted to uncovered columns and added to</span></div>
-<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;                <span class="comment">// covered rows</span></div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;                cost_type delta = INF;</div>
-<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;                <span class="keywordflow">for</span> (<span class="keywordtype">int</span> t = 1; t &lt;= MAX_DIMS; ++t) {</div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;                    <span class="comment">// If the task has not been visited</span></div>
-<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;                    <span class="keywordflow">if</span> (!visited_tasks[t]) {</div>
-<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;                        <span class="comment">// Look up the current slack based on the entry in the cost matrix then update it using the</span></div>
-<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;                        <span class="comment">// worker and task potentials</span></div>
-<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;                        cost_type current_reduced_cost = (current_worker &lt;= workers &amp;&amp; t &lt;= tasks)</div>
-<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;                                                             ? cost_matrix(current_worker - 1, t - 1)</div>
-<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                                                             : cost_type(0);</div>
-<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                        current_reduced_cost -= worker_potentials[current_worker] + task_potentials[t];</div>
-<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
-<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;                        <span class="comment">// If the reduced cost for the current task is less than the shortest path to the task, update</span></div>
-<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;                        <span class="comment">// the shortest path and predecessor</span></div>
-<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;                        <span class="keywordflow">if</span> (current_reduced_cost &lt; shortest_paths_to_task[t]) {</div>
-<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;                            shortest_paths_to_task[t] = current_reduced_cost;</div>
-<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;                            predecessor_tasks[t]      = current_task;</div>
-<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;                        }</div>
-<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;                        <span class="comment">// If the shortest path to the task is smaller than the current smallest slack, update the</span></div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;                        <span class="comment">// smallest slack and next task</span></div>
-<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;                        <span class="keywordflow">if</span> (shortest_paths_to_task[t] &lt; delta) {</div>
-<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                            delta     = shortest_paths_to_task[t];</div>
-<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                            next_task = t;</div>
-<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                        }</div>
-<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                    }</div>
-<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;                }</div>
-<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160; </div>
-<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                <span class="comment">// Update the potentials using delta. This is the same step as adding the smallest uncovered value to</span></div>
-<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                <span class="comment">// covered rows and subtracting it from uncovered columns. See</span></div>
-<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;                <span class="comment">// https://brilliant.org/wiki/hungarian-matching/ for the visual and matrix counterpart of this</span></div>
-<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;                <span class="comment">// algorithm</span></div>
-<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;                <span class="keywordflow">for</span> (<span class="keywordtype">int</span> t = 0; t &lt;= MAX_DIMS; ++t) {</div>
-<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                    <span class="keywordflow">if</span> (visited_tasks[t]) {</div>
-<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                        worker_potentials[task_to_worker[t]] += delta;</div>
-<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;                        task_potentials[t] -= delta;</div>
-<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;                    }</div>
-<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;                    <span class="keywordflow">else</span> {</div>
-<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;                        shortest_paths_to_task[t] -= delta;</div>
-<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;                    }</div>
-<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                }</div>
-<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160; </div>
-<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;                current_task = next_task;</div>
-<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160; </div>
-<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;            } <span class="keywordflow">while</span> (task_to_worker[current_task] != 0);</div>
-<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160; </div>
-<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            <span class="comment">// Augment along the path</span></div>
-<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            <span class="keywordflow">do</span> {</div>
-<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;                <span class="keywordtype">int</span> next_task                = predecessor_tasks[current_task];</div>
-<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                task_to_worker[current_task] = task_to_worker[next_task];</div>
-<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;                current_task                 = next_task;</div>
-<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;            } <span class="keywordflow">while</span> (current_task != 0);</div>
-<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        }</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="preprocessor">#include &lt;Eigen/Dense&gt;</span></div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="preprocessor">#include &lt;map&gt;</span></div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="preprocessor">#include &lt;utility&gt;</span></div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="preprocessor">#include &lt;vector&gt;</span></div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">namespace </span>utility::algorithm {</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment">    /**</span></div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment">     * Solve the assignment problem using the Hungarian algorithm given a MAX_DIMS x MAX_DIMS matrix where MAX_DIMS =</span></div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment">     * max{W, T}. This implementation will have a time complexity of O(n^3). See</span></div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment">     * https://cp-algorithms.com/graph/hungarian-algorithm.html for the relevant mathematical proofs. This algorithm may</span></div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="comment">     * not agree with brute force methods if there are multiple optimal assignments, or if the pairings are imbalanced.</span></div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="comment">     * @tparam cost_type         The type of the cost matrix, e.g. float, double, int</span></div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment">     * @tparam number_of_workers The number of workers which correspond to the number of rows in the cost matrix</span></div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="comment">     * @tparam number_of_tasks   The number of tasks which correspond to the number of columns in the cost matrix</span></div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment">     * @param cost_matrix         The cost matrix where each element represents the cost of assigning a worker to a task</span></div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">     * @return std::map&lt;int, int&gt; The assignment of workers to tasks</span></div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="comment">     */</span></div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> cost_type, <span class="keywordtype">int</span> number_of_workers, <span class="keywordtype">int</span> number_of_tasks&gt;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    [[nodiscard(<span class="stringliteral">&quot;Output is only useful when it has to be used&quot;</span>)]] <span class="keyword">inline</span> std::map&lt;int, int&gt; determine_assignment(</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <span class="keyword">const</span> Eigen::Matrix&lt;cost_type, number_of_workers, number_of_tasks&gt;&amp; cost_matrix) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="keyword">const</span> <span class="keywordtype">int</span> workers = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(cost_matrix.rows());</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        <span class="keyword">const</span> <span class="keywordtype">int</span> tasks   = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(cost_matrix.cols());</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <span class="keyword">const</span> <span class="keywordtype">int</span> MAX_DIMS  = std::max(workers, tasks);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keyword">const</span> cost_type INF = std::numeric_limits&lt;cost_type&gt;::max();</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="comment">// Holds the values that have been subtracted from every element in row i (worker i mapped to these tasks)</span></div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        std::vector&lt;cost_type&gt; worker_potentials(MAX_DIMS + 1);</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        <span class="comment">// The value subtracted from every element in the jth column</span></div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        std::vector&lt;cost_type&gt; task_potentials(MAX_DIMS + 1);</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <span class="comment">// Stores the smallest reduced cost of any path that can reach some task j from the current graph</span></div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        std::vector&lt;cost_type&gt; shortest_paths_to_task(MAX_DIMS + 1);</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="comment">// Storage for the current matching</span></div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        std::vector&lt;int&gt; task_to_worker(MAX_DIMS + 1);</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        <span class="comment">// Storage for the links when the assignment cost to worker i is improved by some task j.</span></div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        <span class="comment">// Used for back tracking once an unmatched column is reached to augment the matching</span></div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        std::vector&lt;int&gt; predecessor_tasks(MAX_DIMS + 1);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;        <span class="comment">// Stores which tasks are already in the alternating tree for the current augmentation iterate.</span></div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="comment">// Differentiates between &quot;covered&quot; and &quot;uncovered&quot; tasks (columns)</span></div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        std::vector&lt;bool&gt; visited_tasks(MAX_DIMS + 1);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> w = 1; w &lt;= MAX_DIMS; ++w) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            task_to_worker[0] = w;</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            std::fill(shortest_paths_to_task.begin(), shortest_paths_to_task.end(), INF);</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            std::fill(visited_tasks.begin(), visited_tasks.end(), <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;            <span class="keywordtype">int</span> current_task = 0;</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;            <span class="comment">// Search for the smallest augmenting path</span></div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;            <span class="keywordflow">do</span> {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                visited_tasks[current_task] = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                <span class="keywordtype">int</span> current_worker          = task_to_worker[current_task];</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                <span class="keywordtype">int</span> next_task               = 0;</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;                <span class="comment">// The most recent smallest uncovered slack that will be subtracted to uncovered columns and added to</span></div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                <span class="comment">// covered rows</span></div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                cost_type delta = INF;</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                <span class="keywordflow">for</span> (<span class="keywordtype">int</span> t = 1; t &lt;= MAX_DIMS; ++t) {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;                    <span class="comment">// If the task has not been visited</span></div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;                    <span class="keywordflow">if</span> (!visited_tasks[t]) {</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;                        <span class="comment">// Look up the current slack based on the entry in the cost matrix then update it using the</span></div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                        <span class="comment">// worker and task potentials</span></div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                        cost_type current_reduced_cost = (current_worker &lt;= workers &amp;&amp; t &lt;= tasks)</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;                                                             ? cost_matrix(current_worker - 1, t - 1)</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;                                                             : <span class="keyword">static_cast&lt;</span>cost_type<span class="keyword">&gt;</span>(0);</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;                        current_reduced_cost -= worker_potentials[current_worker] + task_potentials[t];</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;                        <span class="comment">// If the reduced cost for the current task is less than the shortest path to the task, update</span></div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                        <span class="comment">// the shortest path and predecessor</span></div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;                        <span class="keywordflow">if</span> (current_reduced_cost &lt; shortest_paths_to_task[t]) {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;                            shortest_paths_to_task[t] = current_reduced_cost;</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                            predecessor_tasks[t]      = current_task;</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;                        }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;                        <span class="comment">// If the shortest path to the task is smaller than the current smallest slack, update the</span></div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                        <span class="comment">// smallest slack and next task</span></div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                        <span class="keywordflow">if</span> (shortest_paths_to_task[t] &lt; delta) {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;                            delta     = shortest_paths_to_task[t];</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                            next_task = t;</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;                        }</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;                    }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;                }</div>
 <div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
-<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <span class="comment">// Build assignment map</span></div>
-<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        std::map&lt;int, int&gt; result;</div>
-<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> t = 1; t &lt;= tasks; ++t) {</div>
-<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;            <span class="keywordflow">if</span> (task_to_worker[t] != 0 &amp;&amp; task_to_worker[t] &lt;= workers) {</div>
-<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;                result.emplace(task_to_worker[t] - 1, t - 1);</div>
-<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;            }</div>
-<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        }</div>
-<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
-<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        <span class="keywordflow">return</span> result;</div>
-<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;    }</div>
-<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
-<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;}  <span class="comment">// namespace utility::algorithm</span></div>
-<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160; </div>
-<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// UTILITY_ALGORITHM_ASSIGNMENT_HPP</span></div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;                <span class="comment">// Update the potentials using delta. This is the same step as adding the smallest uncovered value to</span></div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;                <span class="comment">// covered rows and subtracting it from uncovered columns. See</span></div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;                <span class="comment">// https://brilliant.org/wiki/hungarian-matching/ for the visual and matrix counterpart of this</span></div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;                <span class="comment">// algorithm</span></div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;                <span class="keywordflow">for</span> (<span class="keywordtype">int</span> t = 0; t &lt;= MAX_DIMS; ++t) {</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;                    <span class="keywordflow">if</span> (visited_tasks[t]) {</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;                        worker_potentials[task_to_worker[t]] += delta;</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;                        task_potentials[t] -= delta;</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;                    }</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;                    <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;                        shortest_paths_to_task[t] -= delta;</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;                    }</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;                }</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160; </div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;                current_task = next_task;</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160; </div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;            } <span class="keywordflow">while</span> (task_to_worker[current_task] != 0);</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160; </div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;            <span class="comment">// Augment along the path</span></div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;            <span class="keywordflow">do</span> {</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;                <span class="keywordtype">int</span> next_task                = predecessor_tasks[current_task];</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;                task_to_worker[current_task] = task_to_worker[next_task];</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;                current_task                 = next_task;</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;            } <span class="keywordflow">while</span> (current_task != 0);</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        }</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160; </div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;        <span class="comment">// Build assignment map</span></div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        std::map&lt;int, int&gt; result;</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> t = 1; t &lt;= tasks; ++t) {</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;            <span class="keywordflow">if</span> (task_to_worker[t] != 0 &amp;&amp; task_to_worker[t] &lt;= workers) {</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;                result.emplace(task_to_worker[t] - 1, t - 1);</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;            }</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        }</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160; </div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;    }</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160; </div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;}  <span class="comment">// namespace utility::algorithm</span></div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160; </div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// UTILITY_ALGORITHM_ASSIGNMENT_HPP</span></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_d499556e56f9bb48a718ab4ccb1fa0c8.html">utility</a></li><li class="navelem"><a class="el" href="dir_7918c194490f09075413d4f32e26378b.html">algorithm</a></li><li class="navelem"><b>assignment.hpp</b></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

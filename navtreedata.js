@@ -44,7 +44,8 @@ var NAVTREE =
         [ "Variables", "functions_vars.html", "functions_vars" ],
         [ "Typedefs", "functions_type.html", null ],
         [ "Enumerations", "functions_enum.html", null ],
-        [ "Enumerator", "functions_eval.html", null ]
+        [ "Enumerator", "functions_eval.html", null ],
+        [ "Related Functions", "functions_rela.html", null ]
       ] ]
     ] ],
     [ "Examples", "examples.html", "examples" ]
@@ -54,18 +55,19 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "Attack_8cpp.html#afc3f8ac01cb31889ffac1d49431a319d",
-"Vision_8hpp.html#af01eb8b8a6b004c4b8907800b69da152",
-"classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Factory.html",
-"classmodule_1_1purpose_1_1ReadyAttack.html#a8f12263960378c9767da42eb804f261c",
-"classutility_1_1file_1_1FileDescriptor.html#a8295d32395709f94605e646ad15ad7f0",
-"classutility_1_1nbs_1_1IndexStorage.html#a387d4636b8ac5e86337841e1332eee10",
-"group__ErrorAccumulations.html#ga6b260afdbb7413fc9d76bbb97d223b78",
-"structextension_1_1behaviour_1_1Continue.html",
-"structmodule_1_1input_1_1NatNet_1_1DeviceModel.html",
-"structmodule_1_1localisation_1_1GoalPost.html#a3cb979e5a5d34e7004c477de2f33cb40",
-"structmodule_1_1skill_1_1SimK1Walk_1_1Config.html",
-"structutility_1_1math_1_1stats_1_1resample_1_1Multinomial.html#a21d0aefbb5e5fb4e12a1e5d169b17b28",
-"structutility_1_1type__traits_1_1has__id.html#a4df0e04b0321594d53bf7a11650d140e"
+"aliases_8hpp.html#af3a595aa85e81995aee2ca94bffa5426",
+"classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Factory.html#aabc9a32397d6009081c272ef75285722",
+"classmodule_1_1network_1_1RobotCommunication.html#a958969863e9e4b424fa5492a4dd5396e",
+"classmodule_1_1strategy_1_1WalkToFieldPosition.html#ae35ee48cc5e26a3782f5705dea5c8382",
+"classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6b58111e28c0058c11b4e8080eff150a",
+"classutility_1_1openai_1_1__detail_1_1Session.html#ad062ac8b3d204692762c8a4a0673d347",
+"namespaceutility_1_1strutil.html#a220f1abab3fd00f600f4918adc360956a24b639bee75d02a41ab7654b5dbff873",
+"structextension_1_1behaviour_1_1commands_1_1WhenExpression.html#a9d10741fa7e9babf05ae160fc0ed800d",
+"structmodule_1_1input_1_1ReadData_3_01NatNet_1_1ForcePlateModel_01_4.html#a67eff072dde0e6d663449bc688945907",
+"structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a4bde75a77c54af078551a23ff99520da",
+"structmodule_1_1skill_1_1KickWalk_1_1Config.html#af2a305e60d0dd619d675636fb99970b1",
+"structutility_1_1math_1_1stats_1_1MultivariateNormal.html#a2c075062ad1b378628b69a4ce52b92b3",
+"structutility_1_1vision_1_1Colour.html#a9dd100096a1743bb6c0f66239f78b971"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

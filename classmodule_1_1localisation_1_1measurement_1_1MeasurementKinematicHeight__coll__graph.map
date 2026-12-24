@@ -1,0 +1,5 @@
+<map id="module::localisation::measurement::MeasurementKinematicHeight" name="module::localisation::measurement::MeasurementKinematicHeight">
+<area shape="rect" id="node1" title=" " alt="" coords="5,184,291,240"/>
+<area shape="rect" id="node2" href="$classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html" title="Base class for measurement events in the system." alt="" coords="39,95,257,136"/>
+<area shape="rect" id="node3" href="$classutility_1_1gaussian__filtering_1_1Event.html" title="Base class for all events in the system." alt="" coords="57,5,239,47"/>
+</map>

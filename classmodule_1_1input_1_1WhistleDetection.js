@@ -2,7 +2,7 @@ var classmodule_1_1input_1_1WhistleDetection =
 [
     [ "Config", "structmodule_1_1input_1_1WhistleDetection_1_1Config.html", "structmodule_1_1input_1_1WhistleDetection_1_1Config" ],
     [ "WhistleDetection", "classmodule_1_1input_1_1WhistleDetection.html#adda14a6a904252f9364b035695b4cd23", null ],
-    [ "~WhistleDetection", "classmodule_1_1input_1_1WhistleDetection.html#aea59a74052202d560ba59030ae54cf04", null ],
+    [ "~WhistleDetection", "classmodule_1_1input_1_1WhistleDetection.html#a00769c6773488f28758640dbb7fbad1f", null ],
     [ "process_frame", "classmodule_1_1input_1_1WhistleDetection.html#a3e3f11dce8a6a91f8c3c095906f26264", null ],
     [ "setup_audio", "classmodule_1_1input_1_1WhistleDetection.html#acf2eda14c803c1b9e9b5f25d201417b0", null ],
     [ "audio_handle", "classmodule_1_1input_1_1WhistleDetection.html#a37594d4db7b1429c1b05f678d96bea59", null ],

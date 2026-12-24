@@ -169,9 +169,8 @@ $(document).ready(function(){initNavTree('functions_u.html',''); initResizable()
 <div class="textblock">Here is a list of all documented class members with links to the class documentation for each member:</div>
 
 <h3><a id="index_u"></a>- u -</h3><ul>
-<li>uart()
-: <a class="el" href="classutility_1_1io_1_1uart.html#a4b64a29a05078f63330e0610f78d1025">utility::io::uart</a>
-, <a class="el" href="structutility_1_1reactor_1_1StreamReactor_1_1SerialConnection.html#a6d7479ef19aa28523dcc6463c1964541">utility::reactor::StreamReactor&lt; T, Parser, TimeoutTicks, TimeoutPeriod &gt;::SerialConnection</a>
+<li>u_meas_
+: <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a07929131bd13c9ad9936816cff7804e6">module::localisation::measurement::MeasurementFieldLandmarks</a>
 </li>
 <li>udp_filter_address
 : <a class="el" href="classmodule_1_1input_1_1GameController.html#a9dc27cdd03c1ecb6947480c5e7bf5e8d">module::input::GameController</a>
@@ -212,7 +211,10 @@ $(document).ready(function(){initNavTree('functions_u.html',''); initResizable()
 : <a class="el" href="classmodule_1_1skill_1_1Look.html#ae4507c170bfa83268598c76bce704b02">module::skill::Look</a>
 </li>
 <li>update()
-: <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#aee8ef36f51310c6e00e921a75a5637ff">utility::math::filter::KalmanFilter&lt; Scalar, NumStates, NumInputs, NumMeasurements &gt;</a>
+: <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#ae7de8540c7744fbc1e8a0cbea4ce7f65">module::localisation::measurement::MeasurementFieldLandmarks</a>
+, <a class="el" href="classutility_1_1gaussian__filtering_1_1Event.html#ac5e05884f414642887e7b009bb4162c9">utility::gaussian_filtering::Event</a>
+, <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#aebc04beea9792294c9171665603331cb">utility::gaussian_filtering::measurement::Measurement</a>
+, <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#aee8ef36f51310c6e00e921a75a5637ff">utility::math::filter::KalmanFilter&lt; Scalar, NumStates, NumInputs, NumMeasurements &gt;</a>
 , <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a25faf2506af03ccdb055a56216291b6d">utility::math::filter::MahonyFilter&lt; Scalar &gt;</a>
 , <a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#a492172f50cc6b74ef17081a5ae62bc48">utility::math::filter::YawFilter&lt; Scalar &gt;</a>
 , <a class="el" href="classutility_1_1support_1_1ProgressBar.html#a49bcb25bffae4e20e39dacc9092dfb8a">utility::support::ProgressBar</a>
@@ -226,6 +228,9 @@ $(document).ready(function(){initNavTree('functions_u.html',''); initResizable()
 <li>update_gyro_only()
 : <a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#aea5842e27ac9036e168a68cdd1a5b705">utility::math::filter::YawFilter&lt; Scalar &gt;</a>
 </li>
+<li>update_method_
+: <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#af7ad7c147b07cdb64851854ad386876f">utility::gaussian_filtering::measurement::Measurement</a>
+</li>
 <li>UPDATE_RATE
 : <a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#a9970e371306fd5ea5b726a31a89c30a4">module::localisation::RobotLocalisation</a>
 </li>
@@ -234,6 +239,9 @@ $(document).ready(function(){initNavTree('functions_u.html',''); initResizable()
 </li>
 <li>update_window()
 : <a class="el" href="classmodule_1_1purpose_1_1KeyboardWalk.html#a43219beea928ee1a9bedcb1155283278">module::purpose::KeyboardWalk</a>
+</li>
+<li>UpdateMethod
+: <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a08b7f7c02230998597045cb155b14303">utility::gaussian_filtering::measurement::Measurement</a>
 </li>
 <li>updates_per_second
 : <a class="el" href="classutility_1_1support_1_1ProgressBar.html#ab73479c172156c6894b34822c659706e">utility::support::ProgressBar</a>
@@ -250,11 +258,17 @@ $(document).ready(function(){initNavTree('functions_u.html',''); initResizable()
 <li>use_dhcp
 : <a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a0776e22c5408208bd135333c1c1f06b0">module::tools::RoboCupConfiguration</a>
 </li>
+<li>use_gravity
+: <a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#afdeae110ea38cbbf6320af91a0da35c4">module::localisation::FieldLocalisationSRIF::Config</a>
+</li>
 <li>use_ground_truth_localisation
 : <a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#af48eb9b6efb78db5298c78077c79e712">module::localisation::FieldLocalisationNLopt::Config</a>
 </li>
 <li>use_hungarian
 : <a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#ad6bc0647ba9100dd90f488f3186bb88a">module::localisation::FieldLocalisationNLopt::Config</a>
+</li>
+<li>use_kinematic_height
+: <a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a34978c993aebab6cb31f511dc77c0a18">module::localisation::FieldLocalisationSRIF::Config</a>
 </li>
 <li>use_r2r_balls
 : <a class="el" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config.html#ad29b096fd8ce6ee90e8c5ec12974ee97">module::localisation::BallLocalisation::Config</a>
@@ -275,7 +289,7 @@ $(document).ready(function(){initNavTree('functions_u.html',''); initResizable()
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:35 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:05 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

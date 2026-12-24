@@ -191,14 +191,15 @@ Collaboration diagram for module::localisation::RobotLocalisation:</div>
 <div class="dyncontent">
 <div class="center"><img src="classmodule_1_1localisation_1_1RobotLocalisation__coll__graph.png" border="0" usemap="#amodule_1_1localisation_1_1RobotLocalisation_coll__map" alt="Collaboration graph"/></div>
 <map name="amodule_1_1localisation_1_1RobotLocalisation_coll__map" id="amodule_1_1localisation_1_1RobotLocalisation_coll__map">
-<area shape="rect" title=" " alt="" coords="1228,77,1383,118"/>
-<area shape="rect" title=" " alt="" coords="1010,52,1145,79"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html" title=" " alt="" coords="1000,103,1155,159"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF.html" title="UKF config." alt="" coords="772,103,927,159"/>
+<area shape="rect" title=" " alt="" coords="1345,125,1500,166"/>
+<area shape="rect" title=" " alt="" coords="1127,100,1262,127"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html" title=" " alt="" coords="1117,151,1272,207"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF.html" title="UKF config." alt="" coords="795,93,950,149"/>
 <area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise.html" title=" " alt="" coords="419,45,574,101"/>
 <area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Process.html" title=" " alt="" coords="25,5,225,61"/>
 <area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Measurement.html" title=" " alt="" coords="5,85,245,141"/>
 <area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1InitialCovariance.html" title=" " alt="" coords="389,125,604,181"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1VisionMeasurement.html" title="Parameters of the per&#45;detection vision measurement covariance." alt="" coords="772,173,973,229"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -218,20 +219,26 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:a8fd53b4b4783708c4c4b067a64603027"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#a8fd53b4b4783708c4c4b067a64603027">data_association</a> (const std::vector&lt; Eigen::Vector3d &gt; &amp;robots_rRWw, const std::unique_ptr&lt; message::purpose::Purpose &gt; &amp;purpose=nullptr)</td></tr>
-<tr class="memdesc:a8fd53b4b4783708c4c4b067a64603027"><td class="mdescLeft">&#160;</td><td class="mdescRight">Associate the given robot measurements with the tracked robots Creates a new tracked robot if the measurement is not associated with an existing robot.  <a href="classmodule_1_1localisation_1_1RobotLocalisation.html#a8fd53b4b4783708c4c4b067a64603027">More...</a><br /></td></tr>
-<tr class="separator:a8fd53b4b4783708c4c4b067a64603027"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a121a4eb2a9af7d3de2f8105a99a27b2b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#a121a4eb2a9af7d3de2f8105a99a27b2b">comms_association</a> (const std::vector&lt; Eigen::Vector3d &gt; &amp;robots_rRWw, const std::unique_ptr&lt; message::purpose::Purpose &gt; &amp;purpose=nullptr)</td></tr>
+<tr class="memdesc:a121a4eb2a9af7d3de2f8105a99a27b2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Associate teammate positions received over comms with the tracked robots Creates a new tracked robot if the measurement is not associated with an existing robot.  <a href="classmodule_1_1localisation_1_1RobotLocalisation.html#a121a4eb2a9af7d3de2f8105a99a27b2b">More...</a><br /></td></tr>
+<tr class="separator:a121a4eb2a9af7d3de2f8105a99a27b2b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a071bc744ede53369f339230f8b68130e"><td class="memItemLeft" align="right" valign="top"><a id="a071bc744ede53369f339230f8b68130e"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#a071bc744ede53369f339230f8b68130e">debug_info</a> () const</td></tr>
 <tr class="memdesc:a071bc744ede53369f339230f8b68130e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print out the current state of the tracked robots. <br /></td></tr>
 <tr class="separator:a071bc744ede53369f339230f8b68130e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac3c4823f068bbad045dbfd03a645ea29"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#ac3c4823f068bbad045dbfd03a645ea29">maintenance</a> (const message::input::Image &amp;image, const message::localisation::Field &amp;field, const message::support::FieldDescription &amp;field_desc)</td></tr>
-<tr class="memdesc:ac3c4823f068bbad045dbfd03a645ea29"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run maintenance on the tracked robots This will remove any viewable robots that have been missed too many times or are too close to another robot.  <a href="classmodule_1_1localisation_1_1RobotLocalisation.html#ac3c4823f068bbad045dbfd03a645ea29">More...</a><br /></td></tr>
-<tr class="separator:ac3c4823f068bbad045dbfd03a645ea29"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab265b88287f82ad99c087c3132468c99"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#ab265b88287f82ad99c087c3132468c99">maintenance</a> (const message::localisation::Field &amp;field, const message::support::FieldDescription &amp;field_desc)</td></tr>
+<tr class="memdesc:ab265b88287f82ad99c087c3132468c99"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run maintenance on the tracked robots This will remove opponents not seen recently, teammates neither heard from nor seen recently, robots too close to another robot, and robots off the field.  <a href="classmodule_1_1localisation_1_1RobotLocalisation.html#ab265b88287f82ad99c087c3132468c99">More...</a><br /></td></tr>
+<tr class="separator:ab265b88287f82ad99c087c3132468c99"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a767cb02d9117e7d7c2c1080ba489a3a1"><td class="memItemLeft" align="right" valign="top"><a id="a767cb02d9117e7d7c2c1080ba489a3a1"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#a767cb02d9117e7d7c2c1080ba489a3a1">prediction</a> ()</td></tr>
 <tr class="memdesc:a767cb02d9117e7d7c2c1080ba489a3a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run Kalman filter prediction step for all tracked robots. <br /></td></tr>
 <tr class="separator:a767cb02d9117e7d7c2c1080ba489a3a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a59cb302a43b2e9ec37d82100f21e102f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#a59cb302a43b2e9ec37d82100f21e102f">vision_association</a> (const std::vector&lt; Eigen::Vector3d &gt; &amp;robots_rRWw, const std::vector&lt; Eigen::Matrix2d &gt; &amp;covariances, const NUClear::clock::time_point &amp;timestamp)</td></tr>
+<tr class="memdesc:a59cb302a43b2e9ec37d82100f21e102f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Associate vision detections with the tracked robots, gated by Mahalanobis distance and assigned one-to-one, lowest distance first. Unassociated detections create new tracks.  <a href="classmodule_1_1localisation_1_1RobotLocalisation.html#a59cb302a43b2e9ec37d82100f21e102f">More...</a><br /></td></tr>
+<tr class="separator:a59cb302a43b2e9ec37d82100f21e102f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab42f08da42e8210f306246f1c969550a"><td class="memItemLeft" align="right" valign="top">Eigen::Matrix2d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#ab42f08da42e8210f306246f1c969550a">vision_covariance</a> (const Eigen::Vector3d &amp;rRWw, const Eigen::Vector3d &amp;rCWw) const</td></tr>
+<tr class="memdesc:ab42f08da42e8210f306246f1c969550a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The covariance of a detection, from its range from the camera.  <a href="classmodule_1_1localisation_1_1RobotLocalisation.html#ab42f08da42e8210f306246f1c969550a">More...</a><br /></td></tr>
+<tr class="separator:ab42f08da42e8210f306246f1c969550a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -255,8 +262,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class
 <tr class="separator:a9970e371306fd5ea5b726a31a89c30a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Member Function Documentation</h2>
-<a id="a8fd53b4b4783708c4c4b067a64603027"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8fd53b4b4783708c4c4b067a64603027">&#9670;&nbsp;</a></span>data_association()</h2>
+<a id="a121a4eb2a9af7d3de2f8105a99a27b2b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a121a4eb2a9af7d3de2f8105a99a27b2b">&#9670;&nbsp;</a></span>comms_association()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -265,7 +272,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void module::localisation::RobotLocalisation::data_association </td>
+          <td class="memname">void module::localisation::RobotLocalisation::comms_association </td>
           <td>(</td>
           <td class="paramtype">const std::vector&lt; Eigen::Vector3d &gt; &amp;&#160;</td>
           <td class="paramname"><em>robots_rRWw</em>, </td>
@@ -289,7 +296,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class
 </table>
 </div><div class="memdoc">
 
-<p>Associate the given robot measurements with the tracked robots Creates a new tracked robot if the measurement is not associated with an existing robot. </p>
+<p>Associate teammate positions received over comms with the tracked robots Creates a new tracked robot if the measurement is not associated with an existing robot. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">robots_rRWw</td><td>The new robot measurements in world coordinates </td></tr>
@@ -300,8 +307,8 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class
 
 </div>
 </div>
-<a id="ac3c4823f068bbad045dbfd03a645ea29"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac3c4823f068bbad045dbfd03a645ea29">&#9670;&nbsp;</a></span>maintenance()</h2>
+<a id="ab265b88287f82ad99c087c3132468c99"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab265b88287f82ad99c087c3132468c99">&#9670;&nbsp;</a></span>maintenance()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -312,12 +319,6 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class
         <tr>
           <td class="memname">void module::localisation::RobotLocalisation::maintenance </td>
           <td>(</td>
-          <td class="paramtype">const message::input::Image &amp;&#160;</td>
-          <td class="paramname"><em>image</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
           <td class="paramtype">const message::localisation::Field &amp;&#160;</td>
           <td class="paramname"><em>field</em>, </td>
         </tr>
@@ -340,12 +341,108 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class
 </table>
 </div><div class="memdoc">
 
-<p>Run maintenance on the tracked robots This will remove any viewable robots that have been missed too many times or are too close to another robot. </p>
+<p>Run maintenance on the tracked robots This will remove opponents not seen recently, teammates neither heard from nor seen recently, robots too close to another robot, and robots off the field. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">image</td><td>The most recent camera image, used to determine if a robot is within the camera's view </td></tr>
     <tr><td class="paramname">field</td><td>The field localisation, used to determine location of the tracked robot on field </td></tr>
     <tr><td class="paramname">field_desc</td><td>Field description, used to get the length and width of the field </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a59cb302a43b2e9ec37d82100f21e102f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a59cb302a43b2e9ec37d82100f21e102f">&#9670;&nbsp;</a></span>vision_association()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void module::localisation::RobotLocalisation::vision_association </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; Eigen::Vector3d &gt; &amp;&#160;</td>
+          <td class="paramname"><em>robots_rRWw</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; Eigen::Matrix2d &gt; &amp;&#160;</td>
+          <td class="paramname"><em>covariances</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const NUClear::clock::time_point &amp;&#160;</td>
+          <td class="paramname"><em>timestamp</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Associate vision detections with the tracked robots, gated by Mahalanobis distance and assigned one-to-one, lowest distance first. Unassociated detections create new tracks. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">robots_rRWw</td><td>The detections in world coordinates </td></tr>
+    <tr><td class="paramname">covariances</td><td>The measurement covariance of each detection </td></tr>
+    <tr><td class="paramname">timestamp</td><td>When the image the detections came from was taken </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ab42f08da42e8210f306246f1c969550a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab42f08da42e8210f306246f1c969550a">&#9670;&nbsp;</a></span>vision_covariance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::Matrix2d module::localisation::RobotLocalisation::vision_covariance </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::Vector3d &amp;&#160;</td>
+          <td class="paramname"><em>rRWw</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::Vector3d &amp;&#160;</td>
+          <td class="paramname"><em>rCWw</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The covariance of a detection, from its range from the camera. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">rRWw</td><td>The detection in world coordinates </td></tr>
+    <tr><td class="paramname">rCWw</td><td>The camera position in world coordinates </td></tr>
   </table>
   </dd>
 </dl>
@@ -362,7 +459,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html">RobotLocalisation</a></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

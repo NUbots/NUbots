@@ -1,0 +1,9 @@
+<map id="module::localisation::srif::SystemLocalisation" name="module::localisation::srif::SystemLocalisation">
+<area shape="rect" id="node1" title=" " alt="" coords="1059,88,1244,129"/>
+<area shape="rect" id="node2" href="$classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html" title="Class for system state estimation." alt="" coords="759,32,957,73"/>
+<area shape="rect" id="node3" href="$classutility_1_1gaussian__filtering_1_1system_1_1SystemBase.html" title="Base class for system representation." alt="" coords="475,5,657,47"/>
+<area shape="rect" id="node4" href="$classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title=" " alt="" coords="475,71,657,127"/>
+<area shape="rect" id="node5" href="$classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html" title=" " alt="" coords="237,71,425,127"/>
+<area shape="rect" id="node6" href="$classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html" title=" " alt="" coords="5,71,188,127"/>
+<area shape="rect" id="node7" href="$structmodule_1_1localisation_1_1srif_1_1SystemLocalisation_1_1Parameters.html" title="Process noise parameters." alt="" coords="765,98,951,154"/>
+</map>

@@ -1,0 +1,345 @@
+<!-- HTML header for doxygen 1.9.3-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=11" />
+    <meta name="generator" content="Doxygen 1.9.1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NUbots: module::input::NUSimGroundTruth Class Reference</title>
+    <link href="tabs.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="jquery.js"></script>
+    <script type="text/javascript" src="dynsections.js"></script>
+    <!--START doxygen_awesome-->
+    <script type="text/javascript" src="styles/doxygen-awesome-darkmode-toggle.js"></script>
+    <script type="text/javascript">
+      DoxygenAwesomeDarkModeToggle.init();
+    </script>
+    <!--END doxygen_awesome-->
+    <link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+ <link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+    <link href="doxygen.css" rel="stylesheet" type="text/css" />
+    <link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only-darkmode-toggle.css" rel="stylesheet" type="text/css"/>
+<link href="custom.css" rel="stylesheet" type="text/css"/>
+  </head>
+  <body>
+    <a href="https://github.com/NUbots/NUbots" class="github-corner" title="View source on GitHub" target="_blank">
+      <svg
+        viewBox="0 0 250 250"
+        width="40"
+        height="40"
+        style="position: absolute; top: 0; border: 0; right: 0; z-index: 99"
+        aria-hidden="true"
+      >
+        <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path>
+        <path
+          d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2"
+          fill="currentColor"
+          style="transform-origin: 130px 106px"
+          class="octo-arm"
+        ></path>
+        <path
+          d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z"
+          fill="currentColor"
+          class="octo-body"
+        ></path></svg></a
+    ><style>
+      .github-corner:hover .octo-arm {
+        animation: octocat-wave 560ms ease-in-out;
+      }
+      @keyframes octocat-wave {
+        0%,
+        100% {
+          transform: rotate(0);
+        }
+        20%,
+        60% {
+          transform: rotate(-25deg);
+        }
+        40%,
+        80% {
+          transform: rotate(10deg);
+        }
+      }
+      @media (max-width: 500px) {
+        .github-corner:hover .octo-arm {
+          animation: none;
+        }
+        .github-corner .octo-arm {
+          animation: octocat-wave 560ms ease-in-out;
+        }
+      }
+    </style>
+      <div id="top">
+        <!-- do not remove this div, it is closed by doxygen! -->
+        <div id="titlearea">
+          <table cellspacing="0" cellpadding="0">
+            <tbody>
+              <tr id="projectrow">
+                <td id="projectlogo"><img alt="Logo" src="banner.png" /></td>
+                <td id="projectalign">
+                  <div id="projectname">
+                    NUbots
+                  </div>
+                  <div id="projectbrief">NUbots Main Codebase</div>
+                </td>
+              </tr>
+              <!--BEGIN FULL_SIDEBAR-->
+              <tr>
+                <td colspan="2">        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <img id="MSearchSelect" src="search/mag_sel.svg"
+               onmouseover="return searchBox.OnSearchSelectShow()"
+               onmouseout="return searchBox.OnSearchSelectHide()"
+               alt=""/>
+          <input type="text" id="MSearchField" value="Search" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><img id="MSearchCloseImg" border="0" src="search/close.svg" alt=""/></a>
+          </span>
+        </div>
+</td>
+              </tr>
+              <!--END FULL_SIDEBAR-->
+            </tbody>
+          </table>
+        </div>
+        <!-- end header part -->
+      </div>
+    </div>
+  </body>
+</html>
+<!-- Generated by Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "search",false,'Search','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('',true,false,'search.php','Search');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('classmodule_1_1input_1_1NUSimGroundTruth.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
+<a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pri-methods">Private Member Functions</a> &#124;
+<a href="#pri-attribs">Private Attributes</a> &#124;
+<a href="#pri-static-attribs">Static Private Attributes</a> &#124;
+<a href="classmodule_1_1input_1_1NUSimGroundTruth-members.html">List of all members</a>  </div>
+  <div class="headertitle">
+<div class="title">module::input::NUSimGroundTruth Class Reference</div>  </div>
+</div><!--header-->
+<div class="contents">
+
+<p>Reads NUSim's ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball). While ground_truth is on in the config it emits Field and Ball itself and tells the vision-based localisation modules to stand down, so behaviour can be tested without vision or localisation in the loop.  
+ <a href="classmodule_1_1input_1_1NUSimGroundTruth.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="NUSimGroundTruth_8hpp_source.html">NUSimGroundTruth.hpp</a>&gt;</code></p>
+<div class="dynheader">
+Inheritance diagram for module::input::NUSimGroundTruth:</div>
+<div class="dyncontent">
+<div class="center"><img src="classmodule_1_1input_1_1NUSimGroundTruth__inherit__graph.png" border="0" usemap="#amodule_1_1input_1_1NUSimGroundTruth_inherit__map" alt="Inheritance graph"/></div>
+<map name="amodule_1_1input_1_1NUSimGroundTruth_inherit__map" id="amodule_1_1input_1_1NUSimGroundTruth_inherit__map">
+<area shape="rect" title="Reads NUSim&#39;s ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball). While ground_truth is on in the ..." alt="" coords="5,80,217,121"/>
+<area shape="rect" title=" " alt="" coords="44,5,179,32"/>
+</map>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
+<div class="dynheader">
+Collaboration diagram for module::input::NUSimGroundTruth:</div>
+<div class="dyncontent">
+<div class="center"><img src="classmodule_1_1input_1_1NUSimGroundTruth__coll__graph.png" border="0" usemap="#amodule_1_1input_1_1NUSimGroundTruth_coll__map" alt="Collaboration graph"/></div>
+<map name="amodule_1_1input_1_1NUSimGroundTruth_coll__map" id="amodule_1_1input_1_1NUSimGroundTruth_coll__map">
+<area shape="rect" title="Reads NUSim&#39;s ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball). While ground_truth is on in the ..." alt="" coords="336,57,548,98"/>
+<area shape="rect" title=" " alt="" coords="44,5,179,32"/>
+<area shape="rect" href="structmodule_1_1input_1_1NUSimGroundTruth_1_1Config.html" title=" " alt="" coords="5,57,217,98"/>
+<area shape="rect" href="structmodule_1_1input_1_1NUSimGroundTruth_1_1Feed.html" title="Tracks whether one of the ground truth topics is arriving, so dropouts are reported once when they ha..." alt="" coords="5,122,217,163"/>
+</map>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NUSimGroundTruth_1_1BallSample.html">BallSample</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latest ball ground truth sample, emitted for each message on ball_topic.  <a href="structmodule_1_1input_1_1NUSimGroundTruth_1_1BallSample.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NUSimGroundTruth_1_1Config.html">Config</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NUSimGroundTruth_1_1Feed.html">Feed</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tracks whether one of the ground truth topics is arriving, so dropouts are reported once when they happen and then every warning_period, rather than on every cycle.  <a href="structmodule_1_1input_1_1NUSimGroundTruth_1_1Feed.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NUSimGroundTruth_1_1RobotSample.html">RobotSample</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latest robot ground truth sample, emitted for each message on robot_topic.  <a href="structmodule_1_1input_1_1NUSimGroundTruth_1_1RobotSample.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:ae4e9afd1c4336214341b34a28da7ad69"><td class="memItemLeft" align="right" valign="top"><a id="ae4e9afd1c4336214341b34a28da7ad69"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1NUSimGroundTruth.html#ae4e9afd1c4336214341b34a28da7ad69">NUSimGroundTruth</a> (std::unique_ptr&lt; NUClear::Environment &gt; environment)</td></tr>
+<tr class="memdesc:ae4e9afd1c4336214341b34a28da7ad69"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1input_1_1NUSimGroundTruth.html" title="Reads NUSim&#39;s ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball). While ground_truth is on in the ...">NUSimGroundTruth</a> reactor. <br /></td></tr>
+<tr class="separator:ae4e9afd1c4336214341b34a28da7ad69"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-methods"></a>
+Private Member Functions</h2></td></tr>
+<tr class="memitem:af57f063a91596e0ebfe30479221a737e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1NUSimGroundTruth.html#af57f063a91596e0ebfe30479221a737e">check_feed</a> (<a class="el" href="structmodule_1_1input_1_1NUSimGroundTruth_1_1Feed.html">Feed</a> &amp;feed, const std::string &amp;topic, const NUClear::clock::time_point &amp;last_received, bool fresh, const std::string &amp;consequence)</td></tr>
+<tr class="memdesc:af57f063a91596e0ebfe30479221a737e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Logs a warning when a ground truth feed drops out or never arrives, and when it comes back.  <a href="classmodule_1_1input_1_1NUSimGroundTruth.html#af57f063a91596e0ebfe30479221a737e">More...</a><br /></td></tr>
+<tr class="separator:af57f063a91596e0ebfe30479221a737e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8696ba595aa8898bab64a369117a3fed"><td class="memItemLeft" align="right" valign="top"><a id="a8696ba595aa8898bab64a369117a3fed"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>set_active</b> (bool now_active)</td></tr>
+<tr class="separator:a8696ba595aa8898bab64a369117a3fed"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
+Private Attributes</h2></td></tr>
+<tr class="memitem:a27b39995f78d4dc4e284eaa4cd140731"><td class="memItemLeft" align="right" valign="top"><a id="a27b39995f78d4dc4e284eaa4cd140731"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1NUSimGroundTruth.html#a27b39995f78d4dc4e284eaa4cd140731">active</a> = false</td></tr>
+<tr class="memdesc:a27b39995f78d4dc4e284eaa4cd140731"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether ground truth is currently replacing vision + localisation. <br /></td></tr>
+<tr class="separator:a27b39995f78d4dc4e284eaa4cd140731"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a32da626474e62c9772ccdc70efd4c709"><td class="memItemLeft" align="right" valign="top"><a id="a32da626474e62c9772ccdc70efd4c709"></a>
+<a class="el" href="structmodule_1_1input_1_1NUSimGroundTruth_1_1Feed.html">Feed</a>&#160;</td><td class="memItemRight" valign="bottom"><b>ball_feed</b> {&quot;ball&quot;}</td></tr>
+<tr class="separator:a32da626474e62c9772ccdc70efd4c709"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6cf8603487a7e9d3255d3df76a72b9ab"><td class="memItemLeft" align="right" valign="top"><a id="a6cf8603487a7e9d3255d3df76a72b9ab"></a>
+struct <a class="el" href="structmodule_1_1input_1_1NUSimGroundTruth_1_1Config.html">module::input::NUSimGroundTruth::Config</a>&#160;</td><td class="memItemRight" valign="bottom"><b>cfg</b></td></tr>
+<tr class="separator:a6cf8603487a7e9d3255d3df76a72b9ab"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a04f0794d1a64a718557d54aac1b7e8e5"><td class="memItemLeft" align="right" valign="top"><a id="a04f0794d1a64a718557d54aac1b7e8e5"></a>
+<a class="el" href="structmodule_1_1input_1_1NUSimGroundTruth_1_1Feed.html">Feed</a>&#160;</td><td class="memItemRight" valign="bottom"><b>robot_feed</b> {&quot;robot pose&quot;}</td></tr>
+<tr class="separator:a04f0794d1a64a718557d54aac1b7e8e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-attribs"></a>
+Static Private Attributes</h2></td></tr>
+<tr class="memitem:a1b03c1849db067d222d7a2205e43da0d"><td class="memItemLeft" align="right" valign="top"><a id="a1b03c1849db067d222d7a2205e43da0d"></a>
+static constexpr const char *&#160;</td><td class="memItemRight" valign="bottom"><b>BALL_TOPIC</b> = &quot;rt/nusim/gt/ball&quot;</td></tr>
+<tr class="separator:a1b03c1849db067d222d7a2205e43da0d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8c33171502be9f999a3f756a9a58aeca"><td class="memItemLeft" align="right" valign="top"><a id="a8c33171502be9f999a3f756a9a58aeca"></a>
+static constexpr const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1NUSimGroundTruth.html#a8c33171502be9f999a3f756a9a58aeca">ROBOT_TOPIC</a> = &quot;rt/nusim/gt/robot&quot;</td></tr>
+<tr class="memdesc:a8c33171502be9f999a3f756a9a58aeca"><td class="mdescLeft">&#160;</td><td class="mdescRight">NUSim's ground truth topics (nav_msgs/Odometry, simulator world frame), see NUSim's SdkBridge/PROTOCOL.md. <br /></td></tr>
+<tr class="separator:a8c33171502be9f999a3f756a9a58aeca"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Reads NUSim's ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball). While ground_truth is on in the config it emits Field and Ball itself and tells the vision-based localisation modules to stand down, so behaviour can be tested without vision or localisation in the loop. </p>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="af57f063a91596e0ebfe30479221a737e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af57f063a91596e0ebfe30479221a737e">&#9670;&nbsp;</a></span>check_feed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void module::input::NUSimGroundTruth::check_feed </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structmodule_1_1input_1_1NUSimGroundTruth_1_1Feed.html">Feed</a> &amp;&#160;</td>
+          <td class="paramname"><em>feed</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>topic</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const NUClear::clock::time_point &amp;&#160;</td>
+          <td class="paramname"><em>last_received</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>fresh</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>consequence</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Logs a warning when a ground truth feed drops out or never arrives, and when it comes back. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">feed</td><td>The feed's state </td></tr>
+    <tr><td class="paramname">topic</td><td>The DDS topic the feed is read from </td></tr>
+    <tr><td class="paramname">last_received</td><td>When the last sample arrived, or the epoch if none ever has </td></tr>
+    <tr><td class="paramname">fresh</td><td>Whether the last sample is within the timeout </td></tr>
+    <tr><td class="paramname">consequence</td><td>What the robot is doing without this feed, for the log message </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following files:<ul>
+<li>module/input/NUSimGroundTruth/src/<a class="el" href="NUSimGroundTruth_8hpp_source.html">NUSimGroundTruth.hpp</a></li>
+<li>module/input/NUSimGroundTruth/src/NUSimGroundTruth.cpp</li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><a class="el" href="classmodule_1_1input_1_1NUSimGroundTruth.html">NUSimGroundTruth</a></li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

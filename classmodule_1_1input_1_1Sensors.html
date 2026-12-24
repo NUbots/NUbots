@@ -169,6 +169,7 @@ $(document).ready(function(){initNavTree('classmodule_1_1input_1_1Sensors.html',
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pri-types">Private Types</a> &#124;
 <a href="#pri-methods">Private Member Functions</a> &#124;
 <a href="#pri-attribs">Private Attributes</a> &#124;
 <a href="#pri-static-attribs">Static Private Attributes</a> &#124;
@@ -210,106 +211,69 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:af0119f7b10f522157931cce713541c9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1input_1_1Sensors.html">Sensors</a> reactor. <br /></td></tr>
 <tr class="separator:af0119f7b10f522157931cce713541c9d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-types"></a>
+Private Types</h2></td></tr>
+<tr class="memitem:ad9c505ef6ef593995ed07ead6415a962"><td class="memItemLeft" align="right" valign="top"><a id="ad9c505ef6ef593995ed07ead6415a962"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>LegJoints</b> = Eigen::Matrix&lt; double, n_leg_joints, 1 &gt;</td></tr>
+<tr class="separator:ad9c505ef6ef593995ed07ead6415a962"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:a2ef6bd3412042cd952ad902b5e5272a9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a2ef6bd3412042cd952ad902b5e5272a9">pose_handler</a> (const void *msg)</td></tr>
-<tr class="memdesc:a2ef6bd3412042cd952ad902b5e5272a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">DDS callback for the head pose topic, caches the pose as Hrh.  <a href="classmodule_1_1input_1_1Sensors.html#a2ef6bd3412042cd952ad902b5e5272a9">More...</a><br /></td></tr>
-<tr class="separator:a2ef6bd3412042cd952ad902b5e5272a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a43c4dc586b1718f6ab2d5eb9e947015f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a43c4dc586b1718f6ab2d5eb9e947015f">update_raw_sensors</a> (std::unique_ptr&lt; SensorsMsg &gt; &amp;sensors, const RawSensors &amp;raw_sensors)</td></tr>
 <tr class="memdesc:a43c4dc586b1718f6ab2d5eb9e947015f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Updates the sensors message with raw sensor data, including servo joint information.  <a href="classmodule_1_1input_1_1Sensors.html#a43c4dc586b1718f6ab2d5eb9e947015f">More...</a><br /></td></tr>
 <tr class="separator:a43c4dc586b1718f6ab2d5eb9e947015f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:ad7207b8e7535cc6413ffc26322d7afee"><td class="memItemLeft" align="right" valign="top"><a id="ad7207b8e7535cc6413ffc26322d7afee"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>booster_odometry_has_offset</b> = false</td></tr>
-<tr class="separator:ad7207b8e7535cc6413ffc26322d7afee"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a71e535ec35fa3d48e7b77fed09511590"><td class="memItemLeft" align="right" valign="top"><a id="a71e535ec35fa3d48e7b77fed09511590"></a>
-std::array&lt; double, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>booster_odometry_offset</b> {}</td></tr>
-<tr class="separator:a71e535ec35fa3d48e7b77fed09511590"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a18652611c6829793e1ffbaac9c2ed5ff"><td class="memItemLeft" align="right" valign="top"><a id="a18652611c6829793e1ffbaac9c2ed5ff"></a>
 struct <a class="el" href="structmodule_1_1input_1_1Sensors_1_1Config.html">module::input::Sensors::Config</a>&#160;</td><td class="memItemRight" valign="bottom"><b>cfg</b></td></tr>
 <tr class="separator:a18652611c6829793e1ffbaac9c2ed5ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2e21463f6e08162aa49baba48bca0361"><td class="memItemLeft" align="right" valign="top"><a id="a2e21463f6e08162aa49baba48bca0361"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a2e21463f6e08162aa49baba48bca0361">channel_created</a> = false</td></tr>
-<tr class="memdesc:a2e21463f6e08162aa49baba48bca0361"><td class="mdescLeft">&#160;</td><td class="mdescRight">True once the reader exists, so a config reload can't create a second one. <br /></td></tr>
-<tr class="separator:a2e21463f6e08162aa49baba48bca0361"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a008cbeaeb238ae67c7cbd2189a5546cb"><td class="memItemLeft" align="right" valign="top"><a id="a008cbeaeb238ae67c7cbd2189a5546cb"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a008cbeaeb238ae67c7cbd2189a5546cb">have_pose</a> = false</td></tr>
-<tr class="memdesc:a008cbeaeb238ae67c7cbd2189a5546cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">False until the first head pose message arrives, while Hrh is still identity. <br /></td></tr>
-<tr class="separator:a008cbeaeb238ae67c7cbd2189a5546cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6c84c221f563b505718c35f21d21f1ca"><td class="memItemLeft" align="right" valign="top"><a id="a6c84c221f563b505718c35f21d21f1ca"></a>
-Eigen::Isometry3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a6c84c221f563b505718c35f21d21f1ca">Hrh</a> = Eigen::Isometry3d::Identity()</td></tr>
-<tr class="memdesc:a6c84c221f563b505718c35f21d21f1ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Head frame in the robot base frame, from the most recent head pose message. <br /></td></tr>
-<tr class="separator:a6c84c221f563b505718c35f21d21f1ca"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0c8898ac85ce8db04f04bdf8e00fcaf0"><td class="memItemLeft" align="right" valign="top"><a id="a0c8898ac85ce8db04f04bdf8e00fcaf0"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a0c8898ac85ce8db04f04bdf8e00fcaf0">last_booster_mode</a> = -1</td></tr>
-<tr class="memdesc:a0c8898ac85ce8db04f04bdf8e00fcaf0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last Booster motion mode seen, used to clear the odometry offset whenever the mode changes (-1 = no mode seen yet) <br /></td></tr>
-<tr class="separator:a0c8898ac85ce8db04f04bdf8e00fcaf0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a963e350f87088f153c613bc02bc8402e"><td class="memItemLeft" align="right" valign="top"><a id="a963e350f87088f153c613bc02bc8402e"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>left_down</b> = false</td></tr>
 <tr class="separator:a963e350f87088f153c613bc02bc8402e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a31c9554ec68ba1715766a4854b437115"><td class="memItemLeft" align="right" valign="top"><a id="a31c9554ec68ba1715766a4854b437115"></a>
+std::deque&lt; std::pair&lt; NUClear::clock::time_point, LegJoints &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a31c9554ec68ba1715766a4854b437115">leg_history</a></td></tr>
+<tr class="memdesc:a31c9554ec68ba1715766a4854b437115"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recent leg joint positions, oldest first. <br /></td></tr>
+<tr class="separator:a31c9554ec68ba1715766a4854b437115"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a22ac0917865fd8a80bf3a9abb1ae0094"><td class="memItemLeft" align="right" valign="top"><a id="a22ac0917865fd8a80bf3a9abb1ae0094"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>middle_down</b> = false</td></tr>
 <tr class="separator:a22ac0917865fd8a80bf3a9abb1ae0094"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae7e27b6ec38ef1fd4d360d028c2a4a38"><td class="memItemLeft" align="right" valign="top"><a id="ae7e27b6ec38ef1fd4d360d028c2a4a38"></a>
-std::mutex&#160;</td><td class="memItemRight" valign="bottom"><b>odometry_mutex</b></td></tr>
+std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#ae7e27b6ec38ef1fd4d360d028c2a4a38">odometry_mutex</a></td></tr>
+<tr class="memdesc:ae7e27b6ec38ef1fd4d360d028c2a4a38"><td class="mdescLeft">&#160;</td><td class="mdescRight">Guards the odometry state below, which the reset reaction also writes. <br /></td></tr>
 <tr class="separator:ae7e27b6ec38ef1fd4d360d028c2a4a38"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a56fa41b6c37cfd72be2af5becb356195"><td class="memItemLeft" align="right" valign="top"><a id="a56fa41b6c37cfd72be2af5becb356195"></a>
-booster::robot::ChannelPtr&lt; geometry_msgs::msg::Pose &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a56fa41b6c37cfd72be2af5becb356195">pose_channel</a></td></tr>
-<tr class="memdesc:a56fa41b6c37cfd72be2af5becb356195"><td class="mdescLeft">&#160;</td><td class="mdescRight">DDS reader for the head pose topic, created once at startup. <br /></td></tr>
-<tr class="separator:a56fa41b6c37cfd72be2af5becb356195"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8da8e6fcf0d7ffb84f70a6ff0c781449"><td class="memItemLeft" align="right" valign="top"><a id="a8da8e6fcf0d7ffb84f70a6ff0c781449"></a>
-std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a8da8e6fcf0d7ffb84f70a6ff0c781449">pose_mutex</a></td></tr>
-<tr class="memdesc:a8da8e6fcf0d7ffb84f70a6ff0c781449"><td class="mdescLeft">&#160;</td><td class="mdescRight">Guards Hrh and have_pose, which are written from the DDS callback thread. <br /></td></tr>
-<tr class="separator:a8da8e6fcf0d7ffb84f70a6ff0c781449"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6a38be94c593fd4654f93ce8c6cdf9a7"><td class="memItemLeft" align="right" valign="top"><a id="a6a38be94c593fd4654f93ce8c6cdf9a7"></a>
+Eigen::Isometry2d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a6a38be94c593fd4654f93ce8c6cdf9a7">odometry_offset</a> = Eigen::Isometry2d::Identity()</td></tr>
+<tr class="memdesc:a6a38be94c593fd4654f93ce8c6cdf9a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Raw odometry pose at the last zero: the reported pose is offset^-1 * raw. <br /></td></tr>
+<tr class="separator:a6a38be94c593fd4654f93ce8c6cdf9a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a77fb9f73a88164957dbed646b628edfc"><td class="memItemLeft" align="right" valign="top"><a id="a77fb9f73a88164957dbed646b628edfc"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a77fb9f73a88164957dbed646b628edfc">odometry_rezero</a> = true</td></tr>
+<tr class="memdesc:a77fb9f73a88164957dbed646b628edfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Re-zero the odometry on the next sample. <br /></td></tr>
+<tr class="separator:a77fb9f73a88164957dbed646b628edfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0e2f45764d37307eecb73bab265f5c62"><td class="memItemLeft" align="right" valign="top"><a id="a0e2f45764d37307eecb73bab265f5c62"></a>
 std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a0e2f45764d37307eecb73bab265f5c62">pose_warned</a> {false}</td></tr>
 <tr class="memdesc:a0e2f45764d37307eecb73bab265f5c62"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set once the missing head pose warning has been logged. <br /></td></tr>
 <tr class="separator:a0e2f45764d37307eecb73bab265f5c62"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0e3f0aa28b19ab971f762796f5d727ba"><td class="memItemLeft" align="right" valign="top"><a id="a0e3f0aa28b19ab971f762796f5d727ba"></a>
+std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a0e3f0aa28b19ab971f762796f5d727ba">twist_warned</a> {false}</td></tr>
+<tr class="memdesc:a0e3f0aa28b19ab971f762796f5d727ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set once the missing odometry twist warning has been logged. <br /></td></tr>
+<tr class="separator:a0e3f0aa28b19ab971f762796f5d727ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
+<tr class="memitem:a94f1f1eb1570bc711bf3cce7081f06a5"><td class="memItemLeft" align="right" valign="top"><a id="a94f1f1eb1570bc711bf3cce7081f06a5"></a>
+static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a94f1f1eb1570bc711bf3cce7081f06a5">first_leg_joint</a> = utility::input::ServoID::R_HIP_YAW</td></tr>
+<tr class="memdesc:a94f1f1eb1570bc711bf3cce7081f06a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Leg joints, hip yaw to ankle roll, used to detect standing still. <br /></td></tr>
+<tr class="separator:a94f1f1eb1570bc711bf3cce7081f06a5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a66fa454684b6afadde93a36e3a25fbc7"><td class="memItemLeft" align="right" valign="top"><a id="a66fa454684b6afadde93a36e3a25fbc7"></a>
+static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>n_leg_joints</b> = 12</td></tr>
+<tr class="separator:a66fa454684b6afadde93a36e3a25fbc7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a68aa17e84bd1049f0cf5d47aad3a7762"><td class="memItemLeft" align="right" valign="top"><a id="a68aa17e84bd1049f0cf5d47aad3a7762"></a>
 static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Sensors.html#a68aa17e84bd1049f0cf5d47aad3a7762">n_servos</a> = 22</td></tr>
 <tr class="memdesc:a68aa17e84bd1049f0cf5d47aad3a7762"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of actuatable joints in the K1 robot. <br /></td></tr>
 <tr class="separator:a68aa17e84bd1049f0cf5d47aad3a7762"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Member Function Documentation</h2>
-<a id="a2ef6bd3412042cd952ad902b5e5272a9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2ef6bd3412042cd952ad902b5e5272a9">&#9670;&nbsp;</a></span>pose_handler()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void module::input::Sensors::pose_handler </td>
-          <td>(</td>
-          <td class="paramtype">const void *&#160;</td>
-          <td class="paramname"><em>msg</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>DDS callback for the head pose topic, caches the pose as Hrh. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">msg</td><td>The received geometry_msgs::msg::Pose </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
 <a id="a43c4dc586b1718f6ab2d5eb9e947015f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a43c4dc586b1718f6ab2d5eb9e947015f">&#9670;&nbsp;</a></span>update_raw_sensors()</h2>
 
@@ -366,7 +330,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><a class="el" href="classmodule_1_1input_1_1Sensors.html">Sensors</a></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

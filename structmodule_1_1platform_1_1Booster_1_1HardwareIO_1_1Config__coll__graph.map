@@ -1,0 +1,4 @@
+<map id="module::platform::Booster::HardwareIO::Config" name="module::platform::Booster::HardwareIO::Config">
+<area shape="rect" id="node1" title=" " alt="" coords="29,109,223,151"/>
+<area shape="rect" id="node2" href="$structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Config_1_1ServoLimits.html" title="Physical limits of the servos to ensure robot safety Each value is (min, max)" alt="" coords="5,5,247,47"/>
+</map>

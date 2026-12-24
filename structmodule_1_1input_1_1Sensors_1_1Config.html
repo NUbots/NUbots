@@ -189,9 +189,24 @@ Eigen::Isometry3d&#160;</td><td class="memItemRight" valign="bottom"><b>Hpc</b> 
 double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1Sensors_1_1Config.html#ac7e006c80030cffefcdeb221002462b6">odometry_deadband</a> = 0.0</td></tr>
 <tr class="memdesc:ac7e006c80030cffefcdeb221002462b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deadband below which normalized odometry components are snapped to zero, to avoid tiny floating-point residuals (e.g. ~1e-10) being treated as real motion. <br /></td></tr>
 <tr class="separator:ac7e006c80030cffefcdeb221002462b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a95deb56010c4ada98f0aa2e9d189ad19"><td class="memItemLeft" align="right" valign="top"><a id="a95deb56010c4ada98f0aa2e9d189ad19"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>pose_topic</b></td></tr>
-<tr class="separator:a95deb56010c4ada98f0aa2e9d189ad19"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a024d12081d4c8e301570d5e10b638ae7"><td class="memItemLeft" align="right" valign="top"><a id="a024d12081d4c8e301570d5e10b638ae7"></a>
+NUClear::clock::duration&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1Sensors_1_1Config.html#a024d12081d4c8e301570d5e10b638ae7">odometry_twist_max_age</a> {}</td></tr>
+<tr class="memdesc:a024d12081d4c8e301570d5e10b638ae7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Oldest odometry twist used for vTw; older than this, vTw is left unmeasured. <br /></td></tr>
+<tr class="separator:a024d12081d4c8e301570d5e10b638ae7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9f37c47dcd89e7866afe5ec5382f0a5b"><td class="memItemLeft" align="right" valign="top"><a id="a9f37c47dcd89e7866afe5ec5382f0a5b"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1Sensors_1_1Config.html#a9f37c47dcd89e7866afe5ec5382f0a5b">odometry_twist_max_speed</a> = 0.0</td></tr>
+<tr class="memdesc:a9f37c47dcd89e7866afe5ec5382f0a5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Twists faster than this are not physical, so vTw is left unmeasured [m/s]. <br /></td></tr>
+<tr class="separator:a9f37c47dcd89e7866afe5ec5382f0a5b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a948afc950789ae9a55afc165382a27c3"><td class="memItemLeft" align="right" valign="top"><a id="a948afc950789ae9a55afc165382a27c3"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><b>stationary_joint_range</b> = 0.0</td></tr>
+<tr class="separator:a948afc950789ae9a55afc165382a27c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adfc3e6fedab701d54d99c87306c2e398"><td class="memItemLeft" align="right" valign="top"><a id="adfc3e6fedab701d54d99c87306c2e398"></a>
+NUClear::clock::duration&#160;</td><td class="memItemRight" valign="bottom"><b>stationary_window</b> {}</td></tr>
+<tr class="separator:adfc3e6fedab701d54d99c87306c2e398"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a66b552defd34d91ac734ea83ceab9cb9"><td class="memItemLeft" align="right" valign="top"><a id="a66b552defd34d91ac734ea83ceab9cb9"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1Sensors_1_1Config.html#a66b552defd34d91ac734ea83ceab9cb9">stuck_twist_speed</a> = 0.0</td></tr>
+<tr class="memdesc:a66b552defd34d91ac734ea83ceab9cb9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The controller's twist can latch a non-zero value while the robot stands. A twist above stuck_twist_speed [m/s] is reported as zero while no leg joint moved more than stationary_joint_range [rad] over the last stationary_window. <br /></td></tr>
+<tr class="separator:a66b552defd34d91ac734ea83ceab9cb9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Stores configuration values. </p>
@@ -204,7 +219,7 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>pose_topic</b>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><a class="el" href="classmodule_1_1input_1_1Sensors.html">Sensors</a></li><li class="navelem"><a class="el" href="structmodule_1_1input_1_1Sensors_1_1Config.html">Config</a></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

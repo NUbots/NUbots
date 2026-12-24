@@ -187,9 +187,9 @@ Collaboration diagram for module::localisation::RobotLocalisation::TrackedRobot:
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a230ba1374f5367c4976b771b25a39b88"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#a230ba1374f5367c4976b771b25a39b88">TrackedRobot</a> (const Eigen::Vector3d &amp;initial_rRWw, const <a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF.html">Config::UKF</a> &amp;cfg_ukf, const unsigned long <a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#aab06b0696a61ce1f8895bacf35d82bde">next_id</a>, const std::unique_ptr&lt; message::purpose::Purpose &gt; &amp;p=nullptr)</td></tr>
-<tr class="memdesc:a230ba1374f5367c4976b771b25a39b88"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor that sets the state for the UKF.  <a href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#a230ba1374f5367c4976b771b25a39b88">More...</a><br /></td></tr>
-<tr class="separator:a230ba1374f5367c4976b771b25a39b88"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ada076ca10ac29c94431c2e58ab7f03cb"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#ada076ca10ac29c94431c2e58ab7f03cb">TrackedRobot</a> (const Eigen::Vector3d &amp;initial_rRWw, const <a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF.html">Config::UKF</a> &amp;cfg_ukf, const unsigned long <a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#aab06b0696a61ce1f8895bacf35d82bde">next_id</a>, const std::unique_ptr&lt; message::purpose::Purpose &gt; &amp;p=nullptr, const Eigen::Matrix2d *vision_R=nullptr)</td></tr>
+<tr class="memdesc:ada076ca10ac29c94431c2e58ab7f03cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor that sets the state for the UKF.  <a href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#ada076ca10ac29c94431c2e58ab7f03cb">More...</a><br /></td></tr>
+<tr class="separator:ada076ca10ac29c94431c2e58ab7f03cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acd8aff552e5423ffca06c379e3d826e7"><td class="memItemLeft" align="right" valign="top"><a id="acd8aff552e5423ffca06c379e3d826e7"></a>
 Eigen::Vector2d&#160;</td><td class="memItemRight" valign="bottom"><b>get_rRWw</b> () const</td></tr>
 <tr class="separator:acd8aff552e5423ffca06c379e3d826e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -208,17 +208,13 @@ NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a
 NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#a6a426ffc5eaeecb31002d3794c404eef">last_time_update</a> = NUClear::clock::now()</td></tr>
 <tr class="memdesc:a6a426ffc5eaeecb31002d3794c404eef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time of the last time update. <br /></td></tr>
 <tr class="separator:a6a426ffc5eaeecb31002d3794c404eef"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a300e5fbc842cfdc2b57439f4486b10d8"><td class="memItemLeft" align="right" valign="top"><a id="a300e5fbc842cfdc2b57439f4486b10d8"></a>
-long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#a300e5fbc842cfdc2b57439f4486b10d8">missed_count</a> = 0</td></tr>
-<tr class="memdesc:a300e5fbc842cfdc2b57439f4486b10d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of times the robot has been undetected in a row. <br /></td></tr>
-<tr class="separator:a300e5fbc842cfdc2b57439f4486b10d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a42fcfc983c2d1409fe44da55d9a8d407"><td class="memItemLeft" align="right" valign="top"><a id="a42fcfc983c2d1409fe44da55d9a8d407"></a>
+NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#a42fcfc983c2d1409fe44da55d9a8d407">last_vision_time</a> = NUClear::clock::now()</td></tr>
+<tr class="memdesc:a42fcfc983c2d1409fe44da55d9a8d407"><td class="mdescLeft">&#160;</td><td class="mdescRight">Capture time of the image behind the last vision update (or creation time for comms tracks) <br /></td></tr>
+<tr class="separator:a42fcfc983c2d1409fe44da55d9a8d407"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aebac714f65d6eb975801e6c2935735c0"><td class="memItemLeft" align="right" valign="top"><a id="aebac714f65d6eb975801e6c2935735c0"></a>
 message::purpose::Purpose&#160;</td><td class="memItemRight" valign="bottom"><b>purpose</b> = message::purpose::Purpose()</td></tr>
 <tr class="separator:aebac714f65d6eb975801e6c2935735c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:abbd5ead6444a9e92181221310ec2a17e"><td class="memItemLeft" align="right" valign="top"><a id="abbd5ead6444a9e92181221310ec2a17e"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#abbd5ead6444a9e92181221310ec2a17e">seen</a> = true</td></tr>
-<tr class="memdesc:abbd5ead6444a9e92181221310ec2a17e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the robot was and should have been seen in the last vision update. <br /></td></tr>
-<tr class="separator:abbd5ead6444a9e92181221310ec2a17e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aec36cc55f6743f5778e891fc9cd7cb39"><td class="memItemLeft" align="right" valign="top"><a id="aec36cc55f6743f5778e891fc9cd7cb39"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#aec36cc55f6743f5778e891fc9cd7cb39">teammate</a> = false</td></tr>
 <tr class="memdesc:aec36cc55f6743f5778e891fc9cd7cb39"><td class="mdescLeft">&#160;</td><td class="mdescRight">The unique identifier of the robot if it is a teammate If it is not a teammate, this will be 0. <br /></td></tr>
@@ -227,10 +223,14 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="stru
 <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">utility::math::filter::UKF</a>&lt; double, <a class="el" href="classmodule_1_1localisation_1_1RobotModel.html">RobotModel</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#a15f1b519be15ec304c3b262356627f76">ukf</a> {}</td></tr>
 <tr class="memdesc:a15f1b519be15ec304c3b262356627f76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unscented Kalman Filter for this robot. <br /></td></tr>
 <tr class="separator:a15f1b519be15ec304c3b262356627f76"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaae2d6ce6a8d559240d7dc88d9e45cd0"><td class="memItemLeft" align="right" valign="top"><a id="aaae2d6ce6a8d559240d7dc88d9e45cd0"></a>
+unsigned long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#aaae2d6ce6a8d559240d7dc88d9e45cd0">vision_updates</a> = 0</td></tr>
+<tr class="memdesc:aaae2d6ce6a8d559240d7dc88d9e45cd0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of vision updates applied to this robot. <br /></td></tr>
+<tr class="separator:aaae2d6ce6a8d559240d7dc88d9e45cd0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a230ba1374f5367c4976b771b25a39b88"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a230ba1374f5367c4976b771b25a39b88">&#9670;&nbsp;</a></span>TrackedRobot()</h2>
+<a id="ada076ca10ac29c94431c2e58ab7f03cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada076ca10ac29c94431c2e58ab7f03cb">&#9670;&nbsp;</a></span>TrackedRobot()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -260,7 +260,13 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="stru
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const std::unique_ptr&lt; message::purpose::Purpose &gt; &amp;&#160;</td>
-          <td class="paramname"><em>p</em> = <code>nullptr</code>&#160;</td>
+          <td class="paramname"><em>p</em> = <code>nullptr</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::Matrix2d *&#160;</td>
+          <td class="paramname"><em>vision_R</em> = <code>nullptr</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -282,6 +288,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="stru
     <tr><td class="paramname">cfg_ukf</td><td>The UKF configuration to use for the robot </td></tr>
     <tr><td class="paramname">next_id</td><td>The unique id to assign to this new robot </td></tr>
     <tr><td class="paramname">p</td><td>An optional purpose message that can be used to associate the robot with a teammate </td></tr>
+    <tr><td class="paramname">vision_R</td><td>If given, the robot is created from a vision detection with this position covariance </td></tr>
   </table>
   </dd>
 </dl>
@@ -297,7 +304,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="stru
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html">RobotLocalisation</a></li><li class="navelem"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html">TrackedRobot</a></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:05 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

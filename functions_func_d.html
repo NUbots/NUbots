@@ -171,7 +171,6 @@ $(document).ready(function(){initNavTree('functions_func_d.html',''); initResiza
 <h3><a id="index_d"></a>- d -</h3><ul>
 <li>data_association()
 : <a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#aa8ddab9ccc2307b350180c375101e831">module::localisation::FieldLocalisationNLopt</a>
-, <a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#a8fd53b4b4783708c4c4b067a64603027">module::localisation::RobotLocalisation</a>
 </li>
 <li>DataLogging()
 : <a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a10d2fd93911d7e43c1f52ab0792b2419">module::support::logging::DataLogging</a>
@@ -187,9 +186,6 @@ $(document).ready(function(){initNavTree('functions_func_d.html',''); initResiza
 </li>
 <li>decode()
 : <a class="el" href="structYAML_1_1convert_3_1_1NUClear_1_1LogLevel_01_4.html#aa61b4c1ce809a016b1776c7d90f1999e">YAML::convert&lt;::NUClear::LogLevel &gt;</a>
-, <a class="el" href="structYAML_1_1convert_3_1_1utility_1_1skill_1_1Frame_01_4.html#a6887db0817410a595838d9149773efd6">YAML::convert&lt;::utility::skill::Frame &gt;</a>
-, <a class="el" href="structYAML_1_1convert_3_1_1utility_1_1skill_1_1Frame_1_1Target_01_4.html#afd36d299b870d78c49f92e9b28968716">YAML::convert&lt;::utility::skill::Frame::Target &gt;</a>
-, <a class="el" href="structYAML_1_1convert_3_1_1utility_1_1skill_1_1Script_3_01Sequence_01_4_01_4.html#a7e9ea19cd7fb6d02b035a5d89261207a">YAML::convert&lt;::utility::skill::Script&lt; Sequence &gt; &gt;</a>
 </li>
 <li>Decoder()
 : <a class="el" href="classutility_1_1nbs_1_1Decoder.html#a9c17344174ce37e25e7a198649ccec88">utility::nbs::Decoder</a>
@@ -200,8 +196,12 @@ $(document).ready(function(){initNavTree('functions_func_d.html',''); initResiza
 <li>density()
 : <a class="el" href="structutility_1_1math_1_1stats_1_1MultivariateNormal.html#ad535e117d4a152975060ce1a286aa432">utility::math::stats::MultivariateNormal&lt; Scalar, N &gt;</a>
 </li>
-<li>device_description()
-: <a class="el" href="classutility_1_1reactor_1_1StreamReactor.html#ace1fe04631839643d9b510b4cf171ad5">utility::reactor::StreamReactor&lt; T, Parser, TimeoutTicks, TimeoutPeriod &gt;</a>
+<li>detection_ray()
+: <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#ae045f50d2e2d79e6afae02a881371579">module::localisation::measurement::MeasurementFieldLandmarks</a>
+</li>
+<li>dim()
+: <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html#ad0d355c77b39404a208deb15c6044536">utility::gaussian_filtering::gaussian::GaussianBase&lt; Scalar &gt;</a>
+, <a class="el" href="classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a120e2c2a2de30cbcfce83a1bc3e330fa">utility::gaussian_filtering::gaussian::GaussianInfo&lt; Scalar &gt;</a>
 </li>
 <li>direct_priority()
 : <a class="el" href="classmodule_1_1extension_1_1Director.html#aadabed75b770382026823c49eba00812">module::extension::Director</a>
@@ -212,8 +212,18 @@ $(document).ready(function(){initNavTree('functions_func_d.html',''); initResiza
 <li>DirectorTask()
 : <a class="el" href="structmodule_1_1extension_1_1component_1_1DirectorTask.html#a845cdb57df04980a4b3431ae4b7d2fb2">module::extension::component::DirectorTask</a>
 </li>
+<li>distance_squared_to_nearest_line()
+: <a class="el" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#aa699f23cc37ba20c031cc3f061e2f260">module::localisation::srif::FieldMap</a>
+</li>
 <li>draw_popup()
 : <a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#aaf260dae1d7a9ce0dfd12cd06ee5c684">module::tools::RoboCupConfiguration</a>
+</li>
+<li>dynamics()
+: <a class="el" href="classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#aa8346352fd957635f19050d8c3f92114">module::localisation::srif::SystemLocalisation</a>
+, <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemBase.html#ad374b2f8bd9f1b9d6fc1e52bc6277e65">utility::gaussian_filtering::system::SystemBase</a>
+</li>
+<li>dynamics_est()
+: <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html#a8ec633ce35cacb01b5d354fb8ce3c3a0">utility::gaussian_filtering::system::SystemEstimator</a>
 </li>
 </ul>
 </div><!-- contents -->
@@ -221,7 +231,7 @@ $(document).ready(function(){initNavTree('functions_func_d.html',''); initResiza
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:35 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:05 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

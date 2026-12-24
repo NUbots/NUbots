@@ -1,0 +1,5 @@
+<map id="utility::gaussian_filtering::gaussian::GaussianInfo&lt; Scalar &gt;" name="utility::gaussian_filtering::gaussian::GaussianInfo&lt; Scalar &gt;">
+<area shape="rect" id="node1" title="Represents a Gaussian distribution using the information form." alt="" coords="8,213,191,269"/>
+<area shape="rect" id="node2" href="$classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html" title=" " alt="" coords="5,109,193,165"/>
+<area shape="rect" id="node3" href="$classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html" title=" " alt="" coords="8,5,191,61"/>
+</map>

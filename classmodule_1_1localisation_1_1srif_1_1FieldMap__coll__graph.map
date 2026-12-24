@@ -1,0 +1,4 @@
+<map id="module::localisation::srif::FieldMap" name="module::localisation::srif::FieldMap">
+<area shape="rect" id="node1" title="A static map of known field landmark positions in the field frame {f}." alt="" coords="11,109,166,151"/>
+<area shape="rect" id="node2" href="$structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html" title="Physical measurements of a RoboCup humanoid soccer field, in metres." alt="" coords="5,5,172,47"/>
+</map>

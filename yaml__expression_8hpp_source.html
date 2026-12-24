@@ -402,7 +402,7 @@ $(document).ready(function(){initNavTree('yaml__expression_8hpp_source.html','')
 <div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;                }</div>
 <div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;            }</div>
 <div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160; </div>
-<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;            T matrix(rows, std::max(cols, <span class="keywordtype">size_t</span>(1)));</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;            T matrix(rows, std::max(cols, <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(1)));</div>
 <div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160; </div>
 <div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;            <span class="keywordflow">try</span> {</div>
 <div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;                <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; rows; i++) {</div>
@@ -459,7 +459,7 @@ $(document).ready(function(){initNavTree('yaml__expression_8hpp_source.html','')
 <div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160;        std::array&lt;T, N&gt; result;</div>
 <div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160;        <span class="keywordtype">size_t</span> i = 0;</div>
 <div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160;        <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; data : config.as&lt;std::vector&lt;Expression&gt;&gt;()) {</div>
-<div class="line"><a name="l00290"></a><span class="lineno">  290</span>&#160;            result[i++] = U(data);</div>
+<div class="line"><a name="l00290"></a><span class="lineno">  290</span>&#160;            result[i++] = <span class="keyword">static_cast&lt;</span>U<span class="keyword">&gt;</span>(data);</div>
 <div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160;        }</div>
 <div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160; </div>
 <div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160;        assert((fmt::format(<span class="stringliteral">&quot;We expected {} elements in the YAML file but {} were found&quot;</span>, N, i), i == N));</div>
@@ -471,7 +471,7 @@ $(document).ready(function(){initNavTree('yaml__expression_8hpp_source.html','')
 <div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160;    <span class="keyword">inline</span> std::vector&lt;T&gt; resolve_expression(<span class="keyword">const</span> YAML::Node&amp; config) {</div>
 <div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;        std::vector&lt;T&gt; result;</div>
 <div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160;        <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; data : config.as&lt;std::vector&lt;Expression&gt;&gt;()) {</div>
-<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;            result.emplace_back(U(data));</div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;            result.emplace_back(<span class="keyword">static_cast&lt;</span>U<span class="keyword">&gt;</span>(data));</div>
 <div class="line"><a name="l00303"></a><span class="lineno">  303</span>&#160;        }</div>
 <div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160;        <span class="keywordflow">return</span> result;</div>
 <div class="line"><a name="l00305"></a><span class="lineno">  305</span>&#160;    }</div>
@@ -552,7 +552,7 @@ $(document).ready(function(){initNavTree('yaml__expression_8hpp_source.html','')
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_d499556e56f9bb48a718ab4ccb1fa0c8.html">utility</a></li><li class="navelem"><a class="el" href="dir_7a14655160e996e834c58137480ad3d2.html">support</a></li><li class="navelem"><b>yaml_expression.hpp</b></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

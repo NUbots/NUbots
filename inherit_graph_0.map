@@ -1,5 +1,5 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="node1" title=" " alt="" coords="5,1974,140,2001"/>
+<area shape="rect" id="node1" title=" " alt="" coords="5,2030,140,2057"/>
 <area shape="rect" id="node2" href="$classextension_1_1behaviour_1_1BehaviourReactor.html" title="A reactor subtype that can be used when making a behaviour reactor." alt="" coords="249,789,408,831"/>
 <area shape="rect" id="node34" href="$classmodule_1_1extension_1_1Director.html" title=" " alt="" coords="253,855,404,896"/>
 <area shape="rect" id="node35" href="$classmodule_1_1extension_1_1FileWatcher.html" title=" " alt="" coords="253,920,404,961"/>
@@ -8,41 +8,42 @@
 <area shape="rect" id="node38" href="$classmodule_1_1input_1_1GameController.html" title="Monitors the match Game Controller." alt="" coords="217,1087,440,1114"/>
 <area shape="rect" id="node39" href="$classmodule_1_1input_1_1ImageDecompressor.html" title=" " alt="" coords="201,1138,456,1165"/>
 <area shape="rect" id="node40" href="$classmodule_1_1input_1_1NUSimCamera.html" title=" " alt="" coords="221,1189,437,1215"/>
-<area shape="rect" id="node41" href="$classmodule_1_1input_1_1NatNet.html" title=" " alt="" coords="245,1239,412,1266"/>
-<area shape="rect" id="node42" href="$classmodule_1_1input_1_1Sensors.html" title=" " alt="" coords="243,1290,414,1317"/>
-<area shape="rect" id="node43" href="$classmodule_1_1input_1_1WhistleDetection.html" title=" " alt="" coords="213,1341,445,1367"/>
-<area shape="rect" id="node44" href="$classmodule_1_1localisation_1_1BallLocalisation.html" title=" " alt="" coords="251,1392,406,1433"/>
-<area shape="rect" id="node45" href="$classmodule_1_1localisation_1_1FieldLocalisationNLopt.html" title=" " alt="" coords="240,1457,417,1499"/>
-<area shape="rect" id="node46" href="$classmodule_1_1localisation_1_1Mocap.html" title=" " alt="" coords="251,1523,406,1564"/>
-<area shape="rect" id="node47" href="$classmodule_1_1localisation_1_1RobotLocalisation.html" title=" " alt="" coords="251,1588,406,1629"/>
-<area shape="rect" id="node48" href="$classmodule_1_1nbs_1_1Player.html" title=" " alt="" coords="253,1654,404,1681"/>
-<area shape="rect" id="node49" href="$classmodule_1_1network_1_1NUClearNet.html" title=" " alt="" coords="220,1705,437,1731"/>
-<area shape="rect" id="node50" href="$classmodule_1_1network_1_1NetworkForwarder.html" title=" " alt="" coords="231,1756,426,1797"/>
-<area shape="rect" id="node51" href="$classmodule_1_1network_1_1PlotJuggler.html" title=" " alt="" coords="223,1822,434,1849"/>
-<area shape="rect" id="node52" href="$classmodule_1_1network_1_1RobotCommunication.html" title=" " alt="" coords="188,1873,469,1899"/>
-<area shape="rect" id="node53" href="$classmodule_1_1output_1_1ImageCompressor.html" title=" " alt="" coords="205,1923,453,1950"/>
-<area shape="rect" id="node54" href="$classmodule_1_1output_1_1Overview.html" title=" " alt="" coords="233,1974,424,2001"/>
-<area shape="rect" id="node55" href="$classmodule_1_1platform_1_1Booster_1_1HardwareIO.html" title=" " alt="" coords="232,2025,425,2067"/>
-<area shape="rect" id="node56" href="$classmodule_1_1support_1_1LocalisationSimulator.html" title=" " alt="" coords="221,2091,436,2132"/>
-<area shape="rect" id="node57" href="$classmodule_1_1support_1_1NUsightHarness.html" title=" " alt="" coords="235,2156,423,2197"/>
-<area shape="rect" id="node58" href="$classmodule_1_1support_1_1Profiler.html" title=" " alt="" coords="237,2222,420,2249"/>
-<area shape="rect" id="node59" href="$classmodule_1_1support_1_1ReactionTimer.html" title=" " alt="" coords="232,2273,425,2315"/>
-<area shape="rect" id="node60" href="$classmodule_1_1support_1_1SignalCatcher.html" title="Handles OS interrupt signals." alt="" coords="215,2339,442,2366"/>
-<area shape="rect" id="node61" href="$classmodule_1_1support_1_1configuration_1_1GlobalConfig.html" title=" " alt="" coords="218,2391,439,2432"/>
-<area shape="rect" id="node62" href="$classmodule_1_1support_1_1configuration_1_1SoccerConfig.html" title=" " alt="" coords="218,2456,439,2497"/>
-<area shape="rect" id="node63" href="$classmodule_1_1support_1_1logging_1_1ConsoleLogHandler.html" title="Handles the logging of log messages to the console in a thread safe manner." alt="" coords="237,2521,421,2563"/>
-<area shape="rect" id="node64" href="$classmodule_1_1support_1_1logging_1_1DataLogging.html" title=" " alt="" coords="237,2587,421,2628"/>
-<area shape="rect" id="node65" href="$classmodule_1_1support_1_1logging_1_1DataPlayback.html" title=" " alt="" coords="237,2652,421,2693"/>
-<area shape="rect" id="node66" href="$classmodule_1_1support_1_1logging_1_1FileLogHandler.html" title=" " alt="" coords="237,2717,421,2759"/>
-<area shape="rect" id="node67" href="$classmodule_1_1support_1_1logging_1_1MessageLogHandler.html" title=" " alt="" coords="237,2783,421,2824"/>
-<area shape="rect" id="node68" href="$classmodule_1_1tools_1_1LocalisationBenchmark.html" title=" " alt="" coords="230,2848,427,2889"/>
-<area shape="rect" id="node69" href="$classmodule_1_1tools_1_1NBSPlayback.html" title=" " alt="" coords="226,2914,431,2941"/>
-<area shape="rect" id="node70" href="$classmodule_1_1tools_1_1OdometryBenchmark.html" title=" " alt="" coords="199,2965,458,2991"/>
-<area shape="rect" id="node71" href="$classmodule_1_1tools_1_1RoboCupConfiguration.html" title=" " alt="" coords="197,3015,461,3042"/>
-<area shape="rect" id="node72" href="$classmodule_1_1tools_1_1SystemConfiguration.html" title=" " alt="" coords="201,3066,456,3093"/>
-<area shape="rect" id="node73" href="$classmodule_1_1vision_1_1Yolo.html" title=" " alt="" coords="253,3117,405,3143"/>
-<area shape="rect" id="node74" href="$classmodule_1_1vision_1_1YoloCoco.html" title=" " alt="" coords="237,3167,421,3194"/>
-<area shape="rect" id="node75" href="$classutility_1_1reactor_1_1StreamReactor.html" title="This reactor implements the common pattern of connecting to a stream device such as a serial port or ..." alt="" coords="207,3218,450,3274"/>
+<area shape="rect" id="node41" href="$classmodule_1_1input_1_1NUSimGroundTruth.html" title="Reads NUSim&#39;s ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball). While ground_truth is on in the ..." alt="" coords="223,1240,435,1281"/>
+<area shape="rect" id="node42" href="$classmodule_1_1input_1_1NatNet.html" title=" " alt="" coords="245,1306,412,1333"/>
+<area shape="rect" id="node43" href="$classmodule_1_1input_1_1Sensors.html" title=" " alt="" coords="243,1357,414,1383"/>
+<area shape="rect" id="node44" href="$classmodule_1_1input_1_1WhistleDetection.html" title=" " alt="" coords="213,1407,445,1434"/>
+<area shape="rect" id="node45" href="$classmodule_1_1localisation_1_1BallLocalisation.html" title=" " alt="" coords="251,1459,406,1500"/>
+<area shape="rect" id="node46" href="$classmodule_1_1localisation_1_1FieldLocalisationNLopt.html" title=" " alt="" coords="240,1524,417,1565"/>
+<area shape="rect" id="node47" href="$classmodule_1_1localisation_1_1FieldLocalisationSRIF.html" title="Square&#45;root information filter field localisation." alt="" coords="245,1589,413,1631"/>
+<area shape="rect" id="node48" href="$classmodule_1_1localisation_1_1Mocap.html" title=" " alt="" coords="251,1655,406,1696"/>
+<area shape="rect" id="node49" href="$classmodule_1_1localisation_1_1RobotLocalisation.html" title=" " alt="" coords="251,1720,406,1761"/>
+<area shape="rect" id="node50" href="$classmodule_1_1nbs_1_1Player.html" title=" " alt="" coords="253,1786,404,1813"/>
+<area shape="rect" id="node51" href="$classmodule_1_1network_1_1NUClearNet.html" title=" " alt="" coords="220,1837,437,1863"/>
+<area shape="rect" id="node52" href="$classmodule_1_1network_1_1NetworkForwarder.html" title=" " alt="" coords="231,1888,426,1929"/>
+<area shape="rect" id="node53" href="$classmodule_1_1network_1_1PlotJuggler.html" title=" " alt="" coords="223,1954,434,1981"/>
+<area shape="rect" id="node54" href="$classmodule_1_1network_1_1RobotCommunication.html" title=" " alt="" coords="188,2005,469,2031"/>
+<area shape="rect" id="node55" href="$classmodule_1_1output_1_1ImageCompressor.html" title=" " alt="" coords="205,2055,453,2082"/>
+<area shape="rect" id="node56" href="$classmodule_1_1output_1_1Overview.html" title=" " alt="" coords="233,2106,424,2133"/>
+<area shape="rect" id="node57" href="$classmodule_1_1platform_1_1Booster_1_1HardwareIO.html" title=" " alt="" coords="232,2157,425,2199"/>
+<area shape="rect" id="node58" href="$classmodule_1_1support_1_1LocalisationSimulator.html" title=" " alt="" coords="221,2223,436,2264"/>
+<area shape="rect" id="node59" href="$classmodule_1_1support_1_1NUsightHarness.html" title=" " alt="" coords="235,2288,423,2329"/>
+<area shape="rect" id="node60" href="$classmodule_1_1support_1_1Profiler.html" title=" " alt="" coords="237,2354,420,2381"/>
+<area shape="rect" id="node61" href="$classmodule_1_1support_1_1ReactionTimer.html" title=" " alt="" coords="232,2405,425,2447"/>
+<area shape="rect" id="node62" href="$classmodule_1_1support_1_1SignalCatcher.html" title="Handles OS interrupt signals." alt="" coords="215,2471,442,2498"/>
+<area shape="rect" id="node63" href="$classmodule_1_1support_1_1configuration_1_1GlobalConfig.html" title=" " alt="" coords="218,2523,439,2564"/>
+<area shape="rect" id="node64" href="$classmodule_1_1support_1_1configuration_1_1SoccerConfig.html" title=" " alt="" coords="218,2588,439,2629"/>
+<area shape="rect" id="node65" href="$classmodule_1_1support_1_1logging_1_1ConsoleLogHandler.html" title="Handles the logging of log messages to the console in a thread safe manner." alt="" coords="237,2653,421,2695"/>
+<area shape="rect" id="node66" href="$classmodule_1_1support_1_1logging_1_1DataLogging.html" title=" " alt="" coords="237,2719,421,2760"/>
+<area shape="rect" id="node67" href="$classmodule_1_1support_1_1logging_1_1DataPlayback.html" title=" " alt="" coords="237,2784,421,2825"/>
+<area shape="rect" id="node68" href="$classmodule_1_1support_1_1logging_1_1FileLogHandler.html" title=" " alt="" coords="237,2849,421,2891"/>
+<area shape="rect" id="node69" href="$classmodule_1_1support_1_1logging_1_1MessageLogHandler.html" title=" " alt="" coords="237,2915,421,2956"/>
+<area shape="rect" id="node70" href="$classmodule_1_1tools_1_1LocalisationBenchmark.html" title=" " alt="" coords="230,2980,427,3021"/>
+<area shape="rect" id="node71" href="$classmodule_1_1tools_1_1NBSPlayback.html" title=" " alt="" coords="226,3046,431,3073"/>
+<area shape="rect" id="node72" href="$classmodule_1_1tools_1_1OdometryBenchmark.html" title=" " alt="" coords="199,3097,458,3123"/>
+<area shape="rect" id="node73" href="$classmodule_1_1tools_1_1RoboCupConfiguration.html" title=" " alt="" coords="197,3147,461,3174"/>
+<area shape="rect" id="node74" href="$classmodule_1_1tools_1_1SystemConfiguration.html" title=" " alt="" coords="201,3198,456,3225"/>
+<area shape="rect" id="node75" href="$classmodule_1_1vision_1_1Yolo.html" title=" " alt="" coords="253,3249,405,3275"/>
+<area shape="rect" id="node76" href="$classmodule_1_1vision_1_1YoloCoco.html" title=" " alt="" coords="237,3299,421,3326"/>
 <area shape="rect" id="node3" href="$classmodule_1_1actuation_1_1Servos.html" title=" " alt="" coords="563,5,711,47"/>
 <area shape="rect" id="node4" href="$classmodule_1_1planning_1_1GetUpPlanner.html" title=" " alt="" coords="521,71,754,98"/>
 <area shape="rect" id="node5" href="$classmodule_1_1planning_1_1PlanKick.html" title=" " alt="" coords="538,122,737,149"/>

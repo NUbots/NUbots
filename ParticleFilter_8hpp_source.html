@@ -395,7 +395,7 @@ $(document).ready(function(){initNavTree('ParticleFilter_8hpp_source.html',''); 
 <div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;            }</div>
 <div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160; </div>
 <div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;            <span class="comment">// Start all weights at 1</span></div>
-<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;            std::fill(weights.begin(), weights.end(), Scalar(1));</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;            std::fill(weights.begin(), weights.end(), <span class="keyword">static_cast&lt;</span>Scalar<span class="keyword">&gt;</span>(1));</div>
 <div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;        }</div>
 <div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;<span class="comment">        /**</span></div>
@@ -497,7 +497,7 @@ $(document).ready(function(){initNavTree('ParticleFilter_8hpp_source.html',''); 
 <div class="line"><a name="l00325"></a><span class="lineno">  325</span>&#160;            <span class="comment">// Resample the particles</span></div>
 <div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;            <span class="comment">// For each index get the corresponding particle and perturb it with the model&#39;s process noise</span></div>
 <div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;            ParticleList resampled_particles(Model::size, particles.cols());</div>
-<div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; int(idx.size()); ++i) {</div>
+<div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; static_cast&lt;int&gt;(idx.size()); ++i) {</div>
 <div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160;                <span class="comment">// Create a new particle by using the selected particle as the mean + value from process noise</span></div>
 <div class="line"><a name="l00330"></a><span class="lineno">  330</span>&#160;                resampled_particles.col(i) = particles.col(idx[i]);</div>
 <div class="line"><a name="l00331"></a><span class="lineno">  331</span>&#160;            }</div>
@@ -513,7 +513,7 @@ $(document).ready(function(){initNavTree('ParticleFilter_8hpp_source.html',''); 
 <div class="line"><a name="l00341"></a><span class="lineno">  341</span>&#160;            }</div>
 <div class="line"><a name="l00342"></a><span class="lineno">  342</span>&#160; </div>
 <div class="line"><a name="l00343"></a><span class="lineno">  343</span>&#160;            <span class="comment">// Reset all weights to 1</span></div>
-<div class="line"><a name="l00344"></a><span class="lineno">  344</span>&#160;            std::fill(weights.begin(), weights.end(), Scalar(1));</div>
+<div class="line"><a name="l00344"></a><span class="lineno">  344</span>&#160;            std::fill(weights.begin(), weights.end(), <span class="keyword">static_cast&lt;</span>Scalar<span class="keyword">&gt;</span>(1));</div>
 <div class="line"><a name="l00345"></a><span class="lineno">  345</span>&#160;        }</div>
 <div class="line"><a name="l00346"></a><span class="lineno">  346</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00347"></a><span class="lineno">  347</span>&#160;<span class="comment">        /**</span></div>
@@ -592,7 +592,7 @@ $(document).ready(function(){initNavTree('ParticleFilter_8hpp_source.html',''); 
 <div class="line"><a name="l00420"></a><span class="lineno">  420</span>&#160;            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; logits.size(); ++i) {</div>
 <div class="line"><a name="l00421"></a><span class="lineno">  421</span>&#160;                sum += logits[i];</div>
 <div class="line"><a name="l00422"></a><span class="lineno">  422</span>&#160;            }</div>
-<div class="line"><a name="l00423"></a><span class="lineno">  423</span>&#160;            <span class="keywordflow">return</span> sum / Scalar(logits.size());</div>
+<div class="line"><a name="l00423"></a><span class="lineno">  423</span>&#160;            <span class="keywordflow">return</span> sum / <span class="keyword">static_cast&lt;</span>Scalar<span class="keyword">&gt;</span>(logits.size());</div>
 <div class="line"><a name="l00424"></a><span class="lineno">  424</span>&#160;        }</div>
 <div class="line"><a name="l00425"></a><span class="lineno">  425</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00426"></a><span class="lineno">  426</span>&#160;<span class="comment">        /**</span></div>
@@ -683,7 +683,7 @@ $(document).ready(function(){initNavTree('ParticleFilter_8hpp_source.html',''); 
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_d499556e56f9bb48a718ab4ccb1fa0c8.html">utility</a></li><li class="navelem"><a class="el" href="dir_5224ab8e38918af5170b4d41508acb75.html">math</a></li><li class="navelem"><a class="el" href="dir_fed9a7e5f7982def48d7b0b369283e25.html">filter</a></li><li class="navelem"><b>ParticleFilter.hpp</b></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

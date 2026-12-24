@@ -11,6 +11,7 @@ var classmodule_1_1skill_1_1SimK1Walk =
     [ "last_action", "classmodule_1_1skill_1_1SimK1Walk.html#a579b4860566d220eeb0c8a106be9b961", null ],
     [ "last_mode", "classmodule_1_1skill_1_1SimK1Walk.html#adc7b054e7efcd226368dcb9297c8e66c", null ],
     [ "last_tick_time", "classmodule_1_1skill_1_1SimK1Walk.html#ac085d926277101ad37f80f966c5c1bd3", null ],
+    [ "last_walk_cmd", "classmodule_1_1skill_1_1SimK1Walk.html#afc13317e357b7af373b0f2c34f169217", null ],
     [ "last_walk_state", "classmodule_1_1skill_1_1SimK1Walk.html#af279eb12e620786a624c107ea4e13e03", null ],
     [ "model_loaded", "classmodule_1_1skill_1_1SimK1Walk.html#a03229b0d06838f39fdcc36716f3146e8", null ],
     [ "OBS_DIM", "classmodule_1_1skill_1_1SimK1Walk.html#a97921ca9f12d9d35f1b2381e7c419d14", null ],

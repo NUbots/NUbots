@@ -248,6 +248,9 @@ NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a
 int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html#a06641d112c49b4ae99af56332554ffa8">rejection_count</a> = 0</td></tr>
 <tr class="memdesc:a06641d112c49b4ae99af56332554ffa8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rejection count. <br /></td></tr>
 <tr class="separator:a06641d112c49b4ae99af56332554ffa8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5b7694630b4d7fd4d05d9917e5c64872"><td class="memItemLeft" align="right" valign="top"><a id="a5b7694630b4d7fd4d05d9917e5c64872"></a>
+ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><b>team_ball_reaction</b> {}</td></tr>
+<tr class="separator:a5b7694630b4d7fd4d05d9917e5c64872"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a18a8818b101ced0dcb777028c5a52b7d"><td class="memItemLeft" align="right" valign="top"><a id="a18a8818b101ced0dcb777028c5a52b7d"></a>
 std::vector&lt; <a class="el" href="structmodule_1_1localisation_1_1BallLocalisation_1_1TeamGuess.html">TeamGuess</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html#a18a8818b101ced0dcb777028c5a52b7d">team_guesses</a> {}</td></tr>
 <tr class="memdesc:a18a8818b101ced0dcb777028c5a52b7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">A vector of guesses from teammates, where the index is the player ID - 1. <br /></td></tr>
@@ -256,6 +259,10 @@ std::vector&lt; <a class="el" href="structmodule_1_1localisation_1_1BallLocalisa
 <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">utility::math::filter::UKF</a>&lt; double, <a class="el" href="classmodule_1_1localisation_1_1BallModel.html">BallModel</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html#a0d2ad24495d922de17be6a79bf308760">ukf</a> {}</td></tr>
 <tr class="memdesc:a0d2ad24495d922de17be6a79bf308760"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unscented Kalman Filter for ball filtering. <br /></td></tr>
 <tr class="separator:a0d2ad24495d922de17be6a79bf308760"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa46d453e0b51786409057e993e4bd0f7"><td class="memItemLeft" align="right" valign="top"><a id="aa46d453e0b51786409057e993e4bd0f7"></a>
+ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html#aa46d453e0b51786409057e993e4bd0f7">vision_ball_reaction</a> {}</td></tr>
+<tr class="memdesc:aa46d453e0b51786409057e993e4bd0f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The reactions that update the ball estimate. Disabled while <a class="el" href="classmodule_1_1input_1_1NUSimGroundTruth.html" title="Reads NUSim&#39;s ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball). While ground_truth is on in the ...">input::NUSimGroundTruth</a> is providing Ball, so this module does not emit its own. <br /></td></tr>
+<tr class="separator:aa46d453e0b51786409057e993e4bd0f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Member Function Documentation</h2>
 <a id="a3587ad9a41e5e569dcaab9878f1e031a"></a>
@@ -302,7 +309,7 @@ std::vector&lt; <a class="el" href="structmodule_1_1localisation_1_1BallLocalisa
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html">BallLocalisation</a></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

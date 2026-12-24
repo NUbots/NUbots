@@ -241,7 +241,7 @@ $(document).ready(function(){initNavTree('network_8hpp_source.html',''); initRes
 <div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160; </div>
 <div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            <span class="keywordflow">if</span> (ifa-&gt;ifa_addr-&gt;sa_family == AF_INET) {  <span class="comment">// check it is IP4</span></div>
 <div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;                <span class="comment">// is a valid IP4 Address</span></div>
-<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;                <span class="keywordtype">void</span>* tmpAddrPtr = &amp;((<span class="keyword">struct </span>sockaddr_in*) ifa-&gt;ifa_addr)-&gt;sin_addr;</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;                <span class="keywordtype">void</span>* tmpAddrPtr = &amp;<span class="keyword">reinterpret_cast&lt;</span>struct sockaddr_in*<span class="keyword">&gt;</span>(ifa-&gt;ifa_addr)-&gt;sin_addr;</div>
 <div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;                inet_ntop(AF_INET, tmpAddrPtr, ip, NI_MAXHOST);</div>
 <div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;                <span class="keywordflow">if</span> (strcmp(ifa-&gt;ifa_name, interface_name.c_str()) == 0) {</div>
 <div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;                    freeifaddrs(ifaddr);</div>
@@ -361,7 +361,7 @@ $(document).ready(function(){initNavTree('network_8hpp_source.html',''); initRes
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_d499556e56f9bb48a718ab4ccb1fa0c8.html">utility</a></li><li class="navelem"><a class="el" href="dir_7a14655160e996e834c58137480ad3d2.html">support</a></li><li class="navelem"><b>network.hpp</b></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:04 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

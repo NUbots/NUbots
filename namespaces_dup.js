@@ -41,6 +41,7 @@ var namespaces_dup =
           [ "QUEUED", "Behaviour_8hpp.html#acd6916652e8cd3cd31eaf81a8c679b48a9df29ce7ca629ff1d47bca1149d9faae", null ]
         ] ]
       ] ],
+      [ "BoosterTopic", "structextension_1_1BoosterTopic.html", "structextension_1_1BoosterTopic" ],
       [ "Configuration", "structextension_1_1Configuration.html", "structextension_1_1Configuration" ],
       [ "FileWatch", "structextension_1_1FileWatch.html", "structextension_1_1FileWatch" ],
       [ "FileWatcherReady", "structextension_1_1FileWatcherReady.html", null ],
@@ -138,12 +139,16 @@ var namespaces_dup =
           [ "RETURN_HEADER", "GameControllerData_8hpp.html#afd24b3ffaa316203057f9d98dec53ac1", null ],
           [ "RETURN_VERSION", "GameControllerData_8hpp.html#ac739fd672d5d657249250d153cf30761", null ]
         ] ],
+        [ "nusim", null, [
+          [ "capture_time", "CaptureTime_8hpp.html#add26ba2e537f5872a7b995e19b983314", null ]
+        ] ],
         [ "Camera", "classmodule_1_1input_1_1Camera.html", "classmodule_1_1input_1_1Camera" ],
         [ "FakeCamera", "classmodule_1_1input_1_1FakeCamera.html", "classmodule_1_1input_1_1FakeCamera" ],
         [ "GameController", "classmodule_1_1input_1_1GameController.html", "classmodule_1_1input_1_1GameController" ],
         [ "ImageDecompressor", "classmodule_1_1input_1_1ImageDecompressor.html", "classmodule_1_1input_1_1ImageDecompressor" ],
         [ "NatNet", "classmodule_1_1input_1_1NatNet.html", "classmodule_1_1input_1_1NatNet" ],
         [ "NUSimCamera", "classmodule_1_1input_1_1NUSimCamera.html", "classmodule_1_1input_1_1NUSimCamera" ],
+        [ "NUSimGroundTruth", "classmodule_1_1input_1_1NUSimGroundTruth.html", "classmodule_1_1input_1_1NUSimGroundTruth" ],
         [ "ReadData", "structmodule_1_1input_1_1ReadData.html", "structmodule_1_1input_1_1ReadData" ],
         [ "ReadData< Device >", "structmodule_1_1input_1_1ReadData_3_01Device_01_4.html", "structmodule_1_1input_1_1ReadData_3_01Device_01_4" ],
         [ "ReadData< Eigen::Matrix< Scalar, rows, cols > >", "structmodule_1_1input_1_1ReadData_3_01Eigen_1_1Matrix_3_01Scalar_00_01rows_00_01cols_01_4_01_4.html", "structmodule_1_1input_1_1ReadData_3_01Eigen_1_1Matrix_3_01Scalar_00_01rows_00_01cols_01_4_01_4" ],
@@ -183,18 +188,47 @@ var namespaces_dup =
         [ "TeamColour", "GameController_8cpp.html#ae39848e521ad82bb2dbaba1ee21c93db", null ],
         [ "Unpenalisation", "GameController_8cpp.html#a7590774cc2ec9916750561eadd281821", null ],
         [ "compute_Htp", "k1__model_8hpp.html#ae9385f3c53db259a836e55eb349fa756", null ],
-        [ "fft", "fft_8cpp.html#a56fe2c1f2f0e4ba264bcf556b399d9e2", null ],
+        [ "fft", "fft_8hpp.html#ad35bb4a89fea91d4e53ad4ada1e8357e", null ],
         [ "ros_encoding_to_fourcc", "NUSimCamera_8cpp.html#a55029826798f93ee72ea4dfc772b8e23", null ],
         [ "MAX_IMAGE_BYTES", "NUSimCamera_8cpp.html#a16794ec7ae15ba877658117edc7e4c8d", null ]
       ] ],
       [ "localisation", null, [
+        [ "filter", "namespacemodule_1_1localisation_1_1filter.html", null ],
+        [ "measurement", null, [
+          [ "MeasurementBodyVelocity", "classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html", "classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity" ],
+          [ "MeasurementFieldLandmarks", "classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html", "classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks" ],
+          [ "MeasurementGravity", "classmodule_1_1localisation_1_1measurement_1_1MeasurementGravity.html", "classmodule_1_1localisation_1_1measurement_1_1MeasurementGravity" ],
+          [ "MeasurementGyroscope", "classmodule_1_1localisation_1_1measurement_1_1MeasurementGyroscope.html", "classmodule_1_1localisation_1_1measurement_1_1MeasurementGyroscope" ],
+          [ "MeasurementKinematicHeight", "classmodule_1_1localisation_1_1measurement_1_1MeasurementKinematicHeight.html", "classmodule_1_1localisation_1_1measurement_1_1MeasurementKinematicHeight" ],
+          [ "MeasurementQuaternionNorm", "classmodule_1_1localisation_1_1measurement_1_1MeasurementQuaternionNorm.html", "classmodule_1_1localisation_1_1measurement_1_1MeasurementQuaternionNorm" ]
+        ] ],
         [ "MeasurementType", null, [
           [ "BALL_POSITION", "structmodule_1_1localisation_1_1MeasurementType_1_1BALL__POSITION.html", null ],
           [ "ROBOT_POSITION", "structmodule_1_1localisation_1_1MeasurementType_1_1ROBOT__POSITION.html", null ]
         ] ],
+        [ "srif", null, [
+          [ "Detection", "structmodule_1_1localisation_1_1srif_1_1Detection.html", "structmodule_1_1localisation_1_1srif_1_1Detection" ],
+          [ "FieldDimensions", "structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html", "structmodule_1_1localisation_1_1srif_1_1FieldDimensions" ],
+          [ "FieldMap", "classmodule_1_1localisation_1_1srif_1_1FieldMap.html", "classmodule_1_1localisation_1_1srif_1_1FieldMap" ],
+          [ "SensorsSample", "structmodule_1_1localisation_1_1srif_1_1SensorsSample.html", "structmodule_1_1localisation_1_1srif_1_1SensorsSample" ],
+          [ "SystemLocalisation", "classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html", "classmodule_1_1localisation_1_1srif_1_1SystemLocalisation" ],
+          [ "VisionSample", "structmodule_1_1localisation_1_1srif_1_1VisionSample.html", "structmodule_1_1localisation_1_1srif_1_1VisionSample" ],
+          [ "Isometry3", "SystemLocalisation_8hpp.html#a128afec97221263672e946f1197099cc", null ],
+          [ "LandmarkType", "FieldMap_8hpp.html#a5fbda29f87b5c2930429b1ed4d0a4c2f", [
+            [ "L_INTERSECTION", "FieldMap_8hpp.html#a5fbda29f87b5c2930429b1ed4d0a4c2fa0931b9914c93d73b656a39170bd16b08", null ],
+            [ "T_INTERSECTION", "FieldMap_8hpp.html#a5fbda29f87b5c2930429b1ed4d0a4c2faaff5e15991beb451c3dbb8554722c50c", null ],
+            [ "X_INTERSECTION", "FieldMap_8hpp.html#a5fbda29f87b5c2930429b1ed4d0a4c2fa6c7bf5ed8c1e043c3dc57cbbf9b71680", null ],
+            [ "GOAL_POST", "FieldMap_8hpp.html#a5fbda29f87b5c2930429b1ed4d0a4c2fac0023568200fa81f25c91afe1209e379", null ]
+          ] ],
+          [ "dynamics_localisation_templated", "SystemLocalisation_8cpp.html#add6a5202fda3d18fbdba5aeee1e8dbfb", null ],
+          [ "field_dimensions", "FieldMap_8cpp.html#a3e45b10195050214c65b1f41637249bf", null ],
+          [ "project_quaternion", "SystemLocalisation_8cpp.html#a93c2accde9e9be4e4bdc574a4a03cc2b", null ],
+          [ "tangent_basis", "tangent__basis_8hpp.html#a4fd216d33b2e50bc601c6905a7988d2e", null ]
+        ] ],
         [ "BallLocalisation", "classmodule_1_1localisation_1_1BallLocalisation.html", "classmodule_1_1localisation_1_1BallLocalisation" ],
         [ "BallModel", "classmodule_1_1localisation_1_1BallModel.html", "classmodule_1_1localisation_1_1BallModel" ],
         [ "FieldLocalisationNLopt", "classmodule_1_1localisation_1_1FieldLocalisationNLopt.html", "classmodule_1_1localisation_1_1FieldLocalisationNLopt" ],
+        [ "FieldLocalisationSRIF", "classmodule_1_1localisation_1_1FieldLocalisationSRIF.html", "classmodule_1_1localisation_1_1FieldLocalisationSRIF" ],
         [ "GoalPost", "structmodule_1_1localisation_1_1GoalPost.html", "structmodule_1_1localisation_1_1GoalPost" ],
         [ "Mocap", "classmodule_1_1localisation_1_1Mocap.html", "classmodule_1_1localisation_1_1Mocap" ],
         [ "RobotLocalisation", "classmodule_1_1localisation_1_1RobotLocalisation.html", "classmodule_1_1localisation_1_1RobotLocalisation" ],
@@ -209,6 +243,7 @@ var namespaces_dup =
         [ "VisionBalls", "BallLocalisation_8cpp.html#aff5f8fcd1897fb711cab31c07085a624", null ],
         [ "VisionRobot", "RobotLocalisation_8cpp.html#a3f0996cc36d1916267841766556b79fb", null ],
         [ "VisionRobots", "RobotLocalisation_8cpp.html#a3227cfc5a27f79496dff606608bccaa0", null ],
+        [ "build_vision_sample", "FieldLocalisationSRIF_8cpp.html#a824c1951b69240bd615ae06021c907ae", null ],
         [ "eigen_objective_wrapper", "FieldLocalisationNLopt_8hpp.html#abbd4794b915645a76862b28d102ce9ba", null ],
         [ "eigen_to_nlopt", "FieldLocalisationNLopt_8hpp.html#a8afa1eb801f638e4c890f687a71f0c32", null ],
         [ "nlopt_to_eigen", "FieldLocalisationNLopt_8hpp.html#ad86283b67507ebac4528671874b068eb", null ],
@@ -263,9 +298,7 @@ var namespaces_dup =
       ] ],
       [ "platform", null, [
         [ "Booster", null, [
-          [ "EnterPrep", "structmodule_1_1platform_1_1Booster_1_1EnterPrep.html", null ],
-          [ "HardwareIO", "classmodule_1_1platform_1_1Booster_1_1HardwareIO.html", "classmodule_1_1platform_1_1Booster_1_1HardwareIO" ],
-          [ "fill_servo", "HardwareIO_8cpp.html#a9b757c69db714680cbafac993c0fa5a7", null ]
+          [ "HardwareIO", "classmodule_1_1platform_1_1Booster_1_1HardwareIO.html", "classmodule_1_1platform_1_1Booster_1_1HardwareIO" ]
         ] ]
       ] ],
       [ "purpose", null, [
@@ -402,7 +435,6 @@ var namespaces_dup =
           [ "DSLProxy<::extension::Configuration >", "structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1Configuration_01_4.html", "structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1Configuration_01_4" ],
           [ "DSLProxy<::extension::FileWatch >", "structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html", "structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4" ],
           [ "EmitStats< module::extension::Director::WaitFinished >", "structNUClear_1_1dsl_1_1operation_1_1EmitStats_3_01module_1_1extension_1_1Director_1_1WaitFinished_01_4.html", null ],
-          [ "EmitStats<::extension::behaviour::commands::BehaviourTasks >", "structNUClear_1_1dsl_1_1operation_1_1EmitStats_3_1_1extension_1_1behaviour_1_1commands_1_1BehaviourTasks_01_4.html", null ],
           [ "get_first_command_line_arg", "Configuration_8hpp.html#a6800b2e4fd4666da559233ceeb8f3958", null ]
         ] ],
         [ "trait", null, [
@@ -416,6 +448,53 @@ var namespaces_dup =
         [ "determine_assignment", "assignment_8hpp.html#aa9e1a3a19a13a65053a0b9a886227654", null ]
       ] ],
       [ "file", "namespaceutility_1_1file.html", "namespaceutility_1_1file" ],
+      [ "gaussian_filtering", null, [
+        [ "funcmin", null, [
+          [ "bfgs_lm_sqrt", "funcmin_8hpp.html#a7703c2c2aadb5af5ce38fe3f931ef87c", null ],
+          [ "bfgs_trust", "funcmin_8hpp.html#a1aadc425e28ceae60dcf46a4df06f908", null ],
+          [ "bfgs_trust", "funcmin_8hpp.html#aefd382b4c30beda09eb002de593f510a", null ],
+          [ "bfgs_trust", "funcmin_8hpp.html#a5fc09fa35b7a2ebb92d3e5dc8bb3607c", null ],
+          [ "bfgs_trust_inv", "funcmin_8hpp.html#a8b766d7de52d511eb344e429102b1771", null ],
+          [ "bfgs_trust_inv", "funcmin_8hpp.html#a290299b7a0b4696a2f0f3541bac40653", null ],
+          [ "bfgs_trust_inv", "funcmin_8hpp.html#a242a3f13f2da382fc64c19e933ac55e0", null ],
+          [ "bfgs_trust_sparse", "funcmin_8hpp.html#a6330576c93c70bbe7035edb015df25e3", null ],
+          [ "bfgs_trust_sparse", "funcmin_8hpp.html#ad741c9a577cbad26fc4f7101b41e8c1c", null ],
+          [ "bfgs_trust_sparse", "funcmin_8hpp.html#a010abbed8717a047f515af90f5357e83", null ],
+          [ "bfgs_trust_sqrt", "funcmin_8hpp.html#ac52756a0fecfb85cda2732d9614dce3e", null ],
+          [ "bfgs_trust_sqrt_inv", "funcmin_8hpp.html#a5396012da4125a8816c115b5a8778828", null ],
+          [ "bfgs_trust_sqrt_sparse", "funcmin_8hpp.html#ab61111bb50aea1084dbf8c6cc0bd3d59", null ],
+          [ "BFGSLM", "funcmin_8hpp.html#aef664e8a7f0b73dc60a250394876bad6", null ],
+          [ "BFGSLM", "funcmin_8hpp.html#a31833b8c9b631faef20f7a0654186629", null ],
+          [ "BFGSLM", "funcmin_8hpp.html#a7b8ab4d87cad0d8efe31d973e2ab0977", null ],
+          [ "newton_trust", "funcmin_8hpp.html#a8c901777b702b2e85cb363176c53cc56", null ],
+          [ "newton_trust", "funcmin_8hpp.html#a24339ee546dd635c34c4b051623e01d9", null ],
+          [ "newton_trust", "funcmin_8hpp.html#ab535e5ffefd2ae8837b0aeeac90b8379", null ],
+          [ "newton_trust_eig", "funcmin_8hpp.html#a12a8f7bb967fa433b9469cca41f3ec13", null ],
+          [ "sgn", "funcmin_8hpp.html#a2ca1d755cc1ee71bbec660638f241a05", null ],
+          [ "sr1_trust", "funcmin_8hpp.html#a5385728816f6c6b053ba50e598f025c4", null ],
+          [ "sr1_trust", "funcmin_8hpp.html#a1703152dab3559d89df93769d00d3eb7", null ],
+          [ "sr1_trust", "funcmin_8hpp.html#af14c83b7a27bfdc2000c86e44343d21a", null ],
+          [ "sr1_trust_eig", "funcmin_8hpp.html#aa1dfc249ee2226f04786670abe1d5b72", null ],
+          [ "trs_eig", "funcmin_8cpp.html#aaae64c57cf090fb3f96eda2d0e65846c", null ],
+          [ "trs_eig", "funcmin_8cpp.html#ae6b30c4d6acacb868f03e43603bca29c", null ],
+          [ "trs_sqrt", "funcmin_8cpp.html#ae60861a1851292146b29f1f782d238b6", null ],
+          [ "trs_sqrt_inv", "funcmin_8cpp.html#ab4541832e2ab55916abf4d09b95d8897", null ],
+          [ "trs_sqrt_sparse", "funcmin_8cpp.html#ac0032c2565f5a2eefec7e1081917b6eb", null ]
+        ] ],
+        [ "gaussian", null, [
+          [ "DensityBase", "classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html", "classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase" ],
+          [ "GaussianBase", "classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html", "classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase" ],
+          [ "GaussianInfo", "classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html", "classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo" ]
+        ] ],
+        [ "measurement", null, [
+          [ "Measurement", "classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html", "classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement" ]
+        ] ],
+        [ "system", null, [
+          [ "SystemBase", "classutility_1_1gaussian__filtering_1_1system_1_1SystemBase.html", "classutility_1_1gaussian__filtering_1_1system_1_1SystemBase" ],
+          [ "SystemEstimator", "classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html", "classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator" ]
+        ] ],
+        [ "Event", "classutility_1_1gaussian__filtering_1_1Event.html", "classutility_1_1gaussian__filtering_1_1Event" ]
+      ] ],
       [ "input", null, [
         [ "LimbID", "structutility_1_1input_1_1LimbID.html", "structutility_1_1input_1_1LimbID" ],
         [ "ServoID", "structutility_1_1input_1_1ServoID.html", "structutility_1_1input_1_1ServoID" ],
@@ -425,17 +504,11 @@ var namespaces_dup =
         [ "raw_to_mp3", "microphone_8hpp.html#a2cc78612b4b2765bd30f5311904fe534", null ],
         [ "record_audio", "microphone_8hpp.html#a43d279e732239ae4c6b91d460ba1b80b", null ]
       ] ],
-      [ "io", null, [
-        [ "uart", "classutility_1_1io_1_1uart.html", "classutility_1_1io_1_1uart" ]
-      ] ],
       [ "localisation", null, [
         [ "Landmark", "structutility_1_1localisation_1_1Landmark.html", "structutility_1_1localisation_1_1Landmark" ],
         [ "OccupancyMap", "classutility_1_1localisation_1_1OccupancyMap.html", "classutility_1_1localisation_1_1OccupancyMap" ],
-        [ "fieldStateToTransform3D", "localisation_2transform_8hpp.html#abb0125f61147f697f00261ee45d95269", null ],
-        [ "projectTo2D", "localisation_2transform_8hpp.html#a63c225b1c23698df01c9ebab0ea56e65", null ],
         [ "setup_field_landmarks", "FieldLineOccupanyMap_8hpp.html#adf48143d376b2e276a5b26837f52aace", null ],
-        [ "setup_fieldline_distance_map", "FieldLineOccupanyMap_8hpp.html#a1b412d29c2e011d40aea878db9513af7", null ],
-        [ "transform3DToFieldState", "localisation_2transform_8hpp.html#a2a5f3d2557d8e9a7bf4c8bc0f57b9271", null ]
+        [ "setup_fieldline_distance_map", "FieldLineOccupanyMap_8hpp.html#a1b412d29c2e011d40aea878db9513af7", null ]
       ] ],
       [ "math", null, [
         [ "angle", "namespaceutility_1_1math_1_1angle.html", [
@@ -480,38 +553,15 @@ var namespaces_dup =
           [ "YawFilter", "classutility_1_1math_1_1filter_1_1YawFilter.html", "classutility_1_1math_1_1filter_1_1YawFilter" ]
         ] ],
         [ "geometry", null, [
-          [ "Quad", "classutility_1_1math_1_1geometry_1_1Quad.html", "classutility_1_1math_1_1geometry_1_1Quad" ],
-          [ "Direction", "ConvexHull_8hpp.html#ad3868d6c9b9a55cad53368250418e159", [
-            [ "COLLINEAR", "ConvexHull_8hpp.html#ad3868d6c9b9a55cad53368250418e159a7423d6e1f3661ac3871767c2d0eeff20", null ],
-            [ "CLOCKWISE", "ConvexHull_8hpp.html#ad3868d6c9b9a55cad53368250418e159ad652c4a2cf6e53c8bd5324d3d50f4f24", null ],
-            [ "COUNTERCLOCKWISE", "ConvexHull_8hpp.html#ad3868d6c9b9a55cad53368250418e159af7080807b107c95b55e1c2517d6a4bb9", null ]
-          ] ],
-          [ "calculate_angle", "ConvexHull_8hpp.html#ae267a478eea9012c8ab2d23347c8e9e8", null ],
-          [ "chans_convex_hull", "ConvexHull_8hpp.html#a32d8376b895ab09a01227ac45d231462", null ],
-          [ "chans_convex_hull", "ConvexHull_8hpp.html#a0c3cd7c9059e7f17d0b35de8fe4053de", null ],
-          [ "direction", "ConvexHull_8hpp.html#a29a7ab7292f11dc2cddafd3120969709", null ],
-          [ "find_extreme_point", "ConvexHull_8hpp.html#a6d099121f3b60dfec3e14c7578530414", null ],
-          [ "find_lower_tangent", "ConvexHull_8hpp.html#a3834008ae24c0efe35b215f35de1fb0b", null ],
-          [ "find_upper_tangent", "ConvexHull_8hpp.html#abdca9af2b646b9e2da4cc64bb9942c5d", null ],
-          [ "graham_scan", "ConvexHull_8hpp.html#aee1c31cd032fa65f68c83674699d416c", null ],
-          [ "intersection_line_and_circle", "intersection_8hpp.html#ae2df90154f61445fe0c96d0c56e15753", null ],
-          [ "lower_point", "ConvexHull_8hpp.html#a16089399363842b2fe986f8718dd55fc", null ],
-          [ "merge_hulls", "ConvexHull_8hpp.html#a8a8d6a936864652ba6eb38b16176fc8e", null ],
-          [ "partition_points", "ConvexHull_8hpp.html#a05545cab3af6457a484a4d4fbfe74102", null ],
-          [ "point_in_convex_hull", "ConvexHull_8hpp.html#a5f9a1933b2502786b48c68d6709e9c7c", null ],
-          [ "point_in_convex_hull", "ConvexHull_8hpp.html#ac065f432b15356ba40000677bbe7426f", null ],
-          [ "sort_by_theta", "ConvexHull_8hpp.html#a96d0e1bc050cf208cf72d5d0cd8d0792", null ],
-          [ "sort_polar", "ConvexHull_8hpp.html#a1b667241fd0c110224eb2ca771066bce", null ]
+          [ "intersection_line_and_circle", "intersection_8hpp.html#ae2df90154f61445fe0c96d0c56e15753", null ]
         ] ],
         [ "quaternion", null, [
           [ "difference", "quaternion_8hpp.html#a125dc8461b108045bb8763abaf1019ff", null ],
+          [ "mat_to_wxyz", "quaternion_8hpp.html#ad288ec6694dc6a1fe5b1d99276925850", null ],
           [ "mean", "quaternion_8hpp.html#a85b29996c0d776de35dc74b241911f20", null ],
-          [ "meanRotation", "quaternion_8hpp.html#ab77fdf01cc1ef83f3be36c92f8d9cf77", null ]
-        ] ],
-        [ "ransac", null, [
-          [ "NPartiteRansac", "structutility_1_1math_1_1ransac_1_1NPartiteRansac.html", "structutility_1_1math_1_1ransac_1_1NPartiteRansac" ],
-          [ "Ransac", "structutility_1_1math_1_1ransac_1_1Ransac.html", "structutility_1_1math_1_1ransac_1_1Ransac" ],
-          [ "RansacResult", "structutility_1_1math_1_1ransac_1_1RansacResult.html", "structutility_1_1math_1_1ransac_1_1RansacResult" ]
+          [ "meanRotation", "quaternion_8hpp.html#ab77fdf01cc1ef83f3be36c92f8d9cf77", null ],
+          [ "wxyz_kinematics", "quaternion_8hpp.html#aec8ca5aedae674768200424577690b58", null ],
+          [ "wxyz_to_mat", "quaternion_8hpp.html#abda4b9f5f5b0582d4db668566623ac2f", null ]
         ] ],
         [ "stats", null, [
           [ "resample", null, [
@@ -525,22 +575,6 @@ var namespaces_dup =
             [ "systematic", "systematic_8hpp.html#a5ad5d87b0c3b66bc0f6559cdfee34782", null ]
           ] ],
           [ "MultivariateNormal", "structutility_1_1math_1_1stats_1_1MultivariateNormal.html", "structutility_1_1math_1_1stats_1_1MultivariateNormal" ]
-        ] ],
-        [ "transform", "namespaceutility_1_1math_1_1transform.html", [
-          [ "angle", "namespaceutility_1_1math_1_1transform.html#af1243f5dc0b8e9acb053d94666693811", null ],
-          [ "interpolate", "namespaceutility_1_1math_1_1transform.html#a570f34d3a440a0d27bd263ee27aaaf2f", null ],
-          [ "interpolate", "namespaceutility_1_1math_1_1transform.html#a8e5762e5960b52e9a1aa616a3fa8436e", null ],
-          [ "localToWorld", "namespaceutility_1_1math_1_1transform.html#a8aa0f0d18a5cd403e8bd0ed8f1a7929d", null ],
-          [ "lookAt", "namespaceutility_1_1math_1_1transform.html#a1bf3f9ddf6a2f2fa29a50e8a464fd908", null ],
-          [ "rotateLocal", "namespaceutility_1_1math_1_1transform.html#a049d212f8e832a8bc87a17ed9e064900", null ],
-          [ "rotateX", "namespaceutility_1_1math_1_1transform.html#a03f4a2671876b42aa12ff665393edf62", null ],
-          [ "rotateXLocal", "namespaceutility_1_1math_1_1transform.html#a4df024a3387c3a1f98094a589f0c8990", null ],
-          [ "rotateY", "namespaceutility_1_1math_1_1transform.html#ae87fad7afdaf6ef73279c73777670a19", null ],
-          [ "rotateYLocal", "namespaceutility_1_1math_1_1transform.html#ab340fa269247e3af31d81722856ea9dd", null ],
-          [ "rotateZ", "namespaceutility_1_1math_1_1transform.html#af7042c608073e606812c834636b88935", null ],
-          [ "rotateZLocal", "namespaceutility_1_1math_1_1transform.html#a8f6b4ab18a19c9baf5ef08a55d0be9f8", null ],
-          [ "twoD_to_threeD", "namespaceutility_1_1math_1_1transform.html#ac9da093581caa203d2264bb8333ce918", null ],
-          [ "worldToLocal", "namespaceutility_1_1math_1_1transform.html#a8374becde152a0733a6aefac4c599d0e", null ]
         ] ],
         [ "almost_equal", "comparison_8hpp.html#a2796da1263a4946e38169a472eddcb04", null ],
         [ "clamp", "comparison_8hpp.html#aa24753b9ed1dfd45ca002ec042964392", null ],
@@ -620,20 +654,14 @@ var namespaces_dup =
         [ "get_raw_servo", "RawSensors_8hpp.html#aa4ab65d6601361d1522bca695f9efa68", null ],
         [ "get_raw_servo", "RawSensors_8hpp.html#af5589a17b45a3543f82530a2d2353bcb", null ],
         [ "get_robot_alias", "aliases_8hpp.html#afa95da58cc267df37e0bbf14595efa86", null ],
-        [ "make_packet_error_string", "RawSensors_8hpp.html#ad0a816e7a961dd0228d46eef61a8ac21", null ],
-        [ "make_servo_hardware_error_string", "RawSensors_8hpp.html#af793b0b6771416634468994705d160ca", null ],
         [ "set_robot_alias", "aliases_8hpp.html#af3a595aa85e81995aee2ca94bffa5426", null ]
       ] ],
       [ "random", null, [
         [ "generate_alphanum_string", "random_8cpp.html#ade04216eaaf80b00efca9928bf8f5ebb", null ]
       ] ],
-      [ "reactor", null, [
-        [ "StreamReactor", "classutility_1_1reactor_1_1StreamReactor.html", "classutility_1_1reactor_1_1StreamReactor" ]
-      ] ],
       [ "reflection", null, [
         [ "unknown_message", "structutility_1_1reflection_1_1unknown__message.html", "structutility_1_1reflection_1_1unknown__message" ]
       ] ],
-      [ "skill", "namespaceutility_1_1skill.html", "namespaceutility_1_1skill" ],
       [ "strategy", null, [
         [ "approach_point_behind_ball", "soccer__strategy_8hpp.html#a5221857e51448c16592b6c2932c55796", null ],
         [ "ball_possession", "soccer__strategy_8hpp.html#a89f10d8908e8a50c7d081a963220e84f", null ],
@@ -767,9 +795,6 @@ var namespaces_dup =
     [ "YAML", null, [
       [ "convert< Eigen::Matrix< double, Rows, Cols > >", "structYAML_1_1convert_3_01Eigen_1_1Matrix_3_01double_00_01Rows_00_01Cols_01_4_01_4.html", "structYAML_1_1convert_3_01Eigen_1_1Matrix_3_01double_00_01Rows_00_01Cols_01_4_01_4" ],
       [ "convert< utility::support::Expression >", "structYAML_1_1convert_3_01utility_1_1support_1_1Expression_01_4.html", "structYAML_1_1convert_3_01utility_1_1support_1_1Expression_01_4" ],
-      [ "convert<::NUClear::LogLevel >", "structYAML_1_1convert_3_1_1NUClear_1_1LogLevel_01_4.html", "structYAML_1_1convert_3_1_1NUClear_1_1LogLevel_01_4" ],
-      [ "convert<::utility::skill::Frame >", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Frame_01_4.html", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Frame_01_4" ],
-      [ "convert<::utility::skill::Frame::Target >", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Frame_1_1Target_01_4.html", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Frame_1_1Target_01_4" ],
-      [ "convert<::utility::skill::Script< Sequence > >", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Script_3_01Sequence_01_4_01_4.html", "structYAML_1_1convert_3_1_1utility_1_1skill_1_1Script_3_01Sequence_01_4_01_4" ]
+      [ "convert<::NUClear::LogLevel >", "structYAML_1_1convert_3_1_1NUClear_1_1LogLevel_01_4.html", "structYAML_1_1convert_3_1_1NUClear_1_1LogLevel_01_4" ]
     ] ]
 ];

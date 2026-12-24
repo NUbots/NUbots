@@ -191,19 +191,24 @@ Collaboration diagram for module::platform::Booster::HardwareIO:</div>
 <div class="dyncontent">
 <div class="center"><img src="classmodule_1_1platform_1_1Booster_1_1HardwareIO__coll__graph.png" border="0" usemap="#amodule_1_1platform_1_1Booster_1_1HardwareIO_coll__map" alt="Collaboration graph"/></div>
 <map name="amodule_1_1platform_1_1Booster_1_1HardwareIO_coll__map" id="amodule_1_1platform_1_1Booster_1_1HardwareIO_coll__map">
-<area shape="rect" title=" " alt="" coords="341,78,535,119"/>
-<area shape="rect" title=" " alt="" coords="35,5,169,32"/>
-<area shape="rect" title=" " alt="" coords="54,56,150,83"/>
-<area shape="rect" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Config.html" title=" " alt="" coords="5,107,199,149"/>
-<area shape="rect" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Buttons.html" title=" " alt="" coords="5,173,199,214"/>
+<area shape="rect" title=" " alt="" coords="716,71,909,113"/>
+<area shape="rect" title=" " alt="" coords="409,5,544,32"/>
+<area shape="rect" title=" " alt="" coords="429,56,525,83"/>
+<area shape="rect" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Config.html" title=" " alt="" coords="380,107,573,149"/>
+<area shape="rect" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Config_1_1ServoLimits.html" title="Physical limits of the servos to ensure robot safety Each value is (min, max)" alt="" coords="5,107,247,149"/>
+<area shape="rect" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Buttons.html" title="The state of the robot&#39;s buttons, built up from button events and emitted on each change." alt="" coords="380,173,573,214"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Buttons.html">Buttons</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state of the robot's buttons, built up from button events and emitted on each change.  <a href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Buttons.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Config.html">Config</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1EnterPrep.html">EnterPrep</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Internal event used to switch into prep mode once the gait has had time to stop.  <a href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1EnterPrep.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
@@ -214,59 +219,52 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:adb3a0e934e87d621796f99674ef7e859"><td class="memItemLeft" align="right" valign="top"><a id="adb3a0e934e87d621796f99674ef7e859"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>battery_handler</b> (const void *msg)</td></tr>
-<tr class="separator:adb3a0e934e87d621796f99674ef7e859"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aca64010188ae9ad36730ba72a06aea49"><td class="memItemLeft" align="right" valign="top"><a id="aca64010188ae9ad36730ba72a06aea49"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>button_event_handler</b> (const void *msg)</td></tr>
-<tr class="separator:aca64010188ae9ad36730ba72a06aea49"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6c06934937fc82018564c0a351e8ad9f"><td class="memItemLeft" align="right" valign="top"><a id="a6c06934937fc82018564c0a351e8ad9f"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a6c06934937fc82018564c0a351e8ad9f">change_mode</a> (booster::robot::RobotMode robot_mode)</td></tr>
-<tr class="memdesc:a6c06934937fc82018564c0a351e8ad9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Change the robot's motion mode and publish the resulting mode. <br /></td></tr>
+<tr class="memitem:a6701064da2bae36d52a0f939806c113e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a6701064da2bae36d52a0f939806c113e">button_event_handler</a> (const booster_interface::msg::ButtonEventMsg &amp;msg)</td></tr>
+<tr class="memdesc:a6701064da2bae36d52a0f939806c113e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the button state from a button event and emit it.  <a href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a6701064da2bae36d52a0f939806c113e">More...</a><br /></td></tr>
+<tr class="separator:a6701064da2bae36d52a0f939806c113e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6c06934937fc82018564c0a351e8ad9f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a6c06934937fc82018564c0a351e8ad9f">change_mode</a> (booster::robot::RobotMode robot_mode)</td></tr>
+<tr class="memdesc:a6c06934937fc82018564c0a351e8ad9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Change the robot's motion mode and publish the resulting mode.  <a href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a6c06934937fc82018564c0a351e8ad9f">More...</a><br /></td></tr>
 <tr class="separator:a6c06934937fc82018564c0a351e8ad9f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae4dfa791b52132fa8a12105ea8c9d5fa"><td class="memItemLeft" align="right" valign="top"><a id="ae4dfa791b52132fa8a12105ea8c9d5fa"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>fall_down_handler</b> (const void *msg)</td></tr>
-<tr class="separator:ae4dfa791b52132fa8a12105ea8c9d5fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a26fe4b93f0dbfd64e7d3aa537a6fcb11"><td class="memItemLeft" align="right" valign="top"><a id="a26fe4b93f0dbfd64e7d3aa537a6fcb11"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>low_state_handler</b> (const void *msg)</td></tr>
-<tr class="separator:a26fe4b93f0dbfd64e7d3aa537a6fcb11"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6a595781535eba5aa807fc45ba9d3525"><td class="memItemLeft" align="right" valign="top"><a id="a6a595781535eba5aa807fc45ba9d3525"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>odometer_handler</b> (const void *msg)</td></tr>
-<tr class="separator:a6a595781535eba5aa807fc45ba9d3525"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3b91e50afc41f8e7d24e5deedb575208"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a3b91e50afc41f8e7d24e5deedb575208">fall_down_handler</a> (const booster_interface::msg::FallDownState &amp;msg)</td></tr>
+<tr class="memdesc:a3b91e50afc41f8e7d24e5deedb575208"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the SDK's fall down state into a BoosterFallDownState and emit it.  <a href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a3b91e50afc41f8e7d24e5deedb575208">More...</a><br /></td></tr>
+<tr class="separator:a3b91e50afc41f8e7d24e5deedb575208"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a76934a0cc1ba4bca91b5817a85345a2b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a76934a0cc1ba4bca91b5817a85345a2b">fill_servo</a> (message::platform::RawSensors::Servo &amp;servo, const booster_interface::msg::MotorState &amp;motor)</td></tr>
+<tr class="memdesc:a76934a0cc1ba4bca91b5817a85345a2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill a RawSensors::Servo from a booster_interface::msg::MotorState.  <a href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a76934a0cc1ba4bca91b5817a85345a2b">More...</a><br /></td></tr>
+<tr class="separator:a76934a0cc1ba4bca91b5817a85345a2b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af8fb189b0c0159930a0eb04572fdcb5f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#af8fb189b0c0159930a0eb04572fdcb5f">low_state_handler</a> (const booster_interface::msg::LowState &amp;msg, const std::shared_ptr&lt; const booster_interface::msg::BatteryState &gt; &amp;battery, const std::shared_ptr&lt; const <a class="el" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Buttons.html">Buttons</a> &gt; &amp;<a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#aa26b84c1c9c47aaf736db39df5f35351">buttons</a>)</td></tr>
+<tr class="memdesc:af8fb189b0c0159930a0eb04572fdcb5f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the SDK's low-level state into RawSensors and emit it.  <a href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#af8fb189b0c0159930a0eb04572fdcb5f">More...</a><br /></td></tr>
+<tr class="separator:af8fb189b0c0159930a0eb04572fdcb5f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae863a50baedf001cc02f0860453ff554"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#ae863a50baedf001cc02f0860453ff554">odometer_handler</a> (const booster_interface::msg::Odometer &amp;msg)</td></tr>
+<tr class="memdesc:ae863a50baedf001cc02f0860453ff554"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the SDK's odometer pose into a BoosterOdometry and emit it.  <a href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#ae863a50baedf001cc02f0860453ff554">More...</a><br /></td></tr>
+<tr class="separator:ae863a50baedf001cc02f0860453ff554"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:affedc5886ff85cc96171857396dcc879"><td class="memItemLeft" align="right" valign="top"><a id="affedc5886ff85cc96171857396dcc879"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#affedc5886ff85cc96171857396dcc879">publish_current_mode</a> ()</td></tr>
-<tr class="memdesc:affedc5886ff85cc96171857396dcc879"><td class="mdescLeft">&#160;</td><td class="mdescRight">Query the robot's current motion mode from the SDK and publish it as a BoosterModeState so other modules can read the actual mode the robot is in. <br /></td></tr>
+<tr class="memdesc:affedc5886ff85cc96171857396dcc879"><td class="mdescLeft">&#160;</td><td class="mdescRight">Query the robot's current motion mode from the SDK Used to publish it as a BoosterModeState so that other modules can read the actual mode the robot is in. <br /></td></tr>
 <tr class="separator:affedc5886ff85cc96171857396dcc879"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a16484845f409dedf76d8a7fe15d302b2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a16484845f409dedf76d8a7fe15d302b2">ros_odometry_handler</a> (const nav_msgs::msg::Odometry &amp;msg)</td></tr>
+<tr class="memdesc:a16484845f409dedf76d8a7fe15d302b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the controller's ROS odometry into a BoosterOdometryTwist and emit it.  <a href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a16484845f409dedf76d8a7fe15d302b2">More...</a><br /></td></tr>
+<tr class="separator:a16484845f409dedf76d8a7fe15d302b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abacceb1d3594863984c88f7c9ce6c8e0"><td class="memItemLeft" align="right" valign="top"><a id="abacceb1d3594863984c88f7c9ce6c8e0"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#abacceb1d3594863984c88f7c9ce6c8e0">subscribe</a> ()</td></tr>
+<tr class="memdesc:abacceb1d3594863984c88f7c9ce6c8e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subscribe to the Booster SDK topics, converting their messages into NUClear messages. <br /></td></tr>
+<tr class="separator:abacceb1d3594863984c88f7c9ce6c8e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
-<tr class="memitem:a249acf9d99e1f6bb202c1cd032ecb2e0"><td class="memItemLeft" align="right" valign="top"><a id="a249acf9d99e1f6bb202c1cd032ecb2e0"></a>
-static std::string&#160;</td><td class="memItemRight" valign="bottom"><b>res_code_to_string</b> (int32_t res_code)</td></tr>
+<tr class="memitem:a249acf9d99e1f6bb202c1cd032ecb2e0"><td class="memItemLeft" align="right" valign="top">static std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a249acf9d99e1f6bb202c1cd032ecb2e0">res_code_to_string</a> (int32_t res_code)</td></tr>
+<tr class="memdesc:a249acf9d99e1f6bb202c1cd032ecb2e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a Booster SDK result code into a human-readable string.  <a href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a249acf9d99e1f6bb202c1cd032ecb2e0">More...</a><br /></td></tr>
 <tr class="separator:a249acf9d99e1f6bb202c1cd032ecb2e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:a912514a049ac658d59e266c8ce8e63b7"><td class="memItemLeft" align="right" valign="top"><a id="a912514a049ac658d59e266c8ce8e63b7"></a>
-booster::robot::ChannelPtr&lt; booster_interface::msg::BatteryState &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>battery_channel</b></td></tr>
-<tr class="separator:a912514a049ac658d59e266c8ce8e63b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af4981cf8e34db326fbff5ac074015526"><td class="memItemLeft" align="right" valign="top"><a id="af4981cf8e34db326fbff5ac074015526"></a>
-std::mutex&#160;</td><td class="memItemRight" valign="bottom"><b>battery_mutex</b></td></tr>
-<tr class="separator:af4981cf8e34db326fbff5ac074015526"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a943a8d336f913206fe026826e4bc58b2"><td class="memItemLeft" align="right" valign="top"><a id="a943a8d336f913206fe026826e4bc58b2"></a>
-float&#160;</td><td class="memItemRight" valign="bottom"><b>battery_soc</b> = 0.0f</td></tr>
-<tr class="separator:a943a8d336f913206fe026826e4bc58b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac0bca5b41ac5603c50ee8595e0f32027"><td class="memItemLeft" align="right" valign="top"><a id="ac0bca5b41ac5603c50ee8595e0f32027"></a>
-booster::robot::b1::B1LocoClient&#160;</td><td class="memItemRight" valign="bottom"><b>booster_client</b></td></tr>
+booster::robot::b1::B1LocoClient&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#ac0bca5b41ac5603c50ee8595e0f32027">booster_client</a> {}</td></tr>
+<tr class="memdesc:ac0bca5b41ac5603c50ee8595e0f32027"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Booster SDK client used to send commands to the robot. <br /></td></tr>
 <tr class="separator:ac0bca5b41ac5603c50ee8595e0f32027"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:abf3479cb583ae48065c340201e150ab7"><td class="memItemLeft" align="right" valign="top"><a id="abf3479cb583ae48065c340201e150ab7"></a>
-booster::robot::ChannelPtr&lt; booster_interface::msg::ButtonEventMsg &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>button_event_channel</b></td></tr>
-<tr class="separator:abf3479cb583ae48065c340201e150ab7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8c310e8935035b078224aa522db04c67"><td class="memItemLeft" align="right" valign="top"><a id="a8c310e8935035b078224aa522db04c67"></a>
-struct <a class="el" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Buttons.html">module::platform::Booster::HardwareIO::Buttons</a>&#160;</td><td class="memItemRight" valign="bottom"><b>buttons</b></td></tr>
-<tr class="separator:a8c310e8935035b078224aa522db04c67"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af254969de549197474896bfe03f0fcee"><td class="memItemLeft" align="right" valign="top"><a id="af254969de549197474896bfe03f0fcee"></a>
-std::mutex&#160;</td><td class="memItemRight" valign="bottom"><b>buttons_mutex</b></td></tr>
-<tr class="separator:af254969de549197474896bfe03f0fcee"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa26b84c1c9c47aaf736db39df5f35351"><td class="memItemLeft" align="right" valign="top"><a id="aa26b84c1c9c47aaf736db39df5f35351"></a>
+<a class="el" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Buttons.html">Buttons</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#aa26b84c1c9c47aaf736db39df5f35351">buttons</a> {}</td></tr>
+<tr class="memdesc:aa26b84c1c9c47aaf736db39df5f35351"><td class="mdescLeft">&#160;</td><td class="mdescRight">Working copy of the button state, only touched by the (synced) button event reaction. <br /></td></tr>
+<tr class="separator:aa26b84c1c9c47aaf736db39df5f35351"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4fff3bccdafa196fec78333f23006a02"><td class="memItemLeft" align="right" valign="top"><a id="a4fff3bccdafa196fec78333f23006a02"></a>
 struct <a class="el" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Config.html">module::platform::Booster::HardwareIO::Config</a>&#160;</td><td class="memItemRight" valign="bottom"><b>cfg</b></td></tr>
 <tr class="separator:a4fff3bccdafa196fec78333f23006a02"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -274,34 +272,338 @@ struct <a class="el" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1
 booster::robot::RobotMode&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a1993dd4c1628e2601add8202f44b390c">current_mode</a> = booster::robot::RobotMode::kUnknown</td></tr>
 <tr class="memdesc:a1993dd4c1628e2601add8202f44b390c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The robot's last known motion mode, refreshed whenever we poll the SDK. Used to drop movement/look commands while the robot is in prep mode (where it must not move). <br /></td></tr>
 <tr class="separator:a1993dd4c1628e2601add8202f44b390c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4d1cd526e45ebc5ce65650365e27ebdc"><td class="memItemLeft" align="right" valign="top"><a id="a4d1cd526e45ebc5ce65650365e27ebdc"></a>
-booster::robot::ChannelPtr&lt; booster_interface::msg::FallDownState &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>fall_down_channel</b></td></tr>
-<tr class="separator:a4d1cd526e45ebc5ce65650365e27ebdc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa21b6b182fd8d5f0ec22a560404cbc92"><td class="memItemLeft" align="right" valign="top"><a id="aa21b6b182fd8d5f0ec22a560404cbc92"></a>
-booster::robot::ChannelPtr&lt; brain::msg::Kick &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>kick_channel</b></td></tr>
+booster::robot::ChannelPtr&lt; brain::msg::Kick &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>kick_channel</b> {}</td></tr>
 <tr class="separator:aa21b6b182fd8d5f0ec22a560404cbc92"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0a36cacbc3d3e564956a131522e9d661"><td class="memItemLeft" align="right" valign="top"><a id="a0a36cacbc3d3e564956a131522e9d661"></a>
-Eigen::Vector2d&#160;</td><td class="memItemRight" valign="bottom"><b>last_head_rot</b> = Eigen::Vector2d::Zero()</td></tr>
+Eigen::Vector2d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#a0a36cacbc3d3e564956a131522e9d661">last_head_rot</a> = Eigen::Vector2d::Zero()</td></tr>
+<tr class="memdesc:a0a36cacbc3d3e564956a131522e9d661"><td class="mdescLeft">&#160;</td><td class="mdescRight">The last commanded head rotation, used to avoid requesting the same rotation. <br /></td></tr>
 <tr class="separator:a0a36cacbc3d3e564956a131522e9d661"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac183f7a7fc99f068439aac6aade5d3fa"><td class="memItemLeft" align="right" valign="top"><a id="ac183f7a7fc99f068439aac6aade5d3fa"></a>
-Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><b>last_walk_velocity</b> = Eigen::Vector3d::Zero()</td></tr>
+Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#ac183f7a7fc99f068439aac6aade5d3fa">last_walk_velocity</a> = Eigen::Vector3d::Zero()</td></tr>
+<tr class="memdesc:ac183f7a7fc99f068439aac6aade5d3fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">The last commanded walk velocity, used to avoid requesting the same velocity. <br /></td></tr>
 <tr class="separator:ac183f7a7fc99f068439aac6aade5d3fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac649227d06af3f7d7ce58a43297be6f4"><td class="memItemLeft" align="right" valign="top"><a id="ac649227d06af3f7d7ce58a43297be6f4"></a>
-booster::robot::ChannelPtr&lt; booster_interface::msg::LowCmd &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>low_cmd_channel</b></td></tr>
+booster::robot::ChannelPtr&lt; booster_interface::msg::LowCmd &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#ac649227d06af3f7d7ce58a43297be6f4">low_cmd_channel</a> {}</td></tr>
+<tr class="memdesc:ac649227d06af3f7d7ce58a43297be6f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Channels for sending messages to the Booster SDK. <br /></td></tr>
 <tr class="separator:ac649227d06af3f7d7ce58a43297be6f4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aed3b56c60057978a4bd3516c7db16fb9"><td class="memItemLeft" align="right" valign="top"><a id="aed3b56c60057978a4bd3516c7db16fb9"></a>
-booster::robot::ChannelPtr&lt; booster_interface::msg::LowState &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>low_state_channel</b></td></tr>
-<tr class="separator:aed3b56c60057978a4bd3516c7db16fb9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae78951f1e5c654b27b3739e00ca55e4c"><td class="memItemLeft" align="right" valign="top"><a id="ae78951f1e5c654b27b3739e00ca55e4c"></a>
-booster::robot::ChannelPtr&lt; booster_interface::msg::Odometer &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>odometer_channel</b></td></tr>
-<tr class="separator:ae78951f1e5c654b27b3739e00ca55e4c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab202db777956362d4a010fcbc7c3026e"><td class="memItemLeft" align="right" valign="top"><a id="ab202db777956362d4a010fcbc7c3026e"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#ab202db777956362d4a010fcbc7c3026e">prep_pending</a> = false</td></tr>
 <tr class="memdesc:ab202db777956362d4a010fcbc7c3026e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a switch into prep mode is pending (waiting for the gait to stop). Used to cancel the deferred switch if another mode is requested in the meantime. <br /></td></tr>
 <tr class="separator:ab202db777956362d4a010fcbc7c3026e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acc9e6605fbcc0a68b5a086078dcf512e"><td class="memItemLeft" align="right" valign="top"><a id="acc9e6605fbcc0a68b5a086078dcf512e"></a>
+std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html#acc9e6605fbcc0a68b5a086078dcf512e">ros_odometry_frames_logged</a> {false}</td></tr>
+<tr class="memdesc:acc9e6605fbcc0a68b5a086078dcf512e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set once the frames of the first rt/odom message have been logged. <br /></td></tr>
+<tr class="separator:acc9e6605fbcc0a68b5a086078dcf512e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a6701064da2bae36d52a0f939806c113e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6701064da2bae36d52a0f939806c113e">&#9670;&nbsp;</a></span>button_event_handler()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void module::platform::Booster::HardwareIO::button_event_handler </td>
+          <td>(</td>
+          <td class="paramtype">const booster_interface::msg::ButtonEventMsg &amp;&#160;</td>
+          <td class="paramname"><em>msg</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Update the button state from a button event and emit it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">msg</td><td>The button event message </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a6c06934937fc82018564c0a351e8ad9f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c06934937fc82018564c0a351e8ad9f">&#9670;&nbsp;</a></span>change_mode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void module::platform::Booster::HardwareIO::change_mode </td>
+          <td>(</td>
+          <td class="paramtype">booster::robot::RobotMode&#160;</td>
+          <td class="paramname"><em>robot_mode</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Change the robot's motion mode and publish the resulting mode. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">robot_mode</td><td>The new robot mode </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a3b91e50afc41f8e7d24e5deedb575208"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b91e50afc41f8e7d24e5deedb575208">&#9670;&nbsp;</a></span>fall_down_handler()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void module::platform::Booster::HardwareIO::fall_down_handler </td>
+          <td>(</td>
+          <td class="paramtype">const booster_interface::msg::FallDownState &amp;&#160;</td>
+          <td class="paramname"><em>msg</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert the SDK's fall down state into a BoosterFallDownState and emit it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">msg</td><td>The fall down state message </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a76934a0cc1ba4bca91b5817a85345a2b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76934a0cc1ba4bca91b5817a85345a2b">&#9670;&nbsp;</a></span>fill_servo()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void module::platform::Booster::HardwareIO::fill_servo </td>
+          <td>(</td>
+          <td class="paramtype">message::platform::RawSensors::Servo &amp;&#160;</td>
+          <td class="paramname"><em>servo</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const booster_interface::msg::MotorState &amp;&#160;</td>
+          <td class="paramname"><em>motor</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Fill a RawSensors::Servo from a booster_interface::msg::MotorState. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">servo</td><td>The native raw Servo state information </td></tr>
+    <tr><td class="paramname">motor</td><td>The Booster SDK motor state information </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="af8fb189b0c0159930a0eb04572fdcb5f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af8fb189b0c0159930a0eb04572fdcb5f">&#9670;&nbsp;</a></span>low_state_handler()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void module::platform::Booster::HardwareIO::low_state_handler </td>
+          <td>(</td>
+          <td class="paramtype">const booster_interface::msg::LowState &amp;&#160;</td>
+          <td class="paramname"><em>msg</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::shared_ptr&lt; const booster_interface::msg::BatteryState &gt; &amp;&#160;</td>
+          <td class="paramname"><em>battery</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::shared_ptr&lt; const <a class="el" href="structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Buttons.html">Buttons</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>buttons</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert the SDK's low-level state into RawSensors and emit it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">msg</td><td>The low-level state message </td></tr>
+    <tr><td class="paramname">battery</td><td>The latest battery state, or nullptr if none has been received </td></tr>
+    <tr><td class="paramname">buttons</td><td>The latest button state, or nullptr if no button has been pressed </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ae863a50baedf001cc02f0860453ff554"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae863a50baedf001cc02f0860453ff554">&#9670;&nbsp;</a></span>odometer_handler()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void module::platform::Booster::HardwareIO::odometer_handler </td>
+          <td>(</td>
+          <td class="paramtype">const booster_interface::msg::Odometer &amp;&#160;</td>
+          <td class="paramname"><em>msg</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert the SDK's odometer pose into a BoosterOdometry and emit it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">msg</td><td>The odometer message </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a249acf9d99e1f6bb202c1cd032ecb2e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a249acf9d99e1f6bb202c1cd032ecb2e0">&#9670;&nbsp;</a></span>res_code_to_string()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static std::string module::platform::Booster::HardwareIO::res_code_to_string </td>
+          <td>(</td>
+          <td class="paramtype">int32_t&#160;</td>
+          <td class="paramname"><em>res_code</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert a Booster SDK result code into a human-readable string. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">res_code</td><td>The result code to convert </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A human-readable string describing the result code </dd></dl>
+
+</div>
+</div>
+<a id="a16484845f409dedf76d8a7fe15d302b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a16484845f409dedf76d8a7fe15d302b2">&#9670;&nbsp;</a></span>ros_odometry_handler()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void module::platform::Booster::HardwareIO::ros_odometry_handler </td>
+          <td>(</td>
+          <td class="paramtype">const nav_msgs::msg::Odometry &amp;&#160;</td>
+          <td class="paramname"><em>msg</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Convert the controller's ROS odometry into a BoosterOdometryTwist and emit it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">msg</td><td>The ROS odometry message </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>module/platform/Booster/HardwareIO/src/<a class="el" href="HardwareIO_8hpp_source.html">HardwareIO.hpp</a></li>
+<li>module/platform/Booster/HardwareIO/src/booster/mode.cpp</li>
+<li>module/platform/Booster/HardwareIO/src/booster/odometry.cpp</li>
+<li>module/platform/Booster/HardwareIO/src/booster/sensors.cpp</li>
 <li>module/platform/Booster/HardwareIO/src/HardwareIO.cpp</li>
 </ul>
 </div><!-- contents -->
@@ -310,7 +612,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="clas
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>platform</b></li><li class="navelem"><b>Booster</b></li><li class="navelem"><a class="el" href="classmodule_1_1platform_1_1Booster_1_1HardwareIO.html">HardwareIO</a></li>
-    <li class="footer">Generated on Mon Nov 9 2026 01:49:34 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Thu Dec 24 2026 11:50:05 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

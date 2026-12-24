@@ -1,0 +1,5 @@
+<map id="utility::gaussian_filtering::system::SystemBase" name="utility::gaussian_filtering::system::SystemBase">
+<area shape="rect" id="node1" title="Base class for system representation." alt="" coords="13,5,196,47"/>
+<area shape="rect" id="node2" href="$classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html" title="Class for system state estimation." alt="" coords="5,95,204,136"/>
+<area shape="rect" id="node3" href="$classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html" title=" " alt="" coords="12,184,197,225"/>
+</map>

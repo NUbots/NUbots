@@ -20,6 +20,7 @@ var classmodule_1_1localisation_1_1FieldLocalisationNLopt =
     [ "landmarks", "classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#a3d929cfe1f495eeceb7d24a098ce1c6b", null ],
     [ "last_certain_state", "classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#a5d0353cd56e9f555fd22169b401917ad", null ],
     [ "last_reset", "classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#a963567bfed8343ace9b92838dabb8a6e", null ],
+    [ "localisation_reaction", "classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#ae15d0e0125dcebf8b2ba7bf66e04c81d", null ],
     [ "localised", "classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#a713700e8b101c93940334a652731bdd1", null ],
     [ "main_loop", "classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#ace821feca5fa8e7f72318adf52406a56", null ],
     [ "n_states", "classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#ae0ee6e821e52a556243e6cfbc73a0cf1", null ],

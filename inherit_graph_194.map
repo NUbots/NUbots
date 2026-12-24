@@ -1,3 +1,7 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="node1" href="$structutility_1_1nbs_1_1Decoder_1_1Iterator.html" title=" " alt="" coords="5,5,157,47"/>
+<area shape="rect" id="node1" href="$classutility_1_1gaussian__filtering_1_1gaussian_1_1DensityBase.html" title=" " alt="" coords="5,85,188,141"/>
+<area shape="rect" id="node2" href="$classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html" title=" " alt="" coords="236,45,424,101"/>
+<area shape="rect" id="node5" href="$classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianBase.html" title="Base class for Gaussian distributions." alt="" coords="236,125,424,181"/>
+<area shape="rect" id="node3" href="$classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title=" " alt="" coords="472,5,655,61"/>
+<area shape="rect" id="node4" href="$classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html" title="Represents a Gaussian distribution using the information form." alt="" coords="472,85,655,141"/>
 </map>

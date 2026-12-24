@@ -1,7 +1,8 @@
 <map id="module::platform::Booster::HardwareIO" name="module::platform::Booster::HardwareIO">
-<area shape="rect" id="node1" title=" " alt="" coords="341,78,535,119"/>
-<area shape="rect" id="node2" title=" " alt="" coords="35,5,169,32"/>
-<area shape="rect" id="node3" title=" " alt="" coords="54,56,150,83"/>
-<area shape="rect" id="node4" href="$structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Config.html" title=" " alt="" coords="5,107,199,149"/>
-<area shape="rect" id="node5" href="$structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Buttons.html" title=" " alt="" coords="5,173,199,214"/>
+<area shape="rect" id="node1" title=" " alt="" coords="716,71,909,113"/>
+<area shape="rect" id="node2" title=" " alt="" coords="409,5,544,32"/>
+<area shape="rect" id="node3" title=" " alt="" coords="429,56,525,83"/>
+<area shape="rect" id="node4" href="$structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Config.html" title=" " alt="" coords="380,107,573,149"/>
+<area shape="rect" id="node5" href="$structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Config_1_1ServoLimits.html" title="Physical limits of the servos to ensure robot safety Each value is (min, max)" alt="" coords="5,107,247,149"/>
+<area shape="rect" id="node6" href="$structmodule_1_1platform_1_1Booster_1_1HardwareIO_1_1Buttons.html" title="The state of the robot&#39;s buttons, built up from button events and emitted on each change." alt="" coords="380,173,573,214"/>
 </map>
