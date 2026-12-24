@@ -41,7 +41,7 @@
 namespace module::input {
 
     /**
-     * Monitors the match Game Controller
+     * @brief Monitors the match Game Controller
      *
      * @author Brendan Annable
      * @author Jordan Johnson
@@ -49,6 +49,7 @@ namespace module::input {
      */
     class GameController : public NUClear::Reactor {
     private:
+        /// @brief Number of players per team marked as active, rather than substitutes, in the initial packet
         static constexpr const uint ACTIVE_PLAYERS_PER_TEAM = 4;
 
         /// @brief Port to receive GameController packets on
@@ -76,7 +77,7 @@ namespace module::input {
         ReactionHandle listen_handle;
 
         /// @brief Latest packet received from the GameController
-        gamecontroller::GameControllerPacket packet{};
+        gamecontroller::GameControllerPacket packet;
 
         /// @brief Current game phase from the GameController packet
         gamecontroller::GamePhase game_phase{};

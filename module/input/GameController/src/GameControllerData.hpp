@@ -29,15 +29,22 @@
 #define MODULES_INPUT_GAMECONTROLLERDATA_HPP
 
 namespace module::input::gamecontroller {
+    /// @brief Maximum number of players per team in a GameController packet
     constexpr const size_t MAX_NUM_PLAYERS             = 20;
+    /// @brief Header that starts every GameController packet
     constexpr const std::array<char, 4> RECEIVE_HEADER = {'R', 'G', 'm', 'e'};
-    constexpr const size_t SUPPORTED_VERSION           = 20;  // GameControllerPacket version we can parse
+    /// @brief GameController packet version we can parse
+    constexpr const size_t SUPPORTED_VERSION           = 20;
+    /// @brief Header that starts every reply packet we send to the GameController
     constexpr const std::array<char, 4> RETURN_HEADER  = {'R', 'G', 'r', 't'};
+    /// @brief Reply packet version we send
     constexpr const size_t RETURN_VERSION              = 4;
 
 #pragma pack(push, 1)
+    /// @brief State of the game
     enum class State : uint8_t { INITIAL = 0, READY = 1, SET = 2, PLAYING = 3, FINISHED = 4 };
 
+    /// @brief Phase of the game
     enum class GamePhase : uint8_t {
         NORMAL           = 0,
         PENALTY_SHOOTOUT = 1,
@@ -45,6 +52,7 @@ namespace module::input::gamecontroller {
         TIMEOUT          = 3,
     };
 
+    /// @brief Set play that is in progress
     enum class SetPlay : uint8_t {
         NONE               = 0,
         DIRECT_FREE_KICK   = 1,
@@ -55,6 +63,7 @@ namespace module::input::gamecontroller {
         CORNER_KICK        = 6,
     };
 
+    /// @brief Colour of a team's jerseys
     enum class TeamColour : uint8_t {
         BLUE   = 0,
         RED    = 1,
@@ -68,6 +77,7 @@ namespace module::input::gamecontroller {
         GRAY   = 9,
     };
 
+    /// @brief Why a player is penalised, if they are
     enum class PenaltyState : uint8_t {
         UNPENALISED             = 0,
         ILLEGAL_POSITIONING     = 1,
@@ -85,53 +95,95 @@ namespace module::input::gamecontroller {
         SUBSTITUTE              = 13,
     };
 
+    /// @brief A player's penalty information
     struct Robot {
-        PenaltyState penalty_state;   // penalty state of the player
-        uint8_t penalised_time_left;  // estimate of time till unpenalised (seconds)
-        uint8_t cautions;             // number of cautions (yellow cards)
+        /// @brief Penalty state of the player
+        PenaltyState penalty_state{};
+        /// @brief Estimate of time until the player is unpenalised [s]
+        uint8_t penalised_time_left{};
+        /// @brief Number of cautions (yellow cards)
+        uint8_t cautions{};
     };
 
+    /// @brief A team's state in the game
     struct Team {
-        uint8_t team_id;                             // unique team number
-        TeamColour field_player_colour;              // colour of the field players (TEAM_BLUE, etc)
-        TeamColour goalkeeper_colour;                // colour of the goalkeeper (TEAM_BLUE, etc)
-        uint8_t goalkeeper;                          // player number of the goalkeeper (0-MAX_NUM_PLAYERS)
-        uint8_t score;                               // team's score
-        uint8_t penalty_shot;                        // penalty shot counter
-        uint16_t single_shots;                       // bits represent penalty shot success
-        uint16_t message_budget;                     // remaining team message budget.
-        std::array<Robot, MAX_NUM_PLAYERS> players;  // the team's players
+        /// @brief Unique team number
+        uint8_t team_id{};
+        /// @brief Colour of the field players
+        TeamColour field_player_colour{};
+        /// @brief Colour of the goalkeeper
+        TeamColour goalkeeper_colour{};
+        /// @brief Player number of the goalkeeper, between 0 and MAX_NUM_PLAYERS
+        uint8_t goalkeeper{};
+        /// @brief Team's score
+        uint8_t score{};
+        /// @brief Penalty shot counter
+        uint8_t penalty_shot{};
+        /// @brief Penalty shot results, one bit per shot, set for a success
+        uint16_t single_shots{};
+        /// @brief Remaining team message budget
+        uint16_t message_budget{};
+        /// @brief The team's players
+        std::array<Robot, MAX_NUM_PLAYERS> players;
     };
 
+    /// @brief Packet the GameController broadcasts with the state of the game
     struct GameControllerPacket {
-        std::array<char, 4> header;  // header to identify the structure
-        uint8_t version;             // version of the data structure
-        uint8_t packet_number;       // number incremented with each packet sent
-        uint8_t players_per_team;    // the number of players on a team
-        uint8_t competition_type;    // type of the competition (small/middle/large)
-        uint8_t stopped;             // 1 = play is currently stopped, 0 otherwise
-        GamePhase game_phase;        // phase of the game
-        State state;                 // state of the game
-        SetPlay set_play;            // active set play
-        bool first_half;             // 1 = game in first half, 0 otherwise
-        uint8_t kicking_team;        // team number of the next team to kick off/free kick
-        int16_t secs_remaining;      // estimate of seconds remaining in the half
-        int16_t secondary_time;      // seconds shown as secondary time
+        /// @brief Header to identify the structure, RECEIVE_HEADER
+        std::array<char, 4> header{};
+        /// @brief Version of the data structure
+        uint8_t version{};
+        /// @brief Number incremented with each packet sent
+        uint8_t packet_number{};
+        /// @brief Number of players on a team
+        uint8_t players_per_team{};
+        /// @brief Type of the competition (small/middle/large)
+        uint8_t competition_type{};
+        /// @brief 1 if play is currently stopped, 0 otherwise
+        uint8_t stopped{};
+        /// @brief Phase of the game
+        GamePhase game_phase{};
+        /// @brief State of the game
+        State state{};
+        /// @brief Active set play
+        SetPlay set_play{};
+        /// @brief True in the first half of the game
+        bool first_half{};
+        /// @brief Team number of the next team to kick off or take a free kick
+        uint8_t kicking_team{};
+        /// @brief Estimate of seconds remaining in the half
+        int16_t secs_remaining{};
+        /// @brief Seconds shown as secondary time
+        int16_t secondary_time{};
+        /// @brief Both teams in the game
         std::array<Team, 2> teams;
     };
 
+    /// @brief Packet we send back to the GameController with this robot's state
     struct GameControllerReplyPacket {
-        std::array<char, 4> header;  // "RGrt"
-        uint8_t version;             // RETURN_VERSION
-        uint8_t player;              // player number starts with 1
-        uint8_t team;                // team number
-        uint8_t fallen;              // 1 = fallen, 0 = upright
-        std::array<float, 3> pose;   // x, y, theta in millimeters/radians
-        float ball_age;              // seconds since ball last seen, -1 if never
-        std::array<float, 2> ball;   // ball position relative to robot in millimeters
+        /// @brief Header to identify the structure, RETURN_HEADER
+        std::array<char, 4> header{};
+        /// @brief Version of the data structure, RETURN_VERSION
+        uint8_t version{};
+        /// @brief Player number, starting from 1
+        uint8_t player{};
+        /// @brief Team number
+        uint8_t team{};
+        /// @brief 1 if fallen, 0 if upright
+        uint8_t fallen{};
+        /// @brief Robot's pose on the field as x, y [mm] and heading theta [rad]
+        std::array<float, 3> pose{};
+        /// @brief Seconds since the ball was last seen, or -1 if it has never been seen
+        float ball_age{};
+        /// @brief Ball position relative to the robot [mm]
+        std::array<float, 2> ball{};
     };
 #pragma pack(pop)
 
+    /// @brief Prints a player's penalty information, for debugging
+    /// @param stream The stream to print to
+    /// @param robot The player to print
+    /// @return The stream
     inline std::ostream& operator<<(std::ostream& stream, const Robot& robot) {
         stream << "\t\tPenalty state......: " << static_cast<uint>(robot.penalty_state) << '\n'
                << "\t\tPenalised time left: " << static_cast<uint>(robot.penalised_time_left) << '\n'
@@ -139,6 +191,10 @@ namespace module::input::gamecontroller {
         return stream;
     }
 
+    /// @brief Prints a team's state, for debugging
+    /// @param stream The stream to print to
+    /// @param team The team to print
+    /// @return The stream
     inline std::ostream& operator<<(std::ostream& stream, const Team& team) {
         stream << "Team id: " << static_cast<uint>(team.team_id) << '\n'
                << "\tField player colour: " << static_cast<uint>(team.field_player_colour) << '\n'
@@ -155,6 +211,10 @@ namespace module::input::gamecontroller {
         return stream;
     }
 
+    /// @brief Prints a GameController packet, for debugging
+    /// @param stream The stream to print to
+    /// @param packet The packet to print
+    /// @return The stream
     inline std::ostream& operator<<(std::ostream& stream, const GameControllerPacket& packet) {
         stream << "Version.............: " << static_cast<uint>(packet.version) << '\n'
                << "Packet number.......: " << static_cast<uint>(packet.packet_number) << '\n'
