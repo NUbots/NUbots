@@ -27,8 +27,11 @@
 #include "RoboCupConfiguration.hpp"
 
 #include <algorithm>
+#include <array>
 #include <ranges>
 #include <sstream>
+#include <string_view>
+#include <utility>
 #include <termios.h>
 
 #include "extension/Configuration.hpp"
@@ -90,29 +93,25 @@ namespace module::tools {
         on<IO>(STDIN_FILENO, IO::READ).then([this] {
             display.log_message = "";
 
+            // Number of rows in the currently selected column, for wrapping the selection
+            const size_t rows = display.column_selection == 0 ? static_cast<size_t>(Display::Column1::END)
+                                                              : static_cast<size_t>(Display::Column2::END);
+
             // Get the character the user has typed
             switch (getch()) {
                 case KEY_UP:  // Change row_selection up
-                    display.row_selection =
-                        display.row_selection != 0
-                            ? display.row_selection - 1
-                            : (display.column_selection ? static_cast<size_t>(Display::Column2::END) - 1
-                                                        : static_cast<size_t>(Display::Column1::END) - 1);
+                    display.row_selection = (display.row_selection + rows - 1) % rows;
                     break;
                 case KEY_DOWN:  // Change row_selection down
-                    display.row_selection =
-                        display.column_selection
-                            ? (display.row_selection + 1) % static_cast<size_t>(Display::Column2::END)
-                            : (display.row_selection + 1) % static_cast<size_t>(Display::Column1::END);
+                    display.row_selection = (display.row_selection + 1) % rows;
                     break;
                 case KEY_LEFT:  // Network config
                     display.column_selection = 0;
                     break;
                 case KEY_RIGHT:  // Game config
                     display.column_selection = 1;
-                    display.row_selection    = display.row_selection > static_cast<size_t>(Display::Column2::END) - 1
-                                                   ? static_cast<size_t>(Display::Column2::END) - 1
-                                                   : display.row_selection;
+                    display.row_selection =
+                        std::min(display.row_selection, static_cast<size_t>(Display::Column2::END) - 1);
                     break;
                 case '\n':       // Edit selected field
                 case KEY_ENTER:  // Edit selected field
@@ -162,6 +161,7 @@ namespace module::tools {
                         display.log_message = "booster-daemon.service has been restarted.";
                     }
                     break;
+                default: break;
             }
 
             // Update whatever visual changes we made
@@ -173,8 +173,8 @@ namespace module::tools {
         // Information for loading the config file
         hostname      = utility::support::get_hostname();
         robot_name    = utility::platform::get_robot_alias(hostname);
-        auto platform = ::extension::Configuration::get_platform(hostname);
-        auto binary   = NUClear::dsl::operation::get_first_command_line_arg();
+        const auto platform = ::extension::Configuration::get_platform(hostname);
+        const auto binary   = NUClear::dsl::operation::get_first_command_line_arg();
 
         // Team ID
         YAML::Node global_config = Configuration("GlobalConfig.yaml", hostname, binary, platform).config;
@@ -240,7 +240,7 @@ namespace module::tools {
     void RoboCupConfiguration::set_config_values() {
         /* GAME CONFIG */
         {  // Write the robot's position to the soccer file
-            std::string soccer_file = get_config_file("Soccer.yaml");
+            const std::string soccer_file = get_config_file("Soccer.yaml");
             // Write to the yaml file
             YAML::Node config   = YAML::LoadFile(soccer_file);
             config["is_goalie"] = is_goalie;
@@ -250,7 +250,7 @@ namespace module::tools {
 
         {
             // Write team_id and player_id to the global config
-            std::string global_file = get_config_file("GlobalConfig.yaml");
+            const std::string global_file = get_config_file("GlobalConfig.yaml");
             YAML::Node config       = YAML::LoadFile(global_file);
             config["team_id"]       = team_id;
             config["player_id"]     = player_id;
@@ -260,7 +260,7 @@ namespace module::tools {
 
         {
             // Write selected field type to FieldDescription.yaml
-            std::string fd_file  = get_config_file("FieldDescription.yaml");
+            const std::string fd_file = get_config_file("FieldDescription.yaml");
             YAML::Node config    = YAML::LoadFile(fd_file);
             config["field_type"] = field_type;
             std::ofstream file(fd_file);
@@ -293,9 +293,9 @@ namespace module::tools {
         }
         else {
             // Parse the IP address
-            std::stringstream ss(ip_address);
+            std::stringstream stream(ip_address);
             std::vector<std::string> ip_parts{};
-            for (std::string part; std::getline(ss, part, '.');) {
+            for (std::string part; std::getline(stream, part, '.');) {
                 ip_parts.push_back(part);
             }
 
@@ -349,10 +349,10 @@ namespace module::tools {
         if (display.column_selection == 0) {
             if (display.row_selection == static_cast<int>(Display::Column1::SSID) && !cfg.wifi_networks.empty()) {
                 // See if the current SSID is in the cfg.wifi_networks map
-                auto it = cfg.wifi_networks.find(ssid);
-                if (it != cfg.wifi_networks.end()) {
+                const auto current = cfg.wifi_networks.find(ssid);
+                if (current != cfg.wifi_networks.end()) {
                     // If it is, set the SSID and password to the next value in the map
-                    auto next = std::next(it);
+                    const auto next = std::next(current);
                     ssid      = next == cfg.wifi_networks.end() ? cfg.wifi_networks.begin()->first : next->first;
                     password  = next == cfg.wifi_networks.end() ? cfg.wifi_networks.begin()->second : next->second;
                 }
@@ -372,17 +372,20 @@ namespace module::tools {
                 && !cfg.common_ips.empty()) {
                 // Change the IPs to use the player_id in the "X" position
                 std::vector<std::string> player_ips{};
-                for (const auto& ip : cfg.common_ips) {
-                    std::string player_ip = ip;
-                    player_ip.replace(player_ip.find("X"), 1, std::to_string(player_id));
+                for (const auto& common_ip : cfg.common_ips) {
+                    std::string player_ip = common_ip;
+                    const auto x_pos      = player_ip.find('X');
+                    if (x_pos != std::string::npos) {
+                        player_ip.replace(x_pos, 1, std::to_string(player_id));
+                    }
                     player_ips.push_back(player_ip);
                 }
 
                 // See if the current IP address is in the player_ips vector
-                auto it = std::find(player_ips.begin(), player_ips.end(), ip_address);
-                if (it != player_ips.end()) {
+                const auto current = std::ranges::find(player_ips, ip_address);
+                if (current != player_ips.end()) {
                     // If it is, set the IP address to the next value in the vector
-                    auto next  = std::next(it);
+                    const auto next = std::next(current);
                     ip_address = next == player_ips.end() ? player_ips.front() : *next;
                 }
                 else {
@@ -393,16 +396,20 @@ namespace module::tools {
             return;
         }
         // Game configuration column
-        Display::Column2 column = static_cast<Display::Column2>(display.row_selection);
+        const auto column = static_cast<Display::Column2>(display.row_selection);
         switch (column) {
             case Display::Column2::PLAYER_ID: player_id = player_id == MAX_PLAYER_ID ? 1 : player_id + 1; break;
             case Display::Column2::TEAM_ID: team_id = team_id == MAX_TEAM_ID ? 1 : team_id + 1; break;
             case Display::Column2::GOALIE: is_goalie = !is_goalie; break;
             case Display::Column2::FIELD_TYPE: {
-                auto& keys = cfg.field_preset_names;
-                auto it    = std::find(keys.begin(), keys.end(), field_type);
-                auto next  = std::next(it);
-                field_type = (next == keys.end()) ? keys.front() : *next;
+                const auto& presets = cfg.field_preset_names;
+                if (presets.empty()) {
+                    break;
+                }
+                // Move to the next preset, wrapping round, or to the first if the current one isn't listed
+                const auto current = std::ranges::find(presets, field_type);
+                const bool at_end  = current == presets.end() || std::next(current) == presets.end();
+                field_type         = at_end ? presets.front() : *std::next(current);
                 break;
             }
             default: break;
@@ -412,65 +419,78 @@ namespace module::tools {
     void RoboCupConfiguration::edit_selection() {
         // Networking configuration column
         if (display.column_selection == 0) {
-            Display::Column1 column = static_cast<Display::Column1>(display.row_selection);
+            // Escape cancels the edit, keeping the current value
+            const auto column = static_cast<Display::Column1>(display.row_selection);
             switch (column) {
-                case Display::Column1::ROBOT_NAME: robot_name = user_input(); break;
-                case Display::Column1::WIFI_INTERFACE: wifi_interface = user_input(); break;
+                case Display::Column1::ROBOT_NAME: robot_name = user_input().value_or(robot_name); break;
+                case Display::Column1::WIFI_INTERFACE: wifi_interface = user_input().value_or(wifi_interface); break;
                 case Display::Column1::IP_ADDRESS:
                     if (!use_dhcp) {
-                        ip_address = user_input();
+                        ip_address = user_input().value_or(ip_address);
                     }
                     break;
-                case Display::Column1::SSID: ssid = user_input(); break;
-                case Display::Column1::PASSWORD: password = user_input(); break;
+                case Display::Column1::SSID: ssid = user_input().value_or(ssid); break;
+                case Display::Column1::PASSWORD: password = user_input().value_or(password); break;
                 default: break;
             }
             return;
         }
         // Game configuration column
-        Display::Column2 column = static_cast<Display::Column2>(display.row_selection);
+        const auto column = static_cast<Display::Column2>(display.row_selection);
         switch (column) {
-            case Display::Column2::PLAYER_ID: player_id = std::stoi(user_input()); break;
-            case Display::Column2::TEAM_ID: team_id = std::stoi(user_input()); break;
+            case Display::Column2::PLAYER_ID: {
+                const auto input = user_input();
+                if (input) {
+                    player_id = std::stoi(*input);
+                }
+                break;
+            }
+            case Display::Column2::TEAM_ID: {
+                const auto input = user_input();
+                if (input) {
+                    team_id = std::stoi(*input);
+                }
+                break;
+            }
             case Display::Column2::GOALIE: {
-                std::string i = user_input();
-                is_goalie =
-                    (i == "true" || i == "True" || i == "1" || i == "yes" || i == "Yes" || i == "y" || i == "Y");
+                const auto answer = user_input();
+                if (answer) {
+                    is_goalie = (*answer == "true" || *answer == "True" || *answer == "1" || *answer == "yes"
+                                 || *answer == "Yes" || *answer == "y" || *answer == "Y");
+                }
                 break;
             }
             default: break;
         }
     }
 
-    std::string RoboCupConfiguration::user_input() {
-        // Read characters until we see either esc or enter
+    std::optional<std::string> RoboCupConfiguration::user_input() {
+        // Read characters until we see either esc or enter, echoing them from where the cursor starts
         std::string input;
-        int cursor_pos = 0;
+        const int start_col = getcurx(stdscr);
 
         // Keep reading until our termination case is reached
         while (true) {
-            auto ch = getch();
-            switch (ch) {
-                case 27: return "";  // Escape key
+            const int key = getch();
+            switch (key) {
+                case 27: return std::nullopt;  // Escape key
                 case '\n':
                 case KEY_ENTER: return input;
                 case KEY_BACKSPACE:
                 case 127:  // ASCII code for backspace
-                    if (!input.empty() && cursor_pos > 0) {
-                        input.erase(cursor_pos - 1, 1);
-                        cursor_pos--;
+                    if (!input.empty()) {
+                        input.pop_back();
                         // Redraw the input
-                        move(getcury(stdscr), Display::C1_SEL_POS);
+                        move(getcury(stdscr), start_col);
                         clrtoeol();
                         addstr(input.c_str());
-                        move(getcury(stdscr), Display::C1_SEL_POS + cursor_pos);
+                        move(getcury(stdscr), start_col + static_cast<int>(input.size()));
                     }
                     break;
                 default:
-                    if (isprint(ch)) {  // Only add printable characters
-                        input.insert(cursor_pos, 1, static_cast<char>(ch));
-                        cursor_pos++;
-                        addch(ch);
+                    if (isprint(key) != 0) {  // Only add printable characters
+                        input.push_back(static_cast<char>(key));
+                        addch(key);
                     }
                     break;
             }
@@ -482,10 +502,10 @@ namespace module::tools {
         // such that the regular expression
         // [a-z]+[0-9]+?
         // will match all hostnames
-        std::regex re("([a-z]+)([0-9]+)?");
+        const std::regex pattern("([a-z]+)([0-9]+)?");
         std::smatch match;
 
-        if (std::regex_match(hostname, match, re)) {
+        if (std::regex_match(hostname, match, pattern)) {
             // match[0] will be the full string
             // match[1] the first match (platform name)
             // match[2] the second match (robot number)
@@ -496,28 +516,26 @@ namespace module::tools {
         return "";
     }
 
-    std::string RoboCupConfiguration::get_config_file(std::string filename) {
-        hostname      = utility::support::get_hostname();
-        auto platform = ::extension::Configuration::get_platform(hostname);
-        auto binary   = NUClear::dsl::operation::get_first_command_line_arg();
-        robot_name    = utility::platform::get_robot_alias(hostname);
+    std::string RoboCupConfiguration::get_config_file(const std::string& filename) {
+        const auto binary = NUClear::dsl::operation::get_first_command_line_arg();
 
         // Check binary config
         if (!binary.empty() && std::filesystem::exists(fmt::format("config/{}/{}", binary, filename))) {
             return fmt::format("config/{}/{}", binary, filename);
         }
-        // First check name-specific config
-        std::string robot_name = utility::platform::get_robot_alias(hostname);
-        if (!robot_name.empty() && std::filesystem::exists(fmt::format("config/{}/{}", robot_name, filename))) {
-            return fmt::format("config/{}/{}", robot_name, filename);
+        // Then check name-specific config, using the saved alias rather than any unsaved edit to robot_name
+        const std::string alias = utility::platform::get_robot_alias(hostname);
+        if (!alias.empty() && std::filesystem::exists(fmt::format("config/{}/{}", alias, filename))) {
+            return fmt::format("config/{}/{}", alias, filename);
         }
         // Next check hostname-specific
         if (std::filesystem::exists(fmt::format("config/{}/{}", hostname, filename))) {
             return fmt::format("config/{}/{}", hostname, filename);
         }
         // Then check platform-specific
-        if (std::filesystem::exists(fmt::format("config/{}/{}", get_platform(), filename))) {
-            return fmt::format("config/{}/{}", get_platform(), filename);
+        const std::string platform = get_platform();
+        if (std::filesystem::exists(fmt::format("config/{}/{}", platform, filename))) {
+            return fmt::format("config/{}/{}", platform, filename);
         }
         // Finally, check the default
         return "config/" + filename;
@@ -531,8 +549,9 @@ namespace module::tools {
         box(stdscr, 0, 0);
 
         // Write our title
+        constexpr std::string_view TITLE = " RoboCup Configuration ";
         attron(A_BOLD);
-        mvprintw(0, (COLS - 14) / 2, " RoboCup Configuration ");
+        mvprintw(0, (COLS - static_cast<int>(TITLE.size())) / 2, "%s", TITLE.data());
         attroff(A_BOLD);
 
         attron(A_ITALIC);
@@ -552,9 +571,9 @@ namespace module::tools {
         attron(A_ITALIC);
         mvprintw(2, Display::C2_PAD, "Game Configuration");
         attroff(A_ITALIC);
-        mvprintw(5, Display::C2_PAD, "%s", ("Player ID: " + std::to_string(player_id)).c_str());
-        mvprintw(6, Display::C2_PAD, "%s", ("Team ID  : " + std::to_string(team_id)).c_str());
-        mvprintw(7, Display::C2_PAD, "%s", ("Goalie? : " + std::string(is_goalie ? "True" : "False")).c_str());
+        mvprintw(5, Display::C2_PAD, "%s", ("Player ID : " + std::to_string(player_id)).c_str());
+        mvprintw(6, Display::C2_PAD, "%s", ("Team ID   : " + std::to_string(team_id)).c_str());
+        mvprintw(7, Display::C2_PAD, "%s", ("Goalie    : " + std::string(is_goalie ? "True" : "False")).c_str());
         mvprintw(8, Display::C2_PAD, "%s", ("Field Type: " + field_type).c_str());
 
         // Print commands
@@ -563,56 +582,34 @@ namespace module::tools {
         mvprintw(LINES - Display::COMMAND_BOTTOM_PAD, Display::C1_PAD, "Commands");
         attroff(A_BOLD);
 
-        // Each Command
-        const char* COMMANDS[] = {"ENTER", "SPACE", "F", "R", "C", "N", "S", "D", "E", "W", "X", "B"};
+        // Each command key and its meaning, printed in two rows, alternating between the rows
+        constexpr std::array<std::pair<const char*, const char*>, 12> COMMANDS = {{
+            {"ENTER", "Edit"},
+            {"SPACE", "Toggle"},
+            {"F", "Refresh"},
+            {"R", "Reset"},
+            {"C", "Configure"},
+            {"N", "Network"},
+            {"S", "Start RoboCup"},
+            {"D", "Stop RoboCup"},
+            {"E", "Enable Wifi"},
+            {"W", "Disable Wifi"},
+            {"X", "Shutdown"},
+            {"B", "Restart Booster"},
+        },
+        };
 
-        // Each Meaning
-        const char* MEANINGS[] = {"Edit",
-                                  "Toggle",
-                                  "Refresh",
-                                  "Reset",
-                                  "Configure",
-                                  "Network",
-                                  "Start RoboCup",
-                                  "Stop RoboCup",
-                                  "Enable Wifi",
-                                  "Disable Wifi",
-                                  "Shutdown",
-                                  "Restart Booster"};
-
-        // Prints commands and their meanings to the screen
-        // Print the first row
-        for (size_t i = 0; i < (sizeof(COMMANDS) / sizeof(COMMANDS[0])); i = i + 2) {
+        for (size_t i = 0; i < COMMANDS.size(); ++i) {
+            const auto& [key, meaning] = COMMANDS[i];
+            const int row              = LINES - Display::COMMAND_BOTTOM_PAD + 1 + static_cast<int>(i % 2);
+            const int offset           = Display::COMMAND_GAP * static_cast<int>(i / 2);
             attron(A_BOLD);
             attron(A_STANDOUT);
-            mvprintw(LINES - Display::COMMAND_BOTTOM_PAD + 1,
-                     Display::C1_PAD + (Display::COMMAND_GAP * (i / 2)),
-                     "%s",
-                     COMMANDS[i]);
+            mvprintw(row, Display::C1_PAD + offset, "%s", key);
             attroff(A_BOLD);
             attroff(A_STANDOUT);
-            int gap = i == 0 ? 8 : 4;  // ENTER and SPACE are longer than the single-letter commands
-            mvprintw(LINES - Display::COMMAND_BOTTOM_PAD + 1,
-                     gap + (Display::COMMAND_GAP * (i / 2)),
-                     "%s",
-                     MEANINGS[i]);
-        }
-
-        // Print the second row
-        for (size_t i = 1; i < (sizeof(COMMANDS) / sizeof(COMMANDS[0])); i = i + 2) {
-            attron(A_BOLD);
-            attron(A_STANDOUT);
-            mvprintw(LINES - Display::COMMAND_BOTTOM_PAD + 2,
-                     Display::C1_PAD + (Display::COMMAND_GAP * ((i - 1) / 2)),
-                     "%s",
-                     COMMANDS[i]);
-            attroff(A_BOLD);
-            attroff(A_STANDOUT);
-            int gap = i == 1 ? 8 : 4;  // ENTER and SPACE are longer than the single-letter commands
-            mvprintw(LINES - Display::COMMAND_BOTTOM_PAD + 2,
-                     gap + (Display::COMMAND_GAP * ((i - 1) / 2)),
-                     "%s",
-                     MEANINGS[i]);
+            const int gap = i < 2 ? 8 : 4;  // ENTER and SPACE are longer than the single-letter commands
+            mvprintw(row, gap + offset, "%s", meaning);
         }
 
         // Print any log_messages
@@ -621,8 +618,8 @@ namespace module::tools {
         attroff(A_BOLD);
 
         // Highlight our selected point
-        int col_pos = display.column_selection == 0 ? Display::C1_SEL_POS : Display::C2_SEL_POS;
-        mvchgat(display.row_selection + 5, col_pos, Display::SELECT_WIDTH, A_STANDOUT, 0, nullptr);
+        const int col_pos = display.column_selection == 0 ? Display::C1_SEL_POS : Display::C2_SEL_POS;
+        mvchgat(static_cast<int>(display.row_selection) + 5, col_pos, Display::SELECT_WIDTH, A_STANDOUT, 0, nullptr);
 
         refresh();
     }
@@ -630,10 +627,10 @@ namespace module::tools {
     void RoboCupConfiguration::draw_popup(const std::string& message) {
         const int width  = std::max(static_cast<int>(message.size()) + 4, 20);
         const int height = 5;
-        const int y      = (LINES - height) / 2;
-        const int x      = (COLS - width) / 2;
+        const int top    = (LINES - height) / 2;
+        const int left   = (COLS - width) / 2;
 
-        WINDOW* popup = newwin(height, width, y, x);
+        WINDOW* popup = newwin(height, width, top, left);
         box(popup, 0, 0);
         wattron(popup, A_BOLD);
         mvwprintw(popup, height / 2, (width - static_cast<int>(message.size())) / 2, "%s", message.c_str());
@@ -650,6 +647,7 @@ namespace module::tools {
                 case 'Y': return true;
                 case 'n':
                 case 'N': return false;
+                default: break;
             }
         }
     }
