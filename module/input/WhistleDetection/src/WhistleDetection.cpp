@@ -84,7 +84,7 @@ namespace module::input {
                 });
                 sample_buffer.clear();
                 consecutive_detections = 0;
-                // TODO(HardwareTeam): process_frame uses cfg.sample_rate for the FFT bin width, which is wrong if the
+                // TODO: process_frame uses cfg.sample_rate for the FFT bin width, which is wrong if the
                 // hardware gave us a different rate. It should use capture->sample_rate()
                 log<INFO>("ALSA capture opened: device=",
                           cfg.device,

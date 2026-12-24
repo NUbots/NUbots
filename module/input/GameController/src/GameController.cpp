@@ -224,6 +224,7 @@ namespace module::input {
             own_team.single_shots        = 0;
             for (uint i = 0; i < gamecontroller::MAX_NUM_PLAYERS; i++) {
                 auto& player = own_team.players[i];
+                // TODO: i is zero-based, so this marks ACTIVE_PLAYERS_PER_TEAM + 1 players as active
                 if (i <= ACTIVE_PLAYERS_PER_TEAM) {
                     player.penalty_state       = gamecontroller::PenaltyState::UNPENALISED;
                     player.penalised_time_left = 0;

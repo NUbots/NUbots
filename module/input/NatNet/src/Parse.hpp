@@ -278,7 +278,7 @@ namespace module::input {
 
             force_plate.id = ReadData<uint32_t>::read(ptr, version);
             auto channels  = ReadData<std::vector<std::vector<float>>>::read(ptr, version);
-            // TODO(HardwareTeam): reserve does not change the size, so writing channels[channel] below is out of bounds
+            // TODO: reserve does not change the size, so writing channels[channel] below is out of bounds
             // and the channel data is lost. This should be resize
             force_plate.channels.reserve(channels.size());
             for (uint channel = 0; channel < channels.size(); channel++) {
@@ -301,7 +301,7 @@ namespace module::input {
 
             device.id     = ReadData<uint32_t>::read(ptr, version);
             auto channels = ReadData<std::vector<std::vector<float>>>::read(ptr, version);
-            // TODO(HardwareTeam): same out of bounds write as the force plates above, this should be resize
+            // TODO: same out of bounds write as the force plates above, this should be resize
             device.channels.reserve(channels.size());
             for (uint channel = 0; channel < channels.size(); channel++) {
                 device.channels[channel].channel = std::move(channels[channel]);
@@ -412,7 +412,7 @@ namespace module::input {
                 model.plate_type         = ReadData<uint32_t>::read(ptr, version);
                 model.channel_type       = ReadData<uint32_t>::read(ptr, version);
                 model.channels           = ReadData<uint32_t>::read(ptr, version);
-                // TODO(HardwareTeam): this skips one fewer channel name than there are channels, check whether it should
+                // TODO: this skips one fewer channel name than there are channels, check whether it should
                 // start from 0
                 for (uint32_t channel = 1; channel < model.channels; channel++) {
                     ReadData<std::string>::read(ptr, version);
@@ -440,7 +440,7 @@ namespace module::input {
                 model.device_type       = ReadData<uint32_t>::read(ptr, version);
                 model.channel_data_type = ReadData<uint32_t>::read(ptr, version);
                 model.channels          = ReadData<uint32_t>::read(ptr, version);
-                // TODO(HardwareTeam): this skips one fewer channel name than there are channels, check whether it should
+                // TODO: this skips one fewer channel name than there are channels, check whether it should
                 // start from 0
                 for (uint32_t channel = 1; channel < model.channels; channel++) {
                     ReadData<std::string>::read(ptr, version);

@@ -219,7 +219,7 @@ namespace module::input {
 
         const uint16_t params = ReadData<uint16_t>::read(ptr, version);
         mocap->recording      = (params & 0x01U) == 0x01U;
-        // TODO(HardwareTeam): this is always false, it probably should be (params & 0x02U) == 0x02U
+        // TODO: this is always false, it probably should be (params & 0x02U) == 0x02U
         mocap->tracked_models_changed = (params & 0x01U) == 0x02U;
 
         // TODO(HardwareTeam): there is an eod thing here
@@ -254,7 +254,7 @@ namespace module::input {
             rigid_body.name   = model->second.name;
             rigid_body.offset = model->second.offset;
 
-            // TODO(HardwareTeam): this searches for the body's own id rather than its parent_id, so every body finds
+            // TODO: this searches for the body's own id rather than its parent_id, so every body finds
             // itself and parent is always 0. It also reads parent->id before checking parent against end()
             const auto parent =
                 std::find_if(mocap->rigid_bodies.begin(),
@@ -294,7 +294,7 @@ namespace module::input {
                 bone.name   = bone_model->second.name;
                 bone.offset = bone_model->second.offset;
 
-                // TODO(HardwareTeam): same as the rigid bodies above, this finds the bone itself rather than its parent
+                // TODO: same as the rigid bodies above, this finds the bone itself rather than its parent
                 const auto parent = std::ranges::find_if(skeleton.bones, [bone_model](const MotionCapture::RigidBody& body) {
                     return body.id == bone_model->second.id;
                 });
@@ -374,7 +374,7 @@ namespace module::input {
 
         // Update clock offset estimation using a simple low-pass filter
         // This helps account for gradual clock drift between systems
-        // TODO(HardwareTeam): time_since_epoch().count() is in nanoseconds but receive_time_seconds is in seconds, so
+        // TODO: time_since_epoch().count() is in nanoseconds but receive_time_seconds is in seconds, so
         // time_diff is always negative and this filter never runs. Both should use std::chrono::duration<double>
         const double time_diff      = receive_time_seconds - last_frame_receive_time.time_since_epoch().count();
         const double timestamp_diff = natnet_timestamp - last_natnet_timestamp;
@@ -435,7 +435,7 @@ namespace module::input {
 
                 // Camera
                 case 5: {
-                    // TODO(HardwareTeam): this counter is never reset, so if the models are requested again the cameras
+                    // TODO: this counter is never reset, so if the models are requested again the cameras
                     // are added under new keys rather than replacing the old ones
                     static uint32_t camera_count = 0;
                     const CameraModel model     = ReadData<CameraModel>::read(ptr, version);
