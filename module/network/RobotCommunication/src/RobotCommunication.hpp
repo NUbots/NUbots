@@ -55,7 +55,7 @@ namespace module::network {
         } cfg;
 
         /// @brief ignore packets from these IP addresses
-        std::set<std::string> ignored_ip_addresses{};
+        std::set<std::string> ignored_ip_addresses;
 
         /// @brief Handle for incoming UDP message. This will be bound/unbound during (re)connection
         ReactionHandle listen_handle;

@@ -41,7 +41,7 @@ namespace module::network {
     private:
         /// @brief The reactor start time in milliseconds since Epoch.
         /// Used to normalise timestamps in forwarded DataPoint messages.
-        long start_time_ms;
+        long start_time_ms{};
 
         /// @brief The robot's current hostname (included in data sent, to enable filtering)
         std::string hostname;
@@ -50,13 +50,13 @@ namespace module::network {
         std::string send_address;
 
         /// @brief The port of the PlotJuggler UDP server
-        int send_port;
+        int send_port{};
 
         /// @brief Handle to the reaction that forwards DataPoints to PlotJuggler
-        ReactionHandle forwarder_reaction{};
+        ReactionHandle forwarder_reaction;
 
         /// @brief Handle to the reaction that generates debug waves for testing PlotJuggler connection
-        ReactionHandle debug_waves_reaction{};
+        ReactionHandle debug_waves_reaction;
 
         /// @brief Convert the given timepoint to a count of milliseconds since Epoch
         static inline long toMillisecondsSinceEpoch(NUClear::clock::time_point timepoint) {

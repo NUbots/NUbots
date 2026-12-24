@@ -42,6 +42,9 @@ namespace module::network {
             return 0;
         }
 
+        /// @brief Returns the id field of data
+        /// @param data The message to get the id of
+        /// @return The message's id
         template <typename T>
         std::enable_if_t<utility::type_traits::has_id<T>::value, uint32_t> get(const T& data) {
             return data.id;
@@ -55,16 +58,25 @@ namespace module::network {
         explicit NetworkForwarder(std::unique_ptr<NUClear::Environment> environment);
 
     private:
+        /// @brief Forwarding state for one message type
         struct Handle {
+            /// @brief Forwarding state for one target
             struct TargetHandle {
+                /// @brief Minimum time between messages of this type with the same id [s]
                 double period = std::numeric_limits<double>::max();
+                /// @brief When each id was last forwarded to this target
                 std::map<int, NUClear::clock::time_point> last_message;
             };
 
+            /// @brief The targets this message type is forwarded to, by name
             std::map<std::string, TargetHandle> targets;
+            /// @brief The reaction that forwards this message type, disabled while there are no targets
             ReactionHandle reaction;
         };
 
+        /// @brief Sets up forwarding for a message type, disabled until a target asks for it
+        /// @tparam T The message type to forward
+        /// @param type The message type's name
         template <typename T>
         void add_handle(const std::string& type) {
 
@@ -101,8 +113,10 @@ namespace module::network {
             handles[type] = handle;
         }
 
+        /// @brief Calls add_handle for every message type that can be forwarded
         void register_handles();
 
+        /// @brief Forwarding state for each message type, by name
         std::map<std::string, std::shared_ptr<Handle>> handles;
     };
 
