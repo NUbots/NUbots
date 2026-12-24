@@ -1,0 +1,99 @@
+# Chooses which runner the calling workflow's jobs should use. Prefers our self-hosted runners, and falls back to
+# GitHub-hosted runners if none of them are online. GitHub has no built-in support for this, see
+# https://github.com/orgs/community/discussions/20019
+#
+# This only checks that a self-hosted runner is online, not that it is idle, so jobs still queue for a busy runner.
+# To skip the self-hosted runners entirely (e.g. one is online but broken), set the repository variable
+# FORCE_GITHUB_RUNNER to 'true'.
+name: Select Runner
+
+on:
+  workflow_call:
+    secrets:
+      # Token that can list self-hosted runners. Needs read access to "Self-hosted runners" (organisation permission)
+      # for organisation runners, and/or "Administration" (repository permission) for repository runners.
+      RUNNER_STATUS_TOKEN:
+        required: false
+    outputs:
+      # The defaults here apply if the job below fails before setting its outputs
+      runner:
+        description: "Label to use for runs-on"
+        value: ${{ jobs.select.outputs.runner || 'ubuntu-22.04' }}
+      container_user:
+        description: "uid:gid which container jobs should run as on the selected runner"
+        value: ${{ jobs.select.outputs.container_user || '0:0' }}
+
+jobs:
+  select:
+    name: "Select runner"
+
+    # This must be GitHub-hosted, since it has to run when the self-hosted runners are offline
+    runs-on: ubuntu-latest
+
+    # If this job failed, the jobs depending on it would be skipped, and GitHub treats skipped required checks as passing
+    continue-on-error: true
+
+    permissions: {}
+
+    outputs:
+      runner: ${{ steps.select.outputs.runner }}
+      container_user: ${{ steps.select.outputs.container_user }}
+
+    steps:
+      - name: Select runner
+        id: select
+        env:
+          TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+          IS_FORK: ${{ github.event.pull_request.head.repo.fork }}
+          FORCE_GITHUB_RUNNER: ${{ vars.FORCE_GITHUB_RUNNER }}
+        run: |
+          use_github() {
+            echo "Using a GitHub-hosted runner: $1"
+            echo "runner=ubuntu-22.04" >> "${GITHUB_OUTPUT}"
+            echo "container_user=0:0" >> "${GITHUB_OUTPUT}"
+            exit 0
+          }
+
+          # Never run code from forks on our own machines
+          if [[ "${IS_FORK}" == "true" ]]; then
+            use_github "pull request is from a fork"
+          fi
+
+          if [[ "${FORCE_GITHUB_RUNNER}" == "true" ]]; then
+            use_github "FORCE_GITHUB_RUNNER is set"
+          fi
+
+          if [[ -z "${TOKEN}" ]]; then
+            echo "::warning::RUNNER_STATUS_TOKEN is not available, cannot check the self-hosted runners"
+            use_github "no token"
+          fi
+
+          # Runners can be registered to the organisation or the repository, and each has its own endpoint
+          checked=false
+          for scope in "orgs/${GITHUB_REPOSITORY_OWNER}" "repos/${GITHUB_REPOSITORY}"; do
+            if ! response=$(curl --silent --show-error --fail --max-time 15 --retry 2 \
+              --header "Authorization: Bearer ${TOKEN}" \
+              --header "Accept: application/vnd.github+json" \
+              "${GITHUB_API_URL}/${scope}/actions/runners?per_page=100"); then
+              echo "Could not list the runners for ${scope}"
+              continue
+            fi
+            checked=true
+
+            online=$(jq --raw-output '.runners[]
+              | select(.status == "online" and any(.labels[]; .name == "self-hosted"))
+              | .name' <<< "${response}") || continue
+            if [[ -n "${online}" ]]; then
+              echo "Using a self-hosted runner. Online: ${online//$'\n'/, }"
+              echo "runner=self-hosted" >> "${GITHUB_OUTPUT}"
+              echo "container_user=1000:1000" >> "${GITHUB_OUTPUT}"
+              exit 0
+            fi
+          done
+
+          if [[ "${checked}" == "false" ]]; then
+            echo "::warning::Could not list any self-hosted runners, RUNNER_STATUS_TOKEN may have expired"
+          else
+            echo "::warning::No self-hosted runners are online"
+          fi
+          use_github "no self-hosted runner found"
