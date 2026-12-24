@@ -22,10 +22,19 @@ concurrency:
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
+  # Use our self-hosted runner if it's online, otherwise fall back to a GitHub-hosted runner
+  select_runner:
+    name: "Select runner"
+    uses: ./.github/workflows/select-runner.yaml
+    secrets:
+      RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+
   # Detects changes to NUbots related files, for conditionally running other jobs
   check_for_changes:
+    needs: select_runner
+
     # The type of runner that the job will run on
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-22.04' || 'self-hosted' }}
+    runs-on: ${{ needs.select_runner.outputs.runner }}
 
     # Output the detected changes for conditionally running other jobs
     outputs:
@@ -55,9 +64,10 @@ jobs:
   # won't be doing unnecessary work if there are no relevant Dockerfile changes.
   build_docker:
     name: "Build docker image"
+    needs: select_runner
 
     # The type of runner that the job will run on
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-22.04' || 'self-hosted' }}
+    runs-on: ${{ needs.select_runner.outputs.runner }}
 
     # We output the image tag that we create so the other jobs can use it
     outputs:
@@ -140,7 +150,7 @@ jobs:
   # Build the codebase as well as run clang-tidy
   build_nubots:
     name: "Build and test code"
-    needs: [check_for_changes, build_docker]
+    needs: [select_runner, check_for_changes, build_docker]
 
     # Run only if the workflow or c++ related code files have changed
     if: |
@@ -149,14 +159,14 @@ jobs:
       needs.check_for_changes.outputs.has_cpp_changes == 'true'
 
     # The type of runner that the job will run on
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-22.04' || 'self-hosted' }}
+    runs-on: ${{ needs.select_runner.outputs.runner }}
     env:
       CTEST_OUTPUT_ON_FAILURE: 1
 
     # Run on the container we just built
     container:
       image: "${{ needs.build_docker.outputs.image }}"
-      options: --user ${{ github.event.pull_request.head.repo.fork && '0:0' || '1000:1000' }}
+      options: --user ${{ needs.select_runner.outputs.container_user }}
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
@@ -205,15 +215,15 @@ jobs:
   # Check the code is formatted correctly
   check-format:
     name: "Check Code Formatting"
-    needs: [check_for_changes, build_docker]
+    needs: [select_runner, check_for_changes, build_docker]
 
     # The type of runner that the job will run on
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-22.04' || 'self-hosted' }}
+    runs-on: ${{ needs.select_runner.outputs.runner }}
 
     # Run on the container we just built
     container:
       image: "${{ needs.build_docker.outputs.image }}"
-      options: --user ${{ github.event.pull_request.head.repo.fork && '0:0' || '1000:1000' }}
+      options: --user ${{ needs.select_runner.outputs.container_user }}
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
