@@ -31,15 +31,16 @@
 
 namespace module::support::logging {
 
+    /// @brief Converts NUClear log messages and reaction statistics into protobuf messages, so they can be forwarded or recorded
     class MessageLogHandler : public NUClear::Reactor {
     private:
-        /// The configuration variables for this reactor
+        /// @brief The configuration variables for this reactor
         struct {
-            /// The minimum log level to forward
+            /// @brief The minimum log level to forward
             NUClear::LogLevel min_level{TRACE};
-            /// If the display level should be ignored and all messages logged
+            /// @brief If the display level should be ignored and all messages logged
             bool log_all{true};
-        } cfg{};
+        } cfg;
 
     public:
         /// @brief Called by the powerplant to build and setup the MessageLogHandler reactor.

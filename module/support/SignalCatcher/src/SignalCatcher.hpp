@@ -46,6 +46,7 @@ namespace module::support {
      */
     class SignalCatcher : public NUClear::Reactor {
     public:
+        /// @brief Called by the powerplant to build and setup the SignalCatcher reactor.
         explicit SignalCatcher(std::unique_ptr<NUClear::Environment> environment);
     };
 }  // namespace module::support

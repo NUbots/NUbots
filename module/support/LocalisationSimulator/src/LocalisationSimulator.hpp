@@ -33,7 +33,7 @@ namespace module::support {
 
     class LocalisationSimulator : public NUClear::Reactor {
     private:
-        /// The configuration variables for this reactor
+        /// @brief The configuration variables for this reactor
         struct {
         } config;
 

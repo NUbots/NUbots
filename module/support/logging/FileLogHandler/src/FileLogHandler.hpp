@@ -34,6 +34,7 @@
 
 namespace module::support::logging {
 
+    /// @brief Writes log messages to a file
     class FileLogHandler : public NUClear::Reactor {
 
     public:
@@ -41,9 +42,12 @@ namespace module::support::logging {
         explicit FileLogHandler(std::unique_ptr<NUClear::Environment> environment);
 
     private:
+        /// @brief Mutex for the log file, as log messages can come from many threads
         std::mutex mutex;
 
+        /// @brief Path of the log file
         std::string log_file_name;
+        /// @brief The log file being written to
         std::ofstream log_file;
     };
 }  // namespace module::support::logging

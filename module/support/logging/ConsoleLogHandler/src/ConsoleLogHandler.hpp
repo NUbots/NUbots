@@ -39,21 +39,24 @@
 namespace module::support::logging {
 
     /**
-     * Handles the logging of log messages to the console in a thread safe manner.
+     * @brief Handles the logging of log messages to the console in a thread safe manner.
      *
      * @author Trent Houliston
      */
     class ConsoleLogHandler : public NUClear::Reactor {
     public:
+        /// @brief Called by the powerplant to build and setup the ConsoleLogHandler reactor.
         explicit ConsoleLogHandler(std::unique_ptr<NUClear::Environment> environment);
 
     private:
+        /// @brief Stores configuration values
         struct Config {
+            /// @brief Whether to display timestamps alongside logs
             bool display_timestamp = true;
         } cfg;
 
         /**
-         * Print a log to the console in a thread safe manner.
+         * @brief Print a log to the console in a thread safe manner.
          *
          * @param level         the log level of the message
          * @param reactor       the name of the reactor that emitted the message
@@ -69,7 +72,7 @@ namespace module::support::logging {
                        const NUClear::clock::time_point& time,
                        const std::vector<utility::support::evil::StackFrame>& stack_trace);
 
-        /// A mutex for accessing the std::cerr stream
+        /// @brief A mutex for accessing the std::cerr stream
         std::mutex mutex;
     };
 
