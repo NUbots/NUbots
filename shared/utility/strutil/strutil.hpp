@@ -99,22 +99,6 @@ namespace utility::strutil {
         str.erase(0, str.find_first_not_of(tokens));  // remove tokens from the beginning of the string.
     }
 
-    /// @brief Removes any of the given characters from the end of a string
-    /// @param str The string to trim
-    /// @param tokens The characters to remove
-    inline void trimRight(std::string& str, const std::string& tokens) {
-        str.erase(str.find_last_not_of(tokens),
-                  str.length() - 1);  // remove tokens from the beginning of the string.
-    }
-
-    /// @brief Removes any of the given characters from both ends of a string
-    /// @param str The string to trim
-    /// @param tokens The characters to remove
-    inline void trim(std::string& str, const std::string& tokens) {
-        trimLeft(str, tokens);
-        trimRight(str, tokens);
-    }
-
     /// @brief Splits a string at a delimiter, adding the pieces to a list. From http://stackoverflow.com/a/237280
     /// @param str The string to split
     /// @param delimeter The character to split at
