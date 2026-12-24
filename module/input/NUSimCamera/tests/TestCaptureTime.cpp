@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2015 NUbots
+ * Copyright (c) 2026 NUbots
  *
  * This file is part of the NUbots codebase.
  * See https://github.com/NUbots/NUbots for further info.
@@ -24,37 +24,25 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+#include <array>
+#include <catch2/catch_test_macros.hpp>
+#include <chrono>
+#include <cstdint>
+#include <cstring>
 
-#ifndef UTILITY_MATH_RANSAC_RANSACRESULT_HPP
-#define UTILITY_MATH_RANSAC_RANSACRESULT_HPP
+#include "CaptureTime.hpp"
 
-#include <nuclear>
-#include <utility>
-#include <vector>
+TEST_CASE("NUSim image time comes from the scene snapshot when available", "[NUSimCamera]") {
+    using namespace std::chrono_literals;
+    using module::input::nusim::capture_time;
 
-namespace utility::math::ransac {
+    const NUClear::clock::time_point received(42s);
+    std::array<uint8_t, sizeof(int64_t)> trailer{};
+    CHECK(capture_time({}, received) == received);
+    CHECK(capture_time(trailer, received) == received);
 
-    template <typename Iterator, typename Model>
-    struct RansacResult {
-    public:
-        RansacResult() : model(), first(), last() {}
-
-        RansacResult(const Model& model, const Iterator& first, const Iterator& last)
-            : model(model), first(first), last(last) {}
-
-        Model model;
-
-        Iterator begin() const {
-            return first;
-        }
-
-        Iterator end() const {
-            return last;
-        }
-
-    private:
-        Iterator first;
-        Iterator last;
-    };
-}  // namespace utility::math::ransac
-#endif
+    const int64_t ns = 41'900'000'000;
+    std::memcpy(trailer.data(), &ns, sizeof(ns));
+    CHECK(capture_time(trailer, received) == received - 100ms);
+    CHECK(capture_time(trailer, received + 2s) == received + 2s);
+}

@@ -55,10 +55,10 @@ namespace {
     public:
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
-            on<Provide<SimpleTask<0>>>().then([this](const SimpleTask<0>& t) {  //
+            on<Provide<SimpleTask<0>>>().then([](const SimpleTask<0>& t) {  //
                 events.push_back("task 0 " + t.msg);
             });
-            on<Provide<SimpleTask<1>>>().then([this](const SimpleTask<1>& t) {  //
+            on<Provide<SimpleTask<1>>>().then([](const SimpleTask<1>& t) {  //
                 events.push_back("task 1 " + t.msg);
             });
 
@@ -79,29 +79,29 @@ namespace {
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
                 // Emit an initial complex task which should run
-                events.push_back("emitting initial complex task");
+                events.emplace_back("emitting initial complex task");
                 emit<Task>(std::make_unique<ComplexTask>("initial task"), 10);
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
                 // Emit a blocker task that will use SimpleTask<0> to block the optional part of the complex task
-                events.push_back("emitting required blocker task");
+                events.emplace_back("emitting required blocker task");
                 emit<Task>(std::make_unique<BlockerTask>("required"), 50);
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
                 // Emit an updated complex task that should be blocked by the blocker task
                 // However the non optional part should still run
-                events.push_back("emitting updated complex task");
+                events.emplace_back("emitting updated complex task");
                 emit<Task>(std::make_unique<ComplexTask>("updated task"), 10);
             });
             on<Trigger<Step<4>>, Priority::LOW>().then([this] {
                 // Emit another complex task that should have high enough priority to execute over the blocker
                 // except that since it's optional it won't be able to
-                events.push_back("emitting high priority complex task");
+                events.emplace_back("emitting high priority complex task");
                 emit<Task>(std::make_unique<ComplexTask>("high priority"), 100);
             });
             on<Trigger<Step<5>>, Priority::LOW>().then([this] {
                 // Emit an optional blocker task which the complex task should override
-                events.push_back("emitting optional blocker task");
+                events.emplace_back("emitting optional blocker task");
                 emit<Task>(std::make_unique<BlockerTask>("optional"), 50, true);
             });
         }

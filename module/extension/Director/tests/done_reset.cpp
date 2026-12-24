@@ -66,7 +66,7 @@ namespace {
 
                     // Emit tasks if new task happens
                     if (run_reason == RunReason::NEW_TASK) {
-                        events.push_back("emitting SubtaskA and SubtaskB");
+                        events.emplace_back("emitting SubtaskA and SubtaskB");
                         emit<Task>(std::make_unique<SubtaskA>());
                         emit<Task>(std::make_unique<SubtaskB>());
                     }
@@ -77,21 +77,21 @@ namespace {
 
             on<Provide<SubtaskA>, Trigger<PokeA>>().then([this](const RunReason& run_reason) {
                 if (run_reason == RunReason::OTHER_TRIGGER) {
-                    events.push_back("SubtaskA done");
+                    events.emplace_back("SubtaskA done");
                     emit<Task>(std::make_unique<Done>());
                 }
                 else {
-                    events.push_back("ran SubtaskA");
+                    events.emplace_back("ran SubtaskA");
                 }
             });
 
             on<Provide<SubtaskB>, Trigger<PokeB>>().then([this](const RunReason& run_reason) {
                 if (run_reason == RunReason::OTHER_TRIGGER) {
-                    events.push_back("SubtaskB done");
+                    events.emplace_back("SubtaskB done");
                     emit<Task>(std::make_unique<Done>());
                 }
                 else {
-                    events.push_back("ran SubtaskB");
+                    events.emplace_back("ran SubtaskB");
                 }
             });
 
@@ -104,59 +104,59 @@ namespace {
                 emit(std::make_unique<PokeB>());
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
-                events.push_back("emitting simple task");
+                events.emplace_back("emitting simple task");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
-                events.push_back("emitting PokeA");
+                events.emplace_back("emitting PokeA");
                 emit(std::make_unique<PokeA>());
             });
             on<Trigger<Step<4>>, Priority::LOW>().then([this] {
-                events.push_back("emitting simple task");
+                events.emplace_back("emitting simple task");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
             on<Trigger<Step<5>>, Priority::LOW>().then([this] {
-                events.push_back("emitting simple task");
+                events.emplace_back("emitting simple task");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
             on<Trigger<Step<6>>, Priority::LOW>().then([this] {
-                events.push_back("emitting PokeB");
+                events.emplace_back("emitting PokeB");
                 emit(std::make_unique<PokeB>());
             });
             on<Trigger<Step<7>>, Priority::LOW>().then([this] {
-                events.push_back("emitting PokeA");
+                events.emplace_back("emitting PokeA");
                 emit(std::make_unique<PokeA>());
             });
             on<Trigger<Step<8>>, Priority::LOW>().then([this] {
-                events.push_back("removing simple task");
+                events.emplace_back("removing simple task");
                 emit<Task>(std::unique_ptr<SimpleTask>(nullptr));
             });
             on<Trigger<Step<9>>, Priority::LOW>().then([this] {
-                events.push_back("emitting simple task");
+                events.emplace_back("emitting simple task");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
             on<Trigger<Step<10>>, Priority::LOW>().then([this] {
-                events.push_back("emitting PokeA");
+                events.emplace_back("emitting PokeA");
                 emit(std::make_unique<PokeA>());
             });
             on<Trigger<Step<11>>, Priority::LOW>().then([this] {
-                events.push_back("emitting simple task");
+                events.emplace_back("emitting simple task");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
             on<Trigger<Step<12>>, Priority::LOW>().then([this] {
-                events.push_back("emitting simple task");
+                events.emplace_back("emitting simple task");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
             on<Trigger<Step<13>>, Priority::LOW>().then([this] {
-                events.push_back("emitting PokeB");
+                events.emplace_back("emitting PokeB");
                 emit(std::make_unique<PokeB>());
             });
             on<Trigger<Step<14>>, Priority::LOW>().then([this] {
-                events.push_back("emitting PokeA");
+                events.emplace_back("emitting PokeA");
                 emit(std::make_unique<PokeA>());
             });
             on<Trigger<Step<15>>, Priority::LOW>().then([this] {
-                events.push_back("removing simple task");
+                events.emplace_back("removing simple task");
                 emit<Task>(std::unique_ptr<SimpleTask>(nullptr));
             });
         }

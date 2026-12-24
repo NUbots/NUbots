@@ -378,7 +378,7 @@ namespace module::localisation {
                           // Association (run once for debugging in NUsight)
                           auto associations = data_association(field_intersections, field->Hfw);
                           for (const auto& association : associations) {
-                              field->association_lines.push_back({association.first, association.second});
+                              field->association_lines.emplace_back(association.first, association.second);
                           }
 
                           // Add cost, covariance, and uncertainty to the field message

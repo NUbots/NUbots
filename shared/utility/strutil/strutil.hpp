@@ -127,9 +127,9 @@ namespace utility::strutil {
     [[nodiscard]] inline std::string join(const std::vector<T>& list, const std::string& delimiter) {
         std::stringstream stream;
 
-        for (int i = 0; i < int(list.size()); ++i) {
+        for (int i = 0; i < static_cast<int>(list.size()); ++i) {
             stream << list[i];
-            if ((i + 1) < int(list.size())) {
+            if ((i + 1) < static_cast<int>(list.size())) {
                 stream << delimiter;
             }
         }

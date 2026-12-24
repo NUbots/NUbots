@@ -146,16 +146,16 @@ namespace module::localisation::srif {
         static constexpr Eigen::Index i_bias      = 16;  ///< First camera-bias index
 
         explicit SystemLocalisation(const GaussianInfo<double>& density);
-        virtual SystemLocalisation* clone() const;
+        [[nodiscard]] virtual SystemLocalisation* clone() const;
 
-        virtual void predict(double time) override;
-        virtual Eigen::VectorXd dynamics(double t,
-                                         const Eigen::VectorXd& x,
-                                         const Eigen::VectorXd& u,
-                                         Eigen::MatrixXd& J) const override;
-        virtual Eigen::VectorXd input(double t, const Eigen::VectorXd& x) const override;
-        virtual GaussianInfo<double> process_noise_density(double dt) const override;
-        virtual std::vector<Eigen::Index> process_noise_index() const override;
+        void predict(double time) override;
+        Eigen::VectorXd dynamics(double t,
+                                 const Eigen::VectorXd& x,
+                                 const Eigen::VectorXd& u,
+                                 Eigen::MatrixXd& J) const override;
+        [[nodiscard]] Eigen::VectorXd input(double t, const Eigen::VectorXd& x) const override;
+        [[nodiscard]] GaussianInfo<double> process_noise_density(double dt) const override;
+        [[nodiscard]] std::vector<Eigen::Index> process_noise_index() const override;
 
         /**
          * @brief Torso pose in field frame from a state vector.
@@ -178,7 +178,7 @@ namespace module::localisation::srif {
         template <typename Scalar>
         static Eigen::Matrix3<Scalar> camera_bias_rotation(const Eigen::VectorX<Scalar>& x) {
             Eigen::Vector3<Scalar> rpy;
-            rpy << x(i_bias), x(i_bias + 1), Scalar(0);
+            rpy << x(i_bias), x(i_bias + 1), static_cast<Scalar>(0);
             return rpy_intrinsic_to_mat(rpy);
         }
 

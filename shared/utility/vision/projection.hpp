@@ -53,20 +53,21 @@ namespace utility::vision {
     namespace equisolid {
         template <typename T>
         inline T r(const T& theta, const T& f) {
-            return T(2.0) * f * std::sin(theta * T(0.5));
+            return static_cast<T>(2.0) * f * std::sin(theta * static_cast<T>(0.5));
         }
 
         template <typename T>
         inline T theta(const T& r, const T& f) {
             // Saturate past r = 2f (the equisolid horizon) instead of returning nan
-            return T(2.0) * std::asin(std::clamp(r / (T(2.0) * f), T(-1.0), T(1.0)));
+            return static_cast<T>(2.0)
+                   * std::asin(std::clamp(r / (static_cast<T>(2.0) * f), static_cast<T>(-1.0), static_cast<T>(1.0)));
         }
     }  // namespace equisolid
 
     namespace rectilinear {
         template <typename T>
         inline T r(const T& theta, const T& f) {
-            return f * std::tan(std::min(std::max(theta, T(0.0)), T(M_PI_2)));
+            return f * std::tan(std::min(std::max(theta, static_cast<T>(0.0)), static_cast<T>(M_PI_2)));
         }
 
         template <typename T>
@@ -95,11 +96,12 @@ namespace utility::vision {
     template <typename T, typename Lens>
     inline Eigen::Matrix<T, 4, 1> inverse_coefficients(const Lens& lens) {
         const auto& k = lens.k;
-        return Eigen::Matrix<T, 4, 1>(
-            -k[0],
-            T(3.0) * (k[0] * k[0]) - k[1],
-            T(-12.0) * (k[0] * k[0]) * k[0] + T(8.0) * k[0] * k[1],
-            T(55.0) * (k[0] * k[0]) * (k[0] * k[0]) - T(55.0) * (k[0] * k[0]) * k[1] + T(5.0) * (k[1] * k[1]));
+        return Eigen::Matrix<T, 4, 1>(-k[0],
+                                      static_cast<T>(3.0) * (k[0] * k[0]) - k[1],
+                                      static_cast<T>(-12.0) * (k[0] * k[0]) * k[0] + static_cast<T>(8.0) * k[0] * k[1],
+                                      static_cast<T>(55.0) * (k[0] * k[0]) * (k[0] * k[0])
+                                          - static_cast<T>(55.0) * (k[0] * k[0]) * k[1]
+                                          + static_cast<T>(5.0) * (k[1] * k[1]));
     }
 
     /**
@@ -182,9 +184,9 @@ namespace utility::vision {
 
         const T f = lens.focal_length;
         // Clamp so rounding outside [-1, 1] cannot produce nan
-        const T x          = std::clamp(T(ray.x()), T(-1), T(1));
+        const T x          = std::clamp(static_cast<T>(ray.x()), static_cast<T>(-1), static_cast<T>(1));
         const T theta      = std::acos(x);
-        const T rsin_theta = T(1) / std::sqrt(T(1) - x * x);
+        const T rsin_theta = static_cast<T>(1) / std::sqrt(static_cast<T>(1) - x * x);
         T r_u;
         switch (lens.projection.value) {
             case Lens::Projection::RECTILINEAR: r_u = rectilinear::r(theta, f); break;
@@ -199,12 +201,12 @@ namespace utility::vision {
         // Sometimes x is greater than one due to floating point error, this almost certainly means that we are
         // facing directly forward
         Eigen::Matrix<T, 2, 1> screen =
-            x >= T(1) ? Eigen::Matrix<T, 2, 1>::Zero()
-                      : Eigen::Matrix<T, 2, 1>(r_d * ray.y() * rsin_theta, r_d * ray.z() * rsin_theta);
+            x >= static_cast<T>(1) ? Eigen::Matrix<T, 2, 1>::Zero()
+                                   : Eigen::Matrix<T, 2, 1>(r_d * ray.y() * rsin_theta, r_d * ray.z() * rsin_theta);
 
         // Apply our offset to move into image space (0 at top left, x to the right, y down)
         // Then apply the offset to the centre of our lens
-        return (dimensions * T(0.5)) - screen - lens.centre.template cast<T>();
+        return (dimensions * static_cast<T>(0.5)) - screen - lens.centre.template cast<T>();
     }
 
     /**
@@ -230,12 +232,12 @@ namespace utility::vision {
                                      const Lens& lens,
                                      const Eigen::Matrix<T, 2, 1>& dimensions) {
 
-        Eigen::Matrix<T, 2, 1> screen = (dimensions * T(0.5)) - px - lens.centre.template cast<T>();
+        Eigen::Matrix<T, 2, 1> screen = (dimensions * static_cast<T>(0.5)) - px - lens.centre.template cast<T>();
 
         // Perform the unprojection math
         const T f   = lens.focal_length;
         const T r_d = screen.norm();
-        if (r_d == T(0)) {
+        if (r_d == static_cast<T>(0)) {
             return Eigen::Matrix<T, 3, 1>::UnitX();
         }
         // If the dimensions are not width-normalised then we need to normalise r_d and then un-normalise r_u

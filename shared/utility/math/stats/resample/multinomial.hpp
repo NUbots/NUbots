@@ -54,7 +54,8 @@ namespace utility::math::stats::resample {
          *
          * @param count Number of particles being resampled
          */
-        Multinomial(const int& /*count*/) : gen((std::random_device()())), dist(Scalar(0.0), Scalar(1.0)) {}
+        Multinomial(const int& /*count*/)
+            : gen((std::random_device()())), dist(static_cast<Scalar>(0.0), static_cast<Scalar>(1.0)) {}
 
         /**
          * @brief Calculate the next resampling weight

@@ -47,8 +47,8 @@ namespace module::support {
         on<Trigger<ReactionStatistics>>().then("Profiler", [this](const ReactionStatistics& stats) {
             // Compute the time this reaction took
             double time = 1000.0
-                          * (double((stats.finished.nuclear_time - stats.started.nuclear_time).count())
-                             / double(NUClear::clock::duration::period::den));
+                          * (static_cast<double>((stats.finished.nuclear_time - stats.started.nuclear_time).count())
+                             / static_cast<double>(NUClear::clock::duration::period::den));
 
             // Add new profile if it doesn't exist
             if (reaction_profiles.find(stats.target.reaction_id) == reaction_profiles.end()) {

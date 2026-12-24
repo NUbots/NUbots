@@ -47,37 +47,37 @@ namespace utility::gaussian_filtering::gaussian {
         /**
          * @brief Virtual destructor.
          */
-        virtual ~GaussianBase() override = default;
+        ~GaussianBase() override = default;
 
         /**
          * @brief Returns the dimension of the Gaussian distribution.
          * @return The dimension of the distribution.
          */
-        virtual Eigen::Index dim() const = 0;
+        [[nodiscard]] virtual Eigen::Index dim() const = 0;
 
         /**
          * @brief Returns the mean of the Gaussian distribution.
          * @return The mean vector.
          */
-        virtual Eigen::VectorX<Scalar> mean() const = 0;
+        [[nodiscard]] virtual Eigen::VectorX<Scalar> mean() const = 0;
 
         /**
          * @brief Returns the square root of the covariance matrix.
          * @return The square root of the covariance matrix.
          */
-        virtual Eigen::MatrixX<Scalar> sqrt_cov() const = 0;
+        [[nodiscard]] virtual Eigen::MatrixX<Scalar> sqrt_cov() const = 0;
 
         /**
          * @brief Returns the covariance matrix.
          * @return The covariance matrix.
          */
-        virtual Eigen::MatrixX<Scalar> cov() const = 0;
+        [[nodiscard]] virtual Eigen::MatrixX<Scalar> cov() const = 0;
 
         /**
          * @brief Returns the square root of the information matrix.
          * @return The square root of the information matrix.
          */
-        virtual Eigen::MatrixX<Scalar> sqrt_info_mat() const = 0;
+        [[nodiscard]] virtual Eigen::MatrixX<Scalar> sqrt_info_mat() const = 0;
     };
 
 }  // namespace utility::gaussian_filtering::gaussian

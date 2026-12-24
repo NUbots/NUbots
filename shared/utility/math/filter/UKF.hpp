@@ -47,9 +47,9 @@ namespace utility::math::filter {
         using StateVec = Eigen::Matrix<Scalar, Model::size, 1>;
         using StateMat = Eigen::Matrix<Scalar, Model::size, Model::size>;
 
-        static constexpr Scalar ALPHA_DEFAULT = Scalar(0.1);
-        static constexpr Scalar KAPPA_DEFAULT = Scalar(0.0);
-        static constexpr Scalar BETA_DEFAULT  = Scalar(2.0);
+        static constexpr Scalar ALPHA_DEFAULT = static_cast<Scalar>(0.1);
+        static constexpr Scalar KAPPA_DEFAULT = static_cast<Scalar>(0.0);
+        static constexpr Scalar BETA_DEFAULT  = static_cast<Scalar>(2.0);
 
     private:
         // The number of sigma points

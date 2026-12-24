@@ -80,7 +80,7 @@ namespace module::tools {
         std::stringstream output;
         for (int row = 0; row < 8; ++row) {
             for (const char& c : text) {
-                output << glyphs[row][int(c)];
+                output << glyphs[row][static_cast<int>(c)];
             }
             output << "\n";
         }

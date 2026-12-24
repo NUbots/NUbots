@@ -46,7 +46,7 @@ TEST_CASE("Test the UKF", "[utility][math][filter][UKF]") {
     const YAML::Node config             = YAML::LoadFile("tests/TestFilters.yaml");
     const Eigen::Vector2d process_noise = config["parameters"]["noise"]["process"].as<Expression>();
     const Eigen::Matrix<double, 1, 1> measurement_noise(
-        double(config["parameters"]["noise"]["measurement"].as<Expression>()));
+        static_cast<double>(config["parameters"]["noise"]["measurement"].as<Expression>()));
     const Eigen::Vector2d initial_state = config["parameters"]["initial"]["state"].as<Expression>();
     const Eigen::Matrix2d initial_covariance =
         Eigen::Vector2d(config["parameters"]["initial"]["covariance"].as<Expression>()).asDiagonal();
@@ -80,7 +80,7 @@ TEST_CASE("Test the UKF", "[utility][math][filter][UKF]") {
         model_filter.measure(measurement, measurement_noise);
         model_filter.time(deltaT);
         innovations.push_back(measurement.x() - model_filter.get_state().x());
-        actual_state.push_back(std::make_pair(model_filter.get_state(), model_filter.get_covariance()));
+        actual_state.emplace_back(model_filter.get_state(), model_filter.get_covariance());
     }
 
     INFO("Calculating statistics");
@@ -129,7 +129,7 @@ TEST_CASE("Test the ParticleFilter", "[utility][math][filter][ParticleFilter]") 
     const YAML::Node config             = YAML::LoadFile("tests/TestFilters.yaml");
     const Eigen::Vector2d process_noise = config["parameters"]["noise"]["process"].as<Expression>();
     const Eigen::Matrix<double, 1, 1> measurement_noise(
-        double(config["parameters"]["noise"]["measurement"].as<Expression>()));
+        static_cast<double>(config["parameters"]["noise"]["measurement"].as<Expression>()));
     const Eigen::Vector2d initial_state = config["parameters"]["initial"]["state"].as<Expression>();
     const Eigen::Matrix2d initial_covariance =
         Eigen::Vector2d(config["parameters"]["initial"]["covariance"].as<Expression>()).asDiagonal();
@@ -166,7 +166,7 @@ TEST_CASE("Test the ParticleFilter", "[utility][math][filter][ParticleFilter]") 
         model_filter.measure(measurement, measurement_noise);
         model_filter.time(deltaT);
         innovations.push_back(measurement.x() - model_filter.get_state().x());
-        actual_state.push_back(std::make_pair(model_filter.get_state(), model_filter.get_covariance()));
+        actual_state.emplace_back(model_filter.get_state(), model_filter.get_covariance());
     }
 
     INFO("Calculating statistics");

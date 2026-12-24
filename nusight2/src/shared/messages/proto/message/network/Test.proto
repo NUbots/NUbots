@@ -1,6 +1,6 @@
 // MIT License
 //
-// Copyright (c) 2023 NUbots
+// Copyright (c) 2013 NUbots
 //
 // This file is part of the NUbots codebase.
 // See https://github.com/NUbots/NUbots for further info.
@@ -26,17 +26,9 @@
 
 syntax = "proto3";
 
-package message.strategy;
+package message.network;
 
-import "Transform.proto";
-
-/// A task that will tell robot to walk to its position if the ball is not in its bounded box region
-message WalkInsideBoundedBox {
-    double x_min = 1;
-    double x_max = 2;
-    double y_min = 3;
-    double y_max = 4;
-
-    /// Default position to walk back to if ball not visible
-    iso3 Hfd = 5;
+/// A basic message used by the NUsight tests to exercise network functionality
+message Test {
+    string message = 1;
 }

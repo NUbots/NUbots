@@ -11,8 +11,7 @@ Booster HardwareIO to forward to the SDK.
 
 ## Usage
 
-Include this module to allow the robot to look in a given direction on the K1. Use in place of
-`skill::Look`, which instead drives the head via the NUbots servo/kinematics stack.
+Include this module to allow the robot to look in a given direction on the K1.
 
 ## Consumes
 

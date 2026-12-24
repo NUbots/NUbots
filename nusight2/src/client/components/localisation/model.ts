@@ -130,7 +130,6 @@ export class LocalisationModel {
   @observable cameraLinesVisible = true;
   @observable fieldIntersectionsVisible = true;
   @observable walkToDebugVisible = false;
-  @observable boundedBoxVisible = true;
   @observable purposeLabelVisible = true;
   @observable timeToBallVisible = true;
   @observable supportPositionVisible = false;

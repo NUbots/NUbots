@@ -91,7 +91,7 @@ namespace module::support::logging {
                         }
 
                         // If we have more files to go in our list
-                        if (file_index + 1 < int(files.size())) {
+                        if (file_index + 1 < static_cast<int>(files.size())) {
                             // Go to the next file in the list
                             file_index += 1;
                             // This resets the timer offset for the new file

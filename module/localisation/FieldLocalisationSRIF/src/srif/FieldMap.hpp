@@ -118,7 +118,7 @@ namespace module::localisation::srif {
          * @return Landmark positions rLFf (landmark relative to field origin, expressed in the
          *         field frame {f}), each with z = 0 (ground plane)
          */
-        const std::vector<Eigen::Vector3d>& landmarks(LandmarkType type) const;
+        [[nodiscard]] const std::vector<Eigen::Vector3d>& landmarks(LandmarkType type) const;
 
         /**
          * @brief Squared distance from a ground-plane point to the nearest painted line.

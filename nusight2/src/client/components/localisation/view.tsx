@@ -18,7 +18,6 @@ import { LocalisationModel, ViewMode } from "./model";
 import { LocalisationNetwork } from "./network";
 import { AssociationLines } from "./r3f_components/association_lines";
 import { Ball } from "./r3f_components/ball";
-import { BoundingBox } from "./r3f_components/bounding_box/view";
 import { CameraLines } from "./r3f_components/camera_lines/view";
 import { CameraProjection } from "./r3f_components/camera_projection/view";
 import { FieldView } from "./r3f_components/field/view";
@@ -149,7 +148,6 @@ export class LocalisationView extends React.Component<LocalisationViewProps> {
             toggleCameraLinesVisibility={this.toggleCameraLinesVisibility}
             toggleFieldIntersectionsVisibility={this.toggleFieldIntersectionsVisibility}
             toggleWalkToDebugVisibility={this.toggleWalkToDebugVisibility}
-            toggleBoundedBoxVisibility={this.toggleBoundedBoxVisibility}
             togglePurposeLabelVisibility={this.togglePurposeLabelVisibility}
             toggleTimeToBallVisibility={this.toggleTimeToBallVisibility}
             toggleSupportPositionVisibility={this.toggleSupportPositionVisibility}
@@ -184,7 +182,6 @@ export class LocalisationView extends React.Component<LocalisationViewProps> {
             toggleCameraLinesVisibility={this.toggleCameraLinesVisibility}
             toggleFieldIntersectionsVisibility={this.toggleFieldIntersectionsVisibility}
             toggleWalkToDebugVisibility={this.toggleWalkToDebugVisibility}
-            toggleBoundedBoxVisibility={this.toggleBoundedBoxVisibility}
             togglePurposeLabelVisibility={this.togglePurposeLabelVisibility}
             toggleTimeToBallVisibility={this.toggleTimeToBallVisibility}
             toggleSupportPositionVisibility={this.toggleSupportPositionVisibility}
@@ -299,10 +296,6 @@ export class LocalisationView extends React.Component<LocalisationViewProps> {
     this.props.controller.toggleWalkToDebugVisibility(this.props.model);
   };
 
-  private toggleBoundedBoxVisibility = () => {
-    this.props.controller.toggleBoundedBoxVisibility(this.props.model);
-  };
-
   private togglePurposeLabelVisibility = () => {
     this.props.controller.togglePurposeLabelVisibility(this.props.model);
   };
@@ -348,7 +341,6 @@ interface LocalisationMenuBarProps {
   toggleCameraLinesVisibility(): void;
   toggleFieldIntersectionsVisibility(): void;
   toggleWalkToDebugVisibility(): void;
-  toggleBoundedBoxVisibility(): void;
   togglePurposeLabelVisibility(): void;
   toggleTimeToBallVisibility(): void;
   toggleSupportPositionVisibility(): void;
@@ -458,7 +450,6 @@ const LocalisationMenuBar = observer((props: LocalisationMenuBarProps) => {
         toggleCameraLinesVisibility={props.toggleCameraLinesVisibility}
         toggleFieldIntersectionsVisibility={props.toggleFieldIntersectionsVisibility}
         toggleWalkToDebugVisibility={props.toggleWalkToDebugVisibility}
-        toggleBoundedBoxVisibility={props.toggleBoundedBoxVisibility}
         togglePurposeLabelVisibility={props.togglePurposeLabelVisibility}
         toggleTimeToBallVisibility={props.toggleTimeToBallVisibility}
         toggleSupportPositionVisibility={props.toggleSupportPositionVisibility}
@@ -526,7 +517,6 @@ const VisibilityPanel = observer((props: Omit<LocalisationMenuBarProps, "Menu">)
         },
         { label: "Camera Lines", isVisible: model.cameraLinesVisible, onClick: props.toggleCameraLinesVisibility },
         { label: "Walk Path", isVisible: model.walkToDebugVisible, onClick: props.toggleWalkToDebugVisibility },
-        { label: "Bounding Box", isVisible: model.boundedBoxVisible, onClick: props.toggleBoundedBoxVisibility },
       ],
     },
   ];
@@ -740,16 +730,6 @@ const RobotComponents: React.FC<RobotRenderProps> = observer(({ robot, model }) 
       )}
 
       {robot.trajectoryHistory.length > 0 && <WalkTrajectoryHistory trajectories={robot.trajectoryHistory} />}
-
-      {model.boundedBoxVisible && robot.boundingBox && (
-        <BoundingBox
-          minX={robot.boundingBox.minX}
-          maxX={robot.boundingBox.maxX}
-          minY={robot.boundingBox.minY}
-          maxY={robot.boundingBox.maxY}
-          color={robot.color}
-        />
-      )}
     </object3D>
   );
 });

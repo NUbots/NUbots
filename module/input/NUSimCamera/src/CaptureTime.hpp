@@ -24,43 +24,36 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-#include "fft.hpp"
+#ifndef MODULE_INPUT_NUSIMCAMERA_CAPTURETIME_HPP
+#define MODULE_INPUT_NUSIMCAMERA_CAPTURETIME_HPP
 
-#include <cmath>
-#include <cstdlib>
+#include <chrono>
+#include <cstdint>
+#include <cstring>
+#include <nuclear>
+#include <span>
 
-namespace module::input {
+namespace module::input::nusim {
 
-    void fft(std::vector<std::complex<float>>& x) {
-        const size_t N = x.size();
-
-        // Bit-reversal permutation
-        for (size_t i = 1, j = 0; i < N; i++) {
-            size_t bit = N >> 1;
-            for (; j & bit; bit >>= 1) {
-                j ^= bit;
-            }
-            j ^= bit;
-            if (i < j) {
-                std::swap(x[i], x[j]);
-            }
+    /// @brief Read the optional Unix nanosecond timestamp following the v2 image pixels.
+    inline NUClear::clock::time_point capture_time(std::span<const uint8_t> trailer,
+                                                   NUClear::clock::time_point received) {
+        int64_t ns = 0;
+        if (trailer.size() != sizeof(ns)) {
+            return received;
+        }
+        // The pixel count need not be a multiple of eight.
+        std::memcpy(&ns, trailer.data(), sizeof(ns));
+        if (ns <= 0) {
+            return received;
         }
 
-        // Butterfly stages
-        for (size_t len = 2; len <= N; len <<= 1) {
-            const float ang = -2.0f * static_cast<float>(M_PI) / static_cast<float>(len);
-            const std::complex<float> wlen(std::cos(ang), std::sin(ang));
-            for (size_t i = 0; i < N; i += len) {
-                std::complex<float> w(1.0f, 0.0f);
-                for (size_t j = 0; j < len / 2; j++) {
-                    const auto u       = x[i + j];
-                    const auto v       = x[i + j + len / 2] * w;
-                    x[i + j]           = u + v;
-                    x[i + j + len / 2] = u - v;
-                    w *= wlen;
-                }
-            }
-        }
+        const NUClear::clock::time_point captured{
+            std::chrono::duration_cast<NUClear::clock::duration>(std::chrono::nanoseconds(ns))};
+        // Match the on-robot camera's clock skew tolerance.
+        return std::chrono::abs(captured - received) <= std::chrono::seconds(1) ? captured : received;
     }
 
-}  // namespace module::input
+}  // namespace module::input::nusim
+
+#endif  // MODULE_INPUT_NUSIMCAMERA_CAPTURETIME_HPP

@@ -93,8 +93,8 @@ void run_round_trip(const Image::Lens& lens,
                     const Scalar& margin = 1e-5) {
     std::random_device rd;   // Will be used to obtain a seed for the random number engine
     std::mt19937 gen(rd());  // Standard mersenne_twister_engine seeded with rd()
-    std::uniform_real_distribution<Scalar> u(Scalar(0), Scalar(1));
-    std::uniform_real_distribution<Scalar> v(Scalar(0), Scalar(1));
+    std::uniform_real_distribution<Scalar> u(static_cast<Scalar>(0), static_cast<Scalar>(1));
+    std::uniform_real_distribution<Scalar> v(static_cast<Scalar>(0), static_cast<Scalar>(1));
 
     const Eigen::Matrix<Scalar, 2, 1> dims = normalised ? dimensions / dimensions.x() : dimensions;
 
@@ -119,8 +119,8 @@ void run_round_trip(const Image::Lens& lens,
         //  -FOV/2 <= θ <= FOV/2
         //  0 <= φ <= π
 
-        Scalar theta = (u(gen) - Scalar(1)) * lens.fov * 0.5;
-        Scalar phi   = std::acos(Scalar(2) * v(gen) - Scalar(1));
+        Scalar theta = (u(gen) - static_cast<Scalar>(1)) * lens.fov * 0.5;
+        Scalar phi   = std::acos(static_cast<Scalar>(2) * v(gen) - static_cast<Scalar>(1));
 
         // Map φ from [0, π] → [π/2 - FOV/2, π/2 + FOV/2]
         if (lens.fov < M_PI) {

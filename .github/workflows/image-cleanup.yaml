@@ -1,4 +1,4 @@
-# Cleans up DockerHub image tag created for the PR
+# Cleans up the DockerHub image tag and the local runner image created for the PR
 name: DockerHub Clean-up
 
 # Controls when the action will run.
@@ -35,3 +35,26 @@ jobs:
           DOCKERHUB_PASSWORD=${{ secrets.DOCKERHUB_PASSWORD }} \
           TAG=PR-${{ github.event.number }} \
           .github/workflows/scripts/remove_dockerhub_tag.sh
+
+  # Remove the PR's image from the self-hosted runner's local docker daemon
+  # Assumes one runner
+  remove_local_image:
+    name: "Remove PR image from self-hosted runner"
+
+    # Ignore PRs from forks, as they didn't run on the self-hosted runner
+    if: ${{ !github.event.pull_request.head.repo.fork }}
+
+    runs-on: self-hosted
+
+    steps:
+      - name: "Remove local PR image"
+        run: |
+          image="nubots/nubots:PR-${{ github.event.number }}"
+          if docker image inspect "${image}" > /dev/null 2>&1; then
+            docker image rm "${image}" || echo "Could not remove ${image}, it may still be in use"
+          else
+            echo "${image} is not present on this runner"
+          fi
+
+          # Clean up dangling layers left behind by earlier builds of this PR's image
+          docker image prune --force

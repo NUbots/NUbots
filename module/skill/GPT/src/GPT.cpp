@@ -67,7 +67,8 @@ namespace module::skill {
                     {"model", "gpt-3.5-turbo"},
                     {"messages",
                      nlohmann::json::array(
-                         {{{"role", "user"}, {"content", std::string(cfg.pre_prompt + gpt_request.text)}}})},
+                         {{{"role", "user"},
+                           {"content", static_cast<std::string>(cfg.pre_prompt + gpt_request.text)}}})},
                     {"max_tokens", 100},
                     {"temperature", 0}};
                 auto chat = utility::openai::chat().create(request);

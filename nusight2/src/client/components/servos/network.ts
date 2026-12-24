@@ -65,7 +65,7 @@ export class ServosNetwork {
     // Update servo temperatures and errors
     sensors.servo.forEach((servo) => {
       robot.servoTemperatures.set(servo.id!, servo.temperature!);
-      robot.servoErrors.set(servo.id!, servo.hardwareError!);
+      robot.servoErrors.set(servo.id!, servo.error!);
     });
   };
 }

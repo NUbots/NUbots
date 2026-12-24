@@ -214,7 +214,9 @@ namespace utility::support {
                     // Erase the line, then print our label, space, and the stats
                     printf("%s%s", LINE_START, CLEAR_LINE);
                     printf("%s", status.c_str());
-                    for (int i = 0; i < w.ws_col - int(status.size()) - int(time_stats.size()); ++i) {
+                    for (int i = 0;
+                         i < w.ws_col - static_cast<int>(status.size()) - static_cast<int>(time_stats.size());
+                         ++i) {
                         printf(" ");
                     }
                     printf("%s", time_stats.c_str());
@@ -226,7 +228,7 @@ namespace utility::support {
                     double remainder = full_frac - std::floor(full_frac);
 
                     // Full elements
-                    int full = std::max(0, std::min(usable_width, int(std::floor(full_frac))));
+                    int full = std::max(0, std::min(usable_width, static_cast<int>(std::floor(full_frac))));
                     // Empty elements are the remainder except for the partial bar
                     int empty = usable_width - full - 1;
 
@@ -237,7 +239,7 @@ namespace utility::support {
                         printf("%s", bars.back());
                     }
                     if (full < usable_width) {
-                        printf("%s", bars[int(bars.size() * remainder)]);
+                        printf("%s", bars[static_cast<int>(bars.size() * remainder)]);
                     }
                     for (int i = 0; i < empty; ++i) {
                         printf("%s", bars.front());

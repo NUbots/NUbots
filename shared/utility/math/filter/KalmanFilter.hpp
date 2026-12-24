@@ -131,7 +131,7 @@ namespace utility::math::filter {
         }
 
         /// @brief Get the current state estimate
-        const StateVec& get_state() const {
+        [[nodiscard]] const StateVec& get_state() const {
             return state;
         }
 
@@ -141,7 +141,7 @@ namespace utility::math::filter {
         }
 
         /// @brief Get the current covariance
-        const StateMat& get_covariance() const {
+        [[nodiscard]] const StateMat& get_covariance() const {
             return covariance;
         }
 
