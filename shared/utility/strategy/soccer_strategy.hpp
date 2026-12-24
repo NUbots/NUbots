@@ -81,7 +81,7 @@ namespace utility::strategy {
 
         struct Candidate {
             // Opponents share id 0 so they always win a tie-break against any (non-zero) teammate id
-            unsigned int id = 0;
+            unsigned int id         = 0;
             double distance_to_ball = 0.0;
         };
 
@@ -270,7 +270,7 @@ namespace utility::strategy {
 
         struct Candidate {
             unsigned int id = 0;
-            double time = 0.0;
+            double time     = 0.0;
         };
 
         std::vector<Candidate> candidates{{self_id, time_to_ball(rTFf, rRFf, self_heading, walk_speed, turn_speed)}};

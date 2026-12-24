@@ -68,19 +68,19 @@ namespace module::input {
     struct SharedImageHeader {
         static constexpr uint32_t MAGIC   = 0x4E42494D;  // "NBIM"
         static constexpr uint32_t VERSION = 2;
-        uint32_t magic = MAGIC;
-        uint32_t version = VERSION;
+        uint32_t magic                    = MAGIC;
+        uint32_t version                  = VERSION;
         std::atomic<uint64_t> seqlock{0};
         uint32_t data_size = 0;
-        uint32_t width = 0;
-        uint32_t height = 0;
+        uint32_t width     = 0;
+        uint32_t height    = 0;
         char encoding[32]{};
         float focal_length = 0.0f;
-        float fov = 0.0f;
-        float centre_x = 0.0f;
-        float centre_y = 0.0f;
-        float k1 = 0.0f;
-        float k2 = 0.0f;
+        float fov          = 0.0f;
+        float centre_x     = 0.0f;
+        float centre_y     = 0.0f;
+        float k1           = 0.0f;
+        float k2           = 0.0f;
     };
 
     static constexpr std::size_t MAX_IMAGE_BYTES = 2 * 1024 * 1024;
