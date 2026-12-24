@@ -35,7 +35,9 @@
 
 namespace module::purpose {
 
+    /// @brief Emit to stop all tasks and leave the robot standing idle
     struct EnableIdle {};
+    /// @brief Emit to leave idle mode and restart the soccer behaviour, unless the robot is penalised
     struct DisableIdle {};
 
     class Soccer : public ::extension::behaviour::BehaviourReactor {

@@ -55,7 +55,7 @@ namespace module::purpose {
         } cfg;
 
         /// @brief When the robot started standing still and looking around to localise, unset when localised
-        std::optional<NUClear::clock::time_point> look_around_start{};
+        std::optional<NUClear::clock::time_point> look_around_start;
 
     public:
         /// @brief Called by the powerplant to build and setup the Goalie reactor.
