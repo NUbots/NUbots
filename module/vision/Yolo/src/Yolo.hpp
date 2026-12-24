@@ -46,7 +46,7 @@ namespace module::vision {
         } cfg;
 
         /// @brief ONNX Runtime session used to run the YOLO model
-        std::unique_ptr<utility::onnx::ONNXRuntime> onnx_rt{};
+        std::unique_ptr<utility::onnx::ONNXRuntime> onnx_rt;
 
         /// @brief Whether the model backend initialised successfully
         bool model_loaded = false;
