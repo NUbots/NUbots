@@ -55,7 +55,7 @@ namespace module::localisation {
 
             /// @brief Gets the size of the state vector
             /// @return The number of elements in the state
-            [[nodiscard]] constexpr static size_t getSize() {
+            [[nodiscard]] constexpr static size_t get_size() {
                 return size;
             }
 
@@ -80,7 +80,7 @@ namespace module::localisation {
 
             /// @brief Gets the state as a vector
             /// @return The elements in the order of Values
-            [[nodiscard]] Eigen::Matrix<Scalar, size, 1> getStateVec() const {
+            [[nodiscard]] Eigen::Matrix<Scalar, size, 1> get_state_vec() const {
                 Eigen::Matrix<Scalar, size, 1> state = Eigen::Matrix<Scalar, size, 1>::Zero();
                 state.template segment<2>(PX)        = rBWw;
                 state.template segment<2>(VX)        = vBw;
@@ -89,18 +89,18 @@ namespace module::localisation {
 
             /// @brief Gets the state as a diagonal matrix
             /// @return A matrix with the elements of the state on its diagonal
-            [[nodiscard]] Eigen::Matrix<Scalar, size, size> asDiagonal() const {
-                return getStateVec().asDiagonal();
+            [[nodiscard]] Eigen::Matrix<Scalar, size, size> as_diagonal() const {
+                return get_state_vec().asDiagonal();
             }
 
             /// @brief Converts the state to a vector, in the order of Values
             [[nodiscard]] operator Eigen::Matrix<Scalar, size, 1>() const {
-                return getStateVec();
+                return get_state_vec();
             }
         };
 
         /// @brief The number of elements in the state, as the UKF expects
-        static constexpr size_t size = StateVec::getSize();
+        static constexpr size_t size = StateVec::get_size();
 
         /// @brief Matrix type for the state covariance
         using StateMat = Eigen::Matrix<Scalar, size, size>;
@@ -148,10 +148,10 @@ namespace module::localisation {
         }
 
         /// @brief Process noise for a time step
-        /// @param deltaT Time step [s]
+        /// @param delta_t Time step [s]
         /// @return Process noise covariance
-        [[nodiscard]] Eigen::Matrix<Scalar, size, size> noise(const Scalar& deltaT) {
-            return process_noise.asDiagonal() * deltaT;
+        [[nodiscard]] Eigen::Matrix<Scalar, size, size> noise(const Scalar& delta_t) {
+            return process_noise.as_diagonal() * delta_t;
         }
     };
 }  // namespace module::localisation

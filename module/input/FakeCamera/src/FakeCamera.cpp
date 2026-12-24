@@ -70,7 +70,7 @@ namespace module::input {
 
                 // Traverse specified directory and locate all image/lens pairs
                 for (const auto& entry : std::filesystem::recursive_directory_iterator(config.image_folder)) {
-                    if (utility::strutil::endsWith(entry.path(), std::vector<std::string>{".jpg", ".jpeg"})) {
+                    if (utility::strutil::ends_with(entry.path(), std::vector<std::string>{".jpg", ".jpeg"})) {
                         const std::filesystem::path& image_file = entry.path();
                         std::filesystem::path lens_file         = entry.path();
 
@@ -123,7 +123,7 @@ namespace module::input {
             msg->timestamp = NUClear::clock::now();
 
             // Load image file into vector
-            msg->data = utility::file::readFile(images[image_index].first);
+            msg->data = utility::file::read_file(images[image_index].first);
 
             // Extract file dimensions from file data
             int width   = 0;

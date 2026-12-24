@@ -144,7 +144,7 @@ namespace module::localisation {
                 RobotModel<double>::StateVec initial_covariance;
                 initial_covariance.rRWw = cfg_ukf.initial_covariance.position;
                 initial_covariance.vRw  = cfg_ukf.initial_covariance.velocity;
-                Eigen::Matrix4d P0      = initial_covariance.asDiagonal();
+                Eigen::Matrix4d P0      = initial_covariance.as_diagonal();
                 if (vision_R != nullptr) {
                     P0.setZero();
                     P0.topLeftCorner<2, 2>()     = *vision_R;

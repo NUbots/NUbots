@@ -44,7 +44,7 @@ namespace module::network {
     using utility::nusight::graph;
 
     PlotJuggler::PlotJuggler(std::unique_ptr<NUClear::Environment> environment) : Reactor(std::move(environment)) {
-        start_time_ms = toMillisecondsSinceEpoch(NUClear::clock::now());
+        start_time_ms = to_milliseconds_since_epoch(NUClear::clock::now());
 
         on<Configuration>("PlotJuggler.yaml").then([this](const Configuration& cfg) {
             log_level = cfg["log_level"].as<NUClear::LogLevel>();
@@ -79,7 +79,7 @@ namespace module::network {
             nlohmann::json json;
 
             // Set the timestamp in seconds relative to the start time
-            json["timestamp"] = (toMillisecondsSinceEpoch(datapoint.timestamp) - start_time_ms) * 1e-3;
+            json["timestamp"] = (to_milliseconds_since_epoch(datapoint.timestamp) - start_time_ms) * 1e-3;
 
             // If there's only one value in the DataPoint, label it with the DataPoint's label without any nesting
             if (datapoint.value.size() == 1) {
@@ -116,7 +116,7 @@ namespace module::network {
 
         // Sends debug waves for testing the PlotJuggler connection
         debug_waves_reaction = on<Every<16, std::chrono::milliseconds>>().then([this] {
-            long timestamp_ms        = toMillisecondsSinceEpoch(NUClear::clock::now()) - start_time_ms;
+            long timestamp_ms        = to_milliseconds_since_epoch(NUClear::clock::now()) - start_time_ms;
             double timestamp_seconds = timestamp_ms * 1e-3;
 
             emit(graph("Debug/Waves/sin", std::sin(timestamp_seconds)));

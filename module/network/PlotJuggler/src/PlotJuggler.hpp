@@ -59,7 +59,7 @@ namespace module::network {
         ReactionHandle debug_waves_reaction;
 
         /// @brief Convert the given timepoint to a count of milliseconds since Epoch
-        static inline long toMillisecondsSinceEpoch(NUClear::clock::time_point timepoint) {
+        static inline long to_milliseconds_since_epoch(NUClear::clock::time_point timepoint) {
             return std::chrono::time_point_cast<std::chrono::milliseconds>(timepoint).time_since_epoch().count();
         }
     };
