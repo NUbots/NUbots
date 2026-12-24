@@ -36,9 +36,12 @@
 
 namespace module::input {
 
+    /// @brief Decompresses compressed images such as JPEGs into raw images, using a pool of decompressors for each camera
     class ImageDecompressor : public NUClear::Reactor {
     private:
+        /// @brief The decompressors for one camera, and the image shape they were made for
         struct DecompressorContext {
+            /// @brief One decompressor and the mutex that stops two threads using it at once
             struct Decompressor {
                 /// @brief Mutex controlling access to this decompressor instance
                 std::unique_ptr<std::mutex> mutex;
@@ -47,22 +50,26 @@ namespace module::input {
             };
 
             /// @brief A list of decompressors that can be used
-            std::vector<Decompressor> decompressors{};
+            std::vector<Decompressor> decompressors;
 
             /// @brief The format so that if these change we can regenerate the decompressors
             uint32_t width{};
+            /// @brief Height of the images in pixels
             uint32_t height{};
+            /// @brief FOURCC code of the compressed images
             uint32_t format{};
         };
 
+        /// @brief Stores configuration values
         struct {
             /// @brief The decompressor factories that will be used to create a decompression context
-            std::vector<std::pair<std::shared_ptr<decompressor::DecompressorFactory>, int>> factories{};
-        } cfg{};
+            std::vector<std::pair<std::shared_ptr<decompressor::DecompressorFactory>, int>> factories;
+        } cfg;
 
         /// @brief The decompressors that are available for use
-        std::mutex decompressor_mutex{};
-        std::map<uint32_t, std::shared_ptr<DecompressorContext>> decompressors{};
+        std::mutex decompressor_mutex;
+        /// @brief The decompressor contexts, keyed by camera ID
+        std::map<uint32_t, std::shared_ptr<DecompressorContext>> decompressors;
 
         /// @brief Number of images that have been decompressed since this was last reset
         int decompressed = 0;

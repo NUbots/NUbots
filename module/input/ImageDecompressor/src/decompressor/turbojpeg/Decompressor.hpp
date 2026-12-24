@@ -32,17 +32,25 @@
 
 namespace module::input::decompressor::turbojpeg {
 
+    /// @brief Decompresses JPEG images with TurboJPEG, including JPEG-compressed Bayer mosaic images
     class Decompressor : public decompressor::Decompressor {
     public:
+        /// @brief Creates a decompressor for images with the given dimensions and format
+        /// @param width Width of the images in pixels
+        /// @param height Height of the images in pixels
+        /// @param format FOURCC code of the compressed images
         Decompressor(const uint32_t& width, const uint32_t& height, const uint32_t& format);
+        /// @brief Decompresses a JPEG image
+        /// @param data The JPEG image data
+        /// @return The decompressed image data and its FOURCC code
         std::pair<std::vector<uint8_t>, int> decompress(const std::vector<uint8_t>& data) override;
 
     private:
-        /// Either a mosaic permutation table if this is a mosaic pattern, or an empty list
+        /// @brief Either a mosaic permutation table if this is a mosaic pattern, or an empty list
         utility::vision::Mosaic mosaic;
 
-        /// The fourcc code we output
-        uint32_t output_fourcc;
+        /// @brief The fourcc code we output
+        uint32_t output_fourcc{};
     };
 
 }  // namespace module::input::decompressor::turbojpeg
