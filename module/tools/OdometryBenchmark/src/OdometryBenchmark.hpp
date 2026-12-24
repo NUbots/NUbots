@@ -42,7 +42,7 @@ namespace module::tools {
             /// @brief Playback mode
             message::nbs::player::PlaybackMode mode;
             /// @brief Messages to play
-            std::vector<std::string> messages{};
+            std::vector<std::string> messages;
         } config;
 
         /// @brief The initialised ground truth Hfw
@@ -57,18 +57,18 @@ namespace module::tools {
         /// @brief The total error in the odometry rotation
         double total_odometry_rotation_error = 0.0;
 
-        /**
-         * @defgroup ErrorAccumulations
-         * @brief Error accumulations for each individual DoF
-         */
-        ///@{
+        /// @brief Sum of squared odometry errors in x [m^2]
         double total_error_x     = 0.0;
+        /// @brief Sum of squared odometry errors in y [m^2]
         double total_error_y     = 0.0;
+        /// @brief Sum of squared odometry errors in z [m^2]
         double total_error_z     = 0.0;
+        /// @brief Sum of squared odometry errors in roll [rad^2]
         double total_error_roll  = 0.0;
+        /// @brief Sum of squared odometry errors in pitch [rad^2]
         double total_error_pitch = 0.0;
+        /// @brief Sum of squared odometry errors in yaw [rad^2]
         double total_error_yaw   = 0.0;
-        ///@}
 
         /// @brief Count of the number of messages
         size_t count = 0;
