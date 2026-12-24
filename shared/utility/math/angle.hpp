@@ -113,10 +113,10 @@ namespace utility::math::angle {
 
     /**
      * @brief Calculates the signed angle with the smallest absolute value such
-     * that: normalise_angle(b + signedDifference(a, b)) == normalise_angle(a).
+     * that: normalise_angle(b + signed_difference(a, b)) == normalise_angle(a).
      * Method: http://stackoverflow.com/a/7869457
      */
-    inline double signedDifference(const double a, const double b) {
+    inline double signed_difference(const double a, const double b) {
 
         auto x = a - b;
 
@@ -129,13 +129,13 @@ namespace utility::math::angle {
 
     /**
      * @brief Compute the oriented distance between the two given angle
-     * in the range -PI/2:PI/2 radian from angleSrc to angleDst
-     * (Better than doing angleDst-angleSrc)
+     * in the range -PI/2:PI/2 radian from angle_src to angle_dst
+     * (Better than doing angle_dst-angle_src)
      */
     template <typename Scalar>
-    inline double angleDistance(const Scalar& angleSrc, const Scalar& angleDst) {
-        const Scalar source = normalise_angle(angleSrc);
-        const Scalar dest   = normalise_angle(angleDst);
+    inline double angle_distance(const Scalar& angle_src, const Scalar& angle_dst) {
+        const Scalar source = normalise_angle(angle_src);
+        const Scalar dest   = normalise_angle(angle_dst);
 
         const Scalar max = source > dest ? source : dest;
         const Scalar min = source > dest ? dest : source;
@@ -148,19 +148,19 @@ namespace utility::math::angle {
     }
 
     /// @brief Gets the bearing of a 2D vector from the x-axis
-    /// @param dirVec The vector
+    /// @param dir_vec The vector
     /// @return The bearing [rad]
-    inline double vector_to_bearing(const Eigen::Vector2d& dirVec) {
-        return std::atan2(dirVec.y(), dirVec.x());
+    inline double vector_to_bearing(const Eigen::Vector2d& dir_vec) {
+        return std::atan2(dir_vec.y(), dir_vec.x());
     }
 
     /*! @brief Solves for x in $a \sin(x) + b \cos(x) = c ; x \in [0,\pi]$
      */
-    inline float solveLinearTrigEquation(float a, float b, float c) {
+    inline float solve_linear_trig_equation(float a, float b, float c) {
         float norm = std::sqrt(a * a + b * b);
         if (norm == 0) {
             throw std::domain_error(
-                "utility::math::angle::solveLinearTrigEquation - std::sqrt(a*a+b*b) == 0 => Any value for x is "
+                "utility::math::angle::solve_linear_trig_equation - std::sqrt(a*a+b*b) == 0 => Any value for x is "
                 "a "
                 "solution");
         }
@@ -171,7 +171,7 @@ namespace utility::math::angle {
         float c_ = c / norm;
 
         if (std::fabs(c_) > 1) {
-            throw std::domain_error("utility::math::angle::solveLinearTrigEquation - no solution |c_|>1");
+            throw std::domain_error("utility::math::angle::solve_linear_trig_equation - no solution |c_|>1");
         }
 
         // Find alpha such that $\sin(\alpha) = a\_$ and $\cos(\alpha) = b\_$, which is possible because $a\_^2

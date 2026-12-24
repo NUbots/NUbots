@@ -102,13 +102,13 @@ namespace utility::platform {
     }
 
     /// @brief Gets a servo's raw readings from the sensors message
-    /// @param servoId The servo
+    /// @param servo_id The servo
     /// @param sensors The sensors message
     /// @return The servo's readings
     /// @throws std::runtime_error if the ID is not a known servo
-    inline const RawSensors::Servo& get_raw_servo(ServoID servoId, const RawSensors& sensors) {
+    inline const RawSensors::Servo& get_raw_servo(ServoID servo_id, const RawSensors& sensors) {
 
-        switch (servoId.value) {
+        switch (servo_id.value) {
             case ServoID::R_SHOULDER_PITCH: return sensors.servo.r_shoulder_pitch;
             case ServoID::L_SHOULDER_PITCH: return sensors.servo.l_shoulder_pitch;
             case ServoID::R_SHOULDER_ROLL: return sensors.servo.r_shoulder_roll;
@@ -137,13 +137,13 @@ namespace utility::platform {
     }
 
     /// @brief Gets a servo's raw readings from the sensors message, for writing
-    /// @param servoId The servo
+    /// @param servo_id The servo
     /// @param sensors The sensors message
     /// @return The servo's readings
     /// @throws std::runtime_error if the ID is not a known servo
-    inline RawSensors::Servo& get_raw_servo(ServoID servoId, RawSensors& sensors) {
+    inline RawSensors::Servo& get_raw_servo(ServoID servo_id, RawSensors& sensors) {
 
-        switch (servoId.value) {
+        switch (servo_id.value) {
             case ServoID::R_SHOULDER_PITCH: return sensors.servo.r_shoulder_pitch;
             case ServoID::L_SHOULDER_PITCH: return sensors.servo.l_shoulder_pitch;
             case ServoID::R_SHOULDER_ROLL: return sensors.servo.r_shoulder_roll;

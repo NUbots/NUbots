@@ -50,7 +50,7 @@ TEST_CASE("Test the UKF", "[utility][math][filter][UKF]") {
     const Eigen::Vector2d initial_state = config["parameters"]["initial"]["state"].as<Expression>();
     const Eigen::Matrix2d initial_covariance =
         Eigen::Vector2d(config["parameters"]["initial"]["covariance"].as<Expression>()).asDiagonal();
-    const double deltaT = config["parameters"]["delta_t"].as<Expression>();
+    const double delta_t = config["parameters"]["delta_t"].as<Expression>();
 
     // Resolve the Expression list types into actual types
     const std::vector<Eigen::Vector2d> true_state = resolve_expression<Eigen::Vector2d>(config["true_state"]);
@@ -62,7 +62,7 @@ TEST_CASE("Test the UKF", "[utility][math][filter][UKF]") {
     utility::math::filter::UKF<double, shared::tests::VanDerPolModel> model_filter;
 
     INFO("Configuring the UKF with");
-    INFO("    Time step.........: " << deltaT);
+    INFO("    Time step.........: " << delta_t);
     INFO("    Process Noise.....: " << process_noise.transpose());
     INFO("    Initial State.....: " << initial_state.transpose());
     INFO("    Initial Covariance: \n" << initial_covariance);
@@ -78,7 +78,7 @@ TEST_CASE("Test the UKF", "[utility][math][filter][UKF]") {
     actual_state.reserve(true_state.size());
     for (const auto& measurement : measurements) {
         model_filter.measure(measurement, measurement_noise);
-        model_filter.time(deltaT);
+        model_filter.time(delta_t);
         innovations.push_back(measurement.x() - model_filter.get_state().x());
         actual_state.emplace_back(model_filter.get_state(), model_filter.get_covariance());
     }
@@ -133,7 +133,7 @@ TEST_CASE("Test the ParticleFilter", "[utility][math][filter][ParticleFilter]") 
     const Eigen::Vector2d initial_state = config["parameters"]["initial"]["state"].as<Expression>();
     const Eigen::Matrix2d initial_covariance =
         Eigen::Vector2d(config["parameters"]["initial"]["covariance"].as<Expression>()).asDiagonal();
-    const double deltaT           = config["parameters"]["delta_t"].as<Expression>();
+    const double delta_t           = config["parameters"]["delta_t"].as<Expression>();
     const int number_of_particles = config["parameters"]["num_particles"].as<Expression>();
 
     // Resolve the Expression list types into actual types
@@ -146,7 +146,7 @@ TEST_CASE("Test the ParticleFilter", "[utility][math][filter][ParticleFilter]") 
     utility::math::filter::ParticleFilter<double, shared::tests::VanDerPolModel> model_filter;
 
     INFO("Configuring the ParticleFilter with");
-    INFO("    Time step..........: " << deltaT);
+    INFO("    Time step..........: " << delta_t);
     INFO("    Number of Particles: " << number_of_particles);
     INFO("    Process Noise......: " << process_noise.transpose());
     INFO("    Initial State......: " << initial_state.transpose());
@@ -164,7 +164,7 @@ TEST_CASE("Test the ParticleFilter", "[utility][math][filter][ParticleFilter]") 
     actual_state.reserve(true_state.size());
     for (const auto& measurement : measurements) {
         model_filter.measure(measurement, measurement_noise);
-        model_filter.time(deltaT);
+        model_filter.time(delta_t);
         innovations.push_back(measurement.x() - model_filter.get_state().x());
         actual_state.emplace_back(model_filter.get_state(), model_filter.get_covariance());
     }

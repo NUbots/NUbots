@@ -64,18 +64,18 @@ namespace shared::tests {
 
         /// @brief Advances the state using an Euler step of the Van der Pol equations
         /// @param state The current state
-        /// @param deltaT The time step
+        /// @param delta_t The time step
         /// @return The new state
-        StateVec time(const StateVec& state, const Scalar& deltaT) {
+        StateVec time(const StateVec& state, const Scalar& delta_t) {
             StateVec new_state(state[X2], (static_cast<Scalar>(1) - state[X1] * state[X1]) * state[X2] - state[X1]);
-            return state + new_state * deltaT;
+            return state + new_state * delta_t;
         }
 
         /// @brief Gets the process noise for a time step
-        /// @param deltaT The time step
+        /// @param delta_t The time step
         /// @return The process noise covariance
-        StateMat noise(const Scalar& deltaT) {
-            return process_noise.asDiagonal() * deltaT;
+        StateMat noise(const Scalar& delta_t) {
+            return process_noise.asDiagonal() * delta_t;
         }
 
         /// @brief Gets the difference between two measurements
@@ -104,7 +104,7 @@ namespace shared::tests {
 
         /// @brief Gets the number of rogue particles
         /// @return The number of rogue particles
-        [[nodiscard]] int getRogueCount() const {
+        [[nodiscard]] int get_rogue_count() const {
             return n_rogues;
         }
         /// @brief Gets the range that rogue particles are reset within
@@ -115,7 +115,7 @@ namespace shared::tests {
 
         /// @brief Gets the number of particles
         /// @return The number of particles
-        [[nodiscard]] int getParticleCount() const {
+        [[nodiscard]] int get_particle_count() const {
             return n_particles;
         }
     };

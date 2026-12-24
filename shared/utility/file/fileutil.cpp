@@ -42,7 +42,7 @@ extern "C" {
 #include "utility/strutil/strutil.hpp"
 
 namespace utility::file {
-    std::string loadFromFile(const std::string& path) {
+    std::string load_from_file(const std::string& path) {
         std::ifstream data(path, std::ios::in);
 
         // There are a lot of nice ways to read a file into a string but this is one of the quickest.
@@ -53,7 +53,7 @@ namespace utility::file {
         return stream.str();
     }
 
-    std::vector<uint8_t> readFile(const std::string& path) {
+    std::vector<uint8_t> read_file(const std::string& path) {
         std::ifstream data(path, std::ios::binary);
 
         // Stop eating new lines in binary mode
@@ -81,7 +81,7 @@ namespace utility::file {
         return (stat(path.c_str(), &buffer) == 0);
     }
 
-    std::chrono::system_clock::time_point getModificationTime(const std::string& path) {
+    std::chrono::system_clock::time_point get_modification_time(const std::string& path) {
         int status = 0;
         struct stat st_buf {};
 
@@ -95,7 +95,7 @@ namespace utility::file {
     }
 
     // Test if a passed path is a directory
-    bool isDir(const std::string& path) {
+    bool is_dir(const std::string& path) {
 
         int status = 0;
         struct stat st_buf {};
@@ -110,7 +110,7 @@ namespace utility::file {
         return S_ISDIR(st_buf.st_mode);
     }
 
-    void makeDir(const std::string& path) {
+    void make_dir(const std::string& path) {
         int status = 0;
         status     = mkdir(path.c_str(), S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
 
@@ -120,7 +120,7 @@ namespace utility::file {
     }
 
     // List the contents of a directory
-    std::vector<std::string> listDir(const std::string& path) {
+    std::vector<std::string> list_dir(const std::string& path) {
 
         auto* dir = opendir(path.c_str());
         std::vector<std::string> result;
@@ -151,28 +151,28 @@ namespace utility::file {
         return result;
     }
 
-    std::pair<std::string, std::string> pathSplit(const std::string& input) {
+    std::pair<std::string, std::string> path_split(const std::string& input) {
 
-        size_t lastSlash = input.rfind('/');
+        size_t last_slash = input.rfind('/');
 
         // There was no slash
-        if (lastSlash == std::string::npos) {
+        if (last_slash == std::string::npos) {
             return {".", input};
         }
         // The slash was the last character
-        if (lastSlash + 1 == input.size()) {
+        if (last_slash + 1 == input.size()) {
             // If all we had was a slash
             if (input.size() == 1) {
                 return {"/", "/"};
             }
             // Otherwise remove the slash and call recursivly
-            return pathSplit(input.substr(0, input.size() - 1));
+            return path_split(input.substr(0, input.size() - 1));
         }
         // Else, the slash was not the last character
-        return {input.substr(0, lastSlash), input.substr(lastSlash + 1, input.size())};
+        return {input.substr(0, last_slash), input.substr(last_slash + 1, input.size())};
     }
 
-    std::vector<std::string> listFiles(const std::string& directory, bool recursive) {
+    std::vector<std::string> list_files(const std::string& directory, bool recursive) {
         // create a vector to store the files
         std::vector<std::string> files;
         // create a vector to store the directories
@@ -186,11 +186,11 @@ namespace utility::file {
             // immediately remove the directory that was found
             directories.pop();
             // loop through every file within the directory
-            for (auto&& file : listDir(directory)) {
+            for (auto&& file : list_dir(directory)) {
                 // specify the correct path within the directory
                 auto path = directory + "/" + file;
                 // check if the given path is a directory
-                if (isDir(path)) {
+                if (is_dir(path)) {
                     // check if the function is recursive
                     if (recursive) {
                         // append the path to the directories vector
@@ -207,7 +207,7 @@ namespace utility::file {
         return files;
     }
 
-    bool makeDirectory(const std::string& directory, bool parent) {
+    bool make_directory(const std::string& directory, bool parent) {
         std::vector<std::string> elements;
 
         // Get elements of the path to create.
@@ -240,7 +240,7 @@ namespace utility::file {
                     return false;
                 }
             }
-            else if (!isDir(path)) {
+            else if (!is_dir(path)) {
                 // THROW EXCEPTION!!!!
                 // OK
                 throw std::runtime_error("Cannot create a directory " + path + " is an ordinary file");

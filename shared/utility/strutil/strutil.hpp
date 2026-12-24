@@ -46,7 +46,7 @@ namespace utility::strutil {
     /// @param str The string to check
     /// @param ending The ending to look for
     /// @return True if str ends with ending
-    inline bool endsWith(const std::string& str, const std::string& ending) {
+    inline bool ends_with(const std::string& str, const std::string& ending) {
 
         if (str.length() >= ending.length()) {
             return (0 == str.compare(str.length() - ending.length(), ending.length(), ending));
@@ -57,10 +57,10 @@ namespace utility::strutil {
     /// @param str The string to check
     /// @param endings The endings to look for
     /// @return True if str ends with any of them
-    inline bool endsWith(const std::string& str, const std::vector<std::string>& endings) {
+    inline bool ends_with(const std::string& str, const std::vector<std::string>& endings) {
 
         for (const auto& ending : endings) {
-            if (endsWith(str, ending)) {
+            if (ends_with(str, ending)) {
                 return true;
             }
         }
@@ -71,7 +71,7 @@ namespace utility::strutil {
     /// @param str The string to check
     /// @param start The start to look for
     /// @return True if str starts with start
-    inline bool startsWith(const std::string& str, const std::string& start) {
+    inline bool starts_with(const std::string& str, const std::string& start) {
 
         if (str.length() >= start.length()) {
             return (0 == str.compare(0, start.length(), start));
@@ -82,10 +82,10 @@ namespace utility::strutil {
     /// @param str The string to check
     /// @param starts The starts to look for
     /// @return True if str starts with any of them
-    inline bool startsWith(const std::string& str, const std::vector<std::string>& starts) {
+    inline bool starts_with(const std::string& str, const std::vector<std::string>& starts) {
 
         for (const auto& start : starts) {
-            if (startsWith(str, start)) {
+            if (starts_with(str, start)) {
                 return true;
             }
         }
@@ -95,7 +95,7 @@ namespace utility::strutil {
     /// @brief Removes any of the given characters from the start of a string
     /// @param str The string to trim
     /// @param tokens The characters to remove
-    inline void trimLeft(std::string& str, const std::string& tokens) {
+    inline void trim_left(std::string& str, const std::string& tokens) {
         str.erase(0, str.find_first_not_of(tokens));  // remove tokens from the beginning of the string.
     }
 
@@ -123,20 +123,10 @@ namespace utility::strutil {
         return elements;
     }
 
-    /// @brief Removes all of the given characters from a string
-    /// @param str The string to change
-    /// @param tokens The characters to remove
-    inline void removeAll(std::string& str, const std::string& tokens) {
-        str.erase(std::remove_if(str.begin(),
-                                 str.end(),
-                                 [&tokens](const char& c) { return tokens.find(c) != std::string::npos; }),
-                  str.end());  // remove all tokens from the string.
-    }
-
     /// @brief Converts a string to upper case
     /// @param input The string to convert
     /// @return The upper case string
-    inline std::string toUpper(const std::string& input) {
+    inline std::string to_upper(const std::string& input) {
         std::string output = input;
 
         std::transform(output.begin(), output.end(), output.begin(), ::toupper);

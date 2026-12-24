@@ -86,7 +86,7 @@ namespace utility::math::quaternion {
     template <typename Iterator,
               typename QType  = std::remove_cv_t<std::remove_reference_t<decltype(*std::declval<Iterator>())>>,
               typename Scalar = typename QType::Scalar>
-    inline QType meanRotation(const Iterator& begin, const Iterator& end) {
+    inline QType mean_rotation(const Iterator& begin, const Iterator& end) {
         if (std::distance(begin, end) == 0) {
             return QType::Identity();
         }

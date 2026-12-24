@@ -44,33 +44,33 @@ namespace utility::nusight {
         using utility::type_traits::is_iterable;
 
         /// @brief Ends the recursion that adds values to a graph data point
-        /// @param dataPoint The data point being built
-        inline void buildGraph(DataPoint& /*dataPoint*/) {}
+        /// @param data_point The data point being built
+        inline void build_graph(DataPoint& /*data_point*/) {}
 
         /// @brief Adds a single value, then the remaining values, to a graph data point
-        /// @param dataPoint The data point being built
+        /// @param data_point The data point being built
         /// @param first The value to add
         /// @param remainder The remaining values
         template <typename First, typename... Remainder>
-        typename std::enable_if<!is_iterable<First>::value>::type buildGraph(DataPoint& dataPoint,
+        typename std::enable_if<!is_iterable<First>::value>::type build_graph(DataPoint& data_point,
                                                                              First first,
                                                                              Remainder... remainder) {
-            dataPoint.value.push_back(first);
-            buildGraph(dataPoint, remainder...);
+            data_point.value.push_back(first);
+            build_graph(data_point, remainder...);
         }
 
         /// @brief Adds every element of an iterable value, then the remaining values, to a graph data point
-        /// @param dataPoint The data point being built
+        /// @param data_point The data point being built
         /// @param first The values to add
         /// @param remainder The remaining values
         template <typename First, typename... Remainder>
-        typename std::enable_if<is_iterable<First>::value>::type buildGraph(DataPoint& dataPoint,
+        typename std::enable_if<is_iterable<First>::value>::type build_graph(DataPoint& data_point,
                                                                             First first,
                                                                             Remainder... remainder) {
             for (const auto& value : first) {
-                dataPoint.value.push_back(value);
+                data_point.value.push_back(value);
             }
-            buildGraph(dataPoint, remainder...);
+            build_graph(data_point, remainder...);
         }
     }  // namespace helpers
 
@@ -80,10 +80,10 @@ namespace utility::nusight {
     /// @return The data point
     template <typename... Values>
     inline std::unique_ptr<message::eye::DataPoint> graph(std::string label, Values... values) {
-        auto dataPoint   = std::make_unique<DataPoint>();
-        dataPoint->label = std::move(label);
-        helpers::buildGraph(*dataPoint, values...);
-        return dataPoint;
+        auto data_point   = std::make_unique<DataPoint>();
+        data_point->label = std::move(label);
+        helpers::build_graph(*data_point, values...);
+        return data_point;
     }
 
 }  // namespace utility::nusight

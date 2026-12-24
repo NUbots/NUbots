@@ -345,13 +345,13 @@ namespace utility::vision {
     /// @brief Saves an image as a PPM or PGM file
     /// @param file The file to write
     /// @param image The image to save
-    void saveImage(const std::string& file, const message::input::Image& image);
+    void save_image(const std::string& file, const message::input::Image& image);
 
     /// @brief Loads a PPM or PGM image
     /// @param file The file to read
     /// @param image Set to the loaded image
     template <typename T>
-    inline void loadImage(const std::string& file, T& image) {
+    inline void load_image(const std::string& file, T& image) {
         std::ifstream ifs(file, std::ios::in | std::ios::binary);
         std::string magic_number;
         std::string width;
@@ -403,7 +403,7 @@ namespace utility::vision {
     /// @param height The image height in pixels
     /// @param data The image data
     /// @return A view of the patch
-    auto getSubImage(uint x, uint y, uint width, uint height, const std::vector<uint8_t>& data);
+    auto get_sub_image(uint x, uint y, uint width, uint height, const std::vector<uint8_t>& data);
     /// @brief Convolves a 5x5 patch with a demosaicking kernel
     /// @param patch The image patch
     /// @param kernel The kernel
@@ -416,7 +416,7 @@ namespace utility::vision {
     /// @param patch The image patch
     /// @param type Which colour the centre pixel is
     /// @return The RGB pixel
-    Pixel getBayerPixel(const Eigen::Matrix<uint8_t, 5, 5>& patch, const BayerPixelType& type);
+    Pixel get_bayer_pixel(const Eigen::Matrix<uint8_t, 5, 5>& patch, const BayerPixelType& type);
     /// @brief Gets a pixel from an 8-bit greyscale image
     /// @param x The pixel column
     /// @param y The pixel row
@@ -424,7 +424,7 @@ namespace utility::vision {
     /// @param height The image height in pixels
     /// @param data The image data
     /// @return The pixel, with the grey value in the last component
-    Pixel getGrey8Pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
+    Pixel get_grey8_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
     /// @brief Gets a pixel from a GRBG Bayer image
     /// @param x The pixel column
     /// @param y The pixel row
@@ -432,7 +432,7 @@ namespace utility::vision {
     /// @param height The image height in pixels
     /// @param data The image data
     /// @return The pixel, as RGB
-    Pixel getGRBGPixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
+    Pixel get_grbg_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
     /// @brief Gets a pixel from an RGGB Bayer image
     /// @param x The pixel column
     /// @param y The pixel row
@@ -440,7 +440,7 @@ namespace utility::vision {
     /// @param height The image height in pixels
     /// @param data The image data
     /// @return The pixel, as RGB
-    Pixel getRGGBPixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
+    Pixel get_rggb_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
     /// @brief Gets a pixel from a GBRG Bayer image
     /// @param x The pixel column
     /// @param y The pixel row
@@ -448,7 +448,7 @@ namespace utility::vision {
     /// @param height The image height in pixels
     /// @param data The image data
     /// @return The pixel, as RGB
-    Pixel getGBRGPixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
+    Pixel get_gbrg_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
     /// @brief Gets a pixel from a BGGR Bayer image
     /// @param x The pixel column
     /// @param y The pixel row
@@ -456,7 +456,7 @@ namespace utility::vision {
     /// @param height The image height in pixels
     /// @param data The image data
     /// @return The pixel, as RGB
-    Pixel getBGGRPixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
+    Pixel get_bggr_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
     /// @brief Gets a pixel from a 16-bit greyscale image
     /// @param x The pixel column
     /// @param y The pixel row
@@ -464,7 +464,7 @@ namespace utility::vision {
     /// @param height The image height in pixels
     /// @param data The image data
     /// @return The pixel, with the high byte in the second component and the low byte in the third
-    Pixel getGrey16Pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
+    Pixel get_grey16_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
     /// @brief Gets a pixel from an RGB image
     /// @param x The pixel column
     /// @param y The pixel row
@@ -472,7 +472,7 @@ namespace utility::vision {
     /// @param height The image height in pixels
     /// @param data The image data
     /// @return The pixel, as RGB
-    Pixel getRGB3Pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
+    Pixel get_rgb3_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
     /// @brief Gets a pixel from a packed YUV image
     /// @param x The pixel column
     /// @param y The pixel row
@@ -480,7 +480,7 @@ namespace utility::vision {
     /// @param height The image height in pixels
     /// @param data The image data
     /// @return The pixel, as YUV
-    Pixel getYUV24Pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
+    Pixel get_yuv24_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
     /// @brief Gets a pixel from a YUYV image
     /// @param x The pixel column
     /// @param y The pixel row
@@ -488,7 +488,7 @@ namespace utility::vision {
     /// @param height The image height in pixels
     /// @param data The image data
     /// @return The pixel, as YUV
-    Pixel getYUYVPixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
+    Pixel get_yuyv_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
     /// @brief Gets a pixel from a UYVY image
     /// @param x The pixel column
     /// @param y The pixel row
@@ -496,7 +496,7 @@ namespace utility::vision {
     /// @param height The image height in pixels
     /// @param data The image data
     /// @return The pixel, as YUV
-    Pixel getUYVYPixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
+    Pixel get_uyvy_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
     /// @brief Gets a pixel from a YUV 4:2:0 image
     /// @param x The pixel column
     /// @param y The pixel row
@@ -504,7 +504,7 @@ namespace utility::vision {
     /// @param height The image height in pixels
     /// @param data The image data
     /// @return The pixel, as YUV
-    Pixel getYUV12Pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
+    Pixel get_yuv12_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data);
     /// @brief Gets a pixel from an image of any supported format
     /// @param x The pixel column
     /// @param y The pixel row
@@ -513,7 +513,7 @@ namespace utility::vision {
     /// @param data The image data
     /// @param fourcc The image format
     /// @return The pixel, in the image's own colour space
-    Pixel getPixel(uint x, uint y, uint width, uint height, const std::vector<uint8_t>& data, const FOURCC& fourcc);
+    Pixel get_pixel(uint x, uint y, uint width, uint height, const std::vector<uint8_t>& data, const FOURCC& fourcc);
 
 
 }  // namespace utility::vision

@@ -61,14 +61,14 @@ namespace extension::behaviour {
          *
          * @param lock1 The first lock.
          * @param lock2 The second lock.
-         * @param lockN The remaining locks.
+         * @param lock_n The remaining locks.
          */
         template <typename Lock1, typename Lock2, typename... LockN>
-        Lock(Lock1&& lock1, Lock2&& lock2, LockN&&... lockN) {
+        Lock(Lock1&& lock1, Lock2&& lock2, LockN&&... lock_n) {
             std::array<std::function<void()>, 2 + sizeof...(LockN)> on_destroy_functions = {
                 std::exchange(lock1.on_destroy, nullptr),
                 std::exchange(lock2.on_destroy, nullptr),
-                std::exchange(lockN.on_destroy, nullptr)...,
+                std::exchange(lock_n.on_destroy, nullptr)...,
             };
 
             on_destroy = [on_destroy_functions = std::move(on_destroy_functions)]() {

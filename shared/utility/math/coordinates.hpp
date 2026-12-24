@@ -42,15 +42,15 @@
 namespace utility::math::coordinates {
 
     /// @brief Converts spherical coordinates (distance, theta, phi) to Cartesian, where theta is the azimuth and phi the elevation
-    /// @param sphericalCoordinates The spherical coordinates
+    /// @param spherical_coordinates The spherical coordinates
     /// @return The Cartesian coordinates
     template <typename T, typename U = typename T::Scalar>
-    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> sphericalToCartesian(const Eigen::MatrixBase<T>& sphericalCoordinates) {
-        double distance  = sphericalCoordinates.x();
-        double cos_theta = std::cos(sphericalCoordinates.y());
-        double sin_theta = std::sin(sphericalCoordinates.y());
-        double cos_phi   = std::cos(sphericalCoordinates.z());
-        double sin_phi   = std::sin(sphericalCoordinates.z());
+    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> spherical_to_cartesian(const Eigen::MatrixBase<T>& spherical_coordinates) {
+        double distance  = spherical_coordinates.x();
+        double cos_theta = std::cos(spherical_coordinates.y());
+        double sin_theta = std::sin(spherical_coordinates.y());
+        double cos_phi   = std::cos(spherical_coordinates.z());
+        double sin_phi   = std::sin(spherical_coordinates.z());
         Eigen::Matrix<U, 3, 1> result;
 
         result.x() = distance * cos_theta * cos_phi;
@@ -61,13 +61,13 @@ namespace utility::math::coordinates {
     }
 
     /// @brief Converts Cartesian coordinates to spherical (distance, theta, phi), where theta is the azimuth and phi the elevation
-    /// @param cartesianCoordinates The Cartesian coordinates
+    /// @param cartesian_coordinates The Cartesian coordinates
     /// @return The spherical coordinates
     template <typename T, typename U = typename T::Scalar>
-    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> cartesianToSpherical(const Eigen::MatrixBase<T>& cartesianCoordinates) {
-        const U x = cartesianCoordinates.x();
-        const U y = cartesianCoordinates.y();
-        const U z = cartesianCoordinates.z();
+    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> cartesian_to_spherical(const Eigen::MatrixBase<T>& cartesian_coordinates) {
+        const U x = cartesian_coordinates.x();
+        const U y = cartesian_coordinates.y();
+        const U z = cartesian_coordinates.z();
         Eigen::Matrix<U, 3, 1> result;
 
         result.x() = std::sqrt(x * x + y * y + z * z);                                                     // r
@@ -78,27 +78,27 @@ namespace utility::math::coordinates {
     }
 
     /// @brief Converts Cartesian coordinates to reciprocal spherical (1/distance, theta, phi)
-    /// @param cartesianCoordinates The Cartesian coordinates
+    /// @param cartesian_coordinates The Cartesian coordinates
     /// @return The reciprocal spherical coordinates
     template <typename T, typename U = typename T::Scalar>
-    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> cartesianToReciprocalSpherical(
-        const Eigen::MatrixBase<T>& cartesianCoordinates) {
-        const Eigen::Matrix<U, 3, 1> sphericalCoordinates = cartesianToSpherical(cartesianCoordinates);
-        return {U(1) / sphericalCoordinates.x(), sphericalCoordinates.y(), sphericalCoordinates.z()};
+    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> cartesian_to_reciprocal_spherical(
+        const Eigen::MatrixBase<T>& cartesian_coordinates) {
+        const Eigen::Matrix<U, 3, 1> spherical_coordinates = cartesian_to_spherical(cartesian_coordinates);
+        return {U(1) / spherical_coordinates.x(), spherical_coordinates.y(), spherical_coordinates.z()};
     }
 
     /// @brief Converts reciprocal spherical coordinates (1/distance, theta, phi) to Cartesian
-    /// @param reciprocalSphericalCoordinates The reciprocal spherical coordinates
+    /// @param reciprocal_spherical_coordinates The reciprocal spherical coordinates
     /// @return The Cartesian coordinates
     template <typename T, typename U = typename T::Scalar>
-    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> reciprocalSphericalToCartesian(
-        const Eigen::MatrixBase<T>& reciprocalSphericalCoordinates) {
-        Eigen::Matrix<U, 3, 1> sphericalCoordinates;
-        sphericalCoordinates.x()                          = U(1) / reciprocalSphericalCoordinates.x();
-        sphericalCoordinates.y()                          = reciprocalSphericalCoordinates.y();
-        sphericalCoordinates.z()                          = reciprocalSphericalCoordinates.z();
-        const Eigen::Matrix<U, 3, 1> cartesianCoordinates = sphericalToCartesian(sphericalCoordinates);
-        return cartesianCoordinates;
+    [[nodiscard]] inline Eigen::Matrix<U, 3, 1> reciprocal_spherical_to_cartesian(
+        const Eigen::MatrixBase<T>& reciprocal_spherical_coordinates) {
+        Eigen::Matrix<U, 3, 1> spherical_coordinates;
+        spherical_coordinates.x()                          = U(1) / reciprocal_spherical_coordinates.x();
+        spherical_coordinates.y()                          = reciprocal_spherical_coordinates.y();
+        spherical_coordinates.z()                          = reciprocal_spherical_coordinates.z();
+        const Eigen::Matrix<U, 3, 1> cartesian_coordinates = spherical_to_cartesian(spherical_coordinates);
+        return cartesian_coordinates;
     }
 
     /// @brief Converts the given vector from a cartesian direction vector to a 2d screen angular coordinates

@@ -34,13 +34,13 @@
 
 namespace utility::vision {
 
-    void saveImage(const std::string& file, const message::input::Image& image) {
+    void save_image(const std::string& file, const message::input::Image& image) {
         std::ofstream ofs(file, std::ios::out | std::ios::binary);
         ofs << fmt::format("P6\n{} {}\n255\n", image.dimensions[0], image.dimensions[1]);
 
         for (size_t row = 0; row < image.dimensions[1]; row++) {
             for (size_t col = 0; col < image.dimensions[0]; col++) {
-                Pixel p = getPixel(col,
+                Pixel p = get_pixel(col,
                                    row,
                                    image.dimensions[0],
                                    image.dimensions[1],
@@ -55,7 +55,7 @@ namespace utility::vision {
         ofs.close();
     }
 
-    auto getSubImage(uint x, uint y, uint width, uint height, const std::vector<uint8_t>& data) {
+    auto get_sub_image(uint x, uint y, uint width, uint height, const std::vector<uint8_t>& data) {
         // Extract the 5x5 matrix centered at (x, y).
         // Clamped to borders.
         x = x < 2 ? 2 : x > (width - 3) ? width - 3 : x;
@@ -79,7 +79,7 @@ namespace utility::vision {
         return static_cast<uint8_t>(std::min(255, std::max(0, value >> normalisation)));
     }
 
-    Pixel getBayerPixel(const Eigen::Matrix<uint8_t, 5, 5>& patch, const BayerPixelType& type) {
+    Pixel get_bayer_pixel(const Eigen::Matrix<uint8_t, 5, 5>& patch, const BayerPixelType& type) {
         Pixel p;
 
         switch (type) {
@@ -115,7 +115,7 @@ namespace utility::vision {
         }
     }
 
-    Pixel getGrey8Pixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
+    Pixel get_grey8_pixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
         // Asumming pixels are stored as
         // R0 G0 B0 R1 GR B1 R2 GB B2 ...
         const int origin = (y * width + x);
@@ -123,7 +123,7 @@ namespace utility::vision {
         return {0, 0, data[origin]};
     }
 
-    Pixel getGRBGPixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data) {
+    Pixel get_grbg_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data) {
         // Asumming pixels are stored as
         // Col    0 1 2 3 4 5
         // Row 0: G R G R G R ....
@@ -132,7 +132,7 @@ namespace utility::vision {
         // Green pixels are in every row, but in the even columns on even rows and the odd columns on odd rows.
         // Blue  pixels are in odd rows,  but even columns
 
-        const Eigen::Matrix<uint8_t, 5, 5> patch = getSubImage(x, y, width, height, data);
+        const Eigen::Matrix<uint8_t, 5, 5> patch = get_sub_image(x, y, width, height, data);
 
         // Work out what pixel type we are
         const int row       = y % 2;
@@ -141,10 +141,10 @@ namespace utility::vision {
                               : col != 0 ? BayerPixelType::R
                                          : BayerPixelType::GR;
 
-        return getBayerPixel(patch, type);
+        return get_bayer_pixel(patch, type);
     }
 
-    Pixel getRGGBPixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data) {
+    Pixel get_rggb_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data) {
         // Asumming pixels are stored as
         // Col    0 1 2 3 4 5
         // Row 0: R G R G R G ....
@@ -153,7 +153,7 @@ namespace utility::vision {
         // Green pixels are in every row, but in the odd columns on even rows and the even columns on odd rows.
         // Blue  pixels are in odd rows,  but odd  columns
 
-        Eigen::Matrix<uint8_t, 5, 5> patch = getSubImage(x, y, width, height, data);
+        Eigen::Matrix<uint8_t, 5, 5> patch = get_sub_image(x, y, width, height, data);
 
         // Work out what pixel type we are
         const int row       = y % 2;
@@ -162,10 +162,10 @@ namespace utility::vision {
                               : col != 0 ? BayerPixelType::GR
                                          : BayerPixelType::R;
 
-        return getBayerPixel(patch, type);
+        return get_bayer_pixel(patch, type);
     }
 
-    Pixel getGBRGPixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data) {
+    Pixel get_gbrg_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data) {
         // Asumming pixels are stored as
         // Col    0 1 2 3 4 5
         // Row 0: G B G B G B ....
@@ -174,7 +174,7 @@ namespace utility::vision {
         // Green pixels are in every row, but in the even columns on even rows and the odd columns on odd rows.
         // Blue  pixels are in even rows, but odd columns
 
-        Eigen::Matrix<uint8_t, 5, 5> patch = getSubImage(x, y, width, height, data);
+        Eigen::Matrix<uint8_t, 5, 5> patch = get_sub_image(x, y, width, height, data);
 
         // Work out what pixel type we are
         const int row       = y % 2;
@@ -183,10 +183,10 @@ namespace utility::vision {
                               : col != 0 ? BayerPixelType::B
                                          : BayerPixelType::GB;
 
-        return getBayerPixel(patch, type);
+        return get_bayer_pixel(patch, type);
     }
 
-    Pixel getBGGRPixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data) {
+    Pixel get_bggr_pixel(uint x, uint y, int width, int height, const std::vector<uint8_t>& data) {
         // Asumming pixels are stored as
         // Col    0 1 2 3 4 5
         // Row 0: B G B G B G ....
@@ -195,7 +195,7 @@ namespace utility::vision {
         // Green pixels are in every row, but in the even columns on odd rows and the odd columns on even rows.
         // Blue  pixels are in even rows, but even columns
 
-        Eigen::Matrix<uint8_t, 5, 5> patch = getSubImage(x, y, width, height, data);
+        Eigen::Matrix<uint8_t, 5, 5> patch = get_sub_image(x, y, width, height, data);
 
         // Work out what pixel type we are
         const int row       = y % 2;
@@ -204,16 +204,16 @@ namespace utility::vision {
                               : col != 0 ? BayerPixelType::GB
                                          : BayerPixelType::B;
 
-        return getBayerPixel(patch, type);
+        return get_bayer_pixel(patch, type);
     }
 
-    Pixel getGrey16Pixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
+    Pixel get_grey16_pixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
         const int origin = (y * width + x) * 2;
 
         return {0, data[origin + 1], data[origin]};
     }
 
-    Pixel getRGB3Pixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
+    Pixel get_rgb3_pixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
         // Asumming pixels are stored as
         // R0 G0 B0 R1 GR B1 R2 GB B2 ...
         const int origin = (y * width + x) * 3;
@@ -221,7 +221,7 @@ namespace utility::vision {
         return {data[origin + 0], data[origin + 1], data[origin + 2]};
     }
 
-    Pixel getYUV24Pixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
+    Pixel get_yuv24_pixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
         // Asumming pixels are stored as
         // U0 Y0 V0 U1 Y1 V1 U2 Y2 V2
         const int origin = (y * width + x) * 3;
@@ -229,7 +229,7 @@ namespace utility::vision {
         return {data[origin + 1], data[origin + 0], data[origin + 2]};
     }
 
-    Pixel getYUYVPixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
+    Pixel get_yuyv_pixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
         // Asumming pixels are stored as
         // Y U Y V Y U Y V Y U Y V
         const int origin = (y * width + x) * 2;
@@ -239,7 +239,7 @@ namespace utility::vision {
         return {data[origin + 0], data[origin + 1 - shift], data[origin + 3 - shift]};
     }
 
-    Pixel getUYVYPixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
+    Pixel get_uyvy_pixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
         // Asumming pixels are stored as
         // U Y V Y U Y V Y U Y V Y
         const int origin = (y * width + x) * 2;
@@ -250,7 +250,7 @@ namespace utility::vision {
         return {data[origin + 1], data[origin + 0 - shift], data[origin + 2 - shift]};
     }
 
-    Pixel getYUV12Pixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
+    Pixel get_yuv12_pixel(uint x, uint y, int width, int /*height*/, const std::vector<uint8_t>& data) {
         // Asumming pixels are stored as
         // U0 Y0 Y1 V0 Y2 Y3 U1 Y4 Y5 V1 Y6 Y7 U2 Y8 Y9 V1 Y10 Y11
         // U0Y0V0 U0Y1V0 U0Y2V0 U0Y3V0 U1Y4V1
@@ -276,51 +276,51 @@ namespace utility::vision {
         return {data[origin + 0 + shift], data[origin + 0 + y_shift], data[origin + 3 + shift]};
     }
 
-    Pixel getPixel(uint x, uint y, uint width, uint height, const std::vector<uint8_t>& data, const FOURCC& fourcc) {
+    Pixel get_pixel(uint x, uint y, uint width, uint height, const std::vector<uint8_t>& data, const FOURCC& fourcc) {
         switch (fourcc) {
             case GREY: {
-                return (getGrey8Pixel(x, y, width, height, data));
+                return (get_grey8_pixel(x, y, width, height, data));
             }
 
             case Y12:
             case Y16: {
-                return (getGrey16Pixel(x, y, width, height, data));
+                return (get_grey16_pixel(x, y, width, height, data));
             }
 
             case Y411: {
-                return (getYUV12Pixel(x, y, width, height, data));
+                return (get_yuv12_pixel(x, y, width, height, data));
             }
 
             case UYVY: {
-                return (getUYVYPixel(x, y, width, height, data));
+                return (get_uyvy_pixel(x, y, width, height, data));
             }
 
             case YM24: {
-                return (getYUV24Pixel(x, y, width, height, data));
+                return (get_yuv24_pixel(x, y, width, height, data));
             }
 
             case YUYV: {
-                return (getYUYVPixel(x, y, width, height, data));
+                return (get_yuyv_pixel(x, y, width, height, data));
             }
 
             case RGB3: {
-                return (getRGB3Pixel(x, y, width, height, data));
+                return (get_rgb3_pixel(x, y, width, height, data));
             }
 
             case GRBG: {
-                return (getGRBGPixel(x, y, width, height, data));
+                return (get_grbg_pixel(x, y, width, height, data));
             }
 
             case RGGB: {
-                return (getRGGBPixel(x, y, width, height, data));
+                return (get_rggb_pixel(x, y, width, height, data));
             }
 
             case GBRG: {
-                return (getGBRGPixel(x, y, width, height, data));
+                return (get_gbrg_pixel(x, y, width, height, data));
             }
 
             case BGGR: {
-                return (getBGGRPixel(x, y, width, height, data));
+                return (get_bggr_pixel(x, y, width, height, data));
             }
 
 

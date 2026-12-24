@@ -40,8 +40,8 @@
 #include "utility/support/yaml_expression.hpp"
 
 using Catch::Matchers::WithinRel;
-using utility::math::coordinates::cartesianToSpherical;
-using utility::math::coordinates::sphericalToCartesian;
+using utility::math::coordinates::cartesian_to_spherical;
+using utility::math::coordinates::spherical_to_cartesian;
 using utility::support::Expression;
 using utility::support::resolve_expression;
 
@@ -66,7 +66,7 @@ SCENARIO("Cartesian coordinates can be converted to spherical coordinates", "[ut
             resolve_expression<Eigen::Vector3d>(test_values["cart_to_spherical_results"]);
         for (size_t i = 0; i < cart_coords.size(); i++) {
             WHEN("Cartesian coordinates are converted to spherical coordinates") {
-                static const Eigen::Vector3d result = cartesianToSpherical(cart_coords.at(i));
+                static const Eigen::Vector3d result = cartesian_to_spherical(cart_coords.at(i));
                 THEN("The results of the calculation should be approximately equal to the expected values") {
                     REQUIRE_THAT(result.x(), WithinRel(cart_to_spher_expected.at(i).x(), 1e-6));
                     REQUIRE_THAT(result.y(), WithinRel(cart_to_spher_expected.at(i).y(), 1e-6));
@@ -88,7 +88,7 @@ SCENARIO("Spherical coordinates can be converted to cartesian coordinates", "[ut
             resolve_expression<Eigen::Vector3d>(test_values["spherical_to_cartesian_results"]);
         for (size_t i = 0; i < spher_coords.size(); i++) {
             WHEN("Spherical coordinates are converted to cartesian coordinates") {
-                static const Eigen::Vector3d result = sphericalToCartesian(spher_coords.at(i));
+                static const Eigen::Vector3d result = spherical_to_cartesian(spher_coords.at(i));
                 THEN("The results of the calculation should be approximately equal to the expected values") {
                     REQUIRE_THAT(result.x(), WithinRel(spher_to_cart_expected.at(i).x(), 1e-6));
                     REQUIRE_THAT(result.y(), WithinRel(spher_to_cart_expected.at(i).y(), 1e-6));

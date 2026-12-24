@@ -74,8 +74,8 @@ namespace utility::support {
 
             if (ifa->ifa_addr->sa_family == AF_INET) {  // check it is IP4
                 // is a valid IP4 Address
-                void* tmpAddrPtr = &reinterpret_cast<struct sockaddr_in*>(ifa->ifa_addr)->sin_addr;
-                inet_ntop(AF_INET, tmpAddrPtr, ip, NI_MAXHOST);
+                void* tmp_addr_ptr = &reinterpret_cast<struct sockaddr_in*>(ifa->ifa_addr)->sin_addr;
+                inet_ntop(AF_INET, tmp_addr_ptr, ip, NI_MAXHOST);
                 if (strcmp(ifa->ifa_name, interface_name.c_str()) == 0) {
                     freeifaddrs(ifaddr);
                     return ip;
