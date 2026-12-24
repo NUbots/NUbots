@@ -35,9 +35,9 @@ track a state. [Example](../../../module/extension/Director/tests/disabled_provi
 Ordinary `emit(...)` publishes a message. `emit<Task>(...)` requests work through Director.
 The [provider scope](../../../shared/extension/behaviour/ProviderScope.hpp) determines parentage.
 
-- Tasks flow down purpose → strategy → planning → skill → actuation, and each of those layers' modules is a
-  `BehaviourReactor`. Purpose emits the roots. Platform and input are plain reactors: skills and actuation reach
-  them with ordinary messages, and they publish state for `When` and `With`.
+- Trace `emit<Task>` calls between `BehaviourReactor` providers. Purpose usually starts the tree. A strategy can
+  request a skill directly or delegate to a planner. Follow the selected skill to see whether it requests
+  actuation or publishes a platform command itself. Director arbitrates only the tasks it receives.
 - Outside a provider, a request is a root. It persists until replaced, completed or explicitly withdrawn,
   e.g. `emit<Task>(std::unique_ptr<FallRecovery>(nullptr));`. Moving a child emit into a separate sensor
   callback can accidentally create an independent root.

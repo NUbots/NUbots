@@ -4,12 +4,24 @@ NUbots runs RoboCup behaviours on the Booster K1 and in NUSim. C++20 modules use
 [NUbook](https://nubook.nubots.net/) explains the design. Use the role, implementation and tests in this checkout
 to establish what actually runs. Some examples in the handbook describe previous robots.
 
-## Find the owner
+## How Director coordinates behaviour
 
-In [module/](module), purpose chooses the objective, strategy decomposes it, planning chooses targets and
-skills execute them. Actuation arbitrates low-level commands through Director. Platform modules talk to the SDK.
-Follow the active providers to see which layers a given path uses. Input, vision and localisation publish
-observations consumed across these layers.
+[Director](module/extension/Director/README.md) is the NUbots behaviour framework built on NUClear.
+A **task** requests work, such as looking in a particular direction. A **provider** is a NUClear reaction
+that can do that work or request subtasks. Those requests form a tree. Director decides which requests
+can run together and which branch takes control when two branches need the same task type.
+
+For example, [Goalie](module/purpose/Goalie/src/Goalie.cpp) can request both `LookAtBall` and `LookAround`.
+Both providers can run, but their children compete for the same `Look` task. Tracking wins because
+`Goalie` gives `LookAtBall` priority 2 and `LookAround` priority 1. When the tracking provider runs
+again and omits `Look`, Director can give control back to search.
+
+The directories in [module/](module) describe responsibilities. Purpose sets the goal, strategy chooses an
+approach, planning computes targets and skills execute them. A skill can request an actuation task or send
+a command directly to the platform. Input, vision and localisation publish observations for these decisions.
+
+To trace a task of type `T`, follow `emit<Task>` to `Provide<T>`. Ordinary `emit` publishes a message
+without asking Director for control.
 
 ## Before changing a behaviour
 
