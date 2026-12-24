@@ -8,6 +8,7 @@ use prost::Message;
 const BOOSTER_PORT: u16 = 9000;   // this is what Booster streams their info out at
 const SAMPLING_DURATION: u64 = 2; // how long we sample the broadcast packets for
 
+
 /// One line on what `info` does (shown in `--help`)
 #[derive(Parser)]
 #[command(version, about)]
