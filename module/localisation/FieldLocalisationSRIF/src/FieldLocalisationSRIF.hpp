@@ -72,9 +72,9 @@ namespace module::localisation {
         /// @brief Fixed parameters; per-robot, venue or game ones are in the yaml
         struct Config {
             /// @brief Process noise PSDs [m/sqrt(s), rad/sqrt(s)]
-            filter::SystemLocalisation::Parameters process{};
+            filter::SystemLocalisation::Parameters process;
             /// @brief Landmark measurement noise/association options
-            filter::MeasurementFieldLandmarks::Options measurement{};
+            filter::MeasurementFieldLandmarks::Options measurement;
             /// @brief Initial sqrt-covariance diagonal after the grid solve. Keep every entry well
             ///        above zero: it is stored inverted.
             // clang-format off
@@ -88,8 +88,9 @@ namespace module::localisation {
                  0.02, 0.02                     // camera mount bias (roll, pitch) [rad]
                  ).finished();
             // clang-format on
-            /// @brief Grid search steps for the initial pose solve
+            /// @brief Grid search step for the initial pose solve in x and y [m]
             double grid_step_xy  = 0.35;
+            /// @brief Grid search step for the initial pose solve in heading [rad]
             double grid_step_yaw = 18.0 * M_PI / 180.0;
             /// @brief Minimum landmark associations to trust an initial grid solve
             int min_init_associations = 4;
@@ -97,6 +98,7 @@ namespace module::localisation {
             ///        the yaw std below localised_yaw_std [rad]. Both are under the initial widths, so
             ///        vision must confirm the pose first.
             double localised_pos_std = 0.5;
+            /// @brief Yaw standard deviation required for Field.localised [rad]
             double localised_yaw_std = 0.35;
             /// @brief Enable the accelerometer gravity measurement of torso roll/pitch
             bool use_gravity = true;
@@ -128,7 +130,7 @@ namespace module::localisation {
         } cfg;
 
         /// @brief Time origin (first Sensors capture) that all event times are measured from
-        NUClear::clock::time_point t0{};
+        NUClear::clock::time_point t0;
         /// @brief Whether t0 has been captured yet
         bool have_t0 = false;
 

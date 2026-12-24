@@ -79,18 +79,25 @@ namespace module::localisation::measurement {
          * @brief Association and noise options.
          */
         struct Options {
-            double sigma_angular = 0.25;  ///< Inlier ray angular noise std dev [rad]
-            double gate_angle    = 0.35;  ///< Max association residual angle [rad]
+            /// @brief Inlier ray angular noise std dev [rad]
+            double sigma_angular = 0.25;
+            /// @brief Max association residual angle [rad]
+            double gate_angle    = 0.35;
 
-            /// Yaw std devs the pre-gate widens by, so an uncertain belief can re-associate
+            /// @brief Yaw std devs the pre-gate widens by, so an uncertain belief can re-associate
             double gate_yaw_scale = 2.0;
-            double gate_angle_max = 1.0;  ///< Ceiling on the widened pre-gate [rad]
+            /// @brief Ceiling on the widened pre-gate [rad]
+            double gate_angle_max = 1.0;
 
-            double min_confidence     = 0.5;  ///< Reject detections below this confidence outright
-            double inlier_probability = 0.7;  ///< Inlier mixture weight at confidence_reference
+            /// @brief Reject detections below this confidence outright
+            double min_confidence     = 0.5;
+            /// @brief Inlier mixture weight at confidence_reference
+            double inlier_probability = 0.7;
 
-            double confidence_reference   = 0.7;   ///< Confidence that maps to inlier_probability
-            double max_inlier_probability = 0.95;  ///< Cap on the inlier weight
+            /// @brief Confidence that maps to inlier_probability
+            double confidence_reference   = 0.7;
+            /// @brief Cap on the inlier weight
+            double max_inlier_probability = 0.95;
         };
 
         /**
@@ -118,11 +125,30 @@ namespace module::localisation::measurement {
                                   const FieldMap& map,
                                   const SystemLocalisation& system);
 
+        /// @brief Simulates the rays to the associated landmarks expected for a state
+        /// @param x The state
+        /// @param system The system model
+        /// @return The expected measurement
         [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        /// @brief Log-likelihood of this measurement for a state
+        /// @param x The state
+        /// @param system The system model
+        /// @return The log-likelihood
         [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        /// @brief Log-likelihood of this measurement for a state, and its gradient
+        /// @param x The state
+        /// @param system The system model
+        /// @param g Set to the gradient of the log-likelihood with respect to the state
+        /// @return The log-likelihood
         double log_likelihood(const Eigen::VectorXd& x,
                               const SystemEstimator& system,
                               Eigen::VectorXd& g) const override;
+        /// @brief Log-likelihood of this measurement for a state, and its gradient and Hessian
+        /// @param x The state
+        /// @param system The system model
+        /// @param g Set to the gradient of the log-likelihood with respect to the state
+        /// @param H Set to the Hessian of the log-likelihood with respect to the state
+        /// @return The log-likelihood
         double log_likelihood(const Eigen::VectorXd& x,
                               const SystemEstimator& system,
                               Eigen::VectorXd& g,
@@ -140,9 +166,13 @@ namespace module::localisation::measurement {
         template <typename Scalar>
         Eigen::Matrix<Scalar, 3, Eigen::Dynamic> predict_rays(const Eigen::VectorX<Scalar>& x) const;
 
+        /// @brief Number of detections associated with a landmark
+        /// @return The number of associated detections
         [[nodiscard]] std::size_t num_associated() const {
             return static_cast<std::size_t>(u_meas_.cols());
         }
+        /// @brief Measured rays of the associated detections
+        /// @return One unit ray in the camera frame {c} per column
         [[nodiscard]] const Eigen::Matrix<double, 3, Eigen::Dynamic>& measured_rays() const {
             return u_meas_;
         }
@@ -164,10 +194,14 @@ namespace module::localisation::measurement {
          * @brief A usable detection before association.
          */
         struct CandidateDetection {
+            /// @brief Unit ray to the detection in the camera frame {c}
             Eigen::Vector3d ray;
-            LandmarkType type;
-            std::size_t detection;  ///< Index into the vision sample's detection list (for display)
-            double inlier_weight;   ///< Mixture inlier weight implied by this detection's confidence
+            /// @brief Kind of landmark that was detected
+            LandmarkType type{};
+            /// @brief Index into the vision sample's detection list (for display)
+            std::size_t detection{};
+            /// @brief Mixture inlier weight implied by this detection's confidence
+            double inlier_weight{};
         };
 
         /**
@@ -182,15 +216,24 @@ namespace module::localisation::measurement {
          */
         std::vector<std::pair<std::size_t, std::size_t>> associate(const Eigen::VectorXd& x, const Eigen::MatrixXd& P);
 
-        const FieldMap& map_;                              ///< Field landmark map
-        std::vector<CandidateDetection> candidates_;       ///< Usable detections (rays in {c})
-        Eigen::Isometry3d Htc_;                            ///< Camera pose w.r.t. torso at capture time
-        Eigen::Matrix<double, 3, Eigen::Dynamic> u_meas_;  ///< Measured unit rays in {c} (associated only)
-        Eigen::Matrix<double, 3, Eigen::Dynamic> rLFf_;    ///< Associated landmark positions in {f}
-        std::vector<double> inlier_weight_;                ///< Per-column mixture inlier weight (from confidence)
-        std::vector<std::pair<std::size_t, std::size_t>> assoc_keys_;  ///< Last association (candidate, landmark)
-        Options options_;                                              ///< Association and noise options
-        int max_association_iterations_ = 1;                           ///< Maximum association/optimisation passes
+        /// @brief Field landmark map
+        const FieldMap& map_;
+        /// @brief Usable detections (rays in {c})
+        std::vector<CandidateDetection> candidates_;
+        /// @brief Camera pose w.r.t. torso at capture time
+        Eigen::Isometry3d Htc_;
+        /// @brief Measured unit rays in {c} (associated only)
+        Eigen::Matrix<double, 3, Eigen::Dynamic> u_meas_;
+        /// @brief Associated landmark positions in {f}
+        Eigen::Matrix<double, 3, Eigen::Dynamic> rLFf_;
+        /// @brief Per-column mixture inlier weight (from confidence)
+        std::vector<double> inlier_weight_;
+        /// @brief Last association (candidate, landmark)
+        std::vector<std::pair<std::size_t, std::size_t>> assoc_keys_;
+        /// @brief Association and noise options
+        Options options_;
+        /// @brief Maximum association/optimisation passes
+        int max_association_iterations_ = 1;
     };
 
     template <typename Scalar>

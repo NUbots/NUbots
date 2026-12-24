@@ -68,7 +68,9 @@ namespace module::localisation::srif {
     using utility::math::quaternion::wxyz_kinematics;
     using utility::math::quaternion::wxyz_to_mat;
 
-    /*
+    /**
+     * @brief System model for the field localisation SRIF.
+     *
      * State contains the 6-DOF torso pose in the field frame {f}, its torso-fixed
      * velocity, the gyroscope bias, and a 2-DOF camera-mount attitude bias:
      *
@@ -102,25 +104,39 @@ namespace module::localisation::srif {
          */
         struct Parameters {
             // Pose PSDs are a floor; growth comes from integrating the velocity states
-            double sigma_pos_xy = 0.02;  ///< Position process noise PSD, horizontal [m/sqrt(s)]
-            double sigma_pos_z  = 0.01;  ///< Position process noise PSD, vertical [m/sqrt(s)]
-            double sigma_att    = 0.01;  ///< Roll/pitch process noise PSD [rad/sqrt(s)]
-            double sigma_yaw    = 0.01;  ///< Yaw process noise PSD [rad/sqrt(s)]
+            /// @brief Position process noise PSD, horizontal [m/sqrt(s)]
+            double sigma_pos_xy = 0.02;
+            /// @brief Position process noise PSD, vertical [m/sqrt(s)]
+            double sigma_pos_z  = 0.01;
+            /// @brief Roll/pitch process noise PSD [rad/sqrt(s)]
+            double sigma_att    = 0.01;
+            /// @brief Yaw process noise PSD [rad/sqrt(s)]
+            double sigma_yaw    = 0.01;
 
             // How fast the torso-fixed rates may change; the dominant process noise
-            double sigma_vel       = 0.35;  ///< Torso linear velocity process noise PSD [m/s/sqrt(s)]
-            double sigma_omega     = 1.50;  ///< Torso angular velocity process noise PSD [rad/s/sqrt(s)]
-            double sigma_gyro_bias = 2e-4;  ///< Gyroscope bias random walk PSD [rad/s/sqrt(s)]: thermal drift only
-            double sigma_cam_bias  = 3e-4;  ///< Camera mount bias process noise PSD [rad/sqrt(s)]
+            /// @brief Torso linear velocity process noise PSD [m/s/sqrt(s)]
+            double sigma_vel       = 0.35;
+            /// @brief Torso angular velocity process noise PSD [rad/s/sqrt(s)]
+            double sigma_omega     = 1.50;
+            /// @brief Gyroscope bias random walk PSD [rad/s/sqrt(s)]: thermal drift only
+            double sigma_gyro_bias = 2e-4;
+            /// @brief Camera mount bias process noise PSD [rad/sqrt(s)]
+            double sigma_cam_bias  = 3e-4;
 
             // PSDs while the robot is not upright
-            double sigma_vel_disturbed    = 1.00;  ///< Torso linear velocity PSD while not upright [m/s/sqrt(s)]
-            double sigma_omega_disturbed  = 3.00;  ///< Torso angular velocity PSD while not upright [rad/s/sqrt(s)]
-            double sigma_pos_xy_disturbed = 0.20;  ///< Horizontal position PSD while not upright [m/sqrt(s)]
-            double sigma_pos_z_disturbed  = 0.20;  ///< Vertical position PSD while not upright [m/sqrt(s)]
-            double sigma_att_disturbed    = 0.20;  ///< Roll/pitch PSD while not upright [rad/sqrt(s)]
-            double sigma_yaw_disturbed    = 0.20;  ///< Yaw PSD while not upright [rad/sqrt(s)]
-            /// How long into a non-upright episode the PSDs above apply [s]. Bounds the
+            /// @brief Torso linear velocity PSD while not upright [m/s/sqrt(s)]
+            double sigma_vel_disturbed    = 1.00;
+            /// @brief Torso angular velocity PSD while not upright [rad/s/sqrt(s)]
+            double sigma_omega_disturbed  = 3.00;
+            /// @brief Horizontal position PSD while not upright [m/sqrt(s)]
+            double sigma_pos_xy_disturbed = 0.20;
+            /// @brief Vertical position PSD while not upright [m/sqrt(s)]
+            double sigma_pos_z_disturbed  = 0.20;
+            /// @brief Roll/pitch PSD while not upright [rad/sqrt(s)]
+            double sigma_att_disturbed    = 0.20;
+            /// @brief Yaw PSD while not upright [rad/sqrt(s)]
+            double sigma_yaw_disturbed    = 0.20;
+            /// @brief How long into a non-upright episode the PSDs above apply [s]. Bounds the
             /// PSDs only; odometry stays suppressed for the whole episode, see set_posture().
             double disturbed_window = 2.0;
         };
@@ -136,25 +152,53 @@ namespace module::localisation::srif {
         // A quaternion stays valid through a topple, where Euler angles are singular.
         // wxyz_to_mat normalises, so only MeasurementQuaternionNorm informs |q|. No index is the
         // heading; use heading() and attitude_tangent().
-        static constexpr Eigen::Index nx = 18;  ///< State dimension
+        /// @brief State dimension
+        static constexpr Eigen::Index nx = 18;
 
-        static constexpr Eigen::Index i_pos       = 0;   ///< First position index
-        static constexpr Eigen::Index i_quat      = 3;   ///< First quaternion index
-        static constexpr Eigen::Index i_vel       = 7;   ///< First torso linear velocity index
-        static constexpr Eigen::Index i_omega     = 10;  ///< First torso angular velocity index
-        static constexpr Eigen::Index i_gyro_bias = 13;  ///< First gyroscope bias index
-        static constexpr Eigen::Index i_bias      = 16;  ///< First camera-bias index
+        /// @brief First position index
+        static constexpr Eigen::Index i_pos       = 0;
+        /// @brief First quaternion index
+        static constexpr Eigen::Index i_quat      = 3;
+        /// @brief First torso linear velocity index
+        static constexpr Eigen::Index i_vel       = 7;
+        /// @brief First torso angular velocity index
+        static constexpr Eigen::Index i_omega     = 10;
+        /// @brief First gyroscope bias index
+        static constexpr Eigen::Index i_gyro_bias = 13;
+        /// @brief First camera-bias index
+        static constexpr Eigen::Index i_bias      = 16;
 
+        /// @brief Creates the system model with an initial state density
+        /// @param density The initial state density
         explicit SystemLocalisation(const GaussianInfo<double>& density);
+        /// @brief Copies this system model
+        /// @return A new copy, owned by the caller
         [[nodiscard]] virtual SystemLocalisation* clone() const;
 
+        /// @brief Predicts the state forward to a time, then projects the attitude quaternion back onto the unit sphere
+        /// @param time The time to predict to [s]
         void predict(double time) override;
+        /// @brief Time derivative of the state, from the process model
+        /// @param t The time [s]
+        /// @param x The state
+        /// @param u The input, unused as the model has none
+        /// @param J Set to the Jacobian of the dynamics with respect to the state
+        /// @return The time derivative of the state
         Eigen::VectorXd dynamics(double t,
                                  const Eigen::VectorXd& x,
                                  const Eigen::VectorXd& u,
                                  Eigen::MatrixXd& J) const override;
+        /// @brief Input to the process model. There is none, as odometry and gyroscope readings are measurements
+        /// @param t The time [s]
+        /// @param x The state
+        /// @return An empty vector
         [[nodiscard]] Eigen::VectorXd input(double t, const Eigen::VectorXd& x) const override;
+        /// @brief Process noise density over a time step, larger while the robot is not upright
+        /// @param dt The time step [s]
+        /// @return The process noise density
         [[nodiscard]] GaussianInfo<double> process_noise_density(double dt) const override;
+        /// @brief Which states the process noise applies to
+        /// @return The index of every state, as they all take process noise
         [[nodiscard]] std::vector<Eigen::Index> process_noise_index() const override;
 
         /**
@@ -346,6 +390,7 @@ namespace module::localisation::srif {
             return Eigen::Vector4d::Constant(s);
         }
 
+        /// @brief Process noise parameters
         Parameters params;
 
         /**
@@ -364,7 +409,8 @@ namespace module::localisation::srif {
         static Eigen::VectorXd mirror_state(const Eigen::VectorXd& x);
 
     protected:
-        bool diffusing_ = false;  ///< Elevated fall PSDs in force (bounded window, see set_posture)
+        /// @brief Elevated fall PSDs in force (bounded window, see set_posture)
+        bool diffusing_ = false;
     };
 
 }  // namespace module::localisation::srif

@@ -65,19 +65,38 @@ namespace module::localisation::measurement {
             update_method_ = UpdateMethod::NEWTONTRUSTEIG;
         }
 
+        /// @brief Simulates the attitude quaternion norm expected for a state
+        /// @param x The state
+        /// @param system The system model
+        /// @return The expected measurement
         [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x,
                                                const SystemEstimator& /*system*/) const override {
             return Eigen::VectorXd::Constant(1, x.segment<4>(srif::SystemLocalisation::i_quat).norm());
         }
 
+        /// @brief Log-likelihood of this measurement for a state
+        /// @param x The state
+        /// @param system The system model
+        /// @return The log-likelihood
         [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x,
                                             const SystemEstimator& /*system*/) const override {
             return log_likelihood_impl<double>(x);
         }
 
+        /// @brief Log-likelihood of this measurement for a state, and its gradient
+        /// @param x The state
+        /// @param system The system model
+        /// @param g Set to the gradient of the log-likelihood with respect to the state
+        /// @return The log-likelihood
         double log_likelihood(const Eigen::VectorXd& x,
                               const SystemEstimator& system,
                               Eigen::VectorXd& g) const override;
+        /// @brief Log-likelihood of this measurement for a state, and its gradient and Hessian
+        /// @param x The state
+        /// @param system The system model
+        /// @param g Set to the gradient of the log-likelihood with respect to the state
+        /// @param H Set to the Hessian of the log-likelihood with respect to the state
+        /// @return The log-likelihood
         double log_likelihood(const Eigen::VectorXd& x,
                               const SystemEstimator& system,
                               Eigen::VectorXd& g,
@@ -96,7 +115,8 @@ namespace module::localisation::measurement {
         }
 
     protected:
-        double sigma_;  ///< Std dev on |q|
+        /// @brief Std dev on |q|
+        double sigma_{};
     };
 
 }  // namespace module::localisation::measurement

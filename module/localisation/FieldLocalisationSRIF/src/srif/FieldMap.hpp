@@ -56,19 +56,32 @@ namespace module::localisation::srif {
      */
     struct FieldDimensions {
         // Values come from FieldDescription.yaml
-        double line_width;              ///< Width of field lines
-        double field_length;            ///< Touchline (sideline) length
-        double field_width;             ///< Goal line (baseline) length
-        double goal_depth;              ///< Distance behind the goal line to the back of the net
-        double goal_width;              ///< Distance between the inner edges of the goal posts
-        double goal_area_length;        ///< Goal area (6-yard box) length, from the goal line
-        double goal_area_width;         ///< Goal area (6-yard box) width
-        double penalty_mark_distance;   ///< Distance from the goal line to the penalty mark
-        double centre_circle_diameter;  ///< Diameter of the centre circle
-        double penalty_area_length;     ///< Penalty area (18-yard box) length, from the goal line
-        double penalty_area_width;      ///< Penalty area (18-yard box) width
-        double goalpost_width;          ///< Diameter of a (circular) goal post
-        double border_strip_min_width;  ///< Minimum width of the border strip around the field
+        /// @brief Width of field lines
+        double line_width{};
+        /// @brief Touchline (sideline) length
+        double field_length{};
+        /// @brief Goal line (baseline) length
+        double field_width{};
+        /// @brief Distance behind the goal line to the back of the net
+        double goal_depth{};
+        /// @brief Distance between the inner edges of the goal posts
+        double goal_width{};
+        /// @brief Goal area (6-yard box) length, from the goal line
+        double goal_area_length{};
+        /// @brief Goal area (6-yard box) width
+        double goal_area_width{};
+        /// @brief Distance from the goal line to the penalty mark
+        double penalty_mark_distance{};
+        /// @brief Diameter of the centre circle
+        double centre_circle_diameter{};
+        /// @brief Penalty area (18-yard box) length, from the goal line
+        double penalty_area_length{};
+        /// @brief Penalty area (18-yard box) width
+        double penalty_area_width{};
+        /// @brief Diameter of a (circular) goal post
+        double goalpost_width{};
+        /// @brief Minimum width of the border strip around the field
+        double border_strip_min_width{};
     };
 
     /**
@@ -100,16 +113,20 @@ namespace module::localisation::srif {
          * @brief A painted line segment on the field (centreline coordinates, ground plane)
          */
         struct LineSegment {
-            Eigen::Vector2d a;  ///< Segment start (x, y) in {f}
-            Eigen::Vector2d b;  ///< Segment end (x, y) in {f}
+            /// @brief Segment start (x, y) in {f}
+            Eigen::Vector2d a;
+            /// @brief Segment end (x, y) in {f}
+            Eigen::Vector2d b;
         };
 
         /**
          * @brief A painted circle on the field (centreline coordinates, ground plane)
          */
         struct Circle {
-            Eigen::Vector2d centre;  ///< Circle centre (x, y) in {f}
-            double radius;           ///< Circle radius
+            /// @brief Circle centre (x, y) in {f}
+            Eigen::Vector2d centre;
+            /// @brief Circle radius
+            double radius{};
         };
 
         /**
@@ -159,18 +176,25 @@ namespace module::localisation::srif {
             return best;
         }
 
-        FieldDimensions dims;  ///< Field dimensions used to build this map
+        /// @brief Field dimensions used to build this map
+        FieldDimensions dims;
 
     private:
         /// @brief Populate the landmarks and line primitives from #dims
         void build();
 
-        std::vector<Eigen::Vector3d> landmarks_l_;          ///< L-intersection landmarks rLFf
-        std::vector<Eigen::Vector3d> landmarks_t_;          ///< T-intersection landmarks rLFf
-        std::vector<Eigen::Vector3d> landmarks_x_;          ///< X-intersection landmarks rLFf
-        std::vector<Eigen::Vector3d> landmarks_goal_post_;  ///< Goal post landmarks rLFf
-        std::vector<LineSegment> line_segments_;            ///< Painted line segments
-        std::vector<Circle> line_circles_;                  ///< Painted circles
+        /// @brief L-intersection landmarks rLFf
+        std::vector<Eigen::Vector3d> landmarks_l_;
+        /// @brief T-intersection landmarks rLFf
+        std::vector<Eigen::Vector3d> landmarks_t_;
+        /// @brief X-intersection landmarks rLFf
+        std::vector<Eigen::Vector3d> landmarks_x_;
+        /// @brief Goal post landmarks rLFf
+        std::vector<Eigen::Vector3d> landmarks_goal_post_;
+        /// @brief Painted line segments
+        std::vector<LineSegment> line_segments_;
+        /// @brief Painted circles
+        std::vector<Circle> line_circles_;
     };
 }  // namespace module::localisation::srif
 

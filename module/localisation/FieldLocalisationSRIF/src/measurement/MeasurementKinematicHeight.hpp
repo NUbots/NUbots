@@ -60,19 +60,40 @@ namespace module::localisation::measurement {
          */
         MeasurementKinematicHeight(double time, double height, double sigma = 0.02);
 
+        /// @brief Simulates the torso height expected for a state
+        /// @param x The state
+        /// @param system The system model
+        /// @return The expected measurement
         [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        /// @brief Log-likelihood of this measurement for a state
+        /// @param x The state
+        /// @param system The system model
+        /// @return The log-likelihood
         [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        /// @brief Log-likelihood of this measurement for a state, and its gradient
+        /// @param x The state
+        /// @param system The system model
+        /// @param g Set to the gradient of the log-likelihood with respect to the state
+        /// @return The log-likelihood
         double log_likelihood(const Eigen::VectorXd& x,
                               const SystemEstimator& system,
                               Eigen::VectorXd& g) const override;
+        /// @brief Log-likelihood of this measurement for a state, and its gradient and Hessian
+        /// @param x The state
+        /// @param system The system model
+        /// @param g Set to the gradient of the log-likelihood with respect to the state
+        /// @param H Set to the Hessian of the log-likelihood with respect to the state
+        /// @return The log-likelihood
         double log_likelihood(const Eigen::VectorXd& x,
                               const SystemEstimator& system,
                               Eigen::VectorXd& g,
                               Eigen::MatrixXd& H) const override;
 
     protected:
-        double y_;      ///< Measured torso height [m]
-        double sigma_;  ///< Noise standard deviation [m]
+        /// @brief Measured torso height [m]
+        double y_{};
+        /// @brief Noise standard deviation [m]
+        double sigma_{};
     };
 }  // namespace module::localisation::measurement
 #endif  // MODULE_LOCALISATION_MEASUREMENT_MEASUREMENTKINEMATICHEIGHT_HPP
