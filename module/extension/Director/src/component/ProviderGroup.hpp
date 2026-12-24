@@ -39,15 +39,22 @@
 
 namespace module::extension::component {
 
+    /// @brief A group of Providers that all service the same task type, only one of which can be active at a time
     struct ProviderGroup {
 
+        /// @brief Function that sets the data a Provider will see when it runs
         using DataSetter = ::extension::behaviour::commands::ProvideReaction::DataSetter;
+        /// @brief Information about the group, given to Providers that use GroupInfo
         using GroupInfo  = ::extension::behaviour::GroupInfo;
+        /// @brief Why a Provider is being run
         using RunReason  = ::extension::behaviour::RunReason;
 
-        /// A task list holds a list of tasks
+        /// @brief A task list holds a list of tasks
         using TaskList = std::vector<std::shared_ptr<DirectorTask>>;
 
+        /// @brief Creates a provider group
+        /// @param type_ The type that this provider group manages
+        /// @param data_setter The data setter for this group, or nullptr for root providers
         ProviderGroup(const std::type_index& type_, const DataSetter& data_setter)
             : type(type_), data_setter(data_setter) {
             // Call data_setter to initialise the GroupInfo cache unless this is a root provider
@@ -56,13 +63,21 @@ namespace module::extension::component {
             }
         }
 
+        /// @brief Runs a function when destroyed, used to stop watching a provider group
         struct WatchHandle {
+            /// @brief Creates a watch handle
+            /// @param deleter_ The function to run when this handle is destroyed
             WatchHandle(const std::function<void()>& deleter_) : deleter(deleter_) {}
 
+            /// @brief Takes ownership of another handle's deleter, so only this handle runs it
+            /// @param other The handle to move from
             WatchHandle(WatchHandle&& other) {
                 deleter = std::exchange(other.deleter, std::function<void()>());
             }
 
+            /// @brief Takes ownership of another handle's deleter, so only this handle runs it
+            /// @param other The handle to move from
+            /// @return This handle
             WatchHandle& operator=(WatchHandle&& other) {
                 if (this != &other) {
                     deleter = std::exchange(other.deleter, std::function<void()>());
@@ -72,15 +87,20 @@ namespace module::extension::component {
 
             WatchHandle(const WatchHandle&)            = delete;
             WatchHandle& operator=(const WatchHandle&) = delete;
+            /// @brief Runs the deleter, if this handle still owns it
             ~WatchHandle() {
                 if (deleter) {
                     deleter();
                 }
             }
 
+            /// @brief The function to run when this handle is destroyed
             std::function<void()> deleter;
         };
 
+        /// @brief Adds a task that wants to be notified when this group changes
+        /// @param task The task that is watching this group
+        /// @return A handle that stops the task watching when destroyed
         std::shared_ptr<WatchHandle> add_watcher(const std::shared_ptr<DirectorTask>& task) {
             watchers.push_back(task);
             update_data();
@@ -93,6 +113,9 @@ namespace module::extension::component {
             });
         }
 
+        /// @brief Updates the data that the Providers in this group see
+        /// @param reason Why the data is being updated
+        /// @return A lock that holds the data until the Providers have run
         ::extension::behaviour::Lock update_data(const RunReason& reason = RunReason::OTHER_TRIGGER) {
             // Root providers don't have a data_setter
             if (data_setter == nullptr) {
@@ -104,6 +127,8 @@ namespace module::extension::component {
                                get_group_info());
         }
 
+        /// @brief Gets information about the active task and the tasks watching this group
+        /// @return The current group information
         [[nodiscard]] std::shared_ptr<const GroupInfo> get_group_info() const {
             auto group_info = std::make_shared<GroupInfo>();
 
@@ -127,37 +152,37 @@ namespace module::extension::component {
             return group_info;
         }
 
-        /// The type that this provider group manages
+        /// @brief The type that this provider group manages
         std::type_index type;
 
-        /// The data setter for this provider group
-        DataSetter data_setter;
+        /// @brief The data setter for this provider group
+        DataSetter data_setter{};
 
-        /// List of individual Providers that can service tasks for this type
+        /// @brief List of individual Providers that can service tasks for this type
         std::vector<std::shared_ptr<Provider>> providers;
 
-        /// Stores if the last thing this group did was to emit a done task
+        /// @brief Stores if the last thing this group did was to emit a done task
         bool done = false;
 
-        /// Stores if this group is in the process of being deleted and should be considered dead for challenges
+        /// @brief Stores if this group is in the process of being deleted and should be considered dead for challenges
         bool zombie = false;
 
-        /// The current task that is running on this Provider
+        /// @brief The current task that is running on this Provider
         std::shared_ptr<DirectorTask> active_task;
-        /// The currently active provider that is executing
+        /// @brief The currently active provider that is executing
         std::shared_ptr<Provider> active_provider;
-        /// The tasks who are interested in interacting with this provider. We use it to notify people in priority order
+        /// @brief The tasks who are interested in interacting with this provider. We use it to notify people in priority order
         /// when something changes they might want to know about.
         TaskList watchers;
-        /// A list of handles for things we are watching, will be deleted when the list is cleared
+        /// @brief A list of handles for things we are watching, will be deleted when the list is cleared
         std::vector<std::shared_ptr<WatchHandle>> watch_handles;
 
-        /// The task that is pushing this provider to run in a different way
+        /// @brief The task that is pushing this provider to run in a different way
         std::shared_ptr<DirectorTask> pushing_task;
-        /// The provider that the pushing task wants to run on this provider
+        /// @brief The provider that the pushing task wants to run on this provider
         std::shared_ptr<Provider> pushed_provider;
 
-        /// List of current subtasks that have been emitted by this provider group
+        /// @brief List of current subtasks that have been emitted by this provider group
         TaskList subtasks;
     };
 

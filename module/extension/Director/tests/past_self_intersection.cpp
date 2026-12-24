@@ -37,7 +37,7 @@ namespace {
 
     struct MainTask {
         explicit MainTask(int subtask_) : subtask(subtask_) {}
-        int subtask;
+        int subtask{};
     };
 
     template <int I>

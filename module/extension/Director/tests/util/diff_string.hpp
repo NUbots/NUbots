@@ -31,7 +31,7 @@
 namespace util {
 
     /**
-     * Using an LCS algorithm prints out the two sets of string (expected and actual) side by side to show the
+     * @brief Using an LCS algorithm prints out the two sets of string (expected and actual) side by side to show the
      * differences
      *
      * @param expected  the expected series of events
