@@ -105,7 +105,7 @@ namespace module::localisation::measurement {
 
     protected:
         /// @brief Measured specific force in torso frame [m/s^2]
-        Eigen::Vector3d y_;
+        Eigen::Vector3d y_ = Eigen::Vector3d::Zero();
         /// @brief Noise standard deviation [m/s^2]
         double sigma_ = 0.0;
     };

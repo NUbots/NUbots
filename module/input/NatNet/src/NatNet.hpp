@@ -160,9 +160,9 @@ namespace module::input {
             /// @brief Position of the force plate's origin
             Eigen::Vector3f origin = Eigen::Vector3f::Zero();
             /// @brief Calibration matrix of the force plate
-            Eigen::Matrix<uint32_t, 12, 12> calibration_matrix;
+            Eigen::Matrix<uint32_t, 12, 12> calibration_matrix = Eigen::Matrix<uint32_t, 12, 12>::Zero();
             /// @brief Positions of the force plate's four corners
-            Eigen::Matrix<uint32_t, 4, 3> corners;
+            Eigen::Matrix<uint32_t, 4, 3> corners = Eigen::Matrix<uint32_t, 4, 3>::Zero();
             /// @brief Type of force plate
             uint32_t plate_type = 0;
             /// @brief Data type of the force plate's channels

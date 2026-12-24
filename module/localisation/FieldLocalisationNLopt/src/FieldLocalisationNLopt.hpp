@@ -188,9 +188,9 @@ namespace module::localisation {
     /// @brief Positions of a goal's two posts
     struct GoalPost {
         /// @brief Position of the left goal post
-        Eigen::Vector3d left;
+        Eigen::Vector3d left = Eigen::Vector3d::Zero();
         /// @brief Position of the right goal post
-        Eigen::Vector3d right;
+        Eigen::Vector3d right = Eigen::Vector3d::Zero();
     };
 
     class FieldLocalisationNLopt : public NUClear::Reactor {
@@ -207,7 +207,7 @@ namespace module::localisation {
             std::vector<Eigen::Vector3d> initial_hypotheses;
 
             /// @brief Initial state (x,y,theta) of the robot, saved for resetting
-            Eigen::Vector3d initial_state;
+            Eigen::Vector3d initial_state = Eigen::Vector3d::Zero();
 
             /// @brief Bool to enable/disable saving the generated map as a csv file
             bool save_map = false;
@@ -289,7 +289,7 @@ namespace module::localisation {
 
             /// @brief Exponential filter smoothing factor for each state component (0 < alpha <= 1)
             /// @brief [x, y, theta] - Higher values = more responsive, Lower values = more smoothed
-            Eigen::Vector3d alpha;
+            Eigen::Vector3d alpha = Eigen::Vector3d::Zero();
 
             /// @brief Number of accepted measurements since the last reset before the pose is trusted
             int min_localised_measurements = 0;

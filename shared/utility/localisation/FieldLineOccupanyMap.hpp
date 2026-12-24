@@ -39,7 +39,7 @@ namespace utility::localisation {
     /// @brief Landmark struct
     struct Landmark {
         /// @brief Landmark position in field space
-        Eigen::Vector3d rLFf;
+        Eigen::Vector3d rLFf = Eigen::Vector3d::Zero();
 
         /// @brief Landmark type
         message::vision::FieldIntersection::IntersectionType type =

@@ -52,7 +52,7 @@ namespace shared::tests {
         using StateMat = Eigen::Matrix<Scalar, size, size>;
 
         /// @brief Diagonal of the process noise, per unit time
-        StateVec process_noise;
+        StateVec process_noise = StateVec::Zero();
 
         /// @brief Number of rogue particles to reset each step
         int n_rogues = 0;

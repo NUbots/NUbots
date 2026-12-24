@@ -195,7 +195,7 @@ namespace module::localisation::measurement {
          */
         struct CandidateDetection {
             /// @brief Unit ray to the detection in the camera frame {c}
-            Eigen::Vector3d ray;
+            Eigen::Vector3d ray = Eigen::Vector3d::Zero();
             /// @brief Kind of landmark that was detected
             LandmarkType type{};
             /// @brief Index into the vision sample's detection list (for display)
@@ -221,7 +221,7 @@ namespace module::localisation::measurement {
         /// @brief Usable detections (rays in {c})
         std::vector<CandidateDetection> candidates_;
         /// @brief Camera pose w.r.t. torso at capture time
-        Eigen::Isometry3d Htc_;
+        Eigen::Isometry3d Htc_ = Eigen::Isometry3d::Identity();
         /// @brief Measured unit rays in {c} (associated only)
         Eigen::Matrix<double, 3, Eigen::Dynamic> u_meas_;
         /// @brief Associated landmark positions in {f}

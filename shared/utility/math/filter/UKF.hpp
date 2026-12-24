@@ -72,26 +72,26 @@ namespace utility::math::filter {
         using SigmaSquareMat = Eigen::Matrix<Scalar, NUM_SIGMA_POINTS, NUM_SIGMA_POINTS>;
 
         /// @brief Estimate of the state mean
-        StateVec mean;
+        StateVec mean = StateVec::Zero();
         /// @brief Estimate of the state covariance
-        StateMat covariance;
+        StateMat covariance = StateMat::Zero();
 
         /// @brief The state mean the current sigma points were generated from
-        StateVec sigma_mean;
+        StateVec sigma_mean = StateVec::Zero();
         /// @brief The sigma points, one per column
-        SigmaMat sigma_points;
+        SigmaMat sigma_points = SigmaMat::Zero();
 
         /// @brief Sigma points minus their mean, X in Steve's Kalman theory
-        SigmaMat centred_sigma_points;
+        SigmaMat centred_sigma_points = SigmaMat::Zero();
         /// @brief Accumulated measurement innovation term, d in Steve's Kalman theory
-        SigmaVec d;
+        SigmaVec d = SigmaVec::Zero();
         /// @brief Accumulated covariance update, C in Steve's Kalman theory
-        SigmaSquareMat covariance_update;
+        SigmaSquareMat covariance_update = SigmaSquareMat::Zero();
 
         /// @brief Weight of each sigma point when computing the mean
-        SigmaVec mean_weights;
+        SigmaVec mean_weights = SigmaVec::Zero();
         /// @brief Weight of each sigma point when computing the covariance
-        SigmaVec covariance_weights;
+        SigmaVec covariance_weights = SigmaVec::Zero();
 
 
         /// @brief Scaling of the covariance when generating sigma points, the state size plus lambda

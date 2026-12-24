@@ -45,12 +45,12 @@ namespace module::localisation::srif {
         /// @brief world -> torso
         Eigen::Isometry3d Htw = Eigen::Isometry3d::Identity();
         /// @brief [m/s^2], torso frame
-        Eigen::Vector3d accelerometer;
+        Eigen::Vector3d accelerometer = Eigen::Vector3d::Zero();
         /// @brief [rad/s], torso frame
-        Eigen::Vector3d gyroscope;
+        Eigen::Vector3d gyroscope = Eigen::Vector3d::Zero();
         /// @brief Torso-fixed linear velocity [m/s], Sensors.vTw in the torso frame; non-finite when
         ///        unavailable
-        Eigen::Vector3d vTt;
+        Eigen::Vector3d vTt = Eigen::Vector3d::Zero();
     };
 
     /**
@@ -62,7 +62,7 @@ namespace module::localisation::srif {
         /// @brief Detection confidence reported by YOLO, between 0 and 1
         double confidence = 0.0;
         /// @brief unit rays in camera frame {c}; columns TL, TR, BR, BL
-        Eigen::Matrix<double, 3, 4> corners;
+        Eigen::Matrix<double, 3, 4> corners = Eigen::Matrix<double, 3, 4>::Zero();
     };
 
     /**

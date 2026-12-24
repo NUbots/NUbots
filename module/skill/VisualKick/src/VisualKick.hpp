@@ -56,7 +56,7 @@ namespace module::skill {
         NUClear::clock::time_point kick_start_time;
 
         /// @brief The initial position of the ball
-        Eigen::Vector3d initial_ball_position;
+        Eigen::Vector3d initial_ball_position = Eigen::Vector3d::Zero();
 
     public:
         /// @brief Called by the powerplant to build and setup the VisualKick reactor.

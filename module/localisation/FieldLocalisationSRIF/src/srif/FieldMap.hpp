@@ -114,9 +114,9 @@ namespace module::localisation::srif {
          */
         struct LineSegment {
             /// @brief Segment start (x, y) in {f}
-            Eigen::Vector2d a;
+            Eigen::Vector2d a = Eigen::Vector2d::Zero();
             /// @brief Segment end (x, y) in {f}
-            Eigen::Vector2d b;
+            Eigen::Vector2d b = Eigen::Vector2d::Zero();
         };
 
         /**
@@ -124,7 +124,7 @@ namespace module::localisation::srif {
          */
         struct Circle {
             /// @brief Circle centre (x, y) in {f}
-            Eigen::Vector2d centre;
+            Eigen::Vector2d centre = Eigen::Vector2d::Zero();
             /// @brief Circle radius
             double radius = 0.0;
         };

@@ -46,7 +46,7 @@ namespace module::tools {
         } config;
 
         /// @brief The initialised ground truth Hfw
-        Eigen::Isometry3d ground_truth_Hfw;
+        Eigen::Isometry3d ground_truth_Hfw = Eigen::Isometry3d::Identity();
 
         /// @brief Whether the ground truth Hfw has been initialised
         bool ground_truth_initialised = false;

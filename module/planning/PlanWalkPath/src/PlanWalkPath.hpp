@@ -90,11 +90,11 @@ namespace module::planning {
 
             /// @brief Exponential smoothing time constant for the [x,y,theta]-velocity
             /// @note  Set to [0, 0, 0] to functionally disable smoothing
-            Eigen::Vector3d tau;
+            Eigen::Vector3d tau = Eigen::Vector3d::Zero();
             /// @brief Exponential smoothing factor for the velocity command [x, y, theta]
-            Eigen::Vector3d alpha;
+            Eigen::Vector3d alpha = Eigen::Vector3d::Zero();
             /// @brief Complementary exponential smoothing factor for the velocity command [x, y, theta]
-            Eigen::Vector3d one_minus_alpha;
+            Eigen::Vector3d one_minus_alpha = Eigen::Vector3d::Zero();
 
         } cfg;
 
