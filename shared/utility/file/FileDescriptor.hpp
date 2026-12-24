@@ -45,14 +45,21 @@ namespace utility::file {
          * @param fd [description]
          */
         FileDescriptor();
+        /// @brief Constructs a new RAII file descriptor
+        /// @param fd_ The file descriptor to hold
+        /// @param cleanup_ Function to run on the file descriptor before it is closed, or nullptr for none
         FileDescriptor(const int& fd_, std::function<void(int)> cleanup_ = nullptr);
 
         // Don't allow copy construction or assignment
         FileDescriptor(const FileDescriptor&)            = delete;
         FileDescriptor& operator=(const FileDescriptor&) = delete;
 
-        // Allow move construction or assignment
+        /// @brief Takes ownership of another file descriptor
+        /// @param rhs The file descriptor to move from
         FileDescriptor(FileDescriptor&& rhs) noexcept;
+        /// @brief Takes ownership of another file descriptor, closing the one this holds
+        /// @param rhs The file descriptor to move from
+        /// @return This file descriptor
         FileDescriptor& operator=(FileDescriptor&& rhs) noexcept;
 
         /**

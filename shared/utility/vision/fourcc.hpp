@@ -33,11 +33,17 @@
 
 namespace utility::vision {
 
+    /// @brief Converts a four character code such as "RGBA" into its integer form
+    /// @param c The four characters, plus the null terminator
+    /// @return The FOURCC code
     // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,modernize-avoid-c-arrays)
     inline constexpr uint32_t fourcc(const char (&c)[5]) {
         return c[3] << 24 | c[2] << 16 | c[1] << 8 | c[0];
     }
 
+    /// @brief Converts a FOURCC code into its four characters
+    /// @param v The FOURCC code
+    /// @return The four characters
     inline std::string fourcc(const uint32_t& v) {
         return {static_cast<char>((v >> 0) & 0xFF),
                 static_cast<char>((v >> 8) & 0xFF),

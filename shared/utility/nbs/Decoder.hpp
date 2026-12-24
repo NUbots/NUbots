@@ -38,89 +38,141 @@
 
 namespace utility::nbs {
 
+    /// @brief Reads messages from .nbs files and passes them to callbacks registered for their types
     class Decoder {
     public:
+        /// @brief Random access iterator over the messages in the decoder's index
         struct Iterator {
 
+            /// @brief A message in the index, which can be decoded by calling it
             struct Type {
+                /// @brief Whether any callback would handle this message
+                /// @return True if there is a callback for this message's type, or a catch-all callback
                 [[nodiscard]] bool has_callback() const {
                     return decoder.has_callback(item->item.type) || decoder.has_unhandled_callback()
                            || decoder.has_all_callback();
                 }
 
+                /// @brief Decodes the message and runs its callbacks
                 void operator()() const {
                     decoder.run_callbacks(item);
                 }
 
-                const IndexItemFile* item;
+                /// @brief The message's entry in the index
+                const IndexItemFile* item{};
 
+                /// @brief Creates a message reference
+                /// @param item The message's entry in the index
+                /// @param decoder The decoder the message belongs to
                 Type(const IndexItemFile* item, Decoder& decoder) : item(item), decoder(decoder) {}
 
             private:
+                /// @brief The decoder the message belongs to
                 Decoder& decoder;
             };
 
+            /// @brief Iterator category, for the standard library
             using iterator_category = std::random_access_iterator_tag;
+            /// @brief Type of the elements being iterated over
             using value_type        = Type;
+            /// @brief Type of the distance between two iterators
             using difference_type   = std::ptrdiff_t;
+            /// @brief Pointer to an element
             using pointer           = value_type*;
+            /// @brief Reference to an element
             using reference         = value_type&;
 
+            /// @brief Moves to the next message
+            /// @return This iterator
             Iterator& operator++() {
                 ++item;
                 return *this;
             }
+            /// @brief Moves to the next message
+            /// @return A copy of the iterator before it moved
             // NOLINTNEXTLINE(readability-const-return-type,cert-dcl21-cpp)
             Iterator operator++(int) {
                 Iterator it = *this;
                 ++(*this);
                 return it;
             }
+            /// @brief Gets the current message
+            /// @return The current message
             value_type operator*() const {
                 return {item, decoder};
             }
+            /// @brief Gets the current message
+            /// @return The current message
             value_type operator->() {
                 return {item, decoder};
             }
+            /// @brief Moves to the previous message
+            /// @return This iterator
             Iterator& operator--() {
                 --item;
                 return *this;
             }
+            /// @brief Moves to the previous message
+            /// @return A copy of the iterator before it moved
             // NOLINTNEXTLINE(readability-const-return-type,cert-dcl21-cpp)
             Iterator operator--(int) {
                 Iterator it = *this;
                 --(*this);
                 return it;
             }
+            /// @brief Moves forward by a number of messages
+            /// @param n How many messages to move
+            /// @return This iterator
             Iterator& operator+=(const difference_type& n) {
                 item += n;
                 return *this;
             }
+            /// @brief Gets an iterator a number of messages ahead
+            /// @param n How many messages ahead
+            /// @return The new iterator
             Iterator operator+(const difference_type& n) const {
                 Iterator it = *this;
                 it += n;
                 return it;
             }
+            /// @brief Moves back by a number of messages
+            /// @param n How many messages to move
+            /// @return This iterator
             Iterator& operator-=(const difference_type& n) {
                 item -= n;
                 return *this;
             }
+            /// @brief Gets an iterator a number of messages behind
+            /// @param n How many messages behind
+            /// @return The new iterator
             Iterator operator-(const difference_type& n) const {
                 Iterator it = *this;
                 it -= n;
                 return it;
             }
+            /// @brief Number of messages between two iterators
+            /// @param other The other iterator
+            /// @return The distance from other to this iterator
             difference_type operator-(const Iterator& other) const {
                 return item - other.item;
             }
 
+            /// @brief Compares the positions of two iterators
+            /// @param other The other iterator
+            /// @return The ordering of the two iterators
             std::strong_ordering operator<=>(const Iterator& other) const {
                 return item <=> other.item;
             }
+            /// @brief Checks if two iterators point at the same message
+            /// @param other The other iterator
+            /// @return True if they are equal
             bool operator==(const Iterator& other) const {
                 return item == other.item;
             }
 
+            /// @brief Copies another iterator's position
+            /// @param other The iterator to copy
+            /// @return This iterator
             Iterator& operator=(const Iterator& other) {
                 if (this != &other) {
                     item = other.item;
@@ -128,10 +180,15 @@ namespace utility::nbs {
                 return *this;
             }
 
+            /// @brief Takes another iterator's position, leaving it empty
+            /// @param other The iterator to move from
             Iterator(Iterator&& other) noexcept : item(other.item), decoder(other.decoder) {
                 other.item = nullptr;
             }
 
+            /// @brief Takes another iterator's position, leaving it empty
+            /// @param other The iterator to move from
+            /// @return This iterator
             Iterator& operator=(Iterator&& other) noexcept {
                 if (this != &other) {
                     item       = other.item;
@@ -140,6 +197,9 @@ namespace utility::nbs {
                 return *this;
             }
 
+            /// @brief Creates an iterator over a decoder's messages
+            /// @param decoder The decoder
+            /// @param index_it The index entry to start at
             Iterator(Decoder& decoder, const IndexItemFile* index_it) : item(index_it), decoder(decoder) {}
 
             Iterator(const Iterator& other) = default;
@@ -147,14 +207,20 @@ namespace utility::nbs {
             ~Iterator() = default;
 
         private:
-            const IndexItemFile* item;
+            /// @brief The current message's entry in the index
+            const IndexItemFile* item{};
+            /// @brief The decoder being iterated over
             Decoder& decoder;
         };
 
+        /// @brief Iterator to the first message
+        /// @return The iterator
         Iterator begin() {
             return {(*this), index.begin()};
         }
 
+        /// @brief Iterator past the last message
+        /// @return The iterator
         Iterator end() {
             return {(*this), index.end()};
         }
@@ -166,7 +232,7 @@ namespace utility::nbs {
         Decoder() = default;
 
         /**
-         * Constructs a new Decoder for the given path
+         * @brief Constructs a new Decoder for the given path
          *
          * @param path          The path to the nbs file to decode
          * @param show_progress If the progress of loading the nbs index should be shown
@@ -174,7 +240,7 @@ namespace utility::nbs {
         Decoder(const std::filesystem::path& path, const bool& show_progress = false);
 
         /**
-         * Constructs a new Decoder for the given path
+         * @brief Constructs a new Decoder for the given path
          *
          * @param path          The path to the nbs files to decode
          * @param show_progress If the progress of loading the nbs index should be shown
@@ -182,7 +248,7 @@ namespace utility::nbs {
         Decoder(const std::vector<std::filesystem::path>& paths, const bool& show_progress = false);
 
         /**
-         * Sets the callback for a specific type for the decoder.
+         * @brief Sets the callback for a specific type for the decoder.
          *
          * If you call this function again with a new callback for the same message type it will override the old
          * callback that was set.
@@ -213,6 +279,9 @@ namespace utility::nbs {
             callbacks[NUClear::util::serialise::Serialise<MessageType>::hash()] = callback;
         }
 
+        /// @brief Adds a callback for a message type, which is given the message's emit and index times
+        /// @tparam MessageType The message type
+        /// @param callback The function to call with each message
         template <typename MessageType>
         void on(const std::function<void(const NUClear::clock::time_point& /*emit_time*/,
                                          const NUClear::clock::time_point& /*index_time*/,
@@ -230,6 +299,9 @@ namespace utility::nbs {
             });
         }
 
+        /// @brief Adds a callback for a message type, which is given the message's emit time
+        /// @tparam MessageType The message type
+        /// @param callback The function to call with each message
         template <typename MessageType>
         void on(const std::function<void(const NUClear::clock::time_point& /*emit_time*/, const MessageType& /*msg*/)>&
                     callback) {
@@ -238,6 +310,9 @@ namespace utility::nbs {
                                        const MessageType& msg) { callback(emit_time, msg); });
         }
 
+        /// @brief Adds a callback for a message type
+        /// @tparam MessageType The message type
+        /// @param callback The function to call with each message
         template <typename MessageType>
         void on(const std::function<void(const MessageType& /*msg*/)>& callback) {
             on<MessageType>([callback](const NUClear::clock::time_point& /*emit_time*/,
@@ -246,7 +321,7 @@ namespace utility::nbs {
         }
 
         /**
-         * Sets the callback for all messages for the decoder that are not specified in other callbacks
+         * @brief Sets the callback for all messages for the decoder that are not specified in other callbacks
          *
          * The arguments that are passed to this callback are the following:
          *
@@ -267,7 +342,7 @@ namespace utility::nbs {
                                                 const size_t& payload_length)>& callback);
 
         /**
-         * Sets the callback for all messages for the decoder
+         * @brief Sets the callback for all messages for the decoder
          *
          * The arguments that are passed to this callback are the following:
          *
@@ -288,7 +363,7 @@ namespace utility::nbs {
                                           const size_t& payload_length)>& callback);
 
         /**
-         * Process the loaded files using the current callbacks.
+         * @brief Process the loaded files using the current callbacks.
          *
          * This will go through the entire file in timestamp order and call the callbacks for each message.
          * This is done single threaded so if any multiprocessing is to be done it will have to happen from within the
@@ -310,7 +385,7 @@ namespace utility::nbs {
                                               const uint64_t& /*total_bytes*/)>& progress = {});
 
         /**
-         * Checks if a callback with the given hash exists.
+         * @brief Checks if a callback with the given hash exists.
          *
          * @param hash The hash value of the callback.
          * @return True if a callback with the given hash exists, false otherwise.
@@ -320,7 +395,7 @@ namespace utility::nbs {
         }
 
         /**
-         * Checks if the decoder has a callback function for all events.
+         * @brief Checks if the decoder has a callback function for all events.
          *
          * @return true if a callback function for all events is set, false otherwise.
          */
@@ -338,7 +413,7 @@ namespace utility::nbs {
         }
 
         /**
-         * Runs the callbacks for the given IndexItemFile.
+         * @brief Runs the callbacks for the given IndexItemFile.
          *
          * @param i The IndexItemFile containing the data to process.
          */
@@ -380,33 +455,33 @@ namespace utility::nbs {
         }
 
     private:
-        /// The index that has been constructed from the loaded nbs files
+        /// @brief The index that has been constructed from the loaded nbs files
         Index index;
-        /// The memory mapped IO nbs files
-        std::vector<mio::ummap_source> mmaps{};
-        /// The map of callbacks that will be executed when a message of the appropriate hash type is found
+        /// @brief The memory mapped IO nbs files
+        std::vector<mio::ummap_source> mmaps;
+        /// @brief The map of callbacks that will be executed when a message of the appropriate hash type is found
         std::map<uint64_t,
                  std::function<void(const NUClear::clock::time_point& /*emit_time*/,
                                     const NUClear::clock::time_point& /*index_time*/,
                                     const uint8_t* /*payload*/,
                                     const uint32_t& /*length*/)>>
-            callbacks{};
-        /// A callback function that will be executed with a hash type not found by the other callbacks
+            callbacks;
+        /// @brief A callback function that will be executed with a hash type not found by the other callbacks
         std::function<void(const uint64_t& emit_timestamp,
                            const uint64_t& index_timestamp,
                            const uint64_t& hash_type,
                            const uint32_t& subtype,
                            const void* payload,
                            const size_t& payload_length)>
-            unhandled_callback{};
-        /// A callback function that will be executed for all has types
+            unhandled_callback;
+        /// @brief A callback function that will be executed for all has types
         std::function<void(const uint64_t& emit_timestamp,
                            const uint64_t& index_timestamp,
                            const uint64_t& hash_type,
                            const uint32_t& subtype,
                            const void* payload,
                            const size_t& payload_length)>
-            all_callback{};
+            all_callback;
     };
 
 }  // namespace utility::nbs

@@ -35,7 +35,7 @@
 namespace utility::algorithm {
 
     /**
-     * Solve the assignment problem using the Hungarian algorithm given a MAX_DIMS x MAX_DIMS matrix where MAX_DIMS =
+     * @brief Solve the assignment problem using the Hungarian algorithm given a MAX_DIMS x MAX_DIMS matrix where MAX_DIMS =
      * max{W, T}. This implementation will have a time complexity of O(n^3). See
      * https://cp-algorithms.com/graph/hungarian-algorithm.html for the relevant mathematical proofs. This algorithm may
      * not agree with brute force methods if there are multiple optimal assignments, or if the pairings are imbalanced.

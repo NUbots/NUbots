@@ -39,22 +39,46 @@
  * @author Trent Houliston
  */
 namespace utility::file {
+    /// @brief Reads a whole file into a string
+    /// @param path The file to read
+    /// @return The file's contents
     std::string loadFromFile(const std::string& path);
+    /// @brief Reads a whole file into bytes
+    /// @param path The file to read
+    /// @return The file's contents
     std::vector<uint8_t> readFile(const std::string& path);
 
+    /// @brief Writes data to a file
+    /// @param path The file to write
+    /// @param data The data to write, which must support operator<<
+    /// @param append Whether to add to the end of the file instead of replacing it
     template <typename TData>
     void writeToFile(const std::string& path, const TData& data, bool append = false) {
         std::ofstream file(path, append ? std::ios::out | std::ios::app : std::ios::out | std::ios::trunc);
         file << data;
     }
 
+    /// @brief Checks if a path exists
+    /// @param path The path to check
+    /// @return True if it exists
     bool exists(const std::string& path);
 
+    /// @brief Gets when a file was last modified
+    /// @param path The file
+    /// @return The modification time
     std::chrono::system_clock::time_point getModificationTime(const std::string& path);
 
+    /// @brief Checks if a path is a directory
+    /// @param path The path to check
+    /// @return True if it is a directory
     bool isDir(const std::string& path);
+    /// @brief Creates a directory
+    /// @param path The directory to create
     void makeDir(const std::string& path);
 
+    /// @brief Lists the entries in a directory
+    /// @param path The directory
+    /// @return The names of its entries
     std::vector<std::string> listDir(const std::string& path);
 
     /**
@@ -67,6 +91,8 @@ namespace utility::file {
     std::pair<std::string, std::string> pathSplit(const std::string& input);
 
     /**
+     * @brief Lists the files in a directory, optionally including its sub-directories.
+     *
      * @author Monica Olejniczak
      * @author Trent Houliston
      *
@@ -79,8 +105,14 @@ namespace utility::file {
      */
     std::vector<std::string> listFiles(const std::string& directory, bool recursive = false);
 
+    /// @brief Creates a directory
+    /// @param directory The directory to create
+    /// @param parent Whether to create any missing parent directories too
+    /// @return True if the directory was created or already exists
     bool makeDirectory(const std::string& directory, bool parent = false);
 
+    /// @brief Creates a file if it doesn't exist, or updates its modification time
+    /// @param file The file to touch
     void touch(const std::string& file);
 
 }  // namespace utility::file

@@ -29,12 +29,17 @@
 
 #include <chrono>
 
+/// @brief Simple stopwatch for timing sections of code, printing each lap to stdout
 class Timer {
 public:
+    /// @brief When the current lap started
     std::chrono::steady_clock::time_point t;
 
+    /// @brief Creates a timer and starts the first lap
     Timer() : t(std::chrono::steady_clock::now()) {}
 
+    /// @brief Prints the time since the lap started, in microseconds, then starts a new lap
+    /// @param c Label printed before the time
     template <size_t N>
     inline void measure(const char (&c)[N]) {
         auto end = std::chrono::steady_clock::now();
@@ -48,6 +53,7 @@ public:
         t = std::chrono::steady_clock::now();
     }
 
+    /// @brief Starts a new lap without printing
     inline void reset() {
         t = std::chrono::steady_clock::now();
     }

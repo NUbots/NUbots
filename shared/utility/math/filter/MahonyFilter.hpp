@@ -34,6 +34,8 @@ namespace utility {
     namespace math {
         namespace filter {
 
+            /// @brief Mahony complementary filter that estimates orientation from an accelerometer and gyroscope
+            /// @tparam Scalar The scalar type
             template <typename Scalar>
             class MahonyFilter {
             private:
@@ -49,7 +51,9 @@ namespace utility {
                 /// @brief Rotation matrix from world to body frame of IMU
                 Eigen::Matrix<Scalar, 3, 3> Rwb = Eigen::Matrix<Scalar, 3, 3>::Identity();
 
-                /// @brief Skew function
+                /// @brief Builds the skew-symmetric cross-product matrix of a vector
+                /// @param v The vector
+                /// @return The matrix [v]x, such that [v]x * u = v x u
                 static Eigen::Matrix<Scalar, 3, 3> skew(const Eigen::Matrix<Scalar, 3, 1>& v) {
                     Eigen::Matrix<Scalar, 3, 3> skew;
                     skew << 0, -v(2), v(1), v(2), 0, -v(0), -v(1), v(0), 0;
@@ -57,7 +61,11 @@ namespace utility {
                 }
 
             public:
-                // Constructor
+                /// @brief Creates the filter
+                /// @param Kp Proportional gain
+                /// @param Ki Integral gain
+                /// @param bias Initial gyroscope bias
+                /// @param Rwb Initial rotation from body to world
                 MahonyFilter(const Scalar Kp                         = 0,
                              const Scalar Ki                         = 0,
                              const Eigen::Matrix<Scalar, 3, 1>& bias = Eigen::Matrix<Scalar, 3, 1>::Zero(),
@@ -65,7 +73,11 @@ namespace utility {
                     : Kp(Kp), Ki(Ki), bias(bias), Rwb(Rwb) {}
 
 
-                /// @brief Update function
+                /// @brief Updates the orientation estimate with one IMU reading
+                /// @param acc Accelerometer reading
+                /// @param gyro Gyroscope reading [rad/s]
+                /// @param dt Time since the last update [s]
+                /// @return The new rotation estimate
                 Eigen::Matrix<Scalar, 3, 3> update(const Eigen::Matrix<Scalar, 3, 1>& acc,
                                                    const Eigen::Matrix<Scalar, 3, 1>& gyro,
                                                    const Scalar dt) {
@@ -104,31 +116,37 @@ namespace utility {
                 }
 
                 /// @brief Get the rotation matrix
+                /// @return The current rotation estimate
                 Eigen::Matrix<Scalar, 3, 3> get_state() const {
                     return Rwb;
                 }
 
                 /// @brief Set the rotation matrix
+                /// @param Rwb The new rotation estimate
                 void set_state(const Eigen::Matrix<Scalar, 3, 3>& Rwb) {
                     this->Rwb = Rwb;
                 }
 
                 /// @brief Set the proportional gain
+                /// @param new_Kp The new gain
                 void set_Kp(const Scalar new_Kp) {
                     this->Kp = new_Kp;
                 }
 
                 /// @brief Get the current proportional gain
+                /// @return The gain
                 Scalar get_Kp() const {
                     return Kp;
                 }
 
                 /// @brief Set the integral gain
+                /// @param new_Ki The new gain
                 void set_Ki(const Scalar new_Ki) {
                     this->Ki = new_Ki;
                 }
 
                 /// @brief Get the current integral gain
+                /// @return The gain
                 Scalar get_Ki() const {
                     return Ki;
                 }

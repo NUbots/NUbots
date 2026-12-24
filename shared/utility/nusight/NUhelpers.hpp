@@ -43,8 +43,14 @@ namespace utility::nusight {
         using message::eye::DataPoint;
         using utility::type_traits::is_iterable;
 
+        /// @brief Ends the recursion that adds values to a graph data point
+        /// @param dataPoint The data point being built
         inline void buildGraph(DataPoint& /*dataPoint*/) {}
 
+        /// @brief Adds a single value, then the remaining values, to a graph data point
+        /// @param dataPoint The data point being built
+        /// @param first The value to add
+        /// @param remainder The remaining values
         template <typename First, typename... Remainder>
         typename std::enable_if<!is_iterable<First>::value>::type buildGraph(DataPoint& dataPoint,
                                                                              First first,
@@ -53,6 +59,10 @@ namespace utility::nusight {
             buildGraph(dataPoint, remainder...);
         }
 
+        /// @brief Adds every element of an iterable value, then the remaining values, to a graph data point
+        /// @param dataPoint The data point being built
+        /// @param first The values to add
+        /// @param remainder The remaining values
         template <typename First, typename... Remainder>
         typename std::enable_if<is_iterable<First>::value>::type buildGraph(DataPoint& dataPoint,
                                                                             First first,
@@ -64,6 +74,10 @@ namespace utility::nusight {
         }
     }  // namespace helpers
 
+    /// @brief Makes a data point for plotting in NUsight
+    /// @param label The label of the graph
+    /// @param values The values to plot
+    /// @return The data point
     template <typename... Values>
     inline std::unique_ptr<message::eye::DataPoint> graph(std::string label, Values... values) {
         auto dataPoint   = std::make_unique<DataPoint>();

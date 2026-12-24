@@ -36,10 +36,10 @@ namespace utility::platform {
     using message::platform::RawSensors;
     using utility::input::ServoID;
 
-    /**
-     * @brief Functions to create log strings for packet errors and servo errors
-     */
-
+    /// @brief Creates a log string describing a packet error
+    /// @param src Where the packet came from
+    /// @param error_code The packet error flags
+    /// @return The log string
     inline std::string make_packet_error_string(const std::string& src, const uint error_code) {
         std::stringstream s;
 
@@ -75,6 +75,10 @@ namespace utility::platform {
         return s.str();
     }
 
+    /// @brief Creates a log string describing a servo hardware error
+    /// @param servo The servo's raw readings
+    /// @param servo_id The servo's index
+    /// @return The log string
     inline std::string make_servo_hardware_error_string(const RawSensors::Servo& servo, const uint32_t servo_id) {
         std::stringstream s;
         s << "Error on Servo " << (servo_id + 1) << " (" << static_cast<ServoID>(servo_id) << "):";
@@ -97,6 +101,11 @@ namespace utility::platform {
         return s.str();
     }
 
+    /// @brief Gets a servo's raw readings from the sensors message
+    /// @param servoId The servo
+    /// @param sensors The sensors message
+    /// @return The servo's readings
+    /// @throws std::runtime_error if the ID is not a known servo
     inline const RawSensors::Servo& get_raw_servo(ServoID servoId, const RawSensors& sensors) {
 
         switch (servoId.value) {
@@ -127,6 +136,11 @@ namespace utility::platform {
         }
     }
 
+    /// @brief Gets a servo's raw readings from the sensors message, for writing
+    /// @param servoId The servo
+    /// @param sensors The sensors message
+    /// @return The servo's readings
+    /// @throws std::runtime_error if the ID is not a known servo
     inline RawSensors::Servo& get_raw_servo(ServoID servoId, RawSensors& sensors) {
 
         switch (servoId.value) {

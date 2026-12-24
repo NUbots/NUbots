@@ -34,38 +34,36 @@
 
 namespace utility::onnx {
 
-    /// Runs inference with ONNX Runtime on a single-input, single-output model
+    /// @brief Runs inference with ONNX Runtime on a single-input, single-output model
     class ONNXRuntime {
     public:
-        /// Load an ONNX model for inference
+        /// @brief Load an ONNX model for inference
         /// @param onnx_path Path to the ONNX model file
         /// @param device_type "cpu", or "gpu" to use the TensorRT execution provider
         /// @throws std::runtime_error if the model cannot be loaded or device_type is unknown
         explicit ONNXRuntime(const std::string& onnx_path, const std::string& device_type);
+        /// @brief Defined in the source file, where the implementation type is complete
         ~ONNXRuntime();
 
         ONNXRuntime(const ONNXRuntime&)            = delete;
         ONNXRuntime& operator=(const ONNXRuntime&) = delete;
 
-        /// Shape of the model's input tensor, e.g. {1, 3, 640, 640}
+        /// @brief Shape of the model's input tensor, e.g. {1, 3, 640, 640}
         [[nodiscard]] const std::vector<int64_t>& input_shape() const;
 
-        /// Shape of the model's output tensor, e.g. {1, 10, 8400}
+        /// @brief Shape of the model's output tensor, e.g. {1, 10, 8400}
         [[nodiscard]] const std::vector<int64_t>& output_shape() const;
 
-        /// Run inference on the model
+        /// @brief Run inference on the model
         /// @param input Input tensor data, must match the input tensor's element count
         /// @return Output tensor data
         std::vector<float> infer(const std::vector<float>& input);
 
     private:
         struct Impl;
+        /// @brief The ONNX Runtime session and its buffers, hidden here to keep ONNX Runtime out of this header
         std::unique_ptr<Impl> impl;
-        // The API for the TensorRT EP takes in option keys and values as separate arrays
-        // Configuration options are available at:
-        // https://onnxruntime.ai/docs/execution-providers/TensorRT-ExecutionProvider.html#configurations
-        // The cache path is relative to the working directory (the build directory under ./b run) so built engines
-        // persist across runs instead of being rebuilt on every launch
+        /// @brief TensorRT execution provider option names, passed with option_values as separate arrays as its API needs. See https://onnxruntime.ai/docs/execution-providers/TensorRT-ExecutionProvider.html#configurations
         std::vector<const char*> option_keys = {
             "trt_fp16_enable",
             "trt_engine_cache_enable",
@@ -73,6 +71,7 @@ namespace utility::onnx {
             "trt_timing_cache_enable",
             "trt_timing_cache_path",
         };
+        /// @brief TensorRT execution provider option values, matching option_keys. The engine cache is relative to the working directory, so built engines are kept between runs
         std::vector<const char*> option_values = {
             "1",
             "1",

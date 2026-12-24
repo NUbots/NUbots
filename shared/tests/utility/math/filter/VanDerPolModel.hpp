@@ -32,58 +32,89 @@
 
 namespace shared::tests {
 
+    /// @brief Van der Pol oscillator process model, used to test the Kalman and particle filters
+    /// @tparam Scalar The scalar type of the state
     template <typename Scalar>
     class VanDerPolModel {
     public:
+        /// @brief Indices of the state components
         enum Components {
             X1 = 0,
             X2 = 1,
         };
 
+        /// @brief The number of state components
         static constexpr size_t size = 2;
 
+        /// @brief State vector type
         using StateVec = Eigen::Matrix<Scalar, size, 1>;
+        /// @brief State covariance type
         using StateMat = Eigen::Matrix<Scalar, size, size>;
 
+        /// @brief Diagonal of the process noise, per unit time
         StateVec process_noise;
 
-        // number and range of reset particles
-        int n_rogues         = 0;
+        /// @brief Number of rogue particles to reset each step
+        int n_rogues = 0;
+        /// @brief Range that rogue particles are reset within
         StateVec reset_range = StateVec::Zero();
 
+        /// @brief Number of particles for the particle filter
         int n_particles = 100;
 
+        /// @brief Advances the state using an Euler step of the Van der Pol equations
+        /// @param state The current state
+        /// @param deltaT The time step
+        /// @return The new state
         StateVec time(const StateVec& state, const Scalar& deltaT) {
             StateVec new_state(state[X2], (static_cast<Scalar>(1) - state[X1] * state[X1]) * state[X2] - state[X1]);
             return state + new_state * deltaT;
         }
 
+        /// @brief Gets the process noise for a time step
+        /// @param deltaT The time step
+        /// @return The process noise covariance
         StateMat noise(const Scalar& deltaT) {
             return process_noise.asDiagonal() * deltaT;
         }
 
+        /// @brief Gets the difference between two measurements
+        /// @param a The first measurement
+        /// @param b The second measurement
+        /// @return a - b
         template <typename T, typename U>
         auto difference(const T& a, const U& b) {
             return a - b;
         }
 
+        /// @brief Predicts the measurement for a state, which is its first component
+        /// @param state The state
+        /// @return The predicted measurement
         Eigen::Matrix<Scalar, 1, 1> predict(const StateVec& state) {
             // Our prediction is the first state
             return Eigen::Matrix<Scalar, 1, 1>(state[X1]);
         }
 
+        /// @brief Limits the state to valid values. The state is unbounded, so this returns it unchanged
+        /// @param state The state
+        /// @return The state
         StateVec limit(const StateVec& state) {
             return state;
         }
 
-        // Getters
+        /// @brief Gets the number of rogue particles
+        /// @return The number of rogue particles
         [[nodiscard]] int getRogueCount() const {
             return n_rogues;
         }
+        /// @brief Gets the range that rogue particles are reset within
+        /// @return The reset range
         [[nodiscard]] StateVec get_rogue() const {
             return reset_range;
         }
 
+        /// @brief Gets the number of particles
+        /// @return The number of particles
         [[nodiscard]] int getParticleCount() const {
             return n_particles;
         }

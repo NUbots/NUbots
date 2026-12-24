@@ -41,6 +41,7 @@ namespace utility::support {
     template <std::ranges::range T>
     struct enumerate {
     private:
+        /// @brief The range being enumerated
         T& iterable;
 
     public:
@@ -49,8 +50,11 @@ namespace utility::support {
          *  @warning Is invalidated like an iterator for T
          */
         struct iterator {
+            /// @brief Type of the range's own iterator
             using iterator_type = std::ranges::iterator_t<T>;
+            /// @brief Index of the current element
             int i{0};
+            /// @brief The range's own iterator
             iterator_type iter{};
 
             /// @brief Compares the actual iterators
@@ -72,6 +76,9 @@ namespace utility::support {
                 return std::pair(i, *iter);
             }
 
+            /// @brief Creates an iterator
+            /// @param i Index of the element
+            /// @param iter The range's own iterator at that element
             iterator(const int& i, iterator_type&& iter) : i(i), iter(std::forward<iterator_type>(iter)) {}
         };
 

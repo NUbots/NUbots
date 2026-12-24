@@ -33,6 +33,9 @@
 
 namespace utility::audio {
 
+    /// @brief In-place radix-2 fast Fourier transform
+    /// @tparam Scalar The floating point type of the samples
+    /// @param x The samples to transform, replaced by their spectrum. Its size must be a power of two
     template <typename Scalar>
     void fft(std::vector<std::complex<Scalar>>& x) {
         const size_t N = x.size();

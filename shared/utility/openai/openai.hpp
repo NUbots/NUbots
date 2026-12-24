@@ -48,29 +48,39 @@ namespace utility::openai {
 
     namespace _detail {
 
-        // Json alias
+        /// @brief The JSON type used for requests and responses
         using Json = nlohmann::json;
 
+        /// @brief The raw result of an HTTP request
         struct Response {
+            /// @brief The response body
             std::string text;
-            bool is_error;
+            /// @brief Whether the request failed
+            bool is_error{};
+            /// @brief Why the request failed, empty if it succeeded
             std::string error_message;
         };
 
-        // Simple curl Session inspired by CPR
+        /// @brief A simple curl session, inspired by CPR, that sends requests to one URL at a time
         class Session {
         public:
+            /// @brief Creates a session with SSL verification turned off
+            /// @param throw_exception Whether a failed request throws, rather than logging to stderr
             Session(bool throw_exception) : throw_exception_{throw_exception} {
                 initCurl();
                 ignoreSSL();
             }
 
+            /// @brief Creates a session that sends requests through a proxy
+            /// @param throw_exception Whether a failed request throws, rather than logging to stderr
+            /// @param proxy_url The proxy to use
             Session(bool throw_exception, std::string proxy_url) : throw_exception_{throw_exception} {
                 initCurl();
                 ignoreSSL();
                 setProxyUrl(proxy_url);
             }
 
+            /// @brief Frees the curl handle and any multipart form
             ~Session() {
                 curl_easy_cleanup(curl_);
                 curl_global_cleanup();
@@ -79,6 +89,8 @@ namespace utility::openai {
                 }
             }
 
+            /// @brief Initialises curl and creates the request handle
+            /// @throws std::runtime_error if curl cannot be initialised
             void initCurl() {
                 curl_global_init(CURL_GLOBAL_ALL);
                 curl_ = curl_easy_init();
@@ -87,49 +99,90 @@ namespace utility::openai {
                 }
             }
 
+            /// @brief Turns off verification of the server's SSL certificate
             void ignoreSSL() {
                 curl_easy_setopt(curl_, CURLOPT_SSL_VERIFYPEER, 0L);
             }
 
+            /// @brief Sets the URL for the next request
+            /// @param url The full URL
             void setUrl(const std::string& url) {
                 url_ = url;
             }
 
+            /// @brief Sets the credentials sent with each request
+            /// @param token The API key
+            /// @param organization The organisation ID, or empty for none
             void setToken(const std::string& token, const std::string& organization) {
                 token_        = token;
                 organization_ = organization;
             }
+            /// @brief Sends requests through a proxy
+            /// @param url The proxy URL
             void setProxyUrl(const std::string& url) {
                 proxy_url_ = url;
                 curl_easy_setopt(curl_, CURLOPT_PROXY, proxy_url_.c_str());
             }
 
+            /// @brief Sets the body of the next POST request
+            /// @param data The body. Must stay alive until the request is sent, as curl does not copy it
             void setBody(const std::string& data);
+            /// @brief Sets a multipart form body for the next request, with one file and some text fields
+            /// @param filefield_and_filepath The form field name for the file, and the path of the file to send
+            /// @param fields The text fields, as name and value
             void setMultiformPart(const std::pair<std::string, std::string>& filefield_and_filepath,
                                   const std::map<std::string, std::string>& fields);
 
+            /// @brief Sends a GET request to the current URL
+            /// @return The response
             Response getPrepare();
+            /// @brief Sends a POST request to the current URL with the current body
+            /// @param contentType The Content-Type header, or empty for none
+            /// @return The response
             Response postPrepare(const std::string& contentType = "");
+            /// @brief Sends a DELETE request to the current URL
+            /// @return The response
             Response deletePrepare();
+            /// @brief Sends a request to the current URL with the auth headers, using whatever method is set
+            /// @param contentType The Content-Type header, or empty for none
+            /// @return The response
             Response makeRequest(const std::string& contentType = "");
+            /// @brief URL-encodes a string
+            /// @param text The string to encode
+            /// @return The encoded string
             std::string easyEscape(const std::string& text);
 
         private:
+            /// @brief curl write callback that appends received data to a string
+            /// @param ptr The received data
+            /// @param size The size of each element
+            /// @param nmemb The number of elements
+            /// @param data The string to append to
+            /// @return The number of bytes handled
             static size_t writeFunction(void* ptr, size_t size, size_t nmemb, std::string* data) {
                 data->append(static_cast<char*>(ptr), size * nmemb);
                 return size * nmemb;
             }
 
         private:
-            CURL* curl_;
-            CURLcode res_;
+            /// @brief The curl request handle
+            CURL* curl_{};
+            /// @brief The result of the last request
+            CURLcode res_{};
+            /// @brief The multipart form for the next request, if any
             curl_mime* mime_form_ = nullptr;
+            /// @brief The URL for the next request
             std::string url_;
+            /// @brief The proxy URL, kept alive because curl does not copy it
             std::string proxy_url_;
+            /// @brief The API key
             std::string token_;
+            /// @brief The organisation ID, or empty for none
             std::string organization_;
 
-            bool throw_exception_;
+            /// @brief Whether a failed request throws, rather than logging to stderr
+            bool throw_exception_{};
+            /// @brief Stops two requests using the handle at the same time
             std::mutex mutex_request_;
         };
 
@@ -236,145 +289,239 @@ namespace utility::openai {
             return str;
         }
 
-        // forward declaration for category structures
+        /// @brief Forward declaration for the category structs
         class OpenAI;
 
-        // https://platform.openai.com/docs/api-reference/models
-        // List and describe the various models available in the API. You can refer to the Models documentation to
-        // understand what models are available and the differences between them.
+        /// @brief Lists and describes the models available in the API
         struct CategoryModel {
+            /// @brief GET models: lists the available models, with basic information such as the owner
+            /// @return The list of models
             Json list();
+            /// @brief GET models/{model}: gets basic information about a model, such as the owner and permissions
+            /// @param model The model ID
+            /// @return The model
             Json retrieve(const std::string& model);
 
+            /// @brief Creates the category
+            /// @param openai The client to send requests through
             CategoryModel(OpenAI& openai) : openai_{openai} {}
 
         private:
+            /// @brief The client to send requests through
             OpenAI& openai_;
         };
 
-        // https://platform.openai.com/docs/api-reference/completions
-        // Given a prompt, the model will return one or more predicted completions, and can also return the
-        // probabilities of alternative tokens at each position.
+        /// @brief Given a prompt, returns one or more predicted completions
         struct CategoryCompletion {
+            /// @brief POST completions: creates a completion for a prompt
+            /// @param input The request body
+            /// @return The completion
             Json create(Json input);
 
+            /// @brief Creates the category
+            /// @param openai The client to send requests through
             CategoryCompletion(OpenAI& openai) : openai_{openai} {}
 
         private:
+            /// @brief The client to send requests through
             OpenAI& openai_;
         };
 
-        // https://platform.openai.com/docs/api-reference/chat
-        // Given a prompt, the model will return one or more predicted chat completions.
+        /// @brief Given a conversation, returns one or more predicted chat completions
         struct CategoryChat {
+            /// @brief POST chat/completions: creates a chat completion for a conversation
+            /// @param input The request body
+            /// @return The chat completion
             Json create(Json input);
 
+            /// @brief Creates the category
+            /// @param openai The client to send requests through
             CategoryChat(OpenAI& openai) : openai_{openai} {}
 
         private:
+            /// @brief The client to send requests through
             OpenAI& openai_;
         };
 
-        // https://platform.openai.com/docs/api-reference/audio
-        // Learn how to turn audio into text.
+        /// @brief Turns audio into text
         struct CategoryAudio {
+            /// @brief POST audio/transcriptions: transcribes audio in its own language
+            /// @param input Must contain "file", the audio file path, and "model"
+            /// @return The transcription
             Json transcribe(Json input);
+            /// @brief POST audio/translations: translates audio into English text
+            /// @param input Must contain "file", the audio file path, and "model"
+            /// @return The translation
             Json translate(Json input);
 
+            /// @brief Creates the category
+            /// @param openai The client to send requests through
             CategoryAudio(OpenAI& openai) : openai_{openai} {}
 
         private:
+            /// @brief The client to send requests through
             OpenAI& openai_;
         };
 
-        // https://platform.openai.com/docs/api-reference/edits
-        // Given a prompt and an instruction, the model will return an edited version of the prompt.
+        /// @brief Given a prompt and an instruction, returns an edited version of the prompt
         struct CategoryEdit {
+            /// @brief POST edits: creates an edit of a prompt
+            /// @param input The request body
+            /// @return The edit
             Json create(Json input);
 
+            /// @brief Creates the category
+            /// @param openai The client to send requests through
             CategoryEdit(OpenAI& openai) : openai_{openai} {}
 
         private:
+            /// @brief The client to send requests through
             OpenAI& openai_;
         };
 
 
-        // https://platform.openai.com/docs/api-reference/images
-        // Given a prompt and/or an input image, the model will generate a new image.
+        /// @brief Generates images from a prompt and/or an input image
         struct CategoryImage {
+            /// @brief POST images/generations: generates an image from a prompt
+            /// @param input The request body
+            /// @return The generated images
             Json create(Json input);
+            /// @brief POST images/edits: edits or extends an image given a prompt
+            /// @param input Must contain "image" and "prompt"; "mask", "n", "size", "response_format" and "user" are optional
+            /// @return The edited images
             Json edit(Json input);
+            /// @brief POST images/variations: creates variations of an image
+            /// @param input Must contain "image"; "n", "size", "response_format" and "user" are optional
+            /// @return The image variations
             Json variation(Json input);
 
+            /// @brief Creates the category
+            /// @param openai The client to send requests through
             CategoryImage(OpenAI& openai) : openai_{openai} {}
 
         private:
+            /// @brief The client to send requests through
             OpenAI& openai_;
         };
 
-        // https://platform.openai.com/docs/api-reference/embeddings
-        // Get a vector representation of a given input that can be easily consumed by machine learning models and
-        // algorithms.
+        /// @brief Gets vector representations of inputs for use by machine learning models
         struct CategoryEmbedding {
+            /// @brief POST embeddings: creates an embedding vector for the input
+            /// @param input The request body
+            /// @return The embedding
             Json create(Json input);
+            /// @brief Creates the category
+            /// @param openai The client to send requests through
             CategoryEmbedding(OpenAI& openai) : openai_{openai} {}
 
         private:
+            /// @brief The client to send requests through
             OpenAI& openai_;
         };
 
+        /// @brief A file to upload
         struct FileRequest {
+            /// @brief The path of the file
             std::string file;
+            /// @brief What the file is for, such as "fine-tune"
             std::string purpose;
         };
 
-        // https://platform.openai.com/docs/api-reference/files
-        // Files are used to upload documents that can be used with features like Fine-tuning.
+        /// @brief Uploads and manages files used by features such as fine-tuning
         struct CategoryFile {
+            /// @brief GET files: lists the uploaded files
+            /// @return The list of files
             Json list();
+            /// @brief POST files: uploads a file
+            /// @param input Must contain "file", the file path, and "purpose"
+            /// @return The uploaded file
             Json upload(Json input);
-            Json del(const std::string& file);  // TODO
+            /// @brief DELETE files/{file}: deletes a file
+            /// @param file The file ID
+            /// @return The deletion status
+            Json del(const std::string& file);
+            /// @brief GET files/{file_id}: gets information about a file
+            /// @param file_id The file ID
+            /// @return The file information
             Json retrieve(const std::string& file_id);
+            /// @brief GET files/{file_id}/content: gets the contents of a file
+            /// @param file_id The file ID
+            /// @return The file contents
             Json content(const std::string& file_id);
 
+            /// @brief Creates the category
+            /// @param openai The client to send requests through
             CategoryFile(OpenAI& openai) : openai_{openai} {}
 
         private:
+            /// @brief The client to send requests through
             OpenAI& openai_;
         };
 
-        // https://platform.openai.com/docs/api-reference/fine-tunes
-        // Manage fine-tuning jobs to tailor a model to your specific training data.
+        /// @brief Manages fine-tuning jobs that tailor a model to your own training data
         struct CategoryFineTune {
+            /// @brief POST fine-tunes: starts a fine-tuning job
+            /// @param input The request body
+            /// @return The job
             Json create(Json input);
+            /// @brief GET fine-tunes: lists the fine-tuning jobs
+            /// @return The list of jobs
             Json list();
+            /// @brief GET fine-tunes/{id}: gets information about a job
+            /// @param fine_tune_id The job ID
+            /// @return The job
             Json retrieve(const std::string& fine_tune_id);
+            /// @brief GET fine-tunes/{id}/content: gets the contents of a job
+            /// @param fine_tune_id The job ID
+            /// @return The job contents
             Json content(const std::string& fine_tune_id);
+            /// @brief POST fine-tunes/{id}/cancel: cancels a job
+            /// @param fine_tune_id The job ID
+            /// @return The cancelled job
             Json cancel(const std::string& fine_tune_id);
+            /// @brief GET fine-tunes/{id}/events: gets the status updates for a job
+            /// @param fine_tune_id The job ID
+            /// @return The list of events
             Json events(const std::string& fine_tune_id);
+            /// @brief DELETE models/{model}: deletes a fine-tuned model
+            /// @param model The model ID
+            /// @return The deletion status
             Json del(const std::string& model);
 
+            /// @brief Creates the category
+            /// @param openai The client to send requests through
             CategoryFineTune(OpenAI& openai) : openai_{openai} {}
 
         private:
+            /// @brief The client to send requests through
             OpenAI& openai_;
         };
 
-        // https://platform.openai.com/docs/api-reference/moderations
-        // Given a input text, outputs if the model classifies it as violating OpenAI's content policy.
+        /// @brief Checks whether text violates OpenAI's content policy
         struct CategoryModeration {
+            /// @brief POST moderations: classifies whether the input violates the content policy
+            /// @param input The request body
+            /// @return The classification
             Json create(Json input);
 
+            /// @brief Creates the category
+            /// @param openai The client to send requests through
             CategoryModeration(OpenAI& openai) : openai_{openai} {}
 
         private:
+            /// @brief The client to send requests through
             OpenAI& openai_;
         };
 
 
-        // OpenAI
+        /// @brief An OpenAI API client, with one member per API category
         class OpenAI {
         public:
+            /// @brief Creates a client
+            /// @param token The API key, or empty to read OPENAI_API_KEY
+            /// @param organization The organisation ID, or empty for none
+            /// @param throw_exception Whether errors throw, rather than logging to stderr
+            /// @param api_base_url The base URL, or empty to read OPENAI_API_BASE, falling back to the OpenAI API
             OpenAI(const std::string& token        = "",
                    const std::string& organization = "",
                    bool throw_exception            = true,
@@ -408,20 +555,31 @@ namespace utility::openai {
             OpenAI(OpenAI&&)                 = delete;
             OpenAI& operator=(OpenAI&&)      = delete;
 
+            /// @brief Sends requests through a proxy
+            /// @param url The proxy URL
             void setProxy(const std::string& url) {
                 session_.setProxyUrl(url);
             }
 
-            // void change_token(const std::string& token) { token_ = token; };
+            /// @brief Sets whether errors throw, rather than logging to stderr
+            /// @param throw_exception Whether errors throw
             void setThrowException(bool throw_exception) {
                 throw_exception_ = throw_exception;
             }
 
+            /// @brief Sets a multipart form body for the next request, with one file and some text fields
+            /// @param filefield_and_filepath The form field name for the file, and the path of the file to send
+            /// @param fields The text fields, as name and value
             void setMultiformPart(const std::pair<std::string, std::string>& filefield_and_filepath,
                                   const std::map<std::string, std::string>& fields) {
                 session_.setMultiformPart(filefield_and_filepath, fields);
             }
 
+            /// @brief Sends a POST request
+            /// @param suffix The endpoint, relative to the base URL
+            /// @param data The request body. Ignored for multipart forms, which use setMultiformPart
+            /// @param contentType The Content-Type header
+            /// @return The parsed response, or null if it was not JSON
             Json post(const std::string& suffix, const std::string& data, const std::string& contentType) {
                 setParameters(suffix, data, contentType);
                 auto response = session_.postPrepare(contentType);
@@ -445,6 +603,10 @@ namespace utility::openai {
                 return json;
             }
 
+            /// @brief Sends a GET request
+            /// @param suffix The endpoint, relative to the base URL
+            /// @param data The request body, usually empty
+            /// @return The parsed response, or null if it was not JSON
             Json get(const std::string& suffix, const std::string& data = "") {
                 setParameters(suffix, data);
                 auto response = session_.getPrepare();
@@ -466,12 +628,20 @@ namespace utility::openai {
                 return json;
             }
 
+            /// @brief Sends a POST request with a JSON body
+            /// @param suffix The endpoint, relative to the base URL
+            /// @param json The request body
+            /// @param contentType The Content-Type header
+            /// @return The parsed response, or null if it was not JSON
             Json post(const std::string& suffix,
                       const Json& json,
                       const std::string& contentType = "application/json") {
                 return post(suffix, json.dump(), contentType);
             }
 
+            /// @brief Sends a DELETE request
+            /// @param suffix The endpoint, relative to the base URL
+            /// @return The parsed response, or null if it was not JSON
             Json del(const std::string& suffix) {
                 setParameters(suffix, "");
                 auto response = session_.deletePrepare();
@@ -493,25 +663,38 @@ namespace utility::openai {
                 return json;
             }
 
+            /// @brief URL-encodes a string
+            /// @param text The string to encode
+            /// @return The encoded string
             std::string easyEscape(const std::string& text) {
                 return session_.easyEscape(text);
             }
 
+            /// @brief Prints the API key to stdout
             void debug() const {
                 std::cout << token_ << '\n';
             }
 
+            /// @brief Sets the base URL that endpoints are relative to
+            /// @param url The base URL, ending in a slash
             void setBaseUrl(const std::string& url) {
                 base_url = url;
             }
 
+            /// @brief Gets the base URL that endpoints are relative to
+            /// @return The base URL
             [[nodiscard]] std::string getBaseUrl() const {
                 return base_url;
             }
 
         private:
+            /// @brief The base URL that endpoints are relative to
             std::string base_url;
 
+            /// @brief Sets the URL and body for the next request
+            /// @param suffix The endpoint, relative to the base URL
+            /// @param data The request body. Not set for multipart forms
+            /// @param contentType The Content-Type of the request
             void setParameters(const std::string& suffix,
                                const std::string& data,
                                const std::string& contentType = "") {
@@ -527,6 +710,8 @@ namespace utility::openai {
 #endif
             }
 
+            /// @brief Reports an error if the response contains one
+            /// @param json The parsed response
             void checkResponse(const Json& json) {
                 if (json.count("error")) {
                     auto reason = json["error"].dump();
@@ -538,7 +723,9 @@ namespace utility::openai {
                 }
             }
 
-            // as of now the only way
+            /// @brief Checks whether a string is valid JSON, by trying to parse it
+            /// @param data The string to check
+            /// @return Whether it parsed
             bool isJson(const std::string& data) {
                 bool rc = true;
                 try {
@@ -550,6 +737,8 @@ namespace utility::openai {
                 return (rc);
             }
 
+            /// @brief Throws, or logs to stderr if throwing is turned off
+            /// @param msg The error message
             void trigger_error(const std::string& msg) {
                 if (throw_exception_) {
                     throw std::runtime_error(msg);
@@ -560,31 +749,53 @@ namespace utility::openai {
             }
 
         public:
+            /// @brief Model endpoints
             CategoryModel model{*this};
+            /// @brief Completion endpoints
             CategoryCompletion completion{*this};
+            /// @brief Edit endpoints
             CategoryEdit edit{*this};
+            /// @brief Image endpoints
             CategoryImage image{*this};
+            /// @brief Embedding endpoints
             CategoryEmbedding embedding{*this};
+            /// @brief File endpoints
             CategoryFile file{*this};
+            /// @brief Fine-tuning endpoints
             CategoryFineTune fine_tune{*this};
+            /// @brief Moderation endpoints
             CategoryModeration moderation{*this};
+            /// @brief Chat endpoints
             CategoryChat chat{*this};
+            /// @brief Audio endpoints
             CategoryAudio audio{*this};
             // CategoryEngine          engine{*this}; // Not handled since deprecated (use Model instead)
 
         private:
+            /// @brief The curl session requests are sent through
             Session session_;
+            /// @brief The API key
             std::string token_;
+            /// @brief The organisation ID, or empty for none
             std::string organization_;
-            bool throw_exception_;
+            /// @brief Whether errors throw, rather than logging to stderr
+            bool throw_exception_{};
         };
 
+        /// @brief Converts a bool to "true" or "false"
+        /// @param b The bool
+        /// @return The string
         inline std::string bool_to_string(const bool b) {
             std::ostringstream ss;
             ss << std::boolalpha << b;
             return ss.str();
         }
 
+        /// @brief Gets the global client, creating it on the first call. Later calls ignore the arguments
+        /// @param token The API key, or empty to read OPENAI_API_KEY
+        /// @param organization The organisation ID, or empty for none
+        /// @param throw_exception Whether errors throw, rather than logging to stderr
+        /// @return The global client
         inline OpenAI& start(const std::string& token        = "",
                              const std::string& organization = "",
                              bool throw_exception            = true) {
@@ -592,89 +803,106 @@ namespace utility::openai {
             return instance;
         }
 
+        /// @brief Gets the global client, creating it with default settings if needed
+        /// @return The global client
         inline OpenAI& instance() {
             return start();
         }
 
+        /// @brief Sends a POST request with a JSON body through the global client
+        /// @param suffix The endpoint, relative to the base URL
+        /// @param json The request body
+        /// @return The parsed response
         inline Json post(const std::string& suffix, const Json& json) {
             return instance().post(suffix, json);
         }
 
+        /// @brief Sends a GET request through the global client
+        /// @param suffix The endpoint, relative to the base URL
+        /// @return The parsed response
         inline Json get(const std::string& suffix /*, const Json& json*/) {
             return instance().get(suffix);
         }
 
-        // Helper functions to get category structures instance()
 
+        /// @brief Gets the model endpoints of the global client
+        /// @return The model endpoints
         inline CategoryModel& model() {
             return instance().model;
         }
 
+        /// @brief Gets the completion endpoints of the global client
+        /// @return The completion endpoints
         inline CategoryCompletion& completion() {
             return instance().completion;
         }
 
+        /// @brief Gets the chat endpoints of the global client
+        /// @return The chat endpoints
         inline CategoryChat& chat() {
             return instance().chat;
         }
 
+        /// @brief Gets the audio endpoints of the global client
+        /// @return The audio endpoints
         inline CategoryAudio& audio() {
             return instance().audio;
         }
 
+        /// @brief Gets the edit endpoints of the global client
+        /// @return The edit endpoints
         inline CategoryEdit& edit() {
             return instance().edit;
         }
 
+        /// @brief Gets the image endpoints of the global client
+        /// @return The image endpoints
         inline CategoryImage& image() {
             return instance().image;
         }
 
+        /// @brief Gets the embedding endpoints of the global client
+        /// @return The embedding endpoints
         inline CategoryEmbedding& embedding() {
             return instance().embedding;
         }
 
+        /// @brief Gets the file endpoints of the global client
+        /// @return The file endpoints
         inline CategoryFile& file() {
             return instance().file;
         }
 
+        /// @brief Gets the fine-tuning endpoints of the global client
+        /// @return The fine-tuning endpoints
         inline CategoryFineTune& fineTune() {
             return instance().fine_tune;
         }
 
+        /// @brief Gets the moderation endpoints of the global client
+        /// @return The moderation endpoints
         inline CategoryModeration& moderation() {
             return instance().moderation;
         }
 
-        // Definitions of category methods
+        // Definitions of category methods, documented on their declarations
 
-        // GET https://api.openai.com/v1/models
-        // Lists the currently available models, and provides basic information about each one such as the owner and
-        // availability.
         inline Json CategoryModel::list() {
             return openai_.get("models");
         }
 
-        // GET https://api.openai.com/v1/models/{model}
-        // Retrieves a model instance, providing basic information about the model such as the owner and permissioning.
         inline Json CategoryModel::retrieve(const std::string& model) {
             return openai_.get("models/" + model);
         }
 
-        // POST https://api.openai.com/v1/completions
-        // Creates a completion for the provided prompt and parameters
         inline Json CategoryCompletion::create(Json input) {
             return openai_.post("completions", input);
         }
 
-        // POST https://api.openai.com/v1/chat/completions
-        // Creates a chat completion for the provided prompt and parameters
         inline Json CategoryChat::create(Json input) {
             return openai_.post("chat/completions", input);
         }
 
-        // POST https://api.openai.com/v1/audio/transcriptions
-        // Transcribes audio into the input language.
         inline Json CategoryAudio::transcribe(Json input) {
             openai_.setMultiformPart({"file", input["file"].get<std::string>()},
                                      std::map<std::string, std::string>{{"model", input["model"].get<std::string>()}});
@@ -682,8 +910,6 @@ namespace utility::openai {
             return openai_.post("audio/transcriptions", std::string{""}, "multipart/form-data");
         }
 
-        // POST https://api.openai.com/v1/audio/translations
-        // Translates audio into into English..
         inline Json CategoryAudio::translate(Json input) {
             openai_.setMultiformPart({"file", input["file"].get<std::string>()},
                                      std::map<std::string, std::string>{{"model", input["model"].get<std::string>()}});
@@ -691,20 +917,14 @@ namespace utility::openai {
             return openai_.post("audio/translations", std::string{""}, "multipart/form-data");
         }
 
-        // POST https://api.openai.com/v1/translations
-        // Creates a new edit for the provided input, instruction, and parameters
         inline Json CategoryEdit::create(Json input) {
             return openai_.post("edits", input);
         }
 
-        // POST https://api.openai.com/v1/images/generations
-        // Given a prompt and/or an input image, the model will generate a new image.
         inline Json CategoryImage::create(Json input) {
             return openai_.post("images/generations", input);
         }
 
-        // POST https://api.openai.com/v1/images/edits
-        // Creates an edited or extended image given an original image and a prompt.
         inline Json CategoryImage::edit(Json input) {
             std::string prompt = input["prompt"].get<std::string>();  // required
             // Default values
@@ -740,8 +960,6 @@ namespace utility::openai {
             return openai_.post("images/edits", std::string{""}, "multipart/form-data");
         }
 
-        // POST https://api.openai.com/v1/images/variations
-        // Creates a variation of a given image.
         inline Json CategoryImage::variation(Json input) {
             // Default values
             int n                       = 1;

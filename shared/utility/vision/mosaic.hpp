@@ -35,7 +35,7 @@
 namespace utility::vision {
 
     /**
-     * This class is used to convert images from a permuted mosaic form to a regular mosaic form.
+     * @brief This class is used to convert images from a permuted mosaic form to a regular mosaic form.
      * The use case for this is to make bayer mosaic patterns more compressable for format like JPEG by removing the
      * hard edges that occur on colour transitions in a mosaiced image. For example it would be able to perform the
      * conversion between the following image permutations.
@@ -56,7 +56,12 @@ namespace utility::vision {
      */
     class Mosaic {
     public:
+        /// @brief Creates an empty mosaic, which doesn't permute anything
         Mosaic();
+        /// @brief Creates the permutation table for images of a given shape and Bayer format
+        /// @param width Width of the images in pixels
+        /// @param height Height of the images in pixels
+        /// @param format FOURCC code of the Bayer format
         Mosaic(const uint32_t& width, const uint32_t& height, const uint32_t& format);
 
         /**
@@ -115,7 +120,7 @@ namespace utility::vision {
         operator bool() const;
 
     private:
-        /// The permutation table used to rearrange the data
+        /// @brief The permutation table used to rearrange the data
         std::vector<uint32_t> table;
     };
 

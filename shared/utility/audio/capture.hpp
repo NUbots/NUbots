@@ -76,6 +76,8 @@ namespace utility::audio {
     private:
         /// @brief Closes the PCM handle when the stream is destroyed
         struct Closer {
+            /// @brief Closes the PCM handle
+            /// @param pcm The handle to close
             void operator()(snd_pcm_t* pcm) const {
                 snd_pcm_close(pcm);
             }

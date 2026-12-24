@@ -37,7 +37,7 @@
 namespace utility::math::angle {
 
     /**
-     * Takes an angle in radians and normalizes it to be between -pi and pi
+     * @brief Takes an angle in radians and normalizes it to be between -pi and pi
      *
      * @param value the angle in radians
      *
@@ -59,18 +59,24 @@ namespace utility::math::angle {
         return angle;
     }
 
+    /// @brief Arc cosine, with the input clamped to [-1, 1] so rounding errors don't give NaN
+    /// @param a The cosine
+    /// @return The angle [rad]
     template <typename T>
     inline T acos_clamped(const T& a) {
         return std::acos(std::max(std::min(a, static_cast<T>(1.0)), static_cast<T>(-1.0)));
     }
 
+    /// @brief Arc sine, with the input clamped to [-1, 1] so rounding errors don't give NaN
+    /// @param a The sine
+    /// @return The angle [rad]
     template <typename T>
     inline T asin_clamped(const T& a) {
         return std::asin(std::max(std::min(a, static_cast<T>(1.0)), static_cast<T>(-1.0)));
     }
 
     /**
-     *  Finds the angle between two vectors. This method is numerically stable when the vectors are close to parallel.
+     * @brief  Finds the angle between two vectors. This method is numerically stable when the vectors are close to parallel.
      *
      * @details Based on the implementation found here https://www.plunk.org/~hatch/rightway.html
      *
@@ -95,7 +101,7 @@ namespace utility::math::angle {
     }
 
     /**
-     * Calculates the difference between two angles between -pi and pi
+     * @brief Calculates the difference between two angles between -pi and pi
      * Method:
      * http://math.stackexchange.com/questions/1158223/solve-for-x-where-a-sin-x-b-cos-x-c-where-a-b-and-c-are-kno
      * @param
@@ -106,7 +112,7 @@ namespace utility::math::angle {
     }
 
     /**
-     * Calculates the signed angle with the smallest absolute value such
+     * @brief Calculates the signed angle with the smallest absolute value such
      * that: normalise_angle(b + signedDifference(a, b)) == normalise_angle(a).
      * Method: http://stackoverflow.com/a/7869457
      */
@@ -122,7 +128,7 @@ namespace utility::math::angle {
     }
 
     /**
-     * Compute the oriented distance between the two given angle
+     * @brief Compute the oriented distance between the two given angle
      * in the range -PI/2:PI/2 radian from angleSrc to angleDst
      * (Better than doing angleDst-angleSrc)
      */
@@ -141,6 +147,9 @@ namespace utility::math::angle {
         return dist1 < dist2 ? (source > dest ? -dist1 : dist1) : (source > dest ? dist2 : -dist2);
     }
 
+    /// @brief Gets the bearing of a 2D vector from the x-axis
+    /// @param dirVec The vector
+    /// @return The bearing [rad]
     inline double vector_to_bearing(const Eigen::Vector2d& dirVec) {
         return std::atan2(dirVec.y(), dirVec.x());
     }

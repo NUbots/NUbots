@@ -41,6 +41,9 @@
  */
 namespace utility::math::coordinates {
 
+    /// @brief Converts spherical coordinates (distance, theta, phi) to Cartesian, where theta is the azimuth and phi the elevation
+    /// @param sphericalCoordinates The spherical coordinates
+    /// @return The Cartesian coordinates
     template <typename T, typename U = typename T::Scalar>
     [[nodiscard]] inline Eigen::Matrix<U, 3, 1> sphericalToCartesian(const Eigen::MatrixBase<T>& sphericalCoordinates) {
         double distance  = sphericalCoordinates.x();
@@ -57,6 +60,9 @@ namespace utility::math::coordinates {
         return result;
     }
 
+    /// @brief Converts Cartesian coordinates to spherical (distance, theta, phi), where theta is the azimuth and phi the elevation
+    /// @param cartesianCoordinates The Cartesian coordinates
+    /// @return The spherical coordinates
     template <typename T, typename U = typename T::Scalar>
     [[nodiscard]] inline Eigen::Matrix<U, 3, 1> cartesianToSpherical(const Eigen::MatrixBase<T>& cartesianCoordinates) {
         const U x = cartesianCoordinates.x();
@@ -71,6 +77,9 @@ namespace utility::math::coordinates {
         return result;
     }
 
+    /// @brief Converts Cartesian coordinates to reciprocal spherical (1/distance, theta, phi)
+    /// @param cartesianCoordinates The Cartesian coordinates
+    /// @return The reciprocal spherical coordinates
     template <typename T, typename U = typename T::Scalar>
     [[nodiscard]] inline Eigen::Matrix<U, 3, 1> cartesianToReciprocalSpherical(
         const Eigen::MatrixBase<T>& cartesianCoordinates) {
@@ -78,6 +87,9 @@ namespace utility::math::coordinates {
         return {U(1) / sphericalCoordinates.x(), sphericalCoordinates.y(), sphericalCoordinates.z()};
     }
 
+    /// @brief Converts reciprocal spherical coordinates (1/distance, theta, phi) to Cartesian
+    /// @param reciprocalSphericalCoordinates The reciprocal spherical coordinates
+    /// @return The Cartesian coordinates
     template <typename T, typename U = typename T::Scalar>
     [[nodiscard]] inline Eigen::Matrix<U, 3, 1> reciprocalSphericalToCartesian(
         const Eigen::MatrixBase<T>& reciprocalSphericalCoordinates) {

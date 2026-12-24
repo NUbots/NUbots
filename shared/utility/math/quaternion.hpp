@@ -36,9 +36,10 @@
 #include <vector>
 
 namespace utility::math::quaternion {
-    // Take the mean of list of quaternions
-    //
-    // Implementation based on https://github.com/tolgabirdal/averaging_quaternions
+    /// @brief Averages a list of quaternions, based on https://github.com/tolgabirdal/averaging_quaternions
+    /// @param begin Iterator to the first quaternion
+    /// @param end Iterator past the last quaternion
+    /// @return The mean quaternion, normalised
     template <typename Iterator,
               typename QType  = std::remove_cv_t<std::remove_reference_t<decltype(*std::declval<Iterator>())>>,
               typename Scalar = typename QType::Scalar>
@@ -78,7 +79,10 @@ namespace utility::math::quaternion {
         return mean.normalized();
     }
 
-    // Normalises to ensure scalar component is non-negative
+    /// @brief Averages a list of rotations, flipping each quaternion so its scalar component is non-negative first
+    /// @param begin Iterator to the first quaternion
+    /// @param end Iterator past the last quaternion
+    /// @return The mean rotation, normalised
     template <typename Iterator,
               typename QType  = std::remove_cv_t<std::remove_reference_t<decltype(*std::declval<Iterator>())>>,
               typename Scalar = typename QType::Scalar>
@@ -128,6 +132,10 @@ namespace utility::math::quaternion {
         return mean.normalized();
     }
 
+    /// @brief Rotation from a to b
+    /// @param a The first rotation
+    /// @param b The second rotation
+    /// @return The rotation that takes a to b
     template <typename QType>
     inline QType difference(const QType& a, const QType& b) {
         // Difference between two rotations

@@ -34,7 +34,7 @@
 namespace utility::math {
 
     /**
-     * Compare two floating-point numbers for 'almost' equality.
+     * @brief Compare two floating-point numbers for 'almost' equality.
      *
      * Source: http://en.cppreference.com/w/cpp/types/numeric_limits/epsilon
      */
@@ -48,7 +48,7 @@ namespace utility::math {
     }
 
     /**
-     * signum function.
+     * @brief signum function.
      * Returns either -1, 0, or 1 based on the sign of the number.
      * If -Wtype-limits is triggered, then need to specialise for unsigned types.
      * http://stackoverflow.com/questions/1903954/is-there-a-standard-sign-function-signum-sgn-in-c-c
@@ -89,7 +89,10 @@ namespace utility::math {
         return numToRound + multiple - remainder;
     }
 
-    // http://stackoverflow.com/a/3409892/4795763
+    /// @brief Rounds a floating point number up to a multiple of a base, away from zero. From http://stackoverflow.com/a/3409892/4795763
+    /// @param number The number to round
+    /// @param fixedBase The base to round to a multiple of
+    /// @return The rounded number
     template <typename T>
     inline constexpr typename std::enable_if<std::is_floating_point<T>::value, T>::type roundUp(T number, T fixedBase) {
         if ((fixedBase != 0.0) && (number != 0.0)) {
@@ -105,6 +108,11 @@ namespace utility::math {
         return (number);
     }
 
+    /// @brief Clamps a value between a minimum and maximum
+    /// @param min The minimum
+    /// @param val The value to clamp
+    /// @param max The maximum
+    /// @return The clamped value
     template <typename T>
     inline constexpr typename std::enable_if<std::is_arithmetic<T>::value, T>::type clamp(T min, T val, T max) {
         return (std::min(std::max(val, min), max));

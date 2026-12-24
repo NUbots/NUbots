@@ -33,13 +33,20 @@
 
 namespace utility::support {
 
+    /// @brief Holds a function and only calls it when its value is needed, by converting to T
+    /// @tparam T The type of the value
     template <typename T>
     struct LazyEvaluation {
 
+        /// @brief The function that computes the value
         std::function<T()> lazy;
 
+        /// @brief Creates a lazy value
+        /// @param lazy The function that computes the value
         LazyEvaluation(std::function<T()> lazy) : lazy(std::move(lazy)) {}
 
+        /// @brief Computes the value
+        /// @return The value
         operator T() {
             return lazy();
         }

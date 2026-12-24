@@ -33,6 +33,7 @@
 
 namespace utility::strutil {
 
+    /// @brief ANSI Select Graphic Rendition codes, for styling terminal text
     enum class ANSICode : int {
         RESET     = 0,
         BRIGHT    = 1,
@@ -61,7 +62,7 @@ namespace utility::strutil {
     };
 
     /**
-     * TODO document
+     * @brief A combination of ANSI codes that styles terminal text when streamed before it
      *
      * See: http://en.wikipedia.org/wiki/ANSI_escape_code#Colors
      * See: http://stackoverflow.com/a/3219471/868679
@@ -73,9 +74,15 @@ namespace utility::strutil {
     template <enum ANSICode First, enum ANSICode... Codes>
     struct ANSISGR {
 
+        /// @brief Wraps an output stream so the next value printed to it is styled, then the style is reset
         struct Apply {
+            /// @brief Wraps an output stream
+            /// @param out The stream to print to
             Apply(std::ostream& out) : out(out) {}
 
+            /// @brief Prints a value with this style, then resets the style
+            /// @param el The value to print
+            /// @return The underlying output stream
             template <typename T>
             std::ostream& operator<<(const T& el) {
 
@@ -97,38 +104,59 @@ namespace utility::strutil {
                 return out << el << "\033[0m";
             }
 
+            /// @brief The stream to print to
             std::ostream& out;
         };
     };
 
+    /// @brief Starts printing styled text to a stream, as in std::cout << Colour::red << "text"
+    /// @param out The stream to print to
+    /// @return A wrapper that styles the next value printed
     template <enum ANSICode... Codes>
     typename ANSISGR<Codes...>::Apply operator<<(std::ostream& out, const ANSISGR<Codes...> /*codes*/) {
         return typename ANSISGR<Codes...>::Apply(out);
     }
 
+    /// @brief Shortcuts for styling text with a colour
     struct Colour {
+        /// @brief Black text
         static constexpr ANSISGR<ANSICode::BLACK> black     = ANSISGR<ANSICode::BLACK>();
+        /// @brief Red text
         static constexpr ANSISGR<ANSICode::RED> red         = ANSISGR<ANSICode::RED>();
+        /// @brief Green text
         static constexpr ANSISGR<ANSICode::GREEN> green     = ANSISGR<ANSICode::GREEN>();
+        /// @brief Yellow text
         static constexpr ANSISGR<ANSICode::YELLOW> yellow   = ANSISGR<ANSICode::YELLOW>();
+        /// @brief Blue text
         static constexpr ANSISGR<ANSICode::BLUE> blue       = ANSISGR<ANSICode::BLUE>();
+        /// @brief Magenta text
         static constexpr ANSISGR<ANSICode::MAGENTA> magenta = ANSISGR<ANSICode::MAGENTA>();
+        /// @brief Cyan text
         static constexpr ANSISGR<ANSICode::CYAN> cyan       = ANSISGR<ANSICode::CYAN>();
+        /// @brief Grey text
         static constexpr ANSISGR<ANSICode::GRAY> gray       = ANSISGR<ANSICode::GRAY>();
+        /// @brief Bright black text
         static constexpr ANSISGR<ANSICode::BRIGHT, ANSICode::BLACK> brightblack =
             ANSISGR<ANSICode::BRIGHT, ANSICode::BLACK>();
+        /// @brief Bright red text
         static constexpr ANSISGR<ANSICode::BRIGHT, ANSICode::RED> brightred =
             ANSISGR<ANSICode::BRIGHT, ANSICode::RED>();
+        /// @brief Bright green text
         static constexpr ANSISGR<ANSICode::BRIGHT, ANSICode::GREEN> brightgreen =
             ANSISGR<ANSICode::BRIGHT, ANSICode::GREEN>();
+        /// @brief Bright yellow text
         static constexpr ANSISGR<ANSICode::BRIGHT, ANSICode::YELLOW> brightyellow =
             ANSISGR<ANSICode::BRIGHT, ANSICode::YELLOW>();
+        /// @brief Bright blue text
         static constexpr ANSISGR<ANSICode::BRIGHT, ANSICode::BLUE> brightblue =
             ANSISGR<ANSICode::BRIGHT, ANSICode::BLUE>();
+        /// @brief Bright magenta text
         static constexpr ANSISGR<ANSICode::BRIGHT, ANSICode::MAGENTA> brightmagenta =
             ANSISGR<ANSICode::BRIGHT, ANSICode::MAGENTA>();
+        /// @brief Bright cyan text
         static constexpr ANSISGR<ANSICode::BRIGHT, ANSICode::CYAN> brightcyan =
             ANSISGR<ANSICode::BRIGHT, ANSICode::CYAN>();
+        /// @brief Bright grey text
         static constexpr ANSISGR<ANSICode::BRIGHT, ANSICode::GRAY> brightgray =
             ANSISGR<ANSICode::BRIGHT, ANSICode::GRAY>();
     };

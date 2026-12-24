@@ -32,6 +32,9 @@
 
 namespace utility::random {
 
+    /// @brief Generates a random string of letters and digits
+    /// @param length The length of the string
+    /// @return The random string
     std::string generate_alphanum_string(unsigned int length);
 
 }

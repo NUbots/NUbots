@@ -71,7 +71,8 @@ namespace utility::gaussian_filtering {
          */
         virtual void update(SystemBase& system) = 0;
 
-        double time_;  ///< The time at which the event occurs.
+        /// @brief The time at which the event occurs.
+        double time_{};
     };
 
 }  // namespace utility::gaussian_filtering
