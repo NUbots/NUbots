@@ -41,7 +41,7 @@
 
 namespace module::skill {
 
-    /// Runs the mujoco_playground K1Kick policy (v5 side-sweep, 80-obs / 22-action ONNX) at
+    /// @brief Runs the mujoco_playground K1Kick policy (v5 side-sweep, 80-obs / 22-action ONNX) at
     /// 50 Hz and streams joint targets to the platform as BoosterLowCmd, the same low-level
     /// path skill::SimK1Walk uses. Like the walk policy (and unlike SimK1GetUp),
     /// actions are offsets on the *default* pose, not the current configuration. The policy
@@ -56,15 +56,20 @@ namespace module::skill {
     /// (the task acts as a trigger); the sweep side is chosen from the ball's lateral offset.
     class SimK1Kick : public ::extension::behaviour::BehaviourReactor {
     public:
-        static constexpr std::size_t JOINT_COUNT = 22;  // SDK JointIndexK1 serial order
-        static constexpr std::size_t OBS_DIM     = 80;  // gyro+grav+kick_dir+ball+phase+q+dq+last_action
+        /// @brief Number of joints, in the SDK JointIndexK1 serial order
+        static constexpr std::size_t JOINT_COUNT = 22;
+        /// @brief Size of the policy observation: gyro, grav, kick_dir, ball, phase, q, dq, last_action
+        static constexpr std::size_t OBS_DIM = 80;
 
+        /// @brief Called by the powerplant to build and setup the SimK1Kick reactor.
         explicit SimK1Kick(std::unique_ptr<NUClear::Environment> environment);
 
     private:
+        /// @brief Stores configuration values
         struct Config {
+            /// @brief Path to the ONNX policy model
             std::string model_path;
-            /// Inference device: "cpu", or "gpu" for ONNX Runtime's TensorRT EP (fp16). gpu falls
+            /// @brief Inference device: "cpu", or "gpu" for ONNX Runtime's TensorRT EP (fp16). gpu falls
             /// back to cpu when it cannot load (no CUDA device, driver mismatch, ...).
             std::string device = "cpu";
             /// @brief how long to run the policy before the Kick Task reports Done (s)
@@ -87,33 +92,41 @@ namespace module::skill {
             /// @brief PD gains + per-joint action scale + home pose (training-time values,
             /// shared with the walk policy since both train against the same model)
             std::array<double, JOINT_COUNT> kp{};
+            /// @brief Derivative gains for each joint, JointIndexK1 order
             std::array<double, JOINT_COUNT> kd{};
+            /// @brief Scale applied to the policy's action for each joint, JointIndexK1 order
             std::array<double, JOINT_COUNT> action_scale_joint{};
+            /// @brief Joint positions the scaled actions are offset from, JointIndexK1 order [rad]
             std::array<double, JOINT_COUNT> default_pose{};
         } cfg;
 
-        /// ONNX Runtime inference backend
-        std::unique_ptr<utility::onnx::ONNXRuntime> policy{};
+        /// @brief ONNX Runtime inference backend
+        std::unique_ptr<utility::onnx::ONNXRuntime> policy;
+        /// @brief Whether the policy model loaded, so the policy can run
         bool model_loaded = false;
 
+        /// @brief Previous raw network output, part of the observation
         std::array<float, JOINT_COUNT> last_action{};
 
-        /// Gait-phase clock [phase_L, phase_R], advanced each control step (init {0, pi}).
+        /// @brief Gait-phase clock [phase_L, phase_R], advanced each control step (init {0, pi}).
         std::array<double, 2> phase{0.0, M_PI};
-        /// Commanded lateral sweep direction in the torso frame (unit xy), fixed for the
+        /// @brief Commanded lateral sweep direction in the torso frame (unit xy), fixed for the
         /// duration of a kick once a fresh ball fixes the side.
         std::array<double, 2> kick_dir_robot{0.0, 1.0};
-        /// Whether the sweep side has been chosen for the current kick
+        /// @brief Whether the sweep side has been chosen for the current kick
         bool kick_dir_set = false;
 
-        /// Latest ball estimate in world space {W}, refreshed from localisation::Ball
+        /// @brief Latest ball estimate in world space {W}, refreshed from localisation::Ball
         Eigen::Vector3d ball_rBWw = Eigen::Vector3d::Zero();
+        /// @brief Whether a ball estimate has been received
         bool ball_seen            = false;
+        /// @brief Confidence of the latest ball estimate
         double ball_confidence    = 0.0;
-        NUClear::clock::time_point ball_time{};
+        /// @brief When the latest ball estimate was received
+        NUClear::clock::time_point ball_time;
 
-        /// When the current Kick Task started (used to end after cfg.kick_duration)
-        NUClear::clock::time_point kick_since{};
+        /// @brief When the current Kick Task started (used to end after cfg.kick_duration)
+        NUClear::clock::time_point kick_since;
     };
 
 }  // namespace module::skill
