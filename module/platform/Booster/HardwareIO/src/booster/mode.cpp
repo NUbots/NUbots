@@ -28,14 +28,13 @@
 
 #include "HardwareIO.hpp"
 
-#include "message/booster/BoosterModeState.hpp"
+#include "message/booster/BoosterMode.hpp"
 
 namespace module::platform::Booster {
 
     namespace b1_booster = ::booster::robot::b1;
 
     using booster::robot::RobotMode;
-    using message::booster::BoosterModeState;
     using message::booster::K1Mode;
 
     void HardwareIO::change_mode(booster::robot::RobotMode robot_mode) {
@@ -59,18 +58,17 @@ namespace module::platform::Booster {
         // Cache the mode so movement/look commands can be gated without a per-command SDK round-trip
         current_mode = mode_response.mode_;
 
-        auto state = std::make_unique<BoosterModeState>();
+        // Emit the mode on every poll so the current mode is always available
         switch (mode_response.mode_) {
-            case RobotMode::kDamping: state->mode = K1Mode::DAMP; break;
-            case RobotMode::kPrepare: state->mode = K1Mode::PREP; break;
-            case RobotMode::kWalking: state->mode = K1Mode::WALK; break;
-            case RobotMode::kCustom: state->mode = K1Mode::CUSTOM; break;
-            case RobotMode::kSoccer: state->mode = K1Mode::SOCCER; break;
+            case RobotMode::kDamping: emit(std::make_unique<K1Mode>(K1Mode::DAMP)); break;
+            case RobotMode::kPrepare: emit(std::make_unique<K1Mode>(K1Mode::PREP)); break;
+            case RobotMode::kWalking: emit(std::make_unique<K1Mode>(K1Mode::WALK)); break;
+            case RobotMode::kCustom: emit(std::make_unique<K1Mode>(K1Mode::CUSTOM)); break;
+            case RobotMode::kSoccer: emit(std::make_unique<K1Mode>(K1Mode::SOCCER)); break;
             default:
                 log<WARN>("Booster reported an unknown motion mode:", static_cast<int>(mode_response.mode_));
-                return;
+                break;
         }
-        emit(std::move(state));
     }
 
 }  // namespace module::platform::Booster
