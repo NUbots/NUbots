@@ -15,8 +15,12 @@ SDK](https://github.com/BoosterRobotics/booster_robotics_sdk) (1.7) over DDS, an
 - `name`: name of the camera, used to differentiate between outputs
 - `id`: camera ID to differentiate between images
 
-Topics are subscribed to once at startup. Changing `topic` in the config while running will not
+Topics are subscribed to when the config is first loaded. Changing `topic` in the config while running will not
 re-point the subscriptions; restart the binary instead.
+
+The lens intrinsics come from the first usable `sensor_msgs/CameraInfo` on `<topic>/camera_info`. The module then
+stops listening to that topic, so a change to the camera's intrinsics needs a restart. Images sent before then have an
+unknown lens.
 
 ## Consumes
 
