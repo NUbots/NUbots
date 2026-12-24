@@ -44,7 +44,7 @@ namespace module::planning {
         /// @brief Stores configuration values
         struct Config {
             /// @brief WalkTo controller parameters (velocity limits, gains, alignment regions)
-            walk_path::WalkToParams walk_to{};
+            walk_path::WalkToParams walk_to;
             /// @brief Minimum effective velocity command per axis, smaller nonzero commands are bumped up to these
             Eigen::Vector3d min_velocity = Eigen::Vector3d::Zero();
             /// @brief Smoothed commands below this per-axis magnitude are snapped to zero
@@ -105,7 +105,7 @@ namespace module::planning {
         static constexpr int UPDATE_FREQUENCY = 10;
 
         /// @brief Current stability of the robot
-        message::behaviour::state::Stability stability{};
+        message::behaviour::state::Stability stability;
 
         /// @brief Gets the closest obstacle in the path to the target, including obstacles close to that obstacle
         /// @param all_obstacles vector of all obstacles in the world

@@ -34,6 +34,7 @@
 
 namespace module::planning::walk_path {
 
+    /// @brief Limits and gains for the walk-to-target controller
     struct WalkToParams {
         /// @brief Maximum velocity command per axis [vx (m/s), vy (m/s), vtheta (rad/s)]
         Eigen::Vector3d max_velocity = Eigen::Vector3d::Zero();
@@ -53,6 +54,7 @@ namespace module::planning::walk_path {
         double min_angle_error = 0.0;
     };
 
+    /// @brief Output of the walk-to-target controller
     struct WalkToResult {
         /// @brief Velocity command [vx, vy, vtheta] before smoothing
         Eigen::Vector3d velocity = Eigen::Vector3d::Zero();
