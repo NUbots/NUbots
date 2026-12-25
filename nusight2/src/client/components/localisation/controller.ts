@@ -3,6 +3,7 @@ import * as THREE from "three";
 
 import { FIELD_PRESETS, FieldDimensions } from "../../../shared/field/dimensions";
 import { Vector3 } from "../../../shared/math/vector3";
+import { CheckedState, TreeNodeModel } from "../checkbox_tree/model";
 
 import { KeyCode } from "./keycodes";
 import { LocalisationModel } from "./model";
@@ -297,88 +298,17 @@ export class LocalisationController {
   }
 
   @action
-  toggleFieldVisibility = (model: LocalisationModel) => {
-    model.fieldVisible = !model.fieldVisible;
+  onVisibilityCheck = (node: TreeNodeModel) => {
+    node.checked = node.checked === CheckedState.Checked ? CheckedState.Unchecked : CheckedState.Checked;
   };
 
   @action
-  toggleGridVisibility = (model: LocalisationModel) => {
-    model.gridVisible = !model.gridVisible;
-  };
-
-  @action
-  toggleBallVisibility = (model: LocalisationModel) => {
-    model.ballVisible = !model.ballVisible;
-  };
-
-  @action
-  toggleHypothesesVisibility = (model: LocalisationModel) => {
-    model.hypothesesVisible = !model.hypothesesVisible;
-  };
-
-  @action
-  toggleUncertaintyVisibility = (model: LocalisationModel) => {
-    model.uncertaintyVisible = !model.uncertaintyVisible;
-  };
-
-  @action
-  toggleGoalVisibility = (model: LocalisationModel) => {
-    model.goalsVisible = !model.goalsVisible;
-  };
-
-  @action
-  toggleRobotVisibility = (model: LocalisationModel) => {
-    model.robotVisible = !model.robotVisible;
-  };
-
-  @action
-  toggleFieldLinePointsVisibility = (model: LocalisationModel) => {
-    model.fieldLinePointsVisible = !model.fieldLinePointsVisible;
-  };
-
-  @action
-  toggleCameraProjectionVisibility = (model: LocalisationModel) => {
-    model.cameraProjectionVisible = !model.cameraProjectionVisible;
-  };
-
-  @action
-  toggleCameraLinesVisibility = (model: LocalisationModel) => {
-    model.cameraLinesVisible = !model.cameraLinesVisible;
-  };
-
-  @action
-  toggleFieldIntersectionsVisibility = (model: LocalisationModel) => {
-    model.fieldIntersectionsVisible = !model.fieldIntersectionsVisible;
-  };
-
-  @action
-  toggleWalkToDebugVisibility = (model: LocalisationModel) => {
-    model.walkToDebugVisible = !model.walkToDebugVisible;
-  };
-
-  @action
-  togglePurposeLabelVisibility = (model: LocalisationModel) => {
-    model.purposeLabelVisible = !model.purposeLabelVisible;
-  };
-
-  @action
-  toggleTimeToBallVisibility = (model: LocalisationModel) => {
-    model.timeToBallVisible = !model.timeToBallVisible;
-  };
-
-  @action
-  toggleSupportPositionVisibility = (model: LocalisationModel) => {
-    model.supportPositionVisible = !model.supportPositionVisible;
-  };
-
-  @action
-  toggleTeammatesVisibility = (model: LocalisationModel) => {
-    model.teammatesVisible = !model.teammatesVisible;
-  };
-
-  @action
-  toggleTeammateBallVisibility = (model: LocalisationModel) => {
-    model.teammateBallVisible = !model.teammateBallVisible;
+  onVisibilityRowClick = (node: TreeNodeModel) => {
+    if (node.leaf) {
+      this.onVisibilityCheck(node);
+    } else {
+      node.expanded = !node.expanded;
+    }
   };
 
   @action

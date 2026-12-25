@@ -5,6 +5,8 @@ import { now } from "mobx-utils";
 
 import { compose } from "../../../shared/base/compose";
 import { Button } from "../button/button";
+import { CheckedState, TreeNodeModel } from "../checkbox_tree/model";
+import { CheckboxTree } from "../checkbox_tree/view";
 import { dropdownContainer } from "../dropdown_container/view";
 import { Icon } from "../icon/view";
 import { PerspectiveCamera, ThreeFiber } from "../three/three_fiber";
@@ -40,10 +42,13 @@ import { LocalisationRobotModel } from "./robot_model";
 
 type LocalisationViewProps = {
   controller: LocalisationController;
-  Menu: ComponentType<{}>;
+  Menu: ComponentType<PropsWithChildren>;
   model: LocalisationModel;
   network: LocalisationNetwork;
 };
+
+const toolbarButton =
+  "inline-flex flex-col items-center justify-center h-[60px] px-3 text-[0.7rem] hover:bg-auto-contrast-1";
 
 const FieldDimensionOptions = [
   { label: "Auto (from robot)", value: "auto" },
@@ -64,11 +69,9 @@ interface FieldDimensionSelectorProps {
 @observer
 export class FieldDimensionSelector extends React.Component<FieldDimensionSelectorProps> {
   private dropdownToggle = (
-    <button className="inline-flex flex-col items-center justify-center bg-transparent px-3 h-[60px]">
-      <Icon size={24} className="mt-1 -ml-5">
-        tune
-      </Icon>
-      <span className="text-[0.7rem]">Field Type</span>
+    <button type="button" className={toolbarButton}>
+      <Icon size={24}>tune</Icon>
+      <span>Field Type</span>
     </button>
   );
 
@@ -116,7 +119,6 @@ export class LocalisationView extends React.Component<LocalisationViewProps> {
       addDocListener("mousemove", this.onMouseMove, false),
       addDocListener("keydown", this.onKeyDown, false),
       addDocListener("keyup", this.onKeyUp, false),
-      addDocListener("wheel", this.onWheel, false),
       reaction(() => now("frame"), this.onAnimationFrame),
       () => this.props.network.destroy(),
     ]);
@@ -130,65 +132,16 @@ export class LocalisationView extends React.Component<LocalisationViewProps> {
   render(): JSX.Element {
     return (
       <div className="flex flex-col relative bg-auto-surface-0 overflow-x-hidden w-full">
-        <div className="w-full">
-          <LocalisationMenuBar
-            model={this.props.model}
-            Menu={this.props.Menu}
-            controller={this.props.controller}
-            onHawkEyeClick={this.onHawkEyeClick}
-            toggleGridVisibility={this.toggleGridVisibility}
-            toggleFieldVisibility={this.toggleFieldVisibility}
-            toggleRobotVisibility={this.toggleRobotVisibility}
-            toggleBallVisibility={this.toggleBallVisibility}
-            toggleHypothesesVisibility={this.toggleHypothesesVisibility}
-            toggleUncertaintyVisibility={this.toggleUncertaintyVisibility}
-            toggleGoalVisibility={this.toggleGoalVisibility}
-            toggleFieldLinePointsVisibility={this.toggleFieldLinePointsVisibility}
-            toggleCameraProjectionVisibility={this.toggleCameraProjectionVisibility}
-            toggleCameraLinesVisibility={this.toggleCameraLinesVisibility}
-            toggleFieldIntersectionsVisibility={this.toggleFieldIntersectionsVisibility}
-            toggleWalkToDebugVisibility={this.toggleWalkToDebugVisibility}
-            togglePurposeLabelVisibility={this.togglePurposeLabelVisibility}
-            toggleTimeToBallVisibility={this.toggleTimeToBallVisibility}
-            toggleSupportPositionVisibility={this.toggleSupportPositionVisibility}
-            toggleTeammatesVisibility={this.toggleTeammatesVisibility}
-            toggleTeammateBallVisibility={this.toggleTeammateBallVisibility}
-            toggleDashboardVisibility={this.toggleDashboardVisibility}
-          ></LocalisationMenuBar>
-        </div>
+        <LocalisationMenuBar model={this.props.model} controller={this.props.controller} Menu={this.props.Menu} />
 
         <div
-          className={`flex-grow relative border-t border-auto${this.props.model.dashboard.visible ? " hidden" : ""}`}
+          onWheel={this.onWheel}
+          className={`flex-grow relative min-h-32 overflow-hidden border-t border-auto${this.props.model.dashboard.visible ? " hidden" : ""}`}
         >
           <ThreeFiber ref={this.canvas} onClick={this.onClick}>
             <LocalisationViewModel model={this.props.model} />
           </ThreeFiber>
           <StatusBar model={this.props.model} />
-
-          {/* Right-side visibility controls panel */}
-          <VisibilityPanel
-            model={this.props.model}
-            controller={this.props.controller}
-            onHawkEyeClick={this.onHawkEyeClick}
-            toggleGridVisibility={this.toggleGridVisibility}
-            toggleFieldVisibility={this.toggleFieldVisibility}
-            toggleRobotVisibility={this.toggleRobotVisibility}
-            toggleBallVisibility={this.toggleBallVisibility}
-            toggleHypothesesVisibility={this.toggleHypothesesVisibility}
-            toggleUncertaintyVisibility={this.toggleUncertaintyVisibility}
-            toggleGoalVisibility={this.toggleGoalVisibility}
-            toggleFieldLinePointsVisibility={this.toggleFieldLinePointsVisibility}
-            toggleCameraProjectionVisibility={this.toggleCameraProjectionVisibility}
-            toggleCameraLinesVisibility={this.toggleCameraLinesVisibility}
-            toggleFieldIntersectionsVisibility={this.toggleFieldIntersectionsVisibility}
-            toggleWalkToDebugVisibility={this.toggleWalkToDebugVisibility}
-            togglePurposeLabelVisibility={this.togglePurposeLabelVisibility}
-            toggleTimeToBallVisibility={this.toggleTimeToBallVisibility}
-            toggleSupportPositionVisibility={this.toggleSupportPositionVisibility}
-            toggleTeammatesVisibility={this.toggleTeammatesVisibility}
-            toggleTeammateBallVisibility={this.toggleTeammateBallVisibility}
-            toggleDashboardVisibility={this.toggleDashboardVisibility}
-          />
         </div>
 
         {this.props.model.dashboard.visible && (
@@ -239,315 +192,73 @@ export class LocalisationView extends React.Component<LocalisationViewProps> {
     this.props.controller.onKeyUp(this.props.model, e.keyCode);
   };
 
-  private onHawkEyeClick = () => {
-    this.props.controller.onHawkEyeClick(this.props.model);
-  };
-
-  private onWheel = (e: WheelEvent) => {
-    e.preventDefault();
-    this.props.controller.onWheel(this.props.model, e.deltaY);
-  };
-
-  private toggleGridVisibility = () => {
-    this.props.controller.toggleGridVisibility(this.props.model);
-  };
-
-  private toggleFieldVisibility = () => {
-    this.props.controller.toggleFieldVisibility(this.props.model);
-  };
-
-  private toggleRobotVisibility = () => {
-    this.props.controller.toggleRobotVisibility(this.props.model);
-  };
-
-  private toggleBallVisibility = () => {
-    this.props.controller.toggleBallVisibility(this.props.model);
-  };
-
-  private toggleHypothesesVisibility = () => {
-    this.props.controller.toggleHypothesesVisibility(this.props.model);
-  };
-
-  private toggleUncertaintyVisibility = () => {
-    this.props.controller.toggleUncertaintyVisibility(this.props.model);
-  };
-
-  private toggleGoalVisibility = () => {
-    this.props.controller.toggleGoalVisibility(this.props.model);
-  };
-
-  private toggleFieldLinePointsVisibility = () => {
-    this.props.controller.toggleFieldLinePointsVisibility(this.props.model);
-  };
-
-  private toggleCameraProjectionVisibility = () => {
-    this.props.controller.toggleCameraProjectionVisibility(this.props.model);
-  };
-
-  private toggleCameraLinesVisibility = () => {
-    this.props.controller.toggleCameraLinesVisibility(this.props.model);
-  };
-
-  private toggleFieldIntersectionsVisibility = () => {
-    this.props.controller.toggleFieldIntersectionsVisibility(this.props.model);
-  };
-
-  private toggleWalkToDebugVisibility = () => {
-    this.props.controller.toggleWalkToDebugVisibility(this.props.model);
-  };
-
-  private togglePurposeLabelVisibility = () => {
-    this.props.controller.togglePurposeLabelVisibility(this.props.model);
-  };
-
-  private toggleTimeToBallVisibility = () => {
-    this.props.controller.toggleTimeToBallVisibility(this.props.model);
-  };
-
-  private toggleSupportPositionVisibility = () => {
-    this.props.controller.toggleSupportPositionVisibility(this.props.model);
-  };
-
-  private toggleTeammatesVisibility = () => {
-    this.props.controller.toggleTeammatesVisibility(this.props.model);
-  };
-
-  private toggleTeammateBallVisibility = () => {
-    this.props.controller.toggleTeammateBallVisibility(this.props.model);
-  };
-
-  private toggleDashboardVisibility = () => {
-    this.props.controller.toggleDashboardVisibility(this.props.model);
+  private onWheel = (event: React.WheelEvent) => {
+    this.props.controller.onWheel(this.props.model, event.deltaY);
   };
 }
 
-interface LocalisationMenuBarProps {
-  Menu: ComponentType<PropsWithChildren>;
+function visibilityLabel(node: TreeNodeModel) {
+  if (node.leaf) return node.label;
 
-  model: LocalisationModel;
-
-  controller: LocalisationController;
-
-  onHawkEyeClick(): void;
-  toggleGridVisibility(): void;
-  toggleFieldVisibility(): void;
-  toggleRobotVisibility(): void;
-  toggleBallVisibility(): void;
-  toggleHypothesesVisibility(): void;
-  toggleUncertaintyVisibility(): void;
-  toggleGoalVisibility(): void;
-  toggleFieldLinePointsVisibility(): void;
-  toggleCameraProjectionVisibility(): void;
-  toggleCameraLinesVisibility(): void;
-  toggleFieldIntersectionsVisibility(): void;
-  toggleWalkToDebugVisibility(): void;
-  togglePurposeLabelVisibility(): void;
-  toggleTimeToBallVisibility(): void;
-  toggleSupportPositionVisibility(): void;
-  toggleTeammatesVisibility(): void;
-  toggleTeammateBallVisibility(): void;
-  toggleDashboardVisibility(): void;
-}
-
-const MenuItem = (props: { label: string; onClick(): void; isVisible: boolean }) => {
+  const visible = node.children.filter((child) => child.checked === CheckedState.Checked).length;
   return (
     <button
-      className={`
-        w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm font-medium
-        transition-all duration-150 ease-out
-        ${
-          props.isVisible
-            ? "bg-auto-primary/20 text-auto-primary border border-auto-primary/30"
-            : "bg-auto-surface-2 text-auto-on-surface border border-auto-outline hover:bg-auto-surface-3"
-        }
-        focus:outline-none focus:ring-1 focus:ring-auto-primary
-        active:scale-[0.98]
-      `}
-      onClick={props.onClick}
+      type="button"
+      aria-expanded={node.expanded}
+      className="flex w-full items-center justify-between font-medium"
     >
-      <div
-        className={`
-        flex items-center justify-center w-3.5 h-3.5 rounded
-        ${props.isVisible ? "bg-auto-primary/30 text-auto-primary" : "bg-auto-surface-3 text-auto-on-surface/60"}
-      `}
-      >
-        <Icon size={20}>{props.isVisible ? "visibility" : "visibility_off"}</Icon>
-      </div>
-      <span className="flex-1 text-left">{props.label}</span>
-      <div
-        className={`
-        w-1 h-1 rounded-full transition-colors
-        ${props.isVisible ? "bg-auto-primary" : "bg-auto-on-surface/40"}
-      `}
-      />
+      {node.label}
+      <span aria-hidden="true" className="text-xs tabular-nums text-auto-secondary">
+        {visible}/{node.children.length}
+      </span>
     </button>
   );
-};
+}
 
-const LocalisationMenuBar = observer((props: LocalisationMenuBarProps) => {
-  const { Menu, model, controller } = props;
-
-  return (
-    <Menu>
-      <div className="flex min-h-[60px] h-auto flex-wrap items-center bg-auto-surface-1">
-        <div className="flex-1 pr-4">
-          <div className="flex items-center gap-4">
-            {/* Hawk Eye Button - styled like robot selector */}
-            <div className="flex relative">
-              <button
-                className="inline-flex flex-col items-center justify-center bg-transparent px-3 h-[60px]"
-                onClick={props.onHawkEyeClick}
-              >
-                <Icon size={24} className="mt-1 -ml-5 text-blue-500">
-                  visibility
-                </Icon>
-                <span className="text-[0.7rem]">Hawk Eye</span>
-              </button>
-            </div>
-
-            {/* Field Type Selector - styled like robot selector */}
-            <FieldDimensionSelector controller={controller} model={model} />
-
-            {/* Dashboard Toggle - styled like NBS scrubber */}
-            <div className="flex relative">
-              <button
-                className={`
-                  inline-flex flex-col items-center justify-center bg-transparent px-3 h-[60px]
-                  ${model.dashboard.visible ? "text-green-600" : "text-gray-600"}
-                `}
-                onClick={props.toggleDashboardVisibility}
-              >
-                <Icon size={24} className="mt-1 -ml-5">
-                  dashboard
-                </Icon>
-                <span className="text-[0.7rem]">Dashboard</span>
-              </button>
-              <button
-                className="absolute right-0 top-0 mt-1.5 mr-2.5 px-0.5 hover:bg-auto-contrast-1 h-8 rounded inline-flex items-center"
-                onClick={props.toggleDashboardVisibility}
-              >
-                <Icon size={20} weight="500" className="transition-transform">
-                  {model.dashboard.visible ? "expand_less" : "expand_more"}
-                </Icon>
-              </button>
-            </div>
-          </div>
+const LocalisationMenuBar = observer(({ Menu, model, controller }: Omit<LocalisationViewProps, "network">) => (
+  <Menu>
+    <div className="flex items-center flex-wrap">
+      <EnhancedDropdown
+        dropdownToggle={
+          <button type="button" aria-label="Visibility" className={toolbarButton}>
+            <Icon size={24}>layers</Icon>
+            <span>Visibility</span>
+          </button>
+        }
+      >
+        <div className="w-60 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-lg border border-auto bg-auto-surface-1 py-2 shadow-lg text-sm">
+          <CheckboxTree
+            model={model.visibilityTree}
+            onCheck={controller.onVisibilityCheck}
+            onExpand={controller.onVisibilityRowClick}
+            renderLabel={visibilityLabel}
+          />
         </div>
-      </div>
-      <VisibilityPanel
-        model={model}
-        controller={controller}
-        onHawkEyeClick={props.onHawkEyeClick}
-        toggleGridVisibility={props.toggleGridVisibility}
-        toggleFieldVisibility={props.toggleFieldVisibility}
-        toggleRobotVisibility={props.toggleRobotVisibility}
-        toggleBallVisibility={props.toggleBallVisibility}
-        toggleHypothesesVisibility={props.toggleHypothesesVisibility}
-        toggleUncertaintyVisibility={props.toggleUncertaintyVisibility}
-        toggleGoalVisibility={props.toggleGoalVisibility}
-        toggleFieldLinePointsVisibility={props.toggleFieldLinePointsVisibility}
-        toggleCameraProjectionVisibility={props.toggleCameraProjectionVisibility}
-        toggleCameraLinesVisibility={props.toggleCameraLinesVisibility}
-        toggleFieldIntersectionsVisibility={props.toggleFieldIntersectionsVisibility}
-        toggleWalkToDebugVisibility={props.toggleWalkToDebugVisibility}
-        togglePurposeLabelVisibility={props.togglePurposeLabelVisibility}
-        toggleTimeToBallVisibility={props.toggleTimeToBallVisibility}
-        toggleSupportPositionVisibility={props.toggleSupportPositionVisibility}
-        toggleTeammatesVisibility={props.toggleTeammatesVisibility}
-        toggleTeammateBallVisibility={props.toggleTeammateBallVisibility}
-        toggleDashboardVisibility={props.toggleDashboardVisibility}
-      />
-    </Menu>
-  );
-});
+      </EnhancedDropdown>
 
-// Right-side visibility toggle panel
-const VisibilityPanel = observer((props: Omit<LocalisationMenuBarProps, "Menu">) => {
-  const { model } = props;
+      <button type="button" className={toolbarButton} onClick={() => controller.onHawkEyeClick(model)}>
+        <Icon size={24} className="text-blue-500">
+          visibility
+        </Icon>
+        <span>Hawk Eye</span>
+      </button>
 
-  const toggleGroups = [
-    {
-      title: "Field",
-      buttons: [
-        { label: "Field", isVisible: model.fieldVisible, onClick: props.toggleFieldVisibility },
-        { label: "Grid", isVisible: model.gridVisible, onClick: props.toggleGridVisibility },
-        { label: "Lines", isVisible: model.fieldLinePointsVisible, onClick: props.toggleFieldLinePointsVisibility },
-        {
-          label: "Intersections",
-          isVisible: model.fieldIntersectionsVisible,
-          onClick: props.toggleFieldIntersectionsVisibility,
-        },
-      ],
-    },
-    {
-      title: "Objects",
-      buttons: [
-        { label: "Robots", isVisible: model.robotVisible, onClick: props.toggleRobotVisibility },
-        { label: "Balls", isVisible: model.ballVisible, onClick: props.toggleBallVisibility },
-        { label: "Goals", isVisible: model.goalsVisible, onClick: props.toggleGoalVisibility },
-      ],
-    },
-    {
-      title: "Team",
-      buttons: [
-        { label: "Purpose", isVisible: model.purposeLabelVisible, onClick: props.togglePurposeLabelVisibility },
-        { label: "Time to Ball", isVisible: model.timeToBallVisible, onClick: props.toggleTimeToBallVisibility },
-        {
-          label: "Support Position",
-          isVisible: model.supportPositionVisible,
-          onClick: props.toggleSupportPositionVisibility,
-        },
-        { label: "Teammates", isVisible: model.teammatesVisible, onClick: props.toggleTeammatesVisibility },
-        {
-          label: "Teammate Ball",
-          isVisible: model.teammateBallVisible,
-          onClick: props.toggleTeammateBallVisibility,
-        },
-      ],
-    },
-    {
-      title: "Debug",
-      buttons: [
-        { label: "Hypotheses", isVisible: model.hypothesesVisible, onClick: props.toggleHypothesesVisibility },
-        { label: "Uncertainty", isVisible: model.uncertaintyVisible, onClick: props.toggleUncertaintyVisibility },
-        {
-          label: "Camera Projection",
-          isVisible: model.cameraProjectionVisible,
-          onClick: props.toggleCameraProjectionVisibility,
-        },
-        { label: "Camera Lines", isVisible: model.cameraLinesVisible, onClick: props.toggleCameraLinesVisibility },
-        { label: "Walk Path", isVisible: model.walkToDebugVisible, onClick: props.toggleWalkToDebugVisibility },
-      ],
-    },
-  ];
+      <FieldDimensionSelector controller={controller} model={model} />
 
-  return (
-    <div className="fixed top-32 right-4 w-56 bg-auto-surface-1 rounded-lg shadow-lg border border-auto-outline z-40">
-      <div className="p-3">
-        <h3 className="text-sm font-semibold text-auto-on-surface mb-2">Visibility Controls</h3>
-        <div className="space-y-3">
-          {toggleGroups.map((group) => (
-            <div key={group.title}>
-              <h4 className="text-xs font-semibold text-auto-on-surface/70 uppercase tracking-wider mb-1.5">
-                {group.title}
-              </h4>
-              <div className="space-y-1">
-                {group.buttons.map((button) => (
-                  <MenuItem
-                    key={button.label}
-                    label={button.label}
-                    isVisible={button.isVisible}
-                    onClick={button.onClick}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <button
+        type="button"
+        className={toolbarButton}
+        aria-pressed={model.dashboard.visible}
+        onClick={() => controller.toggleDashboardVisibility(model)}
+      >
+        <Icon size={24} className={model.dashboard.visible ? "text-green-600" : ""}>
+          dashboard
+        </Icon>
+        <span>Dashboard</span>
+      </button>
     </div>
-  );
-});
+  </Menu>
+));
 
 interface StatusBarProps {
   model: LocalisationModel;
@@ -591,7 +302,7 @@ const RobotComponents: React.FC<RobotRenderProps> = observer(({ robot, model }) 
 
   return (
     <object3D key={robot.id}>
-      <K1 model={robot} />
+      {model.robotVisible && <K1 model={robot} />}
 
       {model.cameraProjectionVisible && robot.cameraImage && (
         <CameraProjection
@@ -630,16 +341,18 @@ const RobotComponents: React.FC<RobotRenderProps> = observer(({ robot, model }) 
         />
       )}
 
-      <FieldObjects
-        objects={robot.rRFf.map((r) => {
-          return {
-            position: r.position,
-            color: r.color,
-          };
-        })}
-        defaultHeight={0.8}
-        defaultRadius={0.1}
-      />
+      {model.robotVisible && (
+        <FieldObjects
+          objects={robot.rRFf.map((r) => {
+            return {
+              position: r.position,
+              color: r.color,
+            };
+          })}
+          defaultHeight={0.8}
+          defaultRadius={0.1}
+        />
+      )}
 
       {model.fieldIntersectionsVisible && robot.rIFf && <FieldIntersections intersections={robot.rIFf} />}
 
@@ -691,7 +404,7 @@ const RobotComponents: React.FC<RobotRenderProps> = observer(({ robot, model }) 
             {model.teammatesVisible && (
               <>
                 <K1 model={teammate} />
-                {teammate.purpose && (
+                {model.purposeLabelVisible && teammate.purpose && (
                   <PurposeLabel
                     Hft={teammate.Hft}
                     playerId={teammate.playerId}
@@ -721,7 +434,7 @@ const RobotComponents: React.FC<RobotRenderProps> = observer(({ robot, model }) 
 
       {model.walkToDebugVisible && robot.Hfd && <WalkPathGoal Hfd={robot.Hfd} Hft={robot.Hft} motors={robot.motors} />}
 
-      {robot.torsoTrajectory && robot.swingFootTrajectory && (
+      {model.robotVisible && robot.torsoTrajectory && robot.swingFootTrajectory && (
         <WalkTrajectory
           torsoTrajectory={robot.torsoTrajectoryF}
           swingFootTrajectory={robot.swingFootTrajectoryF}
@@ -729,7 +442,9 @@ const RobotComponents: React.FC<RobotRenderProps> = observer(({ robot, model }) 
         />
       )}
 
-      {robot.trajectoryHistory.length > 0 && <WalkTrajectoryHistory trajectories={robot.trajectoryHistory} />}
+      {model.robotVisible && robot.trajectoryHistory.length > 0 && (
+        <WalkTrajectoryHistory trajectories={robot.trajectoryHistory} />
+      )}
     </object3D>
   );
 });
@@ -782,7 +497,9 @@ const LocalisationViewModel: React.FC<{ model: LocalisationModel }> = observer((
       <GoalLabels fieldModel={model.field} cameraPitch={model.camera.pitch} cameraYaw={model.camera.yaw} />
     )}
 
-    {model.robotVisible && model.robots.map((robot) => <RobotComponents key={robot.id} robot={robot} model={model} />)}
+    {model.robots.map((robot) => (
+      <RobotComponents key={robot.id} robot={robot} model={model} />
+    ))}
   </object3D>
 ));
 
