@@ -28,19 +28,13 @@
 
 #include <algorithm>
 #include <atomic>
-#include <boost/date_time/posix_time/posix_time.hpp>
-#include <boost/interprocess/detail/os_file_functions.hpp>
 #include <boost/interprocess/mapped_region.hpp>
 #include <boost/interprocess/shared_memory_object.hpp>
 #include <chrono>
 #include <cmath>
 #include <cstring>
 #include <fmt/format.h>
-#include <opencv2/core.hpp>
-#include <opencv2/imgproc.hpp>
 #include <thread>
-#include <tinyrobotics/kinematics.hpp>
-#include <tinyrobotics/parser.hpp>
 
 #include "CaptureTime.hpp"
 
