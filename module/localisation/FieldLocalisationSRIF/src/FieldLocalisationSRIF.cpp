@@ -49,6 +49,7 @@
 #include "utility/math/euler.hpp"
 #include "utility/math/quaternion.hpp"
 #include "utility/nusight/NUhelpers.hpp"
+#include "utility/support/seconds.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::localisation {
@@ -75,6 +76,7 @@ namespace module::localisation {
     using utility::math::quaternion::mat_to_wxyz;
     using utility::nusight::graph;
     using utility::support::Expression;
+    using utility::support::to_seconds;
 
     /// @brief Build a VisionSample (corner rays in {c}, ordered TL, TR, BR, BL) from YOLO boxes.
     ///        Class and confidence filtering happen in MeasurementFieldLandmarks.
@@ -151,7 +153,7 @@ namespace module::localisation {
             was_upright = true;
             // Sensors re-zeroes the odometry on the same message, so older samples and frames are in the old frame
             sensors_window.clear();
-            reset_t = have_t0 ? std::chrono::duration<double>(NUClear::clock::now() - t0).count() : 0.0;
+            reset_t = have_t0 ? to_seconds(NUClear::clock::now() - t0) : 0.0;
         });
 
         // Rolling odometry window; the shared Sync group guards it against the vision reaction
@@ -162,7 +164,7 @@ namespace module::localisation {
             }
 
             filter::SensorsSample s;
-            s.t             = std::chrono::duration<double>(sensors.timestamp - t0).count();
+            s.t             = to_seconds(sensors.timestamp - t0);
             s.Htw           = Eigen::Isometry3d(sensors.Htw);
             s.accelerometer = sensors.accelerometer;
             s.gyroscope     = sensors.gyroscope;
@@ -201,7 +203,7 @@ namespace module::localisation {
                         return;
                     }
 
-                    const double t = std::chrono::duration<double>(boxes.timestamp - t0).count();
+                    const double t = to_seconds(boxes.timestamp - t0);
                     if (t < reset_t) {
                         return;
                     }

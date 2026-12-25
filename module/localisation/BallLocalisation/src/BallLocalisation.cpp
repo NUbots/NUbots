@@ -42,6 +42,7 @@
 #include "message/support/GlobalConfig.hpp"
 
 #include "utility/nusight/NUhelpers.hpp"
+#include "utility/support/seconds.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::localisation {
@@ -60,6 +61,7 @@ namespace module::localisation {
 
     using utility::nusight::graph;
     using utility::support::Expression;
+    using utility::support::to_seconds;
 
     BallLocalisation::BallLocalisation(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)) {
@@ -202,9 +204,7 @@ namespace module::localisation {
                 }
                 else {
                     // Compute the time since the last update (in seconds)
-                    const auto dt = std::chrono::duration_cast<std::chrono::duration<double>>(NUClear::clock::now()
-                                                                                              - last_time_update)
-                                        .count();
+                    const auto dt    = to_seconds(NUClear::clock::now() - last_time_update);
                     last_time_update = NUClear::clock::now();
 
                     // Time update
@@ -274,9 +274,7 @@ namespace module::localisation {
                 team_guesses[robocup.current_pose.player_id - 1].rBFf       = rBFf;
 
                 // Don't use teammates ball info if we have a recent ball measurement
-                const auto dt =
-                    std::chrono::duration_cast<std::chrono::duration<double>>(NUClear::clock::now() - last_time_update)
-                        .count();
+                const auto dt = to_seconds(NUClear::clock::now() - last_time_update);
                 if (dt < cfg.team_guess_default_timer) {
                     return;
                 }
@@ -298,9 +296,7 @@ namespace module::localisation {
         std::vector<Eigen::Vector3d> to_check{};
         for (auto guess : team_guesses) {
             // Check if the teammates ball message meets the recency threshold
-            if (std::chrono::duration_cast<std::chrono::duration<double>>(NUClear::clock::now() - guess.last_heard)
-                    .count()
-                < cfg.team_ball_recency) {
+            if (to_seconds(NUClear::clock::now() - guess.last_heard) < cfg.team_ball_recency) {
                 to_check.emplace_back(guess.rBFf);
             }
         }

@@ -40,6 +40,7 @@
 #include "utility/actuation/K1Joints.hpp"
 #include "utility/math/euler.hpp"
 #include "utility/platform/RawSensors.hpp"
+#include "utility/support/seconds.hpp"
 
 namespace module::skill {
 
@@ -52,6 +53,7 @@ namespace module::skill {
     using message::platform::RawSensors;
     using utility::actuation::k1::SDK_ORDER;
     using utility::platform::get_raw_servo;
+    using utility::support::from_seconds;
     using GetUpTask = message::skill::GetUp;
 
     using utility::math::euler::rpy_intrinsic_to_mat;
@@ -202,9 +204,7 @@ namespace module::skill {
                 }
                 was_upright = upright;
 
-                if (upright
-                    && now - upright_since > std::chrono::duration_cast<NUClear::clock::duration>(
-                           std::chrono::duration<double>(cfg.upright_time))) {
+                if (upright && now - upright_since > from_seconds(cfg.upright_time)) {
                     log<INFO>("Finished getting up (policy)");
                     emit(std::make_unique<Stability>(Stability::STANDING));
                     emit<Task>(std::make_unique<Done>());

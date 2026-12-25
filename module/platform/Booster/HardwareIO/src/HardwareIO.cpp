@@ -36,6 +36,7 @@
 
 #include "utility/math/comparison.hpp"
 #include "utility/platform/Booster/channel_factory.hpp"
+#include "utility/support/seconds.hpp"
 
 namespace module::platform::Booster {
 
@@ -59,14 +60,14 @@ namespace module::platform::Booster {
     using message::booster::BoosterWalk;
     using message::booster::K1Mode;
     using message::booster::VisualKickVer;
+    using utility::support::from_seconds;
 
     HardwareIO::HardwareIO(std::unique_ptr<NUClear::Environment> environment)
         : NUClear::Reactor(std::move(environment)) {
 
         on<Configuration>("HardwareIO.yaml").then([this](const Configuration& config) {
-            this->log_level      = config["log_level"].as<NUClear::LogLevel>();
-            cfg.prep_settle_time = std::chrono::duration_cast<NUClear::clock::duration>(
-                std::chrono::duration<double>(config["prep_settle_time"].as<double>()));
+            this->log_level             = config["log_level"].as<NUClear::LogLevel>();
+            cfg.prep_settle_time        = from_seconds(config["prep_settle_time"].as<double>());
             cfg.servo_limits.head_pitch = config["servo_limits"]["pitch"].as<std::vector<double>>();
             cfg.servo_limits.head_yaw   = config["servo_limits"]["yaw"].as<std::vector<double>>();
         });

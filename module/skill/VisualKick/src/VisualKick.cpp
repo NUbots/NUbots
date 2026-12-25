@@ -40,6 +40,8 @@
 #include "message/localisation/Field.hpp"
 #include "message/skill/Kick.hpp"
 
+#include "utility/support/seconds.hpp"
+
 namespace module::skill {
 
     using extension::Configuration;
@@ -50,6 +52,8 @@ namespace module::skill {
     using message::localisation::Ball;
     using message::localisation::Field;
     using message::skill::Kick;
+    using utility::support::from_seconds;
+    using utility::support::to_seconds;
     using VisualKickMsg = message::booster::BoosterVisualKick;
     using KickVer       = message::booster::VisualKickVer;
 
@@ -57,10 +61,9 @@ namespace module::skill {
         : BehaviourReactor(std::move(environment)) {
 
         on<Configuration>("VisualKick.yaml").then([this](const Configuration& config) {
-            this->log_level   = config["log_level"].as<NUClear::LogLevel>();
-            cfg.version       = config["version"].as<int>() == 1 ? KickVer::V1 : KickVer::V2;
-            cfg.kick_duration = std::chrono::duration_cast<NUClear::clock::duration>(
-                std::chrono::duration<double>(config["kick_duration"].as<double>()));
+            this->log_level             = config["log_level"].as<NUClear::LogLevel>();
+            cfg.version                 = config["version"].as<int>() == 1 ? KickVer::V1 : KickVer::V2;
+            cfg.kick_duration           = from_seconds(config["kick_duration"].as<double>());
             cfg.power_scale             = config["power_scale"].as<double>();
             cfg.min_ball_move_distance  = config["min_ball_move_distance"].as<double>();
             cfg.ball_reference_fraction = config["ball_reference_fraction"].as<double>();
@@ -117,12 +120,9 @@ namespace module::skill {
                 // Stop kick after set duration or ball moving past threshold distance
                 if (NUClear::clock::now() - kick_start_time > cfg.kick_duration
                     || current_ball_distance > cfg.min_ball_move_distance) {
-                    log<INFO>(fmt::format(
-                        "VisualKick done: elapsed={}s configured_duration={}s",
-                        std::chrono::duration_cast<std::chrono::duration<double>>(NUClear::clock::now()
-                                                                                  - kick_start_time)
-                            .count(),
-                        std::chrono::duration_cast<std::chrono::duration<double>>(cfg.kick_duration).count()));
+                    log<INFO>(fmt::format("VisualKick done: elapsed={}s configured_duration={}s",
+                                          to_seconds(NUClear::clock::now() - kick_start_time),
+                                          to_seconds(cfg.kick_duration)));
                     emit<Task>(std::make_unique<Done>());
                 }
                 else {

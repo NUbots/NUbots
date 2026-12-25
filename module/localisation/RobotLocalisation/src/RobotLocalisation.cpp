@@ -39,6 +39,7 @@
 #include "message/vision/Robot.hpp"
 
 #include "utility/nusight/NUhelpers.hpp"
+#include "utility/support/seconds.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::localisation {
@@ -61,6 +62,7 @@ namespace module::localisation {
 
     using utility::nusight::graph;
     using utility::support::Expression;
+    using utility::support::to_seconds;
 
     RobotLocalisation::RobotLocalisation(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)) {
@@ -169,8 +171,7 @@ namespace module::localisation {
         auto now = NUClear::clock::now();
 
         for (auto& tracked_robot : tracked_robots) {
-            double dt =
-                std::chrono::duration_cast<std::chrono::duration<double>>(now - tracked_robot.last_time_update).count();
+            double dt                      = to_seconds(now - tracked_robot.last_time_update);
             tracked_robot.last_time_update = now;
             tracked_robot.ukf.time(dt);
         }
@@ -311,9 +312,7 @@ namespace module::localisation {
             if (tracked_robot.teammate) {
                 // Teammates broadcast where they are, so they are kept for as long as they are heard from, whether or
                 // not vision sees them
-                const auto age = [&now](const NUClear::clock::time_point& time) {
-                    return std::chrono::duration_cast<std::chrono::duration<double>>(now - time).count();
-                };
+                const auto age = [&now](const NUClear::clock::time_point& time) { return to_seconds(now - time); };
                 if (age(tracked_robot.last_comms_time) > cfg.teammate_timeout) {
                     if (age(tracked_robot.last_vision_time) > cfg.teammate_timeout) {
                         log<DEBUG>(fmt::format("Removing teammate {}, neither heard from nor seen recently",
@@ -331,9 +330,7 @@ namespace module::localisation {
             }
             else {
                 // Opponents (and unidentified robots) are removed when they have not had a vision update recently
-                double age =
-                    std::chrono::duration_cast<std::chrono::duration<double>>(now - tracked_robot.last_vision_time)
-                        .count();
+                double age = to_seconds(now - tracked_robot.last_vision_time);
                 if (age > cfg.max_track_age) {
                     log<DEBUG>(fmt::format("Removing robot {} due to age without vision update", tracked_robot.id));
                     continue;

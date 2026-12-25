@@ -40,6 +40,7 @@
 #include "message/vision/Goal.hpp"
 
 #include "utility/math/coordinates.hpp"
+#include "utility/support/seconds.hpp"
 
 namespace module::strategy {
 
@@ -54,17 +55,16 @@ namespace module::strategy {
     using message::strategy::LookForStaleFeatures;
     using message::vision::Goals;
     using utility::math::coordinates::spherical_to_cartesian;
+    using utility::support::from_seconds;
 
     StrategiseLook::StrategiseLook(std::unique_ptr<NUClear::Environment> environment)
         : BehaviourReactor(std::move(environment)) {
 
         on<Configuration>("StrategiseLook.yaml").then([this](const Configuration& config) {
             // Use configuration here from file StrategiseLook.yaml
-            this->log_level         = config["log_level"].as<NUClear::LogLevel>();
-            cfg.ball_search_timeout = duration_cast<NUClear::clock::duration>(
-                std::chrono::duration<double>(config["ball_search_timeout"].as<double>()));
-            cfg.goal_search_timeout = duration_cast<NUClear::clock::duration>(
-                std::chrono::duration<double>(config["goal_search_timeout"].as<double>()));
+            this->log_level           = config["log_level"].as<NUClear::LogLevel>();
+            cfg.ball_search_timeout   = from_seconds(config["ball_search_timeout"].as<double>());
+            cfg.goal_search_timeout   = from_seconds(config["goal_search_timeout"].as<double>());
             cfg.max_localisation_cost = config["max_localisation_cost"].as<double>();
         });
 

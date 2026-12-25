@@ -44,6 +44,7 @@
 #include "utility/actuation/K1Joints.hpp"
 #include "utility/math/euler.hpp"
 #include "utility/platform/RawSensors.hpp"
+#include "utility/support/seconds.hpp"
 
 namespace module::skill {
 
@@ -57,6 +58,8 @@ namespace module::skill {
     using message::platform::RawSensors;
     using utility::actuation::k1::SDK_ORDER;
     using utility::platform::get_raw_servo;
+    using utility::support::from_seconds;
+    using utility::support::to_seconds;
     using LocalisationBall = message::localisation::Ball;
     using KickTask         = message::skill::Kick;
 
@@ -189,9 +192,7 @@ namespace module::skill {
                 // Htw maps a world point into the torso frame; the world ball estimate is
                 // treated as absent if never seen or too stale, in which case the policy sees
                 // a ball at the origin (as at training reset before the ball is placed).
-                const double ball_age =
-                    std::chrono::duration_cast<std::chrono::duration<double>>(NUClear::clock::now() - ball_time)
-                        .count();
+                const double ball_age   = to_seconds(NUClear::clock::now() - ball_time);
                 const bool ball_fresh   = ball_seen && ball_age < cfg.ball_stale_timeout;
                 Eigen::Vector2d ball_xy = Eigen::Vector2d::Zero();
                 if (ball_fresh) {
@@ -257,10 +258,8 @@ namespace module::skill {
                 // policy target over cfg.handoff_blend so the mid-walk robot is not snapped
                 // to the default crouch on the first step (training always starts at the
                 // default pose; deployment starts from a walk stance).
-                const double blend_age =
-                    std::chrono::duration_cast<std::chrono::duration<double>>(NUClear::clock::now() - kick_since)
-                        .count();
-                const double alpha = cfg.handoff_blend > 0.0 ? std::min(1.0, blend_age / cfg.handoff_blend) : 1.0;
+                const double blend_age = to_seconds(NUClear::clock::now() - kick_since);
+                const double alpha     = cfg.handoff_blend > 0.0 ? std::min(1.0, blend_age / cfg.handoff_blend) : 1.0;
                 std::array<double, JOINT_COUNT> cmd_q{};
                 for (std::size_t j = 0; j < JOINT_COUNT; ++j) {
                     const double target = cfg.default_pose[j] + cfg.action_scale_joint[j] * last_action[j];
@@ -268,8 +267,7 @@ namespace module::skill {
                 }
                 // --- completion: run the policy for a fixed window then hand back ---
                 const auto now = NUClear::clock::now();
-                if (now - kick_since > std::chrono::duration_cast<NUClear::clock::duration>(
-                        std::chrono::duration<double>(cfg.kick_duration))) {
+                if (now - kick_since > from_seconds(cfg.kick_duration)) {
                     log<INFO>("Finished kicking (policy)");
                     emit<Task>(std::make_unique<Done>());
                     return;

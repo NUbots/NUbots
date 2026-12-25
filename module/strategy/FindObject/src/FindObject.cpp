@@ -43,6 +43,7 @@
 
 #include "utility/math/angle.hpp"
 #include "utility/math/euler.hpp"
+#include "utility/support/seconds.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::strategy {
@@ -63,21 +64,20 @@ namespace module::strategy {
     using message::support::GlobalConfig;
     using utility::math::euler::pos_rpy_to_transform;
     using utility::support::Expression;
+    using utility::support::from_seconds;
 
     FindObject::FindObject(std::unique_ptr<NUClear::Environment> environment)
         : BehaviourReactor(std::move(environment)) {
 
         on<Configuration>("FindObject.yaml").then([this](const Configuration& config) {
             // Use configuration here from file FindObject.yaml
-            this->log_level         = config["log_level"].as<NUClear::LogLevel>();
-            cfg.ball_search_timeout = duration_cast<NUClear::clock::duration>(
-                std::chrono::duration<double>(config["ball_search_timeout"].as<double>()));
+            this->log_level              = config["log_level"].as<NUClear::LogLevel>();
+            cfg.ball_search_timeout      = from_seconds(config["ball_search_timeout"].as<double>());
             cfg.border_threshold         = config["border_threshold"].as<double>();
             cfg.centre_move_ratio        = config["centre_move_ratio"].as<double>();
             cfg.centre_reached_threshold = config["centre_reached_threshold"].as<double>();
             cfg.patrol_reached_threshold = config["patrol_reached_threshold"].as<double>();
-            cfg.turn_duration            = duration_cast<NUClear::clock::duration>(
-                std::chrono::duration<double>(config["turn_duration"].as<double>()));
+            cfg.turn_duration            = from_seconds(config["turn_duration"].as<double>());
         });
 
         on<Provide<FindBall>,

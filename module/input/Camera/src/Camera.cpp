@@ -38,6 +38,7 @@
 #include "message/input/Sensors.hpp"
 
 #include "utility/nusight/NUhelpers.hpp"
+#include "utility/support/seconds.hpp"
 #include "utility/support/yaml_expression.hpp"
 #include "utility/vision/fourcc.hpp"
 #include "utility/vision/nv12.hpp"
@@ -50,6 +51,7 @@ namespace module::input {
     using message::input::Sensors;
     using utility::nusight::graph;
     using utility::support::Expression;
+    using utility::support::to_seconds;
     using utility::vision::fourcc;
     using utility::vision::nv12_size;
     using utility::vision::nv12_to_rgb;
@@ -147,7 +149,7 @@ namespace module::input {
                     fmt::format("Capture timestamps on '{}' are {} s from our clock, using receive time"
                                 " instead. Check that BoosterOS and NUbots share a clock.",
                                 ctx.image_topic,
-                                std::chrono::duration_cast<std::chrono::duration<double>>(skew).count()));
+                                to_seconds(skew)));
             }
             return now;
         }

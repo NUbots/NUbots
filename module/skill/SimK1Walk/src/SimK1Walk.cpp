@@ -46,6 +46,7 @@
 #include "utility/math/euler.hpp"
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/platform/RawSensors.hpp"
+#include "utility/support/seconds.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::skill {
@@ -65,6 +66,8 @@ namespace module::skill {
     using utility::math::euler::rpy_intrinsic_to_mat;
     using utility::nusight::graph;
     using utility::support::Expression;
+    using utility::support::from_seconds;
+    using utility::support::to_seconds;
 
     namespace {
 
@@ -101,8 +104,7 @@ namespace module::skill {
             cfg.gait_frequency  = config["gait_frequency"].as<double>();
             cfg.stand_threshold = config["stand_threshold"].as<double>();
             cfg.kick_velocity   = Eigen::Vector3d(config["kick"]["velocity"].as<Expression>());
-            cfg.kick_duration   = std::chrono::duration_cast<NUClear::clock::duration>(
-                std::chrono::duration<double>(config["kick"]["duration"].as<double>()));
+            cfg.kick_duration   = from_seconds(config["kick"]["duration"].as<double>());
 
             cfg.kp                    = load_joint_array<JOINT_COUNT>(config, "kp");
             cfg.kd                    = load_joint_array<JOINT_COUNT>(config, "kd");
@@ -212,7 +214,7 @@ namespace module::skill {
                 const auto now = NUClear::clock::now();
                 double tick_dt = 0.02;
                 if (have_last_tick) {
-                    tick_dt = std::chrono::duration<double>(now - last_tick_time).count();
+                    tick_dt = to_seconds(now - last_tick_time);
                     // Clamp: a resumed provider or a clock step must not fling the phase forward
                     tick_dt = utility::math::clamp(0.005, tick_dt, 0.100);
                 }
@@ -282,7 +284,7 @@ namespace module::skill {
                 if (log_level <= NUClear::LogLevel::TRACE) {
                     std::ostringstream line;
                     line << "WALKOBS " << tick << " mode=" << (mode != nullptr ? static_cast<int>(*mode) : -1)
-                         << " t=" << std::chrono::duration<double>(now.time_since_epoch()).count() << " dt=" << tick_dt;
+                         << " t=" << to_seconds(now.time_since_epoch()) << " dt=" << tick_dt;
                     for (const float v : obs) {
                         line << ' ' << v;
                     }

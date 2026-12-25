@@ -38,6 +38,7 @@
 #include "utility/algorithm/assignment.hpp"
 #include "utility/math/euler.hpp"
 #include "utility/nusight/NUhelpers.hpp"
+#include "utility/support/seconds.hpp"
 
 namespace module::localisation {
 
@@ -58,6 +59,7 @@ namespace module::localisation {
     using utility::math::euler::rpy_intrinsic_to_mat;
     using utility::nusight::graph;
     using utility::support::Expression;
+    using utility::support::to_seconds;
 
     FieldLocalisationNLopt::FieldLocalisationNLopt(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)) {
@@ -356,9 +358,7 @@ namespace module::localisation {
                               const auto reset_start = NUClear::clock::now();
                               uncertainty_reset(fd, field_intersections, goals, sensors.Hrw);
                               const auto reset_end = NUClear::clock::now();
-                              const auto reset_duration =
-                                  std::chrono::duration_cast<std::chrono::duration<double>>(reset_end - reset_start);
-                              log<DEBUG>("Uncertainty reset duration (s): ", reset_duration.count());
+                              log<DEBUG>("Uncertainty reset duration (s): ", to_seconds(reset_end - reset_start));
                               // Reset variables
                               num_over_cost = 0;
                               num_accepted  = 0;

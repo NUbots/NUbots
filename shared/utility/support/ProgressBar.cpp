@@ -33,6 +33,7 @@
 #include <tuple>
 #include <unistd.h>
 
+#include "seconds.hpp"
 #include "si_unit.hpp"
 
 namespace utility::support {
@@ -164,7 +165,7 @@ namespace utility::support {
             // the progress bar
             if (rate_limit || current >= total) {
 
-                double time_delta = duration_cast<duration<double>>(now - last_update).count();
+                double time_delta = to_seconds(now - last_update);
 
                 // Update our transfer rate and if it is NaN or inf (which will also happen at startup)
                 // Jump directly to the current instantaneous rate
