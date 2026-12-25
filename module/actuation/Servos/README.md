@@ -2,27 +2,23 @@
 
 ## Description
 
-Forwards servo commands from the Director to the Booster K1 via the Booster Robotics SDK. It provides the
-`message::actuation::Servos` task and converts it into a `message::booster::BoosterLowCmd`.
+Takes specific servo requests and emits a ServoTarget for them. Uses Director DSL such that each servo can only be accessed by one Provider at a time.
+Limb Providers emit a Task for each Servo in the Limb.
 
 ## Usage
 
-Install `module::actuation::Servos` in the powerplant, and have a module that talks to the robot's low-level
-controller (e.g. the Booster IO module) consume `BoosterLowCmd`.
-
-Other modules request servo movement by emitting a `message::actuation::Servos` task. The command it carries is
-passed through unchanged, so any joint limiting or smoothing needs to happen before the task is emitted. The
-`Provide` runs at `Priority::HIGH` so commands reach the robot with minimal delay.
+Emit a servo or limb task, with priority to run according to the Director algorithm.
 
 ## Consumes
 
-- `message::actuation::Servos` as a Director task (via `Provide`)
+- `message::actuation::HeadYaw` and the other servo messages in `message/actuation/Servos.proto`, each a Task requesting a single servo is moved, containing the servo command.
+- `message::actuation::Head`, `message::actuation::Body` and the other limb messages in `message/actuation/Limbs.proto`, each a Task requesting a group of servos is moved, containing a servo command for each servo in the group.
 
 ## Emits
 
-- `message::booster::BoosterLowCmd`
+- `message::actuation::ServoTarget` containing the target position, gains, torque and time for a single servo.
+- Servo Tasks from `message/actuation/Servos.proto` requesting each servo in a limb Task is moved.
 
 ## Dependencies
 
-- The Director (`module/extension/Director`)
-- A module that sends `BoosterLowCmd` to the robot
+- `utility/actuation/ServoMap.hpp` to map each servo message to its servo ID

@@ -31,7 +31,8 @@ nuclear_role(
   # Director
   extension::Director
   # Servos
-  actuation::Servos # Director-arbitrated sink for the K1 low-level channel (walk/getup subsumption)
+  actuation::Servos
+  actuation::Kinematics
   # Skills
   skill::SimK1Walk # ONNX walk inference -> LowCmd
   skill::SimK1GetUp # ONNX get-up inference -> LowCmd

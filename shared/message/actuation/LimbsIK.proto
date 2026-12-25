@@ -1,6 +1,6 @@
 // MIT License
 //
-// Copyright (c) 2026 NUbots
+// Copyright (c) 2023 NUbots
 //
 // This file is part of the NUbots codebase.
 // See https://github.com/NUbots/NUbots for further info.
@@ -22,30 +22,21 @@
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
+
 syntax = "proto3";
 
-package message.booster;
+package message.actuation;
 
-// Low-level joint command forwarded by platform::Booster::HardwareIO to the Booster SDK
-// rt/joint_ctrl topic (LowCmd). Only honoured by the robot in CUSTOM mode. Motors are in
-// the SDK JointIndexK1 serial order (22 entries; the ankle pitch/roll values occupy the
-// kCrankUp/kCrankDown slots).
-message BoosterLowCmd {
-    enum CmdType {
-        PARALLEL = 0;
-        SERIAL   = 1;
-    }
+import "google/protobuf/timestamp.proto";
+import "message/actuation/ServoCommand.proto";
+import "Vector.proto";
 
-    message MotorCmd {
-        uint32 mode   = 1;
-        float  q      = 2;
-        float  dq     = 3;
-        float  tau    = 4;
-        float  kp     = 5;
-        float  kd     = 6;
-        float  weight = 7;
-    }
-
-    CmdType           cmd_type  = 1;
-    repeated MotorCmd motor_cmd = 2;
+/// Head motion information including look direction, time and gain and torque for each servo
+message HeadIK {
+    /// When the command should execute
+    google.protobuf.Timestamp time = 1;
+    /// Vector for the head to look towards (camera to point in torso space)
+    vec3 uPCt = 2;
+    /// Gain and torque of each servo, with the key corresponding to ServoID
+    map<uint32, ServoState> servos = 3;
 }

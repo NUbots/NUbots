@@ -33,6 +33,8 @@
 
 #include "message/input/Sensors.hpp"
 
+#include "utility/input/ServoID.hpp"
+
 namespace module::input {
 
     /// @brief Computes forward kinematics from Trunk to Head_2 (pitch link).
@@ -47,8 +49,8 @@ namespace module::input {
     /// @return Htp — transform from the Head_2 pitch link to the Trunk (base)
     inline Eigen::Isometry3d compute_Htp(const std::unique_ptr<message::input::Sensors>& sensors) {
         // Head yaw and pitch joint angles from servo positions
-        const double q_yaw   = sensors->servo.at(18).present_position;  // HEAD_YAW = 18
-        const double q_pitch = sensors->servo.at(19).present_position;  // HEAD_PITCH = 19
+        const double q_yaw   = sensors->servo.at(utility::input::ServoID::HEAD_YAW).present_position;
+        const double q_pitch = sensors->servo.at(utility::input::ServoID::HEAD_PITCH).present_position;
 
         // Joint 1: AAHead_yaw — fixed translation then rotation about z
         const double cy = std::cos(q_yaw);
