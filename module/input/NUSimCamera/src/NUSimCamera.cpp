@@ -276,6 +276,9 @@ namespace module::input {
     NUSimCamera::NUSimCamera(std::unique_ptr<NUClear::Environment> environment) : Reactor(std::move(environment)) {
 
         on<Configuration>("NUSimCamera.yaml").then([this](const Configuration& cfg) {
+            // Stop any cameras from a previous configuration so a reload doesn't duplicate readers.
+            stop_cameras();
+
             this->log_level = cfg["log_level"].as<NUClear::LogLevel>();
 
             {
