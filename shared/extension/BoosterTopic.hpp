@@ -73,8 +73,10 @@ namespace extension {
             auto channel = ::booster::robot::ChannelFactory::Instance()->CreateRecvChannel<T>(
                 topic,
                 [reaction](const void* msg) {
-                    // The SDK only lends us the message for the duration of this callback, so copy it
-                    auto data           = std::make_shared<const T>(*static_cast<const T*>(msg));
+                    // The SDK takes each sample into its own (non-const) message, hands it to this callback and then
+                    // discards it, so we can take its contents rather than copying them. Only this reader's listener
+                    // sees the message, so nothing else can be reading it.
+                    auto data = std::make_shared<const T>(std::move(*const_cast<T*>(static_cast<const T*>(msg))));
                     MessageStore::value = &data;
                     auto task           = reaction->get_task();
                     MessageStore::value = nullptr;
