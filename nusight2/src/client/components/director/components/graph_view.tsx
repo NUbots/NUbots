@@ -1,20 +1,23 @@
 import "reactflow/dist/style.css";
 
 import React from "react";
-import dagre from "@dagrejs/dagre";
 import ReactFlow, {
   Background,
   Edge,
   Handle,
+  MarkerType,
   Node,
+  Panel,
   Position,
   ReactFlowProvider,
   useEdgesState,
   useNodesState,
   useReactFlow,
+  useStore,
 } from "reactflow";
-import { MarkerType } from "reactflow";
 
+import { Button } from "../../button/button";
+import { GraphLayout, layoutGraph } from "../layout";
 import { DirectorGraph, GroupModel, ProviderClassification } from "../model";
 
 import { ProviderGroupView } from "./provider_group_view";
@@ -24,8 +27,11 @@ import { ProviderGroupView } from "./provider_group_view";
  * The actual layout (positions) is performed later once the real
  * rendered size of each node is known.
  */
-function graphToFlow(graph: DirectorGraph): { nodes: Node[]; edges: Edge[] } {
-  const nodes: Node[] = [];
+function graphToFlow(graph: DirectorGraph): {
+  nodes: Node<GroupModel>[];
+  edges: Edge[];
+} {
+  const nodes: Node<GroupModel>[] = [];
   const edges: Edge[] = [];
 
   // Create a node for every provider group (position is a placeholder for now)
@@ -37,7 +43,6 @@ function graphToFlow(graph: DirectorGraph): { nodes: Node[]; edges: Edge[] } {
       position: { x: 0, y: 0 },
       sourcePosition: Position.Bottom,
       targetPosition: Position.Top,
-      className: "transition-transform duration-300 ease-in-out",
     });
   }
 
@@ -132,7 +137,10 @@ function graphToFlow(graph: DirectorGraph): { nodes: Node[]; edges: Edge[] } {
           stroke: NEED_COLOR,
         };
         // Keep dash pattern if it existed (for blocked)
-        e.markerEnd = { type: MarkerType.ArrowClosed, color: NEED_COLOR } as any;
+        e.markerEnd = {
+          type: MarkerType.ArrowClosed,
+          color: NEED_COLOR,
+        } as any;
       } else {
         // Only introduce new edges for groups with no active provider (fallback)
         if (srcGroup.activeProvider) continue;
@@ -160,7 +168,7 @@ function graphToFlow(graph: DirectorGraph): { nodes: Node[]; edges: Edge[] } {
 // Custom node renderer that reuses existing ProviderGroupView
 function ProviderGroupNode({ data }: { data: GroupModel }) {
   return (
-    <div className="relative">
+    <div className="relative w-80">
       {/* handles for reactflow connections */}
       <Handle type="target" id="l" position={Position.Left} style={{ opacity: 0 }} />
       <Handle type="source" id="r" position={Position.Right} style={{ opacity: 0 }} />
@@ -172,203 +180,76 @@ function ProviderGroupNode({ data }: { data: GroupModel }) {
 const nodeTypes = { providerGroup: ProviderGroupNode };
 
 export function GraphView({ graph, robotId }: { graph: DirectorGraph; robotId?: string }) {
-  const [nodes, setNodes, onNodesChange] = useNodesState([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
-  const [translateExtent, setTranslateExtent] = React.useState<[[number, number], [number, number]] | undefined>(
-    undefined,
+  return (
+    <ReactFlowProvider key={robotId}>
+      <LiveGraph graph={graph} />
+    </ReactFlowProvider>
   );
-  // new global style injection
-  // Inject CSS once to animate edge path 'd' attribute changes
-  React.useEffect(() => {
-    const style = document.createElement("style");
-    style.innerHTML = `.react-flow__edge-path { transition: d 0.3s ease-in-out; }`;
-    document.head.appendChild(style);
-    return () => {
-      document.head.removeChild(style);
-    };
-  }, []);
-  const [minZoom, setMinZoom] = React.useState(0.2);
-  const wrapperRef = React.useRef<HTMLDivElement>(null);
-  // refs to compare values and avoid endless updates
-  const translateExtentRef = React.useRef<[[number, number], [number, number]] | undefined>(undefined);
-  const minZoomRef = React.useRef<number>(0.2);
+}
 
-  // ---------------------------------------------------------------------------
-  // Build initial flow graph whenever the underlying DirectorGraph changes
-  // ---------------------------------------------------------------------------
+function LiveGraph({ graph }: { graph: DirectorGraph }) {
+  const [nodes, setNodes, onNodesChange] = useNodesState<GroupModel>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const [layout, setLayout] = React.useState<GraphLayout>();
+  const { fitView } = useReactFlow();
+  const width = useStore((state) => state.width);
+  const height = useStore((state) => state.height);
 
-  // recompute flow whenever graph observable changes
-  React.useEffect(() => {
-    const { nodes: baseNodes, edges: newEdges } = graphToFlow(graph);
-
-    // Reuse previous positions (and measured sizes) where possible to avoid flicker
-    setNodes((prev) => {
-      const posMap = new Map<string, { x: number; y: number }>(prev.map((n) => [n.id, n.position]));
-      const sizeMap = new Map<string, { width?: number; height?: number }>(
-        prev.map((n) => [n.id, { width: n.width ?? undefined, height: n.height ?? undefined }]),
-      );
-
-      const merged = baseNodes.map((n) => {
-        const pos = posMap.get(n.id);
-        const size = sizeMap.get(n.id);
-        return pos || size ? { ...n, position: pos ?? n.position, ...size } : n;
+  React.useLayoutEffect(() => {
+    const next = graphToFlow(graph);
+    setNodes((previous) => {
+      // Keep React Flow's measurements and selection, but always show the latest provider state.
+      const byId = new Map(previous.map((node) => [node.id, node]));
+      return next.nodes.map((node) => {
+        const existing = byId.get(node.id);
+        return existing ? { ...existing, data: node.data } : node;
       });
-
-      return merged;
     });
+    setEdges(next.edges);
+  }, [graph, setNodes, setEdges]);
 
-    // update edges directly (no prior state to preserve)
-    setEdges(newEdges);
-  }, [graph]);
+  React.useLayoutEffect(() => {
+    setLayout((previous) => layoutGraph(nodes, edges, previous));
+  }, [nodes, edges]);
 
-  // ---------------------------------------------------------------------------
-  // LayoutUpdater: measures real node sizes, performs dagre layout, and
-  // updates viewport limits.
-  // ---------------------------------------------------------------------------
+  // Fit only a newly arranged graph. Live decisions must not move the camera.
+  React.useEffect(() => {
+    if (layout) fitView({ padding: 0.15 });
+  }, [layout, fitView]);
 
-  const previousRobotIdRef = React.useRef<string | undefined>(undefined);
-  const pendingFitViewRef = React.useRef(false);
-
-  function LayoutUpdater() {
-    const { getNodes, fitView } = useReactFlow<GroupModel>();
-
-    // Flag fit view to graph whenever a new robot is selected
-    React.useLayoutEffect(() => {
-      if (!robotId) return;
-
-      const hasRobotChanged = previousRobotIdRef.current !== robotId;
-      previousRobotIdRef.current = robotId;
-
-      if (!hasRobotChanged) return;
-
-      pendingFitViewRef.current = true;
-    }, [robotId]);
-
-    // Perform layout whenever nodes or edges change
-    React.useLayoutEffect(() => {
-      const rfNodes = getNodes();
-      if (!rfNodes.length) return;
-
-      // Ensure all nodes have measured dimensions
-      if (rfNodes.some((n: any) => n.width == null || n.height == null)) return;
-
-      // Dagre layout with real sizes
-      const gDagre = new dagre.graphlib.Graph();
-      gDagre.setGraph({ rankdir: "LR", nodesep: 40, ranksep: 80 });
-      gDagre.setDefaultEdgeLabel(() => ({}));
-
-      rfNodes.forEach((n: Node<GroupModel>) => {
-        gDagre.setNode(n.id, { width: n.width!, height: n.height! });
-      });
-      edges.forEach((e) => gDagre.setEdge(e.source, e.target));
-
-      dagre.layout(gDagre);
-
-      // Build new node positions and update state only if something actually changed
-      const nextNodes = nodes.map((n) => {
-        const pos = gDagre.node(n.id);
-        if (!pos) return n;
-        const referenceNode = rfNodes.find((r: Node) => r.id === n.id);
-        const width = n.width ?? referenceNode?.width ?? 0;
-        const height = n.height ?? referenceNode?.height ?? 0;
-        const newX = pos.x - width / 2;
-        const newY = pos.y - height / 2;
-        if (n.position.x !== newX || n.position.y !== newY) {
-          return { ...n, position: { x: newX, y: newY } };
-        }
-        return n;
-      });
-
-      const changed = nextNodes.some((n, idx) => {
-        const o = nodes[idx];
-        return o.position.x !== n.position.x || o.position.y !== n.position.y;
-      });
-
-      if (changed) {
-        setNodes(nextNodes);
-      }
-
-      // Compute translate extent & minZoom based on laid-out nodes
-      let minX = Infinity,
-        minY = Infinity,
-        maxX = -Infinity,
-        maxY = -Infinity;
-      nextNodes.forEach((n: Node) => {
-        minX = Math.min(minX, n.position.x);
-        minY = Math.min(minY, n.position.y);
-        maxX = Math.max(maxX, n.position.x + (n.width ?? 0));
-        maxY = Math.max(maxY, n.position.y + (n.height ?? 0));
-      });
-      const padding = 200;
-      const ext: [[number, number], [number, number]] = [
-        [minX - padding, minY - padding],
-        [maxX + padding, maxY + padding],
-      ];
-      // Update translateExtent only if it changed (shallow compare numbers)
-      const prevExt = translateExtentRef.current;
-      const extChanged =
-        !prevExt ||
-        prevExt[0][0] !== ext[0][0] ||
-        prevExt[0][1] !== ext[0][1] ||
-        prevExt[1][0] !== ext[1][0] ||
-        prevExt[1][1] !== ext[1][1];
-      if (extChanged) {
-        translateExtentRef.current = ext;
-        setTranslateExtent(ext);
-      }
-
-      // Fit-to-view zoom
-      if (wrapperRef.current) {
-        const w = wrapperRef.current.clientWidth;
-        const h = wrapperRef.current.clientHeight;
-        const extW = ext[1][0] - ext[0][0];
-        const extH = ext[1][1] - ext[0][1];
-        if (extW > 0 && extH > 0 && w > 0 && h > 0) {
-          const z = Math.min(w / extW, h / extH) * 0.9; // 10% margin
-          if (Math.abs(z - minZoomRef.current) > 0.0001) {
-            minZoomRef.current = z;
-            setMinZoom(z);
-          }
-        }
-      }
-
-      // Fit view to graph when a new robot is selected
-      if (pendingFitViewRef.current) {
-        pendingFitViewRef.current = false;
-
-        requestAnimationFrame(() => {
-          fitView({ padding: 0.15 });
-        });
-      }
-    }, [nodes, edges, getNodes, fitView]);
-
-    return null;
-  }
+  const extent = layout?.extent;
+  const minZoom = extent
+    ? Math.min(width / (extent[1][0] - extent[0][0]), height / (extent[1][1] - extent[0][1])) * 0.9
+    : 0.2;
 
   return (
-    <ReactFlowProvider>
-      <div ref={wrapperRef} className="w-full h-full relative bg-auto-surface-1">
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          nodeTypes={nodeTypes}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          minZoom={minZoom}
-          maxZoom={2}
-          zoomOnScroll
-          zoomOnPinch
-          panOnDrag
-          nodesDraggable={false}
-          nodesConnectable={false}
-          elementsSelectable={true}
-          translateExtent={translateExtent}
-        >
-          <Background gap={32} size={1} />
-          {/* Perform dynamic layout & viewport calculations */}
-          <LayoutUpdater />
-        </ReactFlow>
-      </div>
-    </ReactFlowProvider>
+    <div className="w-full h-full relative bg-auto-surface-1" style={{ visibility: layout ? "visible" : "hidden" }}>
+      <ReactFlow
+        nodes={nodes.map((node) => ({
+          ...node,
+          position: layout?.positions.get(node.id) ?? node.position,
+        }))}
+        edges={edges}
+        nodeTypes={nodeTypes}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        minZoom={minZoom}
+        maxZoom={2}
+        nodesDraggable={false}
+        nodesConnectable={false}
+        translateExtent={extent}
+      >
+        <Background gap={32} size={1} />
+        <Panel position="top-right">
+          <Button
+            iconBefore="account_tree"
+            title="Arrange the current tasks and fit the graph"
+            onClick={() => setLayout(layoutGraph(nodes, edges))}
+          >
+            Arrange
+          </Button>
+        </Panel>
+      </ReactFlow>
+    </div>
   );
 }
