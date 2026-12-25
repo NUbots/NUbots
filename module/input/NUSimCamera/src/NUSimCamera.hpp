@@ -54,12 +54,22 @@ namespace module::input {
             /// @brief Largest image, in bytes, that the reader will copy out of a segment
             std::size_t max_image_bytes = 0;
         };
+
+        /// @brief State for one camera and the thread that reads its shared-memory segment
         struct CameraContext {
+            /// @brief Name of the shared-memory segment that NUSim writes this camera's images to
             std::string segment_name;
+            /// @brief Name of the camera, set on each emitted image
             std::string camera_name;
+            /// @brief Camera ID, set on each emitted image
             uint32_t id = 0;
+            /// @brief Settings this camera's thread uses
+            ReaderConfig cfg;
+            /// @brief Cleared to tell the thread to stop
             std::atomic<bool> running{true};
-            std::thread thread;
+            /// @brief Thread that reads the segment.
+            /// Declared last so it is joined before the other members are destroyed.
+            std::jthread thread;
         };
 
         /// @brief Header at the start of a NUSim camera segment, followed by the pixels.
