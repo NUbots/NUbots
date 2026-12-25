@@ -37,6 +37,8 @@
 #include "message/localisation/Field.hpp"
 #include "message/localisation/GroundTruthMode.hpp"
 
+#include "utility/support/seconds.hpp"
+
 namespace module::input {
 
     using extension::BoosterTopic;
@@ -47,6 +49,8 @@ namespace module::input {
     using message::localisation::GroundTruthMode;
     using message::localisation::RobotPoseGroundTruth;
     using nav_msgs::msg::Odometry;
+    using utility::support::from_seconds;
+    using utility::support::to_seconds;
 
     NUSimGroundTruth::NUSimGroundTruth(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)) {
@@ -98,7 +102,7 @@ namespace module::input {
                 const NUClear::clock::time_point ball_received  = ball_now.time;
 
                 const auto now         = NUClear::clock::now();
-                const auto timeout     = std::chrono::duration<double>(cfg.timeout);
+                const auto timeout     = from_seconds(cfg.timeout);
                 const bool robot_fresh = now - robot_received < timeout;
                 const bool ball_fresh  = now - ball_received < timeout;
 
@@ -203,7 +207,7 @@ namespace module::input {
         const auto now     = NUClear::clock::now();
         const bool dropped = feed.fresh;
         feed.fresh         = false;
-        if (!dropped && now - feed.last_warning < std::chrono::duration<double>(cfg.warning_period)) {
+        if (!dropped && now - feed.last_warning < from_seconds(cfg.warning_period)) {
             return;
         }
         feed.last_warning = now;
@@ -218,7 +222,7 @@ namespace module::input {
                       dropped ? "dropped out: nothing on" : "is still missing: nothing on",
                       topic,
                       "for",
-                      std::chrono::duration<double>(now - last_received).count(),
+                      to_seconds(now - last_received),
                       "s -",
                       consequence);
         }

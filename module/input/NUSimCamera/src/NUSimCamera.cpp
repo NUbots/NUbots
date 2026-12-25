@@ -50,6 +50,7 @@
 #include "message/input/Sensors.hpp"
 
 #include "utility/nusight/NUhelpers.hpp"
+#include "utility/support/seconds.hpp"
 #include "utility/vision/fourcc.hpp"
 
 namespace bip = boost::interprocess;
@@ -61,26 +62,24 @@ namespace module::input {
     using message::input::Image;
     using message::input::Sensors;
     using utility::nusight::graph;
+    using utility::support::from_seconds;
+    using utility::support::to_seconds;
     using utility::vision::fourcc;
     using utility::vision::ros_encoding_to_fourcc;
 
     void NUSimCamera::stop_cameras() {
-        std::unique_lock<std::mutex> lock(cameras_mutex);
-
         log<INFO>("Stopping camera threads");
 
-        for (auto& cam : cameras) {
-            cam->running = false;
+        std::vector<std::unique_ptr<CameraContext>> local_cameras;
+        {
+            std::lock_guard<std::mutex> lock(cameras_mutex);
+            local_cameras = std::move(cameras);
         }
-        // Join without holding the mutex so camera threads can complete cleanly.
-        // Threads check running on each timed_wait timeout (≤100 ms), so joins are fast.
-        auto local_cameras = std::move(cameras);
-        lock.unlock();
 
+        // Signal every thread before any join so they wind down in parallel. Each thread checks
+        // running about every millisecond, and destroying local_cameras joins its jthread.
         for (auto& cam : local_cameras) {
-            if (cam->thread.joinable()) {
-                cam->thread.join();
-            }
+            cam->running = false;
         }
     }
 
