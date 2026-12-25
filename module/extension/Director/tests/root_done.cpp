@@ -42,7 +42,7 @@ namespace {
     };
     struct Finished {
         Finished(const bool& f_) : f(f_) {}
-        bool f;
+        bool f = false;
     };
 
     std::vector<std::string> events;

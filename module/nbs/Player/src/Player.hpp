@@ -57,54 +57,55 @@ namespace module::nbs {
         }
 
     public:
-        /// Called by the powerplant to build and setup the Player reactor.
+        /// @brief Called by the powerplant to build and setup the Player reactor.
         explicit Player(std::unique_ptr<NUClear::Environment> environment);
 
-        // Our deserialisation functions that convert the messages and emit them
+        /// @brief Functions that decode and emit each message type, keyed by the message type's hash
         std::map<uint64_t, std::function<void(utility::nbs::Decoder&)>> emitters;
 
-        /// NBS file decoder
+        /// @brief NBS file decoder
         utility::nbs::Decoder decoder;
-        /// NBS file iterator
+        /// @brief NBS file iterator
         utility::nbs::Decoder::Iterator decoder_iterator = decoder.begin();
 
-        /// Mutex for the decoder and idle mutex logic
+        /// @brief Mutex for the decoder and idle mutex logic
         std::mutex decoder_mutex;
-        /// Condition variable to signal when the decoder loop should continue
+        /// @brief Condition variable to signal when the decoder loop should continue
         std::condition_variable cv;
-        /// Idle handle
+        /// @brief Idle handle
         NUClear::threading::ReactionHandle skip_idle_player_handle;
-        /// On always main loop handle
+        /// @brief On always main loop handle
         NUClear::threading::ReactionHandle realtime_player_handle;
 
-        /// Player mode
+        /// @brief Player mode
         message::nbs::player::PlaybackMode mode = message::nbs::player::PlaybackMode::UNKNOWN;
-        /// Player playback speed (clock rtf)
+        /// @brief Player playback speed (clock rtf)
         double playback_speed = 1;
-        /// The total number of messages in the NBS file being played
+        /// @brief The total number of messages in the NBS file being played
         uint64_t total_messages = 0;
-        /// The earliest timestamp across all files in the player
+        /// @brief The earliest timestamp across all files in the player
         NUClear::clock::time_point start_time = NUClear::clock::time_point::max();
-        /// The latest timestamp across all files in the player
+        /// @brief The latest timestamp across all files in the player
         NUClear::clock::time_point end_time = NUClear::clock::time_point::min();
-        /// Target time for the next message emit
+        /// @brief Target time for the next message emit
         NUClear::clock::time_point target_emit_time;
-        /// Playback state
+        /// @brief Playback state
         message::nbs::player::PlaybackState::State playback_state = message::nbs::player::PlaybackState::State::ENDED;
 
-        /// Register the functions that will decode and emit the message types
+        /// @brief Register the functions that will decode and emit the message types
         void register_emitters();
 
-        /// Tries to emit the next message from the decoder if it is time
+        /// @brief Tries to emit the next message from the decoder if it is time
         void emit_next_message();
 
-        /// Emits the playback state
+        /// @brief Emits the playback state
         void emit_playback_state();
 
-        /// Adds and enables skip idle player, which will run when the system is idle and try to emit the next message
+        /// @brief Adds and enables skip idle player, which will run when the system is idle and try to emit the next
+        /// message
         void enable_skip_idle_player();
 
-        /// Adds and enable realtime player, which will always run trying to emit the next message
+        /// @brief Adds and enable realtime player, which will always run trying to emit the next message
         void enable_realtime_player();
     };
 

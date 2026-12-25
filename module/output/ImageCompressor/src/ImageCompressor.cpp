@@ -43,55 +43,22 @@ namespace module::output {
     using message::input::Image;
     using message::output::CompressedImage;
 
-    /**
-     * Get the new fourcc code that we will use to describe this image after it has been compressed
-     */
-    uint32_t compressed_fourcc(const uint32_t old_fourcc) {
-        using utility::vision::fourcc;
-        switch (old_fourcc) {
-            case fourcc("BGGR"): return fourcc("JPBG");  // Permuted Bayer
-            case fourcc("RGGB"): return fourcc("JPRG");  // Permuted Bayer
-            case fourcc("GRBG"): return fourcc("JPGR");  // Permuted Bayer
-            case fourcc("GBRG"): return fourcc("JPGB");  // Permuted Bayer
-
-            case fourcc("PBG8"): return fourcc("PJBG");  // Polarized Colour
-            case fourcc("PRG8"): return fourcc("PJRG");  // Polarized Colour
-            case fourcc("PGR8"): return fourcc("PJGR");  // Polarized Colour
-            case fourcc("PGB8"): return fourcc("PJGB");  // Polarized Colour
-
-            case fourcc("PY8 "): return fourcc("PJPG");  // Polarized Monochrome
-
-            case fourcc("BGRA"):                         // RGB formats
-            case fourcc("BGR8"):                         // RGB formats
-            case fourcc("BGR3"):                         // RGB formats
-            case fourcc("RGBA"):                         // RGB formats
-            case fourcc("RGB8"):                         // RGB formats
-            case fourcc("RGB3"):                         // RGB formats
-            case fourcc("GRAY"):                         // Monochrome formats
-            case fourcc("GREY"):                         // Monochrome formats
-            case fourcc("Y8  "):                         // Monochrome formats
-            case fourcc("Y16 "): return fourcc("JPEG");  // Monochrome formats
-
-            default: throw std::runtime_error("Unhandled format");
-        }
-    }
-
     ImageCompressor::ImageCompressor(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)) {
 
-        on<Configuration>("ImageCompressor.yaml").then("Configure Compressors", [this](const Configuration& cfg) {
-            this->log_level = cfg["log_level"].as<NUClear::LogLevel>();
+        on<Configuration>("ImageCompressor.yaml").then("Configure Compressors", [this](const Configuration& config) {
+            this->log_level = config["log_level"].as<NUClear::LogLevel>();
 
             // Clear the compressors and factories
-            std::lock_guard<std::mutex> lock(compressor_mutex);
+            const std::scoped_lock lock(compressor_mutex);
             compressors.clear();
-            config.factories.clear();
+            cfg.factories.clear();
 
-            for (const auto& c : cfg["compressors"].config) {
-                if (c["name"].as<std::string>() == "turbojpeg") {
-                    config.factories.emplace_back(
-                        std::make_shared<compressor::turbojpeg::Factory>(c["quality"].as<int>()),
-                        c["concurrent"].as<int>());
+            for (const auto& entry : config["compressors"].config) {
+                if (entry["name"].as<std::string>() == "turbojpeg") {
+                    cfg.factories.emplace_back(
+                        std::make_shared<compressor::turbojpeg::Factory>(entry["quality"].as<int>()),
+                        entry["concurrent"].as<int>());
                 }
             }
         });
@@ -101,43 +68,43 @@ namespace module::output {
             std::shared_ptr<CompressorContext> ctx;
 
             /* Mutex Scope */ {
-                std::lock_guard<std::mutex> lock(compressor_mutex);
-                auto it = compressors.find(image.id);
-                if (it == compressors.end() || it->second->width != image.dimensions[0]
-                    || it->second->height != image.dimensions[1] || it->second->format != image.format) {
+                const std::scoped_lock lock(compressor_mutex);
+                auto entry = compressors.find(image.id);
+                if (entry == compressors.end() || entry->second->width != image.dimensions[0]
+                    || entry->second->height != image.dimensions[1] || entry->second->format != image.format) {
                     log<INFO>("Rebuilding compressors for", image.name, "camera");
 
                     // Replace the existing one with a new one
-                    it = compressors.insert(std::make_pair(image.id, std::make_shared<CompressorContext>())).first;
-                    it->second->width  = image.dimensions[0];
-                    it->second->height = image.dimensions[1];
-                    it->second->format = image.format;
+                    entry = compressors.insert(std::make_pair(image.id, std::make_shared<CompressorContext>())).first;
+                    entry->second->width  = image.dimensions[0];
+                    entry->second->height = image.dimensions[1];
+                    entry->second->format = image.format;
 
-                    for (auto& f : config.factories) {
-                        for (int i = 0; i < f.second; ++i) {
-                            it->second->compressors.emplace_back(CompressorContext::Compressor{
+                    for (const auto& factory : cfg.factories) {
+                        for (int i = 0; i < factory.second; ++i) {
+                            entry->second->compressors.emplace_back(CompressorContext::Compressor{
                                 std::make_unique<std::mutex>(),
-                                f.first->make_compressor(image.dimensions[0], image.dimensions[1], image.format),
+                                factory.first->make_compressor(image.dimensions[0], image.dimensions[1], image.format),
                             });
                         }
                     }
                 }
-                ctx = it->second;
+                ctx = entry->second;
             }
 
             // Look through our compressors and try to find the first free one
-            for (auto& ctx : ctx->compressors) {
+            for (auto& compressor : ctx->compressors) {
                 // Attempt to acquire a lock on the mutex, if this succeeds then the context wasn't being used
-                std::unique_lock lock(*ctx.mutex, std::try_to_lock);
+                const std::unique_lock lock(*compressor.mutex, std::try_to_lock);
                 if (lock) {
 
                     auto msg = std::make_unique<CompressedImage>();
 
                     // Compress the data
-                    msg->data = ctx.compressor->compress(image.data);
+                    msg->data = compressor.compressor->compress(image.data);
 
                     // The format depends on what kind of data we took in
-                    msg->format = compressed_fourcc(image.format);
+                    msg->format = utility::vision::compressed_fourcc(image.format);
 
                     // Copy across the other attributes
                     msg->dimensions        = image.dimensions;

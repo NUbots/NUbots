@@ -31,7 +31,7 @@
 #include "message/skill/GPT.hpp"
 #include "message/skill/Say.hpp"
 
-#include "utility/input/microphone.hpp"
+#include "utility/audio/capture.hpp"
 #include "utility/openai/openai.hpp"
 
 namespace module::skill {
@@ -42,8 +42,8 @@ namespace module::skill {
     using message::skill::GPTChatRequest;
     using message::skill::Say;
 
-    using utility::input::raw_to_mp3;
-    using utility::input::record_audio;
+    using utility::audio::raw_to_mp3;
+    using utility::audio::record_audio;
 
     GPT::GPT(std::unique_ptr<NUClear::Environment> environment) : BehaviourReactor(std::move(environment)) {
 

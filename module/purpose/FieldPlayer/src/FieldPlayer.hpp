@@ -59,7 +59,7 @@ namespace module::purpose {
             /// Avoids being in the center circle during another team's kickoff
             double center_circle_offset = 0.0;
             /// @brief Player IDs that have a formation slot per mode, used to check if Support can handle READY
-            std::map<std::string, std::set<int>> formation_player_ids{};
+            std::map<std::string, std::set<int>> formation_player_ids;
             /// @brief The maximum cost for a localisation to be considered valid
             double max_localisation_cost = 0.0;
             /// @brief Whether to search around the field if the robot's localisation cost is high
@@ -72,7 +72,7 @@ namespace module::purpose {
         bool supporting = false;
 
         /// @brief When the robot started standing still and looking around to localise, unset when localised
-        std::optional<NUClear::clock::time_point> look_around_start{};
+        std::optional<NUClear::clock::time_point> look_around_start;
 
     public:
         /// @brief Called by the powerplant to build and setup the FieldPlayer reactor.

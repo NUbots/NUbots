@@ -45,6 +45,8 @@ namespace utility::math::filter {
     using utility::math::stats::MultivariateNormal;
 
     /**
+     * @brief Particle filter, which estimates the state of a system from a weighted set of samples.
+     *
      * @author Alex Biddulph, Trent Houliston
      *
      * @details Uses a set of particles (or samples) to represent possible states in a system. Each particle is randomly
@@ -68,18 +70,23 @@ namespace utility::math::filter {
     template <typename Scalar, template <typename> class FilterModel>
     class ParticleFilter {
     public:
-        /// The possible resampling methods
+        /// @brief The possible resampling methods
         /// @see http://users.isy.liu.se/rt/schon/Publications/HolSG2006.pdf for an explanation on each one
         enum class ResampleMethod { MULTINOMIAL, STRATIFIED, SYSTEMATIC };
+        /// @brief The resampling method to use
         ResampleMethod resample_method = ResampleMethod::SYSTEMATIC;
 
+        /// @brief Whether to use residual resampling along with the resampling method
         bool use_residual_resampling = true;
 
+        /// @brief The filter model type
         using Model = FilterModel<Scalar>;
-        // The model
+        /// @brief The model, which provides the equations of the system being filtered
         Model model{};
 
+        /// @brief State vector type
         using StateVec = Eigen::Matrix<Scalar, Model::size, 1>;
+        /// @brief State covariance matrix type
         using StateMat = Eigen::Matrix<Scalar, Model::size, Model::size>;
 
         /**
@@ -189,11 +196,15 @@ namespace utility::math::filter {
         }
 
     private:
-        using ParticleList    = Eigen::Matrix<Scalar, Model::size, Eigen::Dynamic>;
+        /// @brief Matrix type holding one particle per column
+        using ParticleList = Eigen::Matrix<Scalar, Model::size, Eigen::Dynamic>;
+        /// @brief Type holding one weight per particle
         using ParticleWeights = std::vector<Scalar>;
 
-        ParticleList particles{};
-        ParticleWeights weights{};
+        /// @brief The particles, one per column
+        ParticleList particles;
+        /// @brief The weight of each particle
+        ParticleWeights weights;
 
         /**
          * @brief Clears all particles in the filter and samples new particles from the multivariate normal

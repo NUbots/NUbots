@@ -67,25 +67,15 @@ namespace module::output {
 
     Overview::Overview(std::unique_ptr<NUClear::Environment> environment) : Reactor(std::move(environment)) {
 
-        on<Configuration>("Overview.yaml").then([this](const Configuration& cfg) {
-            // Use configuration here from file Overview.yaml
-
-            // clang-format off
-            auto lvl = cfg["log_level"].as<std::string>();
-            if (lvl == "TRACE") { this->log_level = TRACE; }
-            else if (lvl == "DEBUG") { this->log_level = DEBUG; }
-            else if (lvl == "INFO") { this->log_level = INFO; }
-            else if (lvl == "WARN") { this->log_level = WARN; }
-            else if (lvl == "ERROR") { this->log_level = ERROR; }
-            else if (lvl == "FATAL") { this->log_level = FATAL; }
-            // clang-format on
+        on<Configuration>("Overview.yaml").then([this](const Configuration& config) {
+            this->log_level = config["log_level"].as<NUClear::LogLevel>();
         });
-
 
         on<Every<2, Per<std::chrono::seconds>>,
            Optional<With<GlobalConfig>>,
            Optional<With<CommandLineArguments>>,
            Optional<With<Sensors>>,
+           Optional<With<Image>>,
            Optional<With<Field>>,
            Optional<With<LocalisationBall>>,
            Optional<With<Kick>>,
@@ -98,6 +88,7 @@ namespace module::output {
             .then([this](const std::shared_ptr<const GlobalConfig>& global,
                          const std::shared_ptr<const CommandLineArguments>& cli,
                          const std::shared_ptr<const Sensors>& sensors,
+                         const std::shared_ptr<const Image>& image,
                          const std::shared_ptr<const Field>& field,
                          const std::shared_ptr<const LocalisationBall>& loc_ball,
                          const std::shared_ptr<const Kick>& kick,
@@ -114,34 +105,22 @@ namespace module::output {
                 msg->battery   = sensors ? sensors->battery.soc : 0;
                 msg->voltage   = sensors ? sensors->battery.voltage : 0;
 
-                if (sensors) {
-                    // Get our world transform
-                    Eigen::Isometry3d Htw(sensors->Htw);
+                // Robot position in field space
+                if (sensors && field) {
+                    const Eigen::Isometry3d Hft =
+                        Eigen::Isometry3d(field->Hfw) * Eigen::Isometry3d(sensors->Htw).inverse();
+                    const Eigen::Vector3d rTFf = Hft.translation();
+                    const double yaw           = Hft.rotation().matrix().eulerAngles(0, 1, 2).z();
 
-                    // If we have field information
-                    if (field) {
-                        // Transform the field state into Hfw
-                        Eigen::Isometry3d Hfw = Eigen::Isometry3d(field->Hfw);
+                    msg->robot_position            = Eigen::Vector3d(rTFf.x(), rTFf.y(), yaw).cast<float>();
+                    msg->robot_position_covariance = field->covariance.cast<float>();
+                }
 
-                        // Get our torso in field space
-                        Eigen::Isometry3d Hft = Hfw * Htw.inverse();
-                        Eigen::Vector3d rTFf  = Hft.translation();
-
-                        // Store our position from field to torso
-                        msg->robot_position =
-                            Eigen::Vector3f(rTFf.x(), rTFf.y(), Hft.rotation().matrix().eulerAngles(0, 1, 2).z());
-                        msg->robot_position_covariance = field->covariance.cast<float>();
-
-                        if (loc_ball) {
-                            // Get our ball in field space
-                            Eigen::Vector3d rBWw = loc_ball->rBWw;
-                            Eigen::Vector3d rBFf = Hfw * rBWw;
-
-                            // Store our position from field to ball
-                            msg->ball_position            = Eigen::Vector2f(rBFf.x(), rBFf.y());
-                            msg->ball_position_covariance = loc_ball->covariance.block(0, 0, 2, 2).cast<float>();
-                        }
-                    }
+                // Ball position in field space
+                if (field && loc_ball) {
+                    const Eigen::Vector3d rBFf    = Eigen::Isometry3d(field->Hfw) * loc_ball->rBWw;
+                    msg->ball_position            = rBFf.head<2>().cast<float>();
+                    msg->ball_position_covariance = loc_ball->covariance.block(0, 0, 2, 2).cast<float>();
                 }
 
                 if (kick) {
@@ -154,9 +133,11 @@ namespace module::output {
                 msg->penalty_reason = game_state ? game_state->self.penalty_reason : GameState::PenaltyReason(0);
 
                 // Set our last seen times
-                msg->last_camera_image = last_camera_image;
-                msg->last_camera_image = last_seen_ball;
-                msg->last_camera_image = last_seen_goal;
+                if (image) {
+                    msg->last_camera_image = image->timestamp;
+                }
+                msg->last_seen_ball = last_seen_ball;
+                msg->last_seen_goal = last_seen_goal;
 
                 // From WalkState, since skill::Walk is a Director task rather than data
                 if (walk_state) {
@@ -178,8 +159,6 @@ namespace module::output {
                 emit(msg);
             });
 
-
-        on<Trigger<Image>, Single, Priority::LOW>().then([this] { last_camera_image = NUClear::clock::now(); });
 
         on<Trigger<VisionBalls>, Single, Priority::LOW>().then([this](const VisionBalls& balls) {
             if (!balls.balls.empty()) {

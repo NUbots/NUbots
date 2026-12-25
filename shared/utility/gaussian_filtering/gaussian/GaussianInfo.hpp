@@ -510,8 +510,10 @@ namespace utility::gaussian_filtering::gaussian {
         }
 
     protected:
-        Eigen::VectorX<Scalar> nu_;  ///< The square root information vector.
-        Eigen::MatrixX<Scalar> Xi_;  ///< The square root information matrix.
+        /// @brief The square root information vector.
+        Eigen::VectorX<Scalar> nu_;
+        /// @brief The square root information matrix.
+        Eigen::MatrixX<Scalar> Xi_;
     };
 
 }  // namespace utility::gaussian_filtering::gaussian

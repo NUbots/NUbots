@@ -39,7 +39,7 @@ namespace {
     struct Helper {};
 
     struct Condition {
-        enum Value { LEVEL_0, LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4 } value;
+        enum Value { LEVEL_0, LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4 } value{};
         Condition(const Value& v) : value(v) {}
         operator int() const {
             return value;

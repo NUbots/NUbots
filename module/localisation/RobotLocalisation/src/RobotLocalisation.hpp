@@ -41,32 +41,48 @@
 namespace module::localisation {
     class RobotLocalisation : public NUClear::Reactor {
     private:
+        /// @brief Stores configuration values
         struct Config {
             /// @brief UKF config
             struct UKF {
+                /// @brief Noise parameters for the UKF
                 struct Noise {
+                    /// @brief Measurement noise
                     struct Measurement {
+                        /// @brief Covariance of robot position measurements
                         Eigen::Matrix2d position = Eigen::Matrix2d::Zero();
-                    } measurement{};
+                    } measurement;
+                    /// @brief Process noise, per second
                     struct Process {
+                        /// @brief Process noise of the robot position
                         Eigen::Vector2d position = Eigen::Vector2d::Zero();
+                        /// @brief Process noise of the robot velocity
                         Eigen::Vector2d velocity = Eigen::Vector2d::Zero();
-                    } process{};
-                } noise{};
+                    } process;
+                } noise;
+                /// @brief Initial state covariance of a new track
                 struct InitialCovariance {
-                    Eigen::Vector2d position        = Eigen::Vector2d::Zero();
-                    Eigen::Vector2d velocity        = Eigen::Vector2d::Zero();
+                    /// @brief Initial covariance of the robot position
+                    Eigen::Vector2d position = Eigen::Vector2d::Zero();
+                    /// @brief Initial covariance of the robot velocity
+                    Eigen::Vector2d velocity = Eigen::Vector2d::Zero();
+                    /// @brief Initial covariance of the robot velocity for a track created from vision, as the velocity
+                    /// is unknown at first sight
                     Eigen::Vector2d vision_velocity = Eigen::Vector2d::Zero();
-                } initial_covariance{};
-            } ukf{};
+                } initial_covariance;
+            } ukf;
 
             /// @brief Parameters of the per-detection vision measurement covariance
             struct VisionMeasurement {
-                double range_base        = 0.0;
-                double range_quad        = 0.0;
+                /// @brief Range standard deviation at zero range [m]
+                double range_base = 0.0;
+                /// @brief Range standard deviation that grows with the square of the range [1/m]
+                double range_quad = 0.0;
+                /// @brief Tangential standard deviation per metre of range [m/m]
                 double bearing_per_metre = 0.0;
-                double pose_std          = 0.0;
-            } measurement{};
+                /// @brief Uncertainty of the camera's own position in the world [m]
+                double pose_std = 0.0;
+            } measurement;
 
             /// @brief Squared Mahalanobis distance above which a detection cannot update a track
             double gate_chi2 = 0.0;
@@ -89,21 +105,22 @@ namespace module::localisation {
 
         } cfg;
 
+        /// @brief A robot being tracked, with its own UKF
         struct TrackedRobot {
             /// @brief Time of the last time update
             NUClear::clock::time_point last_time_update = NUClear::clock::now();
             /// @brief Unscented Kalman Filter for this robot
-            utility::math::filter::UKF<double, RobotModel> ukf{};
+            utility::math::filter::UKF<double, RobotModel> ukf;
             /// @brief Capture time of the image behind the last vision update (or creation time for comms tracks)
             NUClear::clock::time_point last_vision_time = NUClear::clock::now();
             /// @brief The number of vision updates applied to this robot
             unsigned long vision_updates = 0;
             /// @brief A unique identifier for the robot
-            unsigned long id;
+            unsigned long id = 0;
 
-            /// @brief The unique identifier of the robot if it is a teammate
-            /// If it is not a teammate, this will be 0
-            bool teammate                     = false;
+            /// @brief Whether this robot is a teammate, rather than an opponent or unknown robot
+            bool teammate = false;
+            /// @brief The teammate's purpose, if it is a teammate
             message::purpose::Purpose purpose = message::purpose::Purpose();
             /// @brief The last time a comms message was received for this teammate. Only meaningful when
             /// teammate is true.
@@ -128,7 +145,7 @@ namespace module::localisation {
                 RobotModel<double>::StateVec initial_covariance;
                 initial_covariance.rRWw = cfg_ukf.initial_covariance.position;
                 initial_covariance.vRw  = cfg_ukf.initial_covariance.velocity;
-                Eigen::Matrix4d P0      = initial_covariance.asDiagonal();
+                Eigen::Matrix4d P0      = initial_covariance.as_diagonal();
                 if (vision_R != nullptr) {
                     P0.setZero();
                     P0.topLeftCorner<2, 2>()     = *vision_R;
@@ -148,14 +165,15 @@ namespace module::localisation {
                 }
             }
 
-            // Get the robot's position in world space
+            /// @brief Gets the robot's position in world space
+            /// @return The estimated position (x, y) in world {w} space
             Eigen::Vector2d get_rRWw() const {
                 return RobotModel<double>::StateVec(ukf.get_state()).rRWw;
             };
         };
 
         /// @brief List of tracked robots
-        std::vector<TrackedRobot> tracked_robots{};
+        std::vector<TrackedRobot> tracked_robots;
 
         /// @brief The next id to assign to a robot
         /// This variable will increase by one each time a new robot is added

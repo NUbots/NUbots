@@ -34,7 +34,9 @@
 
 namespace utility::input {
 
+    /// @brief ID of each servo on the robot
     struct ServoID {
+        /// @brief The servo IDs
         enum Value {
             R_SHOULDER_PITCH = 0,
             L_SHOULDER_PITCH = 1,
@@ -60,76 +62,142 @@ namespace utility::input {
             L_ELBOW_YAW      = 21,
             NUMBER_OF_SERVOS = 22
         };
+        /// @brief The servo ID
         Value value = Value::R_SHOULDER_PITCH;
 
         // Constructors
         ServoID() = default;
+        /// @brief Creates an ID from its underlying value
+        /// @param v The value
         ServoID(uint8_t const& v) : value(static_cast<Value>(v)) {}
+        /// @brief Creates an ID from its underlying value
+        /// @param v The value
         ServoID(uint32_t const& v) : value(static_cast<Value>(v)) {}
+        /// @brief Creates an ID from its underlying value
+        /// @param v The value
         ServoID(uint64_t const& v) : value(static_cast<Value>(v)) {}
+        /// @brief Creates an ID from its underlying value
+        /// @param v The value
         ServoID(int const& v) : value(static_cast<Value>(v)) {}
+        /// @brief Creates an ID
+        /// @param v The value
         ServoID(Value const& v) : value(v) {}
+        /// @brief Creates an ID from its name
+        /// @param str The name
         ServoID(std::string const& str);
 
         // Operators
+        /// @brief Checks if this ID is less than another
+        /// @param other The ID to compare with
+        /// @return True if this ID is less than other
         bool operator<(ServoID const& other) const {
             return value < other.value;
         }
+        /// @brief Checks if this ID is greater than another
+        /// @param other The ID to compare with
+        /// @return True if this ID is greater than other
         bool operator>(ServoID const& other) const {
             return value > other.value;
         }
+        /// @brief Checks if this ID is less than or equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is less than or equal to other
         bool operator<=(ServoID const& other) const {
             return value <= other.value;
         }
+        /// @brief Checks if this ID is greater than or equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is greater than or equal to other
         bool operator>=(ServoID const& other) const {
             return value >= other.value;
         }
+        /// @brief Checks if this ID is equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is equal to other
         bool operator==(ServoID const& other) const {
             return value == other.value;
         }
+        /// @brief Checks if this ID is not equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is not equal to other
         bool operator!=(ServoID const& other) const {
             return value != other.value;
         }
+        /// @brief Checks if this ID is less than another
+        /// @param other The ID to compare with
+        /// @return True if this ID is less than other
         bool operator<(ServoID::Value const& other) const {
             return value < other;
         }
+        /// @brief Checks if this ID is greater than another
+        /// @param other The ID to compare with
+        /// @return True if this ID is greater than other
         bool operator>(ServoID::Value const& other) const {
             return value > other;
         }
+        /// @brief Checks if this ID is less than or equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is less than or equal to other
         bool operator<=(ServoID::Value const& other) const {
             return value <= other;
         }
+        /// @brief Checks if this ID is greater than or equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is greater than or equal to other
         bool operator>=(ServoID::Value const& other) const {
             return value >= other;
         }
+        /// @brief Checks if this ID is equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is equal to other
         bool operator==(ServoID::Value const& other) const {
             return value == other;
         }
+        /// @brief Checks if this ID is not equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is not equal to other
         bool operator!=(ServoID::Value const& other) const {
             return value != other;
         }
 
         // Conversions
+        /// @brief Converts to the enum value
+        /// @return The value
         operator Value() const {
             return value;
         }
+        /// @brief Converts to uint8_t
+        /// @return The value
         operator uint8_t() const {
             return value;
         }
+        /// @brief Converts to uint32_t
+        /// @return The value
         operator uint32_t() const {
             return value;
         }
+        /// @brief Converts to uint64_t
+        /// @return The value
         operator uint64_t() const {
             return value;
         }
+        /// @brief Converts to int
+        /// @return The value
         operator int() const {
             return value;
         }
+        /// @brief Gets the name of the ID
+        /// @return The name
         operator std::string() const;
 
+        /// @brief Prints the name of an ID
+        /// @param out The stream to print to
+        /// @param val The ID to print
+        /// @return The stream
         friend std::ostream& operator<<(std::ostream& out, const ServoID& val);
 
     private:
+        /// @brief Every valid ID
         static const std::set<ServoID> values;
     };
 }  // namespace utility::input

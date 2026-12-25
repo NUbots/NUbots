@@ -40,11 +40,11 @@ namespace {
     template <int i>
     struct DependentTask {
         DependentTask(const int& id_) : id(id_) {}
-        int id;
+        int id = 0;
     };
     struct OtherData {
         OtherData(const int& id_) : id(id_) {}
-        int id;
+        int id = 0;
     };
 
     std::vector<std::string> events;

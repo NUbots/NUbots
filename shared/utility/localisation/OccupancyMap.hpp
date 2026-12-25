@@ -32,6 +32,8 @@
 
 namespace utility::localisation {
 
+    /// @brief A grid map of the field, where each cell can hold a value such as the distance to the nearest field line
+    /// @tparam Scalar The type of each cell's value
     template <typename Scalar>
     class OccupancyMap {
 

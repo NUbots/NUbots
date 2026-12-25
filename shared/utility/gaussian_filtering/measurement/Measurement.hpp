@@ -173,10 +173,11 @@ namespace utility::gaussian_filtering::measurement {
             LEVENBERGMARQUARDT
         };
 
-        UpdateMethod update_method_;  ///< The method used for updating the system.
+        /// @brief The method used for updating the system.
+        UpdateMethod update_method_{};
 
-        double log_evidence_ =
-            std::numeric_limits<double>::quiet_NaN();  ///< Laplace log evidence from the last update.
+        /// @brief Laplace log evidence from the last update
+        double log_evidence_ = std::numeric_limits<double>::quiet_NaN();
     };
 
 }  // namespace utility::gaussian_filtering::measurement

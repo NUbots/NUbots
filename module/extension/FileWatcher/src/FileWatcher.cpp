@@ -127,7 +127,7 @@ namespace module::extension {
         struct FileExecTask {
             std::shared_ptr<NUClear::threading::Reaction> reaction;
             std::string path;
-            int events;
+            int events = 0;
         };
 
         // Regain our reactor

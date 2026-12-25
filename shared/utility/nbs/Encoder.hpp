@@ -34,22 +34,28 @@
 
 namespace utility::nbs {
 
+    /// @brief Writes messages to an .nbs file and its index file
     class Encoder {
     private:
-        /// The size of the radiation symbol at the start of each packet
+        /// @brief The size of the radiation symbol at the start of each packet
         static constexpr int HEADER_SIZE = 3;
-        /// The file we are outputting to currently
-        std::ofstream output_file{};
-        /// The file we are outputting our index to currently
-        zstr::ofstream index_file{};
-        /// The number of bytes written to the nbs file
+        /// @brief The file we are outputting to currently
+        std::ofstream output_file;
+        /// @brief The file we are outputting our index to currently
+        zstr::ofstream index_file;
+        /// @brief The number of bytes written to the nbs file
         uint64_t bytes_written = 0;
 
     public:
         Encoder() = default;
 
+        /// @brief Opens an .nbs file to write to, with its index file next to it as path.idx
+        /// @param path Path of the .nbs file
         Encoder(std::filesystem::path path);
 
+        /// @brief Opens an .nbs file and an index file to write to
+        /// @param path Path of the .nbs file
+        /// @param index_path Path of the index file
         Encoder(const std::filesystem::path& path, const std::filesystem::path& index_path);
 
         /// @brief Write a neutron to the file and returns the number of bytes written
@@ -83,6 +89,8 @@ namespace utility::nbs {
         /// @brief closes the internal nbs file
         void close();
 
+        /// @brief Opens an .nbs file to write to
+        /// @param path Path of the .nbs file
         void open(const std::filesystem::path& path);
 
         /// @brief checks that the nbs file is open

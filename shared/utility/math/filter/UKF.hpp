@@ -35,49 +35,67 @@
 
 namespace utility::math::filter {
 
+    /// @brief Unscented Kalman filter, which estimates a nonlinear system's state by propagating sigma points through
+    /// the model
+    /// @tparam Scalar The scalar type to use for all calculations
+    /// @tparam FilterModel The model of the system, which provides its time update, measurement predictions and noise
     template <typename Scalar, template <typename> class FilterModel>
     class UKF {
 
     public:
-        // The model
+        /// @brief The filter model type
         using Model = FilterModel<Scalar>;
-        Model model;
+        /// @brief The model of the system being filtered
+        Model model{};
 
-        // Dimension types for vectors and square matrices
+        /// @brief State vector type
         using StateVec = Eigen::Matrix<Scalar, Model::size, 1>;
+        /// @brief State covariance matrix type
         using StateMat = Eigen::Matrix<Scalar, Model::size, Model::size>;
 
+        /// @brief Default spread of the sigma points around the mean
         static constexpr Scalar ALPHA_DEFAULT = static_cast<Scalar>(0.1);
+        /// @brief Default secondary scaling parameter for the sigma points
         static constexpr Scalar KAPPA_DEFAULT = static_cast<Scalar>(0.0);
-        static constexpr Scalar BETA_DEFAULT  = static_cast<Scalar>(2.0);
+        /// @brief Default prior knowledge of the distribution; 2 is optimal for Gaussians
+        static constexpr Scalar BETA_DEFAULT = static_cast<Scalar>(2.0);
 
     private:
-        // The number of sigma points
+        /// @brief The number of sigma points
         static constexpr unsigned int NUM_SIGMA_POINTS = (Model::size * 2) + 1;
 
-        using SigmaVec       = Eigen::Matrix<Scalar, NUM_SIGMA_POINTS, 1>;
-        using SigmaMat       = Eigen::Matrix<Scalar, Model::size, NUM_SIGMA_POINTS>;
+        /// @brief Vector type with one element per sigma point
+        using SigmaVec = Eigen::Matrix<Scalar, NUM_SIGMA_POINTS, 1>;
+        /// @brief Matrix type holding one sigma point per column
+        using SigmaMat = Eigen::Matrix<Scalar, Model::size, NUM_SIGMA_POINTS>;
+        /// @brief Square matrix type with one row and column per sigma point
         using SigmaSquareMat = Eigen::Matrix<Scalar, NUM_SIGMA_POINTS, NUM_SIGMA_POINTS>;
 
-        // Our estimate and covariance
-        StateVec mean;
-        StateMat covariance;
+        /// @brief Estimate of the state mean
+        StateVec mean = StateVec::Zero();
+        /// @brief Estimate of the state covariance
+        StateMat covariance = StateMat::Zero();
 
-        // Our sigma points for UKF
-        StateVec sigma_mean;
-        SigmaMat sigma_points;
+        /// @brief The state mean the current sigma points were generated from
+        StateVec sigma_mean = StateVec::Zero();
+        /// @brief The sigma points, one per column
+        SigmaMat sigma_points = SigmaMat::Zero();
 
-        SigmaMat centred_sigma_points;  // X in Steves kalman theory
-        SigmaVec d;
-        SigmaSquareMat covariance_update;  // C in Steves kalman theory
+        /// @brief Sigma points minus their mean, X in Steve's Kalman theory
+        SigmaMat centred_sigma_points = SigmaMat::Zero();
+        /// @brief Accumulated measurement innovation term, d in Steve's Kalman theory
+        SigmaVec d = SigmaVec::Zero();
+        /// @brief Accumulated covariance update, C in Steve's Kalman theory
+        SigmaSquareMat covariance_update = SigmaSquareMat::Zero();
 
-        // The mean and covariance weights
-        SigmaVec mean_weights;
-        SigmaVec covariance_weights;
+        /// @brief Weight of each sigma point when computing the mean
+        SigmaVec mean_weights = SigmaVec::Zero();
+        /// @brief Weight of each sigma point when computing the covariance
+        SigmaVec covariance_weights = SigmaVec::Zero();
 
 
-        // UKF variables
-        Scalar covariance_sigma_weight;
+        /// @brief Scaling of the covariance when generating sigma points, the state size plus lambda
+        Scalar covariance_sigma_weight{};
 
         /**
          * @brief Generate new sigma points given our mean and covariance.
@@ -121,6 +139,11 @@ namespace utility::math::filter {
             return sigma_points * weights.template cast<T1>();
         }
 
+        /// @brief Computes the covariance of a set of sigma points around a mean
+        /// @param sigma_points The sigma points
+        /// @param mean The mean
+        /// @param weights The weight of each sigma point
+        /// @return The covariance
         template <typename T1, typename T2, int S>
         static Eigen::Matrix<T1, S, S> covariance_from_sigmas(
             const Eigen::Matrix<T1, S, NUM_SIGMA_POINTS>& sigma_points,
@@ -131,6 +154,11 @@ namespace utility::math::filter {
             return mean_centred * weights.template cast<T1>().asDiagonal() * mean_centred.transpose();
         }
 
+        /// @brief Computes the covariance of a set of scalar sigma points around a mean
+        /// @param sigma_points The sigma points
+        /// @param mean The mean
+        /// @param weights The weight of each sigma point
+        /// @return The covariance
         template <typename T1, typename T2, int S>
         static Eigen::Matrix<T1, S, S> covariance_from_sigmas(
             const Eigen::Matrix<T1, S, NUM_SIGMA_POINTS>& sigma_points,
@@ -142,6 +170,12 @@ namespace utility::math::filter {
         }
 
     public:
+        /// @brief Creates a UKF
+        /// @param initial_mean The initial state mean
+        /// @param initial_covariance The initial state covariance
+        /// @param alpha Spread of the sigma points around the mean
+        /// @param kappa Secondary scaling parameter for the sigma points
+        /// @param beta Prior knowledge of the state distribution, 2 is optimal for a Gaussian
         UKF(StateVec initial_mean       = StateVec::Zero(),
             StateMat initial_covariance = StateMat::Identity() * 0.1,
             Scalar alpha                = ALPHA_DEFAULT,
@@ -162,6 +196,13 @@ namespace utility::math::filter {
             reset(initial_mean, initial_covariance, alpha, kappa, beta);
         }
 
+        /// @brief Resets the filter with a new state and sigma point parameters
+        /// @param initial_mean The new state mean
+        /// @param initial_covariance The new state covariance
+        /// @param alpha Spread of the sigma points around the mean
+        /// @param kappa Secondary scaling parameter for the sigma points
+        /// @param beta Prior knowledge of the state distribution, 2 is optimal for a Gaussian
+        /// @return Whether the covariance could be decomposed to generate sigma points
         Eigen::ComputationInfo reset(StateVec initial_mean,
                                      StateMat initial_covariance,
                                      Scalar alpha = ALPHA_DEFAULT,
@@ -181,6 +222,10 @@ namespace utility::math::filter {
             return set_state(initial_mean, initial_covariance);
         }
 
+        /// @brief Sets the state mean and covariance, and regenerates the sigma points
+        /// @param initial_mean The new state mean
+        /// @param initial_covariance The new state covariance
+        /// @return Whether the covariance could be decomposed to generate sigma points
         Eigen::ComputationInfo set_state(StateVec initial_mean, StateMat initial_covariance) {
             mean       = initial_mean;
             covariance = initial_covariance;
@@ -200,6 +245,10 @@ namespace utility::math::filter {
             return cholesky_info;
         }
 
+        /// @brief Moves the state forward in time using the model
+        /// @param dt Time step [s]
+        /// @param params Extra arguments passed to the model's time function
+        /// @return Whether the covariance could be decomposed to generate sigma points
         template <typename... Args>
         Eigen::ComputationInfo time(const Scalar& dt, const Args&... params) {
             // Generate our sigma points
@@ -234,7 +283,7 @@ namespace utility::math::filter {
 
 
         /**
-         * Perform a measurement update using the given measurement and covariance
+         * @brief Perform a measurement update using the given measurement and covariance
          */
         template <typename MeasurementScalar, int S, int... VArgs, int... MArgs, typename... Args>
         utility::support::LazyEvaluation<MeasurementScalar> measure(
@@ -299,10 +348,14 @@ namespace utility::math::filter {
                 });
         }
 
+        /// @brief Gets the estimated state mean
+        /// @return The state mean
         [[nodiscard]] const StateVec& get_state() const {
             return mean;
         }
 
+        /// @brief Gets the estimated state covariance
+        /// @return The state covariance
         [[nodiscard]] const StateMat& get_covariance() const {
             return covariance;
         }

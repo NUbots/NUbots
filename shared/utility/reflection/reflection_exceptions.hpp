@@ -31,7 +31,10 @@
 #include <string>
 
 namespace utility::reflection {
+    /// @brief Thrown when a message's type hash doesn't match any known message type
     struct unknown_message : std::runtime_error {
+        /// @brief Creates the exception
+        /// @param hash The unknown type hash
         unknown_message(const uint64_t& hash)
             : std::runtime_error("Unknown message type with hash " + std::to_string(hash)){};
     };

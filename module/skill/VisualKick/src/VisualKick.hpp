@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2026 NUbots
+ * Copyright (c) 2023 NUbots
  *
  * This file is part of the NUbots codebase.
  * See https://github.com/NUbots/NUbots for further info.
@@ -41,22 +41,22 @@ namespace module::skill {
         /// @brief Stores configuration values
         struct Config {
             /// @brief Which version of Booster's visual kick to use
-            message::booster::VisualKickVer version = message::booster::VisualKickVer::V2;
+            message::booster::VisualKickVer version;
             /// @brief How long to let the kick run before reporting the task as done
             NUClear::clock::duration kick_duration{};
             /// @brief Scales the Kick task's direction magnitude into the SDK's kick power/range field
-            double power_scale = 1.0;
+            double power_scale = 0.0;
             /// @brief The minimum distance the ball moves from initial position to exit VisualKick
-            double min_ball_move_distance = 0.1;
+            double min_ball_move_distance = 0.0;
             /// @brief Fraction of the way from the robot to the ball to use as the kick reference point (1.0 = ball)
-            double ball_reference_fraction = 1.0;
+            double ball_reference_fraction = 0.0;
         } cfg;
 
         /// @brief The time the current visual kick was started
-        NUClear::clock::time_point kick_start_time{};
+        NUClear::clock::time_point kick_start_time;
 
         /// @brief The initial position of the ball
-        Eigen::Vector3d initial_ball_position{};
+        Eigen::Vector3d initial_ball_position = Eigen::Vector3d::Zero();
 
     public:
         /// @brief Called by the powerplant to build and setup the VisualKick reactor.

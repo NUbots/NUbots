@@ -51,7 +51,7 @@ namespace module::output::compressor::turbojpeg {
             case utility::vision::fourcc("RGGB"):
             case utility::vision::fourcc("GRBG"):
             case utility::vision::fourcc("GBRG"):
-            case utility::vision::fourcc("PY  "):
+            case utility::vision::fourcc("PY8 "):
             case utility::vision::fourcc("PBG8"):
             case utility::vision::fourcc("PRG8"):
             case utility::vision::fourcc("PGR8"):
@@ -88,65 +88,47 @@ namespace module::output::compressor::turbojpeg {
 
         // A compressor per thread
         // tjInitCompress returns and allocated tjHandle (which is a void*)
-        auto deleter = [](void* ptr) {
+        const auto deleter = [](void* ptr) {
             if (ptr != nullptr) {
                 tjDestroy(ptr);
             }
         };
-        static thread_local std::unique_ptr<void, decltype(deleter)> compressor(tjInitCompress(), deleter);
+        static thread_local const std::unique_ptr<void, decltype(deleter)> compressor(tjInitCompress(), deleter);
 
         unsigned long jpeg_size = 0;  // NOLINT(google-runtime-int) this is matching JPEG Turbo api
         uint8_t* compressed     = nullptr;
 
-        // Downcast 16 bit greyscale
-        if (format == utility::vision::fourcc("Y16 ")) {
-            std::vector<uint8_t> cast(width * height);
-            for (uint32_t i = 0; i < width * height; ++i) {
-                cast[i] = data[i * 2 + 1];
-            }
+        // Pick the buffer to compress, converting it first if the format needs it.
+        // converted lives until the end of the function so source stays valid for tjCompress2
+        std::vector<uint8_t> converted;
+        const uint8_t* source = data.data();
 
-            tjCompress2(compressor.get(),
-                        cast.data(),
-                        static_cast<int>(width),
-                        0,
-                        static_cast<int>(height),
-                        tj_format,
-                        &compressed,
-                        &jpeg_size,
-                        tj_sampling,  // Output chrominance sampling
-                        quality,
-                        TJFLAG_FASTDCT);
+        // Downcast 16 bit greyscale by keeping the high byte of each pixel
+        if (format == utility::vision::fourcc("Y16 ")) {
+            converted.resize(static_cast<size_t>(width) * height);
+            for (size_t i = 0; i < converted.size(); ++i) {
+                converted[i] = data[(i * 2) + 1];
+            }
+            source = converted.data();
         }
         // Mosaic table to rearrange with
         else if (mosaic) {
             // Permute our bytes into a new order
-            std::vector<uint8_t> permuted = mosaic.permute(data);
+            converted = mosaic.permute(data);
+            source    = converted.data();
+        }
 
-            tjCompress2(compressor.get(),
-                        permuted.data(),
-                        static_cast<int>(width),
-                        0,
-                        static_cast<int>(height),
-                        tj_format,
-                        &compressed,
-                        &jpeg_size,
-                        tj_sampling,  // Output chrominance sampling
-                        quality,
-                        TJFLAG_FASTDCT);
-        }
-        else {
-            tjCompress2(compressor.get(),
-                        data.data(),
-                        static_cast<int>(width),
-                        0,
-                        static_cast<int>(height),
-                        tj_format,
-                        &compressed,
-                        &jpeg_size,
-                        tj_sampling,  // Output chrominance sampling
-                        quality,
-                        TJFLAG_FASTDCT);
-        }
+        tjCompress2(compressor.get(),
+                    source,
+                    static_cast<int>(width),
+                    0,
+                    static_cast<int>(height),
+                    tj_format,
+                    &compressed,
+                    &jpeg_size,
+                    tj_sampling,  // Output chrominance sampling
+                    quality,
+                    TJFLAG_FASTDCT);
 
         std::vector<uint8_t> output(compressed, compressed + jpeg_size);
         tjFree(compressed);

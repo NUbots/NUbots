@@ -41,12 +41,12 @@ namespace {
     template <int I>
     struct SubTask {
         SubTask() : subtask_id(I) {}
-        int subtask_id;
+        int subtask_id = 0;
     };
 
     struct Dependency {
         Dependency(const int& subtask_id_) : subtask_id(subtask_id_) {}
-        int subtask_id;
+        int subtask_id = 0;
     };
 
     std::vector<std::string> events;

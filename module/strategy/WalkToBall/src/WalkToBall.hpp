@@ -98,6 +98,11 @@ namespace module::strategy {
 
         } cfg;
 
+        /// @brief Finds an obstacle in front of the ball that blocks the dribbling path to the goal
+        /// @param all_obstacles Positions of all known obstacles in field space
+        /// @param rBFf Position of the ball in field space
+        /// @param rGFf Position of the goal in field space
+        /// @return The first blocking obstacle, or std::nullopt if the path is clear
         std::optional<Eigen::Vector3d> dribble_path_obstacle(const std::vector<Eigen::Vector3d>& all_obstacles,
                                                              const Eigen::Vector3d& rBFf,
                                                              const Eigen::Vector3d& rGFf);

@@ -44,7 +44,7 @@ namespace module::planning {
         /// @brief Stores configuration values
         struct Config {
             /// @brief WalkTo controller parameters (velocity limits, gains, alignment regions)
-            walk_path::WalkToParams walk_to{};
+            walk_path::WalkToParams walk_to;
             /// @brief Minimum effective velocity command per axis, smaller nonzero commands are bumped up to these
             Eigen::Vector3d min_velocity = Eigen::Vector3d::Zero();
             /// @brief Smoothed commands below this per-axis magnitude are snapped to zero
@@ -90,11 +90,11 @@ namespace module::planning {
 
             /// @brief Exponential smoothing time constant for the [x,y,theta]-velocity
             /// @note  Set to [0, 0, 0] to functionally disable smoothing
-            Eigen::Vector3d tau = Eigen::Vector3d(0, 0, 0);
+            Eigen::Vector3d tau = Eigen::Vector3d::Zero();
             /// @brief Exponential smoothing factor for the velocity command [x, y, theta]
-            Eigen::Vector3d alpha = Eigen::Vector3d(1, 1, 1);
+            Eigen::Vector3d alpha = Eigen::Vector3d::Zero();
             /// @brief Complementary exponential smoothing factor for the velocity command [x, y, theta]
-            Eigen::Vector3d one_minus_alpha = Eigen::Vector3d::Ones() - alpha;
+            Eigen::Vector3d one_minus_alpha = Eigen::Vector3d::Zero();
 
         } cfg;
 
@@ -105,7 +105,7 @@ namespace module::planning {
         static constexpr int UPDATE_FREQUENCY = 10;
 
         /// @brief Current stability of the robot
-        message::behaviour::state::Stability stability{};
+        message::behaviour::state::Stability stability;
 
         /// @brief Gets the closest obstacle in the path to the target, including obstacles close to that obstacle
         /// @param all_obstacles vector of all obstacles in the world

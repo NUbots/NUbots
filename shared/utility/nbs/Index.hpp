@@ -49,12 +49,18 @@
 
 namespace utility::nbs {
 
+    /// @brief Builds the index file for an .nbs file
+    /// @param nbs_path Path of the .nbs file
+    /// @param idx_path Path to write the index file to
+    /// @param show_progress Whether to show a progress bar while building
     void build_index(const std::filesystem::path& nbs_path,
                      const std::filesystem::path& idx_path,
                      const bool& show_progress);
 
+    /// @brief Index of the messages in one or more .nbs files, which can be sorted and filtered by type
     class Index {
     public:
+        /// @brief How to order the messages in the index
         enum class Ordering {
             /// Don't sort the nbs files, just load the indexes in order
             NONE,
@@ -205,11 +211,11 @@ namespace utility::nbs {
                         /// The current state of the binary tree partitions
                         std::vector<std::array<IndexItemFile*, 2>> ranges;
                         /// The number of elements we have loaded from the tree
-                        int64_t n_loaded{0};
+                        int64_t n_loaded = 0;
                         /// The number of elements that are available in this type
-                        int64_t n_elements{0};
+                        int64_t n_elements = 0;
                         /// The number of bytes that have been loaded from this type
-                        int64_t size{0};
+                        int64_t size = 0;
 
                         InterleaveTracking(const std::array<IndexItemFile*, 2>& ranges)
                             : ranges({ranges}), n_elements(ranges[1] - ranges[0]) {}
@@ -378,10 +384,10 @@ namespace utility::nbs {
         [[nodiscard]] IndexItemFile* end();
 
     private:
-        /// The storage for the actual data object which may be either memory mapped or in memory
+        /// @brief The storage for the actual data object which may be either memory mapped or in memory
         IndexStorage idx;
 
-        /// The count of each datatype that we have seen
+        /// @brief The count of each datatype that we have seen
         std::map<std::pair<uint64_t, uint32_t>, int64_t> data_types;
     };
 

@@ -37,7 +37,7 @@
 #include "extension/Behaviour.hpp"
 
 /**
- * A base class for tests that run a series of steps.
+ * @brief A base class for tests that run a series of steps.
  *
  * This class is a BehaviourReactor that will run a series of steps in a test.
  * Each step is executed in turn once the system has become Idle after processing all the previous steps.
@@ -47,21 +47,24 @@
 template <typename BaseClass, int NSteps>
 class TestBase : public extension::behaviour::BehaviourReactor {
 public:
-    // Struct to use to emit each step of the test, by doing each step in a separate reaction with it will
-    // ensure that everything has finished changing before the next step is run
+    /// @brief Emit each step of the test from its own reaction, so everything has finished changing before the next
+    /// step runs
     template <int i>
     struct Step {};
 
     /**
-     * Emit this struct to fail the test
+     * @brief Emit this struct to fail the test
      */
     struct Fail {
+        /// @brief Creates a Fail message
+        /// @param message Why the test failed
         explicit Fail(std::string message) : message(std::move(message)) {}
+        /// @brief Why the test failed
         std::string message;
     };
 
     /**
-     * Construct the test base with the given environment and timeout.
+     * @brief Construct the test base with the given environment and timeout.
      *
      * @param environment The environment to run the test in
      * @param timeout The time to wait for the test to complete before failing
@@ -106,7 +109,7 @@ public:
 
 private:
     /**
-     * Run the step with the given index.
+     * @brief Run the step with the given index.
      *
      * This function will emit the next step in the test, or shutdown the powerplant if the last step has been reached.
      * It is a recursive template function that will call itself with the next step index until the last step is
@@ -135,14 +138,14 @@ private:
         }
     }
 
-    /// The current step of the test
+    /// @brief The current step of the test
     int step = 0;
 
-    /// Mutex to wait on for the test timeout
+    /// @brief Mutex to wait on for the test timeout
     std::mutex timeout_mutex;
-    /// Condition variable to wait on for the test timeout
+    /// @brief Condition variable to wait on for the test timeout
     std::condition_variable timeout_cv;
-    /// If the system shut down cleanly (used to stop the timeout thread from failing the test)
+    /// @brief If the system shut down cleanly (used to stop the timeout thread from failing the test)
     bool clean_shutdown = false;
 };
 

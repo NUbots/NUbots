@@ -32,8 +32,10 @@
 
 namespace module::support {
 
+    /// @brief Emits sine wave data points to NUsight, for testing the connection between NUbots and NUsight
     class NUsightHarness : public NUClear::Reactor {
     public:
+        /// @brief Called by the powerplant to build and setup the NUsightHarness reactor.
         explicit NUsightHarness(std::unique_ptr<NUClear::Environment> environment);
     };
 }  // namespace module::support

@@ -97,15 +97,12 @@ namespace module::input {
                           // Bind our new handle
                           std::tie(listen_handle, std::ignore, std::ignore) =
                               on<UDP::Broadcast, With<GameState>, Single>(receive_port)
-                                  .then([this](const UDP::Packet& p, const GameState& game_state) {
-                                      std::string remote_addr = p.remote.address().first;
+                                  .then([this](const UDP::Packet& udp_packet, const GameState& game_state) {
+                                      const std::string remote_addr = udp_packet.remote.address().first;
 
                                       // Apply filtering of packets if udp_filter_address is set in config
                                       if (!udp_filter_address.empty() && remote_addr != udp_filter_address) {
-                                          if (std::find(ignored_ip_addresses.begin(),
-                                                        ignored_ip_addresses.end(),
-                                                        remote_addr)
-                                              == ignored_ip_addresses.end()) {
+                                          if (!ignored_ip_addresses.contains(remote_addr)) {
                                               ignored_ip_addresses.insert(remote_addr);
                                               log<INFO>("Ignoring UDP packet from",
                                                         remote_addr,
@@ -123,9 +120,9 @@ namespace module::input {
 
                                       // Get our packet contents
                                       const GameControllerPacket& new_packet =
-                                          *reinterpret_cast<const GameControllerPacket*>(p.payload.data());
+                                          *reinterpret_cast<const GameControllerPacket*>(udp_packet.payload.data());
 
-                                      if (new_packet.version == SUPPORTED_VERSION) {
+                                      if (new_packet.version == gamecontroller::SUPPORTED_VERSION) {
                                           try {
                                               process(game_state, packet, new_packet);
                                           }
@@ -141,77 +138,65 @@ namespace module::input {
                       reset_state();
                   });
 
-        on<Every<2, Per<std::chrono::seconds>>>().then("GameController Reply", [this] { send_reply_message(); });
+        on<Every<2, Per<std::chrono::seconds>>,
+           Optional<With<Sensors>>,
+           Optional<With<Field>>,
+           Optional<With<Ball>>,
+           Optional<With<Stability>>>()
+            .then("GameController Reply",
+                  [this](const std::shared_ptr<const Sensors>& sensors,
+                         const std::shared_ptr<const Field>& field,
+                         const std::shared_ptr<const Ball>& ball,
+                         const std::shared_ptr<const Stability>& stability) {
+                      auto packet     = std::make_unique<GameControllerReplyPacket>();
+                      packet->header  = gamecontroller::RETURN_HEADER;
+                      packet->version = gamecontroller::RETURN_VERSION;
+                      packet->team    = TEAM_ID;
+                      packet->player  = PLAYER_ID;
 
-        on<Trigger<Sensors>>().then([this](const Sensors& sensors) {
-            latest_Htw   = Eigen::Isometry3d(sensors.Htw);
-            have_sensors = true;
-        });
+                      // 1 = fallen, 0 = upright; drawn as lying down / standing in the visualiser
+                      packet->fallen = stability != nullptr && *stability <= Stability::FALLING ? 1 : 0;
 
-        on<Trigger<Field>>().then([this](const Field& field) {
-            latest_Hfw = Eigen::Isometry3d(field.Hfw);
-            have_field = true;
-        });
+                      if (sensors != nullptr && field != nullptr) {
+                          // Robot's torso pose in field space
+                          const Eigen::Isometry3d Hft =
+                              Eigen::Isometry3d(field->Hfw) * Eigen::Isometry3d(sensors->Htw).inverse();
+                          const Eigen::Vector3d rTFf = Hft.translation();
+                          const double yaw           = mat_to_rpy_intrinsic(Hft.rotation()).z();
 
-        on<Trigger<Ball>>().then([this](const Ball& ball) {
-            latest_rBWw      = ball.rBWw;
-            latest_ball_time = ball.time_of_measurement;
-            have_ball        = true;
-        });
+                          // GameController convention: 0,0 is the centre of the field and +ve x-axis points towards the
+                          // goal we are attempting to score on. This is our internal field frame rotated 180 degrees
+                          // about the centre, so negate x and y and rotate the yaw by pi. Convert metres to the
+                          // millimetres GameController expects.
+                          packet->pose[0] = static_cast<float>(-rTFf.x() * 1000.0);
+                          packet->pose[1] = static_cast<float>(-rTFf.y() * 1000.0);
+                          packet->pose[2] = static_cast<float>(normalise_angle(yaw + M_PI));
+                      }
+                      else {
+                          packet->pose[0] = 0.0f;
+                          packet->pose[1] = 0.0f;
+                          packet->pose[2] = 0.0f;
+                      }
 
-        on<Trigger<Stability>>().then(
-            [this](const Stability& stability) { is_fallen = stability <= Stability::FALLING; });
-    }
+                      if (ball != nullptr && sensors != nullptr) {
+                          // Ball position relative to the robot in millimetres: +x forward, +y to the robot's left
+                          const Eigen::Vector3d rBTt = Eigen::Isometry3d(sensors->Htw) * ball->rBWw;
+                          packet->ball_age =
+                              std::chrono::duration<float>(NUClear::clock::now() - ball->time_of_measurement).count();
+                          packet->ball[0] = static_cast<float>(rBTt.x() * 1000.0);
+                          packet->ball[1] = static_cast<float>(rBTt.y() * 1000.0);
+                      }
+                      else {
+                          packet->ball_age = -1.0f;
+                          packet->ball[0]  = 0.0f;
+                          packet->ball[1]  = 0.0f;
+                      }
 
-    void GameController::send_reply_message() {
-        auto packet     = std::make_unique<GameControllerReplyPacket>();
-        packet->header  = {gamecontroller::RETURN_HEADER[0],
-                           gamecontroller::RETURN_HEADER[1],
-                           gamecontroller::RETURN_HEADER[2],
-                           gamecontroller::RETURN_HEADER[3]};
-        packet->version = gamecontroller::RETURN_VERSION;
-        packet->team    = TEAM_ID;
-        packet->player  = PLAYER_ID;
-
-        // 1 = fallen, 0 = upright; drawn as lying down / standing in the visualiser
-        packet->fallen = is_fallen ? 1 : 0;
-
-        if (have_sensors && have_field) {
-            // Robot's torso pose in field space
-            const Eigen::Isometry3d Hft = latest_Hfw * latest_Htw.inverse();
-            const Eigen::Vector3d rTFf  = Hft.translation();
-            const double yaw            = mat_to_rpy_intrinsic(Hft.rotation()).z();
-
-            // GameController convention: 0,0 is the centre of the field and +ve x-axis points towards the goal
-            // we are attempting to score on. This is our internal field frame rotated 180 degrees about the
-            // centre, so negate x and y and rotate the yaw by pi. Convert metres to the millimetres
-            // GameController expects.
-            packet->pose[0] = static_cast<float>(-rTFf.x() * 1000.0);
-            packet->pose[1] = static_cast<float>(-rTFf.y() * 1000.0);
-            packet->pose[2] = static_cast<float>(normalise_angle(yaw + M_PI));
-        }
-        else {
-            packet->pose[0] = 0.f;
-            packet->pose[1] = 0.f;
-            packet->pose[2] = 0.f;
-        }
-
-        if (have_ball && have_sensors) {
-            // Ball position relative to the robot in millimetres: +x forward, +y to the robot's left
-            const Eigen::Vector3d rBTt = latest_Htw * latest_rBWw;
-            packet->ball_age           = std::chrono::duration<float>(NUClear::clock::now() - latest_ball_time).count();
-            packet->ball[0]            = static_cast<float>(rBTt.x() * 1000.0);
-            packet->ball[1]            = static_cast<float>(rBTt.y() * 1000.0);
-        }
-        else {
-            packet->ball_age = -1.f;
-            packet->ball[0]  = 0.f;
-            packet->ball[1]  = 0.f;
-        }
-
-        if (game_controller_address != "") {
-            emit<Scope::UDP>(packet, game_controller_address, send_port);
-        }
+                      // Send the packet to the game controller if we have an address for it
+                      if (!game_controller_address.empty()) {
+                          emit<Scope::UDP>(packet, game_controller_address, send_port);
+                      }
+                  });
     }
 
     void GameController::reset_state() {
@@ -219,12 +204,10 @@ namespace module::input {
         game_phase = static_cast<gamecontroller::GamePhase>(-1);
         set_play   = static_cast<gamecontroller::SetPlay>(-1);
 
-        std::copy(std::begin(gamecontroller::RECEIVE_HEADER),
-                  std::end(gamecontroller::RECEIVE_HEADER),
-                  std::begin(packet.header));
-        packet.version          = SUPPORTED_VERSION;
+        packet.header           = gamecontroller::RECEIVE_HEADER;
+        packet.version          = gamecontroller::SUPPORTED_VERSION;
         packet.packet_number    = 0;
-        packet.players_per_team = PLAYERS_PER_TEAM;
+        packet.players_per_team = 0;
         packet.state            = static_cast<gamecontroller::State>(-1);
         packet.first_half       = true;
         packet.kicking_team     = 0;
@@ -232,7 +215,7 @@ namespace module::input {
         packet.set_play         = static_cast<gamecontroller::SetPlay>(-1);
         packet.secs_remaining   = 0;
         packet.secondary_time   = 0;
-        for (uint i = 0; i < NUM_TEAMS; i++) {
+        for (uint i = 0; i < packet.teams.size(); i++) {
             auto& own_team               = packet.teams[i];
             own_team.team_id             = (i == 0 ? TEAM_ID : 0);
             own_team.field_player_colour = static_cast<gamecontroller::TeamColour>(-1);
@@ -241,6 +224,7 @@ namespace module::input {
             own_team.single_shots        = 0;
             for (uint i = 0; i < gamecontroller::MAX_NUM_PLAYERS; i++) {
                 auto& player = own_team.players[i];
+                // TODO: i is zero-based, so this marks ACTIVE_PLAYERS_PER_TEAM + 1 players as active
                 if (i <= ACTIVE_PLAYERS_PER_TEAM) {
                     player.penalty_state       = gamecontroller::PenaltyState::UNPENALISED;
                     player.penalised_time_left = 0;
@@ -282,7 +266,7 @@ namespace module::input {
             state_changes.emplace_back(
                 [this, new_packet] { log<DEBUG>("Stopped state changed:", static_cast<uint>(new_packet.stopped)); });
         }
-        state->stopped = new_packet.stopped;
+        state->stopped = new_packet.stopped != 0;
 
         // Game score
         const auto& old_own_team = get_own_team(old_packet);
@@ -338,7 +322,7 @@ namespace module::input {
 
         // Note: assumes players_per_team never changes
         for (uint i = 0; i < new_packet.players_per_team; i++) {
-            uint player_id             = i + 1;
+            const uint player_id       = i + 1;
             const auto& old_own_player = old_own_team.players[i];
             const auto& new_own_player = new_own_team.players[i];
 
@@ -346,7 +330,7 @@ namespace module::input {
             const auto& new_opponent_player = new_opponent_team.players[i];
 
             // Update our state
-            GameState::Robot own_player =
+            const GameState::Robot own_player =
                 GameState::Robot(player_id,
                                  get_penalty_reason(new_own_player.penalty_state),
                                  NUClear::clock::now() + std::chrono::seconds(new_own_player.penalised_time_left),
@@ -365,16 +349,14 @@ namespace module::input {
             if (new_own_player.penalty_state != old_own_player.penalty_state
                 && new_own_player.penalty_state != gamecontroller::PenaltyState::UNPENALISED) {
 
-                auto unpenalised_time =
+                const auto unpenalised_time =
                     NUClear::clock::now() + std::chrono::seconds(new_own_player.penalised_time_left);
-                auto reason = get_penalty_reason(new_own_player.penalty_state);
+                const auto reason = get_penalty_reason(new_own_player.penalty_state);
                 state_changes.emplace_back([this, player_id, unpenalised_time, reason] {
                     if (player_id == PLAYER_ID) {
                         // Self penalised :@
                         emit(std::make_unique<Penalisation>(
                             Penalisation{GameEvents::Context::Value::SELF, player_id, unpenalised_time, reason}));
-                        send_reply_message();
-                        self_penalised = true;
                     }
                     else {
                         // Team mate penalised :'(
@@ -390,8 +372,6 @@ namespace module::input {
                         // Self unpenalised :)
                         emit(std::make_unique<Unpenalisation>(
                             Unpenalisation{GameEvents::Context::Value::SELF, player_id}));
-                        send_reply_message();
-                        self_penalised = false;
                     }
                     else {
                         // Team mate unpenalised :)
@@ -403,9 +383,9 @@ namespace module::input {
 
             if (new_opponent_player.penalty_state != old_opponent_player.penalty_state
                 && new_opponent_player.penalty_state != gamecontroller::PenaltyState::UNPENALISED) {
-                auto unpenalised_time =
+                const auto unpenalised_time =
                     NUClear::clock::now() + std::chrono::seconds(new_opponent_player.penalised_time_left);
-                auto reason = get_penalty_reason(new_opponent_player.penalty_state);
+                const auto reason = get_penalty_reason(new_opponent_player.penalty_state);
                 // Opponent penalised :D
                 state_changes.emplace_back([this, player_id, unpenalised_time, reason] {
                     emit(std::make_unique<Penalisation>(
@@ -444,9 +424,9 @@ namespace module::input {
             state->our_kick_off = new_packet.kicking_team == new_own_team.team_id;
 
             // Get the new kick off team to emit the team change
-            GameEvents::Context team = new_packet.kicking_team == new_own_team.team_id
-                                           ? GameEvents::Context::Value::TEAM
-                                           : GameEvents::Context::Value::OPPONENT;
+            const GameEvents::Context team = new_packet.kicking_team == new_own_team.team_id
+                                                 ? GameEvents::Context::Value::TEAM
+                                                 : GameEvents::Context::Value::OPPONENT;
 
             state_changes.emplace_back([this, team] { emit(std::make_unique<KickOffTeam>(KickOffTeam{team})); });
         }
@@ -456,7 +436,7 @@ namespace module::input {
          * Process our team colour
          ******************************************************************************************/
         if (old_own_team.field_player_colour != new_own_team.field_player_colour) {
-            TeamColour colour = get_team_colour(new_own_team.field_player_colour);
+            const TeamColour colour = get_team_colour(new_own_team.field_player_colour);
             state_changes.emplace_back([this, colour] { emit(std::make_unique<TeamColour>(colour)); });
         }
 
@@ -469,7 +449,7 @@ namespace module::input {
             && new_packet.game_phase == gamecontroller::GamePhase::TIMEOUT) {
 
             // Change the game state to timeout
-            auto time = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
+            const auto time = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
 
             state->phase          = GameState::Phase::Value::TIMEOUT;
             state->secondary_time = time;
@@ -506,7 +486,7 @@ namespace module::input {
                     // if (old_packet.state == State::PLAYING) {
                     //     // DROPPED BALL
                     // }
-                    auto time = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
+                    const auto time = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
 
                     state->phase          = GameState::Phase::Value::READY;
                     state->secondary_time = time;
@@ -531,8 +511,8 @@ namespace module::input {
                     break;
                 }
                 case gamecontroller::State::PLAYING: {
-                    auto end_half  = NUClear::clock::now() + std::chrono::seconds(new_packet.secs_remaining);
-                    auto ball_free = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
+                    const auto end_half  = NUClear::clock::now() + std::chrono::seconds(new_packet.secs_remaining);
+                    const auto ball_free = NUClear::clock::now() + std::chrono::seconds(new_packet.secondary_time);
 
                     // technically, the game phase being set to PLAYING is done by the whistle detector, but this is a
                     // backup for when it doesn't detect properly.
@@ -557,7 +537,7 @@ namespace module::input {
                 }
                 case gamecontroller::State::FINISHED: {
 
-                    auto next_half = NUClear::clock::now() + std::chrono::seconds(new_packet.secs_remaining);
+                    const auto next_half = NUClear::clock::now() + std::chrono::seconds(new_packet.secs_remaining);
 
                     state->primary_time = next_half;
                     state->phase        = GameState::Phase::Value::FINISHED;
@@ -646,7 +626,7 @@ namespace module::input {
             emit(std::move(state));
 
             // emit individual state change events
-            for (auto& change : state_changes) {
+            for (const auto& change : state_changes) {
                 change();
             }
         }

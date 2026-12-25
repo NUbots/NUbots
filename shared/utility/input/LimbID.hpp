@@ -34,84 +34,160 @@
 #include "utility/input/ServoID.hpp"
 
 namespace utility::input {
-    // LimbID is a higher level of ServoID (see ServoID.h),
-    // which contains all the constituent servos (e.g. An arm contains shoulder (pitch + roll)) and elbow.
+    /// @brief Servo IDs. LimbID groups them into limbs, such as an arm containing its shoulder and elbow servos
     using ServoID = utility::input::ServoID;
 
+    /// @brief ID of each limb on the robot
     struct LimbID {
+        /// @brief The limb IDs
         enum Value { UNKNOWN = 0, LEFT_LEG = 1, RIGHT_LEG = 2, LEFT_ARM = 3, RIGHT_ARM = 4, HEAD = 5 };
+        /// @brief The limb ID
         Value value = Value::UNKNOWN;
 
         // Constructors
         LimbID() = default;
+        /// @brief Creates an ID from its underlying value
+        /// @param v The value
         LimbID(uint8_t const& v) : value(static_cast<Value>(v)) {}
+        /// @brief Creates an ID from its underlying value
+        /// @param v The value
         LimbID(uint32_t const& v) : value(static_cast<Value>(v)) {}
+        /// @brief Creates an ID from its underlying value
+        /// @param v The value
         LimbID(uint64_t const& v) : value(static_cast<Value>(v)) {}
+        /// @brief Creates an ID from its underlying value
+        /// @param v The value
         LimbID(int const& v) : value(static_cast<Value>(v)) {}
+        /// @brief Creates an ID
+        /// @param v The value
         LimbID(Value const& v) : value(v) {}
+        /// @brief Creates an ID from its name
+        /// @param str The name
         LimbID(std::string const& str);
 
         // Operators
+        /// @brief Checks if this ID is less than another
+        /// @param other The ID to compare with
+        /// @return True if this ID is less than other
         bool operator<(LimbID const& other) const {
             return value < other.value;
         }
+        /// @brief Checks if this ID is greater than another
+        /// @param other The ID to compare with
+        /// @return True if this ID is greater than other
         bool operator>(LimbID const& other) const {
             return value > other.value;
         }
+        /// @brief Checks if this ID is less than or equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is less than or equal to other
         bool operator<=(LimbID const& other) const {
             return value <= other.value;
         }
+        /// @brief Checks if this ID is greater than or equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is greater than or equal to other
         bool operator>=(LimbID const& other) const {
             return value >= other.value;
         }
+        /// @brief Checks if this ID is equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is equal to other
         bool operator==(LimbID const& other) const {
             return value == other.value;
         }
+        /// @brief Checks if this ID is not equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is not equal to other
         bool operator!=(LimbID const& other) const {
             return value != other.value;
         }
+        /// @brief Checks if this ID is less than another
+        /// @param other The ID to compare with
+        /// @return True if this ID is less than other
         bool operator<(LimbID::Value const& other) const {
             return value < other;
         }
+        /// @brief Checks if this ID is greater than another
+        /// @param other The ID to compare with
+        /// @return True if this ID is greater than other
         bool operator>(LimbID::Value const& other) const {
             return value > other;
         }
+        /// @brief Checks if this ID is less than or equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is less than or equal to other
         bool operator<=(LimbID::Value const& other) const {
             return value <= other;
         }
+        /// @brief Checks if this ID is greater than or equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is greater than or equal to other
         bool operator>=(LimbID::Value const& other) const {
             return value >= other;
         }
+        /// @brief Checks if this ID is equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is equal to other
         bool operator==(LimbID::Value const& other) const {
             return value == other;
         }
+        /// @brief Checks if this ID is not equal to another
+        /// @param other The ID to compare with
+        /// @return True if this ID is not equal to other
         bool operator!=(LimbID::Value const& other) const {
             return value != other;
         }
 
         // Conversions
+        /// @brief Converts to the enum value
+        /// @return The value
         operator Value() const {
             return value;
         }
+        /// @brief Converts to uint8_t
+        /// @return The value
         operator uint8_t() const {
             return value;
         }
+        /// @brief Converts to uint32_t
+        /// @return The value
         operator uint32_t() const {
             return value;
         }
+        /// @brief Converts to uint64_t
+        /// @return The value
         operator uint64_t() const {
             return value;
         }
+        /// @brief Converts to int
+        /// @return The value
         operator int() const {
             return value;
         }
+        /// @brief Gets the name of the ID
+        /// @return The name
         operator std::string() const;
 
+        /// @brief Gets the servos that make up a limb
+        /// @param limb The limb
+        /// @return The limb's servos
         static std::set<ServoID> servos_for_limb(const LimbID& limb);
+        /// @brief Gets the servos in both legs
+        /// @return The servos
         static std::set<ServoID> servos_for_legs();
+        /// @brief Gets the servos in both arms
+        /// @return The servos
         static std::set<ServoID> servos_for_arms();
+        /// @brief Gets the limb a servo is part of
+        /// @param servo The servo
+        /// @return The limb
         static LimbID limb_for_servo(const ServoID& servo);
 
+        /// @brief Prints the name of an ID
+        /// @param out The stream to print to
+        /// @param val The ID to print
+        /// @return The stream
         friend std::ostream& operator<<(std::ostream& out, const LimbID& val);
     };
 

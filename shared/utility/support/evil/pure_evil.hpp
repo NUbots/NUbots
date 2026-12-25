@@ -36,21 +36,31 @@
 
 namespace utility::support::evil {
 
+    /// @brief One frame of a stack trace
     struct StackFrame {
 
         StackFrame() = default;
 
+        /// @brief Creates a stack frame
+        /// @param pc Program counter of the frame
+        /// @param file Source file of the frame
+        /// @param lineno Line number in the source file
+        /// @param function Name of the function
         StackFrame(uintptr_t pc, std::string file, int lineno, std::string function)
             : pc(pc), file(std::move(file)), lineno(lineno), function(std::move(function)) {}
 
-        uintptr_t pc{};
+        /// @brief Program counter of the frame
+        uintptr_t pc = 0;
+        /// @brief Source file of the frame
         std::string file;
-        int lineno{};
+        /// @brief Line number in the source file
+        int lineno = 0;
+        /// @brief Name of the function
         std::string function;
     };
 
     /**
-     * Get the stack trace of the last exception that happened in the current thread.
+     * @brief Get the stack trace of the last exception that happened in the current thread.
      *
      * You must ensure that you are running this function in the thread that the exception was thrown in.
      *
@@ -62,7 +72,7 @@ namespace utility::support::evil {
     std::vector<StackFrame> last_exception_stack_trace();
 
     /**
-     * Get the name of the last exception that happened in the current thread.
+     * @brief Get the name of the last exception that happened in the current thread.
      *
      * You must ensure that you are running this function in the thread that the exception was thrown in.
      *

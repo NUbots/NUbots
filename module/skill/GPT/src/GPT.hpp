@@ -40,7 +40,7 @@ namespace module::skill {
             /// @brief OpenAI API key
             std::string openai_api_key = "";
             /// @brief Device name to record from
-            std::string device_name = "default";
+            std::string device_name;
             /// @brief Pre-prompt for GPT request
             std::string pre_prompt = "";
         } cfg;

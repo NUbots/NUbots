@@ -33,18 +33,31 @@
 
 namespace utility::math::filter {
 
+    /// @brief Linear Kalman filter with control inputs
+    /// @tparam Scalar The scalar type to use for all calculations
+    /// @tparam NumStates Number of states
+    /// @tparam NumInputs Number of control inputs
+    /// @tparam NumMeasurements Number of measurements
     template <typename Scalar, int NumStates, int NumInputs, int NumMeasurements>
     class KalmanFilter {
     public:
-        // Dimension types for vectors and matrices
-        using StateVec      = Eigen::Matrix<Scalar, NumStates, 1>;
-        using StateMat      = Eigen::Matrix<Scalar, NumStates, NumStates>;
-        using InputVec      = Eigen::Matrix<Scalar, NumInputs, 1>;
-        using InputMat      = Eigen::Matrix<Scalar, NumInputs, NumInputs>;
-        using MeasVec       = Eigen::Matrix<Scalar, NumMeasurements, 1>;
-        using MeasMat       = Eigen::Matrix<Scalar, NumMeasurements, NumMeasurements>;
-        using GainMat       = Eigen::Matrix<Scalar, NumStates, NumMeasurements>;
-        using MeasModelMat  = Eigen::Matrix<Scalar, NumMeasurements, NumStates>;
+        /// @brief State vector type
+        using StateVec = Eigen::Matrix<Scalar, NumStates, 1>;
+        /// @brief State covariance matrix type
+        using StateMat = Eigen::Matrix<Scalar, NumStates, NumStates>;
+        /// @brief Control input vector type
+        using InputVec = Eigen::Matrix<Scalar, NumInputs, 1>;
+        /// @brief Control input covariance matrix type
+        using InputMat = Eigen::Matrix<Scalar, NumInputs, NumInputs>;
+        /// @brief Measurement vector type
+        using MeasVec = Eigen::Matrix<Scalar, NumMeasurements, 1>;
+        /// @brief Measurement covariance matrix type
+        using MeasMat = Eigen::Matrix<Scalar, NumMeasurements, NumMeasurements>;
+        /// @brief Kalman gain matrix type
+        using GainMat = Eigen::Matrix<Scalar, NumStates, NumMeasurements>;
+        /// @brief Measurement model matrix type, mapping states to measurements
+        using MeasModelMat = Eigen::Matrix<Scalar, NumMeasurements, NumStates>;
+        /// @brief Input model matrix type, mapping control inputs to states
         using InputModelMat = Eigen::Matrix<Scalar, NumStates, NumInputs>;
 
         /// @brief Default constructor for KalmanFilter

@@ -34,19 +34,22 @@
 namespace extension::behaviour::information {
 
     /**
-     * This class is used to store the task data for a provider.
+     * @brief This class is used to store the task data for a provider.
      *
      * @tparam T the type of data that the provider using this store needs.
      */
     template <typename T>
     struct TaskDataStore {
     private:
-        using TaskData    = std::pair<NUClear::id_t, std::shared_ptr<const T>>;
+        /// @brief The ID of the reaction that emitted the task, and the task's data
+        using TaskData = std::pair<NUClear::id_t, std::shared_ptr<const T>>;
+        /// @brief Global store holding the latest TaskData for type T
         using GlobalStore = NUClear::util::TypeMap<T, T, TaskData>;
 
     public:
         /**
-         * Set the TaskData for this thread and return a lock that when will upgrade the data to the global store.
+         * @brief Set the TaskData for this thread and return a lock that when will upgrade the data to the global
+         * store.
          *
          * @param allowed_id the ID of the provider that is allowed to access this data
          * @param raw_data   the data to be stored
@@ -65,7 +68,7 @@ namespace extension::behaviour::information {
         }
 
         /**
-         * Retrieves the TaskData for this provider.
+         * @brief Retrieves the TaskData for this provider.
          *
          * This function attempts to retrieve data from either the thread-local store or the global store,
          * depending on the current thread context. If the data is not found or the provider ID does not match,
@@ -84,6 +87,7 @@ namespace extension::behaviour::information {
         }
 
     private:
+        /// @brief The task data for the reaction running on this thread
         static thread_local std::shared_ptr<TaskData> local_data;
     };
 

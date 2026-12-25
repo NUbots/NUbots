@@ -97,7 +97,7 @@ namespace module::localisation {
 
             cfg.initial_covariance.rBWw = cfg.ukf.initial.covariance.position;
             cfg.initial_covariance.vBw  = cfg.ukf.initial.covariance.velocity;
-            ukf.set_state(cfg.initial_mean.getStateVec(), cfg.initial_covariance.asDiagonal());
+            ukf.set_state(cfg.initial_mean.get_state_vec(), cfg.initial_covariance.as_diagonal());
 
             // Set our acceptance radius
             cfg.acceptance_radius = config["acceptance_radius"].as<double>();

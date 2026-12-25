@@ -77,7 +77,8 @@ namespace utility::gaussian_filtering::system {
         [[nodiscard]] virtual Eigen::VectorXd input(double t, const Eigen::VectorXd& x) const = 0;
 
     protected:
-        double time_;  ///< The current system time.
+        /// @brief The current system time.
+        double time_ = 0.0;
     };
 
 }  // namespace utility::gaussian_filtering::system

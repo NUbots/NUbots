@@ -40,13 +40,13 @@ namespace module::vision {
         /// @brief Stores configuration values
         struct Config {
             /// @brief NMS threshold for filtering out overlapping bounding boxes
-            double nms_threshold = 0.5;
+            double nms_threshold = 0.0;
             /// @brief NMS confidence (score) threshold for filtering out low confidence detections
-            double nms_score_threshold = 0.5;
+            double nms_score_threshold = 0.0;
         } cfg;
 
         /// @brief ONNX Runtime session used to run the YOLO model
-        std::unique_ptr<utility::onnx::ONNXRuntime> onnx_rt{};
+        std::unique_ptr<utility::onnx::ONNXRuntime> onnx_rt;
 
         /// @brief Whether the model backend initialised successfully
         bool model_loaded = false;

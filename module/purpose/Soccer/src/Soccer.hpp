@@ -35,7 +35,9 @@
 
 namespace module::purpose {
 
+    /// @brief Emit to stop all tasks and leave the robot standing idle
     struct EnableIdle {};
+    /// @brief Emit to leave idle mode and restart the soccer behaviour, unless the robot is penalised
     struct DisableIdle {};
 
     class Soccer : public ::extension::behaviour::BehaviourReactor {
@@ -50,7 +52,7 @@ namespace module::purpose {
             int startup_delay = 0;
             /// @brief Whether the robot moves in the Booster firmware's soccer mode. False when walking and kicking
             /// run as low-level policies instead (NUSim), which are only obeyed in custom mode
-            bool firmware_soccer_mode = true;
+            bool firmware_soccer_mode = false;
             /// @brief Whether fall recovery runs from startup, instead of waiting for the first button press,
             /// unpenalisation or cleared stop. For NUSim, where nobody presses the robot's button
             bool fall_recovery_from_startup = false;

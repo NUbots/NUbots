@@ -33,7 +33,7 @@
 namespace extension::behaviour {
 
     /**
-     * This is a special task that should be emitted when a Provider finishes the task it was given.
+     * @brief This is a special task that should be emitted when a Provider finishes the task it was given.
      * When this is emitted the director will re-execute the Provider which caused this task to run.
      *
      * ```
@@ -43,7 +43,7 @@ namespace extension::behaviour {
     struct Done {};
 
     /**
-     * This is a special task that should be emitted when a Provider doesn't want to change what it is doing.
+     * @brief This is a special task that should be emitted when a Provider doesn't want to change what it is doing.
      * When this is emitted the director will just continue with whatever was previously emitted by this provider.
      *
      * ```
@@ -53,18 +53,18 @@ namespace extension::behaviour {
     struct Continue {};
 
     /**
-     * This is a special task that can be emitted to trigger the Provider to run again at a given time.
+     * @brief This is a special task that can be emitted to trigger the Provider to run again at a given time.
      *
      * ```
      * emit<Task>(std::make_unique<Wait>(NUClear::clock::now() + std::chrono::milliseconds(100)));
      * ```
      */
     struct Wait {
-        /// The time at which the Provider should run again
+        /// @brief The time at which the Provider should run again
         NUClear::clock::time_point time;
 
         /**
-         * Create a new Wait task with the time at which the Provider should run again.
+         * @brief Create a new Wait task with the time at which the Provider should run again.
          *
          * @param time the time at which the Provider should run again
          */

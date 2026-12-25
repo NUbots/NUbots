@@ -67,9 +67,11 @@ namespace utility::math::stats::resample {
         }
 
     private:
-        /// @brief Uniform distribution on the interval [0, 1)
+        /// @brief Random device. Unused, as gen is seeded from its own temporary std::random_device
         std::random_device rd;
+        /// @brief Random number generator, randomly seeded on construction
         std::mt19937 gen;
+        /// @brief Uniform distribution on the interval [0, 1)
         std::uniform_real_distribution<Scalar> dist;
     };
 

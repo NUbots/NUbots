@@ -41,20 +41,31 @@ namespace utility::type_traits {
     template <typename T>
     struct is_iterable {
     private:
+        /// @brief Type returned when the test succeeds
         using yes = std::true_type;
-        using no  = std::false_type;
+        /// @brief Type returned when the test fails
+        using no = std::false_type;
 
+        /// @brief Chosen when U has a begin function, returning yes
+        /// @return yes
         template <typename U>
         static auto test_begin(int) -> decltype(std::declval<U>().begin(), yes());
+        /// @brief Fallback chosen when the other overload does not apply, returning no
+        /// @return no
         template <typename>
         static no test_begin(...);
 
+        /// @brief Chosen when U has an end function, returning yes
+        /// @return yes
         template <typename U>
         static auto test_end(int) -> decltype(std::declval<U>().end(), yes());
+        /// @brief Fallback chosen when the other overload does not apply, returning no
+        /// @return no
         template <typename>
         static no test_end(...);
 
     public:
+        /// @brief Whether T can be iterated over with begin() and end()
         static constexpr bool value =
             std::is_same<decltype(test_begin<T>(0)), yes>::value && std::is_same<decltype(test_end<T>(0)), yes>::value;
     };

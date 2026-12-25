@@ -36,43 +36,50 @@
 
 namespace module::input {
 
+    /// @brief Decompresses compressed images such as JPEGs into raw images, using a pool of decompressors for each
+    /// camera
     class ImageDecompressor : public NUClear::Reactor {
     private:
+        /// @brief The decompressors for one camera, and the image shape they were made for
         struct DecompressorContext {
+            /// @brief One decompressor and the mutex that stops two threads using it at once
             struct Decompressor {
-                /// Mutex controlling access to this decompressor instance
+                /// @brief Mutex controlling access to this decompressor instance
                 std::unique_ptr<std::mutex> mutex;
-                /// The actual decompressor that will convert the image to jpeg format
+                /// @brief The actual decompressor that will convert the image to jpeg format
                 std::shared_ptr<decompressor::Decompressor> decompressor;
             };
 
-            /// A list of decompressors that can be used
+            /// @brief A list of decompressors that can be used
             std::vector<Decompressor> decompressors;
 
-            /// The format so that if these change we can regenerate the decompressors
-            uint32_t width{};
-            uint32_t height{};
-            uint32_t format{};
+            /// @brief The format so that if these change we can regenerate the decompressors
+            uint32_t width = 0;
+            /// @brief Height of the images in pixels
+            uint32_t height = 0;
+            /// @brief FOURCC code of the compressed images
+            uint32_t format = 0;
         };
+
+        /// @brief Stores configuration values
+        struct {
+            /// @brief The decompressor factories that will be used to create a decompression context
+            std::vector<std::pair<std::shared_ptr<decompressor::DecompressorFactory>, int>> factories;
+        } cfg;
+
+        /// @brief The decompressors that are available for use
+        std::mutex decompressor_mutex;
+        /// @brief The decompressor contexts, keyed by camera ID
+        std::map<uint32_t, std::shared_ptr<DecompressorContext>> decompressors;
+
+        /// @brief Number of images that have been decompressed since this was last reset
+        int decompressed = 0;
+        /// @brief Number of images that have been dropped since this was last reset
+        int dropped = 0;
 
     public:
         /// @brief Called by the powerplant to build and setup the ImageDecompressor reactor.
         explicit ImageDecompressor(std::unique_ptr<NUClear::Environment> environment);
-
-    private:
-        struct {
-            /// The decompressor factories that will be used to create a decompression context
-            std::vector<std::pair<std::shared_ptr<decompressor::DecompressorFactory>, int>> factories;
-        } config;
-
-        /// The decompressors that are available for use
-        std::mutex decompressor_mutex;
-        std::map<uint32_t, std::shared_ptr<DecompressorContext>> decompressors;
-
-        /// Number of images that have been decompressed since this was last reset
-        int decompressed = 0;
-        /// Number of images that have been dropped since this was last reset
-        int dropped = 0;
     };
 
 }  // namespace module::input
