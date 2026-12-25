@@ -84,7 +84,6 @@ namespace module::input {
         float k2           = 0.0f;
     };
 
-    static constexpr std::size_t MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
     void NUSimCamera::stop_cameras() {
         std::unique_lock<std::mutex> lock(cameras_mutex);
@@ -137,8 +136,9 @@ namespace module::input {
                         ctx.segment_name,
                         header->magic,
                         header->version,
-                        SharedImageHeader::VERSION));
-                    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                        SharedImageHeader::VERSION,
+                        to_seconds(ctx.cfg.reconnect_delay)));
+                    std::this_thread::sleep_for(ctx.cfg.reconnect_delay);
                     goto reconnect;
                 }
 
@@ -152,12 +152,13 @@ namespace module::input {
                     const uint64_t s1 = header->seqlock.load(std::memory_order_acquire);
                     if ((s1 & 1ULL) != 0 || s1 == last_sequence) {
                         if (s1 == last_sequence
-                            && std::chrono::steady_clock::now() - last_frame_time > std::chrono::seconds(5)) {
-                            log<WARN>(fmt::format("NUSimCamera: no new frame from '{}' for 5 s — reconnecting",
-                                                  ctx.segment_name));
+                            && std::chrono::steady_clock::now() - last_frame_time > ctx.cfg.stall_timeout) {
+                            log<WARN>(fmt::format("NUSimCamera: no new frame from '{}' for {} s — reconnecting",
+                                                  ctx.segment_name,
+                                                  to_seconds(ctx.cfg.stall_timeout)));
                             goto reconnect;
                         }
-                        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                        std::this_thread::sleep_for(ctx.cfg.poll_interval);
                         continue;
                     }
 
@@ -183,10 +184,11 @@ namespace module::input {
                         log<WARN>("NUSimCamera: truncated image segment", ctx.segment_name);
                         goto reconnect;
                     }
-                    if (data_size > MAX_IMAGE_BYTES) {
-                        log<WARN>(fmt::format("NUSimCamera: {} data_size {} exceeds MAX_IMAGE_BYTES",
+                    if (data_size > ctx.cfg.max_image_bytes) {
+                        log<WARN>(fmt::format("NUSimCamera: {} data_size {} exceeds max_image_bytes {}",
                                               ctx.segment_name,
-                                              data_size));
+                                              data_size,
+                                              ctx.cfg.max_image_bytes));
                         last_sequence = s1;
                         continue;
                     }
@@ -282,10 +284,11 @@ namespace module::input {
             }
             catch (const bip::interprocess_exception& ex) {
                 if (ctx.running) {
-                    log<WARN>(fmt::format("NUSimCamera: segment '{}' unavailable: {} — retrying in 500 ms",
+                    log<WARN>(fmt::format("NUSimCamera: segment '{}' unavailable: {} — retrying in {} s",
                                           ctx.segment_name,
-                                          ex.what()));
-                    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                                          ex.what(),
+                                          to_seconds(ctx.cfg.reconnect_delay)));
+                    std::this_thread::sleep_for(ctx.cfg.reconnect_delay);
                 }
             }
         }
@@ -294,6 +297,19 @@ namespace module::input {
     NUSimCamera::NUSimCamera(std::unique_ptr<NUClear::Environment> environment) : Reactor(std::move(environment)) {
 
         on<Configuration>("NUSimCamera.yaml").then([this](const Configuration& cfg) {
+            this->log_level = cfg["log_level"].as<NUClear::LogLevel>();
+
+            {
+                std::lock_guard<std::mutex> lock(sensors_mutex);
+                hcw_history = from_seconds(cfg["hcw_history"].as<double>());
+            }
+
+            ReaderConfig reader_cfg;
+            reader_cfg.reconnect_delay = from_seconds(cfg["reconnect_delay"].as<double>());
+            reader_cfg.stall_timeout   = from_seconds(cfg["stall_timeout"].as<double>());
+            reader_cfg.poll_interval   = from_seconds(cfg["poll_interval"].as<double>());
+            reader_cfg.max_image_bytes = cfg["max_image_bytes"].as<std::size_t>();
+
             std::lock_guard<std::mutex> lock(cameras_mutex);
 
             for (const auto& entry : cfg["cameras"]) {
@@ -301,8 +317,8 @@ namespace module::input {
                 ctx->segment_name = entry["segment"].as<std::string>();
                 ctx->camera_name  = entry["name"].as<std::string>();
                 ctx->id           = entry["id"].as<uint32_t>();
-                ctx->running      = true;
-                ctx->thread       = std::thread([this, raw = ctx.get()] { camera_thread(*raw); });
+                ctx->cfg          = reader_cfg;
+                ctx->thread       = std::jthread([this, raw = ctx.get()] { camera_thread(*raw); });
                 cameras.push_back(std::move(ctx));
             }
         });

@@ -42,6 +42,18 @@ namespace module::input {
 
     class NUSimCamera : public NUClear::Reactor {
     private:
+        /// @brief Settings used by a camera thread.
+        /// Each thread keeps its own copy, so a reload can't change them while the thread is reading.
+        struct ReaderConfig {
+            /// @brief How long to wait before reopening a segment that is missing or has the wrong layout
+            NUClear::clock::duration reconnect_delay{};
+            /// @brief How long a segment may go without a new frame before the reader reconnects
+            NUClear::clock::duration stall_timeout{};
+            /// @brief How often to check the seqlock for a new frame
+            NUClear::clock::duration poll_interval{};
+            /// @brief Largest image, in bytes, that the reader will copy out of a segment
+            std::size_t max_image_bytes = 0;
+        };
         struct CameraContext {
             std::string segment_name;
             std::string camera_name;

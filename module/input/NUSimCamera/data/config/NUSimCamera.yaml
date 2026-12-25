@@ -1,6 +1,17 @@
 # Controls the minimum log level that NUClear log will display
 log_level: INFO
 
+# Seconds to wait before reopening a segment that is missing or has the wrong layout
+reconnect_delay: 0.5
+# Seconds a segment may go without a new frame before the reader reconnects
+stall_timeout: 5.0
+# Seconds between checks of the segment for a new frame
+poll_interval: 0.001
+# Largest image, in bytes, that the reader will copy out of a segment
+max_image_bytes: 2097152
+# Seconds of camera pose history kept for matching against image timestamps
+hcw_history: 0.5
+
 # One entry per shared memory segment written by NUbridge.
 # segment: POSIX shm name (ROS2 topic path with '/' replaced by '_')
 # id:      integer camera ID emitted in message::input::Image
