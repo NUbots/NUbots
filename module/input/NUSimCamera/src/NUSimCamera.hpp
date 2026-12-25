@@ -108,11 +108,9 @@ namespace module::input {
             float k2 = 0.0f;
         };
 
-        /// @brief Guards cameras
-        std::mutex cameras_mutex;
         /// @brief Guards Hcws and hcw_history
         std::mutex sensors_mutex;
-        /// @brief Cameras whose threads are running
+        /// @brief Cameras whose threads are running. Only touched by reactions in the Sync<NUSimCamera> group.
         std::vector<std::unique_ptr<CameraContext>> cameras;
         /// @brief Recent world-to-camera transforms and their timestamps, oldest first. Guarded by sensors_mutex.
         std::vector<std::pair<NUClear::clock::time_point, Eigen::Isometry3d>> Hcws;
@@ -126,7 +124,7 @@ namespace module::input {
         void camera_thread(CameraContext& ctx);
 
         /// @brief Stops every camera thread and waits for them to finish.
-        /// Takes cameras_mutex itself, so the caller must not hold it.
+        /// Must be called from a reaction in the Sync<NUSimCamera> group.
         void stop_cameras();
 
     public:

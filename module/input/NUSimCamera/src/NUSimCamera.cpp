@@ -70,17 +70,12 @@ namespace module::input {
     void NUSimCamera::stop_cameras() {
         log<INFO>("Stopping camera threads");
 
-        std::vector<std::unique_ptr<CameraContext>> local_cameras;
-        {
-            std::lock_guard<std::mutex> lock(cameras_mutex);
-            local_cameras = std::move(cameras);
-        }
-
         // Signal every thread before any join so they wind down in parallel. Each thread checks
-        // running about every millisecond, and destroying local_cameras joins its jthread.
-        for (auto& cam : local_cameras) {
+        // running about every millisecond, and clearing cameras joins each jthread.
+        for (auto& cam : cameras) {
             cam->running = false;
         }
+        cameras.clear();
     }
 
     void NUSimCamera::camera_thread(CameraContext& ctx) {
@@ -274,7 +269,9 @@ namespace module::input {
 
     NUSimCamera::NUSimCamera(std::unique_ptr<NUClear::Environment> environment) : Reactor(std::move(environment)) {
 
-        on<Configuration>("NUSimCamera.yaml").then([this](const Configuration& cfg) {
+        // Configuration and Shutdown share a sync group so a reload or shutdown runs as one step,
+        // and those two are the only reactions that touch cameras.
+        on<Configuration, Sync<NUSimCamera>>("NUSimCamera.yaml").then([this](const Configuration& cfg) {
             // Stop any cameras from a previous configuration so a reload doesn't duplicate readers.
             stop_cameras();
 
@@ -290,8 +287,6 @@ namespace module::input {
             reader_cfg.stall_timeout   = from_seconds(cfg["stall_timeout"].as<double>());
             reader_cfg.poll_interval   = from_seconds(cfg["poll_interval"].as<double>());
             reader_cfg.max_image_bytes = cfg["max_image_bytes"].as<std::size_t>();
-
-            std::lock_guard<std::mutex> lock(cameras_mutex);
 
             for (const auto& entry : cfg["cameras"]) {
                 auto ctx          = std::make_unique<CameraContext>();
@@ -313,7 +308,7 @@ namespace module::input {
             Hcws.emplace_back(sensors.timestamp, Eigen::Isometry3d(sensors.Hcw));
         });
 
-        on<Shutdown>().then([this] { stop_cameras(); });
+        on<Shutdown, Sync<NUSimCamera>>().then([this] { stop_cameras(); });
     }
 
 }  // namespace module::input
