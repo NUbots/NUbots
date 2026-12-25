@@ -243,41 +243,41 @@ RUN install-package -p ${platform} \
 # Runtime libraries the x64 GPU ONNXRuntime build links its CUDA and TensorRT providers against
 # (the TensorRT provider also loads the CUDA provider). On Jetson these come from JetPack on the device instead
 RUN if [ "${platform}" = "generic" ]; then \
-        install-package \
-            libcudnn9-cuda-12 \
-            libcurand-12-5 \
-            libcufft-12-5 ;\
+    install-package \
+    libcudnn9-cuda-12 \
+    libcurand-12-5 \
+    libcufft-12-5 ;\
     fi
 
 
 # ONNXRuntime (headers + libs); on Jetson the libs are replaced by the GPU wheel's below
 RUN . /root/.dep_env && \
     if [ "${platform}" = "generic" ]; then \
-        ONNXRUNTIME_ARCHIVE=onnxruntime-linux-x64-gpu-1.24.1.tgz ;\
+    ONNXRUNTIME_ARCHIVE=onnxruntime-linux-x64-gpu-1.24.1.tgz ;\
     else \
-        ONNXRUNTIME_ARCHIVE=onnxruntime-linux-aarch64-1.24.1.tgz ;\
+    ONNXRUNTIME_ARCHIVE=onnxruntime-linux-aarch64-1.24.1.tgz ;\
     fi && \
     install-from-source https://github.com/microsoft/onnxruntime/releases/download/v1.24.1/${ONNXRUNTIME_ARCHIVE} \
-        --prefix ${DEP_PREFIX} \
-        --no-toolchain
+    --prefix ${DEP_PREFIX} \
+    --no-toolchain
 
 # ONNXRuntime (Jetson); to update, see:
 # https://pypi.jetson-ai-lab.io/
 RUN . /root/.dep_env && \
     if [ "${platform}" != "generic" ]; then \
-        wget -nv https://pypi.jetson-ai-lab.io/jp6/cu128/+f/d98/0b934b9a29c1a/onnxruntime_gpu-1.24.0-cp310-cp310-linux_aarch64.whl#sha256=d980b934b9a29c1a9d6f39751edd7662b69fadd75556a10ff363773a58ce0950 -O /tmp/onnxruntime_tensorrt.whl && \
-        unzip /tmp/onnxruntime_tensorrt.whl -d /tmp/onnxruntime_tensorrt && \
-        cd /tmp/onnxruntime_tensorrt/onnxruntime/capi && \
-        mv libonnxruntime* ${DEP_PREFIX}/lib/ && \
-        # Change current symlinks to point to the copied fi;es
-        rm -f ${DEP_PREFIX}/lib/libonnxruntime.so.1.24.1 && \
-        ln -sf libonnxruntime.so.1.24.0 ${DEP_PREFIX}/lib/libonnxruntime.so.1 && \
-        ln -sf libonnxruntime.so.1 ${DEP_PREFIX}/lib/libonnxruntime.so && \
-        # Get TensorRT EP header
-        install-from-source https://raw.githubusercontent.com/microsoft/onnxruntime/refs/tags/v1.24.1/include/onnxruntime/core/providers/tensorrt/tensorrt_provider_options.h \
-            --prefix ${DEP_PREFIX} \
-            --no-toolchain \
-            --header-path include/onnxruntime/core/providers/tensorrt; \
+    wget -nv https://pypi.jetson-ai-lab.io/jp6/cu128/+f/d98/0b934b9a29c1a/onnxruntime_gpu-1.24.0-cp310-cp310-linux_aarch64.whl#sha256=d980b934b9a29c1a9d6f39751edd7662b69fadd75556a10ff363773a58ce0950 -O /tmp/onnxruntime_tensorrt.whl && \
+    unzip /tmp/onnxruntime_tensorrt.whl -d /tmp/onnxruntime_tensorrt && \
+    cd /tmp/onnxruntime_tensorrt/onnxruntime/capi && \
+    mv libonnxruntime* ${DEP_PREFIX}/lib/ && \
+    # Change current symlinks to point to the copied fi;es
+    rm -f ${DEP_PREFIX}/lib/libonnxruntime.so.1.24.1 && \
+    ln -sf libonnxruntime.so.1.24.0 ${DEP_PREFIX}/lib/libonnxruntime.so.1 && \
+    ln -sf libonnxruntime.so.1 ${DEP_PREFIX}/lib/libonnxruntime.so && \
+    # Get TensorRT EP header
+    install-from-source https://raw.githubusercontent.com/microsoft/onnxruntime/refs/tags/v1.24.1/include/onnxruntime/core/providers/tensorrt/tensorrt_provider_options.h \
+    --prefix ${DEP_PREFIX} \
+    --no-toolchain \
+    --header-path include/onnxruntime/core/providers/tensorrt; \
     fi
 
 
@@ -451,6 +451,21 @@ RUN pip3 install uv==0.7.2
 # Virtual environments are on the same volume as the uv cache to allow hard linking for ~speed~
 ENV UV_CACHE_DIR=/home/booster/python/uv-cache
 ENV UV_PROJECT_ENVIRONMENT=/home/booster/python/.venv
+
+# Rust toolchain for the tools in tools/rust (run with `./b <tool>`)
+# The toolchain is installed read-only in /usr/local; the cargo registry cache and build output live on the build
+# volume so they persist between containers
+ARG rust_version=1.100.1
+ENV RUSTUP_HOME=/usr/local/rustup
+ENV PATH=/usr/local/cargo/bin:$PATH
+RUN wget -nv https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init -O /tmp/rustup-init \
+    && chmod +x /tmp/rustup-init \
+    && CARGO_HOME=/usr/local/cargo /tmp/rustup-init -y --no-modify-path --profile minimal \
+    --default-toolchain ${rust_version} --component rustfmt,clippy \
+    && rm /tmp/rustup-init \
+    && chmod -R a+rX /usr/local/rustup /usr/local/cargo
+ENV CARGO_HOME=/home/booster/build/cargo
+ENV CARGO_TARGET_DIR=/home/booster/build/cargo-target
 
 # Enable all the driver capabilities so we can use OpenCL in the container
 ENV NVIDIA_VISIBLE_DEVICES=all

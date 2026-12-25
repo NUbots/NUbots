@@ -1,0 +1,11 @@
+[package]
+name = "my_tool" # Change this to match the crate's directory name
+version = "0.1.0"
+description = "One line on what this tool does (shown in `--help` and `./b rust --help`)"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
