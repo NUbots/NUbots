@@ -33,6 +33,7 @@
 
 namespace module::support::logging {
 
+    /// @brief Plays back .nbs files as if they were happening in real time
     class DataPlayback : public NUClear::Reactor {
     private:
         // FILE FORMAT
@@ -42,13 +43,16 @@ namespace module::support::logging {
         // uint64_t   TIMESTAMP DATA WAS EMITTED IN MICROSECONDS
         // uint64_t   DATA TYPE HASH
 
+        /// @brief Decodes and emits one message type from the file
         struct Player {
-            // The function that will queue this message to be emitted
+            /// @brief Queues this message to be emitted at the given time
             std::function<void(const NUClear::clock::time_point&, const std::vector<uint8_t>&)> emit;
-            // If this player should execute and send messages
+            /// @brief Whether this message type should be played back
             bool enabled = false;
         };
 
+        /// @brief Registers a player for a message type, which can then be enabled in configuration
+        /// @tparam T The message type to play back
         template <typename T>
         void add_player() {
             uint64_t hash = NUClear::util::serialise::Serialise<T>::hash();
@@ -76,34 +80,34 @@ namespace module::support::logging {
         /// @brief Register the functions that will decode and emit the message types
         void register_players();
 
-        // Our deserialisation functions that convert the messages and emit them
+        /// @brief The players for each message type, keyed by the message type's hash
         std::map<uint64_t, Player> players;
 
-        // Our reaction that controls the main every loop that queues up actions
+        /// @brief The reaction that queues up messages to emit, ahead of time
         ReactionHandle playback_handle;
 
-        // Our input file that we read from
+        /// @brief The file being read
         std::unique_ptr<std::ifstream> input_file;
 
-        // The list of files we are playing
+        /// @brief The files to play, in order
         std::vector<std::string> files;
 
-        // Which file number we are up to
+        /// @brief Index of the file being played
         int file_index = 0;
 
-        // The first time that appears in the file
-        std::chrono::microseconds first_timecode;
+        /// @brief Timestamp of the first message in the file
+        std::chrono::microseconds first_timecode{};
 
-        // The amount of time into the future to buffer for
+        /// @brief How far ahead of time to queue messages for
         std::chrono::milliseconds buffer_time{};
 
-        // When we started playing this file
+        /// @brief When playback of this file started
         NUClear::clock::time_point start_time;
 
-        // The last time that we emitted a packet for
+        /// @brief When the last queued message will be emitted
         NUClear::clock::time_point last_emit_time;
 
-        // If we should stop, loop or shutdown when we finish the files
+        /// @brief Whether to stop, loop or shut down once all of the files have been played
         enum { SHUTDOWN_ON_END, STOP_ON_END, LOOP_ON_END } on_end = STOP_ON_END;
     };
 

@@ -39,7 +39,7 @@ namespace {
     struct Helper {};
 
     struct Condition {
-        enum Value { BLOCK, ALLOW } value;
+        enum Value { BLOCK, ALLOW } value{};
         Condition(const Value& v) : value(v) {}
         operator int() const {
             return value;

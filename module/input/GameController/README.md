@@ -13,14 +13,18 @@ Install `module::input::GameController` in the powerplant.
 This module is configured by `GameController.yaml` and consumes:
 
 - `message::support::GlobalConfig` for `team_id` and `player_id`
+- `message::input::Sensors` (optional) for the reply packet's pose and ball fields
+- `message::localisation::Field` (optional) for the reply packet's pose field
+- `message::localisation::Ball` (optional) for the reply packet's ball fields
+- `message::behaviour::state::Stability` (optional) for the reply packet's fallen field
 
 At runtime it:
 
 - Listens for UDP broadcast packets on `receive_port`
-- Accepts only supported packet version `19`
+- Accepts only supported packet version `20`
 - Optionally filters incoming packets by source IP using `udp_filter_address`
 - Tracks the sender address and sends reply packets to that address on `send_port`
-- Sends `ALIVE` reply packets every 2 seconds
+- Sends a reply packet with the robot's fallen state, pose and ball estimate every 2 seconds
 
 ## Emits
 

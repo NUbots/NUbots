@@ -35,6 +35,7 @@ namespace module::support {
 
     using message::support::nuclear::ReactionProfile;
 
+    /// @brief Measures the execution time of each reaction and aggregates total, average, minimum and maximum times
     class Profiler : public NUClear::Reactor {
 
     public:

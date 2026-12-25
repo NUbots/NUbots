@@ -42,56 +42,68 @@
  */
 namespace utility::strutil {
 
-    // http://stackoverflow.com/a/874160/1387006
-    inline bool endsWith(const std::string& str, const std::string& ending) {
+    /// @brief Checks if a string ends with another string. From http://stackoverflow.com/a/874160/1387006
+    /// @param str The string to check
+    /// @param ending The ending to look for
+    /// @return True if str ends with ending
+    inline bool ends_with(const std::string& str, const std::string& ending) {
 
         if (str.length() >= ending.length()) {
             return (0 == str.compare(str.length() - ending.length(), ending.length(), ending));
         }
         return false;
     }
-    inline bool endsWith(const std::string& str, const std::vector<std::string>& endings) {
+    /// @brief Checks if a string ends with any of a list of strings
+    /// @param str The string to check
+    /// @param endings The endings to look for
+    /// @return True if str ends with any of them
+    inline bool ends_with(const std::string& str, const std::vector<std::string>& endings) {
 
         for (const auto& ending : endings) {
-            if (endsWith(str, ending)) {
+            if (ends_with(str, ending)) {
                 return true;
             }
         }
         return false;
     }
 
-    inline bool startsWith(const std::string& str, const std::string& start) {
+    /// @brief Checks if a string starts with another string
+    /// @param str The string to check
+    /// @param start The start to look for
+    /// @return True if str starts with start
+    inline bool starts_with(const std::string& str, const std::string& start) {
 
         if (str.length() >= start.length()) {
             return (0 == str.compare(0, start.length(), start));
         }
         return false;
     }
-    inline bool startsWith(const std::string& str, const std::vector<std::string>& starts) {
+    /// @brief Checks if a string starts with any of a list of strings
+    /// @param str The string to check
+    /// @param starts The starts to look for
+    /// @return True if str starts with any of them
+    inline bool starts_with(const std::string& str, const std::vector<std::string>& starts) {
 
         for (const auto& start : starts) {
-            if (startsWith(str, start)) {
+            if (starts_with(str, start)) {
                 return true;
             }
         }
         return false;
     }
 
-    inline void trimLeft(std::string& str, const std::string& tokens) {
+    /// @brief Removes any of the given characters from the start of a string
+    /// @param str The string to trim
+    /// @param tokens The characters to remove
+    inline void trim_left(std::string& str, const std::string& tokens) {
         str.erase(0, str.find_first_not_of(tokens));  // remove tokens from the beginning of the string.
     }
 
-    inline void trimRight(std::string& str, const std::string& tokens) {
-        str.erase(str.find_last_not_of(tokens),
-                  str.length() - 1);  // remove tokens from the beginning of the string.
-    }
-
-    inline void trim(std::string& str, const std::string& tokens) {
-        trimLeft(str, tokens);
-        trimRight(str, tokens);
-    }
-
-    // http://stackoverflow.com/a/237280
+    /// @brief Splits a string at a delimiter, adding the pieces to a list. From http://stackoverflow.com/a/237280
+    /// @param str The string to split
+    /// @param delimeter The character to split at
+    /// @param elements The list to add the pieces to
+    /// @return elements
     inline std::vector<std::string>& split(const std::string& str, char delimeter, std::vector<std::string>& elements) {
         std::stringstream ss(str);
         std::string item;
@@ -101,20 +113,20 @@ namespace utility::strutil {
         return elements;
     }
 
+    /// @brief Splits a string at a delimiter
+    /// @param string The string to split
+    /// @param delimeter The character to split at
+    /// @return The pieces
     inline std::vector<std::string> split(const std::string& string, char delimeter) {
         std::vector<std::string> elements;
         split(string, delimeter, elements);
         return elements;
     }
 
-    inline void removeAll(std::string& str, const std::string& tokens) {
-        str.erase(std::remove_if(str.begin(),
-                                 str.end(),
-                                 [&tokens](const char& c) { return tokens.find(c) != std::string::npos; }),
-                  str.end());  // remove all tokens from the string.
-    }
-
-    inline std::string toUpper(const std::string& input) {
+    /// @brief Converts a string to upper case
+    /// @param input The string to convert
+    /// @return The upper case string
+    inline std::string to_upper(const std::string& input) {
         std::string output = input;
 
         std::transform(output.begin(), output.end(), output.begin(), ::toupper);
@@ -122,7 +134,10 @@ namespace utility::strutil {
         return output;
     }
 
-    // Joins elements of a vector into a single string using a delimiter.
+    /// @brief Joins the elements of a list into a single string, with a delimiter between them
+    /// @param list The elements to join
+    /// @param delimiter The string to put between elements
+    /// @return The joined string
     template <typename T>
     [[nodiscard]] inline std::string join(const std::vector<T>& list, const std::string& delimiter) {
         std::stringstream stream;
@@ -138,6 +153,9 @@ namespace utility::strutil {
     }
 
 
+    /// @brief Removes the leading whitespace that every non-empty line of a string has in common
+    /// @param input The string to dedent
+    /// @return The dedented string
     inline std::string dedent(const std::string& input) {
 
         size_t min_leading             = std::numeric_limits<size_t>::max();

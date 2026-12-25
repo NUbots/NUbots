@@ -118,8 +118,9 @@ namespace utility::math::stats {
         /// @brief A matrix A such that AA' = \Sigma
         Eigen::Matrix<Scalar, N, N> transform = Eigen::Matrix<Scalar, N, N>::Zero();
 
-        /// @brief Standard normal distribution. Used in MultivariateNormal::sample
+        /// @brief Random number generator, used to sample from the multivariate normal
         std::mt19937 gen;
+        /// @brief Standard normal distribution, used to sample from the multivariate normal
         std::normal_distribution<Scalar> dist;
     };
 

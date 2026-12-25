@@ -353,7 +353,7 @@ namespace module::tools {
                  * GROUPS *
                  **********/
                 log<INFO>("Ensuring relevant groups exist");
-                std::string groups(utility::file::loadFromFile("/etc/group"));
+                std::string groups(utility::file::load_from_file("/etc/group"));
                 for (const auto& g : config["groups"].config) {
                     std::string group = g.as<std::string>();
                     log<TRACE>(fmt::format("Checking group {} for user {}", group, user));
