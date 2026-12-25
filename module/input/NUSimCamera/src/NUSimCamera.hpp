@@ -62,13 +62,61 @@ namespace module::input {
             std::thread thread;
         };
 
+        /// @brief Header at the start of a NUSim camera segment, followed by the pixels.
+        /// Keep the v2 header and pixel offset identical to NUSim's SharedImageWriter.
+        /// New writers append the capture time after the pixels under the same seqlock.
+        struct SharedImageHeader {
+            /// @brief Value of magic in a NUSim image segment, "NBIM"
+            static constexpr uint32_t MAGIC = 0x4E42494D;
+            /// @brief Layout version this reader understands
+            static constexpr uint32_t VERSION = 2;
+            /// @brief Identifies the segment as a NUSim image segment
+            uint32_t magic = MAGIC;
+            /// @brief Layout version of the segment
+            uint32_t version = VERSION;
+            /// @brief Odd while the writer is updating the frame, even once the frame is complete
+            std::atomic<uint64_t> seqlock{0};
+            /// @brief Number of pixel bytes after the header
+            uint32_t data_size = 0;
+            /// @brief Image width in pixels
+            uint32_t width = 0;
+            /// @brief Image height in pixels
+            uint32_t height = 0;
+            /// @brief ROS image encoding, null-terminated unless it fills the array
+            char encoding[32]{};
+            /// @brief Focal length in pixels divided by image width
+            float focal_length = 0.0f;
+            /// @brief Angular diameter the lens covers, in radians
+            float fov = 0.0f;
+            /// @brief Horizontal pixels from image centre to optical axis, divided by image width
+            float centre_x = 0.0f;
+            /// @brief Vertical pixels from image centre to optical axis, divided by image width
+            float centre_y = 0.0f;
+            /// @brief First radial distortion coefficient
+            float k1 = 0.0f;
+            /// @brief Second radial distortion coefficient
+            float k2 = 0.0f;
+        };
 
+        /// @brief Guards cameras
         std::mutex cameras_mutex;
+        /// @brief Guards Hcws and hcw_history
         std::mutex sensors_mutex;
+        /// @brief Cameras whose threads are running
         std::vector<std::unique_ptr<CameraContext>> cameras;
+        /// @brief Recent world-to-camera transforms and their timestamps, oldest first. Guarded by sensors_mutex.
         std::vector<std::pair<NUClear::clock::time_point, Eigen::Isometry3d>> Hcws;
+        /// @brief How much camera pose history to keep for matching against image timestamps.
+        /// Guarded by sensors_mutex.
+        NUClear::clock::duration hcw_history{};
 
+        /// @brief Reads frames from a camera's segment and emits them until ctx.running is cleared.
+        /// Reopens the segment when it is missing, has the wrong layout or stops producing frames.
+        /// @param ctx The camera to read, owned by cameras for the life of the thread
         void camera_thread(CameraContext& ctx);
+
+        /// @brief Stops every camera thread and waits for them to finish.
+        /// Takes cameras_mutex itself, so the caller must not hold it.
         void stop_cameras();
 
     public:

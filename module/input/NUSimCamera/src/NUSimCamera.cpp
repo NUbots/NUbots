@@ -64,27 +64,6 @@ namespace module::input {
     using utility::vision::fourcc;
     using utility::vision::ros_encoding_to_fourcc;
 
-    // Keep the v2 header and pixel offset identical to NUSim's SharedImageWriter.
-    // New writers append the capture time after the pixels under the same seqlock.
-    struct SharedImageHeader {
-        static constexpr uint32_t MAGIC   = 0x4E42494D;  // "NBIM"
-        static constexpr uint32_t VERSION = 2;
-        uint32_t magic                    = MAGIC;
-        uint32_t version                  = VERSION;
-        std::atomic<uint64_t> seqlock{0};
-        uint32_t data_size = 0;
-        uint32_t width     = 0;
-        uint32_t height    = 0;
-        char encoding[32]{};
-        float focal_length = 0.0f;
-        float fov          = 0.0f;
-        float centre_x     = 0.0f;
-        float centre_y     = 0.0f;
-        float k1           = 0.0f;
-        float k2           = 0.0f;
-    };
-
-
     void NUSimCamera::stop_cameras() {
         std::unique_lock<std::mutex> lock(cameras_mutex);
 
@@ -132,7 +111,7 @@ namespace module::input {
                 if (header->magic != SharedImageHeader::MAGIC || header->version != SharedImageHeader::VERSION) {
                     log<WARN>(fmt::format(
                         "NUSimCamera: segment '{}' layout mismatch (magic {:#x}, version {}) — expected version {}; "
-                        "this reader is for NUSim only. Retrying in 500 ms.",
+                        "this reader is for NUSim only. Retrying in {} s.",
                         ctx.segment_name,
                         header->magic,
                         header->version,
@@ -326,8 +305,8 @@ namespace module::input {
         on<Trigger<Sensors>>().then("Buffer Hcw", [this](const Sensors& sensors) {
             std::lock_guard<std::mutex> lock(sensors_mutex);
             auto now = NUClear::clock::now();
-            Hcws.resize(std::distance(Hcws.begin(), std::remove_if(Hcws.begin(), Hcws.end(), [now](const auto& v) {
-                                          return v.first < (now - std::chrono::milliseconds(500));
+            Hcws.resize(std::distance(Hcws.begin(), std::remove_if(Hcws.begin(), Hcws.end(), [&](const auto& v) {
+                                          return v.first < (now - hcw_history);
                                       })));
             Hcws.emplace_back(sensors.timestamp, Eigen::Isometry3d(sensors.Hcw));
         });
