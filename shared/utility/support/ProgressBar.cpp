@@ -33,8 +33,8 @@
 #include <tuple>
 #include <unistd.h>
 
-#include "seconds.hpp"
 #include "si_unit.hpp"
+#include "time.hpp"
 
 namespace utility::support {
 

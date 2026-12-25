@@ -43,7 +43,7 @@
 
 #include "utility/math/angle.hpp"
 #include "utility/math/euler.hpp"
-#include "utility/support/seconds.hpp"
+#include "utility/support/time.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::strategy {

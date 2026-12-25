@@ -40,7 +40,7 @@
 #include "message/localisation/Field.hpp"
 #include "message/skill/Kick.hpp"
 
-#include "utility/support/seconds.hpp"
+#include "utility/support/time.hpp"
 
 namespace module::skill {
 

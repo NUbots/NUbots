@@ -39,7 +39,7 @@
 #include "message/vision/Robot.hpp"
 
 #include "utility/nusight/NUhelpers.hpp"
-#include "utility/support/seconds.hpp"
+#include "utility/support/time.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::localisation {

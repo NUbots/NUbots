@@ -40,7 +40,7 @@
 #include "message/vision/Goal.hpp"
 
 #include "utility/math/coordinates.hpp"
-#include "utility/support/seconds.hpp"
+#include "utility/support/time.hpp"
 
 namespace module::strategy {
 

@@ -40,7 +40,7 @@
 #include "utility/actuation/K1Joints.hpp"
 #include "utility/math/euler.hpp"
 #include "utility/platform/RawSensors.hpp"
-#include "utility/support/seconds.hpp"
+#include "utility/support/time.hpp"
 
 namespace module::skill {
 

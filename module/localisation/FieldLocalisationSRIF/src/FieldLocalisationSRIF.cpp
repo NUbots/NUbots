@@ -49,7 +49,7 @@
 #include "utility/math/euler.hpp"
 #include "utility/math/quaternion.hpp"
 #include "utility/nusight/NUhelpers.hpp"
-#include "utility/support/seconds.hpp"
+#include "utility/support/time.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::localisation {

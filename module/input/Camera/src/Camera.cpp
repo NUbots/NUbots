@@ -38,7 +38,7 @@
 #include "message/input/Sensors.hpp"
 
 #include "utility/nusight/NUhelpers.hpp"
-#include "utility/support/seconds.hpp"
+#include "utility/support/time.hpp"
 #include "utility/support/yaml_expression.hpp"
 #include "utility/vision/fourcc.hpp"
 #include "utility/vision/nv12.hpp"

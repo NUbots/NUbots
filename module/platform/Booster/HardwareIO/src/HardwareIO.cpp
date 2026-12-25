@@ -36,7 +36,7 @@
 
 #include "utility/math/comparison.hpp"
 #include "utility/platform/Booster/channel_factory.hpp"
-#include "utility/support/seconds.hpp"
+#include "utility/support/time.hpp"
 
 namespace module::platform::Booster {
 

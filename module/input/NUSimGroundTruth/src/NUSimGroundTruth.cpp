@@ -37,7 +37,7 @@
 #include "message/localisation/Field.hpp"
 #include "message/localisation/GroundTruthMode.hpp"
 
-#include "utility/support/seconds.hpp"
+#include "utility/support/time.hpp"
 
 namespace module::input {
 

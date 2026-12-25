@@ -31,7 +31,7 @@
 #include <memory>
 #include <nuclear>
 
-#include "utility/support/seconds.hpp"
+#include "utility/support/time.hpp"
 #include "utility/type_traits/has_id.hpp"
 
 namespace module::network {

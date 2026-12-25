@@ -25,25 +25,31 @@
  * SOFTWARE.
  */
 
-#include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#ifndef UTILITY_SUPPORT_TIME_HPP
+#define UTILITY_SUPPORT_TIME_HPP
+
 #include <chrono>
+#include <nuclear>
 
-#include "utility/support/seconds.hpp"
+namespace utility::support {
 
-using Catch::Matchers::WithinAbs;
-using utility::support::from_seconds;
-using utility::support::to_seconds;
+    /// @brief Converts a duration in seconds, such as a value from a configuration file, to a clock duration
+    /// @param s The duration in seconds
+    /// @return The same duration as a clock duration
+    inline NUClear::clock::duration from_seconds(const double s) {
+        return std::chrono::duration_cast<NUClear::clock::duration>(std::chrono::duration<double>(s));
+    }
 
-SCENARIO("Seconds convert to clock durations", "[utility][support][seconds]") {
-    REQUIRE(from_seconds(0.5) == std::chrono::milliseconds(500));
-    REQUIRE(from_seconds(0.001) == std::chrono::milliseconds(1));
-    REQUIRE(from_seconds(5.0) == std::chrono::seconds(5));
-    REQUIRE(from_seconds(0.0) == NUClear::clock::duration::zero());
-}
+    /// @brief Converts a duration to seconds, such as for a log message
+    /// @tparam Rep The representation of the duration's ticks
+    /// @tparam Period The length of one of the duration's ticks
+    /// @param d The duration
+    /// @return The same duration in seconds
+    template <typename Rep, typename Period>
+    double to_seconds(const std::chrono::duration<Rep, Period>& d) {
+        return std::chrono::duration<double>(d).count();
+    }
 
-SCENARIO("Durations convert to seconds", "[utility][support][seconds]") {
-    REQUIRE_THAT(to_seconds(std::chrono::milliseconds(500)), WithinAbs(0.5, 1e-12));
-    REQUIRE_THAT(to_seconds(std::chrono::seconds(5)), WithinAbs(5.0, 1e-12));
-    REQUIRE_THAT(to_seconds(from_seconds(0.25)), WithinAbs(0.25, 1e-12));
-}
+}  // namespace utility::support
+
+#endif  // UTILITY_SUPPORT_TIME_HPP

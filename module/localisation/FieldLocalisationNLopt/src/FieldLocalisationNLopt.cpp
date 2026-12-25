@@ -38,7 +38,7 @@
 #include "utility/algorithm/assignment.hpp"
 #include "utility/math/euler.hpp"
 #include "utility/nusight/NUhelpers.hpp"
-#include "utility/support/seconds.hpp"
+#include "utility/support/time.hpp"
 
 namespace module::localisation {
 

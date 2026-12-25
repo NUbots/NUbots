@@ -43,7 +43,7 @@
 #include "utility/math/euler.hpp"
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/platform/RawSensors.hpp"
-#include "utility/support/seconds.hpp"
+#include "utility/support/time.hpp"
 
 
 namespace module::input {

@@ -50,7 +50,7 @@
 #include "message/input/Sensors.hpp"
 
 #include "utility/nusight/NUhelpers.hpp"
-#include "utility/support/seconds.hpp"
+#include "utility/support/time.hpp"
 #include "utility/vision/fourcc.hpp"
 
 namespace bip = boost::interprocess;
