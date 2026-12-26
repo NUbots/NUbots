@@ -65,8 +65,13 @@ namespace module::input {
     void NUSimCamera::stop_cameras() {
         log<INFO>("Stopping camera threads");
 
-        // Signal all threads before any joins so that theads wind down in parallel.
-        // Each thread checks running about every millisecond, and clearing cameras joins each jthread.
+        // Tell every camera thread to stop before waiting for any of them.
+        // Each thread checks `running` in its loop and returns once it sees false. It notices within one
+        // poll_interval, or one reconnect_delay if it is waiting to reopen its segment.
+        // Clearing `cameras` destroys each CameraContext. Destroying a std::jthread waits for its thread to
+        // return, so clear() only finishes once every thread has stopped.
+        // Setting every flag first means the threads all stop at the same time, so shutdown waits about as
+        // long as the slowest thread rather than the sum of all of them.
         for (auto& cam : cameras) {
             cam->running = false;
         }
@@ -74,7 +79,7 @@ namespace module::input {
     }
 
     void NUSimCamera::camera_thread(CameraContext& ctx) {
-        // Retry until the segment is available (NUbridge may start after NUbots) and after any reconnect.
+        // Retry until the segment is available (NUSim may start after NUbots) and after any reconnect.
         log<INFO>(fmt::format("Starting thread for camera '{}'", ctx.camera_name));
         while (ctx.running) {
             try {
@@ -94,12 +99,11 @@ namespace module::input {
 
     void NUSimCamera::read_segment(CameraContext& ctx) {
         log<INFO>(fmt::format("Opening segment '{}' for camera '{}'", ctx.segment_name, ctx.camera_name));
-        // read_write is required even for the reader because interprocess_mutex and
-        // interprocess_condition must modify their internal state on lock/wait.
-        bip::shared_memory_object shm(bip::open_only, ctx.segment_name.c_str(), bip::read_write);
-        bip::mapped_region region(shm, bip::read_write);
+        // Read-only: the seqlock reader never writes to the segment, only NUSim does.
+        bip::shared_memory_object shm(bip::open_only, ctx.segment_name.c_str(), bip::read_only);
+        bip::mapped_region region(shm, bip::read_only);
 
-        auto* header       = reinterpret_cast<SharedImageHeader*>(region.get_address());
+        const auto* header = reinterpret_cast<const SharedImageHeader*>(region.get_address());
         const auto* pixels = reinterpret_cast<const uint8_t*>(header + 1);
 
         log<INFO>(fmt::format("NUSimCamera: successfully mapped segment '{}' for camera '{}'",
@@ -128,7 +132,8 @@ namespace module::input {
         while (ctx.running) {
             const uint64_t s1 = header->seqlock.load(std::memory_order_acquire);
 
-            // Nothing new since the last frame
+            // Nothing new since the last frame. A long gap usually means NUSim restarted: it deletes the old
+            // segment and creates a new one, so this mapping will never see another frame and must be reopened.
             if (s1 == last_sequence) {
                 if (std::chrono::steady_clock::now() - last_frame_time > ctx.cfg.stall_timeout) {
                     log<WARN>(fmt::format("NUSimCamera: no new frame from '{}' for {} s — reconnecting",

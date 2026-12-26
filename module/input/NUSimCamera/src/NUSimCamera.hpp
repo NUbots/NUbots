@@ -66,10 +66,12 @@ namespace module::input {
             uint32_t id = 0;
             /// @brief Settings this camera's thread uses
             ReaderConfig cfg;
-            /// @brief Cleared to tell the thread to stop
+            /// @brief Set to false to tell the thread to stop. The thread checks it each time round its loop.
             std::atomic<bool> running{true};
             /// @brief Thread that reads the segment.
-            /// Declared last so it is joined before the other members are destroyed.
+            /// A std::jthread waits for its thread to finish when it is destroyed, so destroying this context
+            /// stops here until the thread has returned. Members are destroyed in reverse order, so declaring
+            /// this last means the thread has finished before the members it reads are destroyed.
             std::jthread thread;
         };
 
