@@ -51,7 +51,7 @@ def _detect_gpus():
     passed through, but `docker run --gpus all` fails outright ("could not select device
     driver") on a host without the nvidia container runtime, which would break every `./b run`
     on a CPU-only machine. So only default it on when both the device nodes and the runtime
-    hook are present; the policy skills fall back to CPU when the GPU isn't there.
+    hook are present; models set to device: auto fall back to the CPU when the GPU isn't there.
     """
     has_devices = os.path.exists("/dev/nvidiactl")
     has_runtime = shutil.which("nvidia-container-runtime") or shutil.which("nvidia-container-runtime-hook")

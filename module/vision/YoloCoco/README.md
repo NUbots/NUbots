@@ -8,7 +8,7 @@ The classes for the model are from COCO (https://docs.ultralytics.com/datasets/d
 
 Confidence thresholds for each class can be specified in the config.
 
-Inference is run using ONNX Runtime (https://onnxruntime.ai/), either using the default CPU execution provider, or by using the TensorRT execution provider for NVIDIA GPUs.
+Inference is run using ONNX Runtime (https://onnxruntime.ai/), either using the default CPU execution provider, or by using the TensorRT execution provider for NVIDIA GPUs. With `device: auto`, it uses the GPU when TensorRT can run the model there and the CPU otherwise, and logs why when it falls back.
 
 Note that inference using non-NVIDIA GPUs is currently unsupported.
 
