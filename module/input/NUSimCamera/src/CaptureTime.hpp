@@ -36,8 +36,13 @@
 namespace module::input::nusim {
 
     /// @brief Read the optional Unix nanosecond timestamp following the v2 image pixels.
+    /// @param trailer The bytes after the pixels, eight if the writer recorded a capture time
+    /// @param received When the reader copied the frame
+    /// @param max_skew How far the capture time may be from received before it is distrusted
+    /// @return The capture time, or received if there is none or it is too far from received
     inline NUClear::clock::time_point capture_time(std::span<const uint8_t> trailer,
-                                                   NUClear::clock::time_point received) {
+                                                   NUClear::clock::time_point received,
+                                                   NUClear::clock::duration max_skew) {
         int64_t stamp_ns = 0;
         if (trailer.size() != sizeof(stamp_ns)) {
             return received;
@@ -50,8 +55,7 @@ namespace module::input::nusim {
 
         const NUClear::clock::time_point captured{
             std::chrono::duration_cast<NUClear::clock::duration>(std::chrono::nanoseconds(stamp_ns))};
-        // Match the on-robot camera's clock skew tolerance.
-        return std::chrono::abs(captured - received) <= std::chrono::seconds(1) ? captured : received;
+        return std::chrono::abs(captured - received) <= max_skew ? captured : received;
     }
 
 }  // namespace module::input::nusim

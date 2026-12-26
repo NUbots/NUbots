@@ -9,6 +9,8 @@ stall_timeout: 5.0
 poll_interval: 0.001
 # Largest image, in bytes, that the reader will copy out of a segment
 max_image_bytes: 2097152
+# Seconds a capture timestamp may differ from our clock before the receive time is used instead
+max_clock_skew: 1.0
 # Seconds of camera pose history kept for matching against image timestamps
 hcw_history: 0.5
 

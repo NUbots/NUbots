@@ -54,6 +54,8 @@ namespace module::input {
             NUClear::clock::duration poll_interval{};
             /// @brief Largest image, in bytes, that the reader will copy out of a segment
             std::size_t max_image_bytes = 0;
+            /// @brief How far a capture timestamp may be from our clock before the receive time is used instead
+            NUClear::clock::duration max_clock_skew{};
         };
 
         /// @brief State for one camera and the thread that reads its shared-memory segment
