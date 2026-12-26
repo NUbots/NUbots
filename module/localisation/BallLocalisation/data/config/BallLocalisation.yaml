@@ -38,3 +38,7 @@ team_guess_default_timer: 2.0
 
 # Maximum distance in meters from the field that a ball can be before it is ignored
 max_distance_from_field: 1.0
+
+# Ground truth (BallGroundTruth) is always compared against the estimate ("Ball ground truth error" graph)
+use_ground_truth: false # emit Ball from ground truth in place of the estimate while it is arriving
+ground_truth_timeout: 0.5 # [s] ground truth older than this is ignored and the estimate is emitted again

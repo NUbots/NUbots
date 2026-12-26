@@ -34,23 +34,28 @@
 
 namespace module::input {
 
-    /// @brief Reads NUSim's ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball). While ground_truth is on in the
-    /// config it emits Field and Ball itself and tells the vision-based localisation modules to stand down, so
-    /// behaviour can be tested without vision or localisation in the loop.
+    /// @brief Publishes NUSim's ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball) as RobotPoseGroundTruth and
+    /// BallGroundTruth. It only publishes; whether ground truth is used is up to the subscribers.
     class NUSimGroundTruth : public NUClear::Reactor {
     private:
         struct Config {
-            bool ground_truth         = false;
+            /// @brief Yaw from NUSim's world frame {s} to this robot's field frame {f}
             double world_to_field_yaw = 0.0;
-            double timeout            = 0.0;
-            double warning_period     = 0.0;
+            /// @brief How long a feed may go without a message before it is reported missing
+            NUClear::clock::duration timeout{};
+            /// @brief How often a missing feed is reported again
+            NUClear::clock::duration warning_period{};
         } cfg;
 
         /// @brief Tracks whether one of the ground truth topics is arriving, so dropouts are reported once when they
-        /// happen and then every warning_period, rather than on every cycle
+        /// happen and then every warning_period, rather than on every check
         struct Feed {
             /// @brief What this feed carries, for the log messages
             std::string name;
+            /// @brief The DDS topic the feed is read from
+            std::string topic;
+            /// @brief When the last message arrived, or the epoch if none ever has
+            NUClear::clock::time_point last_received{};
             /// @brief Whether the feed was arriving the last time it was checked
             bool fresh = false;
             /// @brief Whether a warning has been logged since the feed was last arriving
@@ -59,48 +64,21 @@ namespace module::input {
             /// warning_period to show up before it is reported
             NUClear::clock::time_point last_warning = NUClear::clock::now();
         };
-        Feed robot_feed{"robot pose"};
-        Feed ball_feed{"ball"};
-
-        /// @brief Latest robot ground truth sample, emitted for each message on robot_topic
-        struct RobotSample {
-            /// @brief Torso {t} in NUSim's world {s}
-            Eigen::Isometry3d Hst = Eigen::Isometry3d::Identity();
-            /// @brief When the sample arrived
-            NUClear::clock::time_point time{};
-        };
-
-        /// @brief Latest ball ground truth sample, emitted for each message on ball_topic
-        struct BallSample {
-            /// @brief Ball position in NUSim's world {s}
-            Eigen::Vector3d rBSs = Eigen::Vector3d::Zero();
-            /// @brief Ball velocity in NUSim's world {s}
-            Eigen::Vector3d vBs = Eigen::Vector3d::Zero();
-            /// @brief When the sample arrived
-            NUClear::clock::time_point time{};
-        };
 
         /// @brief NUSim's ground truth topics (nav_msgs/Odometry, simulator world frame), see NUSim's
         /// SdkBridge/PROTOCOL.md
         static constexpr const char* ROBOT_TOPIC = "rt/nusim/gt/robot";
         static constexpr const char* BALL_TOPIC  = "rt/nusim/gt/ball";
 
-        /// @brief Whether ground truth is currently replacing vision + localisation
-        bool active = false;
+        Feed robot_feed{"robot pose", ROBOT_TOPIC};
+        Feed ball_feed{"ball", BALL_TOPIC};
 
-        void set_active(bool now_active);
+        /// @brief NUSim's world {s} to this robot's field {f}: a yaw about the centre mark, which both share
+        [[nodiscard]] Eigen::Isometry3d Hfs() const;
 
         /// @brief Logs a warning when a ground truth feed drops out or never arrives, and when it comes back
-        /// @param feed The feed's state
-        /// @param topic The DDS topic the feed is read from
-        /// @param last_received When the last sample arrived, or the epoch if none ever has
-        /// @param fresh Whether the last sample is within the timeout
-        /// @param consequence What the robot is doing without this feed, for the log message
-        void check_feed(Feed& feed,
-                        const std::string& topic,
-                        const NUClear::clock::time_point& last_received,
-                        bool fresh,
-                        const std::string& consequence);
+        /// @param feed The feed to check
+        void check_feed(Feed& feed);
 
     public:
         /// @brief Called by the powerplant to build and setup the NUSimGroundTruth reactor.

@@ -41,16 +41,15 @@
 #include "message/behaviour/state/Stability.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Field.hpp"
-#include "message/localisation/GroundTruthMode.hpp"
 #include "message/support/FieldDescription.hpp"
 #include "message/vision/BoundingBoxes.hpp"
 
 #include "utility/gaussian_filtering/gaussian/GaussianInfo.hpp"
+#include "utility/localisation/ground_truth.hpp"
 #include "utility/math/euler.hpp"
 #include "utility/math/quaternion.hpp"
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/support/time.hpp"
-#include "utility/support/yaml_expression.hpp"
 
 namespace module::localisation {
 
@@ -59,8 +58,8 @@ namespace module::localisation {
     using message::behaviour::state::Stability;
     using message::input::Sensors;
     using message::localisation::Field;
-    using message::localisation::GroundTruthMode;
     using message::localisation::ResetFieldLocalisation;
+    using message::localisation::RobotPoseGroundTruth;
     using message::support::FieldDescription;
     using message::vision::BoundingBox;
     using message::vision::BoundingBoxes;
@@ -71,11 +70,14 @@ namespace module::localisation {
     using measurement::MeasurementKinematicHeight;
     using measurement::MeasurementQuaternionNorm;
     using utility::gaussian_filtering::gaussian::GaussianInfo;
+    using utility::localisation::field_pose_error;
+    using utility::localisation::ground_truth_field;
+    using utility::localisation::planar_Hfw;
     using utility::math::euler::mat_to_rpy_intrinsic;
     using utility::math::euler::rpy_intrinsic_to_mat;
     using utility::math::quaternion::mat_to_wxyz;
     using utility::nusight::graph;
-    using utility::support::Expression;
+    using utility::support::from_seconds;
     using utility::support::to_seconds;
 
     /// @brief Build a VisionSample (corner rays in {c}, ordered TL, TR, BR, BL) from YOLO boxes.
@@ -131,6 +133,10 @@ namespace module::localisation {
             cfg.process.sigma_gyro_bias = config["process"]["sigma_gyro_bias"].as<double>();
             cfg.process.sigma_cam_bias  = config["process"]["sigma_cam_bias"].as<double>();
 
+            // Ground truth
+            cfg.use_ground_truth     = config["use_ground_truth"].as<bool>();
+            cfg.ground_truth_timeout = from_seconds(config["ground_truth_timeout"].as<double>());
+
             if ((cfg.initial_sqrt_covariance.array() < 1e-4).any()) {
                 log<WARN>("initial_sqrt_covariance has a near-zero entry; the filter stores its inverse");
             }
@@ -184,159 +190,170 @@ namespace module::localisation {
             }
         });
 
-        // While ground truth perception is on, Field comes from the simulator instead
-        on<Trigger<GroundTruthMode>, Sync<FieldLocalisationSRIF>>().then([this](const GroundTruthMode& mode) {
-            localisation_reaction.enable(!mode.enabled);
-            // Re-initialise from landmarks when vision resumes
-            if (mode.enabled) {
-                system.reset();
-                initialised = false;
-                was_upright = true;
-            }
-        });
+        // Compare our estimate against ground truth whenever it exists, and emit Field from it when configured to.
+        // The filter keeps running either way, so the comparison works and our own estimate is ready if ground truth
+        // stops arriving.
+        on<Trigger<RobotPoseGroundTruth>, With<Sensors>, Sync<FieldLocalisationSRIF>>().then(
+            "SRIF ground truth",
+            [this](const RobotPoseGroundTruth& truth, const Sensors& sensors) {
+                last_ground_truth = NUClear::clock::now();
+                const Eigen::Isometry3d Hft_truth(truth.Hft);
+                const Eigen::Isometry3d Htw(sensors.Htw);
 
-        localisation_reaction =
-            on<Trigger<BoundingBoxes>, Optional<With<Stability>>, Sync<FieldLocalisationSRIF>, Single>().then(
-                "SRIF field localisation",
-                [this](const BoundingBoxes& boxes, const std::shared_ptr<const Stability>& stability) {
-                    if (map == nullptr || !have_t0) {
-                        return;
+                if (estimate_Hfw.has_value()) {
+                    const Eigen::Vector3d error = field_pose_error(*estimate_Hfw * Htw.inverse(), Hft_truth);
+                    emit(graph("SRIF ground truth error (x, y, yaw)", error.x(), error.y(), error.z()));
+                }
+
+                if (!cfg.use_ground_truth) {
+                    return;
+                }
+                if (!using_ground_truth) {
+                    log<INFO>("Using ground truth for Field in place of the SRIF estimate");
+                    using_ground_truth = true;
+                }
+                emit(ground_truth_field(Hft_truth, Htw));
+            });
+
+        on<Trigger<BoundingBoxes>, Optional<With<Stability>>, Sync<FieldLocalisationSRIF>, Single>().then(
+            "SRIF field localisation",
+            [this](const BoundingBoxes& boxes, const std::shared_ptr<const Stability>& stability) {
+                if (map == nullptr || !have_t0) {
+                    return;
+                }
+
+                const double t = to_seconds(boxes.timestamp - t0);
+                if (t < reset_t) {
+                    return;
+                }
+
+                // Without a Stability message the robot is assumed upright
+                const bool upright = stability == nullptr || *stability > Stability::FALLING;
+
+                // Ahead of every early return: the first upright frame after a getup often has
+                // no detections
+                if (initialised) {
+                    if (!upright && was_upright) {
+                        fall_start_t = t;
+                        log<INFO>(
+                            "Robot not upright; suppressing kinematic height, landmark and "
+                            "(quasi-static) gravity updates continue");
                     }
+                    system->set_posture(upright, upright ? 0.0 : t - fall_start_t);
+                    was_upright = upright;
+                }
 
-                    const double t = to_seconds(boxes.timestamp - t0);
-                    if (t < reset_t) {
-                        return;
-                    }
-
-                    // Without a Stability message the robot is assumed upright
-                    const bool upright = stability == nullptr || *stability > Stability::FALLING;
-
-                    // Ahead of every early return: the first upright frame after a getup often has
-                    // no detections
+                // Pair odometry with the capture time, since Hcw is at capture
+                const filter::SensorsSample* paired = nearest_sensors(t);
+                if (paired == nullptr) {
+                    log<DEBUG>("No odometry sample near the vision frame; skipping");
                     if (initialised) {
-                        if (!upright && was_upright) {
-                            fall_start_t = t;
-                            log<INFO>(
-                                "Robot not upright; suppressing kinematic height, landmark and "
-                                "(quasi-static) gravity updates continue");
-                        }
-                        system->set_posture(upright, upright ? 0.0 : t - fall_start_t);
-                        was_upright = upright;
+                        system->predict(t);
+                    }
+                    return;
+                }
+                const Eigen::Isometry3d& Htw = paired->Htw;
+
+                // Htc = Htw * Hcw^{-1}
+                const Eigen::Isometry3d Htc = Htw * Eigen::Isometry3d(boxes.Hcw).inverse();
+
+                const filter::VisionSample sample = build_vision_sample(t, boxes);
+
+                // Torso rates do not need detections
+                if (initialised) {
+                    if (paired->gyroscope.allFinite()) {
+                        MeasurementGyroscope gyro(t, paired->gyroscope, cfg.gyroscope_sigma);
+                        system->process(gyro);
                     }
 
-                    // Pair odometry with the capture time, since Hcw is at capture
-                    const filter::SensorsSample* paired = nearest_sensors(t);
-                    if (paired == nullptr) {
-                        log<DEBUG>("No odometry sample near the vision frame; skipping");
-                        if (initialised) {
-                            system->predict(t);
+                    // Odometry velocity only while upright, otherwise a zero-velocity update
+                    if (upright) {
+                        if (paired->vTt.allFinite()) {
+                            MeasurementBodyVelocity vel(t, paired->vTt, cfg.odometry_velocity_sigma);
+                            system->process(vel);
                         }
-                        return;
                     }
-                    const Eigen::Isometry3d& Htw = paired->Htw;
+                    else {
+                        // Looser while falling or getting up, when the torso moves in place
+                        const bool settled = stability != nullptr && *stability == Stability::FALLEN;
+                        MeasurementBodyVelocity zupt =
+                            MeasurementBodyVelocity::stationary(t, settled ? cfg.zupt_sigma : cfg.zupt_dynamic_sigma);
+                        system->process(zupt);
+                    }
+                }
 
-                    // Htc = Htw * Hcw^{-1}
-                    const Eigen::Isometry3d Htc = Htw * Eigen::Isometry3d(boxes.Hcw).inverse();
-
-                    const filter::VisionSample sample = build_vision_sample(t, boxes);
-
-                    // Torso rates do not need detections
+                // Advance the state and clock even without detections
+                if (sample.detections.empty()) {
                     if (initialised) {
-                        if (paired->gyroscope.allFinite()) {
-                            MeasurementGyroscope gyro(t, paired->gyroscope, cfg.gyroscope_sigma);
-                            system->process(gyro);
-                        }
-
-                        // Odometry velocity only while upright, otherwise a zero-velocity update
-                        if (upright) {
-                            if (paired->vTt.allFinite()) {
-                                MeasurementBodyVelocity vel(t, paired->vTt, cfg.odometry_velocity_sigma);
-                                system->process(vel);
-                            }
-                        }
-                        else {
-                            // Looser while falling or getting up, when the torso moves in place
-                            const bool settled = stability != nullptr && *stability == Stability::FALLEN;
-                            MeasurementBodyVelocity zupt =
-                                MeasurementBodyVelocity::stationary(t,
-                                                                    settled ? cfg.zupt_sigma : cfg.zupt_dynamic_sigma);
-                            system->process(zupt);
-                        }
+                        system->predict(t);
                     }
+                    return;
+                }
 
-                    // Advance the state and clock even without detections
-                    if (sample.detections.empty()) {
-                        if (initialised) {
-                            system->predict(t);
-                        }
+                // Initialise from a coarse grid search on the first usable frame
+                if (!initialised) {
+                    const Eigen::Isometry3d Hwt = Htw.inverse();
+                    Eigen::Matrix<double, 18, 1> eta0;
+                    if (!solve_initial_pose(sample, Htc, Hwt, eta0)) {
+                        log<DEBUG>("Initial pose solve did not associate enough landmarks yet");
                         return;
                     }
 
-                    // Initialise from a coarse grid search on the first usable frame
-                    if (!initialised) {
-                        const Eigen::Isometry3d Hwt = Htw.inverse();
-                        Eigen::Matrix<double, 18, 1> eta0;
-                        if (!solve_initial_pose(sample, Htc, Hwt, eta0)) {
-                            log<DEBUG>("Initial pose solve did not associate enough landmarks yet");
-                            return;
-                        }
+                    Eigen::MatrixXd S0 =
+                        Eigen::MatrixXd::Zero(filter::SystemLocalisation::nx, filter::SystemLocalisation::nx);
+                    S0.diagonal() = cfg.initial_sqrt_covariance;
+                    const auto p0 = GaussianInfo<double>::from_sqrt_moment(Eigen::VectorXd(eta0), S0);
 
-                        Eigen::MatrixXd S0 =
-                            Eigen::MatrixXd::Zero(filter::SystemLocalisation::nx, filter::SystemLocalisation::nx);
-                        S0.diagonal() = cfg.initial_sqrt_covariance;
-                        const auto p0 = GaussianInfo<double>::from_sqrt_moment(Eigen::VectorXd(eta0), S0);
+                    system         = std::make_unique<filter::SystemLocalisation>(p0);
+                    system->params = cfg.process;
+                    system->reset_to(p0, t);
+                    initialised = true;
+                    was_upright = upright;
+                    log<INFO>("Initialised field pose: x=",
+                              eta0(0),
+                              "m y=",
+                              eta0(1),
+                              "m yaw=",
+                              filter::SystemLocalisation::heading(Eigen::VectorXd(eta0)) * 180.0 / M_PI,
+                              "deg");
+                }
 
-                        system         = std::make_unique<filter::SystemLocalisation>(p0);
-                        system->params = cfg.process;
-                        system->reset_to(p0, t);
-                        initialised = true;
-                        was_upright = upright;
-                        log<INFO>("Initialised field pose: x=",
-                                  eta0(0),
-                                  "m y=",
-                                  eta0(1),
-                                  "m yaw=",
-                                  filter::SystemLocalisation::heading(Eigen::VectorXd(eta0)) * 180.0 / M_PI,
-                                  "deg");
+                system->predict(t);
+
+                // Applied first so the other updates see a belief on the unit sphere
+                MeasurementQuaternionNorm quaternion_norm(t, cfg.quaternion_norm_sigma);
+                system->process(quaternion_norm);
+
+                filter::MeasurementFieldLandmarks measurement(t, sample, Htc, *map, *system, cfg.measurement);
+                system->process(measurement);
+
+                // Gravity only while the specific force is close to 1 g
+                if (cfg.use_gravity && paired->accelerometer.allFinite()) {
+                    const double a_mag = paired->accelerometer.norm();
+                    if (std::abs(a_mag - MeasurementGravity::STANDARD_GRAVITY) < cfg.gravity_quasi_static_tolerance) {
+                        MeasurementGravity gravity(t, paired->accelerometer, cfg.gravity_sigma);
+                        system->process(gravity);
                     }
-
-                    system->predict(t);
-
-                    // Applied first so the other updates see a belief on the unit sphere
-                    MeasurementQuaternionNorm quaternion_norm(t, cfg.quaternion_norm_sigma);
-                    system->process(quaternion_norm);
-
-                    filter::MeasurementFieldLandmarks measurement(t, sample, Htc, *map, *system, cfg.measurement);
-                    system->process(measurement);
-
-                    // Gravity only while the specific force is close to 1 g
-                    if (cfg.use_gravity && paired->accelerometer.allFinite()) {
-                        const double a_mag = paired->accelerometer.norm();
-                        if (std::abs(a_mag - MeasurementGravity::STANDARD_GRAVITY)
-                            < cfg.gravity_quasi_static_tolerance) {
-                            MeasurementGravity gravity(t, paired->accelerometer, cfg.gravity_sigma);
-                            system->process(gravity);
-                        }
+                }
+                // Torso height assumes a foot on the ground
+                if (cfg.use_kinematic_height && upright) {
+                    const double height = Htw.inverse().translation().z();
+                    if (std::isfinite(height)) {
+                        MeasurementKinematicHeight kinematic_height(t, height, cfg.height_sigma);
+                        system->process(kinematic_height);
                     }
-                    // Torso height assumes a foot on the ground
-                    if (cfg.use_kinematic_height && upright) {
-                        const double height = Htw.inverse().translation().z();
-                        if (std::isfinite(height)) {
-                            MeasurementKinematicHeight kinematic_height(t, height, cfg.height_sigma);
-                            system->process(kinematic_height);
-                        }
-                    }
+                }
 
-                    // A non-finite mean would ship a NaN Hfw; re-initialise instead.
-                    if (!system->density.mean().allFinite()) {
-                        log<WARN>("Field localisation state became non-finite; re-initialising");
-                        system.reset();
-                        initialised = false;
-                        return;
-                    }
+                // A non-finite mean would ship a NaN Hfw; re-initialise instead.
+                if (!system->density.mean().allFinite()) {
+                    log<WARN>("Field localisation state became non-finite; re-initialising");
+                    system.reset();
+                    initialised = false;
+                    return;
+                }
 
-                    emit_field(Htw, &measurement);
-                });
+                emit_field(Htw, &measurement);
+            });
     }
 
     const filter::SensorsSample* FieldLocalisationSRIF::nearest_sensors(double t) const {
@@ -411,21 +428,19 @@ namespace module::localisation {
         return true;
     }
 
+    bool FieldLocalisationSRIF::ground_truth_in_use() const {
+        return cfg.use_ground_truth && NUClear::clock::now() - last_ground_truth < cfg.ground_truth_timeout;
+    }
+
     void FieldLocalisationSRIF::emit_field(const Eigen::Isometry3d& Htw,
                                            const filter::MeasurementFieldLandmarks* measurement) {
         const Eigen::VectorXd mean = system->density.mean();
 
-        // Hfw = Hft(mean) * Htw
-        const Eigen::Isometry3d Hft      = filter::SystemLocalisation::field_pose<double>(mean);
-        const Eigen::Isometry3d Hfw_full = Hft * Htw;
-        auto field                       = std::make_unique<Field>();
-
-        // Planar: Hfw = Translation(x, y, 0) * Rz(yaw)
-        const double yaw      = mat_to_rpy_intrinsic(Hfw_full.rotation()).z();
-        Eigen::Isometry3d Hfw = Eigen::Isometry3d::Identity();
-        Hfw.linear()          = Eigen::AngleAxisd(yaw, Eigen::Vector3d::UnitZ()).toRotationMatrix();
-        Hfw.translation()     = Eigen::Vector3d(Hfw_full.translation().x(), Hfw_full.translation().y(), 0.0);
-        field->Hfw            = Hfw;
+        // Hfw = Hft(mean) * Htw, keeping only the planar part
+        const Eigen::Isometry3d Hft = filter::SystemLocalisation::field_pose<double>(mean);
+        auto field                  = std::make_unique<Field>();
+        field->Hfw                  = planar_Hfw(Hft, Htw);
+        estimate_Hfw                = field->Hfw;
         // TODO: also emit the feet in {f}, for passing and foot placement
 
         // Covariance of (x, y, yaw); yaw goes through row 2 of the attitude Jacobian
@@ -461,7 +476,14 @@ namespace module::localisation {
         }
         field->cost = cost;
 
-        emit(field);
+        // While ground truth is in use it provides Field, so ours is only kept for the comparison
+        if (!ground_truth_in_use()) {
+            if (using_ground_truth) {
+                log<INFO>("Ground truth is no longer in use; emitting the SRIF estimate for Field again");
+                using_ground_truth = false;
+            }
+            emit(field);
+        }
 
         if (log_level <= DEBUG) {
             emit(graph("SRIF field pose (x, y, yaw)", mean(0), mean(1), filter::SystemLocalisation::heading(mean)));

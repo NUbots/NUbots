@@ -54,3 +54,12 @@ message Ball {
     /// Average ball position collected from the team when using robot-to-robot communication
     vec3 average_rBWw = 7;
 }
+
+/// The true state of the ball, from a source that knows it, such as a simulator
+message BallGroundTruth {
+    /// Ball position from the field origin, in field space {f} (metres)
+    vec3 rBFf = 1;
+
+    /// Ball velocity in field space {f} (metres per second)
+    vec3 vBf = 2;
+}

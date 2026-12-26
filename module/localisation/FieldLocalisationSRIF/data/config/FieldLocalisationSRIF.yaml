@@ -36,3 +36,7 @@ process:
   sigma_gyro_bias: 1.7e-4 # gyroscope bias random walk [rad/s/sqrt(s)]
   sigma_cam_bias: 4.3e-4 # camera-mount attitude bias random walk [rad/sqrt(s)]
 
+# --- Ground truth (RobotPoseGroundTruth) ------------------------------------------------------------
+# The SRIF estimate is always compared against ground truth when it arrives ("SRIF ground truth error" graph).
+use_ground_truth: false # emit Field from ground truth in place of the SRIF estimate while it is arriving
+ground_truth_timeout: 0.5 # [s] ground truth older than this is ignored and the SRIF estimate is emitted again

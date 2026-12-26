@@ -32,6 +32,7 @@
 #include <cmath>
 #include <memory>
 #include <nuclear>
+#include <optional>
 #include <vector>
 
 #include "measurement/MeasurementFieldLandmarks.hpp"
@@ -127,6 +128,12 @@ namespace module::localisation {
             double sensors_window_seconds = 2.0;
             /// @brief Maximum age of the odometry sample paired with a vision frame [s]
             double max_sensor_pairing_age = 0.1;
+
+            // --- ground truth ---
+            /// @brief Emit Field from RobotPoseGroundTruth in place of our own estimate while it is arriving
+            bool use_ground_truth = false;
+            /// @brief Ground truth older than this is ignored, and our own estimate is emitted again
+            NUClear::clock::duration ground_truth_timeout{};
         } cfg;
 
         /// @brief Time origin (first Sensors capture) that all event times are measured from
@@ -142,8 +149,13 @@ namespace module::localisation {
         std::unique_ptr<filter::FieldMap> map;
         /// @brief Whether the estimator has been initialised from a landmark frame
         bool initialised = false;
-        /// @brief The vision reaction, paused while ground truth perception is on
-        ReactionHandle localisation_reaction;
+
+        /// @brief World {w} to field {f} from our latest estimate, for comparing against ground truth
+        std::optional<Eigen::Isometry3d> estimate_Hfw;
+        /// @brief When RobotPoseGroundTruth last arrived, or the epoch if it never has
+        NUClear::clock::time_point last_ground_truth{};
+        /// @brief Whether Field is currently coming from ground truth, so each switch is logged once
+        bool using_ground_truth = false;
 
         /// @brief Whether the robot was upright on the previous vision frame
         bool was_upright = true;
@@ -159,8 +171,13 @@ namespace module::localisation {
          */
         [[nodiscard]] const filter::SensorsSample* nearest_sensors(double t) const;
 
+        /// @brief Whether Field should come from ground truth right now: it is configured on and still arriving
+        [[nodiscard]] bool ground_truth_in_use() const;
+
         /**
          * @brief Emit the localisation Field message (and debug graphs) from the current belief.
+         *        The estimate is kept for comparison against ground truth, but not emitted while ground truth is in
+         * use.
          * @param Htw World-to-torso pose to compose with the field pose
          * @param measurement The frame's landmark measurement, or nullptr if none ran
          */

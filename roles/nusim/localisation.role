@@ -20,7 +20,7 @@ nuclear_role(
   # Sensors — NUSimCamera (sim seqlock reader) instead of Camera (on-robot DDS). Sensors is shared, since NUSim
   # publishes the same DDS topics as the robot.
   input::NUSimCamera
-  input::NUSimGroundTruth # NUSim's "Perception: Ground truth" switch: Field + Ball straight from the simulator
+  input::NUSimGroundTruth # true robot pose and ball; the localisation modules' use_ground_truth decides if it is used
   input::Sensors
   # Vision — Yolo-only, matching the robocup.role hardware pipeline
   vision::Yolo
