@@ -778,6 +778,8 @@ var namespaces_dup =
         [ "getYUYVPixel", "Vision_8cpp.html#ae791a81bd1809ed7ea656fc15a41214d", null ],
         [ "inverse_coefficients", "projection_8hpp.html#a23ed0f263dc15e3b9be4328b063f88b4", null ],
         [ "loadImage", "Vision_8hpp.html#ad012cee1af2ebf1a7fdf67e83c0bf31e", null ],
+        [ "nv12_size", "nv12_8hpp.html#a21eca8dd3dbef74b27dcb5e0f4ccc5ae", null ],
+        [ "nv12_to_rgb", "nv12_8hpp.html#a662c4724998ea2ae9f8dd537ae60ca3f", null ],
         [ "project", "projection_8hpp.html#a22b611de984047ae8574396e761da7d6", null ],
         [ "ros_encoding_to_fourcc", "fourcc_8hpp.html#aae4da969a2f07ef8eceb2d369b35f8cc", null ],
         [ "saveImage", "Vision_8cpp.html#a9a0a422467da93cc6b507c9de190dae8", null ],

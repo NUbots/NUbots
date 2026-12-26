@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['a_0',['A',['../classutility_1_1math_1_1filter_1_1KalmanFilter.html#a0eaaaf9cc3399cbcc275c4acc6f525b1',1,'utility::math::filter::KalmanFilter']]],
-  ['a_1',['a',['../structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html#a37b2d4beb04458cd8372a31856cefddc',1,'module::localisation::srif::FieldMap::LineSegment']]],
+  ['a_0',['a',['../structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html#a37b2d4beb04458cd8372a31856cefddc',1,'module::localisation::srif::FieldMap::LineSegment']]],
+  ['a_1',['A',['../classutility_1_1math_1_1filter_1_1KalmanFilter.html#a0eaaaf9cc3399cbcc275c4acc6f525b1',1,'utility::math::filter::KalmanFilter']]],
   ['accelerometer_2',['accelerometer',['../structmodule_1_1localisation_1_1srif_1_1SensorsSample.html#a613892bd7a8f08258392518a3008daa6',1,'module::localisation::srif::SensorsSample']]],
   ['acceptance_5fradius_3',['acceptance_radius',['../structmodule_1_1localisation_1_1BallLocalisation_1_1Config.html#a8fdc4b5d7597ef5e4940a5e761868e0e',1,'module::localisation::BallLocalisation::Config']]],
   ['activate_5frecorder_4',['activate_recorder',['../classmodule_1_1support_1_1logging_1_1DataLogging.html#a85d29f6693d75c7a401fbb9ac1de86ce',1,'module::support::logging::DataLogging']]],

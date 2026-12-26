@@ -219,9 +219,9 @@ $(document).ready(function(){initNavTree('BoosterTopic_8hpp_source.html',''); in
 <div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment">     * `on&lt;BoosterTopic&lt;T&gt;&gt;(topic, reliable, executor_options)`</span></div>
 <div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">     *</span></div>
 <div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="comment">     * Each reaction gets its own DDS reader, which is closed when the reaction is unbound (including when its</span></div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="comment">     * reactor is destroyed at shutdown). The reaction stays alive until then. The message is copied out of the SDK&#39;s</span></div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="comment">     * buffer and the reaction runs on the NUClear thread pool, so it can be combined with words like With, Sync and</span></div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="comment">     * Single as usual.</span></div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="comment">     * reactor is destroyed at shutdown). The reaction stays alive until then. The message is moved out of the SDK&#39;s</span></div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="comment">     * buffer, so large messages are not copied, and the reaction runs on the NUClear thread pool, so it can be</span></div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="comment">     * combined with words like With, Sync and Single as usual.</span></div>
 <div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="comment">     *</span></div>
 <div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="comment">     * @tparam T The SDK message type published on the topic</span></div>
 <div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="comment">     */</span></div>
@@ -245,49 +245,51 @@ $(document).ready(function(){initNavTree('BoosterTopic_8hpp_source.html',''); in
 <div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            <span class="keyword">auto</span> channel = ::booster::robot::ChannelFactory::Instance()-&gt;CreateRecvChannel&lt;T&gt;(</div>
 <div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;                topic,</div>
 <div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;                [reaction](<span class="keyword">const</span> <span class="keywordtype">void</span>* msg) {</div>
-<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;                    <span class="comment">// The SDK only lends us the message for the duration of this callback, so copy it</span></div>
-<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;                    <span class="keyword">auto</span> data           = std::make_shared&lt;const T&gt;(*<span class="keyword">static_cast&lt;</span><span class="keyword">const </span>T*<span class="keyword">&gt;</span>(msg));</div>
-<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;                    MessageStore::value = &amp;data;</div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;                    <span class="keyword">auto</span> task           = reaction-&gt;get_task();</div>
-<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;                    MessageStore::value = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                    <span class="keywordflow">if</span> (task) {</div>
-<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                        reaction-&gt;reactor.powerplant.submit(std::move(task));</div>
-<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                    }</div>
-<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                },</div>
-<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;                reliable,</div>
-<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                options);</div>
-<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
-<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;            <span class="keywordflow">if</span> (channel == <span class="keyword">nullptr</span> || channel-&gt;GetReader() == <span class="keyword">nullptr</span>) {</div>
-<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;                <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Failed to create Booster DDS reader for topic &quot;</span> + topic);</div>
-<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            }</div>
-<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
-<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;            <span class="comment">// Delete this reaction&#39;s reader specifically: ChannelFactory::CloseReader(topic) closes whichever reader</span></div>
-<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;            <span class="comment">// on that topic it finds first, which may belong to another reaction. The channel owns the listener the</span></div>
-<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            <span class="comment">// reader calls, so it is only released once the reader is gone.</span></div>
-<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;            reaction-&gt;unbinders.emplace_back([channel](<span class="keyword">const</span> NUClear::threading::Reaction&amp;) <span class="keyword">mutable</span> {</div>
-<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;                <span class="comment">// A reaction can be unbound by hand and then again when its reactor is destroyed</span></div>
-<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;                <span class="keywordflow">if</span> (channel == <span class="keyword">nullptr</span>) {</div>
-<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;                    <span class="keywordflow">return</span>;</div>
-<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                }</div>
-<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;                <span class="keyword">const</span> <span class="keyword">auto</span>&amp; reader = channel-&gt;GetReader();</div>
-<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;                <span class="comment">// Fast DDS only hands out a const Subscriber from a reader, but deleting a reader is a mutation</span></div>
-<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                <span class="keyword">auto</span>* subscriber = <span class="keyword">const_cast&lt;</span>::booster::common::DdsSubscriber*<span class="keyword">&gt;</span>(reader-&gt;get_subscriber());</div>
-<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;                subscriber-&gt;delete_datareader(reader.get());</div>
-<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;                <span class="comment">// Releasing the channel drops the callback&#39;s hold on the reaction. This is safe here, as whoever is</span></div>
-<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                <span class="comment">// unbinding the reaction holds it for the duration of the call.</span></div>
-<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                channel.reset();</div>
-<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;            });</div>
-<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        }</div>
-<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160; </div>
-<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> DSL&gt;</div>
-<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        <span class="keyword">static</span> std::shared_ptr&lt;const T&gt; get(<span class="keyword">const</span> NUClear::threading::ReactionTask&amp; <span class="comment">/*task*/</span>) {</div>
-<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;            <span class="keywordflow">return</span> MessageStore::value == <span class="keyword">nullptr</span> ? nullptr : *MessageStore::value;</div>
-<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        }</div>
-<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;    };</div>
-<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160; </div>
-<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;}  <span class="comment">// namespace extension</span></div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;                    <span class="comment">// The SDK takes each sample into its own (non-const) message, hands it to this callback and then</span></div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;                    <span class="comment">// discards it, so we can take its contents rather than copying them. Only this reader&#39;s listener</span></div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;                    <span class="comment">// sees the message, so nothing else can be reading it.</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;                    <span class="keyword">auto</span> data = std::make_shared&lt;const T&gt;(std::move(*<span class="keyword">const_cast&lt;</span>T*<span class="keyword">&gt;</span>(<span class="keyword">static_cast&lt;</span><span class="keyword">const </span>T*<span class="keyword">&gt;</span>(msg))));</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;                    MessageStore::value = &amp;data;</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                    <span class="keyword">auto</span> task           = reaction-&gt;get_task();</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                    MessageStore::value = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                    <span class="keywordflow">if</span> (task) {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                        reaction-&gt;reactor.powerplant.submit(std::move(task));</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;                    }</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                },</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                reliable,</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                options);</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            <span class="keywordflow">if</span> (channel == <span class="keyword">nullptr</span> || channel-&gt;GetReader() == <span class="keyword">nullptr</span>) {</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;                <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Failed to create Booster DDS reader for topic &quot;</span> + topic);</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;            }</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160; </div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            <span class="comment">// Delete this reaction&#39;s reader specifically: ChannelFactory::CloseReader(topic) closes whichever reader</span></div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;            <span class="comment">// on that topic it finds first, which may belong to another reaction. The channel owns the listener the</span></div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            <span class="comment">// reader calls, so it is only released once the reader is gone.</span></div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;            reaction-&gt;unbinders.emplace_back([channel](<span class="keyword">const</span> NUClear::threading::Reaction&amp;) <span class="keyword">mutable</span> {</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;                <span class="comment">// A reaction can be unbound by hand and then again when its reactor is destroyed</span></div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                <span class="keywordflow">if</span> (channel == <span class="keyword">nullptr</span>) {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;                    <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;                }</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                <span class="keyword">const</span> <span class="keyword">auto</span>&amp; reader = channel-&gt;GetReader();</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;                <span class="comment">// Fast DDS only hands out a const Subscriber from a reader, but deleting a reader is a mutation</span></div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;                <span class="keyword">auto</span>* subscriber = <span class="keyword">const_cast&lt;</span>::booster::common::DdsSubscriber*<span class="keyword">&gt;</span>(reader-&gt;get_subscriber());</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                subscriber-&gt;delete_datareader(reader.get());</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                <span class="comment">// Releasing the channel drops the callback&#39;s hold on the reaction. This is safe here, as whoever is</span></div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;                <span class="comment">// unbinding the reaction holds it for the duration of the call.</span></div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                channel.reset();</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;            });</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> DSL&gt;</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <span class="keyword">static</span> std::shared_ptr&lt;const T&gt; get(<span class="keyword">const</span> NUClear::threading::ReactionTask&amp; <span class="comment">/*task*/</span>) {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;            <span class="keywordflow">return</span> MessageStore::value == <span class="keyword">nullptr</span> ? nullptr : *MessageStore::value;</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        }</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;    };</div>
 <div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
-<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// EXTENSION_BOOSTERTOPIC_HPP</span></div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;}  <span class="comment">// namespace extension</span></div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// EXTENSION_BOOSTERTOPIC_HPP</span></div>
 <div class="ttc" id="astructextension_1_1BoosterTopic_html"><div class="ttname"><a href="structextension_1_1BoosterTopic.html">extension::BoosterTopic</a></div><div class="ttdoc">Runs a reaction for each message received on a Booster SDK (DDS) topic.</div><div class="ttdef"><b>Definition:</b> BoosterTopic.hpp:57</div></div>
 <div class="ttc" id="astructextension_1_1BoosterTopic_html_a45b12c763ad5b3c0b27e09041097d4e4"><div class="ttname"><a href="structextension_1_1BoosterTopic.html#a45b12c763ad5b3c0b27e09041097d4e4">extension::BoosterTopic::MessageStore</a></div><div class="ttdeci">NUClear::dsl::store::ThreadStore&lt; std::shared_ptr&lt; const T &gt; &gt; MessageStore</div><div class="ttdoc">Holds the received message while the reaction task is created on the DDS thread.</div><div class="ttdef"><b>Definition:</b> BoosterTopic.hpp:60</div></div>
 </div><!-- fragment --></div><!-- contents -->
@@ -296,7 +298,7 @@ $(document).ready(function(){initNavTree('BoosterTopic_8hpp_source.html',''); in
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_c23e0f9c1b229783d92a813e01cca46a.html">extension</a></li><li class="navelem"><b>BoosterTopic.hpp</b></li>
-    <li class="footer">Generated on Fri Dec 25 2026 00:14:30 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Sat Dec 26 2026 23:51:12 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

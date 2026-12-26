@@ -204,7 +204,7 @@ struct extension::BoosterTopic&lt; T &gt;</h3>
 
 <p>Runs a reaction for each message received on a Booster SDK (DDS) topic. </p>
 <p><code>on&lt;<a class="el" href="structextension_1_1BoosterTopic.html" title="Runs a reaction for each message received on a Booster SDK (DDS) topic.">BoosterTopic</a>&lt;booster_interface::msg::LowState&gt;&gt;("rt/low_state")</code> The reaction gets read-only access to the message, e.g. <code>.then([](const LowState&amp; msg) {...})</code>. Optional extra arguments are passed through to the SDK's CreateRecvChannel: <code>on&lt;<a class="el" href="structextension_1_1BoosterTopic.html" title="Runs a reaction for each message received on a Booster SDK (DDS) topic.">BoosterTopic</a>&lt;T&gt;&gt;(topic, reliable, executor_options)</code></p>
-<p>Each reaction gets its own DDS reader, which is closed when the reaction is unbound (including when its reactor is destroyed at shutdown). The reaction stays alive until then. The message is copied out of the SDK's buffer and the reaction runs on the NUClear thread pool, so it can be combined with words like With, Sync and Single as usual.</p>
+<p>Each reaction gets its own DDS reader, which is closed when the reaction is unbound (including when its reactor is destroyed at shutdown). The reaction stays alive until then. The message is moved out of the SDK's buffer, so large messages are not copied, and the reaction runs on the NUClear thread pool, so it can be combined with words like With, Sync and Single as usual.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>The SDK message type published on the topic </td></tr>
@@ -220,7 +220,7 @@ struct extension::BoosterTopic&lt; T &gt;</h3>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>extension</b></li><li class="navelem"><a class="el" href="structextension_1_1BoosterTopic.html">BoosterTopic</a></li>
-    <li class="footer">Generated on Fri Dec 25 2026 00:14:31 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Sat Dec 26 2026 23:51:12 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

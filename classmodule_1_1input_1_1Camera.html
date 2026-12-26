@@ -198,6 +198,7 @@ Collaboration diagram for module::input::Camera:</div>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1Camera_1_1CameraContext.html">CameraContext</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Context for a single camera, shared with the reactions that subscribe to its topics.  <a href="structmodule_1_1input_1_1Camera_1_1CameraContext.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
@@ -209,49 +210,45 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:acfa19d37e75277a095dbcc275e5a6ed7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#acfa19d37e75277a095dbcc275e5a6ed7">camera_info_handler</a> (<a class="el" href="structmodule_1_1input_1_1Camera_1_1CameraContext.html">CameraContext</a> &amp;ctx, const void *msg)</td></tr>
-<tr class="memdesc:acfa19d37e75277a095dbcc275e5a6ed7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a sensor_msgs/CameraInfo sample.  <a href="classmodule_1_1input_1_1Camera.html#acfa19d37e75277a095dbcc275e5a6ed7">More...</a><br /></td></tr>
-<tr class="separator:acfa19d37e75277a095dbcc275e5a6ed7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a14b2ef531df37954c38c274550074558"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#a14b2ef531df37954c38c274550074558">camera_info_handler</a> (<a class="el" href="structmodule_1_1input_1_1Camera_1_1CameraContext.html">CameraContext</a> &amp;ctx, const sensor_msgs::msg::CameraInfo &amp;info)</td></tr>
+<tr class="memdesc:a14b2ef531df37954c38c274550074558"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a sensor_msgs/CameraInfo sample, setting the camera's lens if it is not yet set.  <a href="classmodule_1_1input_1_1Camera.html#a14b2ef531df37954c38c274550074558">More...</a><br /></td></tr>
+<tr class="separator:a14b2ef531df37954c38c274550074558"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a617f3730aea1c087714f003272186eb4"><td class="memItemLeft" align="right" valign="top">NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#a617f3730aea1c087714f003272186eb4">capture_time</a> (<a class="el" href="structmodule_1_1input_1_1Camera_1_1CameraContext.html">CameraContext</a> &amp;ctx, const sensor_msgs::msg::Image &amp;image)</td></tr>
 <tr class="memdesc:a617f3730aea1c087714f003272186eb4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The capture time from the message header, or our receive time if the clocks disagree.  <a href="classmodule_1_1input_1_1Camera.html#a617f3730aea1c087714f003272186eb4">More...</a><br /></td></tr>
 <tr class="separator:a617f3730aea1c087714f003272186eb4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8e1ecc756c39de71329a79464c34e184"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#a8e1ecc756c39de71329a79464c34e184">image_handler</a> (<a class="el" href="structmodule_1_1input_1_1Camera_1_1CameraContext.html">CameraContext</a> &amp;ctx, const void *msg)</td></tr>
-<tr class="memdesc:a8e1ecc756c39de71329a79464c34e184"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a sensor_msgs/Image sample, converting and emitting it as an Image.  <a href="classmodule_1_1input_1_1Camera.html#a8e1ecc756c39de71329a79464c34e184">More...</a><br /></td></tr>
-<tr class="separator:a8e1ecc756c39de71329a79464c34e184"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3dd457d504453ec2113cc6d3377c1847"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#a3dd457d504453ec2113cc6d3377c1847">image_handler</a> (<a class="el" href="structmodule_1_1input_1_1Camera_1_1CameraContext.html">CameraContext</a> &amp;ctx, const sensor_msgs::msg::Image &amp;image)</td></tr>
+<tr class="memdesc:a3dd457d504453ec2113cc6d3377c1847"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a sensor_msgs/Image sample, converting and emitting it as an Image.  <a href="classmodule_1_1input_1_1Camera.html#a3dd457d504453ec2113cc6d3377c1847">More...</a><br /></td></tr>
+<tr class="separator:a3dd457d504453ec2113cc6d3377c1847"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a24c0d1cb06b6b2bfa835ea28d1cd579b"><td class="memItemLeft" align="right" valign="top">Eigen::Isometry3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#a24c0d1cb06b6b2bfa835ea28d1cd579b">nearest_Hcw</a> (const NUClear::clock::time_point &amp;timestamp)</td></tr>
 <tr class="memdesc:a24c0d1cb06b6b2bfa835ea28d1cd579b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find the buffered Hcw closest in time to the given timestamp.  <a href="classmodule_1_1input_1_1Camera.html#a24c0d1cb06b6b2bfa835ea28d1cd579b">More...</a><br /></td></tr>
 <tr class="separator:a24c0d1cb06b6b2bfa835ea28d1cd579b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:a3711c4277ea92dbda14ade8773f9fbf5"><td class="memItemLeft" align="right" valign="top"><a id="a3711c4277ea92dbda14ade8773f9fbf5"></a>
-std::vector&lt; std::unique_ptr&lt; <a class="el" href="structmodule_1_1input_1_1Camera_1_1CameraContext.html">CameraContext</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#a3711c4277ea92dbda14ade8773f9fbf5">cameras</a></td></tr>
-<tr class="memdesc:a3711c4277ea92dbda14ade8773f9fbf5"><td class="mdescLeft">&#160;</td><td class="mdescRight">A list of camera contexts. <br /></td></tr>
-<tr class="separator:a3711c4277ea92dbda14ade8773f9fbf5"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a17fe54d04f8ef6d0b4a9a4d3308d29f7"><td class="memItemLeft" align="right" valign="top"><a id="a17fe54d04f8ef6d0b4a9a4d3308d29f7"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#a17fe54d04f8ef6d0b4a9a4d3308d29f7">channels_created</a> = false</td></tr>
-<tr class="memdesc:a17fe54d04f8ef6d0b4a9a4d3308d29f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the DDS channels have been created. <br /></td></tr>
-<tr class="separator:a17fe54d04f8ef6d0b4a9a4d3308d29f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaa02241676f401a278ece71e4cd2174a"><td class="memItemLeft" align="right" valign="top"><a id="aaa02241676f401a278ece71e4cd2174a"></a>
+std::vector&lt; std::shared_ptr&lt; <a class="el" href="structmodule_1_1input_1_1Camera_1_1CameraContext.html">CameraContext</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#aaa02241676f401a278ece71e4cd2174a">cameras</a> {}</td></tr>
+<tr class="memdesc:aaa02241676f401a278ece71e4cd2174a"><td class="mdescLeft">&#160;</td><td class="mdescRight">A list of camera contexts, shared with the reactions that subscribe to each camera's topics. <br /></td></tr>
+<tr class="separator:aaa02241676f401a278ece71e4cd2174a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aba8e3414b8fa22cdad8cc0e47e5b1801"><td class="memItemLeft" align="right" valign="top"><a id="aba8e3414b8fa22cdad8cc0e47e5b1801"></a>
-std::atomic&lt; std::chrono::milliseconds &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#aba8e3414b8fa22cdad8cc0e47e5b1801">hcw_buffer_duration</a> {std::chrono::milliseconds(500)}</td></tr>
+std::atomic&lt; std::chrono::milliseconds &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#aba8e3414b8fa22cdad8cc0e47e5b1801">hcw_buffer_duration</a> {std::chrono::milliseconds(0)}</td></tr>
 <tr class="memdesc:aba8e3414b8fa22cdad8cc0e47e5b1801"><td class="mdescLeft">&#160;</td><td class="mdescRight">How stale a Hcw may be before it is dropped from the buffer. <br /></td></tr>
 <tr class="separator:aba8e3414b8fa22cdad8cc0e47e5b1801"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a53dbf2b1ed1437827766c37499f39311"><td class="memItemLeft" align="right" valign="top"><a id="a53dbf2b1ed1437827766c37499f39311"></a>
-std::deque&lt; std::pair&lt; NUClear::clock::time_point, Eigen::Isometry3d &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#a53dbf2b1ed1437827766c37499f39311">Hcws</a></td></tr>
+std::deque&lt; std::pair&lt; NUClear::clock::time_point, Eigen::Isometry3d &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#a53dbf2b1ed1437827766c37499f39311">Hcws</a> {}</td></tr>
 <tr class="memdesc:a53dbf2b1ed1437827766c37499f39311"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recent world to camera transforms. <br /></td></tr>
 <tr class="separator:a53dbf2b1ed1437827766c37499f39311"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a73d0088d3c924298effeab43163cbb01"><td class="memItemLeft" align="right" valign="top"><a id="a73d0088d3c924298effeab43163cbb01"></a>
-std::atomic&lt; std::chrono::milliseconds &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#a73d0088d3c924298effeab43163cbb01">max_clock_skew</a> {std::chrono::milliseconds(1000)}</td></tr>
+std::atomic&lt; std::chrono::milliseconds &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#a73d0088d3c924298effeab43163cbb01">max_clock_skew</a> {std::chrono::milliseconds(0)}</td></tr>
 <tr class="memdesc:a73d0088d3c924298effeab43163cbb01"><td class="mdescLeft">&#160;</td><td class="mdescRight">How far a capture timestamp may be from our own clock before we distrust it. <br /></td></tr>
 <tr class="separator:a73d0088d3c924298effeab43163cbb01"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a38dbe990d0cb8bb0bcbbbafefe8780bf"><td class="memItemLeft" align="right" valign="top"><a id="a38dbe990d0cb8bb0bcbbbafefe8780bf"></a>
-std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#a38dbe990d0cb8bb0bcbbbafefe8780bf">sensors_mutex</a></td></tr>
+std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1Camera.html#a38dbe990d0cb8bb0bcbbbafefe8780bf">sensors_mutex</a> {}</td></tr>
 <tr class="memdesc:a38dbe990d0cb8bb0bcbbbafefe8780bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">A mutex for sensor info. <br /></td></tr>
 <tr class="separator:a38dbe990d0cb8bb0bcbbbafefe8780bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Member Function Documentation</h2>
-<a id="acfa19d37e75277a095dbcc275e5a6ed7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acfa19d37e75277a095dbcc275e5a6ed7">&#9670;&nbsp;</a></span>camera_info_handler()</h2>
+<a id="a14b2ef531df37954c38c274550074558"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a14b2ef531df37954c38c274550074558">&#9670;&nbsp;</a></span>camera_info_handler()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -260,7 +257,7 @@ std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void module::input::Camera::camera_info_handler </td>
+          <td class="memname">bool module::input::Camera::camera_info_handler </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="structmodule_1_1input_1_1Camera_1_1CameraContext.html">CameraContext</a> &amp;&#160;</td>
           <td class="paramname"><em>ctx</em>, </td>
@@ -268,8 +265,8 @@ std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const void *&#160;</td>
-          <td class="paramname"><em>msg</em>&#160;</td>
+          <td class="paramtype">const sensor_msgs::msg::CameraInfo &amp;&#160;</td>
+          <td class="paramname"><em>info</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -284,14 +281,15 @@ std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href
 </table>
 </div><div class="memdoc">
 
-<p>Handle a sensor_msgs/CameraInfo sample. </p>
+<p>Handle a sensor_msgs/CameraInfo sample, setting the camera's lens if it is not yet set. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">ctx</td><td>The context of the camera the sample came from, its lens is updated </td></tr>
-    <tr><td class="paramname">msg</td><td>Pointer to the received sensor_msgs::msg::CameraInfo </td></tr>
+    <tr><td class="paramname">ctx</td><td>The context of the camera the sample came from, its lens is set </td></tr>
+    <tr><td class="paramname">info</td><td>The received camera information </td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section return"><dt>Returns</dt><dd>Whether the camera's lens has been set, so no more CameraInfo is needed </dd></dl>
 
 </div>
 </div>
@@ -341,8 +339,8 @@ std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href
 
 </div>
 </div>
-<a id="a8e1ecc756c39de71329a79464c34e184"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8e1ecc756c39de71329a79464c34e184">&#9670;&nbsp;</a></span>image_handler()</h2>
+<a id="a3dd457d504453ec2113cc6d3377c1847"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3dd457d504453ec2113cc6d3377c1847">&#9670;&nbsp;</a></span>image_handler()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -359,8 +357,8 @@ std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const void *&#160;</td>
-          <td class="paramname"><em>msg</em>&#160;</td>
+          <td class="paramtype">const sensor_msgs::msg::Image &amp;&#160;</td>
+          <td class="paramname"><em>image</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -379,7 +377,7 @@ std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctx</td><td>The context of the camera the sample came from </td></tr>
-    <tr><td class="paramname">msg</td><td>Pointer to the received sensor_msgs::msg::Image </td></tr>
+    <tr><td class="paramname">image</td><td>The received image </td></tr>
   </table>
   </dd>
 </dl>
@@ -431,7 +429,7 @@ std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><a class="el" href="classmodule_1_1input_1_1Camera.html">Camera</a></li>
-    <li class="footer">Generated on Fri Dec 25 2026 00:14:31 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Sat Dec 26 2026 23:51:12 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>
