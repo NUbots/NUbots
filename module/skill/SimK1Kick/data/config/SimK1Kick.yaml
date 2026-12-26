@@ -9,9 +9,9 @@ log_level: INFO
 # kick.onnx is the v7 run at 2504M steps (2026-07-28, warm-started from bhuman v6).
 model_path: "kick.onnx"
 
-# Inference device: cpu, or gpu (ONNX Runtime TensorRT EP, fp16). The policy is a small MLP
-# whose actions drive the servos directly, so cpu (fp32, same numerics as training) is the
-# default; gpu falls back to cpu on its own when no CUDA device is usable.
+# Inference device: cpu, gpu (ONNX Runtime TensorRT EP, fp16), or auto (the GPU when TensorRT works on it, otherwise
+# the CPU). The policy is a small MLP whose actions drive the servos directly,
+# so cpu (fp32, same numerics as training) is the default.
 device: cpu
 
 # How long to run the policy once a Kick task starts, before reporting Done (s).
