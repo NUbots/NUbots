@@ -15,8 +15,8 @@ nuclear_role(
   network::PlotJuggler
   output::Overview
   output::ImageCompressor
-  # Sensors — NUSimCamera (sim seqlock reader) instead of Camera (NUbridge/on-robot). Sensors is shared: NUSim's pose
-  # writer still uses the v1 layout it reads.
+  # Sensors — NUSimCamera (sim seqlock reader) instead of Camera (on-robot DDS). Sensors is shared, since NUSim
+  # publishes the same DDS topics as the robot.
   input::NUSimCamera
   input::NUSimGroundTruth # NUSim's "Perception: Ground truth" switch: Field + Ball straight from the simulator
   input::Sensors
