@@ -5,9 +5,7 @@ robot side at 50 Hz and streams the resulting joint position targets to
 `platform::Booster::HardwareIO` as `message::booster::BoosterLowCmd`, which forwards
 them to the Booster SDK `rt/joint_ctrl` topic (honoured in CUSTOM mode).
 
-It is the walk used by the `nusim/*` roles: NUSim ignores the firmware `Move()` RPC that
-`skill::Walk` drives, so in sim locomotion inference lives in the NUbots stack and the
-simulator only tracks servo joint commands. The robot roles use `skill::Walk`.
+It is the walk used by the `nusim/*` roles.
 
 ## Consumes
 
