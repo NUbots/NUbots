@@ -44,7 +44,6 @@
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/support/time.hpp"
 #include "utility/vision/fourcc.hpp"
-#include "utility/vision/nv12.hpp"
 
 namespace bip = boost::interprocess;
 
@@ -57,9 +56,6 @@ namespace module::input {
     using utility::nusight::graph;
     using utility::support::from_seconds;
     using utility::support::to_seconds;
-    using utility::vision::fourcc;
-    using utility::vision::nv12_size;
-    using utility::vision::nv12_to_rgb;
     using utility::vision::ros_encoding_to_fourcc;
 
     void NUSimCamera::stop_cameras() {
@@ -194,23 +190,6 @@ namespace module::input {
             std::atomic_thread_fence(std::memory_order_acquire);
             if (header->seqlock.load(std::memory_order_acquire) != s1) {
                 continue;
-            }
-
-            // Consistent frame: safe to convert the copied buffer if needed.
-            if (msg->format == fourcc("NV12")) {
-                const uint32_t width  = msg->dimensions.x();
-                const uint32_t height = msg->dimensions.y();
-                if (msg->data.size() < nv12_size(width, height)) {
-                    log<WARN>(fmt::format("NUSimCamera: {} NV12 data_size {} is too small for {}x{}",
-                                          ctx.segment_name,
-                                          data_size,
-                                          width,
-                                          height));
-                    last_sequence = s1;
-                    continue;
-                }
-                msg->data   = nv12_to_rgb(msg->data, width, height);
-                msg->format = fourcc("RGB3");
             }
 
             // Each published frame advances seqlock by 2 (odd then even).
