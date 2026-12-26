@@ -62,6 +62,7 @@ namespace module::input {
     using message::input::Sensors;
     using utility::nusight::graph;
     using utility::vision::fourcc;
+    using utility::vision::ros_encoding_to_fourcc;
 
     // Keep the v2 header and pixel offset identical to NUSim's SharedImageWriter.
     // New writers append the capture time after the pixels under the same seqlock.
@@ -84,20 +85,6 @@ namespace module::input {
     };
 
     static constexpr std::size_t MAX_IMAGE_BYTES = 2 * 1024 * 1024;
-
-    static uint32_t ros_encoding_to_fourcc(const std::string& enc) {
-        // clang-format off
-        if (enc == "rgb8")         return fourcc("RGB8");
-        if (enc == "bgr8")         return fourcc("BGR8");
-        if (enc == "mono8")        return fourcc("GREY");
-        if (enc == "bayer_bggr8")  return fourcc("BGGR");
-        if (enc == "bayer_grbg8")  return fourcc("GRBG");
-        if (enc == "bayer_rggb8")  return fourcc("RGGB");
-        if (enc == "bayer_gbrg8")  return fourcc("GBRG");
-        if (enc == "nv12")         return fourcc("NV12");
-        // clang-format on
-        return 0;
-    }
 
     void NUSimCamera::stop_cameras() {
         std::unique_lock<std::mutex> lock(cameras_mutex);
