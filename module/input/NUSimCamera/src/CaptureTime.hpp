@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2026 NUbots
+ * Copyright (c) 2020 NUbots
  *
  * This file is part of the NUbots codebase.
  * See https://github.com/NUbots/NUbots for further info.
@@ -38,18 +38,18 @@ namespace module::input::nusim {
     /// @brief Read the optional Unix nanosecond timestamp following the v2 image pixels.
     inline NUClear::clock::time_point capture_time(std::span<const uint8_t> trailer,
                                                    NUClear::clock::time_point received) {
-        int64_t ns = 0;
-        if (trailer.size() != sizeof(ns)) {
+        int64_t stamp_ns = 0;
+        if (trailer.size() != sizeof(stamp_ns)) {
             return received;
         }
         // The pixel count need not be a multiple of eight.
-        std::memcpy(&ns, trailer.data(), sizeof(ns));
-        if (ns <= 0) {
+        std::memcpy(&stamp_ns, trailer.data(), sizeof(stamp_ns));
+        if (stamp_ns <= 0) {
             return received;
         }
 
         const NUClear::clock::time_point captured{
-            std::chrono::duration_cast<NUClear::clock::duration>(std::chrono::nanoseconds(ns))};
+            std::chrono::duration_cast<NUClear::clock::duration>(std::chrono::nanoseconds(stamp_ns))};
         // Match the on-robot camera's clock skew tolerance.
         return std::chrono::abs(captured - received) <= std::chrono::seconds(1) ? captured : received;
     }

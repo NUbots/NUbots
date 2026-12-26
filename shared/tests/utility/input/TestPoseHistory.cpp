@@ -34,57 +34,57 @@ using utility::input::PoseHistory;
 using namespace std::chrono_literals;
 
 namespace {
-    /// A pose whose x translation identifies it
-    Eigen::Isometry3d pose(const double x) {
-        Eigen::Isometry3d H = Eigen::Isometry3d::Identity();
-        H.translation().x() = x;
-        return H;
+    /// A world to unknown frame pose whose x translation identifies it
+    Eigen::Isometry3d pose(const double label) {
+        Eigen::Isometry3d Hxw = Eigen::Isometry3d::Identity();
+        Hxw.translation().x() = label;
+        return Hxw;
     }
 
-    double x_of(const std::optional<Eigen::Isometry3d>& H) {
-        return H->translation().x();
+    double x_of(const std::optional<Eigen::Isometry3d>& Hxw) {
+        return Hxw->translation().x();
     }
 }  // namespace
 
 SCENARIO("PoseHistory finds the pose nearest in time", "[utility][input][PoseHistory]") {
-    const NUClear::clock::time_point t0{};
+    const NUClear::clock::time_point start{};
     PoseHistory history;
     history.set_duration(1s);
 
     WHEN("the history is empty") {
         THEN("there is no pose") {
-            REQUIRE_FALSE(history.nearest(t0).has_value());
+            REQUIRE_FALSE(history.nearest(start).has_value());
         }
     }
 
     WHEN("poses are added at 0, 100 and 200 ms") {
-        history.add(t0, pose(0));
-        history.add(t0 + 100ms, pose(1));
-        history.add(t0 + 200ms, pose(2));
+        history.add(start, pose(0));
+        history.add(start + 100ms, pose(1));
+        history.add(start + 200ms, pose(2));
 
         THEN("a time before the first sample gives the first pose") {
-            REQUIRE(x_of(history.nearest(t0 - 50ms)) == 0);
+            REQUIRE(x_of(history.nearest(start - 50ms)) == 0);
         }
         THEN("a time after the last sample gives the last pose") {
-            REQUIRE(x_of(history.nearest(t0 + 500ms)) == 2);
+            REQUIRE(x_of(history.nearest(start + 500ms)) == 2);
         }
         THEN("an exact time gives that pose") {
-            REQUIRE(x_of(history.nearest(t0 + 100ms)) == 1);
+            REQUIRE(x_of(history.nearest(start + 100ms)) == 1);
         }
         THEN("a time between two samples gives the closer one") {
-            REQUIRE(x_of(history.nearest(t0 + 40ms)) == 0);
-            REQUIRE(x_of(history.nearest(t0 + 60ms)) == 1);
-            REQUIRE(x_of(history.nearest(t0 + 160ms)) == 2);
+            REQUIRE(x_of(history.nearest(start + 40ms)) == 0);
+            REQUIRE(x_of(history.nearest(start + 60ms)) == 1);
+            REQUIRE(x_of(history.nearest(start + 160ms)) == 2);
         }
     }
 
     WHEN("a sample is older than the duration when a new one is added") {
-        history.add(t0, pose(0));
-        history.add(t0 + 500ms, pose(1));
-        history.add(t0 + 1500ms, pose(2));
+        history.add(start, pose(0));
+        history.add(start + 500ms, pose(1));
+        history.add(start + 1500ms, pose(2));
 
         THEN("it is dropped and the oldest remaining sample is used for early times") {
-            REQUIRE(x_of(history.nearest(t0)) == 1);
+            REQUIRE(x_of(history.nearest(start)) == 1);
         }
     }
 }

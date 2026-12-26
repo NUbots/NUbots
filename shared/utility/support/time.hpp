@@ -34,20 +34,20 @@
 namespace utility::support {
 
     /// @brief Converts a duration in seconds, such as a value from a configuration file, to a clock duration
-    /// @param s The duration in seconds
+    /// @param seconds The duration in seconds
     /// @return The same duration as a clock duration
-    inline NUClear::clock::duration from_seconds(const double s) {
-        return std::chrono::duration_cast<NUClear::clock::duration>(std::chrono::duration<double>(s));
+    inline NUClear::clock::duration from_seconds(const double seconds) {
+        return std::chrono::duration_cast<NUClear::clock::duration>(std::chrono::duration<double>(seconds));
     }
 
     /// @brief Converts a duration to seconds, such as for a log message
     /// @tparam Rep The representation of the duration's ticks
     /// @tparam Period The length of one of the duration's ticks
-    /// @param d The duration
+    /// @param duration The duration
     /// @return The same duration in seconds
     template <typename Rep, typename Period>
-    double to_seconds(const std::chrono::duration<Rep, Period>& d) {
-        return std::chrono::duration<double>(d).count();
+    double to_seconds(const std::chrono::duration<Rep, Period>& duration) {
+        return std::chrono::duration<double>(duration).count();
     }
 
 }  // namespace utility::support

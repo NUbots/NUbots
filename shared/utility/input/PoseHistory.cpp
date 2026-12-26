@@ -54,19 +54,21 @@ namespace utility::input {
         }
 
         // Find the first sample that is not less than the requested timestamp
-        auto it = std::lower_bound(samples.begin(), samples.end(), timestamp, [](const auto& a, const auto& t) {
-            return a.first < t;
-        });
+        auto after =
+            std::lower_bound(samples.begin(), samples.end(), timestamp, [](const auto& sample, const auto& time) {
+                return sample.first < time;
+            });
         // If the requested timestamp is after the last sample, return the last sample
-        if (it == samples.end()) {
-            return std::prev(it)->second;
+        if (after == samples.end()) {
+            return std::prev(after)->second;
         }
         // If the requested timestamp is before the first sample, return the first sample
-        if (it == samples.begin()) {
-            return it->second;
+        if (after == samples.begin()) {
+            return after->second;
         }
         // Pick whichever of the two straddling samples is closer in time
-        return (it->first - timestamp) < (timestamp - std::prev(it)->first) ? it->second : std::prev(it)->second;
+        const auto before = std::prev(after);
+        return (after->first - timestamp) < (timestamp - before->first) ? after->second : before->second;
     }
 
 }  // namespace utility::input
