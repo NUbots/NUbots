@@ -32,6 +32,8 @@
 #include <chrono>
 #include <cstring>
 #include <fmt/format.h>
+#include <optional>
+#include <string>
 #include <thread>
 
 #include "CaptureTime.hpp"
@@ -58,8 +60,53 @@ namespace module::input {
     using utility::support::to_seconds;
     using utility::vision::ros_encoding_to_fourcc;
 
+    namespace {
+
+        /// @brief Why a frame can't be read, and whether reopening the segment might fix it
+        struct FrameProblem {
+            /// @brief What is wrong, phrased to follow "Segment '<name>'"
+            std::string description;
+            /// @brief True if the segment should be reopened, false if only this frame should be skipped
+            bool reconnect = false;
+        };
+
+        /// @brief Size limits a frame's data_size must fit within
+        struct FrameLimits {
+            /// @brief The bytes available after the header in the mapped segment
+            std::size_t pixel_capacity = 0;
+            /// @brief The largest image the reader will copy
+            std::size_t max_image_bytes = 0;
+        };
+
+        /// @brief Checks a frame's header fields before its pixels are copied
+        /// @param format The fourcc from the header's encoding, 0 if the encoding is unknown
+        /// @param encoding The header's encoding string
+        /// @param data_size The number of pixel bytes the header claims
+        /// @param limits The size limits data_size must fit within
+        /// @return The problem with the frame, or nothing if it can be read
+        std::optional<FrameProblem> check_frame(const uint32_t format,
+                                                const std::string& encoding,
+                                                const uint32_t data_size,
+                                                const FrameLimits& limits) {
+            if (format == 0) {
+                return FrameProblem{fmt::format("has unknown encoding '{}'", encoding)};
+            }
+            if (limits.pixel_capacity < data_size) {
+                return FrameProblem{fmt::format("is too small for its data_size {}", data_size), true};
+            }
+            if (data_size > limits.max_image_bytes) {
+                return FrameProblem{
+                    fmt::format("data_size {} exceeds max_image_bytes {}", data_size, limits.max_image_bytes)};
+            }
+            return std::nullopt;
+        }
+
+    }  // namespace
+
     void NUSimCamera::stop_cameras() {
-        log<INFO>("Stopping camera threads");
+        if (!cameras.empty()) {
+            log<INFO>("Stopping camera threads");
+        }
 
         // Tell every camera thread to stop before waiting for any of them.
         // Each thread checks `running` in its loop and returns once it sees false. It notices within one
@@ -99,22 +146,29 @@ namespace module::input {
         bip::shared_memory_object shm(bip::open_only, ctx.segment_name.c_str(), bip::read_only);
         bip::mapped_region region(shm, bip::read_only);
 
-        const auto* header = reinterpret_cast<const SharedImageHeader*>(region.get_address());
-        const auto* pixels = reinterpret_cast<const uint8_t*>(header + 1);
+        if (region.get_size() < sizeof(SharedImageHeader)) {
+            log<WARN>(fmt::format("Segment '{}' is smaller than its header — retrying in {} s",
+                                  ctx.segment_name,
+                                  to_seconds(ctx.cfg.reconnect_delay)));
+            std::this_thread::sleep_for(ctx.cfg.reconnect_delay);
+            return;
+        }
 
-        log<INFO>(fmt::format("NUSimCamera: successfully mapped segment '{}' for camera '{}'",
-                              ctx.segment_name,
-                              ctx.camera_name));
+        const auto* header               = reinterpret_cast<const SharedImageHeader*>(region.get_address());
+        const auto* pixels               = reinterpret_cast<const uint8_t*>(header + 1);
+        const std::size_t pixel_capacity = region.get_size() - sizeof(SharedImageHeader);
+
+        log<INFO>(fmt::format("Mapped segment '{}' for camera '{}'", ctx.segment_name, ctx.camera_name));
 
         if (header->magic != SharedImageHeader::MAGIC || header->version != SharedImageHeader::VERSION) {
-            log<WARN>(fmt::format(
-                "NUSimCamera: segment '{}' layout mismatch (magic {:#x}, version {}) — expected version {}; "
-                "this reader is for NUSim only. Retrying in {} s.",
-                ctx.segment_name,
-                header->magic,
-                header->version,
-                SharedImageHeader::VERSION,
-                to_seconds(ctx.cfg.reconnect_delay)));
+            log<WARN>(
+                fmt::format("Segment '{}' layout mismatch (magic {:#x}, version {}) — expected version {}; "
+                            "NUSimCamera only reads NUSim segments. Retrying in {} s.",
+                            ctx.segment_name,
+                            header->magic,
+                            header->version,
+                            SharedImageHeader::VERSION,
+                            to_seconds(ctx.cfg.reconnect_delay)));
             std::this_thread::sleep_for(ctx.cfg.reconnect_delay);
             return;
         }
@@ -147,7 +201,14 @@ namespace module::input {
                 continue;
             }
 
+            // True if the writer has started another frame since `sequence`, so anything read since is unreliable
+            const auto torn = [&] {
+                std::atomic_thread_fence(std::memory_order_acquire);
+                return header->seqlock.load(std::memory_order_acquire) != sequence;
+            };
+
             // Snapshot the header fields straight into the message; it is discarded if the read is torn.
+            // A failed check below is only acted on if the read wasn't torn, since a torn header can hold anything.
             const uint32_t data_size = header->data_size;
             const std::string encoding(header->encoding, strnlen(header->encoding, sizeof(header->encoding)));
 
@@ -163,38 +224,35 @@ namespace module::input {
             msg->lens.centre       = {header->centre_x, header->centre_y};
             msg->lens.k            = {header->k1, header->k2};
 
-            if (msg->format == 0) {
-                log<WARN>(fmt::format("NUSimCamera: {} unknown encoding '{}'", ctx.segment_name, encoding));
-                last_sequence = sequence;
-                continue;
-            }
-            if (region.get_size() < sizeof(SharedImageHeader) + data_size) {
-                log<WARN>("NUSimCamera: truncated image segment", ctx.segment_name);
-                return;
-            }
-            if (data_size > ctx.cfg.max_image_bytes) {
-                log<WARN>(fmt::format("NUSimCamera: {} data_size {} exceeds max_image_bytes {}",
-                                      ctx.segment_name,
-                                      data_size,
-                                      ctx.cfg.max_image_bytes));
-                last_sequence = sequence;
+            if (const auto problem =
+                    check_frame(msg->format,
+                                encoding,
+                                data_size,
+                                {.pixel_capacity = pixel_capacity, .max_image_bytes = ctx.cfg.max_image_bytes})) {
+                if (torn()) {
+                    continue;
+                }
+                log<WARN>(fmt::format("Segment '{}' {}", ctx.segment_name, problem->description));
+                if (problem->reconnect) {
+                    return;
+                }
+                last_sequence = sequence;  // Skip this frame and wait for the next one
                 continue;
             }
 
             // Copy the raw pixels, then verify the writer didn't overwrite the frame mid-copy. If it did,
             // drop this read and retry (don't emit a torn frame, don't advance last_sequence).
             msg->data.assign(pixels, pixels + data_size);
-            msg->timestamp =
-                nusim::capture_time({pixels + data_size, region.get_size() - sizeof(SharedImageHeader) - data_size},
-                                    NUClear::clock::now());
-            std::atomic_thread_fence(std::memory_order_acquire);
-            if (header->seqlock.load(std::memory_order_acquire) != sequence) {
+            msg->timestamp = nusim::capture_time({pixels + data_size, pixel_capacity - data_size},
+                                                 NUClear::clock::now(),
+                                                 ctx.cfg.max_clock_skew);
+            if (torn()) {
                 continue;
             }
 
             // Each published frame advances seqlock by 2 (odd then even).
             if (last_sequence != 0 && sequence != last_sequence + 2) {
-                log<DEBUG>(fmt::format("NUSimCamera: {} dropped {} frame(s)",
+                log<DEBUG>(fmt::format("Camera '{}' dropped {} frame(s)",
                                        ctx.camera_name,
                                        (sequence - last_sequence) / 2 - 1));
             }
@@ -227,6 +285,7 @@ namespace module::input {
             reader_cfg.stall_timeout   = from_seconds(cfg["stall_timeout"].as<double>());
             reader_cfg.poll_interval   = from_seconds(cfg["poll_interval"].as<double>());
             reader_cfg.max_image_bytes = cfg["max_image_bytes"].as<std::size_t>();
+            reader_cfg.max_clock_skew  = from_seconds(cfg["max_clock_skew"].as<double>());
 
             for (const auto& entry : cfg["cameras"]) {
                 auto ctx          = std::make_unique<CameraContext>();
