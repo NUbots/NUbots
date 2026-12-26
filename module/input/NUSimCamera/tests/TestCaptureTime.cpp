@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2026 NUbots
+ * Copyright (c) 2015 NUbots
  *
  * This file is part of the NUbots codebase.
  * See https://github.com/NUbots/NUbots for further info.
@@ -41,8 +41,8 @@ TEST_CASE("NUSim image time comes from the scene snapshot when available", "[NUS
     CHECK(capture_time({}, received) == received);
     CHECK(capture_time(trailer, received) == received);
 
-    const int64_t ns = 41'900'000'000;
-    std::memcpy(trailer.data(), &ns, sizeof(ns));
+    const int64_t stamp_ns = 41'900'000'000;
+    std::memcpy(trailer.data(), &stamp_ns, sizeof(stamp_ns));
     CHECK(capture_time(trailer, received) == received - 100ms);
     CHECK(capture_time(trailer, received + 2s) == received + 2s);
 }

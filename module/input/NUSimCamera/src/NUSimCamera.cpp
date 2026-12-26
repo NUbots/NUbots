@@ -126,11 +126,11 @@ namespace module::input {
         // header and pixels without any lock, then re-check `seqlock` to reject a read torn by the writer.
         // Polling keeps shutdown and the stall watchdog responsive without a condition variable.
         while (ctx.running) {
-            const uint64_t s1 = header->seqlock.load(std::memory_order_acquire);
+            const uint64_t sequence = header->seqlock.load(std::memory_order_acquire);
 
             // Nothing new since the last frame. A long gap usually means NUSim restarted: it deletes the old
             // segment and creates a new one, so this mapping will never see another frame and must be reopened.
-            if (s1 == last_sequence) {
+            if (sequence == last_sequence) {
                 if (std::chrono::steady_clock::now() - last_frame_time > ctx.cfg.stall_timeout) {
                     log<WARN>(fmt::format("NUSimCamera: no new frame from '{}' for {} s — reconnecting",
                                           ctx.segment_name,
@@ -142,7 +142,7 @@ namespace module::input {
             }
 
             // Odd: the writer is part way through a frame
-            if ((s1 & 1ULL) != 0) {
+            if ((sequence & 1ULL) != 0) {
                 std::this_thread::sleep_for(ctx.cfg.poll_interval);
                 continue;
             }
@@ -165,7 +165,7 @@ namespace module::input {
 
             if (msg->format == 0) {
                 log<WARN>(fmt::format("NUSimCamera: {} unknown encoding '{}'", ctx.segment_name, encoding));
-                last_sequence = s1;
+                last_sequence = sequence;
                 continue;
             }
             if (region.get_size() < sizeof(SharedImageHeader) + data_size) {
@@ -177,7 +177,7 @@ namespace module::input {
                                       ctx.segment_name,
                                       data_size,
                                       ctx.cfg.max_image_bytes));
-                last_sequence = s1;
+                last_sequence = sequence;
                 continue;
             }
 
@@ -188,16 +188,17 @@ namespace module::input {
                 nusim::capture_time({pixels + data_size, region.get_size() - sizeof(SharedImageHeader) - data_size},
                                     NUClear::clock::now());
             std::atomic_thread_fence(std::memory_order_acquire);
-            if (header->seqlock.load(std::memory_order_acquire) != s1) {
+            if (header->seqlock.load(std::memory_order_acquire) != sequence) {
                 continue;
             }
 
             // Each published frame advances seqlock by 2 (odd then even).
-            if (last_sequence != 0 && s1 != last_sequence + 2) {
-                log<DEBUG>(
-                    fmt::format("NUSimCamera: {} dropped {} frame(s)", ctx.camera_name, (s1 - last_sequence) / 2 - 1));
+            if (last_sequence != 0 && sequence != last_sequence + 2) {
+                log<DEBUG>(fmt::format("NUSimCamera: {} dropped {} frame(s)",
+                                       ctx.camera_name,
+                                       (sequence - last_sequence) / 2 - 1));
             }
-            last_sequence   = s1;
+            last_sequence   = sequence;
             last_frame_time = std::chrono::steady_clock::now();
 
             msg->Hcw = pose_history.nearest(msg->timestamp).value_or(Eigen::Isometry3d::Identity());

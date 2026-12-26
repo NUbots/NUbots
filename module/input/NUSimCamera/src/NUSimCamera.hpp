@@ -96,7 +96,7 @@ namespace module::input {
             /// @brief Image height in pixels
             uint32_t height = 0;
             /// @brief ROS image encoding, null-terminated unless it fills the array
-            char encoding[32]{};
+            char encoding[32]{};  // NOLINT(*-avoid-c-arrays): mirrors NUSim's writer struct byte for byte
             /// @brief Focal length in pixels divided by image width
             float focal_length = 0.0f;
             /// @brief Angular diameter the lens covers, in radians
