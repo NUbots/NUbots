@@ -119,6 +119,12 @@ namespace module::input {
         /// @param ctx The camera to read, owned by cameras for the life of the thread
         void camera_thread(CameraContext& ctx);
 
+        /// @brief Maps a camera's segment and emits its frames until it needs reopening or ctx.running is cleared.
+        /// Returns when the segment has the wrong layout, is truncated or stops producing frames.
+        /// @param ctx The camera to read
+        /// @throws boost::interprocess::interprocess_exception if the segment can't be opened or mapped
+        void read_segment(CameraContext& ctx);
+
         /// @brief Stops every camera thread and waits for them to finish.
         /// Must be called from a reaction in the Sync<NUSimCamera> group.
         void stop_cameras();
