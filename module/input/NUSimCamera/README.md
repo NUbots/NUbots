@@ -11,7 +11,7 @@ The optional eight bytes after the pixels encode the scene capture time as a sig
 and the nearest buffered camera pose. It falls back to receive time for older writers,
 invalid timestamps or clock skew over `max_clock_skew`.
 
-Use this module in `roles/nusim/*`; use `input::Camera` in the on-robot roles.
+Use this module in `roles/nusim/*` only.
 
 ## Usage
 
