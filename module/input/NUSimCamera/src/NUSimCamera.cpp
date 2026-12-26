@@ -130,7 +130,7 @@ namespace module::input {
             }
             catch (const bip::interprocess_exception& ex) {
                 if (ctx.running) {
-                    log<WARN>(fmt::format("NUSimCamera: segment '{}' unavailable: {} — retrying in {} s",
+                    log<WARN>(fmt::format("Segment '{}' unavailable: {} — retrying in {} s",
                                           ctx.segment_name,
                                           ex.what(),
                                           to_seconds(ctx.cfg.reconnect_delay)));
@@ -186,7 +186,7 @@ namespace module::input {
             // segment and creates a new one, so this mapping will never see another frame and must be reopened.
             if (sequence == last_sequence) {
                 if (std::chrono::steady_clock::now() - last_frame_time > ctx.cfg.stall_timeout) {
-                    log<WARN>(fmt::format("NUSimCamera: no new frame from '{}' for {} s — reconnecting",
+                    log<WARN>(fmt::format("No new frame from '{}' for {} s — reconnecting",
                                           ctx.segment_name,
                                           to_seconds(ctx.cfg.stall_timeout)));
                     return;
