@@ -17,7 +17,8 @@ Use this module in `roles/nusim/*` only.
 
 `data/config/NUSimCamera.yaml` lists, under `cameras`:
 
-- `segment`: name of the [Boost](https://www.boost.org/) shared-memory segment NUSim writes
+- `segment`: name of the [Boost](https://www.boost.org/) shared-memory segment NUSim writes. In a match, NUSim gives
+  each robot its own in `NUSIM_CAMERA`.
 - `id`: camera ID to differentiate between images
 - `name`: name of the camera, used to differentiate between outputs
 

@@ -1,8 +1,8 @@
 log_level: INFO
 
-# Yaw from NUSim's world frame to this robot's field frame {f}. {f} has our own goal on +x. NUSim's first
-# team defends the -x goal, so its robots need half a turn and the second team's need none.
-world_to_field_yaw: 3.14159265358979
+# Whether this robot's team attacks the +x goal of NUSim's world frame, from NUSim's match launcher. Our field frame {f}
+# has our own goal on +x, so a team attacking +x needs half a turn from NUSim's world frame and the other team none.
+attacks_positive_x: ${NUSIM_ATTACKS_POSITIVE_X:-true}
 
 # A ground truth feed with no message for this long (seconds) is reported missing
 timeout: 0.5

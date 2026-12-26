@@ -18,7 +18,8 @@ Use this module in `roles/nusim/*` only.
 
 `data/config/NUSimGroundTruth.yaml` contains:
 
-- `world_to_field_yaw`: yaw from NUSim's world frame to this robot's field frame {f}, which has our own goal on +x
+- `attacks_positive_x`: whether this robot's team attacks the +x goal of NUSim's world frame, which sets the yaw to
+  this robot's field frame {f}. NUSim's match launcher sets it with `NUSIM_ATTACKS_POSITIVE_X`.
 - `timeout`: a feed with no message for this long (in seconds) is reported missing
 - `warning_period`: how often (in seconds) the missing feed warning repeats, and how long after startup a feed that has
   never arrived is first reported

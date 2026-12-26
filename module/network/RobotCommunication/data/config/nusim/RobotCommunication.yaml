@@ -1,0 +1,2 @@
+# NUSim's match launcher gives its match network's broadcast address in NUSIM_BROADCAST
+broadcast_ip: ${NUSIM_BROADCAST:-172.168.207.255}

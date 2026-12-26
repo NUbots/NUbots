@@ -1,4 +1,5 @@
-# NUSim runs the stack on the same machine as NUsight, where the robot-subnet broadcast
-# address in the base config reaches nothing. Use the NUClearNet multicast group instead
-# (the port stays the base config's 7467, NUsight's default).
+# A simulated robot isn't on the lab robot subnet, so the base config's broadcast address reaches
+# nothing. Use the NUClearNet multicast group instead (the port stays the base config's 7467,
+# NUsight's default). Docker doesn't forward multicast out of a bridge network, so a robot on one
+# (every NUSim ./b match, and ./b run on macOS) is only visible to NUsight on the same host.
 address: 239.226.152.162

@@ -1,0 +1,2 @@
+# NUSim's match launcher sets NUSIM_VISION_DEVICE to cpu when this machine's GPU can't run TensorRT
+device: ${NUSIM_VISION_DEVICE:-gpu}

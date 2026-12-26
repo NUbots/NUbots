@@ -27,6 +27,7 @@
 #include "NUSimGroundTruth.hpp"
 
 #include <chrono>
+#include <numbers>
 
 #include "extension/BoosterTopic.hpp"
 #include "extension/Configuration.hpp"
@@ -51,8 +52,9 @@ namespace module::input {
 
         // Every reaction shares one sync group, as they all read cfg or a feed's state
         on<Configuration, Sync<NUSimGroundTruth>>("NUSimGroundTruth.yaml").then([this](const Configuration& config) {
-            log_level              = config["log_level"].as<NUClear::LogLevel>();
-            cfg.world_to_field_yaw = config["world_to_field_yaw"].as<double>();
+            log_level = config["log_level"].as<NUClear::LogLevel>();
+            // Our field frame has our own goal on +x, so a team attacking NUSim's +x is half a turn from NUSim's world
+            cfg.world_to_field_yaw = config["attacks_positive_x"].as<bool>() ? std::numbers::pi : 0.0;
             cfg.timeout            = from_seconds(config["timeout"].as<double>());
             cfg.warning_period     = from_seconds(config["warning_period"].as<double>());
         });

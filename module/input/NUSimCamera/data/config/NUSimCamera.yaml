@@ -15,9 +15,10 @@ max_clock_skew: 1.0
 hcw_history: 0.5
 
 # One entry per shared memory segment written by NUSim.
-# segment: POSIX shm name (ROS2 topic path with '/' replaced by '_')
+# segment: POSIX shm name (ROS2 topic path with '/' replaced by '_'). NUSim's match launcher gives each robot its own
+#          segment in NUSIM_CAMERA.
 # id:      integer camera ID emitted in message::input::Image
 cameras:
-  - segment: _boostercamera_head_rgb
+  - segment: ${NUSIM_CAMERA:-_boostercamera_head_rgb}
     name: Left Camera
     id: 0
