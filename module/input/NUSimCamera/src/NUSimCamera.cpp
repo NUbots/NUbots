@@ -200,7 +200,7 @@ namespace module::input {
                     last_sequence   = s1;
                     last_frame_time = std::chrono::steady_clock::now();
 
-                    auto msg               = std::make_unique<Image>();
+            msg->Hcw = pose_history.nearest(msg->timestamp).value_or(Eigen::Isometry3d::Identity());
                     msg->format            = format;
                     msg->dimensions.x()    = width;
                     msg->dimensions.y()    = height;
@@ -271,10 +271,7 @@ namespace module::input {
 
             this->log_level = cfg["log_level"].as<NUClear::LogLevel>();
 
-            {
-                std::lock_guard<std::mutex> lock(sensors_mutex);
-                hcw_history = from_seconds(cfg["hcw_history"].as<double>());
-            }
+            pose_history.set_duration(from_seconds(cfg["hcw_history"].as<double>()));
 
             ReaderConfig reader_cfg;
             reader_cfg.reconnect_delay = from_seconds(cfg["reconnect_delay"].as<double>());
@@ -294,12 +291,7 @@ namespace module::input {
         });
 
         on<Trigger<Sensors>>().then("Buffer Hcw", [this](const Sensors& sensors) {
-            std::lock_guard<std::mutex> lock(sensors_mutex);
-            auto now = NUClear::clock::now();
-            Hcws.resize(std::distance(Hcws.begin(), std::remove_if(Hcws.begin(), Hcws.end(), [&](const auto& v) {
-                                          return v.first < (now - hcw_history);
-                                      })));
-            Hcws.emplace_back(sensors.timestamp, Eigen::Isometry3d(sensors.Hcw));
+            pose_history.add(sensors.timestamp, Eigen::Isometry3d(sensors.Hcw));
         });
 
         on<Shutdown, Sync<NUSimCamera>>().then([this] { stop_cameras(); });

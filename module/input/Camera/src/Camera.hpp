@@ -34,14 +34,14 @@
 #include <booster/idl/sensor_msgs/Image.h>
 #include <chrono>
 #include <cstdint>
-#include <deque>
 #include <memory>
-#include <mutex>
 #include <nuclear>
 #include <string>
 #include <vector>
 
 #include "message/input/Image.hpp"
+
+#include "utility/input/PoseHistory.hpp"
 
 namespace module::input {
 
@@ -67,18 +67,14 @@ namespace module::input {
             std::atomic<bool> warned_about_timestamp{false};
         };
 
-        /// @brief How stale a Hcw may be before it is dropped from the buffer.
-        std::atomic<std::chrono::milliseconds> hcw_buffer_duration{std::chrono::milliseconds(0)};
         /// @brief How far a capture timestamp may be from our own clock before we distrust it.
         std::atomic<std::chrono::milliseconds> max_clock_skew{std::chrono::milliseconds(0)};
 
         /// @brief A list of camera contexts, shared with the reactions that subscribe to each camera's topics
         std::vector<std::shared_ptr<CameraContext>> cameras{};
 
-        /// @brief A mutex for sensor info.
-        std::mutex sensors_mutex{};
-        /// @brief Recent world to camera transforms
-        std::deque<std::pair<NUClear::clock::time_point, Eigen::Isometry3d>> Hcws{};
+        /// @brief Recent world to camera transforms, matched against each image's capture time
+        utility::input::PoseHistory pose_history{};
 
         /// @brief Handle a sensor_msgs/Image sample, converting and emitting it as an Image.
         /// @param ctx The context of the camera the sample came from
@@ -94,10 +90,6 @@ namespace module::input {
         /// @param image The image whose header stamp is used
         /// @return The capture time, or the current time if the stamp is unset or too far from our clock
         NUClear::clock::time_point capture_time(CameraContext& ctx, const sensor_msgs::msg::Image& image);
-        /// @brief Find the buffered Hcw closest in time to the given timestamp.
-        /// @param timestamp The time to find a transform for
-        /// @return The nearest buffered Hcw, or identity if none are buffered
-        Eigen::Isometry3d nearest_Hcw(const NUClear::clock::time_point& timestamp);
 
     public:
         /// @brief Called by the powerplant to build and setup the Camera reactor.

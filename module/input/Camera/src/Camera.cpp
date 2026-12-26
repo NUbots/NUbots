@@ -61,32 +61,6 @@ namespace module::input {
     using booster::common::DdsExecutorOverflowPolicy;
     using booster::common::DdsReaderExecutorOptions;
 
-    Eigen::Isometry3d Camera::nearest_Hcw(const NUClear::clock::time_point& timestamp) {
-        std::lock_guard<std::mutex> lock(sensors_mutex);
-
-        if (Hcws.empty()) {
-            log<WARN>("No Sensors data available to compute Hcw.");
-            return Eigen::Isometry3d::Identity();
-        }
-
-        // Find the first sample that is not less than the requested timestamp
-        auto it = std::lower_bound(Hcws.begin(), Hcws.end(), timestamp, [](const auto& a, const auto& t) {
-            return a.first < t;
-        });
-        // If the requested timestamp is after the last sample, return the last sample
-        if (it == Hcws.end()) {
-            return std::prev(it)->second;
-        }
-        // If the requested timestamp is before the first sample, return the first sample
-        if (it == Hcws.begin()) {
-            return it->second;
-        }
-        // Pick whichever of the two straddling samples is closer in time
-        return std::abs((it->first - timestamp).count()) < std::abs((std::prev(it)->first - timestamp).count())
-                   ? it->second
-                   : std::prev(it)->second;
-    }
-
     bool Camera::camera_info_handler(CameraContext& ctx, const sensor_msgs::msg::CameraInfo& info) {
         // A message may still arrive after the subscription is unbound, and the lens must not change once set
         if (ctx.have_camera_info.load(std::memory_order_acquire)) {
@@ -203,7 +177,11 @@ namespace module::input {
         if (ctx.have_camera_info.load(std::memory_order_acquire)) {
             out->lens = ctx.lens;
         }
-        out->Hcw = nearest_Hcw(timestamp);
+        const auto Hcw = pose_history.nearest(timestamp);
+        if (!Hcw.has_value()) {
+            log<WARN>("No Sensors data available to compute Hcw.");
+        }
+        out->Hcw = Hcw.value_or(Eigen::Isometry3d::Identity());
 
         emit(graph("Camera Pose", out->Hcw.translation().x(), out->Hcw.translation().y(), out->Hcw.translation().z()));
         emit(out);
@@ -214,8 +192,8 @@ namespace module::input {
         on<Configuration>("Camera.yaml").then([this](const Configuration& cfg) {
             this->log_level = cfg["log_level"].as<NUClear::LogLevel>();
 
-            hcw_buffer_duration = std::chrono::milliseconds(cfg["hcw_buffer_duration"].as<int>());
-            max_clock_skew      = std::chrono::milliseconds(cfg["max_clock_skew"].as<int>());
+            pose_history.set_duration(std::chrono::milliseconds(cfg["hcw_buffer_duration"].as<int>()));
+            max_clock_skew = std::chrono::milliseconds(cfg["max_clock_skew"].as<int>());
 
             // The cameras are only subscribed to on the first load
             if (!cameras.empty()) {
@@ -259,12 +237,7 @@ namespace module::input {
         });
 
         on<Trigger<Sensors>>().then("Buffer Hcw", [this](const Sensors& sensors) {
-            std::lock_guard<std::mutex> lock(sensors_mutex);
-            const auto cutoff = NUClear::clock::now() - hcw_buffer_duration.load();
-            while (!Hcws.empty() && Hcws.front().first < cutoff) {
-                Hcws.pop_front();
-            }
-            Hcws.emplace_back(sensors.timestamp, Eigen::Isometry3d(sensors.Hcw));
+            pose_history.add(sensors.timestamp, Eigen::Isometry3d(sensors.Hcw));
         });
     }
 

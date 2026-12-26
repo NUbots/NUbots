@@ -32,11 +32,12 @@
 #include <atomic>
 #include <cstdint>
 #include <memory>
-#include <mutex>
 #include <nuclear>
 #include <string>
 #include <thread>
 #include <vector>
+
+#include "utility/input/PoseHistory.hpp"
 
 namespace module::input {
 
@@ -108,18 +109,13 @@ namespace module::input {
             float k2 = 0.0f;
         };
 
-        /// @brief Guards Hcws and hcw_history
-        std::mutex sensors_mutex;
         /// @brief Cameras whose threads are running. Only touched by reactions in the Sync<NUSimCamera> group.
         std::vector<std::unique_ptr<CameraContext>> cameras;
-        /// @brief Recent world-to-camera transforms and their timestamps, oldest first. Guarded by sensors_mutex.
-        std::vector<std::pair<NUClear::clock::time_point, Eigen::Isometry3d>> Hcws;
-        /// @brief How much camera pose history to keep for matching against image timestamps.
-        /// Guarded by sensors_mutex.
-        NUClear::clock::duration hcw_history{};
+        /// @brief Recent world to camera transforms, matched against each image's capture time
+        utility::input::PoseHistory pose_history;
 
-        /// @brief Reads frames from a camera's segment and emits them until ctx.running is cleared.
-        /// Reopens the segment when it is missing, has the wrong layout or stops producing frames.
+        /// @brief Reads a camera's segment until ctx.running is cleared, reopening it whenever read_segment returns
+        /// or the segment can't be opened.
         /// @param ctx The camera to read, owned by cameras for the life of the thread
         void camera_thread(CameraContext& ctx);
 
