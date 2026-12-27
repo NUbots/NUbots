@@ -124,9 +124,9 @@ namespace module::input {
             msg->name      = "FakeCamera";
             msg->timestamp = NUClear::clock::now();
 
-                    // Load image file into vector
-                    std::ifstream image_file(images[image_index].first, std::ios::binary);
-                    msg->data.assign(std::istreambuf_iterator<char>(image_file), std::istreambuf_iterator<char>());
+            // Load image file into vector
+            std::ifstream image_file(images[image_index].first, std::ios::binary);
+            msg->data.assign(std::istreambuf_iterator<char>(image_file), std::istreambuf_iterator<char>());
 
             // Extract file dimensions from file data
             int width   = 0;
