@@ -66,11 +66,6 @@ packer/build.pwi
 *.tdo
 *TSWLatexianTemp*
 
-# Webots container building stuff
-/docker/nugus_sim/binaries/
-/docker/nugus_sim/toolchain/
-/robocup-logs/
-
 # Tests
 /tests_output/
 
@@ -78,10 +73,7 @@ packer/build.pwi
 /home/nubots/NUbots/log/*
 log
 log/*
-nsga2-output/*
-
-# ScriptTuner autosaves
-/.scripttuner/
+log.txt
 
 # Generated documentation
 /doc/Generated/*

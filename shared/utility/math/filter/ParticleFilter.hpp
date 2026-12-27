@@ -223,7 +223,7 @@ namespace utility::math::filter {
             }
 
             // Start all weights at 1
-            std::fill(weights.begin(), weights.end(), Scalar(1));
+            std::fill(weights.begin(), weights.end(), static_cast<Scalar>(1));
         }
 
         /**
@@ -325,7 +325,7 @@ namespace utility::math::filter {
             // Resample the particles
             // For each index get the corresponding particle and perturb it with the model's process noise
             ParticleList resampled_particles(Model::size, particles.cols());
-            for (int i = 0; i < int(idx.size()); ++i) {
+            for (int i = 0; i < static_cast<int>(idx.size()); ++i) {
                 // Create a new particle by using the selected particle as the mean + value from process noise
                 resampled_particles.col(i) = particles.col(idx[i]);
             }
@@ -341,7 +341,7 @@ namespace utility::math::filter {
             }
 
             // Reset all weights to 1
-            std::fill(weights.begin(), weights.end(), Scalar(1));
+            std::fill(weights.begin(), weights.end(), static_cast<Scalar>(1));
         }
 
         /**
@@ -420,7 +420,7 @@ namespace utility::math::filter {
             for (int i = 0; i < logits.size(); ++i) {
                 sum += logits[i];
             }
-            return sum / Scalar(logits.size());
+            return sum / static_cast<Scalar>(logits.size());
         }
 
         /**

@@ -17,22 +17,31 @@ concurrency:
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
+  # Use our self-hosted runner if it's online, otherwise fall back to a GitHub-hosted runner
+  select_runner:
+    name: "Select runner"
+    uses: ./.github/workflows/select-runner.yaml
+    secrets:
+      RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+
   # Build the docker images
   build_and_push:
     name: "Build and push image"
+    needs: select_runner
 
     # The type of runner that the job will run on
-    runs-on: ubuntu-22.04
+    runs-on: ${{ needs.select_runner.outputs.runner }}
 
     # Run once for each of the platforms
     strategy:
       matrix:
-        platform: ["generic", "nuc12wshi7"]
+        platform: ["generic", "orinnx"]
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
       # Free up space on the runner
       - name: Free Disk Space
+        if: runner.environment == 'github-hosted'
         uses: jlumbroso/free-disk-space@v1.3.1
         with:
           android: true

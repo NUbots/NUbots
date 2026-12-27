@@ -43,11 +43,11 @@ using message::nuclear::tests::MessageTest;
 
 template <typename Scalar, int R, int C>
 void set(Eigen::Matrix<Scalar, R, C>& A) {
-    auto value = Scalar(1);
+    auto value = Scalar{1};
     for (int c = 0; c < C; ++c) {
         for (int r = 0; r < R; ++r) {
             A(r, c) = value;
-            value += Scalar(1);
+            value += Scalar{1};
         }
     }
 }
@@ -255,195 +255,195 @@ bool check_mat16(const T& a, const T& b) {
 // clang-format off
 template<typename T, typename U>
 void set_vec2(T* vec, const U& N) {
-    vec->set_x(N+U(0)); vec->set_y(N+U(1));
+    vec->set_x(N+U{0}); vec->set_y(N+U{1});
 }
 template<typename T, typename U>
 void set_vec3(T* vec, const U& N) {
-    vec->set_x(N+U{0}); vec->set_y(N+U(1)); vec->set_z(N+U(2));
+    vec->set_x(N+U{0}); vec->set_y(N+U{1}); vec->set_z(N+U{2});
 }
 template<typename T, typename U>
 void set_vec4(T* vec, const U& N) {
-    vec->set_x(N+U(0)); vec->set_y(N+U(1)); vec->set_z(N+U(2)); vec->set_t(N+U(3));
+    vec->set_x(N+U{0}); vec->set_y(N+U{1}); vec->set_z(N+U{2}); vec->set_t(N+U{3});
 }
 template<typename T, typename U>
 void set_quat(T* vec, const U& N) {
-    vec->set_x(N+U(0)); vec->set_y(N+U(1)); vec->set_z(N+U(2)); vec->set_w(N+U(3));
+    vec->set_x(N+U{0}); vec->set_y(N+U{1}); vec->set_z(N+U{2}); vec->set_w(N+U{3});
 }
 template<typename T, typename U>
 void set_vec5(T* vec, const U& N) {
-    vec->set_s0(N+U(0)); vec->set_s1(N+U(1)); vec->set_s2(N+U(2)); vec->set_s3(N+U(3)); vec->set_s4(N+U(4));
+    vec->set_s0(N+U{0}); vec->set_s1(N+U{1}); vec->set_s2(N+U{2}); vec->set_s3(N+U{3}); vec->set_s4(N+U{4});
 }
 template<typename T, typename U>
 void set_vec6(T* vec, const U& N) {
-    vec->set_s0(N+U(0)); vec->set_s1(N+U(1)); vec->set_s2(N+U(2)); vec->set_s3(N+U(3)); vec->set_s4(N+U(4));
-    vec->set_s5(N+U(5));
+    vec->set_s0(N+U{0}); vec->set_s1(N+U{1}); vec->set_s2(N+U{2}); vec->set_s3(N+U{3}); vec->set_s4(N+U{4});
+    vec->set_s5(N+U{5});
 }
 template<typename T, typename U>
 void set_vec7(T* vec, const U& N) {
-    vec->set_s0(N+U(0)); vec->set_s1(N+U(1)); vec->set_s2(N+U(2)); vec->set_s3(N+U(3)); vec->set_s4(N+U(4));
-    vec->set_s5(N+U(5)); vec->set_s6(N+U(6));
+    vec->set_s0(N+U{0}); vec->set_s1(N+U{1}); vec->set_s2(N+U{2}); vec->set_s3(N+U{3}); vec->set_s4(N+U{4});
+    vec->set_s5(N+U{5}); vec->set_s6(N+U{6});
 }
 template<typename T, typename U>
 void set_vec8(T* vec, const U& N) {
-    vec->set_s0(N+U(0)); vec->set_s1(N+U(1)); vec->set_s2(N+U(2)); vec->set_s3(N+U(3)); vec->set_s4(N+U(4));
-    vec->set_s5(N+U(5)); vec->set_s6(N+U(6)); vec->set_s7(N+U(7));
+    vec->set_s0(N+U{0}); vec->set_s1(N+U{1}); vec->set_s2(N+U{2}); vec->set_s3(N+U{3}); vec->set_s4(N+U{4});
+    vec->set_s5(N+U{5}); vec->set_s6(N+U{6}); vec->set_s7(N+U{7});
 }
 template<typename T, typename U>
 void set_vec9(T* vec, const U& N) {
-    vec->set_s0(N+U(0)); vec->set_s1(N+U(1)); vec->set_s2(N+U(2)); vec->set_s3(N+U(3)); vec->set_s4(N+U(4));
-    vec->set_s5(N+U(5)); vec->set_s6(N+U(6)); vec->set_s7(N+U(7)); vec->set_s8(N+U(8));
+    vec->set_s0(N+U{0}); vec->set_s1(N+U{1}); vec->set_s2(N+U{2}); vec->set_s3(N+U{3}); vec->set_s4(N+U{4});
+    vec->set_s5(N+U{5}); vec->set_s6(N+U{6}); vec->set_s7(N+U{7}); vec->set_s8(N+U{8});
 }
 template<typename T, typename U>
 void set_vec10(T* vec, const U& N) {
-    vec->set_s0(N+U(0)); vec->set_s1(N+U(1)); vec->set_s2(N+U(2)); vec->set_s3(N+U(3)); vec->set_s4(N+U(4));
-    vec->set_s5(N+U(5)); vec->set_s6(N+U(6)); vec->set_s7(N+U(7)); vec->set_s8(N+U(8)); vec->set_s9(N+U(9));
+    vec->set_s0(N+U{0}); vec->set_s1(N+U{1}); vec->set_s2(N+U{2}); vec->set_s3(N+U{3}); vec->set_s4(N+U{4});
+    vec->set_s5(N+U{5}); vec->set_s6(N+U{6}); vec->set_s7(N+U{7}); vec->set_s8(N+U{8}); vec->set_s9(N+U{9});
 }
 template<typename T, typename U>
 void set_vec11(T* vec, const U& N) {
-    vec->set_s0(N+U(0)); vec->set_s1(N+U(1)); vec->set_s2(N+U(2)); vec->set_s3(N+U(3)); vec->set_s4(N+U(4));
-    vec->set_s5(N+U(5)); vec->set_s6(N+U(6)); vec->set_s7(N+U(7)); vec->set_s8(N+U(8)); vec->set_s9(N+U(9));
-    vec->set_sa(N+U(10));
+    vec->set_s0(N+U{0}); vec->set_s1(N+U{1}); vec->set_s2(N+U{2}); vec->set_s3(N+U{3}); vec->set_s4(N+U{4});
+    vec->set_s5(N+U{5}); vec->set_s6(N+U{6}); vec->set_s7(N+U{7}); vec->set_s8(N+U{8}); vec->set_s9(N+U{9});
+    vec->set_sa(N+U{10});
 }
 template<typename T, typename U>
 void set_vec12(T* vec, const U& N) {
-    vec->set_s0(N+U(0)); vec->set_s1(N+U(1)); vec->set_s2(N+U(2)); vec->set_s3(N+U(3)); vec->set_s4(N+U(4));
-    vec->set_s5(N+U(5)); vec->set_s6(N+U(6)); vec->set_s7(N+U(7)); vec->set_s8(N+U(8)); vec->set_s9(N+U(9));
-    vec->set_sa(N+U(10)); vec->set_sb(N+U(11));
+    vec->set_s0(N+U{0}); vec->set_s1(N+U{1}); vec->set_s2(N+U{2}); vec->set_s3(N+U{3}); vec->set_s4(N+U{4});
+    vec->set_s5(N+U{5}); vec->set_s6(N+U{6}); vec->set_s7(N+U{7}); vec->set_s8(N+U{8}); vec->set_s9(N+U{9});
+    vec->set_sa(N+U{10}); vec->set_sb(N+U{11});
 }
 template<typename T, typename U>
 void set_vec13(T* vec, const U& N) {
-    vec->set_s0(N+U(0)); vec->set_s1(N+U(1)); vec->set_s2(N+U(2)); vec->set_s3(N+U(3)); vec->set_s4(N+U(4));
-    vec->set_s5(N+U(5)); vec->set_s6(N+U(6)); vec->set_s7(N+U(7)); vec->set_s8(N+U(8)); vec->set_s9(N+U(9));
-    vec->set_sa(N+U(10)); vec->set_sb(N+U(11)); vec->set_sc(N+U(12));
+    vec->set_s0(N+U{0}); vec->set_s1(N+U{1}); vec->set_s2(N+U{2}); vec->set_s3(N+U{3}); vec->set_s4(N+U{4});
+    vec->set_s5(N+U{5}); vec->set_s6(N+U{6}); vec->set_s7(N+U{7}); vec->set_s8(N+U{8}); vec->set_s9(N+U{9});
+    vec->set_sa(N+U{10}); vec->set_sb(N+U{11}); vec->set_sc(N+U{12});
 }
 template<typename T, typename U>
 void set_vec14(T* vec, const U& N) {
-    vec->set_s0(N+U(0)); vec->set_s1(N+U(1)); vec->set_s2(N+U(2)); vec->set_s3(N+U(3)); vec->set_s4(N+U(4));
-    vec->set_s5(N+U(5)); vec->set_s6(N+U(6)); vec->set_s7(N+U(7)); vec->set_s8(N+U(8)); vec->set_s9(N+U(9));
-    vec->set_sa(N+U(10)); vec->set_sb(N+U(11)); vec->set_sc(N+U(12)); vec->set_sd(N+U(13));
+    vec->set_s0(N+U{0}); vec->set_s1(N+U{1}); vec->set_s2(N+U{2}); vec->set_s3(N+U{3}); vec->set_s4(N+U{4});
+    vec->set_s5(N+U{5}); vec->set_s6(N+U{6}); vec->set_s7(N+U{7}); vec->set_s8(N+U{8}); vec->set_s9(N+U{9});
+    vec->set_sa(N+U{10}); vec->set_sb(N+U{11}); vec->set_sc(N+U{12}); vec->set_sd(N+U{13});
 }
 template<typename T, typename U>
 void set_vec15(T* vec, const U& N) {
-    vec->set_s0(N+U(0)); vec->set_s1(N+U(1)); vec->set_s2(N+U(2)); vec->set_s3(N+U(3)); vec->set_s4(N+U(4));
-    vec->set_s5(N+U(5)); vec->set_s6(N+U(6)); vec->set_s7(N+U(7)); vec->set_s8(N+U(8)); vec->set_s9(N+U(9));
-    vec->set_sa(N+U(10)); vec->set_sb(N+U(11)); vec->set_sc(N+U(12)); vec->set_sd(N+U(13)); vec->set_se(N+U(14));
+    vec->set_s0(N+U{0}); vec->set_s1(N+U{1}); vec->set_s2(N+U{2}); vec->set_s3(N+U{3}); vec->set_s4(N+U{4});
+    vec->set_s5(N+U{5}); vec->set_s6(N+U{6}); vec->set_s7(N+U{7}); vec->set_s8(N+U{8}); vec->set_s9(N+U{9});
+    vec->set_sa(N+U{10}); vec->set_sb(N+U{11}); vec->set_sc(N+U{12}); vec->set_sd(N+U{13}); vec->set_se(N+U{14});
 }
 template<typename T, typename U>
 void set_vec16(T* vec, const U& N) {
-    vec->set_s0(N+U(0)); vec->set_s1(N+U(1)); vec->set_s2(N+U(2)); vec->set_s3(N+U(3)); vec->set_s4(N+U(4));
-    vec->set_s5(N+U(5)); vec->set_s6(N+U(6)); vec->set_s7(N+U(7)); vec->set_s8(N+U(8)); vec->set_s9(N+U(9));
-    vec->set_sa(N+U(10)); vec->set_sb(N+U(11)); vec->set_sc(N+U(12)); vec->set_sd(N+U(13)); vec->set_se(N+U(14));
-    vec->set_sf(N+U(15));
+    vec->set_s0(N+U{0}); vec->set_s1(N+U{1}); vec->set_s2(N+U{2}); vec->set_s3(N+U{3}); vec->set_s4(N+U{4});
+    vec->set_s5(N+U{5}); vec->set_s6(N+U{6}); vec->set_s7(N+U{7}); vec->set_s8(N+U{8}); vec->set_s9(N+U{9});
+    vec->set_sa(N+U{10}); vec->set_sb(N+U{11}); vec->set_sc(N+U{12}); vec->set_sd(N+U{13}); vec->set_se(N+U{14});
+    vec->set_sf(N+U{15});
 }
 
 template<typename T, typename U>
 void set_mat2(T* mat, const U& N) {
-    set_vec2(mat->mutable_x(), N+U(0*2)); set_vec2(mat->mutable_y(), N+U(1*2));
+    set_vec2(mat->mutable_x(), N+U{0*2}); set_vec2(mat->mutable_y(), N+U{1*2});
 }
 template<typename T, typename U>
 void set_mat3(T* mat, const U& N) {
-    set_vec3(mat->mutable_x(), N+U(0*3)); set_vec3(mat->mutable_y(), N+U(1*3)); set_vec3(mat->mutable_z(), N+U(2*3));
+    set_vec3(mat->mutable_x(), N+U{0*3}); set_vec3(mat->mutable_y(), N+U{1*3}); set_vec3(mat->mutable_z(), N+U{2*3});
 }
 template<typename T, typename U>
 void set_mat4(T* mat, const U& N) {
-    set_vec4(mat->mutable_x(), N+U(0*4)); set_vec4(mat->mutable_y(), N+U(1*4)); set_vec4(mat->mutable_z(), N+U(2*4));
-    set_vec4(mat->mutable_t(), N+U(3*4));
+    set_vec4(mat->mutable_x(), N+U{0*4}); set_vec4(mat->mutable_y(), N+U{1*4}); set_vec4(mat->mutable_z(), N+U{2*4});
+    set_vec4(mat->mutable_t(), N+U{3*4});
 }
 template<typename T, typename U>
 void set_mat5(T* mat, const U& N) {
-    set_vec5(mat->mutable_s0(), N+U(0*5)); set_vec5(mat->mutable_s1(), N+U(1*5)); set_vec5(mat->mutable_s2(), N+U(2*5));
-    set_vec5(mat->mutable_s3(), N+U(3*5)); set_vec5(mat->mutable_s4(), N+U(4*5));
+    set_vec5(mat->mutable_s0(), N+U{0*5}); set_vec5(mat->mutable_s1(), N+U{1*5}); set_vec5(mat->mutable_s2(), N+U{2*5});
+    set_vec5(mat->mutable_s3(), N+U{3*5}); set_vec5(mat->mutable_s4(), N+U{4*5});
 }
 template<typename T, typename U>
 void set_mat6(T* mat, const U& N) {
-    set_vec6(mat->mutable_s0(), N+U(0*6)); set_vec6(mat->mutable_s1(), N+U(1*6)); set_vec6(mat->mutable_s2(), N+U(2*6));
-    set_vec6(mat->mutable_s3(), N+U(3*6)); set_vec6(mat->mutable_s4(), N+U(4*6)); set_vec6(mat->mutable_s5(), N+U(5*6));
+    set_vec6(mat->mutable_s0(), N+U{0*6}); set_vec6(mat->mutable_s1(), N+U{1*6}); set_vec6(mat->mutable_s2(), N+U{2*6});
+    set_vec6(mat->mutable_s3(), N+U{3*6}); set_vec6(mat->mutable_s4(), N+U{4*6}); set_vec6(mat->mutable_s5(), N+U{5*6});
 }
 template<typename T, typename U>
 void set_mat7(T* mat, const U& N) {
-    set_vec7(mat->mutable_s0(), N+U(0*7)); set_vec7(mat->mutable_s1(), N+U(1*7)); set_vec7(mat->mutable_s2(), N+U(2*7));
-    set_vec7(mat->mutable_s3(), N+U(3*7)); set_vec7(mat->mutable_s4(), N+U(4*7)); set_vec7(mat->mutable_s5(), N+U(5*7));
-    set_vec7(mat->mutable_s6(), N+U(6*7));
+    set_vec7(mat->mutable_s0(), N+U{0*7}); set_vec7(mat->mutable_s1(), N+U{1*7}); set_vec7(mat->mutable_s2(), N+U{2*7});
+    set_vec7(mat->mutable_s3(), N+U{3*7}); set_vec7(mat->mutable_s4(), N+U{4*7}); set_vec7(mat->mutable_s5(), N+U{5*7});
+    set_vec7(mat->mutable_s6(), N+U{6*7});
 }
 template<typename T, typename U>
 void set_mat8(T* mat, const U& N) {
-    set_vec8(mat->mutable_s0(), N+U(0*8)); set_vec8(mat->mutable_s1(), N+U(1*8)); set_vec8(mat->mutable_s2(), N+U(2*8));
-    set_vec8(mat->mutable_s3(), N+U(3*8)); set_vec8(mat->mutable_s4(), N+U(4*8)); set_vec8(mat->mutable_s5(), N+U(5*8));
-    set_vec8(mat->mutable_s6(), N+U(6*8)); set_vec8(mat->mutable_s7(), N+U(7*8));
+    set_vec8(mat->mutable_s0(), N+U{0*8}); set_vec8(mat->mutable_s1(), N+U{1*8}); set_vec8(mat->mutable_s2(), N+U{2*8});
+    set_vec8(mat->mutable_s3(), N+U{3*8}); set_vec8(mat->mutable_s4(), N+U{4*8}); set_vec8(mat->mutable_s5(), N+U{5*8});
+    set_vec8(mat->mutable_s6(), N+U{6*8}); set_vec8(mat->mutable_s7(), N+U{7*8});
 }
 template<typename T, typename U>
 void set_mat9(T* mat, const U& N) {
-    set_vec9(mat->mutable_s0(), N+U(0*9)); set_vec9(mat->mutable_s1(), N+U(1*9)); set_vec9(mat->mutable_s2(), N+U(2*9));
-    set_vec9(mat->mutable_s3(), N+U(3*9)); set_vec9(mat->mutable_s4(), N+U(4*9)); set_vec9(mat->mutable_s5(), N+U(5*9));
-    set_vec9(mat->mutable_s6(), N+U(6*9)); set_vec9(mat->mutable_s7(), N+U(7*9)); set_vec9(mat->mutable_s8(), N+U(8*9));
+    set_vec9(mat->mutable_s0(), N+U{0*9}); set_vec9(mat->mutable_s1(), N+U{1*9}); set_vec9(mat->mutable_s2(), N+U{2*9});
+    set_vec9(mat->mutable_s3(), N+U{3*9}); set_vec9(mat->mutable_s4(), N+U{4*9}); set_vec9(mat->mutable_s5(), N+U{5*9});
+    set_vec9(mat->mutable_s6(), N+U{6*9}); set_vec9(mat->mutable_s7(), N+U{7*9}); set_vec9(mat->mutable_s8(), N+U{8*9});
 }
 template<typename T, typename U>
 void set_mat10(T* mat, const U& N) {
-    set_vec10(mat->mutable_s0(), N+U(0*10)); set_vec10(mat->mutable_s1(), N+U(1*10));
-    set_vec10(mat->mutable_s2(), N+U(2*10)); set_vec10(mat->mutable_s3(), N+U(3*10));
-    set_vec10(mat->mutable_s4(), N+U(4*10)); set_vec10(mat->mutable_s5(), N+U(5*10));
-    set_vec10(mat->mutable_s6(), N+U(6*10)); set_vec10(mat->mutable_s7(), N+U(7*10));
-    set_vec10(mat->mutable_s8(), N+U(8*10)); set_vec10(mat->mutable_s9(), N+U(9*10));
+    set_vec10(mat->mutable_s0(), N+U{0*10}); set_vec10(mat->mutable_s1(), N+U{1*10});
+    set_vec10(mat->mutable_s2(), N+U{2*10}); set_vec10(mat->mutable_s3(), N+U{3*10});
+    set_vec10(mat->mutable_s4(), N+U{4*10}); set_vec10(mat->mutable_s5(), N+U{5*10});
+    set_vec10(mat->mutable_s6(), N+U{6*10}); set_vec10(mat->mutable_s7(), N+U{7*10});
+    set_vec10(mat->mutable_s8(), N+U{8*10}); set_vec10(mat->mutable_s9(), N+U{9*10});
 }
 template<typename T, typename U>
 void set_mat11(T* mat, const U& N) {
-    set_vec11(mat->mutable_s0(), N+U(0*11)); set_vec11(mat->mutable_s1(), N+U(1*11));
-    set_vec11(mat->mutable_s2(), N+U(2*11)); set_vec11(mat->mutable_s3(), N+U(3*11));
-    set_vec11(mat->mutable_s4(), N+U(4*11)); set_vec11(mat->mutable_s5(), N+U(5*11));
-    set_vec11(mat->mutable_s6(), N+U(6*11)); set_vec11(mat->mutable_s7(), N+U(7*11));
-    set_vec11(mat->mutable_s8(), N+U(8*11)); set_vec11(mat->mutable_s9(), N+U(9*11));
-    set_vec11(mat->mutable_sa(), N+U(10*11));
+    set_vec11(mat->mutable_s0(), N+U{0*11}); set_vec11(mat->mutable_s1(), N+U{1*11});
+    set_vec11(mat->mutable_s2(), N+U{2*11}); set_vec11(mat->mutable_s3(), N+U{3*11});
+    set_vec11(mat->mutable_s4(), N+U{4*11}); set_vec11(mat->mutable_s5(), N+U{5*11});
+    set_vec11(mat->mutable_s6(), N+U{6*11}); set_vec11(mat->mutable_s7(), N+U{7*11});
+    set_vec11(mat->mutable_s8(), N+U{8*11}); set_vec11(mat->mutable_s9(), N+U{9*11});
+    set_vec11(mat->mutable_sa(), N+U{10*11});
 }
 template<typename T, typename U>
 void set_mat12(T* mat, const U& N) {
-    set_vec12(mat->mutable_s0(), N+U(0*12)); set_vec12(mat->mutable_s1(), N+U(1*12));
-    set_vec12(mat->mutable_s2(), N+U(2*12)); set_vec12(mat->mutable_s3(), N+U(3*12));
-    set_vec12(mat->mutable_s4(), N+U(4*12)); set_vec12(mat->mutable_s5(), N+U(5*12));
-    set_vec12(mat->mutable_s6(), N+U(6*12)); set_vec12(mat->mutable_s7(), N+U(7*12));
-    set_vec12(mat->mutable_s8(), N+U(8*12)); set_vec12(mat->mutable_s9(), N+U(9*12));
-    set_vec12(mat->mutable_sa(), N+U(10*12)); set_vec12(mat->mutable_sb(), N+U(11*12));
+    set_vec12(mat->mutable_s0(), N+U{0*12}); set_vec12(mat->mutable_s1(), N+U{1*12});
+    set_vec12(mat->mutable_s2(), N+U{2*12}); set_vec12(mat->mutable_s3(), N+U{3*12});
+    set_vec12(mat->mutable_s4(), N+U{4*12}); set_vec12(mat->mutable_s5(), N+U{5*12});
+    set_vec12(mat->mutable_s6(), N+U{6*12}); set_vec12(mat->mutable_s7(), N+U{7*12});
+    set_vec12(mat->mutable_s8(), N+U{8*12}); set_vec12(mat->mutable_s9(), N+U{9*12});
+    set_vec12(mat->mutable_sa(), N+U{10*12}); set_vec12(mat->mutable_sb(), N+U{11*12});
 }
 template<typename T, typename U>
 void set_mat13(T* mat, const U& N) {
-    set_vec13(mat->mutable_s0(), N+U(0*13)); set_vec13(mat->mutable_s1(), N+U(1*13));
-    set_vec13(mat->mutable_s2(), N+U(2*13)); set_vec13(mat->mutable_s3(), N+U(3*13));
-    set_vec13(mat->mutable_s4(), N+U(4*13)); set_vec13(mat->mutable_s5(), N+U(5*13));
-    set_vec13(mat->mutable_s6(), N+U(6*13)); set_vec13(mat->mutable_s7(), N+U(7*13));
-    set_vec13(mat->mutable_s8(), N+U(8*13)); set_vec13(mat->mutable_s9(), N+U(9*13));
-    set_vec13(mat->mutable_sa(), N+U(10*13)); set_vec13(mat->mutable_sb(), N+U(11*13));
-    set_vec13(mat->mutable_sc(), N+U(12*13));
+    set_vec13(mat->mutable_s0(), N+U{0*13}); set_vec13(mat->mutable_s1(), N+U{1*13});
+    set_vec13(mat->mutable_s2(), N+U{2*13}); set_vec13(mat->mutable_s3(), N+U{3*13});
+    set_vec13(mat->mutable_s4(), N+U{4*13}); set_vec13(mat->mutable_s5(), N+U{5*13});
+    set_vec13(mat->mutable_s6(), N+U{6*13}); set_vec13(mat->mutable_s7(), N+U{7*13});
+    set_vec13(mat->mutable_s8(), N+U{8*13}); set_vec13(mat->mutable_s9(), N+U{9*13});
+    set_vec13(mat->mutable_sa(), N+U{10*13}); set_vec13(mat->mutable_sb(), N+U{11*13});
+    set_vec13(mat->mutable_sc(), N+U{12*13});
 }
 template<typename T, typename U>
 void set_mat14(T* mat, const U& N) {
-    set_vec14(mat->mutable_s0(), N+U(0*14)); set_vec14(mat->mutable_s1(), N+U(1*14));
-    set_vec14(mat->mutable_s2(), N+U(2*14)); set_vec14(mat->mutable_s3(), N+U(3*14));
-    set_vec14(mat->mutable_s4(), N+U(4*14)); set_vec14(mat->mutable_s5(), N+U(5*14));
-    set_vec14(mat->mutable_s6(), N+U(6*14)); set_vec14(mat->mutable_s7(), N+U(7*14));
-    set_vec14(mat->mutable_s8(), N+U(8*14)); set_vec14(mat->mutable_s9(), N+U(9*14));
-    set_vec14(mat->mutable_sa(), N+U(10*14)); set_vec14(mat->mutable_sb(), N+U(11*14));
-    set_vec14(mat->mutable_sc(), N+U(12*14)); set_vec14(mat->mutable_sd(), N+U(13*14));
+    set_vec14(mat->mutable_s0(), N+U{0*14}); set_vec14(mat->mutable_s1(), N+U{1*14});
+    set_vec14(mat->mutable_s2(), N+U{2*14}); set_vec14(mat->mutable_s3(), N+U{3*14});
+    set_vec14(mat->mutable_s4(), N+U{4*14}); set_vec14(mat->mutable_s5(), N+U{5*14});
+    set_vec14(mat->mutable_s6(), N+U{6*14}); set_vec14(mat->mutable_s7(), N+U{7*14});
+    set_vec14(mat->mutable_s8(), N+U{8*14}); set_vec14(mat->mutable_s9(), N+U{9*14});
+    set_vec14(mat->mutable_sa(), N+U{10*14}); set_vec14(mat->mutable_sb(), N+U{11*14});
+    set_vec14(mat->mutable_sc(), N+U{12*14}); set_vec14(mat->mutable_sd(), N+U{13*14});
 }
 template<typename T, typename U>
 void set_mat15(T* mat, const U& N) {
-    set_vec15(mat->mutable_s0(), N+U(0*15)); set_vec15(mat->mutable_s1(), N+U(1*15));
-    set_vec15(mat->mutable_s2(), N+U(2*15)); set_vec15(mat->mutable_s3(), N+U(3*15));
-    set_vec15(mat->mutable_s4(), N+U(4*15)); set_vec15(mat->mutable_s5(), N+U(5*15));
-    set_vec15(mat->mutable_s6(), N+U(6*15)); set_vec15(mat->mutable_s7(), N+U(7*15));
-    set_vec15(mat->mutable_s8(), N+U(8*15)); set_vec15(mat->mutable_s9(), N+U(9*15));
-    set_vec15(mat->mutable_sa(), N+U(10*15)); set_vec15(mat->mutable_sb(), N+U(11*15));
-    set_vec15(mat->mutable_sc(), N+U(12*15)); set_vec15(mat->mutable_sd(), N+U(13*15));
-    set_vec15(mat->mutable_se(), N+U(14*15));
+    set_vec15(mat->mutable_s0(), N+U{0*15}); set_vec15(mat->mutable_s1(), N+U{1*15});
+    set_vec15(mat->mutable_s2(), N+U{2*15}); set_vec15(mat->mutable_s3(), N+U{3*15});
+    set_vec15(mat->mutable_s4(), N+U{4*15}); set_vec15(mat->mutable_s5(), N+U{5*15});
+    set_vec15(mat->mutable_s6(), N+U{6*15}); set_vec15(mat->mutable_s7(), N+U{7*15});
+    set_vec15(mat->mutable_s8(), N+U{8*15}); set_vec15(mat->mutable_s9(), N+U{9*15});
+    set_vec15(mat->mutable_sa(), N+U{10*15}); set_vec15(mat->mutable_sb(), N+U{11*15});
+    set_vec15(mat->mutable_sc(), N+U{12*15}); set_vec15(mat->mutable_sd(), N+U{13*15});
+    set_vec15(mat->mutable_se(), N+U{14*15});
 }
 template<typename T, typename U>
 void set_mat16(T* mat, const U& N) {
-    set_vec16(mat->mutable_s0(), N+U(0*16)); set_vec16(mat->mutable_s1(), N+U(1*16));
-    set_vec16(mat->mutable_s2(), N+U(2*16)); set_vec16(mat->mutable_s3(), N+U(3*16));
-    set_vec16(mat->mutable_s4(), N+U(4*16)); set_vec16(mat->mutable_s5(), N+U(5*16));
-    set_vec16(mat->mutable_s6(), N+U(6*16)); set_vec16(mat->mutable_s7(), N+U(7*16));
-    set_vec16(mat->mutable_s8(), N+U(8*16)); set_vec16(mat->mutable_s9(), N+U(9*16));
-    set_vec16(mat->mutable_sa(), N+U(10*16)); set_vec16(mat->mutable_sb(), N+U(11*16));
-    set_vec16(mat->mutable_sc(), N+U(12*16)); set_vec16(mat->mutable_sd(), N+U(13*16));
-    set_vec16(mat->mutable_se(), N+U(14*16)); set_vec16(mat->mutable_sf(), N+U(15*16));
+    set_vec16(mat->mutable_s0(), N+U{0*16}); set_vec16(mat->mutable_s1(), N+U{1*16});
+    set_vec16(mat->mutable_s2(), N+U{2*16}); set_vec16(mat->mutable_s3(), N+U{3*16});
+    set_vec16(mat->mutable_s4(), N+U{4*16}); set_vec16(mat->mutable_s5(), N+U{5*16});
+    set_vec16(mat->mutable_s6(), N+U{6*16}); set_vec16(mat->mutable_s7(), N+U{7*16});
+    set_vec16(mat->mutable_s8(), N+U{8*16}); set_vec16(mat->mutable_s9(), N+U{9*16});
+    set_vec16(mat->mutable_sa(), N+U{10*16}); set_vec16(mat->mutable_sb(), N+U{11*16});
+    set_vec16(mat->mutable_sc(), N+U{12*16}); set_vec16(mat->mutable_sd(), N+U{13*16});
+    set_vec16(mat->mutable_se(), N+U{14*16}); set_vec16(mat->mutable_sf(), N+U{15*16});
 }
 // clang-format on
 
@@ -457,9 +457,9 @@ PbMessageTest construct_pb_message(const NUClear::clock::time_point& tp) {
 
     // Populate timestamp and duration on message
     msg.mutable_timestamp()->set_seconds(seconds.count());
-    msg.mutable_timestamp()->set_nanos(int32_t(nanos.count()));
+    msg.mutable_timestamp()->set_nanos(static_cast<int32_t>(nanos.count()));
     msg.mutable_duration()->set_seconds(seconds.count());
-    msg.mutable_duration()->set_nanos(int32_t(nanos.count()));
+    msg.mutable_duration()->set_nanos(static_cast<int32_t>(nanos.count()));
 
     // Populate scalar field values
     msg.set_d(3.0);
@@ -480,11 +480,11 @@ PbMessageTest construct_pb_message(const NUClear::clock::time_point& tp) {
 
     // Populate dynamic vector fields
     for (int i = 0; i < 5; ++i) {
-        msg.mutable_vec()->add_v(double(i + 1));
-        msg.mutable_fvec()->add_v(float(i + 1));
+        msg.mutable_vec()->add_v(static_cast<double>(i + 1));
+        msg.mutable_fvec()->add_v(static_cast<float>(i + 1));
         msg.mutable_ivec()->add_v(i + 1);
         msg.mutable_uvec()->add_v(i + 1);
-        msg.mutable_cvec()->mutable_v()->push_back(char(i + 1));
+        msg.mutable_cvec()->mutable_v()->push_back(static_cast<char>(i + 1));
     }
 
     // Populate dynamic matrix fields
@@ -499,11 +499,11 @@ PbMessageTest construct_pb_message(const NUClear::clock::time_point& tp) {
     msg.mutable_cmat()->set_rows(5);
     msg.mutable_cmat()->set_cols(5);
     for (int i = 0; i < 25; ++i) {
-        msg.mutable_mat()->add_v(double(i + 1));
-        msg.mutable_fmat()->add_v(float(i + 1));
+        msg.mutable_mat()->add_v(static_cast<double>(i + 1));
+        msg.mutable_fmat()->add_v(static_cast<float>(i + 1));
         msg.mutable_imat()->add_v(i + 1);
         msg.mutable_umat()->add_v(i + 1);
-        msg.mutable_cmat()->mutable_v()->push_back(char(i + 1));
+        msg.mutable_cmat()->mutable_v()->push_back(static_cast<char>(i + 1));
     }
 
     // Populate fixed sized vectors
@@ -680,11 +680,11 @@ MessageTest construct_message(const NUClear::clock::time_point& tp) {
     msg.uvec.resize(5);
     msg.cvec.resize(5);
     for (int i = 0; i < 5; ++i) {
-        msg.vec[i]  = double(i + 1);
-        msg.fvec[i] = float(i + 1);
+        msg.vec[i]  = static_cast<double>(i + 1);
+        msg.fvec[i] = static_cast<float>(i + 1);
         msg.ivec[i] = i + 1;
         msg.uvec[i] = i + 1;
-        msg.cvec[i] = char(i + 1);
+        msg.cvec[i] = static_cast<char>(i + 1);
     }
 
     // Populate dynamic matrix fields
@@ -695,11 +695,11 @@ MessageTest construct_message(const NUClear::clock::time_point& tp) {
     msg.cmat = ::message::conversion::math::cmat(5, 5);
     for (int c = 0; c < 5; ++c) {
         for (int r = 0; r < 5; ++r) {
-            msg.mat(r, c)  = double(5 * c + r + 1);
-            msg.fmat(r, c) = float(5 * c + r + 1);
+            msg.mat(r, c)  = static_cast<double>(5 * c + r + 1);
+            msg.fmat(r, c) = static_cast<float>(5 * c + r + 1);
             msg.imat(r, c) = 5 * c + r + 1;
             msg.umat(r, c) = 5 * c + r + 1;
-            msg.cmat(r, c) = char(5 * c + r + 1);
+            msg.cmat(r, c) = static_cast<char>(5 * c + r + 1);
         }
     }
 
@@ -773,7 +773,7 @@ SCENARIO("Conversion from protobuf message to Neutron is consistent", "[nuclear]
         }
 
         WHEN("A neutron message is converted to a protobuf") {
-            auto msg = PbMessageTest(nt_msg);
+            auto msg = static_cast<PbMessageTest>(nt_msg);
             THEN("they are equal") {
                 REQUIRE((pb_msg.timestamp().seconds() == msg.timestamp().seconds()
                          && pb_msg.timestamp().nanos() == msg.timestamp().nanos()));

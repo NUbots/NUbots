@@ -1,7 +1,7 @@
 import { action } from "mobx";
 import * as THREE from "three";
 
-import { FieldDimensions } from "../../../shared/field/dimensions";
+import { FIELD_PRESETS, FieldDimensions } from "../../../shared/field/dimensions";
 import { Vector3 } from "../../../shared/math/vector3";
 
 import { KeyCode } from "./keycodes";
@@ -147,51 +147,21 @@ export class LocalisationController {
 
   @action
   setFieldDimensions(field_type: string, model: LocalisationModel) {
-    model.field.fieldType = field_type;
-    switch (field_type) {
-      case "lab":
-        model.field.dimensions = new FieldDimensions({
-          lineWidth: 0.05,
-          markWidth: 0.1,
-          fieldLength: 6.8,
-          fieldWidth: 5.0,
-          goalDepth: 0.4,
-          goalWidth: 1.95,
-          goalAreaLength: 1.05,
-          goalAreaWidth: 2.62,
-          penaltyAreaLength: 1.55,
-          penaltyAreaWidth: 4.05,
-          goalCrossbarHeight: 0.55,
-          goalPostDiameter: 0.1,
-          goalNetHeight: 1.0,
-          penaltyMarkDistance: 1.27,
-          centerCircleDiameter: 1.5,
-          borderStripMinWidth: 0.38,
-        });
-        break;
-      case "robocup":
-        model.field.dimensions = new FieldDimensions({
-          lineWidth: 0.06,
-          markWidth: 0.1,
-          fieldLength: 9,
-          fieldWidth: 6,
-          goalDepth: 0.6,
-          goalWidth: 2.6,
-          goalAreaLength: 1,
-          goalAreaWidth: 3,
-          penaltyAreaLength: 2,
-          penaltyAreaWidth: 5,
-          goalCrossbarHeight: 1.25,
-          goalPostDiameter: 0.1,
-          goalNetHeight: 1,
-          penaltyMarkDistance: 1.5,
-          centerCircleDiameter: 1.5,
-          borderStripMinWidth: 1.0,
-        });
-        break;
-      default:
-        console.error("Unknown field dimension");
+    if (field_type === "auto") {
+      model.field.fieldType = field_type;
+      // Draw the field the robots last described. Until one does, keep drawing whatever field is showing.
+      if (model.field.robotDimensions) {
+        model.field.dimensions = model.field.robotDimensions;
+      }
+      return;
     }
+    const preset = FIELD_PRESETS[field_type];
+    if (!preset) {
+      console.error("Unknown field dimension");
+      return;
+    }
+    model.field.fieldType = field_type;
+    model.field.dimensions = new FieldDimensions(preset);
   }
 
   private updatePosition(model: LocalisationModel) {
@@ -342,8 +312,13 @@ export class LocalisationController {
   };
 
   @action
-  toggleParticlesVisibility = (model: LocalisationModel) => {
-    model.particlesVisible = !model.particlesVisible;
+  toggleHypothesesVisibility = (model: LocalisationModel) => {
+    model.hypothesesVisible = !model.hypothesesVisible;
+  };
+
+  @action
+  toggleUncertaintyVisibility = (model: LocalisationModel) => {
+    model.uncertaintyVisible = !model.uncertaintyVisible;
   };
 
   @action
@@ -362,6 +337,16 @@ export class LocalisationController {
   };
 
   @action
+  toggleCameraProjectionVisibility = (model: LocalisationModel) => {
+    model.cameraProjectionVisible = !model.cameraProjectionVisible;
+  };
+
+  @action
+  toggleCameraLinesVisibility = (model: LocalisationModel) => {
+    model.cameraLinesVisible = !model.cameraLinesVisible;
+  };
+
+  @action
   toggleFieldIntersectionsVisibility = (model: LocalisationModel) => {
     model.fieldIntersectionsVisible = !model.fieldIntersectionsVisible;
   };
@@ -372,8 +357,28 @@ export class LocalisationController {
   };
 
   @action
-  toggleBoundedBoxVisibility = (model: LocalisationModel) => {
-    model.boundedBoxVisible = !model.boundedBoxVisible;
+  togglePurposeLabelVisibility = (model: LocalisationModel) => {
+    model.purposeLabelVisible = !model.purposeLabelVisible;
+  };
+
+  @action
+  toggleTimeToBallVisibility = (model: LocalisationModel) => {
+    model.timeToBallVisible = !model.timeToBallVisible;
+  };
+
+  @action
+  toggleSupportPositionVisibility = (model: LocalisationModel) => {
+    model.supportPositionVisible = !model.supportPositionVisible;
+  };
+
+  @action
+  toggleTeammatesVisibility = (model: LocalisationModel) => {
+    model.teammatesVisible = !model.teammatesVisible;
+  };
+
+  @action
+  toggleTeammateBallVisibility = (model: LocalisationModel) => {
+    model.teammateBallVisible = !model.teammateBallVisible;
   };
 
   @action

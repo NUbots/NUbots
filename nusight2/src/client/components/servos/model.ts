@@ -28,41 +28,14 @@ export const ServoNames: { [key: number]: string } = {
   17: "L_ANKLE_ROLL",
   18: "HEAD_YAW",
   19: "HEAD_PITCH",
+  20: "R_ELBOW_YAW",
+  21: "L_ELBOW_YAW",
 };
 
-// Hardware error constants from RawSensors.proto
-export const HardwareError = {
-  HARDWARE_OK: 0,
-  INPUT_VOLTAGE: 1,
-  UNUSED_BIT_1: 2,
-  OVERHEATING: 4,
-  MOTOR_ENCODER: 8,
-  ELECTRICAL_SHOCK: 16,
-  OVERLOAD: 32,
-} as const;
-
+// The Booster SDK does not document what each bit of a motor's error flags means, so show the raw value
 export const getErrorDescription = (errorCode: number): string[] => {
-  const errors: string[] = [];
-
   if (errorCode === 0) return ["No errors"];
-
-  if (errorCode & HardwareError.INPUT_VOLTAGE) {
-    errors.push("Input Voltage Error");
-  }
-  if (errorCode & HardwareError.OVERHEATING) {
-    errors.push("Overheating");
-  }
-  if (errorCode & HardwareError.MOTOR_ENCODER) {
-    errors.push("Motor Encoder Malfunction");
-  }
-  if (errorCode & HardwareError.ELECTRICAL_SHOCK) {
-    errors.push("Electrical Shock/Insufficient Power");
-  }
-  if (errorCode & HardwareError.OVERLOAD) {
-    errors.push("Overload");
-  }
-
-  return errors.length > 0 ? errors : ["Unknown Error"];
+  return [`Error flags 0x${errorCode.toString(16).toUpperCase().padStart(2, "0")}`];
 };
 
 export class ServosModel {

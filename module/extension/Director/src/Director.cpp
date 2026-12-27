@@ -81,7 +81,7 @@ namespace module::extension {
 
         auto provider = std::make_shared<Provider>(group,
                                                    provide.reaction->id,
-                                                   Provider::Classification(provide.classification),
+                                                   static_cast<Provider::Classification>(provide.classification),
                                                    provide.type,
                                                    provide.reaction);
         group.providers.push_back(provider);

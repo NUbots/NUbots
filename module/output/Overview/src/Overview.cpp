@@ -31,13 +31,15 @@
 
 #include "extension/Configuration.hpp"
 
+#include "message/behaviour/state/WalkState.hpp"
 #include "message/input/GameState.hpp"
 #include "message/input/Image.hpp"
 #include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
+#include "message/purpose/Purpose.hpp"
 #include "message/skill/Kick.hpp"
-#include "message/skill/Walk.hpp"
+#include "message/support/FieldDescription.hpp"
 #include "message/support/GlobalConfig.hpp"
 #include "message/support/nusight/Overview.hpp"
 #include "message/vision/Ball.hpp"
@@ -46,12 +48,15 @@
 namespace module::output {
 
     using extension::Configuration;
+    using message::behaviour::state::WalkState;
     using message::input::GameState;
     using message::input::Image;
     using message::input::Sensors;
     using message::localisation::Field;
+    using message::purpose::Purpose;
+    using message::purpose::SoccerPosition;
     using message::skill::Kick;
-    using message::skill::Walk;
+    using message::support::FieldDescription;
     using message::support::GlobalConfig;
     using NUClear::message::CommandLineArguments;
 
@@ -85,7 +90,9 @@ namespace module::output {
            Optional<With<LocalisationBall>>,
            Optional<With<Kick>>,
            Optional<With<GameState>>,
-           Optional<With<Walk>>,
+           Optional<With<WalkState>>,
+           Optional<With<Purpose>>,
+           Optional<With<FieldDescription>>,
            Single,
            Priority::LOW>()
             .then([this](const std::shared_ptr<const GlobalConfig>& global,
@@ -95,15 +102,17 @@ namespace module::output {
                          const std::shared_ptr<const LocalisationBall>& loc_ball,
                          const std::shared_ptr<const Kick>& kick,
                          const std::shared_ptr<const GameState>& game_state,
-                         const std::shared_ptr<const Walk>& walk) {
+                         const std::shared_ptr<const WalkState>& walk_state,
+                         const std::shared_ptr<const Purpose>& purpose,
+                         const std::shared_ptr<const FieldDescription>& field_description) {
                 auto msg = std::make_unique<OverviewMsg>();
 
                 // Set properties
                 msg->timestamp = NUClear::clock::now();
                 msg->robot_id  = global ? global->player_id : 0;
                 msg->role_name = cli ? cli->at(0) : "";
-                msg->battery   = sensors ? sensors->battery : 0;
-                msg->voltage   = sensors ? sensors->voltage : 0;
+                msg->battery   = sensors ? sensors->battery.soc : 0;
+                msg->voltage   = sensors ? sensors->battery.voltage : 0;
 
                 if (sensors) {
                     // Get our world transform
@@ -149,12 +158,21 @@ namespace module::output {
                 msg->last_camera_image = last_seen_ball;
                 msg->last_camera_image = last_seen_goal;
 
-                // Set our walk command
-                if (walk) {
-                    msg->walk_command = walk->velocity_target.cast<float>();
+                // From WalkState, since skill::Walk is a Director task rather than data
+                if (walk_state) {
+                    msg->walk_command = walk_state->velocity_target.cast<float>();
                 }
                 else {
                     msg->walk_command = Eigen::Vector3f::Zero();
+                }
+
+                // Set the role (soccer position) the robot has decided to take
+                msg->role = purpose ? purpose->purpose : SoccerPosition(SoccerPosition::UNKNOWN);
+
+                // Send the field description so NUsight can draw the field this robot is playing on. It is emitted
+                // only when the config loads, normally before NUsight connects, so it is resent with every overview
+                if (field_description) {
+                    msg->field_description = *field_description;
                 }
 
                 emit(msg);

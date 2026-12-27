@@ -76,14 +76,14 @@ namespace utility::math::stats::resample {
         const auto n_weights = std::distance(begin, end);
 
         // Normalise the weights and multiply out by our count
-        std::vector<Scalar> normalised(n_weights, Scalar(0));
-        const Scalar factor = Scalar(count) / std::accumulate(begin, end, Scalar(0));
+        std::vector<Scalar> normalised(n_weights, static_cast<Scalar>(0));
+        const Scalar factor = static_cast<Scalar>(count) / std::accumulate(begin, end, static_cast<Scalar>(0));
         std::transform(begin, end, normalised.begin(), [&](const Scalar& w) { return w * factor; });
 
         // Replicate the particle counts
         std::vector<int> idx{};
-        for (int i = 0; i < int(normalised.size()); ++i) {
-            for (int n = 0; n < int(normalised[i]); ++n) {
+        for (int i = 0; i < static_cast<int>(normalised.size()); ++i) {
+            for (int n = 0; n < static_cast<int>(normalised[i]); ++n) {
                 idx.push_back(i);
             }
         }

@@ -3,10 +3,13 @@ import { observable } from "mobx";
 import { computed } from "mobx";
 import { action } from "mobx";
 
+import { Matrix3 } from "../../../shared/math/matrix3";
 import { Matrix4 } from "../../../shared/math/matrix4";
 import { Quaternion } from "../../../shared/math/quaternion";
+import { Vector2 } from "../../../shared/math/vector2";
 import { Vector3 } from "../../../shared/math/vector3";
 import { memoize } from "../../base/memoize";
+import { Lens } from "../camera/lens";
 import { RobotModel } from "../robot/model";
 
 class ServoMotor {
@@ -28,6 +31,8 @@ export class ServoMotorSet {
   @observable leftShoulderRoll: ServoMotor;
   @observable rightElbow: ServoMotor;
   @observable leftElbow: ServoMotor;
+  @observable rightElbowYaw: ServoMotor;
+  @observable leftElbowYaw: ServoMotor;
   @observable rightHipYaw: ServoMotor;
   @observable leftHipYaw: ServoMotor;
   @observable rightHipRoll: ServoMotor;
@@ -50,6 +55,8 @@ export class ServoMotorSet {
     leftShoulderRoll,
     rightElbow,
     leftElbow,
+    rightElbowYaw,
+    leftElbowYaw,
     rightHipYaw,
     leftHipYaw,
     rightHipRoll,
@@ -71,6 +78,8 @@ export class ServoMotorSet {
     this.leftShoulderRoll = leftShoulderRoll;
     this.rightElbow = rightElbow;
     this.leftElbow = leftElbow;
+    this.rightElbowYaw = rightElbowYaw;
+    this.leftElbowYaw = leftElbowYaw;
     this.rightHipYaw = rightHipYaw;
     this.leftHipYaw = leftHipYaw;
     this.rightHipRoll = rightHipRoll;
@@ -95,6 +104,8 @@ export class ServoMotorSet {
       leftShoulderRoll: ServoMotor.of(),
       rightElbow: ServoMotor.of(),
       leftElbow: ServoMotor.of(),
+      rightElbowYaw: ServoMotor.of(),
+      leftElbowYaw: ServoMotor.of(),
       rightHipYaw: ServoMotor.of(),
       leftHipYaw: ServoMotor.of(),
       rightHipRoll: ServoMotor.of(),
@@ -131,18 +142,16 @@ export class Line {
   }
 }
 
-export class BoundingBox {
-  @observable minX: number;
-  @observable minY: number;
-  @observable maxX: number;
-  @observable maxY: number;
-
-  constructor({ minX, minY, maxX, maxY }: { minX: number; minY: number; maxX: number; maxY: number }) {
-    this.minX = minX;
-    this.minY = minY;
-    this.maxX = maxX;
-    this.maxY = maxY;
-  }
+/** A camera image along with everything needed to project it out into the world */
+export interface CameraImage {
+  bitmap: ImageBitmap;
+  width: number;
+  height: number;
+  /** Time the image was captured, in seconds */
+  timestamp: number;
+  /** World to camera transform at the time the image was captured */
+  Hcw: Matrix4;
+  lens: Lens;
 }
 
 export class LocalisationRobotModel {
@@ -152,19 +161,34 @@ export class LocalisationRobotModel {
   @observable Htw: Matrix4; // World to torso
   @observable Hrw: Matrix4; // World to robot
   @observable Hfw: Matrix4; // World to field
+  @observable Hcw: Matrix4; // World to camera
+  /** The latest camera image, only populated while the camera projection or camera lines are visible */
+  @observable.ref cameraImage?: CameraImage;
   @observable Hrd?: Matrix4; // Walk path desired pose in robot space.
   @observable Hwp: Matrix4; // Planted foot to world
   @observable Rwt: Quaternion; // Torso to world rotation.
   @observable motors: ServoMotorSet;
   @observable fieldLinePoints: { rPWw: Vector3[] };
-  @observable particles: Vector3[]; // Particle filter particles.
+  @observable hypotheses: Vector3[]; // Pose hypotheses (x, y, theta)
   @observable ball?: { rBWw: Vector3 };
   @observable rIWw?: FieldIntersection[];
   // Both bottom and top points of goal are in world space.
   @observable goals: { points: { bottom: Vector3; top: Vector3 }[] };
   @observable robots: { id: number; rRWw: Vector3; color: string }[];
   @observable purpose: string;
+  // This robot's own estimate of how long it - and each teammate it can see - would take to reach
+  // the ball, keyed by player id (self included) - see network.ts#onTimeToBall.
+  @observable timeToBallEstimates: Map<number, number> = new Map();
+  // Teammates seen via the UDP team-communication broadcast (message.input.RoboCup), keyed by
+  // player id. Each is a full LocalisationRobotModel so it can be rendered with the exact same
+  // components used for our own robot (K1, PurposeLabel) - see network.ts#onTeamCommunication.
+  @observable teammates: Map<number, LocalisationRobotModel> = new Map();
+  // Desired position when performing the Support purpose. Already in field space (unlike most
+  // fields on this model, which store world-space data and expose field-space via a computed).
+  @observable desiredSupportPosition?: Vector2;
   @observable associationLines?: Line[];
+  // Covariance of the localisation (x, y, theta) estimate; undefined until a Field message arrives
+  @observable covariance?: Matrix3;
   @observable maxAlignRadius: number;
   @observable minAlignRadius: number;
   @observable angleToFinalHeading: number;
@@ -173,7 +197,6 @@ export class LocalisationRobotModel {
   @observable minAngleError: number;
   @observable maxAngleError: number;
   @observable velocityTarget: Vector3;
-  @observable boundingBox?: BoundingBox;
   @observable playerId: number;
   @observable teamColour: "red" | "blue" = "blue";
   @observable torsoTrajectory: Matrix4[];
@@ -194,18 +217,21 @@ export class LocalisationRobotModel {
     Htw,
     Hrw,
     Hfw,
+    Hcw,
     Hrd,
     Hwp,
     Rwt,
     motors,
     fieldLinePoints,
-    particles,
+    hypotheses,
     ball,
     rIWw,
     goals,
     robots,
     purpose,
+    desiredSupportPosition,
     associationLines,
+    covariance,
     maxAlignRadius,
     minAlignRadius,
     angleToFinalHeading,
@@ -214,7 +240,6 @@ export class LocalisationRobotModel {
     minAngleError,
     maxAngleError,
     velocityTarget,
-    boundingBox,
     playerId,
     teamColour,
     torsoTrajectory,
@@ -228,18 +253,21 @@ export class LocalisationRobotModel {
     Htw: Matrix4;
     Hrw: Matrix4;
     Hfw: Matrix4;
+    Hcw: Matrix4;
     Hrd?: Matrix4;
     Hwp: Matrix4;
     Rwt: Quaternion;
     motors: ServoMotorSet;
     fieldLinePoints: { rPWw: Vector3[] };
-    particles: Vector3[];
+    hypotheses: Vector3[];
     ball?: { rBWw: Vector3 };
     rIWw?: FieldIntersection[];
     goals: { points: { bottom: Vector3; top: Vector3 }[] };
     robots: { id: number; rRWw: Vector3; color: string }[];
     purpose: string;
+    desiredSupportPosition?: Vector2;
     associationLines?: Line[];
+    covariance?: Matrix3;
     maxAlignRadius: number;
     minAlignRadius: number;
     angleToFinalHeading: number;
@@ -248,7 +276,6 @@ export class LocalisationRobotModel {
     minAngleError: number;
     maxAngleError: number;
     velocityTarget: Vector3;
-    boundingBox?: BoundingBox;
     playerId: number;
     teamColour?: "red" | "blue";
     torsoTrajectory: Matrix4[];
@@ -268,19 +295,22 @@ export class LocalisationRobotModel {
     this.Htw = Htw;
     this.Hrw = Hrw;
     this.Hfw = Hfw;
+    this.Hcw = Hcw;
     this.Hrd = Hrd;
     this.Hwp = Hwp;
     this.Rwt = Rwt;
     this.motors = motors;
     this.fieldLinePoints = fieldLinePoints;
-    this.particles = particles;
+    this.hypotheses = hypotheses;
     this.ball = ball;
     this.rIWw = rIWw;
     this.goals = goals;
     this.robots = robots;
     this.purpose = purpose;
+    this.desiredSupportPosition = desiredSupportPosition;
     this.teamColour = teamColour || "blue";
     this.associationLines = associationLines;
+    this.covariance = covariance;
     this.maxAlignRadius = maxAlignRadius;
     this.minAlignRadius = minAlignRadius;
     this.angleToFinalHeading = angleToFinalHeading;
@@ -289,7 +319,6 @@ export class LocalisationRobotModel {
     this.minAngleError = minAngleError;
     this.maxAngleError = maxAngleError;
     this.velocityTarget = velocityTarget;
-    this.boundingBox = boundingBox;
     this.playerId = playerId;
     this.torsoTrajectory = torsoTrajectory;
     this.swingFootTrajectory = swingFootTrajectory;
@@ -305,11 +334,12 @@ export class LocalisationRobotModel {
       Htw: Matrix4.of(),
       Hrw: Matrix4.of(),
       Hfw: Matrix4.of(),
+      Hcw: Matrix4.of(),
       Hwp: Matrix4.of(),
       Rwt: Quaternion.of(),
       motors: ServoMotorSet.of(),
       fieldLinePoints: { rPWw: [] },
-      particles: [],
+      hypotheses: [],
       goals: { points: [] },
       robots: [],
       purpose: "",
@@ -343,6 +373,12 @@ export class LocalisationRobotModel {
   @computed
   get Hft(): Matrix4 {
     return this.Hfw.multiply(this.Htw.invert());
+  }
+
+  /** Camera to field transformation */
+  @computed
+  get Hfc(): Matrix4 {
+    return this.Hfw.multiply(this.Hcw.invert());
   }
 
   /** Field line points in field space */

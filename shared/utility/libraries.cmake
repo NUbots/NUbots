@@ -11,13 +11,11 @@ find_package(fmt REQUIRED)
 target_link_libraries(nuclear_utility PUBLIC fmt::fmt)
 
 find_package(zstr REQUIRED)
-target_link_libraries(nuclear_utility PUBLIC zstr::zstr)
+find_package(ZLIB REQUIRED)
+target_link_libraries(nuclear_utility PUBLIC zstr::zstr ZLIB::ZLIB)
 
 find_package(mio REQUIRED)
 target_link_libraries(nuclear_utility PUBLIC mio::mio)
-
-find_package(Aravis REQUIRED)
-target_link_libraries(nuclear_utility PUBLIC Aravis::Aravis)
 
 find_package(tinyxml2 REQUIRED)
 target_link_libraries(nuclear_utility PUBLIC tinyxml2::tinyxml2)
@@ -37,6 +35,9 @@ target_link_libraries(nuclear_utility PUBLIC ALSA::ALSA)
 find_package(Lame REQUIRED)
 target_link_libraries(nuclear_utility PUBLIC ${LAME_LIBRARIES})
 
+find_package(onnxruntime REQUIRED)
+target_link_libraries(nuclear_utility PRIVATE onnxruntime::onnxruntime)
+
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
   find_package(libbacktrace REQUIRED)
   target_link_libraries(nuclear_utility PUBLIC libbacktrace::libbacktrace ${CMAKE_DL_LIBS})
@@ -51,15 +52,6 @@ add_custom_command(
 target_sources(nuclear_utility PRIVATE "${CMAKE_BINARY_DIR}/recordings")
 
 target_compile_features(nuclear_utility PUBLIC cxx_std_17)
-
-# Add the scripts directory to the build directory
-file(COPY "${PROJECT_SOURCE_DIR}/shared/utility/skill/scripts" DESTINATION ${PROJECT_BINARY_DIR})
-# Add the scripts to the script files variable for the install script
-file(GLOB_RECURSE scripts "${PROJECT_BINARY_DIR}/scripts/*")
-set(SCRIPT_FILES
-    ${scripts}
-    CACHE INTERNAL "A list of all script files" FORCE
-)
 
 # Copy the robot names config file to the build directory
 file(COPY "${PROJECT_SOURCE_DIR}/shared/utility/platform/robot_names.yaml" DESTINATION ${PROJECT_BINARY_DIR}/config)

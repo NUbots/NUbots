@@ -122,12 +122,19 @@ export class LocalisationModel {
   @observable gridVisible = true;
   @observable robotVisible = true;
   @observable ballVisible = true;
-  @observable particlesVisible = true;
+  @observable hypothesesVisible = true;
+  @observable uncertaintyVisible = false;
   @observable goalsVisible = true;
   @observable fieldLinePointsVisible = true;
+  @observable cameraProjectionVisible = false;
+  @observable cameraLinesVisible = true;
   @observable fieldIntersectionsVisible = true;
   @observable walkToDebugVisible = false;
-  @observable boundedBoxVisible = true;
+  @observable purposeLabelVisible = true;
+  @observable timeToBallVisible = true;
+  @observable supportPositionVisible = false;
+  @observable teammatesVisible = false;
+  @observable teammateBallVisible = false;
 
   constructor(
     appModel: AppModel,

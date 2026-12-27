@@ -78,13 +78,13 @@ namespace {
                                                                     0.0,
                                                                     NUClear::message::TimeTravel::Action::RELATIVE));
 
-                events.push_back("emitting simple task with wait");
+                events.emplace_back("emitting simple task with wait");
                 emit<Task>(std::make_unique<SimpleTask>(true));
             });
 
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
                 // Emit SimpleTask again and check that the Wait is cancelled
-                events.push_back("emitting simple task without wait");
+                events.emplace_back("emitting simple task without wait");
                 emit<Task>(std::make_unique<SimpleTask>(false));
             });
 
@@ -98,7 +98,7 @@ namespace {
 
             on<Trigger<Step<4>>, Priority::LOW>().then([this] {
                 // Emit SimpleTask again with wait
-                events.push_back("emitting simple task with wait again");
+                events.emplace_back("emitting simple task with wait again");
                 emit<Task>(std::make_unique<SimpleTask>(true));
             });
 

@@ -188,7 +188,7 @@ namespace extension::behaviour {
      * @tparam expr     the function used for the comparison (e.g. std::less)
      * @tparam value    the value that the when condition is looking for
      */
-    template <typename State, template <typename> class expr, State::Value value>
+    template <typename State, template <typename> class expr, typename State::Value value>
     struct When {
 
         /**
@@ -240,7 +240,7 @@ namespace extension::behaviour {
      * @tparam State    the smart enum that this causing condition is going to manipulate
      * @tparam value    the value that will result when the causing is successful
      */
-    template <typename State, State::Value value>
+    template <typename State, typename State::Value value>
     struct Causing {
 
         /**
@@ -316,7 +316,7 @@ namespace extension::behaviour {
                                      ? RunState::RUNNING
                                      : (std::any_of(group_info->watchers.begin(),
                                                     group_info->watchers.end(),
-                                                    [&t](const auto& watcher) { return watcher.root; })
+                                                    [](const auto& watcher) { return watcher.root; })
                                             ? RunState::QUEUED
                                             : RunState::NO_TASK);
 
@@ -429,9 +429,9 @@ namespace extension::behaviour {
         using Start = ::extension::behaviour::Start<T>;
         template <typename T>
         using Stop = ::extension::behaviour::Stop<T>;
-        template <typename State, template <typename> class expr, State::Value value>
+        template <typename State, template <typename> class expr, typename State::Value value>
         using When = ::extension::behaviour::When<State, expr, value>;
-        template <typename State, State::Value value>
+        template <typename State, typename State::Value value>
         using Causing = ::extension::behaviour::Causing<State, value>;
         template <typename T>
         using Needs = ::extension::behaviour::Needs<T>;

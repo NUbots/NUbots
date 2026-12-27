@@ -1,0 +1,40 @@
+# This role runs the MCP server alongside the walk/motion stack, allowing the robot to be controlled via MCP clients.
+# Because MCP allows Claude to run random stuff, it's probably best that some stuff is confined to the simulator
+# first...
+nuclear_role(
+  # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First and without it many roles do not run
+  extension::FileWatcher # Watches configuration files for changes
+  support::SignalCatcher # Allows for graceful shutdown
+  # Configuration
+  support::configuration::SoccerConfig # Field description
+  # Localisation
+  localisation::FieldLocalisationSRIF
+  # Network
+  network::NUClearNet
+  network::NetworkForwarder
+  network::PlotJuggler
+  network::MCPServer
+  # Sensors
+  input::Sensors
+  input::NUSimCamera
+  # Director
+  extension::Director
+  # Servos
+  actuation::Servos
+  # Skills
+  skill::SimK1Walk
+  skill::SimK1Kick
+  skill::SimK1GetUp
+  skill::Look
+  # Planners
+  planning::GetUpPlanner
+  # Vision
+  vision::Yolo
+  # Strategies
+  strategy::FallRecovery
+  strategy::StandStill
+  # Purpose
+  purpose::KeyboardWalk
+  # Platform
+  platform::${SUBCONTROLLER}::HardwareIO
+)

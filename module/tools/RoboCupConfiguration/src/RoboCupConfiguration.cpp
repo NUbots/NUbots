@@ -40,9 +40,12 @@ extern "C" {
 
 #include "utility/platform/aliases.hpp"
 #include "utility/support/network.hpp"
+#include "utility/support/run_cmd.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::tools {
+
+    using utility::support::run_cmd;
 
     using extension::Configuration;
 
@@ -53,8 +56,9 @@ namespace module::tools {
             // Use configuration here from file RoboCupConfiguration.yaml
             this->log_level = config["log_level"].as<NUClear::LogLevel>();
 
-            cfg.wifi_networks = config["wifi_networks"].as<std::map<std::string, std::string>>();
-            cfg.common_ips    = config["common_ips"].as<std::vector<std::string>>();
+            cfg.wifi_networks      = config["wifi_networks"].as<std::map<std::string, std::string>>();
+            cfg.common_ips         = config["common_ips"].as<std::vector<std::string>>();
+            cfg.field_preset_names = config["field_presets"].as<std::vector<std::string>>();
         });
 
         on<Startup>().then([this] {
@@ -70,7 +74,12 @@ namespace module::tools {
             curs_set(0);
 
             // Set the fields and show them
-            get_config_values();
+            try {
+                get_config_values();
+            }
+            catch (const std::exception& e) {
+                display.log_message = std::string("Startup error: ") + e.what();
+            }
             refresh_view();
         });
 
@@ -84,23 +93,25 @@ namespace module::tools {
             // Get the character the user has typed
             switch (getch()) {
                 case KEY_UP:  // Change row_selection up
-                    display.row_selection = display.row_selection != 0
-                                                ? display.row_selection - 1
-                                                : (display.column_selection ? size_t(Display::Column2::END) - 1
-                                                                            : size_t(Display::Column1::END) - 1);
+                    display.row_selection =
+                        display.row_selection != 0
+                            ? display.row_selection - 1
+                            : (display.column_selection ? static_cast<size_t>(Display::Column2::END) - 1
+                                                        : static_cast<size_t>(Display::Column1::END) - 1);
                     break;
                 case KEY_DOWN:  // Change row_selection down
-                    display.row_selection = display.column_selection
-                                                ? (display.row_selection + 1) % size_t(Display::Column2::END)
-                                                : (display.row_selection + 1) % size_t(Display::Column1::END);
+                    display.row_selection =
+                        display.column_selection
+                            ? (display.row_selection + 1) % static_cast<size_t>(Display::Column2::END)
+                            : (display.row_selection + 1) % static_cast<size_t>(Display::Column1::END);
                     break;
                 case KEY_LEFT:  // Network config
                     display.column_selection = 0;
                     break;
                 case KEY_RIGHT:  // Game config
                     display.column_selection = 1;
-                    display.row_selection    = display.row_selection > size_t(Display::Column2::END) - 1
-                                                   ? size_t(Display::Column2::END) - 1
+                    display.row_selection    = display.row_selection > static_cast<size_t>(Display::Column2::END) - 1
+                                                   ? static_cast<size_t>(Display::Column2::END) - 1
                                                    : display.row_selection;
                     break;
                 case '\n':       // Edit selected field
@@ -126,25 +137,30 @@ namespace module::tools {
                     configure_network();
                     break;
                 case 'S':  // starts the robocup service
-                    system("systemctl enable robocup.service");
-                    system("systemctl start robocup.service");
+                    run_cmd("systemctl enable robocup.service");
+                    run_cmd("systemctl start robocup.service");
                     display.log_message = "RoboCup service started!";
                     break;
                 case 'D':  // stops the robocup service
-                    system("systemctl stop robocup.service");
-                    system("systemctl disable robocup.service");
+                    run_cmd("systemctl stop robocup.service");
+                    run_cmd("systemctl disable robocup.service");
                     display.log_message = "RoboCup service stopped!";
                     break;
                 case 'E':  // enables wifi services
-                    system("systemctl enable --now wpa_supplicant");
-                    system("systemctl enable --now systemd-networkd");
+                    run_cmd("nmcli radio all on");
                     break;
                 case 'W':  // disables wifi services
-                    system("systemctl disable --now wpa_supplicant");
-                    system("systemctl disable --now systemd-networkd");
+                    run_cmd("nmcli radio all off");
                     break;
                 case 'X':  // shutdown powerplant
                     powerplant.shutdown();
+                    break;
+                case 'B':  // restarts the booster daemon
+                    if (confirm_prompt("Warning: robot will briefly go limp! Restart booster-daemon? (y/n)")) {
+                        draw_popup("Restarting...");
+                        run_cmd("systemctl restart booster-daemon.service");
+                        display.log_message = "booster-daemon.service has been restarted.";
+                    }
                     break;
             }
 
@@ -162,18 +178,22 @@ namespace module::tools {
 
         // Team ID
         YAML::Node global_config = Configuration("GlobalConfig.yaml", hostname, binary, platform).config;
-        team_id                  = global_config["team_id"].as<int>();
-        player_id                = global_config["player_id"].as<int>();
+        team_id                  = global_config["team_id"].as<int>(1);
+        player_id                = global_config["player_id"].as<int>(1);
 
         // Robot position
         YAML::Node soccer_config = Configuration("Soccer.yaml", hostname, binary, platform).config;
-        is_goalie                = soccer_config["is_goalie"].as<bool>();
+        is_goalie                = soccer_config["is_goalie"].as<bool>(false);
+
+        // Field type
+        YAML::Node fd_config = Configuration("FieldDescription.yaml", hostname, binary, platform).config;
+        field_type           = fd_config["field_type"].as<std::string>("small");
 
         // Network info
         wifi_interface = utility::support::get_wireless_interface();
         ip_address     = utility::support::get_ip_address(wifi_interface);
         ssid           = utility::support::get_ssid(wifi_interface);
-        password       = utility::support::get_wifi_password(ssid, wifi_interface);
+        password       = utility::support::get_wifi_password(ssid);
 
         // Check if we have permissions
         if (geteuid() != 0) {
@@ -186,8 +206,8 @@ namespace module::tools {
         set_config_values();
 
         // Check if we are on a robot
-        if (get_platform() != "nugus") {
-            display.log_message = "Configure Error: Network configuration only available on NUgus robots!";
+        if (get_platform() != "booster") {
+            display.log_message = "Configure Error: Network configuration only available on Booster robots!";
             return;
         }
 
@@ -197,19 +217,22 @@ namespace module::tools {
             return;
         }
 
-        // Copy the network files
-        std::filesystem::copy_file(fmt::format("system/{}/etc/systemd/network/30-wifi.network", hostname),
-                                   "/etc/systemd/network/30-wifi.network",
-                                   std::filesystem::copy_options::overwrite_existing);
-        std::filesystem::copy_file(
-            fmt::format("system/{}/etc/wpa_supplicant/wpa_supplicant-{}.conf", hostname, wifi_interface),
-            fmt::format("/etc/wpa_supplicant/wpa_supplicant-{}.conf", wifi_interface),
-            std::filesystem::copy_options::overwrite_existing);
+        // Copy the nmconnection file and restrict permissions (NetworkManager requires 600)
+        const std::string nm_src =
+            fmt::format("system/{}/etc/NetworkManager/system-connections/wifi-robocup.nmconnection", hostname);
+        const std::string nm_dst = "/etc/NetworkManager/system-connections/wifi-robocup.nmconnection";
+        std::filesystem::copy_file(nm_src, nm_dst, std::filesystem::copy_options::overwrite_existing);
+        std::filesystem::permissions(nm_dst,
+                                     std::filesystem::perms::owner_read | std::filesystem::perms::owner_write,
+                                     std::filesystem::perm_options::replace);
 
-        // Restart the network
-        system("systemctl restart systemd-networkd");
-        system("systemctl restart wpa_supplicant");
-        system(("systemctl restart wpa_supplicant@" + wifi_interface).c_str());
+        // Show a popup while nmcli connects, as it can take a few seconds. nmcli's own output is
+        // redirected to /dev/null so it doesn't corrupt the curses display.
+        draw_popup("Connecting...");
+
+        // Reload connections and bring up the new profile
+        run_cmd("nmcli connection reload > /dev/null 2>&1");
+        run_cmd(("nmcli connection up wifi-robocup ifname " + wifi_interface + " > /dev/null 2>&1").c_str());
 
         display.log_message = "Network configured!";
     }
@@ -235,9 +258,18 @@ namespace module::tools {
             file << config;
         }
 
+        {
+            // Write selected field type to FieldDescription.yaml
+            std::string fd_file  = get_config_file("FieldDescription.yaml");
+            YAML::Node config    = YAML::LoadFile(fd_file);
+            config["field_type"] = field_type;
+            std::ofstream file(fd_file);
+            file << config;
+        }
+
         // Check if we are on a robot
-        if (get_platform() != "nugus") {
-            display.log_message = "Configure Error: Network configuration only available on NUgus robots!";
+        if (get_platform() != "booster") {
+            display.log_message = "Configure Error: Network configuration only available on Booster robots!";
             return;
         }
 
@@ -246,62 +278,68 @@ namespace module::tools {
             utility::platform::set_robot_alias(hostname, robot_name);
         }
 
-        // Check if any of ip_address, ssid or password are empty
-        if (ip_address.empty() || ssid.empty() || password.empty()) {
+        // Check if any of the required fields are empty
+        if ((!use_dhcp && ip_address.empty()) || ssid.empty() || password.empty()) {
             display.log_message = "Configure Error: IP Address, SSID and Password must be set!";
             return;
         }
 
-        /* WIRELESS NETWORK SYSTEMD CONFIG */
+        /* NETWORKMANAGER CONFIG */
 
-        // Get folder name
-        const std::string systemd_folder = fmt::format("system/{}/etc/systemd/network", hostname);
+        // Build the [ipv4] section: a static address, or DHCP if requested
+        std::string ipv4_config;
+        if (use_dhcp) {
+            ipv4_config = "method=auto\n";
+        }
+        else {
+            // Parse the IP address
+            std::stringstream ss(ip_address);
+            std::vector<std::string> ip_parts{};
+            for (std::string part; std::getline(ss, part, '.');) {
+                ip_parts.push_back(part);
+            }
 
-        // Parse the IP address
-        std::stringstream ss(ip_address);
-        std::vector<std::string> ip_parts{};
-        for (std::string part; std::getline(ss, part, '.');) {
-            ip_parts.push_back(part);
+            // Check if team_id and player_id match with third and fourth parts of the IP address.
+            // This shouldn't break things, but the user should know that there may be an issue.
+            // In the lab, the IP addresses of the robots are set and may not match in this way,
+            // but at RoboCup, it is important that this format is followed
+            if (team_id != std::stoi(ip_parts[2]) || player_id != std::stoi(ip_parts[3])) {
+                display.log_message +=
+                    "Warning: At RoboCup, the third position of the IP address should be the "
+                    "team ID and the fourth should be the player number. ";
+            }
+
+            ipv4_config = fmt::format("method=manual\naddress1={}/16,{}.{}.3.1\ndns=8.8.8.8;\n",
+                                      ip_address,
+                                      ip_parts[0],
+                                      ip_parts[1]);
         }
 
-        // Check if team_id and player_id match with third and fourth parts of the IP address.
-        // This shouldn't break things, but the user should know that there may be an issue.
-        // In the lab, the IP addresses of the robots are set and may not match in this way,
-        // but at RoboCup, it is important that this format is followed
-        if (team_id != std::stoi(ip_parts[2]) || player_id != std::stoi(ip_parts[3])) {
-            display.log_message +=
-                "Warning: At RoboCup, the third position of the IP address should be the team ID and the fourth should "
-                "be the player number. ";
-        }
+        // Write the nmconnection file for the RoboCup WiFi network
+        const std::string nm_dir = fmt::format("system/{}/etc/NetworkManager/system-connections", hostname);
+        run_cmd(("mkdir -p " + nm_dir).c_str());
 
-        // Write the new ip address to the file
-        std::ofstream(fmt::format("{}/30-wifi.network", systemd_folder))
-            << fmt::format("[Match]\nName={}\n\n[Network]\nAddress={}/16\nGateway={}.{}.3.1\nDNS=8.8.8.8",
-                           wifi_interface,
-                           ip_address,
-                           ip_parts[0],
-                           ip_parts[1]);
-
-
-        /* WPA_SUPPLICANT CONFIG */
-
-        // Make a new wpa_supplicant file in the robot-specific directory
-        // This is so that we don't lose the original if we need it
-        // And so when we append to it with a high priority, we are doing it from fresh
-        // And will not encounter any issues when running multiple times
-        std::string wpa_supplicant_dir  = fmt::format("system/{}/etc/wpa_supplicant", hostname);
-        std::string wpa_supplicant_file = fmt::format("{}/wpa_supplicant-{}.conf", wpa_supplicant_dir, wifi_interface);
-        system(("mkdir -p " + wpa_supplicant_dir).c_str());
-
-        std::filesystem::copy_file(
-            fmt::format("system/default/etc/wpa_supplicant/wpa_supplicant-{}.conf", wifi_interface),
-            wpa_supplicant_file,
-            std::filesystem::copy_options::overwrite_existing);
-
-        // Append to the wpa_supplicant file with a high priority
-        std::string command =
-            "wpa_passphrase " + ssid + " " + password + " | sed 's/}/\tpriority=9999\\n}/' >> " + wpa_supplicant_file;
-        system(command.c_str());
+        std::ofstream(fmt::format("{}/wifi-robocup.nmconnection", nm_dir)) << fmt::format(
+            "[connection]\n"
+            "id=wifi-robocup\n"
+            "uuid=07814fae-fa1d-479b-ac03-30e13717a27c\n"
+            "type=wifi\n"
+            "interface-name={}\n"
+            "autoconnect=true\n\n"
+            "[wifi]\n"
+            "ssid={}\n"
+            "mode=infrastructure\n\n"
+            "[wifi-security]\n"
+            "key-mgmt=wpa-psk\n"
+            "psk={}\n\n"
+            "[ipv4]\n"
+            "{}\n"
+            "[ipv6]\n"
+            "method=ignore\n",
+            wifi_interface,
+            ssid,
+            password,
+            ipv4_config);
 
         display.log_message += "Files have been configured.";
     }
@@ -309,7 +347,7 @@ namespace module::tools {
     void RoboCupConfiguration::toggle_selection() {
         // Networking configuration column
         if (display.column_selection == 0) {
-            if (display.row_selection == int(Display::Column1::SSID) && !cfg.wifi_networks.empty()) {
+            if (display.row_selection == static_cast<int>(Display::Column1::SSID) && !cfg.wifi_networks.empty()) {
                 // See if the current SSID is in the cfg.wifi_networks map
                 auto it = cfg.wifi_networks.find(ssid);
                 if (it != cfg.wifi_networks.end()) {
@@ -325,7 +363,13 @@ namespace module::tools {
                 }
             }
 
-            if (display.row_selection == int(Display::Column1::IP_ADDRESS) && !cfg.common_ips.empty()) {
+            if (display.row_selection == static_cast<int>(Display::Column1::USE_DHCP)) {
+                use_dhcp = !use_dhcp;
+                return;
+            }
+
+            if (display.row_selection == static_cast<int>(Display::Column1::IP_ADDRESS) && !use_dhcp
+                && !cfg.common_ips.empty()) {
                 // Change the IPs to use the player_id in the "X" position
                 std::vector<std::string> player_ips{};
                 for (const auto& ip : cfg.common_ips) {
@@ -354,6 +398,13 @@ namespace module::tools {
             case Display::Column2::PLAYER_ID: player_id = player_id == MAX_PLAYER_ID ? 1 : player_id + 1; break;
             case Display::Column2::TEAM_ID: team_id = team_id == MAX_TEAM_ID ? 1 : team_id + 1; break;
             case Display::Column2::GOALIE: is_goalie = !is_goalie; break;
+            case Display::Column2::FIELD_TYPE: {
+                auto& keys = cfg.field_preset_names;
+                auto it    = std::find(keys.begin(), keys.end(), field_type);
+                auto next  = std::next(it);
+                field_type = (next == keys.end()) ? keys.front() : *next;
+                break;
+            }
             default: break;
         }
     }
@@ -365,7 +416,11 @@ namespace module::tools {
             switch (column) {
                 case Display::Column1::ROBOT_NAME: robot_name = user_input(); break;
                 case Display::Column1::WIFI_INTERFACE: wifi_interface = user_input(); break;
-                case Display::Column1::IP_ADDRESS: ip_address = user_input(); break;
+                case Display::Column1::IP_ADDRESS:
+                    if (!use_dhcp) {
+                        ip_address = user_input();
+                    }
+                    break;
                 case Display::Column1::SSID: ssid = user_input(); break;
                 case Display::Column1::PASSWORD: password = user_input(); break;
                 default: break;
@@ -405,10 +460,10 @@ namespace module::tools {
                         input.erase(cursor_pos - 1, 1);
                         cursor_pos--;
                         // Redraw the input
-                        move(getcury(stdscr), display.C1_SEL_POS);
+                        move(getcury(stdscr), Display::C1_SEL_POS);
                         clrtoeol();
                         addstr(input.c_str());
-                        move(getcury(stdscr), display.C1_SEL_POS + cursor_pos);
+                        move(getcury(stdscr), Display::C1_SEL_POS + cursor_pos);
                     }
                     break;
                 default:
@@ -481,30 +536,35 @@ namespace module::tools {
         attroff(A_BOLD);
 
         attron(A_ITALIC);
-        mvprintw(2, display.C1_PAD, "Networking");
+        mvprintw(2, Display::C1_PAD, "Networking");
         attroff(A_ITALIC);
-        mvprintw(4, display.C1_PAD, ("Hostname        : " + hostname).c_str());
-        mvprintw(5, display.C1_PAD, ("Robot Name      : " + robot_name).c_str());
-        mvprintw(6, display.C1_PAD, ("Wifi Interface  : " + wifi_interface).c_str());
-        mvprintw(7, display.C1_PAD, ("IP Address      : " + ip_address).c_str());
-        mvprintw(8, display.C1_PAD, ("SSID            : " + ssid).c_str());
-        mvprintw(9, display.C1_PAD, ("Password        : " + password).c_str());
+        mvprintw(4, Display::C1_PAD, "%s", ("Hostname        : " + hostname).c_str());
+        mvprintw(5, Display::C1_PAD, "%s", ("Robot Name      : " + robot_name).c_str());
+        mvprintw(6, Display::C1_PAD, "%s", ("Wifi Interface  : " + wifi_interface).c_str());
+        mvprintw(7, Display::C1_PAD, "%s", ("Use DHCP        : " + std::string(use_dhcp ? "True" : "False")).c_str());
+        mvprintw(8,
+                 Display::C1_PAD,
+                 "%s",
+                 ("IP Address      : " + (use_dhcp ? std::string("(automatic)") : ip_address)).c_str());
+        mvprintw(9, Display::C1_PAD, "%s", ("SSID            : " + ssid).c_str());
+        mvprintw(10, Display::C1_PAD, "%s", ("Password        : " + password).c_str());
 
         attron(A_ITALIC);
-        mvprintw(2, display.C2_PAD, "Game Configuration");
+        mvprintw(2, Display::C2_PAD, "Game Configuration");
         attroff(A_ITALIC);
-        mvprintw(5, display.C2_PAD, ("Player ID: " + std::to_string(player_id)).c_str());
-        mvprintw(6, display.C2_PAD, ("Team ID  : " + std::to_string(team_id)).c_str());
-        mvprintw(7, display.C2_PAD, ("Goalie? : " + std::string(is_goalie ? "True" : "False")).c_str());
+        mvprintw(5, Display::C2_PAD, "%s", ("Player ID: " + std::to_string(player_id)).c_str());
+        mvprintw(6, Display::C2_PAD, "%s", ("Team ID  : " + std::to_string(team_id)).c_str());
+        mvprintw(7, Display::C2_PAD, "%s", ("Goalie? : " + std::string(is_goalie ? "True" : "False")).c_str());
+        mvprintw(8, Display::C2_PAD, "%s", ("Field Type: " + field_type).c_str());
 
         // Print commands
         // Heading Commands
         attron(A_BOLD);
-        mvprintw(LINES - display.COMMAND_BOTTOM_PAD, display.C1_PAD, "Commands");
+        mvprintw(LINES - Display::COMMAND_BOTTOM_PAD, Display::C1_PAD, "Commands");
         attroff(A_BOLD);
 
         // Each Command
-        const char* COMMANDS[] = {"ENTER", "SPACE", "F", "R", "C", "N", "S", "D", "E", "W", "X"};
+        const char* COMMANDS[] = {"ENTER", "SPACE", "F", "R", "C", "N", "S", "D", "E", "W", "X", "B"};
 
         // Each Meaning
         const char* MEANINGS[] = {"Edit",
@@ -517,45 +577,81 @@ namespace module::tools {
                                   "Stop RoboCup",
                                   "Enable Wifi",
                                   "Disable Wifi",
-                                  "Shutdown"};
+                                  "Shutdown",
+                                  "Restart Booster"};
 
         // Prints commands and their meanings to the screen
         // Print the first row
         for (size_t i = 0; i < (sizeof(COMMANDS) / sizeof(COMMANDS[0])); i = i + 2) {
             attron(A_BOLD);
             attron(A_STANDOUT);
-            mvprintw(LINES - display.COMMAND_BOTTOM_PAD + 1,
-                     display.C1_PAD + (display.COMMAND_GAP * (i / 2)),
+            mvprintw(LINES - Display::COMMAND_BOTTOM_PAD + 1,
+                     Display::C1_PAD + (Display::COMMAND_GAP * (i / 2)),
+                     "%s",
                      COMMANDS[i]);
             attroff(A_BOLD);
             attroff(A_STANDOUT);
             int gap = i == 0 ? 8 : 4;  // ENTER and SPACE are longer than the single-letter commands
-            mvprintw(LINES - display.COMMAND_BOTTOM_PAD + 1, gap + (display.COMMAND_GAP * (i / 2)), MEANINGS[i]);
+            mvprintw(LINES - Display::COMMAND_BOTTOM_PAD + 1,
+                     gap + (Display::COMMAND_GAP * (i / 2)),
+                     "%s",
+                     MEANINGS[i]);
         }
 
         // Print the second row
         for (size_t i = 1; i < (sizeof(COMMANDS) / sizeof(COMMANDS[0])); i = i + 2) {
             attron(A_BOLD);
             attron(A_STANDOUT);
-            mvprintw(LINES - display.COMMAND_BOTTOM_PAD + 2,
-                     display.C1_PAD + (display.COMMAND_GAP * ((i - 1) / 2)),
+            mvprintw(LINES - Display::COMMAND_BOTTOM_PAD + 2,
+                     Display::C1_PAD + (Display::COMMAND_GAP * ((i - 1) / 2)),
+                     "%s",
                      COMMANDS[i]);
             attroff(A_BOLD);
             attroff(A_STANDOUT);
             int gap = i == 1 ? 8 : 4;  // ENTER and SPACE are longer than the single-letter commands
-            mvprintw(LINES - display.COMMAND_BOTTOM_PAD + 2, gap + (display.COMMAND_GAP * ((i - 1) / 2)), MEANINGS[i]);
+            mvprintw(LINES - Display::COMMAND_BOTTOM_PAD + 2,
+                     gap + (Display::COMMAND_GAP * ((i - 1) / 2)),
+                     "%s",
+                     MEANINGS[i]);
         }
 
         // Print any log_messages
         attron(A_BOLD);
-        mvprintw(LINES - display.LOG_BOTTOM_PAD, display.C1_PAD, display.log_message.c_str());
+        mvprintw(LINES - Display::LOG_BOTTOM_PAD, Display::C1_PAD, "%s", display.log_message.c_str());
         attroff(A_BOLD);
 
         // Highlight our selected point
-        int col_pos = display.column_selection == 0 ? display.C1_SEL_POS : display.C2_SEL_POS;
-        mvchgat(display.row_selection + 5, col_pos, display.SELECT_WIDTH, A_STANDOUT, 0, nullptr);
+        int col_pos = display.column_selection == 0 ? Display::C1_SEL_POS : Display::C2_SEL_POS;
+        mvchgat(display.row_selection + 5, col_pos, Display::SELECT_WIDTH, A_STANDOUT, 0, nullptr);
 
         refresh();
+    }
+
+    void RoboCupConfiguration::draw_popup(const std::string& message) {
+        const int width  = std::max(static_cast<int>(message.size()) + 4, 20);
+        const int height = 5;
+        const int y      = (LINES - height) / 2;
+        const int x      = (COLS - width) / 2;
+
+        WINDOW* popup = newwin(height, width, y, x);
+        box(popup, 0, 0);
+        wattron(popup, A_BOLD);
+        mvwprintw(popup, height / 2, (width - static_cast<int>(message.size())) / 2, "%s", message.c_str());
+        wattroff(popup, A_BOLD);
+        wrefresh(popup);
+        delwin(popup);
+    }
+
+    bool RoboCupConfiguration::confirm_prompt(const std::string& message) {
+        draw_popup(message);
+        while (true) {
+            switch (getch()) {
+                case 'y':
+                case 'Y': return true;
+                case 'n':
+                case 'N': return false;
+            }
+        }
     }
 
 }  // namespace module::tools

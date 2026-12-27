@@ -59,7 +59,7 @@ namespace module::extension {
                 auto ok_solutions = find_ok_solutions(solutions, used);
 
                 // Loop through the solutions and add watches for the things we want
-                for (int i = 0; i < int(tasks.size()); ++i) {
+                for (int i = 0; i < static_cast<int>(tasks.size()); ++i) {
                     auto& task = tasks[i];
                     auto& sol  = ok_solutions[i];
 
@@ -84,7 +84,7 @@ namespace module::extension {
                     TaskList displaced_tasks;
 
                     // Loop through each pair of solutions and task
-                    for (int i = 0; i < int(tasks.size()); ++i) {
+                    for (int i = 0; i < static_cast<int>(tasks.size()); ++i) {
                         auto& sol                    = ok_solutions[i];
                         const auto& needed_providers = sol.requirements;
                         const auto& main_provider    = sol.provider;
@@ -111,7 +111,7 @@ namespace module::extension {
                                 // This is to reserve those tasks for when our child task executes
                                 // We skip this step however if we are a parent of the currently running task
                                 // That can happen if we just change providers within the same group (pushed etc)
-                                for (int j = 1; j < int(needed_providers.size()); ++j) {
+                                for (int j = 1; j < static_cast<int>(needed_providers.size()); ++j) {
                                     // TODO this happens after displacement?
                                     // TODO this also influences displacement in that if we displace a parent and a
                                     // child then we need to reevaluate them differently since challenge priority
@@ -241,7 +241,7 @@ namespace module::extension {
 
                     // Skip the chrono controller if we already passed the time and directly say the wait finished
                     if (target <= now) {
-                        emit(std::make_unique<WaitFinished>(provider));
+                        emit(std::make_unique<WaitFinished>(WaitFinished{provider}));
                     }
                     else {
                         // Otherwise, send it to the ChronoController to handle
@@ -251,7 +251,7 @@ namespace module::extension {
                             [this, provider, weak_task](const NUClear::clock::time_point&) {
                                 // Check if the task still exists
                                 if (weak_task.lock() != nullptr) {
-                                    emit(std::make_unique<WaitFinished>(provider));
+                                    emit(std::make_unique<WaitFinished>(WaitFinished{provider}));
                                 }
                                 // Don't do anything else with this task
                                 return false;

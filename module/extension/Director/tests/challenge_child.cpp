@@ -47,21 +47,21 @@ namespace {
 
             on<Provide<SimpleTask>, Needs<SubTask>>().then([this] {
                 // Task has been executed!
-                events.push_back("simple task executed");
+                events.emplace_back("simple task executed");
                 emit<Task>(std::make_unique<SubTask>());
             });
 
-            on<Provide<SubTask>>().then([this] { events.push_back("subtask executed"); });
+            on<Provide<SubTask>>().then([] { events.emplace_back("subtask executed"); });
 
             /**************
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting task 1");
+                events.emplace_back("emitting task 1");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
-                events.push_back("emitting task 2");
+                events.emplace_back("emitting task 2");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
         }

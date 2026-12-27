@@ -29,7 +29,6 @@
 #include <fmt/format.h>
 
 #include "compressor/turbojpeg/Factory.hpp"
-#include "compressor/vaapi/Factory.hpp"
 
 #include "extension/Configuration.hpp"
 
@@ -89,14 +88,7 @@ namespace module::output {
             config.factories.clear();
 
             for (const auto& c : cfg["compressors"].config) {
-                if (c["name"].as<std::string>() == "vaapi") {
-                    config.factories.emplace_back(
-                        std::make_shared<compressor::vaapi::Factory>(c["device"].as<std::string>(),
-                                                                     c["driver"].as<std::string>(),
-                                                                     c["quality"].as<int>()),
-                        c["concurrent"].as<int>());
-                }
-                else if (c["name"].as<std::string>() == "turbojpeg") {
+                if (c["name"].as<std::string>() == "turbojpeg") {
                     config.factories.emplace_back(
                         std::make_shared<compressor::turbojpeg::Factory>(c["quality"].as<int>()),
                         c["concurrent"].as<int>());
@@ -153,7 +145,7 @@ namespace module::output {
                     msg->name              = image.name;
                     msg->timestamp         = image.timestamp;
                     msg->Hcw               = image.Hcw;
-                    msg->lens.projection   = int(image.lens.projection);
+                    msg->lens.projection   = static_cast<int>(image.lens.projection);
                     msg->lens.focal_length = image.lens.focal_length;
                     msg->lens.fov          = image.lens.fov;
                     msg->lens.centre       = image.lens.centre;
@@ -176,7 +168,7 @@ namespace module::output {
                                    compressed + dropped,
                                    compressed,
                                    dropped,
-                                   100 * double(compressed) / double(compressed + dropped)));
+                                   100 * static_cast<double>(compressed) / static_cast<double>(compressed + dropped)));
             compressed = 0;
             dropped    = 0;
         });

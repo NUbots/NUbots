@@ -288,7 +288,7 @@ namespace module::nbs {
         playback_state->start           = start_time;
         playback_state->end             = end_time;
         playback_state->playback_state  = message::nbs::player::PlaybackState::State::PLAYING;
-        playback_state->playback_speed  = int32_t(std::log2(playback_speed));
+        playback_state->playback_speed  = static_cast<int32_t>(std::log2(playback_speed));
         emit(std::move(playback_state));
     }
 
