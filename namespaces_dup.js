@@ -447,7 +447,9 @@ var namespaces_dup =
       [ "algorithm", null, [
         [ "determine_assignment", "assignment_8hpp.html#aa9e1a3a19a13a65053a0b9a886227654", null ]
       ] ],
-      [ "file", "namespaceutility_1_1file.html", "namespaceutility_1_1file" ],
+      [ "file", null, [
+        [ "FileDescriptor", "classutility_1_1file_1_1FileDescriptor.html", "classutility_1_1file_1_1FileDescriptor" ]
+      ] ],
       [ "gaussian_filtering", null, [
         [ "funcmin", null, [
           [ "bfgs_lm_sqrt", "funcmin_8hpp.html#a7703c2c2aadb5af5ce38fe3f931ef87c", null ],

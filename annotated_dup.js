@@ -246,7 +246,7 @@ var annotated_dup =
       ] ]
     ] ],
     [ "utility", null, [
-      [ "file", "namespaceutility_1_1file.html", [
+      [ "file", null, [
         [ "FileDescriptor", "classutility_1_1file_1_1FileDescriptor.html", "classutility_1_1file_1_1FileDescriptor" ]
       ] ],
       [ "gaussian_filtering", null, [
