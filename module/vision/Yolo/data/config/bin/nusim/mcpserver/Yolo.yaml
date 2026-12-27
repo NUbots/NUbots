@@ -1,0 +1,4 @@
+# NUSim is often run on laptops without an NVIDIA GPU. Limit the threads, as using every core starves the 50 Hz walk
+# policy and the robot falls over.
+device: cpu
+cpu_threads: 4

@@ -368,8 +368,14 @@ RUN . /root/.dep_env && \
     --header-path include/zstr
 
 # JSON for modern C++ (https://github.com/nlohmann/json)
+# PlotJuggler, GPT, and MCPServer
 RUN . /root/.dep_env && \
-    install-from-source https://github.com/nlohmann/json/releases/download/v3.10.5/json.hpp \
+    install-from-source https://github.com/nlohmann/json/releases/download/v3.11.3/json.hpp \
+    --prefix ${DEP_PREFIX} --no-toolchain
+
+# cpp-httplib, header-only HTTP/HTTPS library (https://github.com/yhirose/cpp-httplib)
+RUN . /root/.dep_env && \
+    install-from-source https://raw.githubusercontent.com/yhirose/cpp-httplib/v0.18.5/httplib.h \
     --prefix ${DEP_PREFIX} --no-toolchain
 
 # TinyXML
@@ -508,3 +514,5 @@ RUN install -d -m 0755 /home/booster/NUbots \
 ENV CCACHE_DIR=/home/booster/build/ccache
 
 WORKDIR /home/booster/NUbots
+
+EXPOSE 8080

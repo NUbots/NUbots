@@ -7,6 +7,9 @@ model_path: "booster.onnx"
 # Inference device: cpu, or gpu (TensorRT)
 device: gpu
 
+# Number of CPU threads to run inference with, or 0 to let ONNX Runtime choose (usually every core)
+cpu_threads: 0
+
 # Minimum confidence required for a ball detection to be accepted
 ball_confidence_threshold: 0.45
 
