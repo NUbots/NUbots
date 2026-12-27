@@ -27,10 +27,11 @@ Hence this module should not be included in roles where reliability is required,
 ## Tools
 
 - `get_status` - Returns a fixed "I am online." text response. No parameters.
-- `walk` - Emits a `Walk` task. Parameters: `speed` (m/s, required, clamped to 0-0.3), `angle` (strafe angle in rad, +clockwise, required), `rotation` (yaw rate in rad/s, +clockwise, clamped to -1.0-1.0, defaults to 0).
+- `walk` - Emits a `Walk` task, then stops by itself. Parameters: `speed` (m/s, required, clamped to 0-0.5), `angle` (strafe angle in rad, +anticlockwise, required), `duration` (s, required, must be above 0 unless stopping), `rotation` (yaw rate in rad/s, +anticlockwise, clamped to -1.0-1.0, defaults to 0). The duration timer starts once odometry sees the robot moving, or after `walk_start_timeout`. The speed is corrected with a curve fitted to a real K1.
+- `walk_to_field_position` - Emits a `WalkToFieldPosition` task. Parameters: `x`, `y` (m) and `theta` (rad) in field space (all required), `stop_at_target` (defaults to true). Resends the task at 10 Hz so the path keeps updating. Refuses to start unless the robot is confidently localised, and pauses while it is not. Has no time limit; call `walk` with a speed of 0 to cancel it.
 - `look` - Emits a `Look` task at a point in torso space. Parameters: `x`, `y`, `z` (all required).
-- `get_image` - Debayers the latest cached camera `Image`, JPEG-encodes it, and returns it as a base64 `ImageContent` block. No parameters. Returns a text message if no image has been received yet.
-- `get_localisation` - Combines the latest cached `Field::Hfw` (from `localisation::FieldLocalisationNLopt`) with `Sensors::Htw` to get the robot's pose in field space (Hft: field to torso), and returns `x`/`y`/`z`/`yaw`/`cost` as JSON text. The field frame is centred on the pitch with x toward the opponent's goal, so this is comparable against pitch markings seen in `get_image`. No parameters. Returns a text message if no sensor data or no field localisation estimate has been received yet.
+- `get_image` - Converts the latest cached camera `Image` (Bayer, NV12 or packed RGB/BGR) to RGB, JPEG-encodes it, and returns it as a base64 `ImageContent` block. No parameters. Returns a text message if no image has been received yet.
+- `get_localisation` - Combines the latest cached `Field::Hfw` (from `localisation::FieldLocalisationSRIF`) with `Sensors::Htw` to get the robot's pose in field space (Hft: field to torso), and returns `x`/`y`/`z`/`yaw`/`cost`/`localised` as JSON text. The field frame is centred on the pitch with x toward our own goal, so this is comparable against pitch markings seen in `get_image`. No parameters. Returns a text message if no sensor data or no field localisation estimate has been received yet.
 - `cmd` - Runs an arbitrary shell command on the robot via `popen` and returns its stdout. Parameters: `command` (required). Only executes if `allow_ace` is enabled in `MCPServer.yaml`; otherwise returns a text message telling the user to enable it.
 - `log_to_user` - Logs a message via NUClear's logger at a chosen level. Parameters: `message` (required), `log_level` (required, one of `TRACE`/`DEBUG`/`INFO`/`WARN`/`ERROR`/`FATAL`).
 
@@ -38,11 +39,13 @@ Hence this module should not be included in roles where reliability is required,
 
 - `message::input::Image`
 - `message::input::Sensors`
+- `message::localisation::Field`
 
 ## Emits
 
 - `message::skill::Walk`
 - `message::skill::Look`
+- `message::strategy::WalkToFieldPosition`
 
 ## Dependencies
 

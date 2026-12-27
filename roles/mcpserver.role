@@ -26,11 +26,13 @@ nuclear_role(
   skill::Look
   # Planners
   planning::GetUpPlanner
+  planning::PlanWalkPath # Needed by strategy::WalkToFieldPosition
   # Vision
   vision::Yolo
   # Strategies
   strategy::FallRecovery
   strategy::StandStill
+  strategy::WalkToFieldPosition # Used by the MCP walk_to_field_position tool
   # Purpose
   purpose::KeyboardWalk
   # Platform

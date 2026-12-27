@@ -87,11 +87,14 @@ namespace utility::onnx {
         size_t output_count = 0;
     };
 
-    ONNXRuntime::ONNXRuntime(const std::string& onnx_path, const std::string& device_type)
+    ONNXRuntime::ONNXRuntime(const std::string& onnx_path, const std::string& device_type, const int cpu_threads)
         : impl(std::make_unique<Impl>()) {
         // The Env registers ORT's default logger, which loading the TensorRT EP below logs through
         Ort::Env& env = shared_env();
         Ort::SessionOptions session_options{};
+        if (cpu_threads > 0) {
+            session_options.SetIntraOpNumThreads(cpu_threads);
+        }
 
         // ORT always falls back to its built-in CPU EP, so CPU needs no provider registered
         if (device_type == "gpu") {
