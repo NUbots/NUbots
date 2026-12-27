@@ -30,6 +30,7 @@
 
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <nuclear>
 #include <regex>
 #include <utility>
@@ -37,7 +38,6 @@
 
 #include "FileWatch.hpp"
 
-#include "utility/file/fileutil.hpp"
 #include "utility/platform/aliases.hpp"
 #include "utility/strutil/strutil.hpp"
 #include "utility/support/network.hpp"
