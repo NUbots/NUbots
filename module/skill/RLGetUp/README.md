@@ -108,5 +108,5 @@ starting, with the torso turning at up to about 8 rad/s, and the standing check 
 - `log_level: DEBUG` graphs the projected gravity, the standing check and the estimated torque of each leg's joints
   (`RLGetUp torque/left leg` and `RLGetUp torque/right leg`, where `s0` to `s5` are hip pitch, hip roll, hip yaw, knee,
   ankle pitch and ankle roll). The torque is the SDK's `tau_est`, which reaches `Sensors` as the servo
-  `load`.
+  `present_torque`.
 - `log_level: TRACE` logs every tick as `GETUPOBS <tick>` followed by the observation.

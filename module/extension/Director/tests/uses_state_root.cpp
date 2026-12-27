@@ -59,12 +59,12 @@ namespace {
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
             on<Trigger<RunTrigger>>().then([this] {
-                events.push_back("emitting subtask");
+                events.emplace_back("emitting subtask");
                 emit<Task>(std::make_unique<SubTask>());
             });
 
             on<Trigger<RemoveTrigger>>().then([this] {
-                events.push_back("removing subtask");
+                events.emplace_back("removing subtask");
                 emit<Task>(std::unique_ptr<SubTask>(nullptr));
             });
 
@@ -74,55 +74,55 @@ namespace {
 
             on<Provide<SimpleTask>, Uses<SubTask>>().then([this](const Uses<SubTask>& subtask) {
                 events.push_back("secondary task subtask run state: " + decode_run_state(subtask.run_state));
-                events.push_back("emitting subtask");
+                events.emplace_back("emitting subtask");
                 emit<Task>(std::make_unique<SubTask>());
             });
 
-            on<Provide<SubTask>>().then([this] { events.push_back("subtask executed"); });
+            on<Provide<SubTask>>().then([] { events.emplace_back("subtask executed"); });
 
             /**************
              * TEST STEPS *
              **************/
             // Emit the trigger to run the subtask
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting run trigger");
+                events.emplace_back("emitting run trigger");
                 emit<Scope::INLINE>(std::make_unique<RunTrigger>());
             });
 
             // Check the uses state of the subtask
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
-                events.push_back("emit uses trigger");
+                events.emplace_back("emit uses trigger");
                 emit<Scope::INLINE>(std::make_unique<UsesTrigger>());
             });
 
             // Run the simple task, which has a lower priority than the root trigger subtask
             // This should give a queued subtask state on the next run
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
-                events.push_back("emitting simple task");
+                events.emplace_back("emitting simple task");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
 
             // Run the simple task again to get the queued state
             on<Trigger<Step<4>>, Priority::LOW>().then([this] {
-                events.push_back("emitting simple task again");
+                events.emplace_back("emitting simple task again");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
 
             // Remove the root subtask to detect a running subtask on the secondary task
             on<Trigger<Step<5>>, Priority::LOW>().then([this] {
-                events.push_back("emit remove trigger");
+                events.emplace_back("emit remove trigger");
                 emit<Scope::INLINE>(std::make_unique<RemoveTrigger>());
             });
 
             // Run the simple task again to see the running state
             on<Trigger<Step<6>>, Priority::LOW>().then([this] {
-                events.push_back("emitting simple task again");
+                events.emplace_back("emitting simple task again");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
 
             // Emit the uses trigger to check the non-running state
             on<Trigger<Step<7>>, Priority::LOW>().then([this] {
-                events.push_back("emit uses trigger");
+                events.emplace_back("emit uses trigger");
                 emit<Scope::INLINE>(std::make_unique<UsesTrigger>());
             });
         }

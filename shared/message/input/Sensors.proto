@@ -33,61 +33,27 @@ import "Matrix.proto";
 import "Neutron.proto";
 import "Vector.proto";
 import "Transform.proto";
-
-import "message/behaviour/state/WalkState.proto";
+import "message/platform/RawSensors.proto";
 
 message Sensors {
-    /// Full set of information to use a given servo.
-    /// Ref: https://emanual.robotis.com/docs/en/dxl/mx/mx-64-2/ ;
-    /// https://emanual.robotis.com/docs/en/dxl/mx/mx-106-2/
+    /// Known Booster servo information
+    /// https://github.com/BoosterRobotics/robocup_demo/blob/main/src/interface/booster_ros2_interface/msg/MotorState.msg
+    /// In Docker: /usr/local/include/booster/idl/b1/MotorState.h
     message Servo {
-        /// Set of things which can or have gone wrong.
-        /// https://emanual.robotis.com/docs/en/dxl/mx/mx-64-2/#hardware-error-status70
-        uint32 hardware_error = 1;
-        uint32 id             = 2;
+        uint32 error = 1;  // Error flags [0-255]
+        uint32 id    = 2;
         /// Whether the torque is on or off
         bool enabled = 3;
-        /// Proportional gain. In proportion to the servo's position error. Gain
-        /// values are in range 0~254. K_p : p_gain / 8
-        double p_gain = 4;
-        /// Integral gain. Increases in relation to the error, and how long the
-        /// error has persisted. Gain values are in range 0~254.
-        /// K_i : i_gain * 1000 / 2048
-        double i_gain = 5;
-        /// Derivative gain. Does not consider error, just dampens forces to reduce
-        /// derivatives. Gain values are in range 0~254. K_d : d_gain * 4 / 1000
-        double d_gain = 6;
-        /// It is a position value of destination. 0 to 4,095 (0xFFF) is available.
-        /// The unit is 0.088 [°]. (FROM
-        /// https://emanual.robotis.com/docs/en/dxl/mx/mx-64-2/#specifications): If
-        /// Goal Position is out of the range, Angle Limit Error Bit (Bit1) of
-        /// Status Packet is returned as ‘1’ and Alarm is triggered as set in Alarm
-        /// LED/Shutdown
-        double goal_position = 7;
-        double goal_velocity = 8;
-        /// The range of the value is 0~4095 (0xFFF), and the unit is 0.088 [°]
-        double present_position = 9;
-        /// 0 ~ 2,047 (0x000 ~ 0x7FF) can be used. The value unit is about 0.11rpm.
-        /// If a value is in the range of 0 ~ 1,023 then the motor rotates to the
-        /// counter-clockwise direction. else the motor rotates to the clockwise
-        /// direction
-        double present_velocity = 10;
-        /// The range of the value is 0~2047, and the unit is about 0.1%
-        /// If the value is 0~1,023, it means the load works to the CCW direction.
-        /// If the value is 1,024~2,047, it means the load works to the CW
-        /// direction. That is, the 10th bit becomes the direction bit to control
-        /// the direction, and 1,024 is equal to 0. For example, the value is 512,
-        /// it means the load is detected in the direction of CCW about 50% of the
-        /// maximum torque
-        double load = 11;
-        /// Present voltage. This value is 10 times larger than the actual voltage.
-        /// For example, when 10V is supplied, the data value is 100 (0x64).
-        /// If Present Voltage(42) value is out of range, Voltage Range Error Bit
-        /// (Bit0) of Status Packet is returned as ‘1’ and Alarm is triggered and
-        /// set the address 17 and set 1 to the Bit 0 of the address 18
-        double voltage = 12;
-        /// Data value is identical to the actual temperature in Celsius
-        double temperature = 13;
+        /// Joint position in radians (rad)
+        double present_position = 4;
+        /// Joint angular velocity in radians per second (rad/s)
+        double present_velocity = 5;
+        /// Joint angular acceleration in radians per second squared (rad/s^2)
+        double present_acceleration = 6;
+        float  present_torque       = 7;   // Estimated torque
+        float  temperature          = 8;   // [-100, 150]
+        uint32 packet_loss          = 9;   // Packet loss count
+        uint32 comm_freq            = 10;  // Frequency of communications [0-800]
     }
 
     /// Button information
@@ -97,19 +63,13 @@ message Sensors {
         bool value = 2;
     }
 
-    /// LED information
-    message LED {
-        uint32 id     = 1;
-        uint32 colour = 2;
-    }
-
     /// Foot information
     message Foot {
         bool down = 1;
         iso3 Hwf  = 2;
     }
 
-    /// When the data were taken/captured
+    /// When the data was recorded
     google.protobuf.Timestamp timestamp = 1;
 
     /// The values are between 0 and 1023, representing a value between -4g and 4g
@@ -121,26 +81,13 @@ message Sensors {
     /// => 512 = 0 degrees per second. Is {x, y, z} angular velocity
     vec3 gyroscope = 3;
 
-    /// Set of force sensitive resistors. Used to sense if a foot is on the ground
-    repeated Foot feet = 4 [(array_size) = 2];
-
     /// Set of servos on the robot
     repeated Servo servo = 5;
 
     /// Set of buttons on the robot
     repeated Button button = 6;
 
-    /// Set of LEDs on the robot
-    repeated LED led = 7;
-
-    /// Voltage for the whole robot, from the main battery
-    float voltage = 8;
-
-    /// Battery
-    float battery = 9;
-
-    /// Cartesian position of the CoM {M} of the robot from the torso {T} in the torso space {t}
-    vec3 rMTt = 10;
+    platform.RawSensors.Battery battery = 7;
 
     /// Inertia tensor measured in particle space and relative to the CoM of the particle
     mat3 inertia_tensor = 11;
@@ -148,19 +95,17 @@ message Sensors {
     /// A set of transforms; one for each frame (All the joints, cameras and base of feet)
     repeated mat4 Htx = 12 [(array_size) = 24];
 
+    /// Cartesian position of the CoM {M} of the robot from the torso {T} in the torso space {t}
+    vec3 rMTt = 10;
+
     /// Homogeneous transform: world {w} to robot {r}
     iso3 Hrw = 13;
 
     /// Homogeneous transform: world {w} to torso {t}
     iso3 Htw = 14;
 
-    /// Homogeneous transform: planted foot {p} to world {w}
-    iso3 Hwp = 15;
-
     /// Translational velocity of torso {t} in world {w} space
     vec3 vTw = 16;
-
-    behaviour.state.WalkState.Phase planted_foot_phase = 17;
 
     iso3 Hcw = 18;
 }

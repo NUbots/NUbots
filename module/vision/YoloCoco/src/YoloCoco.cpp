@@ -146,11 +146,11 @@ namespace module::vision {
                     float h  = output_buffer.at<float>(i, 3);
 
                     // Scale the bbox to the original image dimensions
-                    int left   = int((cx - 0.5 * w) * scale);
-                    int top    = int((cy - 0.5 * h) * scale);
-                    int width  = int(w * scale);
-                    int height = int(h * scale);
-                    boxes.push_back(cv::Rect(left, top, width, height));
+                    int left   = static_cast<int>((cx - 0.5 * w) * scale);
+                    int top    = static_cast<int>((cy - 0.5 * h) * scale);
+                    int width  = static_cast<int>(w * scale);
+                    int height = static_cast<int>(h * scale);
+                    boxes.emplace_back(left, top, width, height);
                 }
             }
 

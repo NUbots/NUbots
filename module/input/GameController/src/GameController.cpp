@@ -280,7 +280,7 @@ namespace module::input {
         // Stopped play
         if (old_packet.stopped != new_packet.stopped) {
             state_changes.emplace_back(
-                [this, new_packet] { log<DEBUG>("Stopped state changed:", uint(new_packet.stopped)); });
+                [this, new_packet] { log<DEBUG>("Stopped state changed:", static_cast<uint>(new_packet.stopped)); });
         }
         state->stopped = new_packet.stopped;
 

@@ -42,6 +42,8 @@
 #include <tinyrobotics/kinematics.hpp>
 #include <tinyrobotics/parser.hpp>
 
+#include "CaptureTime.hpp"
+
 #include "extension/Configuration.hpp"
 
 #include "message/input/Image.hpp"
@@ -61,12 +63,8 @@ namespace module::input {
     using utility::nusight::graph;
     using utility::vision::fourcc;
 
-    // Must match the NUSim writer layout exactly (binary compatibility) -- see
-    // SharedImageWriter.hpp in NUSim. This is the SIM-ONLY reader: VERSION 2 is a
-    // lock-free seqlock (`seqlock` even = a complete frame is published, odd = writer
-    // mid-write; frame number = seqlock/2). The real robot's NUbridge writer + the
-    // shared input::Camera reader stay on the old VERSION 1 mutex layout, so this
-    // decoupling never touches the on-robot path.
+    // Keep the v2 header and pixel offset identical to NUSim's SharedImageWriter.
+    // New writers append the capture time after the pixels under the same seqlock.
     struct SharedImageHeader {
         static constexpr uint32_t MAGIC   = 0x4E42494D;  // "NBIM"
         static constexpr uint32_t VERSION = 2;
@@ -194,6 +192,10 @@ namespace module::input {
                         last_sequence = s1;
                         continue;
                     }
+                    if (region.get_size() < sizeof(SharedImageHeader) + data_size) {
+                        log<WARN>("NUSimCamera: truncated image segment", ctx.segment_name);
+                        goto reconnect;
+                    }
                     if (data_size > MAX_IMAGE_BYTES) {
                         log<WARN>(fmt::format("NUSimCamera: {} data_size {} exceeds MAX_IMAGE_BYTES",
                                               ctx.segment_name,
@@ -206,6 +208,9 @@ namespace module::input {
                     // frame mid-copy. If it did, drop this read and retry (don't emit a
                     // torn frame, don't advance last_sequence).
                     std::vector<uint8_t> data(pixels, pixels + data_size);
+                    const auto timestamp = nusim::capture_time(
+                        {pixels + data_size, region.get_size() - sizeof(SharedImageHeader) - data_size},
+                        NUClear::clock::now());
                     std::atomic_thread_fence(std::memory_order_acquire);
                     if (header->seqlock.load(std::memory_order_acquire) != s1) {
                         continue;
@@ -246,7 +251,7 @@ namespace module::input {
                     msg->data              = std::move(data);
                     msg->id                = ctx.id;
                     msg->name              = ctx.camera_name;
-                    msg->timestamp         = NUClear::clock::now();
+                    msg->timestamp         = timestamp;
                     msg->lens.projection   = Image::Lens::Projection::RECTILINEAR;
                     msg->lens.focal_length = focal_length;
                     msg->lens.fov          = fov;

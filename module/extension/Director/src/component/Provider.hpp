@@ -44,11 +44,11 @@ namespace module::extension::component {
 
         enum class Classification {
             /// Provide providers are typical providers that run when given a task
-            PROVIDE = int(::extension::behaviour::commands::ProviderClassification::PROVIDE),
+            PROVIDE = static_cast<int>(::extension::behaviour::commands::ProviderClassification::PROVIDE),
             /// Start providers run once when a provider group first gets a task
-            START = int(::extension::behaviour::commands::ProviderClassification::START),
+            START = static_cast<int>(::extension::behaviour::commands::ProviderClassification::START),
             /// Stop providers run once there are no tasks running for any provider of this group
-            STOP = int(::extension::behaviour::commands::ProviderClassification::STOP),
+            STOP = static_cast<int>(::extension::behaviour::commands::ProviderClassification::STOP),
             /// A root virtual provider to use when working with root tasks
             ROOT,
         };

@@ -354,9 +354,9 @@ RUN . /root/.dep_env && \
 RUN install-package -p ${platform} alsa-utils
 
 # mio memory mapping library
-RUN install-from-source https://github.com/mandreyel/mio/archive/3f86a95c0784d73ce6815237ec33ed25f233b643.tar.gz \
+RUN install-from-source https://github.com/vimpunk/mio/archive/3f86a95c0784d73ce6815237ec33ed25f233b643.tar.gz \
     --jobs $(nproc) \
-    --patch https://patch-diff.githubusercontent.com/raw/mandreyel/mio/pull/93.patch
+    --patch https://github.com/vimpunk/mio/commit/d37d75dfeb7d5aeedf8ba781c248e27d14c0b450.patch
 
 # zstr header to have file streams that do zlib compression
 RUN . /root/.dep_env && \

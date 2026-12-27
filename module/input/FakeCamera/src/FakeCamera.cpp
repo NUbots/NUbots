@@ -31,6 +31,8 @@
 #include <array>
 #include <filesystem>
 #include <fmt/format.h>
+#include <fstream>
+#include <iterator>
 #include <yaml-cpp/yaml.h>
 
 #include "extension/Configuration.hpp"
@@ -134,7 +136,8 @@ namespace module::input {
                     msg->timestamp = NUClear::clock::now();
 
                     // Load image file into vector
-                    msg->data = utility::file::readFile(images[image_index].first);
+                    std::ifstream image_file(images[image_index].first, std::ios::binary);
+                    msg->data.assign(std::istreambuf_iterator<char>(image_file), std::istreambuf_iterator<char>());
 
                     // Extract file dimensions from file data
                     std::array<int, 2> dimensions{};

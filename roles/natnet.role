@@ -13,7 +13,7 @@ nuclear_role(
   input::NatNet
   input::Sensors
   localisation::Mocap
-  localisation::FieldLocalisationNLopt
+  localisation::FieldLocalisationSRIF
   # Platform
   platform::${SUBCONTROLLER}::HardwareIO
 )

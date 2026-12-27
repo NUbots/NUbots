@@ -224,7 +224,7 @@ namespace message::conversion {
         static ::message::conversion::math::cvec call(const ::cvec& proto) {
             ::message::conversion::math::cvec vector =
                 Eigen::Map<const ::message::conversion::math::cvec>(reinterpret_cast<const uint8_t*>(proto.v().data()),
-                                                                    Eigen::Index(proto.v().size()));
+                                                                    static_cast<Eigen::Index>(proto.v().size()));
 
             return vector;
         }
@@ -235,7 +235,7 @@ namespace message::conversion {
 
             // Copy the data across
             Eigen::Map<::message::conversion::math::cvec>(reinterpret_cast<uint8_t*>(proto.mutable_v()->data()),
-                                                          Eigen::Index(proto.v().size())) = vector;
+                                                          static_cast<Eigen::Index>(proto.v().size())) = vector;
 
             return proto;
         }
@@ -407,7 +407,7 @@ namespace message::conversion {
 
             // Set our seconds and nanoseconds
             proto.set_seconds(seconds.count());
-            proto.set_nanos(int32_t(nanos.count()));
+            proto.set_nanos(static_cast<int32_t>(nanos.count()));
 
             return proto;
         }
@@ -432,7 +432,7 @@ namespace message::conversion {
 
             // Set our seconds and nanoseconds
             proto.set_seconds(seconds.count());
-            proto.set_nanos(int32_t(nanos.count()));
+            proto.set_nanos(static_cast<int32_t>(nanos.count()));
 
             return proto;
         }

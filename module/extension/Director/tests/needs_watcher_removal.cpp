@@ -56,26 +56,26 @@ namespace {
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
             // Store the tasks we are given to run
-            on<Provide<SimpleTask<1>>>().then([this](const SimpleTask<1>& t) {  //
+            on<Provide<SimpleTask<1>>>().then([](const SimpleTask<1>& t) {  //
                 events.push_back("simple task 1 from " + t.msg);
             });
-            on<Provide<SimpleTask<2>>>().then([this](const SimpleTask<2>& t) {  //
+            on<Provide<SimpleTask<2>>>().then([](const SimpleTask<2>& t) {  //
                 events.push_back("simple task 2 from " + t.msg);
             });
 
             on<Provide<PrimaryTask>, SimpleTask<2>, Needs<SubTask>>().then([this]() {
-                events.push_back("emitting from primary task");
+                events.emplace_back("emitting from primary task");
                 emit<Task>(std::make_unique<SimpleTask<2>>("primary task"));
                 emit<Task>(std::make_unique<SubTask>("primary task"));
             });
 
             on<Provide<SubTask>, Needs<SimpleTask<1>>>().then([this](const SubTask& t) {
-                events.push_back("emitting from subtask");
+                events.emplace_back("emitting from subtask");
                 emit<Task>(std::make_unique<SimpleTask<1>>(t.msg));
             });
 
             on<Provide<SecondaryTask>, Needs<SimpleTask<1>>, Needs<SimpleTask<2>>>().then([this] {
-                events.push_back("emitting from secondary task");
+                events.emplace_back("emitting from secondary task");
                 emit<Task>(std::make_unique<SimpleTask<1>>("secondary task"));
                 emit<Task>(std::make_unique<SimpleTask<2>>("secondary task"));
             });
@@ -84,15 +84,15 @@ namespace {
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting primary task");
+                events.emplace_back("emitting primary task");
                 emit<Task>(std::make_unique<PrimaryTask>());
             });
             on<Trigger<Step<2>>, Priority::LOW>().then([this] {
-                events.push_back("emitting secondary task");
+                events.emplace_back("emitting secondary task");
                 emit<Task>(std::make_unique<SecondaryTask>());
             });
             on<Trigger<Step<3>>, Priority::LOW>().then([this] {
-                events.push_back("removing primary task");
+                events.emplace_back("removing primary task");
                 emit<Task>(std::unique_ptr<PrimaryTask>(nullptr));
             });
         }

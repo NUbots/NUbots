@@ -139,7 +139,7 @@ namespace module::support::logging {
             .then([this](const Configuration& cfg, const CommandLineArguments& argv) {
                 // Get the details we need to generate a log file name
                 config.output.directory  = cfg["output"]["directory"].as<std::string>();
-                config.output.split_size = uint64_t(cfg["output"]["split_size"].as<Expression>());
+                config.output.split_size = static_cast<uint64_t>(cfg["output"]["split_size"].as<Expression>());
 
                 // Get the name of the currently running binary
                 std::vector<char> data(argv[0].cbegin(), argv[0].cend());

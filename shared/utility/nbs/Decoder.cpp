@@ -59,7 +59,7 @@ namespace utility::nbs {
         uint64_t total_bytes =
             std::accumulate(mmaps.begin(),
                             mmaps.end(),
-                            uint64_t(0),
+                            static_cast<uint64_t>(0),
                             [&](const uint64_t& a, const mio::ummap_source& b) { return a + b.size(); });
         uint64_t total_messages = std::distance(index.begin(), index.end());
 

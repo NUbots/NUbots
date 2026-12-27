@@ -32,10 +32,8 @@
 
 #include "extension/Configuration.hpp"
 
-#include "message/actuation/Limbs.hpp"
 #include "message/skill/Say.hpp"
 
-#include "utility/skill/Script.hpp"
 #include "utility/support/run_cmd.hpp"
 
 namespace module::skill {
@@ -43,8 +41,6 @@ namespace module::skill {
     using utility::support::run_cmd;
 
     using extension::Configuration;
-    using message::actuation::HeadSequence;
-    using utility::skill::load_script;
     using SayTask = message::skill::Say;
 
     Say::Say(std::unique_ptr<NUClear::Environment> environment) : BehaviourReactor(std::move(environment)) {
@@ -75,14 +71,9 @@ namespace module::skill {
                                          sanitized_text.end());
                 }
                 log<DEBUG>("Saying: ", sanitized_text);
-                run_cmd(std::string("mimic3 '" + sanitized_text + "' --voice '" + cfg.voice + "' | aplay -D"
-                                    + cfg.device_name)
+                run_cmd(static_cast<std::string>("mimic3 '" + sanitized_text + "' --voice '" + cfg.voice
+                                                 + "' | aplay -D" + cfg.device_name)
                             .c_str());
-
-                // Nod head to indicate that the robot is "talking"
-                if (say.nod) {
-                    emit<Task>(load_script<HeadSequence>("Say.yaml"));
-                }
             }
         });
     }

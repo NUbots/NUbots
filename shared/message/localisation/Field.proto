@@ -52,8 +52,8 @@ message Field {
     double uncertainty = 3;
     /// Cost of the field localisation hypothesis
     double cost = 4;
-    /// Vector of particles representing the robots pose hypothesis (x, y, theta)
-    repeated vec3 particles = 5;
+    /// Pose hypotheses (x, y, theta)
+    repeated vec3 hypotheses = 5;
     /// Association lines between observations and landmarks
     repeated Line association_lines = 6;
     /// True once localisation has accepted enough measurements since the last reset to be trusted

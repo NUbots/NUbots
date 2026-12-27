@@ -6,8 +6,16 @@ on:
 permissions:
   contents: write
 jobs:
+  # Use our self-hosted runner if it's online, otherwise fall back to a GitHub-hosted runner
+  select_runner:
+    name: "Select runner"
+    uses: ./.github/workflows/select-runner.yaml
+    secrets:
+      RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+
   build-and-deploy:
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-22.04' || 'self-hosted' }}
+    needs: select_runner
+    runs-on: ${{ needs.select_runner.outputs.runner }}
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v4

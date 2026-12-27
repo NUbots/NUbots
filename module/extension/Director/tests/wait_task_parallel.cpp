@@ -104,7 +104,7 @@ namespace {
                                                                     0.0,
                                                                     NUClear::message::TimeTravel::Action::RELATIVE));
 
-                events.push_back("emitting combined task");
+                events.emplace_back("emitting combined task");
                 emit<Task>(std::make_unique<CombinedTask>());
             });
 

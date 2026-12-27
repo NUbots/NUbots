@@ -45,7 +45,7 @@ namespace {
         explicit TestReactor(std::unique_ptr<NUClear::Environment> environment) : TestBase(std::move(environment)) {
 
             on<Provide<SubTask>>().then([this] {
-                events.push_back("subtask executed");
+                events.emplace_back("subtask executed");
                 emit<Task>(std::make_unique<Done>());
             });
 
@@ -53,11 +53,11 @@ namespace {
                 if (!executed) {
                     // Task has been executed!
                     executed = true;
-                    events.push_back("task executed");
+                    events.emplace_back("task executed");
                     emit<Task>(std::make_unique<SubTask>());
                 }
                 else {
-                    events.push_back("task reexecuted");
+                    events.emplace_back("task reexecuted");
                 }
             });
 
@@ -65,7 +65,7 @@ namespace {
              * TEST STEPS *
              **************/
             on<Trigger<Step<1>>, Priority::LOW>().then([this] {
-                events.push_back("emitting task");
+                events.emplace_back("emitting task");
                 emit<Task>(std::make_unique<SimpleTask>());
             });
         }

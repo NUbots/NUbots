@@ -83,10 +83,10 @@ namespace utility::strutil {
                 out << "\033[";
 
                 // Print out our first code
-                out << int(First);
+                out << static_cast<int>(First);
 
                 // Print out our remaining codes
-                for (int code : std::initializer_list<int>({int(Codes)...})) {
+                for (int code : std::initializer_list<int>({static_cast<int>(Codes)...})) {
                     out << ";" << code;
                 }
 

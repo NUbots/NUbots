@@ -116,7 +116,7 @@ namespace utility::openai {
 
         private:
             static size_t writeFunction(void* ptr, size_t size, size_t nmemb, std::string* data) {
-                data->append((char*) ptr, size * nmemb);
+                data->append(static_cast<char*>(ptr), size * nmemb);
                 return size * nmemb;
             }
 
@@ -505,7 +505,7 @@ namespace utility::openai {
                 base_url = url;
             }
 
-            std::string getBaseUrl() const {
+            [[nodiscard]] std::string getBaseUrl() const {
                 return base_url;
             }
 

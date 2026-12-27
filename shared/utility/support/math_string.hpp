@@ -42,7 +42,7 @@ namespace utility::support {
      */
     template <typename Scalar>
     Scalar parse_math_string(const std::string& str) {
-        return Scalar(parse_to_double(str));
+        return static_cast<Scalar>(parse_to_double(str));
     }
 
 }  // namespace utility::support

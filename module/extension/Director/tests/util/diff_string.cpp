@@ -38,8 +38,9 @@ namespace util {
         auto len      = [](const std::string& a, const std::string& b) { return a.size() < b.size(); };
         auto max_a_it = std::max_element(expected.begin(), expected.end(), len);
         auto max_b_it = std::max_element(actual.begin(), actual.end(), len);
-        int max_a     = int(std::max(std::strlen("Expected"), max_a_it != expected.end() ? max_a_it->size() : 0));
-        int max_b     = int(std::max(std::strlen("Actual"), max_b_it != actual.end() ? max_b_it->size() : 0));
+        int max_a =
+            static_cast<int>(std::max(std::strlen("Expected"), max_a_it != expected.end() ? max_a_it->size() : 0));
+        int max_b = static_cast<int>(std::max(std::strlen("Actual"), max_b_it != actual.end() ? max_b_it->size() : 0));
 
         // Start with a header
         std::string output = fmt::format("{:<{}}    |    {:>{}}\n", "Expected", max_a, "Actual", max_b);
@@ -53,7 +54,7 @@ namespace util {
         auto [match_a, match_b] = lcs(expected, actual);
         int i_a                 = 0;
         int i_b                 = 0;
-        while (i_a < int(expected.size()) && i_b < int(actual.size())) {
+        while (i_a < static_cast<int>(expected.size()) && i_b < static_cast<int>(actual.size())) {
             if (match_a[i_a]) {
                 if (match_b[i_b]) {
                     output += fmt::format("{:<{}}   <->   {:<{}}\n", expected[i_a++], max_a, actual[i_b++], max_b);
@@ -66,10 +67,10 @@ namespace util {
                 output += fmt::format("{:<{}}   <->   {:<{}}\n", expected[i_a++], max_a, "", max_b);
             }
         }
-        while (i_a < int(expected.size())) {
+        while (i_a < static_cast<int>(expected.size())) {
             output += fmt::format("{:<{}}   <->   {:<{}}\n", expected[i_a++], max_a, "", max_b);
         }
-        while (i_b < int(actual.size())) {
+        while (i_b < static_cast<int>(actual.size())) {
             output += fmt::format("{:<{}}   <->   {:<{}}\n", "", max_a, actual[i_b++], max_b);
         }
 

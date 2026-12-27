@@ -332,21 +332,21 @@ namespace module::skill {
                 if (log_level <= DEBUG) {
                     emit(graph("RLGetUp projected gravity", gravity.x(), gravity.y(), gravity.z()));
                     emit(graph("RLGetUp upright", upright ? 1.0 : 0.0));
-                    // Servo load carries the SDK's estimated joint torque (tau_est) on the K1
+                    // present_torque carries the SDK's estimated joint torque (tau_est) on the K1
                     emit(graph("RLGetUp torque/left leg",
-                               servos[10]->load,    // hip pitch
-                               servos[11]->load,    // hip roll
-                               servos[12]->load,    // hip yaw
-                               servos[13]->load,    // knee
-                               servos[14]->load,    // ankle pitch
-                               servos[15]->load));  // ankle roll
+                               servos[10]->present_torque,    // hip pitch
+                               servos[11]->present_torque,    // hip roll
+                               servos[12]->present_torque,    // hip yaw
+                               servos[13]->present_torque,    // knee
+                               servos[14]->present_torque,    // ankle pitch
+                               servos[15]->present_torque));  // ankle roll
                     emit(graph("RLGetUp torque/right leg",
-                               servos[16]->load,    // hip pitch
-                               servos[17]->load,    // hip roll
-                               servos[18]->load,    // hip yaw
-                               servos[19]->load,    // knee
-                               servos[20]->load,    // ankle pitch
-                               servos[21]->load));  // ankle roll
+                               servos[16]->present_torque,    // hip pitch
+                               servos[17]->present_torque,    // hip roll
+                               servos[18]->present_torque,    // hip yaw
+                               servos[19]->present_torque,    // knee
+                               servos[20]->present_torque,    // ankle pitch
+                               servos[21]->present_torque));  // ankle roll
                 }
 
                 if (upright && std::chrono::duration<double>(now - upright_since).count() > cfg.upright_time) {

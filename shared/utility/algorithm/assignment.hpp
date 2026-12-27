@@ -92,7 +92,7 @@ namespace utility::algorithm {
                         // worker and task potentials
                         cost_type current_reduced_cost = (current_worker <= workers && t <= tasks)
                                                              ? cost_matrix(current_worker - 1, t - 1)
-                                                             : cost_type(0);
+                                                             : static_cast<cost_type>(0);
                         current_reduced_cost -= worker_potentials[current_worker] + task_potentials[t];
 
                         // If the reduced cost for the current task is less than the shortest path to the task, update

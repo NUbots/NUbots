@@ -42,8 +42,8 @@ namespace module::support {
         on<Trigger<ReactionStatistics>>().then([this](const ReactionStatistics& stats) {
             log(stats.identifiers->name,
                 1000.0
-                    * (double((stats.finished.nuclear_time - stats.started.nuclear_time).count())
-                       / double(NUClear::clock::duration::period::den)),
+                    * (static_cast<double>((stats.finished.nuclear_time - stats.started.nuclear_time).count())
+                       / static_cast<double>(NUClear::clock::duration::period::den)),
                 "ms");
         });
     }
