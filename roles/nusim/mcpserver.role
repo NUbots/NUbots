@@ -17,7 +17,6 @@ nuclear_role(
   # Sensors
   input::Sensors
   input::NUSimCamera
-  input::NUSimGroundTruth # Field and ball straight from the simulator, see its config/bin/nusim/mcpserver
   # Director
   extension::Director
   # Servos

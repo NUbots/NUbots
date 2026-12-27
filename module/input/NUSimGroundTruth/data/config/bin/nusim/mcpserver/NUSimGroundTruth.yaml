@@ -1,2 +1,0 @@
-# Use the simulator's own robot and ball positions, so the MCP walk tools can be tested without relying on localisation
-ground_truth: true
