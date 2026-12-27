@@ -1,3 +1,29 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2022 NUbots
+ *
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
 #include "PlotJuggler.hpp"
 
 #include <cmath>
@@ -6,15 +32,15 @@
 
 #include "extension/Configuration.hpp"
 
-#include "message/support/nusight/DataPoint.hpp"
+#include "message/eye/DataPoint.hpp"
 
 #include "utility/nusight/NUhelpers.hpp"
-#include "utility/support/hostname.hpp"
+#include "utility/support/network.hpp"
 
 namespace module::network {
 
     using extension::Configuration;
-    using message::support::nusight::DataPoint;
+    using message::eye::DataPoint;
     using utility::nusight::graph;
 
     PlotJuggler::PlotJuggler(std::unique_ptr<NUClear::Environment> environment) : Reactor(std::move(environment)) {
@@ -25,26 +51,26 @@ namespace module::network {
 
             send_address = cfg["udp_server"]["ip_address"].as<std::string>();
             send_port    = cfg["udp_server"]["port"].as<int>();
-            hostname     = utility::support::getHostname();
+            hostname     = utility::support::get_hostname();
 
             bool forward_datapoints = cfg["forward_datapoints"].as<bool>();
             forwarder_reaction.enable(forward_datapoints);
 
             if (forward_datapoints) {
-                log<NUClear::INFO>("DataPoint forwarding setup for PlotJuggler. Sending to UDP server at",
-                                   send_address,
-                                   "port",
-                                   send_port);
+                log<INFO>("DataPoint forwarding setup for PlotJuggler. Sending to UDP server at",
+                          send_address,
+                          "port",
+                          send_port);
             }
             else {
-                log<NUClear::WARN>("DataPoint forwarding via UDP disabled in PlotJuggler.yaml config file");
+                log<WARN>("DataPoint forwarding via UDP disabled in PlotJuggler.yaml config file");
             }
 
             bool send_debug_waves = cfg["send_debug_waves"].as<bool>();
             debug_waves_reaction.enable(send_debug_waves);
 
             if (send_debug_waves) {
-                log<NUClear::INFO>("Debug waves enabled");
+                log<INFO>("Debug waves enabled");
             }
         });
 

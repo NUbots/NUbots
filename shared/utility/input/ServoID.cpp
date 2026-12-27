@@ -1,20 +1,28 @@
 /*
- * This file is part of the NUbots Codebase.
+ * MIT License
  *
- * The NUbots Codebase is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Copyright (c) 2017 NUbots
  *
- * The NUbots Codebase is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
  *
- * You should have received a copy of the GNU General Public License
- * along with the NUbots Codebase.  If not, see <http://www.gnu.org/licenses/>.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
  *
- * Copyright 2013 NUbots <nubots@nubots.net>
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 #include "ServoID.hpp"
 
@@ -43,8 +51,8 @@ namespace utility::input {
         else if (str == "R_ANKLE_ROLL")     { value = Value::R_ANKLE_ROLL; }
         else if (str == "L_ANKLE_ROLL")     { value = Value::L_ANKLE_ROLL; }
         else if (str == "HEAD_YAW")         { value = Value::HEAD_YAW; }
-        else if (str == "HEAD_PITCH")       { value = Value::HEAD_PITCH; }
-        else {
+        else if (str == "HEAD_PITCH")       { value = Value::HEAD_PITCH; }        else if (str == "R_ELBOW_YAW")       { value = Value::R_ELBOW_YAW; }
+        else if (str == "L_ELBOW_YAW")       { value = Value::L_ELBOW_YAW; }        else {
             throw std::runtime_error("String " + str + " did not match any enum for ServoID");
         }
         // clang-format on
@@ -72,6 +80,8 @@ namespace utility::input {
             case Value::L_ANKLE_ROLL: return "L_ANKLE_ROLL";
             case Value::HEAD_YAW: return "HEAD_YAW";
             case Value::HEAD_PITCH: return "HEAD_PITCH";
+            case Value::R_ELBOW_YAW: return "R_ELBOW_YAW";
+            case Value::L_ELBOW_YAW: return "L_ELBOW_YAW";
             case Value::NUMBER_OF_SERVOS:
             default: throw std::runtime_error("enum ServoID's value is corrupt, unknown value stored");
         }

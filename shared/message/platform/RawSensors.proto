@@ -1,21 +1,28 @@
-/*
- * This file is part of the NUbots Codebase.
- *
- * The NUbots Codebase is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * The NUbots Codebase is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with the NUbots Codebase.  If not, see <http://www.gnu.org/licenses/>.
- *
- * Copyright 2013 NUbots <nubots@nubots.net>
- */
+// MIT License
+//
+// Copyright (c) 2017 NUbots
+//
+// This file is part of the NUbots codebase.
+// See https://github.com/NUbots/NUbots for further info.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
 syntax = "proto3";
 
 package message.platform;
@@ -24,97 +31,47 @@ import "google/protobuf/timestamp.proto";
 
 import "Vector.proto";
 
-/**
- * @author Trent Houliston
- */
 message RawSensors {
-    /// Set of error flags/statuses.
-    /// bitmask values.
-    /// See https://emanual.robotis.com/docs/en/dxl/protocol1/#protocol
-    enum Error {
-        OK            = 0;  // not really a flag but the lack of any other flag
-        INPUT_VOLTAGE = 1;
-        ANGLE_LIMIT   = 2;
-        OVERHEATING   = 4;
-        RANGE         = 8;
-        CHECKSUM      = 16;
-        OVERLOAD      = 32;
-        INSTRUCTION   = 64;
-        CORRUPT_DATA  = 128;
-        TIMEOUT       = 256;
-    }
-    message LEDPanel {
-        bool led2 = 1;
-        bool led3 = 2;
-        bool led4 = 3;
-    }
-    message HeadLED {
-        /// Encode as 0x00 0xRR 0xGG 0xBB
-        uint32 RGB = 1;
-    }
-    message EyeLED {
-        /// Encode as 0x00 0xRR 0xGG 0xBB
-        uint32 RGB = 1;
-    }
     message Buttons {
         bool left   = 1;
         bool middle = 2;
+        bool right  = 3;
     }
-    /// The robot has Force Sensitive Resistors on its feet to detect whether a foot is down.
-    /// There are four FSRs per foot, so this message is for one foot
-    message FSR {
-        float  fsr1        = 1;
-        float  fsr2        = 2;
-        float  fsr3        = 3;
-        float  fsr4        = 4;
-        float  centre_x    = 5;
-        float  centre_y    = 6;
-        uint32 error_flags = 7;
+
+    message Accelerometer {
+        float x = 1;
+        float y = 2;
+        float z = 3;
     }
-    message FSRs {
-        /// Left foot
-        FSR left = 1;
-        /// Right foot
-        FSR right = 2;
+
+    message Gyroscope {
+        float x = 1;
+        float y = 2;
+        float z = 3;
     }
-    /// Full set of information to use a given servo.
-    /// Ref: https://emanual.robotis.com/docs/en/dxl/mx/mx-64/ ; https://emanual.robotis.com/docs/en/dxl/mx/mx-106/
+
+    /// In Docker: /usr/local/include/booster/idl/b1/BatteryState.h
+    message Battery {
+        float voltage = 1;
+        float current = 2;
+        float soc     = 3;  // state-of-charge
+    }
+
+    /// Known Booster servo information
+    /// https://github.com/BoosterRobotics/robocup_demo/blob/main/src/interface/booster_ros2_interface/msg/MotorState.msg
+    /// In Docker: /usr/local/include/booster/idl/b1/MotorState.h
     message Servo {
-        /// Set of things which can or have gone wrong.
-        /// https://emanual.robotis.com/docs/en/dxl/mx/mx-106/#alarm-led17-shutdown18
-        uint32 error_flags    = 1;
-        bool   torque_enabled = 2;
-        /// Proportional gain. In proportion to the servo's position error. Gain values are in range 0~100
-        float p_gain = 3;
-        /// Integral gain. Increases in relation to the error, and how long the error has persisted. Gain values are in
-        /// range 0~100
-        float i_gain = 4;
-        /// Derivative gain. Does not consider error, just dampens forces to reduce derivatives. Gain values are in
-        /// range 0~100
-        float d_gain = 5;
-        /// In radians
-        /// (FROM https://emanual.robotis.com/docs/en/dxl/mx/mx-64/#specifications):
-        /// If Goal Position is out of the range, Angle Limit Error Bit (Bit1) of Status Packet is returned as ‘1’ and
-        /// Alarm is triggered as set in Alarm LED/Shutdown
-        float goal_position = 6;
-        /// What dynamixel servos call velocity. In radians per second
-        float moving_speed = 7;
-        /// Used to set the servo on or off. Typically either 0 (off) or 100 (on). Not really in any unit
-        float torque = 8;
-        /// In radians
-        float present_position = 9;
-        /// In radians per second
-        float present_speed = 10;
-        /// A percentage load between -1 and 1. The sign depends on the rotation direction - negative is CCW, positive
-        /// is clockwise
-        float load = 11;
-        /// The unit is Volts
-        /// If Present Voltage(42) value is out of range, Voltage Range Error Bit (Bit0) of Status Packet is
-        /// returned as ‘1’ and Alarm is triggered and set the address 17 and set 1 to the Bit 0 of the address 18
-        float voltage = 12;
-        /// In degrees Celsius
-        float temperature = 13;
+        uint32 error                = 1;  // Error flags [0-255]
+        bool   torque_enabled       = 2;
+        float  present_position     = 3;
+        float  present_velocity     = 4;
+        float  present_acceleration = 5;
+        float  present_torque       = 6;  // Estimated torque
+        int32  temperature          = 7;  // [-100, 150]
+        uint32 packet_loss          = 8;  // Packet loss count
+        uint32 comm_freq            = 9;  // Frequency of communications [0-800]
     };
+
     /// Set of all the servos on the robot
     message Servos {
         Servo r_shoulder_pitch = 1;
@@ -137,35 +94,15 @@ message RawSensors {
         Servo l_ankle_roll     = 18;
         Servo head_pan         = 19;
         Servo head_tilt        = 20;
+        Servo r_elbow_yaw      = 21;
+        Servo l_elbow_yaw      = 22;
     }
-    /// Timestamp when our data were taken
-    google.protobuf.Timestamp timestamp = 1;
-    /// Holds the error code (if any) from the CM740
-    /// The list of errors is here: https://emanual.robotis.com/docs/en/dxl/protocol1/#status-packetreturn-packet
-    uint32   platform_error_flags = 2;
-    LEDPanel led_panel            = 3;
-    HeadLED  head_led             = 4;
-    EyeLED   eye_led              = 5;
-    Buttons  buttons              = 6;
-    /// Voltage for the whole robot, from the main battery, in Volts
-    float voltage = 7;
-    /// In m/s^2. Each axis is bounded between -4g and 4g, according to the datasheet
-    /// here https://emanual.robotis.com/docs/en/platform/op2/getting_started/#acc_x-acc_y-acc_z
-    fvec3 accelerometer = 8;
-    /// In radians per second. Each axis bounded between -500 and 500 degrees per second, according to the datasheet
-    /// here https://emanual.robotis.com/docs/en/platform/op2/getting_started/#gyro_x-gyro_y-gyro_z
-    fvec3  gyroscope = 9;
-    FSRs   fsr       = 10;
-    Servos servo     = 11;
+
+    google.protobuf.Timestamp timestamp     = 1;   /// Timestamp when the data was recorded
+    Buttons                   buttons       = 6;   /// Buttons found on the robot
+    fvec3                     accelerometer = 7;   /// Raw accelerometer data
+    fvec3                     gyroscope     = 8;   /// Raw gyroscope data
+    fvec3                     imu_rpy       = 14;  /// Torso attitude estimate (rpy in radians) from the onboard filter
+    Servos                    servo         = 9;   /// Each servo present on the robot
+    Battery                   battery       = 10;  /// State of charge (%)
 }
-
-message ButtonLeftDown {}
-
-message ButtonLeftUp {}
-
-message ButtonMiddleDown {}
-
-message ButtonMiddleUp {}
-
-// Reset sensors and servo targets in Webots
-message ResetWebotsServos {}

@@ -1,15 +1,23 @@
-import { observable } from 'mobx'
+import { observable } from "mobx";
 
-import { RobotModel } from '../robot/model'
+import { NbsScrubbersModel } from "../nbs_scrubbers/model";
+import { RobotModel } from "../robot/model";
+
+interface AppModelOpts {
+  robots: RobotModel[];
+  scrubbersModel: NbsScrubbersModel;
+}
 
 export class AppModel {
-  @observable robots: RobotModel[]
+  @observable robots: RobotModel[];
+  readonly scrubbersModel: NbsScrubbersModel;
 
-  constructor({ robots }: AppModel) {
-    this.robots = robots
+  constructor({ robots, scrubbersModel }: AppModelOpts) {
+    this.robots = robots;
+    this.scrubbersModel = scrubbersModel;
   }
 
-  static of(options: { robots: RobotModel[] } = { robots: [] }) {
-    return new AppModel(options)
+  static of(opts?: Partial<AppModelOpts>) {
+    return new AppModel({ robots: opts?.robots ?? [], scrubbersModel: opts?.scrubbersModel ?? NbsScrubbersModel.of() });
   }
 }

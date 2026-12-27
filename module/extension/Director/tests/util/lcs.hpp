@@ -1,3 +1,30 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2022 NUbots
+ *
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 #ifndef MODULE_EXTENSION_DIRECTOR_LCS_HPP
 #define MODULE_EXTENSION_DIRECTOR_LCS_HPP
 
@@ -6,7 +33,7 @@
 namespace util {
 
     /**
-     * @brief Longest common subsequence algorithm that returns which elements from a and b form the common subsequence.
+     * Longest common subsequence algorithm that returns which elements from a and b form the common subsequence.
      *
      * This algorithm compares two lists and finds the longest subsequence you can make that is included in both of the
      * lists. It returns a pair of bool vectors that indicate which elements are a part of the subsequence.
@@ -38,12 +65,12 @@ namespace util {
         const int insert_weight = 3;
         std::vector<int> last_weights(a.size(), 0);
         std::vector<int> curr_weights(a.size(), 0);
-        for (int i = 0, weight = insert_weight; i < int(a.size()); ++i, weight += insert_weight) {
+        for (int i = 0, weight = insert_weight; i < static_cast<int>(a.size()); ++i, weight += insert_weight) {
             last_weights[i] = weight;
         }
 
-        for (int y = 0; y < int(b.size()); ++y) {
-            for (int x = 0; x < int(a.size()); ++x) {
+        for (int y = 0; y < static_cast<int>(b.size()); ++y) {
+            for (int x = 0; x < static_cast<int>(a.size()); ++x) {
                 // Calculate the weights
                 int weight_from_left = x == 0 ? (y + 2) * insert_weight : curr_weights[x - 1] + insert_weight;
                 int weight_from_top  = last_weights[x] + insert_weight;
@@ -66,8 +93,8 @@ namespace util {
         }
 
         // Rewrite directions(y,x) to match_a[i] and match_b[i].
-        int x   = int(a.size()) - 1;
-        int y   = int(b.size()) - 1;
+        int x   = static_cast<int>(a.size()) - 1;
+        int y   = static_cast<int>(b.size()) - 1;
         int i_a = x;
         int i_b = y;
         while (x >= 0 && y >= 0) {

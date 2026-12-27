@@ -19,8 +19,6 @@
 
 #include "extension/Configuration.hpp"
 
-#include "utility/support/hostname.hpp"
-
 namespace module::network {
 
     using extension::Configuration;
@@ -28,55 +26,22 @@ namespace module::network {
     NUClearNet::NUClearNet(std::unique_ptr<NUClear::Environment> environment) : Reactor(std::move(environment)) {
 
         on<Configuration>("NUClearNet.yaml").then([this](const Configuration& config) {
-            log_level                   = config["log_level"].as<NUClear::LogLevel>();
-            auto netConfig              = std::make_unique<NUClear::message::NetworkConfiguration>();
-            auto name                   = config["name"].as<std::string>();
-            netConfig->name             = name.empty() ? utility::support::getHostname() : name;
-            netConfig->announce_address = config["address"].as<std::string>();
-            netConfig->announce_port    = config["port"].as<uint16_t>();
-            emit<Scope::DIRECT>(netConfig);
+            auto net_config              = std::make_unique<NUClear::message::NetworkConfiguration>();
+            net_config->name             = config["name"].as<std::string>();
+            net_config->announce_address = config["address"].as<std::string>();
+            net_config->announce_port    = config["port"].as<uint16_t>();
+            emit<Scope::INLINE>(net_config);
         });
 
         on<Trigger<NUClear::message::NetworkJoin>>().then([this](const NUClear::message::NetworkJoin& event) {
-            char c[255];
-            std::memset(c, 0, sizeof(c));
-            std::string addr;
-            int port = 0;
-
-            switch (event.address.sock.sa_family) {
-                case AF_INET:
-                    addr = inet_ntop(event.address.sock.sa_family, &event.address.ipv4.sin_addr, c, sizeof(c));
-                    port = ntohs(event.address.ipv4.sin_port);
-                    break;
-
-                case AF_INET6:
-                    addr = inet_ntop(event.address.sock.sa_family, &event.address.ipv6.sin6_addr, c, sizeof(c));
-                    port = ntohs(event.address.ipv6.sin6_port);
-                    break;
-            }
-
-            log<NUClear::INFO>("Connected to", event.name, "on", addr + ":" + std::to_string(port));
+            auto [addr, port] = event.address.address();
+            log<INFO>("Connected to", event.name, "on", addr + ":" + std::to_string(port));
         });
 
         on<Trigger<NUClear::message::NetworkLeave>>().then([this](const NUClear::message::NetworkLeave& event) {
-            char c[255];
-            std::memset(c, 0, sizeof(c));
-            std::string addr;
-            int port = 0;
-
-            switch (event.address.sock.sa_family) {
-                case AF_INET:
-                    addr = inet_ntop(event.address.sock.sa_family, &event.address.ipv4.sin_addr, c, sizeof(c));
-                    port = ntohs(event.address.ipv4.sin_port);
-                    break;
-
-                case AF_INET6:
-                    addr = inet_ntop(event.address.sock.sa_family, &event.address.ipv6.sin6_addr, c, sizeof(c));
-                    port = ntohs(event.address.ipv6.sin6_port);
-                    break;
-            }
-
-            log<NUClear::INFO>("Disconnected from", event.name, "on", addr + ":" + std::to_string(port));
+            auto [addr, port] = event.address.address();
+            log<INFO>("Disconnected from", event.name, "on", addr + ":" + std::to_string(port));
         });
     }
+
 }  // namespace module::network

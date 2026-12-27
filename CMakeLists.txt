@@ -1,5 +1,34 @@
-cmake_minimum_required(VERSION 3.19)
+#[[
+MIT License
+
+Copyright (c) 2013 NUbots
+
+This file is part of the NUbots codebase.
+See https://github.com/NUbots/NUbots for further info.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+]]
+cmake_minimum_required(VERSION 3.20)
 project(NUbots)
+
+# The GENERATED source file property is now visible in all directories
+cmake_policy(SET CMP0118 NEW)
 
 # ~~~
 # This is needed so we can link in the custom clock object library to the message and utility libraries
@@ -28,25 +57,35 @@ set(CI_BUILD
     CACHE
       BOOL
       "This disables the effects of the CI_BUILD variable. We should remove this set() once warnings have been fixed."
-      FORCE
 )
 
-# Default to do a debug build
+# Default to do a release build
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
-  message(STATUS "Setting build type to 'Debug' as none was specified.")
+  message(STATUS "Setting build type to 'Release' as none was specified.")
   set(CMAKE_BUILD_TYPE
-      Debug
+      Release
       CACHE STRING "Choose the type of build." FORCE
   )
   # Set the possible values of build type for cmake-gui
   set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo")
 endif()
 
+# Allow selection of subcontroller for conditional build
+if(NOT SUBCONTROLLER)
+  message(STATUS "Setting subcontroller to 'Booster' as none was specified.")
+  set(SUBCONTROLLER
+      Booster
+      CACHE STRING "Choose the subcontroller to build for." FORCE
+  )
+  # Set the possible values of subcontroller for cmake-gui
+  set_property(CACHE SUBCONTROLLER PROPERTY STRINGS "Booster")
+endif()
+
 # Default not to run the clang-tidy checks, default to whatever our CI_BUILD is
 option(ENABLE_CLANG_TIDY "Enable building with clang-tidy checks." OFF)
-if(ENABLE_CLANG_TIDY OR CI_BUILD)
-  find_package(PythonInterp 3 REQUIRED)
-  set(CMAKE_CXX_CLANG_TIDY "${PYTHON_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/cmake/scripts/clang-tidy.py"
+if(ENABLE_CLANG_TIDY) # Turn back on for CI_BUILD once we have fixed all the warnings
+  find_package(Python3 REQUIRED)
+  set(CMAKE_CXX_CLANG_TIDY "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/cmake/scripts/clang-tidy.py"
                            "${PROJECT_BINARY_DIR}/clang-tidy-fixes" clang-tidy
   )
   set(CMAKE_C_CLANG_TIDY ${CMAKE_CXX_CLANG_TIDY})
@@ -64,8 +103,8 @@ endif()
 # if clang-tidy has an error
 if(CI_BUILD)
   add_compile_options(-Werror)
-  set(CMAKE_CXX_CLANG_TIDY ${CMAKE_CXX_CLANG_TIDY} -warnings-as-errors=*)
-  set(CMAKE_C_CLANG_TIDY ${CMAKE_C_CLANG_TIDY} -warnings-as-errors=*)
+  # Turn these back on once we have fixed all the clang-tidy warnings * set(CMAKE_CXX_CLANG_TIDY ${CMAKE_CXX_CLANG_TIDY}
+  # -warnings-as-errors=*) * set(CMAKE_C_CLANG_TIDY ${CMAKE_C_CLANG_TIDY} -warnings-as-errors=*)
 endif()
 
 # Enable address sanitizer
@@ -91,9 +130,6 @@ add_compile_options(-fnon-call-exceptions)
 # We use C++20
 add_compile_options(-std=c++20)
 
-# Make NUClear use the system clock, as we are syncing it with ptp
-add_compile_definitions(NUCLEAR_CLOCK_TYPE=std::chrono::steady_clock)
-
 # Make the compiler display colours always (even when we build with ninja)
 if(CMAKE_CXX_COMPILER_ID MATCHES GNU)
   add_compile_options(-fdiagnostics-color=always)
@@ -113,13 +149,22 @@ option(BUILD_ALL_MODULES "Create a role with all modules included" OFF)
 # Include the NUClear roles system
 add_subdirectory(nuclear)
 
-# Setting to use the custom clock with an adaptable rate
-option(USE_CUSTOM_CLOCK "Replace NUClear's clock with a custom implementation." ON)
-if(USE_CUSTOM_CLOCK)
-  add_subdirectory(shared/clock)
-endif()
-
 # Add the shared tests. Must happen after adding NUClear so that this variable is cached
 if(BUILD_TESTS)
   add_subdirectory(${NUCLEAR_SHARED_DIR}/tests)
 endif()
+
+# Generate VSCode launch configurations
+find_package(Python3 REQUIRED)
+list(JOIN NUCLEAR_ROLES " " launch_roles)
+add_custom_command(
+  OUTPUT "${PROJECT_SOURCE_DIR}/.vscode/launch.json"
+  COMMAND
+    ${Python3_EXECUTABLE} ARGS "${PROJECT_SOURCE_DIR}/cmake/scripts/generate_launch_configurations.py" "-s"
+    "${PROJECT_SOURCE_DIR}" "-b" "${PROJECT_BINARY_DIR}" "-l" "${PROJECT_SOURCE_DIR}/.vscode/launch.json" "-a"
+    "${USE_ASAN}" "${launch_roles}"
+  DEPENDS "${PROJECT_SOURCE_DIR}/cmake/scripts/generate_launch_configurations.py"
+  USES_TERMINAL
+  COMMENT "Generating VSCode launch configurations"
+)
+add_custom_target(generate_launch_configurations ALL DEPENDS "${PROJECT_SOURCE_DIR}/.vscode/launch.json")

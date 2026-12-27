@@ -1,3 +1,29 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2021 NUbots
+ *
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
 #include "FakeCamera.hpp"
 
 #include <Eigen/Core>
@@ -51,12 +77,12 @@ namespace module::input {
         on<Configuration>("FakeCamera.yaml").then([this](const Configuration& cfg) {
             // clang-format off
             auto lvl = cfg["log_level"].as<std::string>();
-            if (lvl == "TRACE") { this->log_level = NUClear::TRACE; }
-            else if (lvl == "DEBUG") { this->log_level = NUClear::DEBUG; }
-            else if (lvl == "INFO") { this->log_level = NUClear::INFO; }
-            else if (lvl == "WARN") { this->log_level = NUClear::WARN; }
-            else if (lvl == "ERROR") { this->log_level = NUClear::ERROR; }
-            else if (lvl == "FATAL") { this->log_level = NUClear::FATAL; }
+            if (lvl == "TRACE") { this->log_level = TRACE; }
+            else if (lvl == "DEBUG") { this->log_level = DEBUG; }
+            else if (lvl == "INFO") { this->log_level = INFO; }
+            else if (lvl == "WARN") { this->log_level = WARN; }
+            else if (lvl == "ERROR") { this->log_level = ERROR; }
+            else if (lvl == "FATAL") { this->log_level = FATAL; }
             // clang-format on
 
             const auto image_folder = cfg["image_folder"].as<std::string>();
@@ -90,11 +116,11 @@ namespace module::input {
                                                                                         config.image_prefix.length(),
                                                                                         config.lens_prefix))
                                 .replace_extension("yaml");
-                            log<NUClear::TRACE>(fmt::format("Looking for lens file '{}' for image '{}'",
-                                                            lens_file.string(),
-                                                            image_file.string()));
+                            log<TRACE>(fmt::format("Looking for lens file '{}' for image '{}'",
+                                                   lens_file.string(),
+                                                   image_file.string()));
                             if (std::filesystem::exists(lens_file)) {
-                                log<NUClear::TRACE>(fmt::format("Found lens file '{}'", lens_file.string()));
+                                log<TRACE>(fmt::format("Found lens file '{}'", lens_file.string()));
                                 images.emplace_back(image_file.string(), lens_file.string());
                             }
                         }
@@ -120,8 +146,8 @@ namespace module::input {
 
                     // Convert Hoc from lens file to Hcw. We are assuming that the observation plane corresponds to the
                     // world
-                    const Eigen::Affine3d Hoc(Eigen::Matrix4d(lens["Hoc"].as<Expression>()));
-                    msg->Hcw = Hoc.inverse().matrix();
+                    const Eigen::Isometry3d Hoc(Eigen::Matrix4d(lens["Hoc"].as<Expression>()));
+                    msg->Hcw = Hoc.inverse();
 
                     // Set image properties
                     msg->format    = utility::vision::fourcc("JPEG");
@@ -153,8 +179,8 @@ namespace module::input {
                         emit(msg);
                     }
                     else {
-                        log<NUClear::DEBUG>(fmt::format("Failed to extract image dimensions from JPEG data for '{}'",
-                                                        images[image_index].first));
+                        log<DEBUG>(fmt::format("Failed to extract image dimensions from JPEG data for '{}'",
+                                               images[image_index].first));
                     }
                 }
                 if (++image_index >= images.size()) {

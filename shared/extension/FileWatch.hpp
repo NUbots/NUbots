@@ -1,24 +1,37 @@
 /*
- * Copyright (C) 2013-2016 Trent Houliston <trent@houliston.me>
+ * MIT License
  *
- * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
- * documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
- * rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
- * permit persons to whom the Software is furnished to do so, subject to the following conditions:
+ * Copyright (c) 2015 NUbots
  *
- * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
- * Software.
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
  *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
- * WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
- * COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
- * OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
+
 
 #ifndef EXTENSION_FILEWATCH_HPP
 #define EXTENSION_FILEWATCH_HPP
 
+#include <filesystem>
 #include <nuclear>
+#include <span>
 
 namespace extension {
 
@@ -28,10 +41,11 @@ namespace extension {
         enum Event {
             NO_OP   = 0,  // No event
             RENAMED = 1,  // File created or renamed
-            CHANGED = 2   // File modified
+            CHANGED = 2,  // File modified
+            DELETED = 3   // File was deleted
         };
 
-        std::string path;
+        std::filesystem::path path;
         int events{};
 
         inline operator bool() const {
@@ -41,7 +55,7 @@ namespace extension {
     };
 
     struct FileWatchRequest {
-        std::string path;
+        std::filesystem::path path;
         int events{};
         std::shared_ptr<NUClear::threading::Reaction> reaction;
     };
@@ -59,12 +73,12 @@ namespace NUClear::dsl {
 
             template <typename DSL>
             static inline void bind(const std::shared_ptr<threading::Reaction>& reaction,
-                                    const std::string& path,
+                                    const std::filesystem::path& path,
                                     int events) {
 
                 // Add our unbinder
                 reaction->unbinders.emplace_back([](const threading::Reaction& r) {
-                    r.reactor.emit<word::emit::Direct>(
+                    r.reactor.emit<word::emit::Inline>(
                         std::make_unique<operation::Unbind<::extension::FileWatch>>(r.id));
                 });
 
@@ -75,22 +89,22 @@ namespace NUClear::dsl {
                 fw->reaction = reaction;
 
                 // Send our file watcher to the extension
-                reaction->reactor.powerplant.emit<word::emit::Direct>(fw);
+                reaction->reactor.powerplant.emit<word::emit::Inline>(fw);
             }
 
             template <typename DSL>
-            static inline ::extension::FileWatch get(threading::Reaction& /*reaction*/) {
+            static inline ::extension::FileWatch get(threading::ReactionTask& /*unused*/) {
 
                 // Get our File Watch store value
                 auto* ptr = ::extension::FileWatch::FileWatchStore::value;
 
                 // If there was something in the store
-                if (ptr != nullptr) {
+                if (ptr) {
                     return *ptr;
                 }
 
                 // Return an invalid file watch element
-                return ::extension::FileWatch{"", 0};
+                return {"", 0};
             }
         };
     }  // namespace operation
@@ -100,6 +114,7 @@ namespace NUClear::dsl {
         template <>
         struct is_transient<::extension::FileWatch> : public std::true_type {};
     }  // namespace trait
+
 }  // namespace NUClear::dsl
 
 #endif  // EXTENSION_FILEWATCH_HPP

@@ -1,3 +1,29 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2020 NUbots
+ *
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
 #include "DataPlayback.hpp"
 
 #include <filesystem>
@@ -9,6 +35,7 @@ namespace module::support::logging {
 
     using extension::Configuration;
     using NUClear::message::CommandLineArguments;
+    using NUClear::util::serialise::xxhash64;
 
     DataPlayback::DataPlayback(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)), first_timecode(0) {
@@ -60,11 +87,11 @@ namespace module::support::logging {
 
                         // Don't print this on the first loop
                         if (file_index >= 0) {
-                            log<NUClear::INFO>("Playback of file", files[file_index], "finished");
+                            log<INFO>("Playback of file", files[file_index], "finished");
                         }
 
                         // If we have more files to go in our list
-                        if (file_index + 1 < int(files.size())) {
+                        if (file_index + 1 < static_cast<int>(files.size())) {
                             // Go to the next file in the list
                             file_index += 1;
                             // This resets the timer offset for the new file
@@ -75,10 +102,10 @@ namespace module::support::logging {
                             // Open the first file again
                             if (std::filesystem::is_regular_file(files[file_index])) {
                                 input_file = std::make_unique<std::ifstream>(files[file_index]);
-                                log<NUClear::INFO>("Starting playback of file", files[file_index]);
+                                log<INFO>("Starting playback of file", files[file_index]);
                             }
                             else {
-                                log<NUClear::ERROR>("The file", files[file_index], "does not exist!");
+                                log<ERROR>("The file", files[file_index], "does not exist!");
                             }
                         }
                         // We are done and should shutdown the system now
@@ -97,12 +124,10 @@ namespace module::support::logging {
                             // Open the first file again
                             if (std::filesystem::is_regular_file(files[file_index])) {
                                 input_file = std::make_unique<std::ifstream>(files[file_index]);
-                                log<NUClear::INFO>("Restarting playback with file", files[file_index]);
+                                log<INFO>("Restarting playback with file", files[file_index]);
                             }
                             else {
-                                log<NUClear::ERROR>("Cannot restart with file",
-                                                    files[file_index],
-                                                    "as it does not exist!");
+                                log<ERROR>("Cannot restart with file", files[file_index], "as it does not exist!");
                             }
                         }
                         // Just stop playing back the recording
@@ -132,7 +157,7 @@ namespace module::support::logging {
                     // Get the name of the type
                     auto name = setting.first.as<std::string>();
                     // Hash our type to work out our type on the wire
-                    uint64_t hash = XXH64(name.c_str(), name.size(), 0x4e55436c);
+                    uint64_t hash = xxhash64(name.c_str(), name.size(), 0x4e55436c);
                     bool enabled  = setting.second.as<bool>();
 
                     // Message if we have enabled/disabled a particular message type
@@ -141,15 +166,15 @@ namespace module::support::logging {
 
                         if (enabled && !player.enabled) {
                             player.enabled = true;
-                            log<NUClear::INFO>("Playback for message type", name, "enabled");
+                            log<INFO>("Playback for message type", name, "enabled");
                         }
                         else if (!enabled && player.enabled) {
                             player.enabled = false;
-                            log<NUClear::INFO>("Playback for message type", name, "disabled");
+                            log<INFO>("Playback for message type", name, "disabled");
                         }
                     }
                     else {
-                        log<NUClear::WARN>("The playback system does not know about the message type", name);
+                        log<WARN>("The playback system does not know about the message type", name);
                     }
                 }
 
@@ -182,7 +207,7 @@ namespace module::support::logging {
 
                 // If we still have no files
                 if (files.empty()) {
-                    log<NUClear::WARN>("No files were provided for playback, stopping");
+                    log<WARN>("No files were provided for playback, stopping");
                     playback_handle.disable();
                 }
                 else {

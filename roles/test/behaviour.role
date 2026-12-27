@@ -1,0 +1,52 @@
+# This role is used to test individual behaviours together in different configurations on the real robot. Modify
+# Tester.yaml to specify which behaviours to test.
+nuclear_role(
+  # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First and without it many roles do not run
+  extension::FileWatcher # Watches configuration files for changes
+  support::SignalCatcher # Allows for graceful shutdown
+  support::logging::ConsoleLogHandler # `log()` calls show in the console filtered for log level
+  # Configuration
+  support::configuration::SoccerConfig # Field description
+  # Network
+  network::NUClearNet
+  network::NetworkForwarder
+  network::PlotJuggler
+  output::Overview
+  output::ImageCompressor
+  # Sensors
+  input::Camera
+  input::Sensors
+  # Vision
+  vision::Yolo
+  # Localisation
+  localisation::FieldLocalisationSRIF
+  localisation::BallLocalisation
+  localisation::RobotLocalisation
+  # Director
+  extension::Director
+  # Servos
+  actuation::Servos
+  # Skills
+  skill::Walk
+  skill::KickWalk
+  skill::GetUp
+  skill::Look
+  skill::Say
+  skill::GPT
+  # Planners
+  planning::PlanWalkPath
+  planning::PlanLook
+  planning::PlanKick
+  planning::GetUpPlanner
+  # Strategies
+  strategy::FallRecovery
+  strategy::StandStill
+  strategy::WalkToFieldPosition
+  strategy::StrategiseLook
+  strategy::WalkToBall
+  strategy::FindObject
+  # Purposes
+  purpose::Tester
+  # Platform
+  platform::${SUBCONTROLLER}::HardwareIO
+)

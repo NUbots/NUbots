@@ -1,21 +1,28 @@
-/*
- * This file is part of the NUbots Codebase.
- *
- * The NUbots Codebase is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * The NUbots Codebase is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with the NUbots Codebase.  If not, see <http://www.gnu.org/licenses/>.
- *
- * Copyright 2013 NUbots <nubots@nubots.net>
- */
+// MIT License
+//
+// Copyright (c) 2014 NUbots
+//
+// This file is part of the NUbots codebase.
+// See https://github.com/NUbots/NUbots for further info.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
 syntax = "proto3";
 
 package message.input;
@@ -24,64 +31,90 @@ import "google/protobuf/timestamp.proto";
 
 message GameState {
 
-    message Data {
-        enum Mode {
-            UNKNOWN_MODE     = 0;
-            NORMAL           = 1;
-            PENALTY_SHOOTOUT = 2;
-            OVERTIME         = 3;
-        }
-        enum Phase {
-            UNKNOWN_PHASE = 0;
-            INITIAL       = 1;
-            READY         = 2;
-            SET           = 3;
-            PLAYING       = 4;
-            TIMEOUT       = 5;
-            FINISHED      = 6;
-        }
-        enum PenaltyReason {
-            UNKNOWN_PENALTY_REASON        = 0;
-            UNPENALISED                   = 1;
-            BALL_MANIPULATION             = 2;
-            PHYSICAL_CONTACT              = 3;
-            ILLEGAL_ATTACK                = 4;
-            ILLEGAL_DEFENSE               = 5;
-            REQUEST_FOR_PICKUP            = 6;
-            REQUEST_FOR_SERVICE           = 7;
-            REQUEST_FOR_PICKUP_TO_SERVICE = 8;
-            SUBSTITUTE                    = 9;
-            MANUAL                        = 10;
-            PLAYER_PUSHING                = 11;
-        }
+    enum TeamColour {
+        UNKNOWN = 0;
+        BLUE    = 1;
+        RED     = 2;
+        YELLOW  = 3;
+        BLACK   = 4;
+        WHITE   = 5;
+        GREEN   = 6;
+        ORANGE  = 7;
+        PURPLE  = 8;
+        BROWN   = 9;
+        GRAY    = 10;
+    };
 
-        /// Used to keep track of penalised robots
-        message Robot {
-            uint32        id             = 1;
-            PenaltyReason penalty_reason = 2;
-            /// The timestamp when the robot will be playing again
-            google.protobuf.Timestamp unpenalised = 3;
-        }
-
-        message Team {
-            uint32         team_id       = 1;
-            uint32         score         = 2;
-            string         coach_message = 3;
-            repeated Robot players       = 4;
-        }
-        Phase                     phase            = 1;
-        Mode                      mode             = 2;
-        bool                      first_half       = 3;
-        bool                      kicked_out_by_us = 4;
-        google.protobuf.Timestamp kicked_out_time  = 5;
-        bool                      our_kick_off     = 6;
-        /// Timestamp when the robot thinks the half is due to end
-        google.protobuf.Timestamp primary_time = 7;
-        /// A timestamp used for other times. E.g. how long in ready, or how long until penalty ends
-        google.protobuf.Timestamp secondary_time = 8;
-        Team                      team           = 9;
-        Team                      opponent       = 10;
-        Robot                     self           = 11;
+    enum Mode {
+        UNKNOWN_MODE      = 0;
+        NORMAL            = 1;
+        PENALTY_SHOOTOUT  = 2;
+        OVERTIME          = 3;
+        TIMEOUT_MODE      = 4;
+        DIRECT_FREEKICK   = 5;
+        INDIRECT_FREEKICK = 6;
+        PENALTYKICK       = 7;
+        CORNER_KICK       = 8;
+        GOAL_KICK         = 9;
+        THROW_IN          = 10;
     }
-    Data data = 1;
+
+    enum Phase {
+        UNKNOWN_PHASE = 0;
+        INITIAL       = 1;
+        READY         = 2;
+        SET           = 3;
+        PLAYING       = 4;
+        TIMEOUT       = 5;
+        FINISHED      = 6;
+    }
+
+    enum PenaltyReason {
+        UNPENALISED             = 0;
+        ILLEGAL_POSITIONING     = 1;
+        MOTION_IN_SET           = 2;
+        MOTION_IN_STOP          = 3;
+        LOCAL_GAME_STUCK        = 4;
+        INCAPABLE_ROBOT         = 5;
+        PICK_UP                 = 6;
+        BALL_HOLDING            = 7;
+        LEAVING_THE_FIELD       = 8;
+        PLAYING_WITH_ARMS_HANDS = 9;
+        PLAYER_PUSHING          = 10;
+        CAUTIONED               = 11;
+        SENT_OFF                = 12;
+        SUBSTITUTE              = 13;
+    }
+
+    /// Used to keep track of penalised robots
+    message Robot {
+        uint32        id             = 1;
+        PenaltyReason penalty_reason = 2;
+        /// The timestamp when the robot will be playing again
+        google.protobuf.Timestamp unpenalised = 3;
+        /// Whether this robot is a goalie
+        bool goalie = 4;
+    }
+
+    message Team {
+        uint32         team_id     = 1;
+        TeamColour     team_colour = 2;
+        uint32         score       = 3;
+        repeated Robot players     = 4;
+    }
+
+    Phase                     phase            = 1;
+    Mode                      mode             = 2;
+    bool                      first_half       = 3;
+    bool                      kicked_out_by_us = 4;
+    google.protobuf.Timestamp kicked_out_time  = 5;
+    bool                      our_kick_off     = 6;
+    /// Timestamp when the robot thinks the half is due to end
+    google.protobuf.Timestamp primary_time = 7;
+    /// A timestamp used for other times. E.g. how long in ready, or how long until penalty ends
+    google.protobuf.Timestamp secondary_time = 8;
+    Team                      team           = 9;
+    Team                      opponent       = 10;
+    Robot                     self           = 11;
+    bool                      stopped        = 12;
 }

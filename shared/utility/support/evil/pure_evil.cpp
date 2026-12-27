@@ -1,20 +1,29 @@
 /*
- * Copyright (C) 2013-2021 Trent Houliston <trent@houliston.me>
+ * MIT License
  *
- * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
- * documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
- * rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
- * permit persons to whom the Software is furnished to do so, subject to the following conditions:
+ * Copyright (c) 2016 NUbots
  *
- * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
- * Software.
+ * This file is part of the NUbots codebase.
+ * See https://github.com/NUbots/NUbots for further info.
  *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
- * WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
- * COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
- * OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
-
 #include "pure_evil.hpp"
 
 #if !defined(NDEBUG) and !defined(__APPLE__)
@@ -25,6 +34,7 @@
     #include <nuclear>
 
 namespace utility::support::evil {
+
     // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
     thread_local std::vector<utility::support::evil::StackFrame> stack =
         std::vector<utility::support::evil::StackFrame>();
@@ -111,6 +121,33 @@ void __cxa_throw(void* ex, void* info, void (*dest)(void*)) {
 
     rethrow(ex, info, dest);
 }
-}  // extern "C"
+}
+
+namespace utility::support::evil {
+
+    std::vector<StackFrame> last_exception_stack_trace() {
+        return stack;
+    }
+
+    std::string last_exception_name() {
+        return exception_name;
+    }
+
+}  // namespace utility::support::evil
+
+#else
+
+// In non debug mode just return an empty stack trace
+namespace utility::support::evil {
+
+    std::vector<StackFrame> last_exception_stack_trace() {
+        return {};
+    }
+
+    std::string last_exception_name() {
+        return "Unknown exception";
+    }
+
+}  // namespace utility::support::evil
 
 #endif  // !defined(NDEBUG) and !defined(__APPLE__)

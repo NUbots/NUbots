@@ -1,0 +1,19 @@
+# This role is used to test the robot's connection with the GameController software.
+nuclear_role(
+  # FileWatcher, ConsoleLogHandler and Signal Catcher Must Go First and without it many roles do not run
+  extension::FileWatcher # Watches configuration files for changes
+  support::SignalCatcher # Allows for graceful shutdown
+  support::logging::ConsoleLogHandler # `log()` calls show in the console filtered for log level
+  # Configuration GlobalConfig is used by GameController
+  support::configuration::GlobalConfig
+  # Network
+  network::NUClearNet
+  network::NetworkForwarder
+  output::Overview
+  # Sensors for button testing
+  input::Sensors
+  # GameController communications
+  input::GameController
+  # Platform
+  platform::${SUBCONTROLLER}::HardwareIO
+)

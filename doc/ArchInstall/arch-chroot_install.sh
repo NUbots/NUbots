@@ -1,4 +1,31 @@
 #! /bin/bash
+##
+## MIT License
+##
+## Copyright (c) 2019 NUbots
+##
+## This file is part of the NUbots codebase.
+## See https://github.com/NUbots/NUbots for further info.
+##
+## Permission is hereby granted, free of charge, to any person obtaining a copy
+## of this software and associated documentation files (the "Software"), to deal
+## in the Software without restriction, including without limitation the rights
+## to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+## copies of the Software, and to permit persons to whom the Software is
+## furnished to do so, subject to the following conditions:
+##
+## The above copyright notice and this permission notice shall be included in all
+## copies or substantial portions of the Software.
+##
+## THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+## IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+## FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+## AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+## LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+## OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+## SOFTWARE.
+##
+
 
 # Prepare useful variables
 USER="nubots"
@@ -7,8 +34,9 @@ HOME="/home/${USER}"
 HOST="nugus"
 HOSTNAME="${HOST}${ROBOT_NUMBER}"
 IP_ADDR="10.1.1.${ROBOT_NUMBER}"
-ETHERNET_INTERFACE="eno1"
-WIFI_INTERFACE=$(udevadm test-builtin net_id /sys/class/net/wlp58s0 2>/dev/null | grep ID_NET_NAME_PATH | cut -d = -f2)
+ETHERNET_INTERFACE=${ETHERNET_INTERFACE:-"enp86s0"}
+WIFI_INTERFACE=${WIFI_INTERFACE:-"wlan0"}
+WIFI_INTERFACE=$(udevadm test-builtin net_id /sys/class/net/${WIFI_INTERFACE} 2>/dev/null | grep ID_NET_NAME_PATH | cut -d = -f2)
 
 # Setup timezone information
 ln -sf /usr/share/zoneinfo/Australia/Sydney /etc/localtime
@@ -81,7 +109,6 @@ pacman -S --noconfirm --needed \
 	vim \
 	nano \
 	rsync \
-	zsh
 
 ##############
 # NETWORKING #
@@ -96,7 +123,7 @@ NUgus ${ROBOT_NUMBER}
 EOF
 
 # Setup the fallback ethernet static connection
-cat << EOF > /etc/systemd/network/99-${ETHERNET_INTERFACE}-static.network
+cat << EOF > /etc/systemd/network/99-ethernet-static.network
 [Match]
 Name=${ETHERNET_INTERFACE}
 
@@ -108,7 +135,7 @@ DNS=8.8.8.8
 EOF
 
 # Setup the fallback wireless static connection
-cat << EOF > /etc/systemd/network/99-${WIFI_INTERFACE}-static.network
+cat << EOF > /etc/systemd/network/99-wifi-static.network
 [Match]
 Name=${WIFI_INTERFACE}
 
@@ -117,6 +144,16 @@ Address=${IP_ADDR}/16
 Gateway=10.1.3.1
 DNS=10.1.3.1
 DNS=8.8.8.8
+EOF
+
+# Provide udevd configuration for network interfaces
+cat << EOF > /etc/systemd/network/99-default.link
+[Match]
+OriginalName=*
+
+[Link]
+NamePolicy=path
+MACAddressPolicy=persistent
 EOF
 
 # Setup wpa_supplicant networks
@@ -136,7 +173,7 @@ network={
 network={
 	ssid="epsilon-x"
 	#psk="9181918191"
-	psk=cf34016f6c385ae99246e5213cca8194f4b0aad498326ee1fb4f787271b84b8f
+	psk=16b94ff6df37aa31d74bf1cafb60d091a3e70806ea9584af4562c6244c175bea
     priority=1
 }
 EOF
@@ -148,25 +185,11 @@ systemctl enable wpa_supplicant
 systemctl enable wpa_supplicant@${WIFI_INTERFACE}
 
 #############
-# ZSH SHELL #
+# LIBRARIES #
 #############
 
-# Change user shell to zsh
-chsh -s /usr/bin/zsh ${USER}
-
-############
-# SSH KEYS #
-############
-
-# Create user ssh directory
-mkdir -p ${HOME}/.ssh
-
-# Register docker client as an authorized user
-wget https://raw.githubusercontent.com/NUbots/NUbots/main/docker/home/nubots/.ssh/id_rsa.pub \
-    -O ${HOME}/.ssh/authorized_keys
-
-# Fix permissions so ssh will accept our authorized keys
-chmod 600 ${HOME}/.ssh/authorized_keys
+# Use local user libraries so systemconfiguration can run
+echo "/usr/local/lib" > /etc/ld.so.conf.d/usrlocal.conf
 
 ###############
 # PERMISSIONS #
