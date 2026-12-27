@@ -33,7 +33,6 @@
 #include <fmt/format.h>
 #include <fstream>
 #include <iterator>
-#include <vector>
 #include <yaml-cpp/yaml.h>
 
 #include "extension/Configuration.hpp"
@@ -51,28 +50,6 @@ namespace module::input {
     using message::output::CompressedImage;
 
     using utility::support::Expression;
-
-    std::vector<uint8_t> FakeCamera::read_file(const std::filesystem::path& path) {
-        std::ifstream data(path, std::ios::binary);
-
-        // Stop eating new lines in binary mode
-        data.unsetf(std::ios::skipws);
-
-        // Get number of bytes in the file
-        std::streampos num_bytes;
-        data.seekg(0, std::ios::end);
-        num_bytes = data.tellg();
-        data.seekg(0, std::ios::beg);
-
-        // Reserve capacity
-        std::vector<uint8_t> vec;
-        vec.reserve(num_bytes);
-
-        // Read the data
-        vec.insert(vec.begin(), std::istream_iterator<uint8_t>(data), std::istream_iterator<uint8_t>());
-
-        return vec;
-    }
 
     FakeCamera::FakeCamera(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)), config{} {
@@ -159,7 +136,8 @@ namespace module::input {
                     msg->timestamp = NUClear::clock::now();
 
                     // Load image file into vector
-                    msg->data = read_file(images[image_index].first);
+                    std::ifstream image_file(images[image_index].first, std::ios::binary);
+                    msg->data.assign(std::istreambuf_iterator<char>(image_file), std::istreambuf_iterator<char>());
 
                     // Extract file dimensions from file data
                     std::array<int, 2> dimensions{};
