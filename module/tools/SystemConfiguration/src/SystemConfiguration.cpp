@@ -354,7 +354,8 @@ namespace module::tools {
                  **********/
                 log<INFO>("Ensuring relevant groups exist");
                 std::ifstream group_file("/etc/group");
-                std::string groups((std::istreambuf_iterator<char>(group_file)), std::istreambuf_iterator<char>());
+                const std::string groups((std::istreambuf_iterator<char>(group_file)),
+                                         std::istreambuf_iterator<char>());
                 for (const auto& g : config["groups"].config) {
                     std::string group = g.as<std::string>();
                     log<TRACE>(fmt::format("Checking group {} for user {}", group, user));
