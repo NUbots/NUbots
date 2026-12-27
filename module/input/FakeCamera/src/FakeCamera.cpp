@@ -31,6 +31,9 @@
 #include <array>
 #include <filesystem>
 #include <fmt/format.h>
+#include <fstream>
+#include <iterator>
+#include <vector>
 #include <yaml-cpp/yaml.h>
 
 #include "extension/Configuration.hpp"
@@ -156,7 +159,7 @@ namespace module::input {
                     msg->timestamp = NUClear::clock::now();
 
                     // Load image file into vector
-                    msg->data = readFile(images[image_index].first);
+                    msg->data = read_file(images[image_index].first);
 
                     // Extract file dimensions from file data
                     std::array<int, 2> dimensions{};
