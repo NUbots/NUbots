@@ -32,9 +32,9 @@ field_presets: [
 wifi_card_name: "wlP1p1s0"
 
 # Port Whitelist
+# The team communication port (10000 + team_id) is added automatically from the selected team ID
 whitelist_port: [
     3838, # GC
-    10001, # Team comms = 10000 + team_id
     7467, # NUsight/NUClearNet
     22, # SSH
   ]
