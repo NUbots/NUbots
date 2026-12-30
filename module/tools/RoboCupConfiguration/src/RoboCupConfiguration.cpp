@@ -164,6 +164,17 @@ namespace module::tools {
                         display.log_message = "booster-daemon.service has been restarted.";
                     }
                     break;
+                case 'U':  // disables the firewall after a game
+                    if (geteuid() != 0) {
+                        display.log_message = "Firewall Error: Insufficient permissions! Run with sudo!";
+                    }
+                    else if (run_cmd("ufw disable > /dev/null 2>&1") == 0) {
+                        display.log_message = "Firewall disabled, all ports open! Be safe!";
+                    }
+                    else {
+                        display.log_message = "Firewall Error: could not disable ufw!";
+                    }
+                    break;
             }
 
             // Update whatever visual changes we made
