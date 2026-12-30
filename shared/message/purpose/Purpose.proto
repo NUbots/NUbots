@@ -51,4 +51,11 @@ message Purpose {
     bool active = 4;
     /// Team colour
     input.GameState.TeamColour team_colour = 5;
+    /// The teammate this robot is about to pass to (0: none). Set for teammates from their team messages.
+    uint32 pass_target = 6;
+    /// The teammate this robot is waiting, ready, for a pass from (0: none). Set for teammates from their team
+    /// messages.
+    uint32 ready_for = 7;
+    /// This robot has the ball (dribbling or kicking it). Set for teammates from their team messages.
+    bool has_ball = 8;
 }
