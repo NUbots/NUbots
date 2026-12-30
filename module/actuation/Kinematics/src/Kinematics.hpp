@@ -38,11 +38,13 @@ namespace module::actuation {
     private:
         /// @brief Stores configuration values
         struct Config {
-            /// @brief Head yaw limits in radians (leftward positive)
+            /// @brief Minimum head yaw in radians, the rightward limit (leftward positive)
             double min_yaw = 0.0;
+            /// @brief Maximum head yaw in radians, the leftward limit (leftward positive)
             double max_yaw = 0.0;
-            /// @brief Head pitch limits in radians (downward positive)
+            /// @brief Minimum head pitch in radians, the upward limit (downward positive)
             double min_pitch = 0.0;
+            /// @brief Maximum head pitch in radians, the downward limit (downward positive)
             double max_pitch = 0.0;
         } cfg;
 
