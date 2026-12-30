@@ -258,6 +258,11 @@ namespace module::tools {
                 fmt::format("ufw allow in on {} to any port {} > /dev/null 2>&1", cfg.wifi_card_name, port).c_str());
         }
 
+        if (run_cmd("ufw --force enable > /dev/null 2>&1") != 0) {
+            display.log_message = "Firewall Error: could not enable ufw!";
+            return;
+        }
+
         display.log_message = "Network configured!";
     }
 
