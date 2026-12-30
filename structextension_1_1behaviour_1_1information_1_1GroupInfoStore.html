@@ -175,11 +175,16 @@ $(document).ready(function(){initNavTree('structextension_1_1behaviour_1_1inform
 <div class="title">extension::behaviour::information::GroupInfoStore&lt; T &gt; Struct Template Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Stores the <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html" title="Provides information about the current state of a provider group.">GroupInfo</a> for each provider type, so it can be read by the reactions that use it.  
+ <a href="structextension_1_1behaviour_1_1information_1_1GroupInfoStore.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="GroupInfo_8hpp_source.html">GroupInfo.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a62fe5c29a6f08224af5cd77e6f9f9626"><td class="memItemLeft" align="right" valign="top"><a id="a62fe5c29a6f08224af5cd77e6f9f9626"></a>
-static std::shared_ptr&lt; const <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html">GroupInfo</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>get</b> ()</td></tr>
+<tr class="memitem:a62fe5c29a6f08224af5cd77e6f9f9626"><td class="memItemLeft" align="right" valign="top">static std::shared_ptr&lt; const <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html">GroupInfo</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1information_1_1GroupInfoStore.html#a62fe5c29a6f08224af5cd77e6f9f9626">get</a> ()</td></tr>
+<tr class="memdesc:a62fe5c29a6f08224af5cd77e6f9f9626"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html" title="Provides information about the current state of a provider group.">GroupInfo</a> for type T, preferring one set for this thread.  <a href="structextension_1_1behaviour_1_1information_1_1GroupInfoStore.html#a62fe5c29a6f08224af5cd77e6f9f9626">More...</a><br /></td></tr>
 <tr class="separator:a62fe5c29a6f08224af5cd77e6f9f9626"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad2a535fcf3e3803ef7257ae55d738e57"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1information_1_1GroupInfoStore.html#ad2a535fcf3e3803ef7257ae55d738e57">set</a> (const std::shared_ptr&lt; const <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html">GroupInfo</a> &gt; &amp;info)</td></tr>
 <tr class="memdesc:ad2a535fcf3e3803ef7257ae55d738e57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the group info for this thread and return a lock that when destroyed will upgrade the data to the global store.  <a href="structextension_1_1behaviour_1_1information_1_1GroupInfoStore.html#ad2a535fcf3e3803ef7257ae55d738e57">More...</a><br /></td></tr>
@@ -188,16 +193,59 @@ static std::shared_ptr&lt; const <a class="el" href="structextension_1_1behaviou
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-types"></a>
 Private Types</h2></td></tr>
 <tr class="memitem:a09762f456dca110b36662ccaf5bb5aca"><td class="memItemLeft" align="right" valign="top"><a id="a09762f456dca110b36662ccaf5bb5aca"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>GlobalStore</b> = NUClear::util::TypeMap&lt; T, T, const <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html">GroupInfo</a> &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1information_1_1GroupInfoStore.html#a09762f456dca110b36662ccaf5bb5aca">GlobalStore</a> = NUClear::util::TypeMap&lt; T, T, const <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html">GroupInfo</a> &gt;</td></tr>
+<tr class="memdesc:a09762f456dca110b36662ccaf5bb5aca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Global store holding the latest <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html" title="Provides information about the current state of a provider group.">GroupInfo</a> for type T. <br /></td></tr>
 <tr class="separator:a09762f456dca110b36662ccaf5bb5aca"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
 <tr class="memitem:aa47749c392a202a8f7f33fbcba14f166"><td class="memItemLeft" align="right" valign="top"><a id="aa47749c392a202a8f7f33fbcba14f166"></a>
-static thread_local std::shared_ptr&lt; const <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html">GroupInfo</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>local_data</b> = nullptr</td></tr>
+static thread_local std::shared_ptr&lt; const <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html">GroupInfo</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1information_1_1GroupInfoStore.html#aa47749c392a202a8f7f33fbcba14f166">local_data</a> = nullptr</td></tr>
+<tr class="memdesc:aa47749c392a202a8f7f33fbcba14f166"><td class="mdescLeft">&#160;</td><td class="mdescRight">The group info for the reaction running on this thread. <br /></td></tr>
 <tr class="separator:aa47749c392a202a8f7f33fbcba14f166"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Member Function Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><h3>template&lt;typename T&gt;<br />
+struct extension::behaviour::information::GroupInfoStore&lt; T &gt;</h3>
+
+<p>Stores the <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html" title="Provides information about the current state of a provider group.">GroupInfo</a> for each provider type, so it can be read by the reactions that use it. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>The provider type </td></tr>
+  </table>
+  </dd>
+</dl>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a62fe5c29a6f08224af5cd77e6f9f9626"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62fe5c29a6f08224af5cd77e6f9f9626">&#9670;&nbsp;</a></span>get()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static std::shared_ptr&lt;const <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html">GroupInfo</a>&gt; <a class="el" href="structextension_1_1behaviour_1_1information_1_1GroupInfoStore.html">extension::behaviour::information::GroupInfoStore</a>&lt; T &gt;::get </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets the <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html" title="Provides information about the current state of a provider group.">GroupInfo</a> for type T, preferring one set for this thread. </p>
+<dl class="section return"><dt>Returns</dt><dd>The <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html" title="Provides information about the current state of a provider group.">GroupInfo</a> </dd></dl>
+
+</div>
+</div>
 <a id="ad2a535fcf3e3803ef7257ae55d738e57"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad2a535fcf3e3803ef7257ae55d738e57">&#9670;&nbsp;</a></span>set()</h2>
 
@@ -244,7 +292,7 @@ template&lt;typename T &gt; </div>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>extension</b></li><li class="navelem"><b>behaviour</b></li><li class="navelem"><b>information</b></li><li class="navelem"><a class="el" href="structextension_1_1behaviour_1_1information_1_1GroupInfoStore.html">GroupInfoStore</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

@@ -173,47 +173,56 @@ $(document).ready(function(){initNavTree('structmodule_1_1skill_1_1SimK1GetUp_1_
 <div class="title">module::skill::SimK1GetUp::Config Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Stores configuration values.  
+ <a href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a68afbe796e1667f35eebe611f7398bff"><td class="memItemLeft" align="right" valign="top"><a id="a68afbe796e1667f35eebe611f7398bff"></a>
-std::array&lt; double, JOINT_COUNT &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>action_scale_joint</b> {}</td></tr>
+std::array&lt; double, <a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#a26cd42c1e9b2d74450be95ed8d8a0076">JOINT_COUNT</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#a68afbe796e1667f35eebe611f7398bff">action_scale_joint</a> {}</td></tr>
+<tr class="memdesc:a68afbe796e1667f35eebe611f7398bff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scale applied to the policy's action for each joint, JointIndexK1 order. <br /></td></tr>
 <tr class="separator:a68afbe796e1667f35eebe611f7398bff"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae7459bc71f6ac5da745d18649b892149"><td class="memItemLeft" align="right" valign="top"><a id="ae7459bc71f6ac5da745d18649b892149"></a>
-std::array&lt; double, JOINT_COUNT &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>default_pose</b> {}</td></tr>
+std::array&lt; double, <a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#a26cd42c1e9b2d74450be95ed8d8a0076">JOINT_COUNT</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#ae7459bc71f6ac5da745d18649b892149">default_pose</a> {}</td></tr>
+<tr class="memdesc:ae7459bc71f6ac5da745d18649b892149"><td class="mdescLeft">&#160;</td><td class="mdescRight">Joint positions the scaled actions are offset from, JointIndexK1 order [rad]. <br /></td></tr>
 <tr class="separator:ae7459bc71f6ac5da745d18649b892149"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4f6ac14485c0a78cc12269e6c8d0a190"><td class="memItemLeft" align="right" valign="top"><a id="a4f6ac14485c0a78cc12269e6c8d0a190"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#a4f6ac14485c0a78cc12269e6c8d0a190">device</a> = &quot;cpu&quot;</td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#a4f6ac14485c0a78cc12269e6c8d0a190">device</a></td></tr>
 <tr class="memdesc:a4f6ac14485c0a78cc12269e6c8d0a190"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inference device: "cpu", or "gpu" for ONNX Runtime's TensorRT EP (fp16). gpu falls back to cpu when it cannot load (no CUDA device, driver mismatch, ...). <br /></td></tr>
 <tr class="separator:a4f6ac14485c0a78cc12269e6c8d0a190"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:add0dab091f90a9b927c0c29dd365dabc"><td class="memItemLeft" align="right" valign="top"><a id="add0dab091f90a9b927c0c29dd365dabc"></a>
-std::array&lt; double, JOINT_COUNT &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>kd</b> {}</td></tr>
+std::array&lt; double, <a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#a26cd42c1e9b2d74450be95ed8d8a0076">JOINT_COUNT</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#add0dab091f90a9b927c0c29dd365dabc">kd</a> {}</td></tr>
+<tr class="memdesc:add0dab091f90a9b927c0c29dd365dabc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Derivative gains for each joint, JointIndexK1 order. <br /></td></tr>
 <tr class="separator:add0dab091f90a9b927c0c29dd365dabc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0a54f0bcdde112e741efe7eb0f49ce6e"><td class="memItemLeft" align="right" valign="top"><a id="a0a54f0bcdde112e741efe7eb0f49ce6e"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#a0a54f0bcdde112e741efe7eb0f49ce6e">knee_extended_angle</a> = 0.9</td></tr>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#a0a54f0bcdde112e741efe7eb0f49ce6e">knee_extended_angle</a> = 0.0</td></tr>
 <tr class="memdesc:a0a54f0bcdde112e741efe7eb0f49ce6e"><td class="mdescLeft">&#160;</td><td class="mdescRight">both knees must be flexed less than this to count as standing (rad) <br /></td></tr>
 <tr class="separator:a0a54f0bcdde112e741efe7eb0f49ce6e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab0fa7aae9abc738c7a1d0c1bf4d99b53"><td class="memItemLeft" align="right" valign="top"><a id="ab0fa7aae9abc738c7a1d0c1bf4d99b53"></a>
-std::array&lt; double, JOINT_COUNT &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#ab0fa7aae9abc738c7a1d0c1bf4d99b53">kp</a> {}</td></tr>
+std::array&lt; double, <a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#a26cd42c1e9b2d74450be95ed8d8a0076">JOINT_COUNT</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#ab0fa7aae9abc738c7a1d0c1bf4d99b53">kp</a> {}</td></tr>
 <tr class="memdesc:ab0fa7aae9abc738c7a1d0c1bf4d99b53"><td class="mdescLeft">&#160;</td><td class="mdescRight">PD gains + per-joint action scale (training-time values, shared with the walk policy since both train against the same model) <br /></td></tr>
 <tr class="separator:ab0fa7aae9abc738c7a1d0c1bf4d99b53"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aaab1b67aacb037adbf542771bfba143c"><td class="memItemLeft" align="right" valign="top"><a id="aaab1b67aacb037adbf542771bfba143c"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>model_path</b></td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#aaab1b67aacb037adbf542771bfba143c">model_path</a></td></tr>
+<tr class="memdesc:aaab1b67aacb037adbf542771bfba143c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Path to the ONNX policy model. <br /></td></tr>
 <tr class="separator:aaab1b67aacb037adbf542771bfba143c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afb2d96531b276600c46713dc540008e4"><td class="memItemLeft" align="right" valign="top"><a id="afb2d96531b276600c46713dc540008e4"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#afb2d96531b276600c46713dc540008e4">settled_gyro</a> = 0.5</td></tr>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#afb2d96531b276600c46713dc540008e4">settled_gyro</a> = 0.0</td></tr>
 <tr class="memdesc:afb2d96531b276600c46713dc540008e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">gyro norm must stay below this for the robot to count as settled (rad/s) <br /></td></tr>
 <tr class="separator:afb2d96531b276600c46713dc540008e4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a36882c584884cf25e4ee46df1361b3b1"><td class="memItemLeft" align="right" valign="top"><a id="a36882c584884cf25e4ee46df1361b3b1"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#a36882c584884cf25e4ee46df1361b3b1">upright_angle</a> = 0.35</td></tr>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#a36882c584884cf25e4ee46df1361b3b1">upright_angle</a> = 0.0</td></tr>
 <tr class="memdesc:a36882c584884cf25e4ee46df1361b3b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">|roll| and |pitch| below this count as upright (rad) <br /></td></tr>
 <tr class="separator:a36882c584884cf25e4ee46df1361b3b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a65fd9cf1b5b50e8f37da012dd299ccfc"><td class="memItemLeft" align="right" valign="top"><a id="a65fd9cf1b5b50e8f37da012dd299ccfc"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#a65fd9cf1b5b50e8f37da012dd299ccfc">upright_time</a> = 1.0</td></tr>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#a65fd9cf1b5b50e8f37da012dd299ccfc">upright_time</a> = 0.0</td></tr>
 <tr class="memdesc:a65fd9cf1b5b50e8f37da012dd299ccfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">how long the robot must stay upright before the get-up is Done (s) <br /></td></tr>
 <tr class="separator:a65fd9cf1b5b50e8f37da012dd299ccfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Stores configuration values. </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/skill/SimK1GetUp/src/<a class="el" href="SimK1GetUp_8hpp_source.html">SimK1GetUp.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -222,7 +231,7 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="st
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>skill</b></li><li class="navelem"><a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html">SimK1GetUp</a></li><li class="navelem"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html">Config</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

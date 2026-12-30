@@ -184,8 +184,13 @@ $(document).ready(function(){initNavTree('functions_vars_l.html',''); initResiza
 <li>landmarks_x_
 : <a class="el" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#a31e38de902db9b38679517f764efc7ce">module::localisation::srif::FieldMap</a>
 </li>
+<li>last
+: <a class="el" href="classutility_1_1nbs_1_1IndexStorage.html#a7b99806776bcf6e7fd90c32d968db136">utility::nbs::IndexStorage</a>
+</li>
 <li>last_action
-: <a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html#a579b4860566d220eeb0c8a106be9b961">module::skill::SimK1Walk</a>
+: <a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#ac20fe34c7d6a28523b8a05c4fe519142">module::skill::SimK1GetUp</a>
+, <a class="el" href="classmodule_1_1skill_1_1SimK1Kick.html#a4e31fe68df766e9e3505fa737db64328">module::skill::SimK1Kick</a>
+, <a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html#a579b4860566d220eeb0c8a106be9b961">module::skill::SimK1Walk</a>
 </li>
 <li>last_certain_state
 : <a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#a5d0353cd56e9f555fd22169b401917ad">module::localisation::FieldLocalisationNLopt</a>
@@ -195,6 +200,9 @@ $(document).ready(function(){initNavTree('functions_vars_l.html',''); initResiza
 </li>
 <li>last_detection
 : <a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#a64e483ce7ac0aa9360eb0e399c32144e">module::input::WhistleDetection</a>
+</li>
+<li>last_emit_time
+: <a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#a5e0b3acfa6c101fef6d3ce079ae6c9ad">module::support::logging::DataPlayback</a>
 </li>
 <li>last_frame_receive_time
 : <a class="el" href="classmodule_1_1input_1_1NatNet.html#a1f35ca23ba9288dee96b47bc32a8305a">module::input::NatNet</a>
@@ -211,11 +219,26 @@ $(document).ready(function(){initNavTree('functions_vars_l.html',''); initResiza
 <li>last_kick_end
 : <a class="el" href="classmodule_1_1skill_1_1KickWalk.html#a591b77062b8ab500dfd4f250c6344c05">module::skill::KickWalk</a>
 </li>
+<li>last_message
+: <a class="el" href="structmodule_1_1network_1_1NetworkForwarder_1_1Handle_1_1TargetHandle.html#a900cedd2a35b892b568f5fa00b102f39">module::network::NetworkForwarder::Handle::TargetHandle</a>
+</li>
+<li>last_mode
+: <a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html#adc7b054e7efcd226368dcb9297c8e66c">module::skill::SimK1Walk</a>
+</li>
 <li>last_natnet_timestamp
 : <a class="el" href="classmodule_1_1input_1_1NatNet.html#a45cb690013b0ee1d17a3e8fe41c4a2a6">module::input::NatNet</a>
 </li>
 <li>last_reset
 : <a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#a963567bfed8343ace9b92838dabb8a6e">module::localisation::FieldLocalisationNLopt</a>
+</li>
+<li>last_seen_ball
+: <a class="el" href="classmodule_1_1output_1_1Overview.html#a90d4e1ee64c9bb7657e25f698924d48c">module::output::Overview</a>
+</li>
+<li>last_seen_goal
+: <a class="el" href="classmodule_1_1output_1_1Overview.html#a338e246fa08309483ed4473bc1a259f0">module::output::Overview</a>
+</li>
+<li>last_tick_time
+: <a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html#ac085d926277101ad37f80f966c5c1bd3">module::skill::SimK1Walk</a>
 </li>
 <li>last_time_update
 : <a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html#a4346bd4a6a9a623344cb362e2892437f">module::localisation::BallLocalisation</a>
@@ -227,6 +250,9 @@ $(document).ready(function(){initNavTree('functions_vars_l.html',''); initResiza
 <li>last_vision_time
 : <a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#a42fcfc983c2d1409fe44da55d9a8d407">module::localisation::RobotLocalisation::TrackedRobot</a>
 </li>
+<li>last_walk_cmd
+: <a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html#afc13317e357b7af373b0f2c34f169217">module::skill::SimK1Walk</a>
+</li>
 <li>last_walk_state
 : <a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html#af279eb12e620786a624c107ea4e13e03">module::skill::SimK1Walk</a>
 </li>
@@ -236,26 +262,25 @@ $(document).ready(function(){initNavTree('functions_vars_l.html',''); initResiza
 <li>last_warning
 : <a class="el" href="structmodule_1_1input_1_1NUSimGroundTruth_1_1Feed.html#ae5d35b53292d0e4721c1d226a107402b">module::input::NUSimGroundTruth::Feed</a>
 </li>
-<li>latest_ball_time
-: <a class="el" href="classmodule_1_1input_1_1GameController.html#a2efd2f8e0845a8020f40b4e0e2198d1d">module::input::GameController</a>
+<li>lazy
+: <a class="el" href="structutility_1_1support_1_1LazyEvaluation.html#aa4775fa7f02fa3c7e3106770b0fec85d">utility::support::LazyEvaluation&lt; T &gt;</a>
 </li>
-<li>latest_Hfw
-: <a class="el" href="classmodule_1_1input_1_1GameController.html#aa7e3be969d70186174b0051c08a6a695">module::input::GameController</a>
-</li>
-<li>latest_Htw
-: <a class="el" href="classmodule_1_1input_1_1GameController.html#aef9a9fbb3a46f54f178b3c495c5a7c37">module::input::GameController</a>
-</li>
-<li>latest_rBWw
-: <a class="el" href="classmodule_1_1input_1_1GameController.html#aadff40effd19a9a0dfca5c4e9f9b73b0">module::input::GameController</a>
+<li>left
+: <a class="el" href="structmodule_1_1localisation_1_1GoalPost.html#a89861d3ea131112f1abb8a30fd9b3bf9">module::localisation::GoalPost</a>
 </li>
 <li>leg_history
 : <a class="el" href="classmodule_1_1input_1_1Sensors.html#a31c9554ec68ba1715766a4854b437115">module::input::Sensors</a>
 </li>
 <li>length
-: <a class="el" href="structutility_1_1nbs_1_1IndexItem.html#acd64bcad3b74e7076768404c0cd427b6">utility::nbs::IndexItem</a>
+: <a class="el" href="structmodule_1_1input_1_1NatNet_1_1ForcePlateModel.html#aad4ef8ca601ab934b3b18e309cd42aec">module::input::NatNet::ForcePlateModel</a>
+, <a class="el" href="structmodule_1_1input_1_1NatNet_1_1Packet.html#a9063cb1847719b95b8d42a8f10ed7184">module::input::NatNet::Packet</a>
+, <a class="el" href="structutility_1_1nbs_1_1IndexItem.html#acd64bcad3b74e7076768404c0cd427b6">utility::nbs::IndexItem</a>
 </li>
 <li>lens
 : <a class="el" href="structmodule_1_1input_1_1Camera_1_1CameraContext.html#a8a4bd1cdce188a62b3be9657329295ed">module::input::Camera::CameraContext</a>
+</li>
+<li>lens_prefix
+: <a class="el" href="classmodule_1_1input_1_1FakeCamera.html#a924c9afc941771566d8517170a817d65">module::input::FakeCamera</a>
 </li>
 <li>line_circles_
 : <a class="el" href="classmodule_1_1localisation_1_1srif_1_1FieldMap.html#adb26fd1ee09bdd17224df0918f06bba9">module::localisation::srif::FieldMap</a>
@@ -266,9 +291,16 @@ $(document).ready(function(){initNavTree('functions_vars_l.html',''); initResiza
 <li>line_width
 : <a class="el" href="structmodule_1_1localisation_1_1srif_1_1FieldDimensions.html#ae962594c3652e769ba1843fa597abf9c">module::localisation::srif::FieldDimensions</a>
 </li>
+<li>lineno
+: <a class="el" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a59c25f6f5c7019e4d03e4a4e0efe0734">utility::support::evil::StackFrame</a>
+</li>
 <li>listen_handle
 : <a class="el" href="classmodule_1_1input_1_1GameController.html#a51971ab114f2472f71e8febacc716978">module::input::GameController</a>
 , <a class="el" href="classmodule_1_1network_1_1RobotCommunication.html#ab281b1413e84ce12251d85134f8c6983">module::network::RobotCommunication</a>
+</li>
+<li>local_data
+: <a class="el" href="structextension_1_1behaviour_1_1information_1_1GroupInfoStore.html#aa47749c392a202a8f7f33fbcba14f166">extension::behaviour::information::GroupInfoStore&lt; T &gt;</a>
+, <a class="el" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a91945cb757a3c6193332845147149b9a">extension::behaviour::information::TaskDataStore&lt; T &gt;</a>
 </li>
 <li>localisation_reaction
 : <a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#ae15d0e0125dcebf8b2ba7bf66e04c81d">module::localisation::FieldLocalisationNLopt</a>
@@ -284,14 +316,23 @@ $(document).ready(function(){initNavTree('functions_vars_l.html',''); initResiza
 <li>localised_pos_std
 : <a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#af449fb13099d8643763cb84bafbcb709">module::localisation::FieldLocalisationSRIF::Config</a>
 </li>
+<li>localised_yaw_std
+: <a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#aa02a91512a4e9df99a8167b1257c4437">module::localisation::FieldLocalisationSRIF::Config</a>
+</li>
 <li>log_all
 : <a class="el" href="classmodule_1_1support_1_1logging_1_1MessageLogHandler.html#ab21906c376dd50f6667d1bbe4a3c07e6">module::support::logging::MessageLogHandler</a>
 </li>
 <li>LOG_BOTTOM_PAD
-: <a class="el" href="structmodule_1_1tools_1_1RoboCupConfiguration_1_1Display.html#aa2b416da17fa169281c9e314c9e0df57">module::tools::RoboCupConfiguration::Display</a>
+: <a class="el" href="structmodule_1_1tools_1_1RoboCupConfiguration_1_1Display.html#a89f8a355ed4d6deca83ef51e7ecf21c7">module::tools::RoboCupConfiguration::Display</a>
 </li>
 <li>log_evidence_
 : <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a4561c0c817d4022bbac8b5f55142fff6">utility::gaussian_filtering::measurement::Measurement</a>
+</li>
+<li>log_file
+: <a class="el" href="classmodule_1_1support_1_1logging_1_1FileLogHandler.html#aa7801b57bbd7b987cefd14847b7cf276">module::support::logging::FileLogHandler</a>
+</li>
+<li>log_file_name
+: <a class="el" href="classmodule_1_1support_1_1logging_1_1FileLogHandler.html#a8523f131fce1b085aacffc0b306d5c0b">module::support::logging::FileLogHandler</a>
 </li>
 <li>log_message
 : <a class="el" href="structmodule_1_1tools_1_1RoboCupConfiguration_1_1Display.html#ad00e706746086a0bc42c24c6fe599622">module::tools::RoboCupConfiguration::Display</a>
@@ -324,7 +365,7 @@ $(document).ready(function(){initNavTree('functions_vars_l.html',''); initResiza
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

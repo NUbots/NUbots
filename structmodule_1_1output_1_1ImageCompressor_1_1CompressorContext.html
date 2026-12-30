@@ -174,10 +174,14 @@ $(document).ready(function(){initNavTree('structmodule_1_1output_1_1ImageCompres
 <div class="title">module::output::ImageCompressor::CompressorContext Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>The compressors for one camera, and the image shape they were made for.  
+ <a href="structmodule_1_1output_1_1ImageCompressor_1_1CompressorContext.html#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1output_1_1ImageCompressor_1_1CompressorContext_1_1Compressor.html">Compressor</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One compressor and the mutex that stops two threads using it at once.  <a href="structmodule_1_1output_1_1ImageCompressor_1_1CompressorContext_1_1Compressor.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
@@ -187,17 +191,21 @@ std::vector&lt; <a class="el" href="structmodule_1_1output_1_1ImageCompressor_1_
 <tr class="memdesc:a83b1e315bac9302850c3102f02199f97"><td class="mdescLeft">&#160;</td><td class="mdescRight">A list of compressors that can be used. <br /></td></tr>
 <tr class="separator:a83b1e315bac9302850c3102f02199f97"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6abca1c33b913a8fb75f7668fc03f025"><td class="memItemLeft" align="right" valign="top"><a id="a6abca1c33b913a8fb75f7668fc03f025"></a>
-uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>format</b> {}</td></tr>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1output_1_1ImageCompressor_1_1CompressorContext.html#a6abca1c33b913a8fb75f7668fc03f025">format</a> = 0</td></tr>
+<tr class="memdesc:a6abca1c33b913a8fb75f7668fc03f025"><td class="mdescLeft">&#160;</td><td class="mdescRight">FOURCC code of the raw images. <br /></td></tr>
 <tr class="separator:a6abca1c33b913a8fb75f7668fc03f025"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a97c1c3b9d86d1a2bd1668fd2707acabf"><td class="memItemLeft" align="right" valign="top"><a id="a97c1c3b9d86d1a2bd1668fd2707acabf"></a>
-uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>height</b> {}</td></tr>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1output_1_1ImageCompressor_1_1CompressorContext.html#a97c1c3b9d86d1a2bd1668fd2707acabf">height</a> = 0</td></tr>
+<tr class="memdesc:a97c1c3b9d86d1a2bd1668fd2707acabf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Height of the images in pixels. <br /></td></tr>
 <tr class="separator:a97c1c3b9d86d1a2bd1668fd2707acabf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5b4f302e7b03e65daba41c3c9daab949"><td class="memItemLeft" align="right" valign="top"><a id="a5b4f302e7b03e65daba41c3c9daab949"></a>
-uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1output_1_1ImageCompressor_1_1CompressorContext.html#a5b4f302e7b03e65daba41c3c9daab949">width</a> {}</td></tr>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1output_1_1ImageCompressor_1_1CompressorContext.html#a5b4f302e7b03e65daba41c3c9daab949">width</a> = 0</td></tr>
 <tr class="memdesc:a5b4f302e7b03e65daba41c3c9daab949"><td class="mdescLeft">&#160;</td><td class="mdescRight">The width height and format so that if these change we can regenerate the compressors. <br /></td></tr>
 <tr class="separator:a5b4f302e7b03e65daba41c3c9daab949"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>The compressors for one camera, and the image shape they were made for. </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/output/ImageCompressor/src/<a class="el" href="ImageCompressor_8hpp_source.html">ImageCompressor.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -206,7 +214,7 @@ uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>output</b></li><li class="navelem"><a class="el" href="classmodule_1_1output_1_1ImageCompressor.html">ImageCompressor</a></li><li class="navelem"><a class="el" href="structmodule_1_1output_1_1ImageCompressor_1_1CompressorContext.html">CompressorContext</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

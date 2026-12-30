@@ -174,22 +174,107 @@ $(document).ready(function(){initNavTree('structutility_1_1support_1_1LazyEvalua
 <div class="title">utility::support::LazyEvaluation&lt; T &gt; Struct Template Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Holds a function and only calls it when its value is needed, by converting to T.  
+ <a href="structutility_1_1support_1_1LazyEvaluation.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="LazyEvaluation_8hpp_source.html">LazyEvaluation.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a6fc2eba1f57246dd848e823a211111ba"><td class="memItemLeft" align="right" valign="top"><a id="a6fc2eba1f57246dd848e823a211111ba"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>LazyEvaluation</b> (std::function&lt; T()&gt; lazy)</td></tr>
+<tr class="memitem:a6fc2eba1f57246dd848e823a211111ba"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1support_1_1LazyEvaluation.html#a6fc2eba1f57246dd848e823a211111ba">LazyEvaluation</a> (std::function&lt; T()&gt; <a class="el" href="structutility_1_1support_1_1LazyEvaluation.html#aa4775fa7f02fa3c7e3106770b0fec85d">lazy</a>)</td></tr>
+<tr class="memdesc:a6fc2eba1f57246dd848e823a211111ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a lazy value.  <a href="structutility_1_1support_1_1LazyEvaluation.html#a6fc2eba1f57246dd848e823a211111ba">More...</a><br /></td></tr>
 <tr class="separator:a6fc2eba1f57246dd848e823a211111ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a405f3e6a7d2f4a3630296a9a291b7c46"><td class="memItemLeft" align="right" valign="top"><a id="a405f3e6a7d2f4a3630296a9a291b7c46"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>operator T</b> ()</td></tr>
+<tr class="memitem:a405f3e6a7d2f4a3630296a9a291b7c46"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1support_1_1LazyEvaluation.html#a405f3e6a7d2f4a3630296a9a291b7c46">operator T</a> ()</td></tr>
+<tr class="memdesc:a405f3e6a7d2f4a3630296a9a291b7c46"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the value.  <a href="structutility_1_1support_1_1LazyEvaluation.html#a405f3e6a7d2f4a3630296a9a291b7c46">More...</a><br /></td></tr>
 <tr class="separator:a405f3e6a7d2f4a3630296a9a291b7c46"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:aa4775fa7f02fa3c7e3106770b0fec85d"><td class="memItemLeft" align="right" valign="top"><a id="aa4775fa7f02fa3c7e3106770b0fec85d"></a>
-std::function&lt; T()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>lazy</b></td></tr>
+std::function&lt; T()&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1support_1_1LazyEvaluation.html#aa4775fa7f02fa3c7e3106770b0fec85d">lazy</a></td></tr>
+<tr class="memdesc:aa4775fa7f02fa3c7e3106770b0fec85d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The function that computes the value. <br /></td></tr>
 <tr class="separator:aa4775fa7f02fa3c7e3106770b0fec85d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><h3>template&lt;typename T&gt;<br />
+struct utility::support::LazyEvaluation&lt; T &gt;</h3>
+
+<p>Holds a function and only calls it when its value is needed, by converting to T. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>The type of the value </td></tr>
+  </table>
+  </dd>
+</dl>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a6fc2eba1f57246dd848e823a211111ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6fc2eba1f57246dd848e823a211111ba">&#9670;&nbsp;</a></span>LazyEvaluation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structutility_1_1support_1_1LazyEvaluation.html">utility::support::LazyEvaluation</a>&lt; T &gt;::<a class="el" href="structutility_1_1support_1_1LazyEvaluation.html">LazyEvaluation</a> </td>
+          <td>(</td>
+          <td class="paramtype">std::function&lt; T()&gt;&#160;</td>
+          <td class="paramname"><em>lazy</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a lazy value. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">lazy</td><td>The function that computes the value </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a405f3e6a7d2f4a3630296a9a291b7c46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a405f3e6a7d2f4a3630296a9a291b7c46">&#9670;&nbsp;</a></span>operator T()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structutility_1_1support_1_1LazyEvaluation.html">utility::support::LazyEvaluation</a>&lt; T &gt;::operator T </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Computes the value. </p>
+<dl class="section return"><dt>Returns</dt><dd>The value </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>shared/utility/support/<a class="el" href="LazyEvaluation_8hpp_source.html">LazyEvaluation.hpp</a></li>
 </ul>
@@ -199,7 +284,7 @@ std::function&lt; T()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>support</b></li><li class="navelem"><a class="el" href="structutility_1_1support_1_1LazyEvaluation.html">LazyEvaluation</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

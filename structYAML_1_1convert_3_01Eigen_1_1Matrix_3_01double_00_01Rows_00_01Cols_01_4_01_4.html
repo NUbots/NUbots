@@ -173,16 +173,119 @@ $(document).ready(function(){initNavTree('structYAML_1_1convert_3_01Eigen_1_1Mat
 <div class="title">YAML::convert&lt; Eigen::Matrix&lt; double, Rows, Cols &gt; &gt; Struct Template Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Lets yaml-cpp read and write fixed-size Eigen matrices of doubles.  
+ <a href="structYAML_1_1convert_3_01Eigen_1_1Matrix_3_01double_00_01Rows_00_01Cols_01_4_01_4.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="yaml__expression_8hpp_source.html">yaml_expression.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a5ca776355f15505512e613f565222bfc"><td class="memItemLeft" align="right" valign="top"><a id="a5ca776355f15505512e613f565222bfc"></a>
-static bool&#160;</td><td class="memItemRight" valign="bottom"><b>decode</b> (const Node &amp;node, Eigen::Matrix&lt; double, Rows, Cols &gt; &amp;rhs)</td></tr>
+<tr class="memitem:a5ca776355f15505512e613f565222bfc"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structYAML_1_1convert_3_01Eigen_1_1Matrix_3_01double_00_01Rows_00_01Cols_01_4_01_4.html#a5ca776355f15505512e613f565222bfc">decode</a> (const Node &amp;node, Eigen::Matrix&lt; double, Rows, Cols &gt; &amp;rhs)</td></tr>
+<tr class="memdesc:a5ca776355f15505512e613f565222bfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a matrix from a YAML sequence, or a sequence of rows if it has more than one column.  <a href="structYAML_1_1convert_3_01Eigen_1_1Matrix_3_01double_00_01Rows_00_01Cols_01_4_01_4.html#a5ca776355f15505512e613f565222bfc">More...</a><br /></td></tr>
 <tr class="separator:a5ca776355f15505512e613f565222bfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae6c88a5168ed9c0fbc0e5f3a1355de32"><td class="memItemLeft" align="right" valign="top"><a id="ae6c88a5168ed9c0fbc0e5f3a1355de32"></a>
-static Node&#160;</td><td class="memItemRight" valign="bottom"><b>encode</b> (const Eigen::Matrix&lt; double, Rows, Cols &gt; &amp;rhs)</td></tr>
+<tr class="memitem:ae6c88a5168ed9c0fbc0e5f3a1355de32"><td class="memItemLeft" align="right" valign="top">static Node&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structYAML_1_1convert_3_01Eigen_1_1Matrix_3_01double_00_01Rows_00_01Cols_01_4_01_4.html#ae6c88a5168ed9c0fbc0e5f3a1355de32">encode</a> (const Eigen::Matrix&lt; double, Rows, Cols &gt; &amp;rhs)</td></tr>
+<tr class="memdesc:ae6c88a5168ed9c0fbc0e5f3a1355de32"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a matrix to a YAML sequence, or a sequence of rows if it has more than one column.  <a href="structYAML_1_1convert_3_01Eigen_1_1Matrix_3_01double_00_01Rows_00_01Cols_01_4_01_4.html#ae6c88a5168ed9c0fbc0e5f3a1355de32">More...</a><br /></td></tr>
 <tr class="separator:ae6c88a5168ed9c0fbc0e5f3a1355de32"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><h3>template&lt;int Rows, int Cols&gt;<br />
+struct YAML::convert&lt; Eigen::Matrix&lt; double, Rows, Cols &gt; &gt;</h3>
+
+<p>Lets yaml-cpp read and write fixed-size Eigen matrices of doubles. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Rows</td><td>The number of rows </td></tr>
+    <tr><td class="paramname">Cols</td><td>The number of columns </td></tr>
+  </table>
+  </dd>
+</dl>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a5ca776355f15505512e613f565222bfc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ca776355f15505512e613f565222bfc">&#9670;&nbsp;</a></span>decode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;int Rows, int Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static bool YAML::convert&lt; Eigen::Matrix&lt; double, Rows, Cols &gt; &gt;::decode </td>
+          <td>(</td>
+          <td class="paramtype">const Node &amp;&#160;</td>
+          <td class="paramname"><em>node</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Eigen::Matrix&lt; double, Rows, Cols &gt; &amp;&#160;</td>
+          <td class="paramname"><em>rhs</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reads a matrix from a YAML sequence, or a sequence of rows if it has more than one column. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">node</td><td>The node </td></tr>
+    <tr><td class="paramname">rhs</td><td>The matrix to fill in </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>False if the node has the wrong shape </dd></dl>
+
+</div>
+</div>
+<a id="ae6c88a5168ed9c0fbc0e5f3a1355de32"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae6c88a5168ed9c0fbc0e5f3a1355de32">&#9670;&nbsp;</a></span>encode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;int Rows, int Cols&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static Node YAML::convert&lt; Eigen::Matrix&lt; double, Rows, Cols &gt; &gt;::encode </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::Matrix&lt; double, Rows, Cols &gt; &amp;&#160;</td>
+          <td class="paramname"><em>rhs</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Converts a matrix to a YAML sequence, or a sequence of rows if it has more than one column. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">rhs</td><td>The matrix </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The node </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>shared/utility/support/<a class="el" href="yaml__expression_8hpp_source.html">yaml_expression.hpp</a></li>
 </ul>
@@ -192,7 +295,7 @@ static Node&#160;</td><td class="memItemRight" valign="bottom"><b>encode</b> (co
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>YAML</b></li><li class="navelem"><a class="el" href="structYAML_1_1convert_3_01Eigen_1_1Matrix_3_01double_00_01Rows_00_01Cols_01_4_01_4.html">convert&lt; Eigen::Matrix&lt; double, Rows, Cols &gt; &gt;</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

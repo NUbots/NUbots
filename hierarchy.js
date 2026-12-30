@@ -319,6 +319,9 @@ var hierarchy =
     [ "extension::behaviour::Uses< Provider >", "structextension_1_1behaviour_1_1Uses.html", [
       [ "extension::behaviour::Needs< Provider >", "structextension_1_1behaviour_1_1Needs.html", null ]
     ] ],
+    [ "utility::audio::CaptureSettings", "structutility_1_1audio_1_1CaptureSettings.html", null ],
+    [ "utility::audio::CaptureStream", "classutility_1_1audio_1_1CaptureStream.html", null ],
+    [ "utility::audio::CaptureStream::Closer", "structutility_1_1audio_1_1CaptureStream_1_1Closer.html", null ],
     [ "utility::file::FileDescriptor", "classutility_1_1file_1_1FileDescriptor.html", null ],
     [ "utility::gaussian_filtering::Event", "classutility_1_1gaussian__filtering_1_1Event.html", [
       [ "utility::gaussian_filtering::measurement::Measurement", "classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html", [

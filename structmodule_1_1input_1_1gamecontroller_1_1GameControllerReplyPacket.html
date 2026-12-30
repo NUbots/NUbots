@@ -173,35 +173,50 @@ $(document).ready(function(){initNavTree('structmodule_1_1input_1_1gamecontrolle
 <div class="title">module::input::gamecontroller::GameControllerReplyPacket Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Packet we send back to the <a class="el" href="classmodule_1_1input_1_1GameController.html" title="Monitors the match Game Controller.">GameController</a> with this robot's state.  
+ <a href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerReplyPacket.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="GameControllerData_8hpp_source.html">GameControllerData.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:ab80e00eaf5121649400f7d7ad168b800"><td class="memItemLeft" align="right" valign="top"><a id="ab80e00eaf5121649400f7d7ad168b800"></a>
-float&#160;</td><td class="memItemRight" valign="bottom"><b>ball</b> [2]</td></tr>
-<tr class="separator:ab80e00eaf5121649400f7d7ad168b800"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7918b66111f095c631e2cbda347e4b3e"><td class="memItemLeft" align="right" valign="top"><a id="a7918b66111f095c631e2cbda347e4b3e"></a>
+std::array&lt; float, 2 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerReplyPacket.html#a7918b66111f095c631e2cbda347e4b3e">ball</a> {}</td></tr>
+<tr class="memdesc:a7918b66111f095c631e2cbda347e4b3e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ball position relative to the robot [mm]. <br /></td></tr>
+<tr class="separator:a7918b66111f095c631e2cbda347e4b3e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aee43a7ecbf30ed88c3f7456f2415a999"><td class="memItemLeft" align="right" valign="top"><a id="aee43a7ecbf30ed88c3f7456f2415a999"></a>
-float&#160;</td><td class="memItemRight" valign="bottom"><b>ball_age</b></td></tr>
+float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerReplyPacket.html#aee43a7ecbf30ed88c3f7456f2415a999">ball_age</a> = 0.0f</td></tr>
+<tr class="memdesc:aee43a7ecbf30ed88c3f7456f2415a999"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seconds since the ball was last seen, or -1 if it has never been seen. <br /></td></tr>
 <tr class="separator:aee43a7ecbf30ed88c3f7456f2415a999"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abd58b48cb3623d2e5a97d2f2a307a6d2"><td class="memItemLeft" align="right" valign="top"><a id="abd58b48cb3623d2e5a97d2f2a307a6d2"></a>
-uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>fallen</b></td></tr>
+uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerReplyPacket.html#abd58b48cb3623d2e5a97d2f2a307a6d2">fallen</a> = 0</td></tr>
+<tr class="memdesc:abd58b48cb3623d2e5a97d2f2a307a6d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">1 if fallen, 0 if upright <br /></td></tr>
 <tr class="separator:abd58b48cb3623d2e5a97d2f2a307a6d2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab2ad5ebed46cc3f8d916e08b1c328581"><td class="memItemLeft" align="right" valign="top"><a id="ab2ad5ebed46cc3f8d916e08b1c328581"></a>
-std::array&lt; char, 4 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>header</b></td></tr>
+std::array&lt; char, 4 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerReplyPacket.html#ab2ad5ebed46cc3f8d916e08b1c328581">header</a> {}</td></tr>
+<tr class="memdesc:ab2ad5ebed46cc3f8d916e08b1c328581"><td class="mdescLeft">&#160;</td><td class="mdescRight">Header to identify the structure, RETURN_HEADER. <br /></td></tr>
 <tr class="separator:ab2ad5ebed46cc3f8d916e08b1c328581"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a13341653821760b5b7768a7637f58e1d"><td class="memItemLeft" align="right" valign="top"><a id="a13341653821760b5b7768a7637f58e1d"></a>
-uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>player</b></td></tr>
+uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerReplyPacket.html#a13341653821760b5b7768a7637f58e1d">player</a> = 0</td></tr>
+<tr class="memdesc:a13341653821760b5b7768a7637f58e1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Player number, starting from 1. <br /></td></tr>
 <tr class="separator:a13341653821760b5b7768a7637f58e1d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad7b25210dab927e3a03f3d8d45dafc8e"><td class="memItemLeft" align="right" valign="top"><a id="ad7b25210dab927e3a03f3d8d45dafc8e"></a>
-float&#160;</td><td class="memItemRight" valign="bottom"><b>pose</b> [3]</td></tr>
-<tr class="separator:ad7b25210dab927e3a03f3d8d45dafc8e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0443b421c26b3595e2b094b5324925e9"><td class="memItemLeft" align="right" valign="top"><a id="a0443b421c26b3595e2b094b5324925e9"></a>
+std::array&lt; float, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerReplyPacket.html#a0443b421c26b3595e2b094b5324925e9">pose</a> {}</td></tr>
+<tr class="memdesc:a0443b421c26b3595e2b094b5324925e9"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structmodule_1_1input_1_1gamecontroller_1_1Robot.html" title="A player&#39;s penalty information.">Robot</a>'s pose on the field as x, y [mm] and heading theta [rad]. <br /></td></tr>
+<tr class="separator:a0443b421c26b3595e2b094b5324925e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a451f21f9e2be26065233df8a7ba2e2d1"><td class="memItemLeft" align="right" valign="top"><a id="a451f21f9e2be26065233df8a7ba2e2d1"></a>
-uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>team</b></td></tr>
+uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerReplyPacket.html#a451f21f9e2be26065233df8a7ba2e2d1">team</a> = 0</td></tr>
+<tr class="memdesc:a451f21f9e2be26065233df8a7ba2e2d1"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structmodule_1_1input_1_1gamecontroller_1_1Team.html" title="A team&#39;s state in the game.">Team</a> number. <br /></td></tr>
 <tr class="separator:a451f21f9e2be26065233df8a7ba2e2d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa03b772c50cc1b707c8ff39a7021d243"><td class="memItemLeft" align="right" valign="top"><a id="aa03b772c50cc1b707c8ff39a7021d243"></a>
-uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>version</b></td></tr>
+uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerReplyPacket.html#aa03b772c50cc1b707c8ff39a7021d243">version</a> = 0</td></tr>
+<tr class="memdesc:aa03b772c50cc1b707c8ff39a7021d243"><td class="mdescLeft">&#160;</td><td class="mdescRight">Version of the data structure, RETURN_VERSION. <br /></td></tr>
 <tr class="separator:aa03b772c50cc1b707c8ff39a7021d243"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Packet we send back to the <a class="el" href="classmodule_1_1input_1_1GameController.html" title="Monitors the match Game Controller.">GameController</a> with this robot's state. </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/input/GameController/src/<a class="el" href="GameControllerData_8hpp_source.html">GameControllerData.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -210,7 +225,7 @@ uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>version</b></td></
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><b>gamecontroller</b></li><li class="navelem"><a class="el" href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerReplyPacket.html">GameControllerReplyPacket</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

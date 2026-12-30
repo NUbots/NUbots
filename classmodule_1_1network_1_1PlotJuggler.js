@@ -1,7 +1,7 @@
 var classmodule_1_1network_1_1PlotJuggler =
 [
     [ "PlotJuggler", "classmodule_1_1network_1_1PlotJuggler.html#af853b7601a9e1c38dadf696a71d8064e", null ],
-    [ "toMillisecondsSinceEpoch", "classmodule_1_1network_1_1PlotJuggler.html#adf40faf65cf79d4347d6fa22a3a3bcf0", null ],
+    [ "to_milliseconds_since_epoch", "classmodule_1_1network_1_1PlotJuggler.html#a5682c6eab6f194053b1dcd6b0226cca7", null ],
     [ "debug_waves_reaction", "classmodule_1_1network_1_1PlotJuggler.html#aee634273d78e2b180741f61902372b75", null ],
     [ "forwarder_reaction", "classmodule_1_1network_1_1PlotJuggler.html#a2dfa3639edfff2c7bc82ce6d8dc56ed2", null ],
     [ "hostname", "classmodule_1_1network_1_1PlotJuggler.html#a143e3584885afae017d29eac9d61b6a7", null ],

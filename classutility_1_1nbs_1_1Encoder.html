@@ -175,14 +175,19 @@ $(document).ready(function(){initNavTree('classutility_1_1nbs_1_1Encoder.html','
 <div class="title">utility::nbs::Encoder Class Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Writes messages to an .nbs file and its index file.  
+ <a href="classutility_1_1nbs_1_1Encoder.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="Encoder_8hpp_source.html">Encoder.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:aa844ca136c1f1f5f49c15476d838cf93"><td class="memItemLeft" align="right" valign="top"><a id="aa844ca136c1f1f5f49c15476d838cf93"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Encoder</b> (const std::filesystem::path &amp;path, const std::filesystem::path &amp;index_path)</td></tr>
+<tr class="memitem:aa844ca136c1f1f5f49c15476d838cf93"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Encoder.html#aa844ca136c1f1f5f49c15476d838cf93">Encoder</a> (const std::filesystem::path &amp;path, const std::filesystem::path &amp;index_path)</td></tr>
+<tr class="memdesc:aa844ca136c1f1f5f49c15476d838cf93"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens an .nbs file and an index file to write to.  <a href="classutility_1_1nbs_1_1Encoder.html#aa844ca136c1f1f5f49c15476d838cf93">More...</a><br /></td></tr>
 <tr class="separator:aa844ca136c1f1f5f49c15476d838cf93"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac58eecd768a919120f8850179d261e89"><td class="memItemLeft" align="right" valign="top"><a id="ac58eecd768a919120f8850179d261e89"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Encoder</b> (std::filesystem::path path)</td></tr>
+<tr class="memitem:ac58eecd768a919120f8850179d261e89"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Encoder.html#ac58eecd768a919120f8850179d261e89">Encoder</a> (std::filesystem::path path)</td></tr>
+<tr class="memdesc:ac58eecd768a919120f8850179d261e89"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens an .nbs file to write to, with its index file next to it as path.idx.  <a href="classutility_1_1nbs_1_1Encoder.html#ac58eecd768a919120f8850179d261e89">More...</a><br /></td></tr>
 <tr class="separator:ac58eecd768a919120f8850179d261e89"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a036a7fd33cd0c7436ae13874fa7215e1"><td class="memItemLeft" align="right" valign="top"><a id="a036a7fd33cd0c7436ae13874fa7215e1"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Encoder.html#a036a7fd33cd0c7436ae13874fa7215e1">close</a> ()</td></tr>
@@ -196,8 +201,8 @@ const uint64_t &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class
 bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Encoder.html#a5c831b7529083e10cb45073a78486c3d">is_open</a> () const</td></tr>
 <tr class="memdesc:a5c831b7529083e10cb45073a78486c3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">checks that the nbs file is open <br /></td></tr>
 <tr class="separator:a5c831b7529083e10cb45073a78486c3d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7a5e58d7ca8f4ad6b0a64353df3dd41e"><td class="memItemLeft" align="right" valign="top"><a id="a7a5e58d7ca8f4ad6b0a64353df3dd41e"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>open</b> (const std::filesystem::path &amp;path)</td></tr>
+<tr class="memitem:a7a5e58d7ca8f4ad6b0a64353df3dd41e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Encoder.html#a7a5e58d7ca8f4ad6b0a64353df3dd41e">open</a> (const std::filesystem::path &amp;path)</td></tr>
+<tr class="memdesc:a7a5e58d7ca8f4ad6b0a64353df3dd41e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens an .nbs file to write to.  <a href="classutility_1_1nbs_1_1Encoder.html#a7a5e58d7ca8f4ad6b0a64353df3dd41e">More...</a><br /></td></tr>
 <tr class="separator:a7a5e58d7ca8f4ad6b0a64353df3dd41e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab8e1bc8e837ced5fcdfd8ef14bb769fe"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Encoder.html#ab8e1bc8e837ced5fcdfd8ef14bb769fe">write</a> (const NUClear::clock::time_point &amp;timestamp, const uint64_t &amp;message_timestamp, const uint64_t &amp;hash, const uint32_t &amp;id, const std::vector&lt; uint8_t &gt; &amp;data)</td></tr>
 <tr class="memdesc:ab8e1bc8e837ced5fcdfd8ef14bb769fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes an entry to the file.  <a href="classutility_1_1nbs_1_1Encoder.html#ab8e1bc8e837ced5fcdfd8ef14bb769fe">More...</a><br /></td></tr>
@@ -215,11 +220,11 @@ uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="
 <tr class="memdesc:a6dc18d96400ed6f4c0b3fbdee0bb3a3c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of bytes written to the nbs file. <br /></td></tr>
 <tr class="separator:a6dc18d96400ed6f4c0b3fbdee0bb3a3c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a099416f03f44cc58e7cc039ec23e5993"><td class="memItemLeft" align="right" valign="top"><a id="a099416f03f44cc58e7cc039ec23e5993"></a>
-zstr::ofstream&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Encoder.html#a099416f03f44cc58e7cc039ec23e5993">index_file</a> {}</td></tr>
+zstr::ofstream&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Encoder.html#a099416f03f44cc58e7cc039ec23e5993">index_file</a></td></tr>
 <tr class="memdesc:a099416f03f44cc58e7cc039ec23e5993"><td class="mdescLeft">&#160;</td><td class="mdescRight">The file we are outputting our index to currently. <br /></td></tr>
 <tr class="separator:a099416f03f44cc58e7cc039ec23e5993"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac3873201b2c83404d3a8af13f9f475f8"><td class="memItemLeft" align="right" valign="top"><a id="ac3873201b2c83404d3a8af13f9f475f8"></a>
-std::ofstream&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Encoder.html#ac3873201b2c83404d3a8af13f9f475f8">output_file</a> {}</td></tr>
+std::ofstream&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Encoder.html#ac3873201b2c83404d3a8af13f9f475f8">output_file</a></td></tr>
 <tr class="memdesc:ac3873201b2c83404d3a8af13f9f475f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The file we are outputting to currently. <br /></td></tr>
 <tr class="separator:ac3873201b2c83404d3a8af13f9f475f8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -230,7 +235,99 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class
 <tr class="memdesc:ac341f6230c70d84ebdad4f088267af5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size of the radiation symbol at the start of each packet. <br /></td></tr>
 <tr class="separator:ac341f6230c70d84ebdad4f088267af5e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Writes messages to an .nbs file and its index file. </p>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="ac58eecd768a919120f8850179d261e89"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac58eecd768a919120f8850179d261e89">&#9670;&nbsp;</a></span>Encoder() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::nbs::Encoder::Encoder </td>
+          <td>(</td>
+          <td class="paramtype">std::filesystem::path&#160;</td>
+          <td class="paramname"><em>path</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Opens an .nbs file to write to, with its index file next to it as path.idx. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">path</td><td>Path of the .nbs file </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aa844ca136c1f1f5f49c15476d838cf93"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa844ca136c1f1f5f49c15476d838cf93">&#9670;&nbsp;</a></span>Encoder() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::nbs::Encoder::Encoder </td>
+          <td>(</td>
+          <td class="paramtype">const std::filesystem::path &amp;&#160;</td>
+          <td class="paramname"><em>path</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::filesystem::path &amp;&#160;</td>
+          <td class="paramname"><em>index_path</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Opens an .nbs file and an index file to write to. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">path</td><td>Path of the .nbs file </td></tr>
+    <tr><td class="paramname">index_path</td><td>Path of the index file </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="a7a5e58d7ca8f4ad6b0a64353df3dd41e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a5e58d7ca8f4ad6b0a64353df3dd41e">&#9670;&nbsp;</a></span>open()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void utility::nbs::Encoder::open </td>
+          <td>(</td>
+          <td class="paramtype">const std::filesystem::path &amp;&#160;</td>
+          <td class="paramname"><em>path</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Opens an .nbs file to write to. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">path</td><td>Path of the .nbs file </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="ab8e1bc8e837ced5fcdfd8ef14bb769fe"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab8e1bc8e837ced5fcdfd8ef14bb769fe">&#9670;&nbsp;</a></span>write()</h2>
 
@@ -299,7 +396,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>nbs</b></li><li class="navelem"><a class="el" href="classutility_1_1nbs_1_1Encoder.html">Encoder</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

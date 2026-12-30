@@ -213,136 +213,161 @@ $(document).ready(function(){initNavTree('strutil_8hpp_source.html',''); initRes
 <div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="comment"> * @author Brendan Annable</span></div>
 <div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="comment"> */</span></div>
 <div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="keyword">namespace </span><a class="code" href="namespaceutility_1_1strutil.html">utility::strutil</a> {</div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    <span class="comment">// http://stackoverflow.com/a/874160/1387006</span></div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;    <span class="keyword">inline</span> <span class="keywordtype">bool</span> endsWith(<span class="keyword">const</span> std::string&amp; str, <span class="keyword">const</span> std::string&amp; ending) {</div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <span class="keywordflow">if</span> (str.length() &gt;= ending.length()) {</div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;            <span class="keywordflow">return</span> (0 == str.compare(str.length() - ending.length(), ending.length(), ending));</div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        }</div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;    }</div>
-<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    <span class="keyword">inline</span> <span class="keywordtype">bool</span> endsWith(<span class="keyword">const</span> std::string&amp; str, <span class="keyword">const</span> std::vector&lt;std::string&gt;&amp; endings) {</div>
-<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
-<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; ending : endings) {</div>
-<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;            <span class="keywordflow">if</span> (endsWith(str, ending)) {</div>
-<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;            }</div>
-<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        }</div>
-<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;    }</div>
-<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    <span class="keyword">inline</span> <span class="keywordtype">bool</span> startsWith(<span class="keyword">const</span> std::string&amp; str, <span class="keyword">const</span> std::string&amp; start) {</div>
-<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
-<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keywordflow">if</span> (str.length() &gt;= start.length()) {</div>
-<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            <span class="keywordflow">return</span> (0 == str.compare(0, start.length(), start));</div>
-<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        }</div>
-<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;    }</div>
-<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    <span class="keyword">inline</span> <span class="keywordtype">bool</span> startsWith(<span class="keyword">const</span> std::string&amp; str, <span class="keyword">const</span> std::vector&lt;std::string&gt;&amp; starts) {</div>
-<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
-<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; start : starts) {</div>
-<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            <span class="keywordflow">if</span> (startsWith(str, start)) {</div>
-<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            }</div>
-<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        }</div>
-<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;    }</div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
-<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    <span class="keyword">inline</span> <span class="keywordtype">void</span> trimLeft(std::string&amp; str, <span class="keyword">const</span> std::string&amp; tokens) {</div>
-<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        str.erase(0, str.find_first_not_of(tokens));  <span class="comment">// remove tokens from the beginning of the string.</span></div>
-<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;    }</div>
-<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160; </div>
-<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;    <span class="keyword">inline</span> <span class="keywordtype">void</span> trimRight(std::string&amp; str, <span class="keyword">const</span> std::string&amp; tokens) {</div>
-<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        str.erase(str.find_last_not_of(tokens),</div>
-<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                  str.length() - 1);  <span class="comment">// remove tokens from the beginning of the string.</span></div>
-<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;    }</div>
-<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160; </div>
-<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    <span class="keyword">inline</span> <span class="keywordtype">void</span> trim(std::string&amp; str, <span class="keyword">const</span> std::string&amp; tokens) {</div>
-<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        trimLeft(str, tokens);</div>
-<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        trimRight(str, tokens);</div>
-<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;    }</div>
-<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160; </div>
-<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    <span class="comment">// http://stackoverflow.com/a/237280</span></div>
-<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;    <span class="keyword">inline</span> std::vector&lt;std::string&gt;&amp; split(<span class="keyword">const</span> std::string&amp; str, <span class="keywordtype">char</span> delimeter, std::vector&lt;std::string&gt;&amp; elements) {</div>
-<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        std::stringstream ss(str);</div>
-<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        std::string item;</div>
-<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="keywordflow">while</span> (std::getline(ss, item, delimeter)) {</div>
-<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;            elements.push_back(item);</div>
-<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        }</div>
-<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        <span class="keywordflow">return</span> elements;</div>
-<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;    }</div>
-<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160; </div>
-<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;    <span class="keyword">inline</span> std::vector&lt;std::string&gt; split(<span class="keyword">const</span> std::string&amp; <span class="keywordtype">string</span>, <span class="keywordtype">char</span> delimeter) {</div>
-<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        std::vector&lt;std::string&gt; elements;</div>
-<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;        split(<span class="keywordtype">string</span>, delimeter, elements);</div>
-<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        <span class="keywordflow">return</span> elements;</div>
-<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;    }</div>
-<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160; </div>
-<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    <span class="keyword">inline</span> <span class="keywordtype">void</span> removeAll(std::string&amp; str, <span class="keyword">const</span> std::string&amp; tokens) {</div>
-<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        str.erase(std::remove_if(str.begin(),</div>
-<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;                                 str.end(),</div>
-<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;                                 [&amp;tokens](<span class="keyword">const</span> <span class="keywordtype">char</span>&amp; c) { return tokens.find(c) != std::string::npos; }),</div>
-<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;                  str.end());  <span class="comment">// remove all tokens from the string.</span></div>
-<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;    }</div>
-<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
-<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;    <span class="keyword">inline</span> std::string toUpper(<span class="keyword">const</span> std::string&amp; input) {</div>
-<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        std::string output = input;</div>
-<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
-<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        std::transform(output.begin(), output.end(), output.begin(), ::toupper);</div>
-<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160; </div>
-<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        <span class="keywordflow">return</span> output;</div>
-<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;    }</div>
-<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160; </div>
-<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;    <span class="comment">// Joins elements of a vector into a single string using a delimiter.</span></div>
-<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
-<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;    [[nodiscard]] <span class="keyword">inline</span> std::string join(<span class="keyword">const</span> std::vector&lt;T&gt;&amp; list, <span class="keyword">const</span> std::string&amp; delimiter) {</div>
-<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        std::stringstream stream;</div>
-<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160; </div>
-<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; static_cast&lt;int&gt;(list.size()); ++i) {</div>
-<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;            stream &lt;&lt; list[i];</div>
-<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;            <span class="keywordflow">if</span> ((i + 1) &lt; <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(list.size())) {</div>
-<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;                stream &lt;&lt; delimiter;</div>
-<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;            }</div>
-<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;        }</div>
-<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160; </div>
-<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        <span class="keywordflow">return</span> stream.str();</div>
-<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;    }</div>
-<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
-<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160; </div>
-<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;    <span class="keyword">inline</span> std::string dedent(<span class="keyword">const</span> std::string&amp; input) {</div>
-<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160; </div>
-<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        <span class="keywordtype">size_t</span> min_leading             = std::numeric_limits&lt;size_t&gt;::max();</div>
-<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;        std::vector&lt;std::string&gt; lines = split(input, <span class="charliteral">&#39;\n&#39;</span>);</div>
-<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; l : lines) {</div>
-<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;            <span class="comment">// Count the amount of leading whitespace on non empty lines</span></div>
-<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;            <span class="keyword">auto</span> it     = std::find_if(l.begin(), l.end(), std::not_fn(std::iswspace));</div>
-<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;            min_leading = it == l.end() ? min_leading : std::min(min_leading, <span class="keywordtype">size_t</span>(std::distance(l.begin(), it)));</div>
-<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        }</div>
-<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160; </div>
-<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        <span class="comment">// Remove the common leading whitespace from each line</span></div>
-<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;        <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; l : lines) {</div>
-<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;            <span class="keywordflow">if</span> (l.size() &gt;= min_leading) {</div>
-<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;                l.erase(0, min_leading);</div>
-<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;            }</div>
-<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;            <span class="keywordflow">else</span> {</div>
-<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;                l.clear();</div>
-<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;            }</div>
-<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;        }</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="comment">    /// @brief Checks if a string ends with another string. From http://stackoverflow.com/a/874160/1387006</span></div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="comment">    /// @param str The string to check</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment">    /// @param ending The ending to look for</span></div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">    /// @return True if str ends with ending</span></div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="namespaceutility_1_1strutil.html#a62a436a63ce34c12ea00b39e74a9045e">   49</a></span>&#160;<span class="comment"></span>    <span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code" href="namespaceutility_1_1strutil.html#a62a436a63ce34c12ea00b39e74a9045e">ends_with</a>(<span class="keyword">const</span> std::string&amp; str, <span class="keyword">const</span> std::string&amp; ending) {</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keywordflow">if</span> (str.length() &gt;= ending.length()) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;            <span class="keywordflow">return</span> (0 == str.compare(str.length() - ending.length(), ending.length(), ending));</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;    }<span class="comment"></span></div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="comment">    /// @brief Checks if a string ends with any of a list of strings</span></div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="comment">    /// @param str The string to check</span></div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="comment">    /// @param endings The endings to look for</span></div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;<span class="comment">    /// @return True if str ends with any of them</span></div>
+<div class="line"><a name="l00060"></a><span class="lineno"><a class="line" href="namespaceutility_1_1strutil.html#a3ff18a659eba18816ed590cdc9be06fe">   60</a></span>&#160;<span class="comment"></span>    <span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code" href="namespaceutility_1_1strutil.html#a62a436a63ce34c12ea00b39e74a9045e">ends_with</a>(<span class="keyword">const</span> std::string&amp; str, <span class="keyword">const</span> std::vector&lt;std::string&gt;&amp; endings) {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; ending : endings) {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="namespaceutility_1_1strutil.html#a62a436a63ce34c12ea00b39e74a9045e">ends_with</a>(str, ending)) {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            }</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    }</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;<span class="comment">    /// @brief Checks if a string starts with another string</span></div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;<span class="comment">    /// @param str The string to check</span></div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;<span class="comment">    /// @param start The start to look for</span></div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;<span class="comment">    /// @return True if str starts with start</span></div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="namespaceutility_1_1strutil.html#a056335edb609714063b57fc31b92fa1c">   74</a></span>&#160;<span class="comment"></span>    <span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code" href="namespaceutility_1_1strutil.html#a056335edb609714063b57fc31b92fa1c">starts_with</a>(<span class="keyword">const</span> std::string&amp; str, <span class="keyword">const</span> std::string&amp; start) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160; </div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        <span class="keywordflow">if</span> (str.length() &gt;= start.length()) {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            <span class="keywordflow">return</span> (0 == str.compare(0, start.length(), start));</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        }</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    }<span class="comment"></span></div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;<span class="comment">    /// @brief Checks if a string starts with any of a list of strings</span></div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;<span class="comment">    /// @param str The string to check</span></div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;<span class="comment">    /// @param starts The starts to look for</span></div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;<span class="comment">    /// @return True if str starts with any of them</span></div>
+<div class="line"><a name="l00085"></a><span class="lineno"><a class="line" href="namespaceutility_1_1strutil.html#aa50c29eb64d6960237aa540748365877">   85</a></span>&#160;<span class="comment"></span>    <span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code" href="namespaceutility_1_1strutil.html#a056335edb609714063b57fc31b92fa1c">starts_with</a>(<span class="keyword">const</span> std::string&amp; str, <span class="keyword">const</span> std::vector&lt;std::string&gt;&amp; starts) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160; </div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; start : starts) {</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="namespaceutility_1_1strutil.html#a056335edb609714063b57fc31b92fa1c">starts_with</a>(str, start)) {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        }</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;    }</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;<span class="comment">    /// @brief Removes any of the given characters from the start of a string</span></div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;<span class="comment">    /// @param str The string to trim</span></div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;<span class="comment">    /// @param tokens The characters to remove</span></div>
+<div class="line"><a name="l00098"></a><span class="lineno"><a class="line" href="namespaceutility_1_1strutil.html#a41ec90f5ffada8329c8129d50193245e">   98</a></span>&#160;<span class="comment"></span>    <span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code" href="namespaceutility_1_1strutil.html#a41ec90f5ffada8329c8129d50193245e">trim_left</a>(std::string&amp; str, <span class="keyword">const</span> std::string&amp; tokens) {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        str.erase(0, str.find_first_not_of(tokens));  <span class="comment">// remove tokens from the beginning of the string.</span></div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;    }</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;<span class="comment">    /// @brief Splits a string at a delimiter, adding the pieces to a list. From http://stackoverflow.com/a/237280</span></div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;<span class="comment">    /// @param str The string to split</span></div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;<span class="comment">    /// @param delimeter The character to split at</span></div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;<span class="comment">    /// @param elements The list to add the pieces to</span></div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;<span class="comment">    /// @return elements</span></div>
+<div class="line"><a name="l00107"></a><span class="lineno"><a class="line" href="namespaceutility_1_1strutil.html#a267e7e2c3851f3d3b97184c7111297c8">  107</a></span>&#160;<span class="comment"></span>    <span class="keyword">inline</span> std::vector&lt;std::string&gt;&amp; <a class="code" href="namespaceutility_1_1strutil.html#a267e7e2c3851f3d3b97184c7111297c8">split</a>(<span class="keyword">const</span> std::string&amp; str, <span class="keywordtype">char</span> delimeter, std::vector&lt;std::string&gt;&amp; elements) {</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        std::stringstream ss(str);</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        std::string item;</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        <span class="keywordflow">while</span> (std::getline(ss, item, delimeter)) {</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;            elements.push_back(item);</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        }</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <span class="keywordflow">return</span> elements;</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;    }</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;<span class="comment">    /// @brief Splits a string at a delimiter</span></div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;<span class="comment">    /// @param string The string to split</span></div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;<span class="comment">    /// @param delimeter The character to split at</span></div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;<span class="comment">    /// @return The pieces</span></div>
+<div class="line"><a name="l00120"></a><span class="lineno"><a class="line" href="namespaceutility_1_1strutil.html#ab3e196168a7d4e9c04ce69169c73d823">  120</a></span>&#160;<span class="comment"></span>    <span class="keyword">inline</span> std::vector&lt;std::string&gt; <a class="code" href="namespaceutility_1_1strutil.html#a267e7e2c3851f3d3b97184c7111297c8">split</a>(<span class="keyword">const</span> std::string&amp; <span class="keywordtype">string</span>, <span class="keywordtype">char</span> delimeter) {</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        std::vector&lt;std::string&gt; elements;</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        <a class="code" href="namespaceutility_1_1strutil.html#a267e7e2c3851f3d3b97184c7111297c8">split</a>(<span class="keywordtype">string</span>, delimeter, elements);</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;        <span class="keywordflow">return</span> elements;</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;    }</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;<span class="comment">    /// @brief Converts a string to upper case</span></div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;<span class="comment">    /// @param input The string to convert</span></div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;<span class="comment">    /// @return The upper case string</span></div>
+<div class="line"><a name="l00129"></a><span class="lineno"><a class="line" href="namespaceutility_1_1strutil.html#a399343b806803a2a2acc60e5d3551d23">  129</a></span>&#160;<span class="comment"></span>    <span class="keyword">inline</span> std::string <a class="code" href="namespaceutility_1_1strutil.html#a399343b806803a2a2acc60e5d3551d23">to_upper</a>(<span class="keyword">const</span> std::string&amp; input) {</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        std::string output = input;</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160; </div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;        std::transform(output.begin(), output.end(), output.begin(), ::toupper);</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160; </div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        <span class="keywordflow">return</span> output;</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;    }</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;<span class="comment">    /// @brief Joins the elements of a list into a single string, with a delimiter between them</span></div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;<span class="comment">    /// @param list The elements to join</span></div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;<span class="comment">    /// @param delimiter The string to put between elements</span></div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;<span class="comment">    /// @return The joined string</span></div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;<span class="comment"></span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a name="l00142"></a><span class="lineno"><a class="line" href="namespaceutility_1_1strutil.html#a4f21337e119ea169f1e9b7bbd394cce1">  142</a></span>&#160;    [[nodiscard]] <span class="keyword">inline</span> std::string <a class="code" href="namespaceutility_1_1strutil.html#a4f21337e119ea169f1e9b7bbd394cce1">join</a>(<span class="keyword">const</span> std::vector&lt;T&gt;&amp; list, <span class="keyword">const</span> std::string&amp; delimiter) {</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        std::stringstream stream;</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160; </div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; static_cast&lt;int&gt;(list.size()); ++i) {</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;            stream &lt;&lt; list[i];</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;            <span class="keywordflow">if</span> ((i + 1) &lt; <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(list.size())) {</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;                stream &lt;&lt; delimiter;</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;            }</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;        }</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160; </div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;        <span class="keywordflow">return</span> stream.str();</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;    }</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160; </div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;<span class="comment">    /// @brief Removes the leading whitespace that every non-empty line of a string has in common</span></div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;<span class="comment">    /// @param input The string to dedent</span></div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;<span class="comment">    /// @return The dedented string</span></div>
+<div class="line"><a name="l00159"></a><span class="lineno"><a class="line" href="namespaceutility_1_1strutil.html#a857db534a558029929db00523f66b1d8">  159</a></span>&#160;<span class="comment"></span>    <span class="keyword">inline</span> std::string <a class="code" href="namespaceutility_1_1strutil.html#a857db534a558029929db00523f66b1d8">dedent</a>(<span class="keyword">const</span> std::string&amp; input) {</div>
 <div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160; </div>
-<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        <span class="keywordflow">return</span> join(lines, <span class="stringliteral">&quot;\n&quot;</span>);</div>
-<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;    }</div>
-<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;}  <span class="comment">// namespace utility::strutil</span></div>
-<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160; </div>
-<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;<span class="preprocessor">#endif</span></div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        <span class="keywordtype">size_t</span> min_leading             = std::numeric_limits&lt;size_t&gt;::max();</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;        std::vector&lt;std::string&gt; lines = <a class="code" href="namespaceutility_1_1strutil.html#a267e7e2c3851f3d3b97184c7111297c8">split</a>(input, <span class="charliteral">&#39;\n&#39;</span>);</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; l : lines) {</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;            <span class="comment">// Count the amount of leading whitespace on non empty lines</span></div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;            <span class="keyword">auto</span> it     = std::find_if(l.begin(), l.end(), std::not_fn(std::iswspace));</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;            min_leading = it == l.end() ? min_leading : std::min(min_leading, <span class="keywordtype">size_t</span>(std::distance(l.begin(), it)));</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;        }</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160; </div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;        <span class="comment">// Remove the common leading whitespace from each line</span></div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;        <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; l : lines) {</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;            <span class="keywordflow">if</span> (l.size() &gt;= min_leading) {</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;                l.erase(0, min_leading);</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;            }</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;            <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;                l.clear();</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;            }</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;        }</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160; </div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="namespaceutility_1_1strutil.html#a4f21337e119ea169f1e9b7bbd394cce1">join</a>(lines, <span class="stringliteral">&quot;\n&quot;</span>);</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;    }</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;}  <span class="comment">// namespace utility::strutil</span></div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160; </div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;<span class="preprocessor">#endif</span></div>
 <div class="ttc" id="anamespaceutility_1_1strutil_html"><div class="ttname"><a href="namespaceutility_1_1strutil.html">utility::strutil</a></div><div class="ttdef"><b>Definition:</b> ansi.hpp:34</div></div>
+<div class="ttc" id="anamespaceutility_1_1strutil_html_a056335edb609714063b57fc31b92fa1c"><div class="ttname"><a href="namespaceutility_1_1strutil.html#a056335edb609714063b57fc31b92fa1c">utility::strutil::starts_with</a></div><div class="ttdeci">bool starts_with(const std::string &amp;str, const std::string &amp;start)</div><div class="ttdoc">Checks if a string starts with another string.</div><div class="ttdef"><b>Definition:</b> strutil.hpp:74</div></div>
+<div class="ttc" id="anamespaceutility_1_1strutil_html_a267e7e2c3851f3d3b97184c7111297c8"><div class="ttname"><a href="namespaceutility_1_1strutil.html#a267e7e2c3851f3d3b97184c7111297c8">utility::strutil::split</a></div><div class="ttdeci">std::vector&lt; std::string &gt; &amp; split(const std::string &amp;str, char delimeter, std::vector&lt; std::string &gt; &amp;elements)</div><div class="ttdoc">Splits a string at a delimiter, adding the pieces to a list. From http://stackoverflow....</div><div class="ttdef"><b>Definition:</b> strutil.hpp:107</div></div>
+<div class="ttc" id="anamespaceutility_1_1strutil_html_a399343b806803a2a2acc60e5d3551d23"><div class="ttname"><a href="namespaceutility_1_1strutil.html#a399343b806803a2a2acc60e5d3551d23">utility::strutil::to_upper</a></div><div class="ttdeci">std::string to_upper(const std::string &amp;input)</div><div class="ttdoc">Converts a string to upper case.</div><div class="ttdef"><b>Definition:</b> strutil.hpp:129</div></div>
+<div class="ttc" id="anamespaceutility_1_1strutil_html_a41ec90f5ffada8329c8129d50193245e"><div class="ttname"><a href="namespaceutility_1_1strutil.html#a41ec90f5ffada8329c8129d50193245e">utility::strutil::trim_left</a></div><div class="ttdeci">void trim_left(std::string &amp;str, const std::string &amp;tokens)</div><div class="ttdoc">Removes any of the given characters from the start of a string.</div><div class="ttdef"><b>Definition:</b> strutil.hpp:98</div></div>
+<div class="ttc" id="anamespaceutility_1_1strutil_html_a4f21337e119ea169f1e9b7bbd394cce1"><div class="ttname"><a href="namespaceutility_1_1strutil.html#a4f21337e119ea169f1e9b7bbd394cce1">utility::strutil::join</a></div><div class="ttdeci">std::string join(const std::vector&lt; T &gt; &amp;list, const std::string &amp;delimiter)</div><div class="ttdoc">Joins the elements of a list into a single string, with a delimiter between them.</div><div class="ttdef"><b>Definition:</b> strutil.hpp:142</div></div>
+<div class="ttc" id="anamespaceutility_1_1strutil_html_a62a436a63ce34c12ea00b39e74a9045e"><div class="ttname"><a href="namespaceutility_1_1strutil.html#a62a436a63ce34c12ea00b39e74a9045e">utility::strutil::ends_with</a></div><div class="ttdeci">bool ends_with(const std::string &amp;str, const std::string &amp;ending)</div><div class="ttdoc">Checks if a string ends with another string. From http://stackoverflow.com/a/874160/1387006.</div><div class="ttdef"><b>Definition:</b> strutil.hpp:49</div></div>
+<div class="ttc" id="anamespaceutility_1_1strutil_html_a857db534a558029929db00523f66b1d8"><div class="ttname"><a href="namespaceutility_1_1strutil.html#a857db534a558029929db00523f66b1d8">utility::strutil::dedent</a></div><div class="ttdeci">std::string dedent(const std::string &amp;input)</div><div class="ttdoc">Removes the leading whitespace that every non-empty line of a string has in common.</div><div class="ttdef"><b>Definition:</b> strutil.hpp:159</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_d499556e56f9bb48a718ab4ccb1fa0c8.html">utility</a></li><li class="navelem"><a class="el" href="dir_9125fa9420667853c8f4ad8e9a26fcce.html">strutil</a></li><li class="navelem"><b>strutil.hpp</b></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

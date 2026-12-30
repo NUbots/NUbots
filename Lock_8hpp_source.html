@@ -204,101 +204,102 @@ $(document).ready(function(){initNavTree('Lock_8hpp_source.html',''); initResiza
 <div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="preprocessor">#include &lt;nuclear&gt;</span></div>
 <div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
 <div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">namespace </span>extension::behaviour {</div>
-<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
-<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="classextension_1_1behaviour_1_1Lock.html">   36</a></span>&#160;    <span class="keyword">class </span><a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> {</div>
-<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;    <span class="keyword">public</span>:<span class="comment"></span></div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment">        /**</span></div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment">         * Constructs a Lock with an optional on_destroy function.</span></div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment">         *</span></div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="comment">         * @param on_destroy A function to be called when the Lock is destroyed.</span></div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="comment">         */</span></div>
-<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="classextension_1_1behaviour_1_1Lock.html#a504b83b0497f40191237e79414419d0b">   43</a></span>&#160;        <span class="keyword">explicit</span> <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a504b83b0497f40191237e79414419d0b">Lock</a>(std::function&lt;<span class="keywordtype">void</span>()&gt; on_destroy = <span class="keyword">nullptr</span>) : on_destroy(std::move(on_destroy)) {}</div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment"></span> </div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="comment">        /**</span></div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="comment">         * Move constructor.</span></div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment">         *</span></div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">         * @param other The Lock to move from.</span></div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="comment">         */</span></div>
-<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="classextension_1_1behaviour_1_1Lock.html#a025c3abc8b3068aa3cd2920e71665986">   50</a></span>&#160;        <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a025c3abc8b3068aa3cd2920e71665986">Lock</a>(<a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&amp;&amp; other) noexcept : on_destroy(std::move(other.on_destroy)) {</div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;            other.on_destroy = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        }</div>
-<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="comment"></span> </div>
-<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="comment">        /**</span></div>
-<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="comment">         * Constructs a Lock from multiple locks.</span></div>
-<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="comment">         *</span></div>
-<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="comment">         * @tparam Lock1 The type of the first lock.</span></div>
-<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="comment">         * @tparam Lock2 The type of the second lock.</span></div>
-<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;<span class="comment">         * @tparam LockN The types of the remaining locks.</span></div>
-<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;<span class="comment">         *</span></div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="comment">         * @param lock1 The first lock.</span></div>
-<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;<span class="comment">         * @param lock2 The second lock.</span></div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="comment">         * @param lockN The remaining locks.</span></div>
-<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;<span class="comment">         */</span></div>
-<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Lock1, <span class="keyword">typename</span> Lock2, <span class="keyword">typename</span>... LockN&gt;</div>
-<div class="line"><a name="l00066"></a><span class="lineno"><a class="line" href="classextension_1_1behaviour_1_1Lock.html#a6794e05cf1861c95c1c427031c0dce91">   66</a></span>&#160;        <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a6794e05cf1861c95c1c427031c0dce91">Lock</a>(Lock1&amp;&amp; lock1, Lock2&amp;&amp; lock2, LockN&amp;&amp;... lockN) {</div>
-<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;            std::array&lt;std::function&lt;void()&gt;, 2 + <span class="keyword">sizeof</span>...(LockN)&gt; on_destroy_functions = {</div>
-<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;                std::exchange(lock1.on_destroy, <span class="keyword">nullptr</span>),</div>
-<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                std::exchange(lock2.on_destroy, <span class="keyword">nullptr</span>),</div>
-<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                std::exchange(lockN.on_destroy, <span class="keyword">nullptr</span>)...,</div>
-<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            };</div>
-<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160; </div>
-<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            on_destroy = [on_destroy_functions = std::move(on_destroy_functions)]() {</div>
-<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;                <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; func : on_destroy_functions) {</div>
-<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;                    <span class="keywordflow">if</span> (func) {</div>
-<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;                        func();</div>
-<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;                    }</div>
-<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;                }</div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            };</div>
-<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        }</div>
-<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;<span class="comment"></span> </div>
-<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;<span class="comment">        /**</span></div>
-<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;<span class="comment">         * Move assignment operator.</span></div>
-<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;<span class="comment">         *</span></div>
-<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;<span class="comment">         * @param other The Lock to move from.</span></div>
-<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;<span class="comment">         *</span></div>
-<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;<span class="comment">         * @return Lock&amp; A reference to this Lock.</span></div>
-<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;<span class="comment">         */</span></div>
-<div class="line"><a name="l00089"></a><span class="lineno"><a class="line" href="classextension_1_1behaviour_1_1Lock.html#a5aabfd7b2f27fd548e9dcd1607ac20c6">   89</a></span>&#160;        <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&amp; <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a5aabfd7b2f27fd548e9dcd1607ac20c6">operator=</a>(<a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&amp;&amp; other) noexcept {</div>
-<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            <span class="keywordflow">if</span> (<span class="keyword">this</span> != &amp;other) {</div>
-<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;                on_destroy       = std::move(other.on_destroy);</div>
-<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                other.on_destroy = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;            }</div>
-<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
-<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        }</div>
-<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160; </div>
-<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <span class="comment">// Deleted copy constructor and copy assignment operator</span></div>
-<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a504b83b0497f40191237e79414419d0b">Lock</a>(<span class="keyword">const</span> <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&amp;)            = <span class="keyword">delete</span>;</div>
-<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&amp; <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a5aabfd7b2f27fd548e9dcd1607ac20c6">operator=</a>(<span class="keyword">const</span> <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&amp;) = <span class="keyword">delete</span>;</div>
-<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;<span class="comment"></span> </div>
-<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;<span class="comment">        /**</span></div>
-<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;<span class="comment">         * Destructor. Calls the on_destroy function if it exists.</span></div>
-<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;<span class="comment">         */</span></div>
-<div class="line"><a name="l00104"></a><span class="lineno"><a class="line" href="classextension_1_1behaviour_1_1Lock.html#a34013e04fbe455935a1deccbe1f86801">  104</a></span>&#160;        <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a34013e04fbe455935a1deccbe1f86801">~Lock</a>() {</div>
-<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            <span class="keywordflow">if</span> (on_destroy) {</div>
-<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                on_destroy();</div>
-<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;            }</div>
-<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        }</div>
-<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160; </div>
-<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    <span class="keyword">private</span>:</div>
-<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        std::function&lt;void()&gt; on_destroy;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment">    /// @brief Runs a function when destroyed, unless it has been released or moved from</span></div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="classextension_1_1behaviour_1_1Lock.html">   37</a></span>&#160;<span class="comment"></span>    <span class="keyword">class </span><a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> {</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;    <span class="keyword">public</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment">         * @brief Constructs a Lock with an optional on_destroy function.</span></div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="comment">         * @param on_destroy A function to be called when the Lock is destroyed.</span></div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="classextension_1_1behaviour_1_1Lock.html#a504b83b0497f40191237e79414419d0b">   44</a></span>&#160;        <span class="keyword">explicit</span> <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a504b83b0497f40191237e79414419d0b">Lock</a>(std::function&lt;<span class="keywordtype">void</span>()&gt; <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a8bdcfe043e0dcfc045605b36e0b04673">on_destroy</a> = <span class="keyword">nullptr</span>) : <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a8bdcfe043e0dcfc045605b36e0b04673">on_destroy</a>(std::move(<a class="code" href="classextension_1_1behaviour_1_1Lock.html#a8bdcfe043e0dcfc045605b36e0b04673">on_destroy</a>)) {}</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment">         * @brief Move constructor.</span></div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="comment">         * @param other The Lock to move from.</span></div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="classextension_1_1behaviour_1_1Lock.html#a025c3abc8b3068aa3cd2920e71665986">   51</a></span>&#160;        <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a025c3abc8b3068aa3cd2920e71665986">Lock</a>(<a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&amp;&amp; other) noexcept : <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a8bdcfe043e0dcfc045605b36e0b04673">on_destroy</a>(std::move(other.on_destroy)) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;            other.on_destroy = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="comment">         * @brief Constructs a Lock from multiple locks.</span></div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="comment">         * @tparam Lock1 The type of the first lock.</span></div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;<span class="comment">         * @tparam Lock2 The type of the second lock.</span></div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;<span class="comment">         * @tparam LockN The types of the remaining locks.</span></div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;<span class="comment">         * @param lock1 The first lock.</span></div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="comment">         * @param lock2 The second lock.</span></div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;<span class="comment">         * @param lock_n The remaining locks.</span></div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Lock1, <span class="keyword">typename</span> Lock2, <span class="keyword">typename</span>... LockN&gt;</div>
+<div class="line"><a name="l00067"></a><span class="lineno"><a class="line" href="classextension_1_1behaviour_1_1Lock.html#a515b4780b5df3fc990189eef35154adc">   67</a></span>&#160;        <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a515b4780b5df3fc990189eef35154adc">Lock</a>(Lock1&amp;&amp; lock1, Lock2&amp;&amp; lock2, LockN&amp;&amp;... lock_n) {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            std::array&lt;std::function&lt;void()&gt;, 2 + <span class="keyword">sizeof</span>...(LockN)&gt; on_destroy_functions = {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                std::exchange(lock1.on_destroy, <span class="keyword">nullptr</span>),</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                std::exchange(lock2.on_destroy, <span class="keyword">nullptr</span>),</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;                std::exchange(lock_n.on_destroy, <span class="keyword">nullptr</span>)...,</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            };</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a8bdcfe043e0dcfc045605b36e0b04673">on_destroy</a> = [on_destroy_functions = std::move(on_destroy_functions)]() {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;                <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; func : on_destroy_functions) {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;                    <span class="keywordflow">if</span> (func) {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;                        func();</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;                    }</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;                }</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;            };</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        }</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;<span class="comment">         * @brief Move assignment operator.</span></div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;<span class="comment">         * @param other The Lock to move from.</span></div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;<span class="comment">         * @return Lock&amp; A reference to this Lock.</span></div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00090"></a><span class="lineno"><a class="line" href="classextension_1_1behaviour_1_1Lock.html#a5aabfd7b2f27fd548e9dcd1607ac20c6">   90</a></span>&#160;        <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&amp; <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a5aabfd7b2f27fd548e9dcd1607ac20c6">operator=</a>(<a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&amp;&amp; other) noexcept {</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;            <span class="keywordflow">if</span> (<span class="keyword">this</span> != &amp;other) {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a8bdcfe043e0dcfc045605b36e0b04673">on_destroy</a>       = std::move(other.on_destroy);</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                other.on_destroy = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;            <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        }</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="comment">// Deleted copy constructor and copy assignment operator</span></div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a504b83b0497f40191237e79414419d0b">Lock</a>(<span class="keyword">const</span> <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&amp;)            = <span class="keyword">delete</span>;</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&amp; <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a5aabfd7b2f27fd548e9dcd1607ac20c6">operator=</a>(<span class="keyword">const</span> <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&amp;) = <span class="keyword">delete</span>;</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;<span class="comment">        /// @brief Calls the on_destroy function, if there is one</span></div>
+<div class="line"><a name="l00103"></a><span class="lineno"><a class="line" href="classextension_1_1behaviour_1_1Lock.html#a34013e04fbe455935a1deccbe1f86801">  103</a></span>&#160;<span class="comment"></span>        <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a34013e04fbe455935a1deccbe1f86801">~Lock</a>() {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="classextension_1_1behaviour_1_1Lock.html#a8bdcfe043e0dcfc045605b36e0b04673">on_destroy</a>) {</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a8bdcfe043e0dcfc045605b36e0b04673">on_destroy</a>();</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            }</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        }</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160; </div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;    <span class="keyword">private</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;<span class="comment">        /// @brief The function to run when this lock is destroyed</span></div>
+<div class="line"><a name="l00111"></a><span class="lineno"><a class="line" href="classextension_1_1behaviour_1_1Lock.html#a8bdcfe043e0dcfc045605b36e0b04673">  111</a></span>&#160;<span class="comment"></span>        std::function&lt;void()&gt; <a class="code" href="classextension_1_1behaviour_1_1Lock.html#a8bdcfe043e0dcfc045605b36e0b04673">on_destroy</a>;</div>
 <div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;    };</div>
 <div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160; </div>
 <div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;}  <span class="comment">// namespace extension::behaviour</span></div>
 <div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160; </div>
 <div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// EXTENSION_BEHAVIOUR_LOCK_HPP</span></div>
-<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html">extension::behaviour::Lock</a></div><div class="ttdef"><b>Definition:</b> Lock.hpp:36</div></div>
-<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html_a025c3abc8b3068aa3cd2920e71665986"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html#a025c3abc8b3068aa3cd2920e71665986">extension::behaviour::Lock::Lock</a></div><div class="ttdeci">Lock(Lock &amp;&amp;other) noexcept</div><div class="ttdoc">Move constructor.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:50</div></div>
-<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html_a34013e04fbe455935a1deccbe1f86801"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html#a34013e04fbe455935a1deccbe1f86801">extension::behaviour::Lock::~Lock</a></div><div class="ttdeci">~Lock()</div><div class="ttdoc">Destructor.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:104</div></div>
-<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html_a504b83b0497f40191237e79414419d0b"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html#a504b83b0497f40191237e79414419d0b">extension::behaviour::Lock::Lock</a></div><div class="ttdeci">Lock(std::function&lt; void()&gt; on_destroy=nullptr)</div><div class="ttdoc">Constructs a Lock with an optional on_destroy function.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:43</div></div>
-<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html_a5aabfd7b2f27fd548e9dcd1607ac20c6"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html#a5aabfd7b2f27fd548e9dcd1607ac20c6">extension::behaviour::Lock::operator=</a></div><div class="ttdeci">Lock &amp; operator=(Lock &amp;&amp;other) noexcept</div><div class="ttdoc">Move assignment operator.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:89</div></div>
-<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html_a6794e05cf1861c95c1c427031c0dce91"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html#a6794e05cf1861c95c1c427031c0dce91">extension::behaviour::Lock::Lock</a></div><div class="ttdeci">Lock(Lock1 &amp;&amp;lock1, Lock2 &amp;&amp;lock2, LockN &amp;&amp;... lockN)</div><div class="ttdoc">Constructs a Lock from multiple locks.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:66</div></div>
+<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html">extension::behaviour::Lock</a></div><div class="ttdoc">Runs a function when destroyed, unless it has been released or moved from.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:37</div></div>
+<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html_a025c3abc8b3068aa3cd2920e71665986"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html#a025c3abc8b3068aa3cd2920e71665986">extension::behaviour::Lock::Lock</a></div><div class="ttdeci">Lock(Lock &amp;&amp;other) noexcept</div><div class="ttdoc">Move constructor.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:51</div></div>
+<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html_a34013e04fbe455935a1deccbe1f86801"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html#a34013e04fbe455935a1deccbe1f86801">extension::behaviour::Lock::~Lock</a></div><div class="ttdeci">~Lock()</div><div class="ttdoc">Calls the on_destroy function, if there is one.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:103</div></div>
+<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html_a504b83b0497f40191237e79414419d0b"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html#a504b83b0497f40191237e79414419d0b">extension::behaviour::Lock::Lock</a></div><div class="ttdeci">Lock(std::function&lt; void()&gt; on_destroy=nullptr)</div><div class="ttdoc">Constructs a Lock with an optional on_destroy function.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:44</div></div>
+<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html_a515b4780b5df3fc990189eef35154adc"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html#a515b4780b5df3fc990189eef35154adc">extension::behaviour::Lock::Lock</a></div><div class="ttdeci">Lock(Lock1 &amp;&amp;lock1, Lock2 &amp;&amp;lock2, LockN &amp;&amp;... lock_n)</div><div class="ttdoc">Constructs a Lock from multiple locks.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:67</div></div>
+<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html_a5aabfd7b2f27fd548e9dcd1607ac20c6"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html#a5aabfd7b2f27fd548e9dcd1607ac20c6">extension::behaviour::Lock::operator=</a></div><div class="ttdeci">Lock &amp; operator=(Lock &amp;&amp;other) noexcept</div><div class="ttdoc">Move assignment operator.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:90</div></div>
+<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html_a8bdcfe043e0dcfc045605b36e0b04673"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html#a8bdcfe043e0dcfc045605b36e0b04673">extension::behaviour::Lock::on_destroy</a></div><div class="ttdeci">std::function&lt; void()&gt; on_destroy</div><div class="ttdoc">The function to run when this lock is destroyed.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:111</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_c23e0f9c1b229783d92a813e01cca46a.html">extension</a></li><li class="navelem"><a class="el" href="dir_02ea3b1424225eb595062685ecf4df4b.html">behaviour</a></li><li class="navelem"><b>Lock.hpp</b></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

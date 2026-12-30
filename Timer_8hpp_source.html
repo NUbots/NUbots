@@ -200,40 +200,51 @@ $(document).ready(function(){initNavTree('Timer_8hpp_source.html',''); initResiz
 <div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="preprocessor">#define TIMER_HPP</span></div>
 <div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
 <div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="preprocessor">#include &lt;chrono&gt;</span></div>
-<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
-<div class="line"><a name="l00032"></a><span class="lineno"><a class="line" href="classTimer.html">   32</a></span>&#160;<span class="keyword">class </span><a class="code" href="classTimer.html">Timer</a> {</div>
-<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">public</span>:</div>
-<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;    std::chrono::steady_clock::time_point t;</div>
-<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;    <a class="code" href="classTimer.html">Timer</a>() : t(std::chrono::steady_clock::now()) {}</div>
-<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;    <span class="keyword">template</span> &lt;<span class="keywordtype">size_t</span> N&gt;</div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;    <span class="keyword">inline</span> <span class="keywordtype">void</span> measure(<span class="keyword">const</span> <span class="keywordtype">char</span> (&amp;c)[N]) {</div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        <span class="keyword">auto</span> end = std::chrono::steady_clock::now();</div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <span class="keyword">auto</span> val = end - t;</div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keyword">auto</span> v = std::chrono::duration_cast&lt;std::chrono::duration&lt;uint64_t, std::micro&gt;&gt;(val).count();</div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        std::cout &lt;&lt; c &lt;&lt; <span class="stringliteral">&quot; &quot;</span> &lt;&lt; v &lt;&lt; <span class="stringliteral">&quot;µs&quot;</span> &lt;&lt; std::endl;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="preprocessor">#include &lt;iostream&gt;</span></div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="comment">/// @brief Simple stopwatch for timing sections of code, printing each lap to stdout</span></div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="classTimer.html">   34</a></span>&#160;<span class="comment"></span><span class="keyword">class </span><a class="code" href="classTimer.html">Timer</a> {</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">public</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment">    /// @brief When the current lap started</span></div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="classTimer.html#af0c1c35f318c22ba1797e959ec9b603e">   37</a></span>&#160;<span class="comment"></span>    std::chrono::steady_clock::time_point <a class="code" href="classTimer.html#af0c1c35f318c22ba1797e959ec9b603e">t</a>;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment">    /// @brief Creates a timer and starts the first lap</span></div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="classTimer.html#a5f16e8da27d2a5a5242dead46de05d97">   40</a></span>&#160;<span class="comment"></span>    <a class="code" href="classTimer.html#a5f16e8da27d2a5a5242dead46de05d97">Timer</a>() : <a class="code" href="classTimer.html#af0c1c35f318c22ba1797e959ec9b603e">t</a>(std::chrono::steady_clock::now()) {}</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="comment">    /// @brief Prints the time since the lap started, in microseconds, then starts a new lap</span></div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="comment">    /// @param c Label printed before the time</span></div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment"></span>    <span class="keyword">template</span> &lt;<span class="keywordtype">size_t</span> N&gt;</div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="classTimer.html#a744d126a3a5a75529de0dcdfa56f73c0">   45</a></span>&#160;    <span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code" href="classTimer.html#a744d126a3a5a75529de0dcdfa56f73c0">measure</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> (&amp;c)[N]) {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        <span class="keyword">auto</span> end = std::chrono::steady_clock::now();</div>
 <div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        t = std::chrono::steady_clock::now();</div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    }</div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    <span class="keyword">inline</span> <span class="keywordtype">void</span> reset() {</div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        t = std::chrono::steady_clock::now();</div>
-<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    }</div>
-<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;};</div>
-<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
-<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// TIMER_HPP</span></div>
-<div class="ttc" id="aclassTimer_html"><div class="ttname"><a href="classTimer.html">Timer</a></div><div class="ttdef"><b>Definition:</b> Timer.hpp:32</div></div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <span class="keyword">auto</span> val = end - <a class="code" href="classTimer.html#af0c1c35f318c22ba1797e959ec9b603e">t</a>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="keyword">auto</span> v = std::chrono::duration_cast&lt;std::chrono::duration&lt;uint64_t, std::micro&gt;&gt;(val).count();</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        std::cout &lt;&lt; c &lt;&lt; <span class="stringliteral">&quot; &quot;</span> &lt;&lt; v &lt;&lt; <span class="stringliteral">&quot;µs&quot;</span> &lt;&lt; std::endl;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        <a class="code" href="classTimer.html#af0c1c35f318c22ba1797e959ec9b603e">t</a> = std::chrono::steady_clock::now();</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;    }</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="comment">    /// @brief Starts a new lap without printing</span></div>
+<div class="line"><a name="l00058"></a><span class="lineno"><a class="line" href="classTimer.html#a9020542d73357a4eef512eefaf57524b">   58</a></span>&#160;<span class="comment"></span>    <span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code" href="classTimer.html#a9020542d73357a4eef512eefaf57524b">reset</a>() {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <a class="code" href="classTimer.html#af0c1c35f318c22ba1797e959ec9b603e">t</a> = std::chrono::steady_clock::now();</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;};</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// TIMER_HPP</span></div>
+<div class="ttc" id="aclassTimer_html"><div class="ttname"><a href="classTimer.html">Timer</a></div><div class="ttdoc">Simple stopwatch for timing sections of code, printing each lap to stdout.</div><div class="ttdef"><b>Definition:</b> Timer.hpp:34</div></div>
+<div class="ttc" id="aclassTimer_html_a5f16e8da27d2a5a5242dead46de05d97"><div class="ttname"><a href="classTimer.html#a5f16e8da27d2a5a5242dead46de05d97">Timer::Timer</a></div><div class="ttdeci">Timer()</div><div class="ttdoc">Creates a timer and starts the first lap.</div><div class="ttdef"><b>Definition:</b> Timer.hpp:40</div></div>
+<div class="ttc" id="aclassTimer_html_a744d126a3a5a75529de0dcdfa56f73c0"><div class="ttname"><a href="classTimer.html#a744d126a3a5a75529de0dcdfa56f73c0">Timer::measure</a></div><div class="ttdeci">void measure(const char(&amp;c)[N])</div><div class="ttdoc">Prints the time since the lap started, in microseconds, then starts a new lap.</div><div class="ttdef"><b>Definition:</b> Timer.hpp:45</div></div>
+<div class="ttc" id="aclassTimer_html_a9020542d73357a4eef512eefaf57524b"><div class="ttname"><a href="classTimer.html#a9020542d73357a4eef512eefaf57524b">Timer::reset</a></div><div class="ttdeci">void reset()</div><div class="ttdoc">Starts a new lap without printing.</div><div class="ttdef"><b>Definition:</b> Timer.hpp:58</div></div>
+<div class="ttc" id="aclassTimer_html_af0c1c35f318c22ba1797e959ec9b603e"><div class="ttname"><a href="classTimer.html#af0c1c35f318c22ba1797e959ec9b603e">Timer::t</a></div><div class="ttdeci">std::chrono::steady_clock::time_point t</div><div class="ttdoc">When the current lap started.</div><div class="ttdef"><b>Definition:</b> Timer.hpp:37</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_d499556e56f9bb48a718ab4ccb1fa0c8.html">utility</a></li><li class="navelem"><a class="el" href="dir_7a14655160e996e834c58137480ad3d2.html">support</a></li><li class="navelem"><b>Timer.hpp</b></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

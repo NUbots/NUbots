@@ -173,13 +173,72 @@ $(document).ready(function(){initNavTree('structmodule_1_1input_1_1ReadData_3_01
 <div class="title">module::input::ReadData&lt; std::vector&lt; T &gt; &gt; Struct Template Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Reads a vector, stored as a 32-bit count followed by the elements.  
+ <a href="structmodule_1_1input_1_1ReadData_3_01std_1_1vector_3_01T_01_4_01_4.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="Parse_8hpp_source.html">Parse.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a9dd6575ba26eb2a4d0bf1730ac9799c4"><td class="memItemLeft" align="right" valign="top"><a id="a9dd6575ba26eb2a4d0bf1730ac9799c4"></a>
-static std::vector&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>read</b> (const char *&amp;ptr, const uint32_t version)</td></tr>
+<tr class="memitem:a9dd6575ba26eb2a4d0bf1730ac9799c4"><td class="memItemLeft" align="right" valign="top">static std::vector&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1ReadData_3_01std_1_1vector_3_01T_01_4_01_4.html#a9dd6575ba26eb2a4d0bf1730ac9799c4">read</a> (const char *&amp;ptr, const uint32_t version)</td></tr>
+<tr class="memdesc:a9dd6575ba26eb2a4d0bf1730ac9799c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the vector and moves the pointer past it.  <a href="structmodule_1_1input_1_1ReadData_3_01std_1_1vector_3_01T_01_4_01_4.html#a9dd6575ba26eb2a4d0bf1730ac9799c4">More...</a><br /></td></tr>
 <tr class="separator:a9dd6575ba26eb2a4d0bf1730ac9799c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><h3>template&lt;typename T&gt;<br />
+struct module::input::ReadData&lt; std::vector&lt; T &gt; &gt;</h3>
+
+<p>Reads a vector, stored as a 32-bit count followed by the elements. </p>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a9dd6575ba26eb2a4d0bf1730ac9799c4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9dd6575ba26eb2a4d0bf1730ac9799c4">&#9670;&nbsp;</a></span>read()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static std::vector&lt;T&gt; <a class="el" href="structmodule_1_1input_1_1ReadData.html">module::input::ReadData</a>&lt; std::vector&lt; T &gt; &gt;::read </td>
+          <td>(</td>
+          <td class="paramtype">const char *&amp;&#160;</td>
+          <td class="paramname"><em>ptr</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint32_t&#160;</td>
+          <td class="paramname"><em>version</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reads the vector and moves the pointer past it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">ptr</td><td>Pointer to the data, advanced past what was read </td></tr>
+    <tr><td class="paramname">version</td><td>The <a class="el" href="classmodule_1_1input_1_1NatNet.html" title="Receives OptiTrack NatNet motion capture data from Motive and emits it as MotionCapture messages....">NatNet</a> version, passed on to each element </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The vector </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/input/NatNet/src/<a class="el" href="Parse_8hpp_source.html">Parse.hpp</a></li>
 </ul>
@@ -189,7 +248,7 @@ static std::vector&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><a class="el" href="structmodule_1_1input_1_1ReadData_3_01std_1_1vector_3_01T_01_4_01_4.html">ReadData&lt; std::vector&lt; T &gt; &gt;</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

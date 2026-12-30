@@ -194,6 +194,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a43785ec7e92ebe69280bab7a2e1eaff1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1onnx_1_1ONNXRuntime.html#a43785ec7e92ebe69280bab7a2e1eaff1">ONNXRuntime</a> (const std::string &amp;onnx_path, const std::string &amp;device_type)</td></tr>
 <tr class="memdesc:a43785ec7e92ebe69280bab7a2e1eaff1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load an ONNX model for inference.  <a href="classutility_1_1onnx_1_1ONNXRuntime.html#a43785ec7e92ebe69280bab7a2e1eaff1">More...</a><br /></td></tr>
 <tr class="separator:a43785ec7e92ebe69280bab7a2e1eaff1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afd19bf014d8162c6e815b22dd91677df"><td class="memItemLeft" align="right" valign="top"><a id="afd19bf014d8162c6e815b22dd91677df"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1onnx_1_1ONNXRuntime.html#afd19bf014d8162c6e815b22dd91677df">~ONNXRuntime</a> ()</td></tr>
+<tr class="memdesc:afd19bf014d8162c6e815b22dd91677df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Defined in the source file, where the implementation type is complete. <br /></td></tr>
+<tr class="separator:afd19bf014d8162c6e815b22dd91677df"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a199fb59b988cd23f28781f5be660df45"><td class="memItemLeft" align="right" valign="top">std::vector&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1onnx_1_1ONNXRuntime.html#a199fb59b988cd23f28781f5be660df45">infer</a> (const std::vector&lt; float &gt; &amp;input)</td></tr>
 <tr class="memdesc:a199fb59b988cd23f28781f5be660df45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run inference on the model.  <a href="classutility_1_1onnx_1_1ONNXRuntime.html#a199fb59b988cd23f28781f5be660df45">More...</a><br /></td></tr>
 <tr class="separator:a199fb59b988cd23f28781f5be660df45"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -212,11 +216,14 @@ const std::vector&lt; int64_t &gt; &amp;&#160;</td><td class="memItemRight" vali
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:ae9ce8d70e4f967eb4a8f58a042405bc8"><td class="memItemLeft" align="right" valign="top"><a id="ae9ce8d70e4f967eb4a8f58a042405bc8"></a>
-std::unique_ptr&lt; <a class="el" href="structutility_1_1onnx_1_1ONNXRuntime_1_1Impl.html">Impl</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>impl</b></td></tr>
+std::unique_ptr&lt; <a class="el" href="structutility_1_1onnx_1_1ONNXRuntime_1_1Impl.html">Impl</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1onnx_1_1ONNXRuntime.html#ae9ce8d70e4f967eb4a8f58a042405bc8">impl</a></td></tr>
+<tr class="memdesc:ae9ce8d70e4f967eb4a8f58a042405bc8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The ONNX Runtime session and its buffers, hidden here to keep ONNX Runtime out of this header. <br /></td></tr>
 <tr class="separator:ae9ce8d70e4f967eb4a8f58a042405bc8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8d7e7b41b12bf15aa5f3676e49afa309"><td class="memItemLeft" align="right" valign="top">std::vector&lt; const char * &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>option_keys</b></td></tr>
+<tr class="memitem:a8d7e7b41b12bf15aa5f3676e49afa309"><td class="memItemLeft" align="right" valign="top">std::vector&lt; const char * &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1onnx_1_1ONNXRuntime.html#a8d7e7b41b12bf15aa5f3676e49afa309">option_keys</a></td></tr>
+<tr class="memdesc:a8d7e7b41b12bf15aa5f3676e49afa309"><td class="mdescLeft">&#160;</td><td class="mdescRight">TensorRT execution provider option names, passed with option_values as separate arrays as its API needs. See <a href="https://onnxruntime.ai/docs/execution-providers/TensorRT-ExecutionProvider.html#configurations">https://onnxruntime.ai/docs/execution-providers/TensorRT-ExecutionProvider.html#configurations</a>.  <a href="classutility_1_1onnx_1_1ONNXRuntime.html#a8d7e7b41b12bf15aa5f3676e49afa309">More...</a><br /></td></tr>
 <tr class="separator:a8d7e7b41b12bf15aa5f3676e49afa309"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8a8c71987952c16e51e67f4b2c1c0c6f"><td class="memItemLeft" align="right" valign="top">std::vector&lt; const char * &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>option_values</b></td></tr>
+<tr class="memitem:a8a8c71987952c16e51e67f4b2c1c0c6f"><td class="memItemLeft" align="right" valign="top">std::vector&lt; const char * &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1onnx_1_1ONNXRuntime.html#a8a8c71987952c16e51e67f4b2c1c0c6f">option_values</a></td></tr>
+<tr class="memdesc:a8a8c71987952c16e51e67f4b2c1c0c6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">TensorRT execution provider option values, matching option_keys. The engine cache is relative to the working directory, so built engines are kept between runs.  <a href="classutility_1_1onnx_1_1ONNXRuntime.html#a8a8c71987952c16e51e67f4b2c1c0c6f">More...</a><br /></td></tr>
 <tr class="separator:a8a8c71987952c16e51e67f4b2c1c0c6f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -329,6 +336,8 @@ std::unique_ptr&lt; <a class="el" href="structutility_1_1onnx_1_1ONNXRuntime_1_1
 <div class="line">            <span class="stringliteral">&quot;trt_timing_cache_path&quot;</span>,</div>
 <div class="line">        }</div>
 </div><!-- fragment -->
+<p>TensorRT execution provider option names, passed with option_values as separate arrays as its API needs. See <a href="https://onnxruntime.ai/docs/execution-providers/TensorRT-ExecutionProvider.html#configurations">https://onnxruntime.ai/docs/execution-providers/TensorRT-ExecutionProvider.html#configurations</a>. </p>
+
 </div>
 </div>
 <a id="a8a8c71987952c16e51e67f4b2c1c0c6f"></a>
@@ -358,6 +367,8 @@ std::unique_ptr&lt; <a class="el" href="structutility_1_1onnx_1_1ONNXRuntime_1_1
 <div class="line">            <span class="stringliteral">&quot;trt_cache&quot;</span>,</div>
 <div class="line">        }</div>
 </div><!-- fragment -->
+<p>TensorRT execution provider option values, matching option_keys. The engine cache is relative to the working directory, so built engines are kept between runs. </p>
+
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
@@ -370,7 +381,7 @@ std::unique_ptr&lt; <a class="el" href="structutility_1_1onnx_1_1ONNXRuntime_1_1
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>onnx</b></li><li class="navelem"><a class="el" href="classutility_1_1onnx_1_1ONNXRuntime.html">ONNXRuntime</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

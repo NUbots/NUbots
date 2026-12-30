@@ -174,10 +174,15 @@ $(document).ready(function(){initNavTree('structmodule_1_1input_1_1NatNet_1_1Pac
 <div class="title">module::input::NatNet::Packet Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>The header of a <a class="el" href="classmodule_1_1input_1_1NatNet.html" title="Receives OptiTrack NatNet motion capture data from Motive and emits it as MotionCapture messages....">NatNet</a> packet, laid over the raw UDP payload. Only the first payload byte is declared as <code>data</code>; the rest follows it in memory, so <code>&amp;data</code> starts a buffer <code>length</code> bytes long.  
+ <a href="structmodule_1_1input_1_1NatNet_1_1Packet.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="NatNet_8hpp_source.html">NatNet.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a3499a1260b028b390cc150eb0e417b20"><td class="memItemLeft" align="right" valign="top"><a id="a3499a1260b028b390cc150eb0e417b20"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><b>Type</b> : uint16_t { <br />
+<tr class="memitem:a3499a1260b028b390cc150eb0e417b20"><td class="memItemLeft" align="right" valign="top"><a id="a3499a1260b028b390cc150eb0e417b20"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1Packet.html#a3499a1260b028b390cc150eb0e417b20">Type</a> : uint16_t { <br />
 &#160;&#160;<b>PING</b> = 0
 , <b>PING_RESPONSE</b> = 1
 , <b>REQUEST</b> = 2
@@ -192,21 +197,27 @@ Public Types</h2></td></tr>
 , <b>UNRECOGNIZED_REQUEST</b> = 100
 <br />
  }</td></tr>
+<tr class="memdesc:a3499a1260b028b390cc150eb0e417b20"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classmodule_1_1input_1_1NatNet.html" title="Receives OptiTrack NatNet motion capture data from Motive and emits it as MotionCapture messages....">NatNet</a> message IDs. <br /></td></tr>
 <tr class="separator:a3499a1260b028b390cc150eb0e417b20"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a3ca5ad7bec053444cdf7c7198967a6d1"><td class="memItemLeft" align="right" valign="top"><a id="a3ca5ad7bec053444cdf7c7198967a6d1"></a>
-char&#160;</td><td class="memItemRight" valign="bottom"><b>data</b> {0}</td></tr>
+char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1Packet.html#a3ca5ad7bec053444cdf7c7198967a6d1">data</a> = 0</td></tr>
+<tr class="memdesc:a3ca5ad7bec053444cdf7c7198967a6d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">First byte of the payload; take its address to read the whole payload. <br /></td></tr>
 <tr class="separator:a3ca5ad7bec053444cdf7c7198967a6d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9063cb1847719b95b8d42a8f10ed7184"><td class="memItemLeft" align="right" valign="top"><a id="a9063cb1847719b95b8d42a8f10ed7184"></a>
-uint16_t&#160;</td><td class="memItemRight" valign="bottom"><b>length</b> {0}</td></tr>
+uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1Packet.html#a9063cb1847719b95b8d42a8f10ed7184">length</a> = 0</td></tr>
+<tr class="memdesc:a9063cb1847719b95b8d42a8f10ed7184"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of bytes of payload following the header. <br /></td></tr>
 <tr class="separator:a9063cb1847719b95b8d42a8f10ed7184"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a66941eca713856287f88c6c5bf2ca2ea"><td class="memItemLeft" align="right" valign="top"><a id="a66941eca713856287f88c6c5bf2ca2ea"></a>
-Type&#160;</td><td class="memItemRight" valign="bottom"><b>type</b> {Type::PING}</td></tr>
+<a class="el" href="structmodule_1_1input_1_1NatNet_1_1Packet.html#a3499a1260b028b390cc150eb0e417b20">Type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1Packet.html#a66941eca713856287f88c6c5bf2ca2ea">type</a> {Type::PING}</td></tr>
+<tr class="memdesc:a66941eca713856287f88c6c5bf2ca2ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">The type of message this packet holds. <br /></td></tr>
 <tr class="separator:a66941eca713856287f88c6c5bf2ca2ea"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>The header of a <a class="el" href="classmodule_1_1input_1_1NatNet.html" title="Receives OptiTrack NatNet motion capture data from Motive and emits it as MotionCapture messages....">NatNet</a> packet, laid over the raw UDP payload. Only the first payload byte is declared as <code>data</code>; the rest follows it in memory, so <code>&amp;data</code> starts a buffer <code>length</code> bytes long. </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/input/NatNet/src/<a class="el" href="NatNet_8hpp_source.html">NatNet.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -215,7 +226,7 @@ Type&#160;</td><td class="memItemRight" valign="bottom"><b>type</b> {Type::PING}
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><a class="el" href="classmodule_1_1input_1_1NatNet.html">NatNet</a></li><li class="navelem"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1Packet.html">Packet</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

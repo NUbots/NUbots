@@ -182,46 +182,362 @@ $(document).ready(function(){initNavTree('structutility_1_1support_1_1Expression
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:aa98ac82792d5e9302f95c379ba772372"><td class="memItemLeft" align="right" valign="top"><a id="aa98ac82792d5e9302f95c379ba772372"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Expression</b> (const YAML::Node &amp;node)</td></tr>
+<tr class="memitem:aa98ac82792d5e9302f95c379ba772372"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1support_1_1Expression.html#aa98ac82792d5e9302f95c379ba772372">Expression</a> (const YAML::Node &amp;<a class="el" href="structutility_1_1support_1_1Expression.html#acb87986fbdf5badbb3e40e983187887c">node</a>)</td></tr>
+<tr class="memdesc:aa98ac82792d5e9302f95c379ba772372"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates an expression from a YAML node.  <a href="structutility_1_1support_1_1Expression.html#aa98ac82792d5e9302f95c379ba772372">More...</a><br /></td></tr>
 <tr class="separator:aa98ac82792d5e9302f95c379ba772372"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a85557b6cbcf5c7fb2465415956552b74"><td class="memItemLeft" align="right" valign="top"><a id="a85557b6cbcf5c7fb2465415956552b74"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>operator double</b> ()</td></tr>
+<tr class="memitem:a85557b6cbcf5c7fb2465415956552b74"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1support_1_1Expression.html#a85557b6cbcf5c7fb2465415956552b74">operator double</a> ()</td></tr>
+<tr class="memdesc:a85557b6cbcf5c7fb2465415956552b74"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluates the node as a mathematical expression, such as "pi / 2".  <a href="structutility_1_1support_1_1Expression.html#a85557b6cbcf5c7fb2465415956552b74">More...</a><br /></td></tr>
 <tr class="separator:a85557b6cbcf5c7fb2465415956552b74"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplParams" colspan="2"><a id="aeafbfd3cbc9c6ba641d8a9943cc44a82"></a>
-template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime &gt; 1) &amp;&amp;(T::ColsAtCompileTime &gt; 1))&gt; *  = nullptr&gt; </td></tr>
-<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><b>operator T</b> () const</td></tr>
+<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplParams" colspan="2">template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime &gt; 1) &amp;&amp;(T::ColsAtCompileTime &gt; 1))&gt; *  = nullptr&gt; </td></tr>
+<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structutility_1_1support_1_1Expression.html#aeafbfd3cbc9c6ba641d8a9943cc44a82">operator T</a> () const</td></tr>
+<tr class="memdesc:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluates the node as a fixed-size matrix, evaluating each element as an expression.  <a href="structutility_1_1support_1_1Expression.html#aeafbfd3cbc9c6ba641d8a9943cc44a82">More...</a><br /></td></tr>
 <tr class="separator:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplParams" colspan="2"><a id="aeafbfd3cbc9c6ba641d8a9943cc44a82"></a>
-template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime !=Eigen::Dynamic) &amp;&amp;(T::ColsAtCompileTime==1))&gt; *  = nullptr&gt; </td></tr>
-<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><b>operator T</b> () const</td></tr>
+<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplParams" colspan="2">template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime !=Eigen::Dynamic) &amp;&amp;(T::ColsAtCompileTime==1))&gt; *  = nullptr&gt; </td></tr>
+<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structutility_1_1support_1_1Expression.html#aeafbfd3cbc9c6ba641d8a9943cc44a82">operator T</a> () const</td></tr>
+<tr class="memdesc:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluates the node as a fixed-size column vector, evaluating each element as an expression.  <a href="structutility_1_1support_1_1Expression.html#aeafbfd3cbc9c6ba641d8a9943cc44a82">More...</a><br /></td></tr>
 <tr class="separator:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplParams" colspan="2"><a id="aeafbfd3cbc9c6ba641d8a9943cc44a82"></a>
-template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime==1) &amp;&amp;(T::ColsAtCompileTime !=Eigen::Dynamic))&gt; *  = nullptr&gt; </td></tr>
-<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><b>operator T</b> () const</td></tr>
+<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplParams" colspan="2">template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime==1) &amp;&amp;(T::ColsAtCompileTime !=Eigen::Dynamic))&gt; *  = nullptr&gt; </td></tr>
+<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structutility_1_1support_1_1Expression.html#aeafbfd3cbc9c6ba641d8a9943cc44a82">operator T</a> () const</td></tr>
+<tr class="memdesc:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluates the node as a fixed-size row vector, evaluating each element as an expression.  <a href="structutility_1_1support_1_1Expression.html#aeafbfd3cbc9c6ba641d8a9943cc44a82">More...</a><br /></td></tr>
 <tr class="separator:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplParams" colspan="2"><a id="aeafbfd3cbc9c6ba641d8a9943cc44a82"></a>
-template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime==Eigen::Dynamic) &amp;&amp;(T::ColsAtCompileTime==Eigen::Dynamic))&gt; *  = nullptr&gt; </td></tr>
-<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><b>operator T</b> () const</td></tr>
+<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplParams" colspan="2">template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime==Eigen::Dynamic) &amp;&amp;(T::ColsAtCompileTime==Eigen::Dynamic))&gt; *  = nullptr&gt; </td></tr>
+<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structutility_1_1support_1_1Expression.html#aeafbfd3cbc9c6ba641d8a9943cc44a82">operator T</a> () const</td></tr>
+<tr class="memdesc:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluates the node as a dynamic-size matrix, evaluating each element as an expression.  <a href="structutility_1_1support_1_1Expression.html#aeafbfd3cbc9c6ba641d8a9943cc44a82">More...</a><br /></td></tr>
 <tr class="separator:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplParams" colspan="2"><a id="aeafbfd3cbc9c6ba641d8a9943cc44a82"></a>
-template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime==Eigen::Dynamic) &amp;&amp;(T::ColsAtCompileTime==1))&gt; *  = nullptr&gt; </td></tr>
-<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><b>operator T</b> () const</td></tr>
+<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplParams" colspan="2">template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime==Eigen::Dynamic) &amp;&amp;(T::ColsAtCompileTime==1))&gt; *  = nullptr&gt; </td></tr>
+<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structutility_1_1support_1_1Expression.html#aeafbfd3cbc9c6ba641d8a9943cc44a82">operator T</a> () const</td></tr>
+<tr class="memdesc:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluates the node as a dynamic-size column vector, evaluating each element as an expression.  <a href="structutility_1_1support_1_1Expression.html#aeafbfd3cbc9c6ba641d8a9943cc44a82">More...</a><br /></td></tr>
 <tr class="separator:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplParams" colspan="2"><a id="aeafbfd3cbc9c6ba641d8a9943cc44a82"></a>
-template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime==1) &amp;&amp;(T::ColsAtCompileTime==Eigen::Dynamic))&gt; *  = nullptr&gt; </td></tr>
-<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><b>operator T</b> () const</td></tr>
+<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplParams" colspan="2">template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime==1) &amp;&amp;(T::ColsAtCompileTime==Eigen::Dynamic))&gt; *  = nullptr&gt; </td></tr>
+<tr class="memitem:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structutility_1_1support_1_1Expression.html#aeafbfd3cbc9c6ba641d8a9943cc44a82">operator T</a> () const</td></tr>
+<tr class="memdesc:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluates the node as a dynamic-size row vector, evaluating each element as an expression.  <a href="structutility_1_1support_1_1Expression.html#aeafbfd3cbc9c6ba641d8a9943cc44a82">More...</a><br /></td></tr>
 <tr class="separator:aeafbfd3cbc9c6ba641d8a9943cc44a82"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:acb87986fbdf5badbb3e40e983187887c"><td class="memItemLeft" align="right" valign="top"><a id="acb87986fbdf5badbb3e40e983187887c"></a>
-YAML::Node&#160;</td><td class="memItemRight" valign="bottom"><b>node</b></td></tr>
+YAML::Node&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1support_1_1Expression.html#acb87986fbdf5badbb3e40e983187887c">node</a></td></tr>
+<tr class="memdesc:acb87986fbdf5badbb3e40e983187887c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The node holding the expression. <br /></td></tr>
 <tr class="separator:acb87986fbdf5badbb3e40e983187887c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Represents a mathematical expression This could either be represented as a double or as a vector/matrix. </p>
-</div><hr/>The documentation for this struct was generated from the following file:<ul>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="aa98ac82792d5e9302f95c379ba772372"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa98ac82792d5e9302f95c379ba772372">&#9670;&nbsp;</a></span>Expression()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::support::Expression::Expression </td>
+          <td>(</td>
+          <td class="paramtype">const YAML::Node &amp;&#160;</td>
+          <td class="paramname"><em>node</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates an expression from a YAML node. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">node</td><td>The node holding the expression </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a85557b6cbcf5c7fb2465415956552b74"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a85557b6cbcf5c7fb2465415956552b74">&#9670;&nbsp;</a></span>operator double()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::support::Expression::operator double </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Evaluates the node as a mathematical expression, such as "pi / 2". </p>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if the expression cannot be evaluated </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aeafbfd3cbc9c6ba641d8a9943cc44a82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeafbfd3cbc9c6ba641d8a9943cc44a82">&#9670;&nbsp;</a></span>operator T() <span class="overload">[1/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime &gt; 1) &amp;&amp;(T::ColsAtCompileTime &gt; 1))&gt; *  = nullptr&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::support::Expression::operator T </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Evaluates the node as a fixed-size matrix, evaluating each element as an expression. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>The Eigen type </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if the node has the wrong shape or an element cannot be evaluated </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aeafbfd3cbc9c6ba641d8a9943cc44a82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeafbfd3cbc9c6ba641d8a9943cc44a82">&#9670;&nbsp;</a></span>operator T() <span class="overload">[2/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime !=Eigen::Dynamic) &amp;&amp;(T::ColsAtCompileTime==1))&gt; *  = nullptr&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::support::Expression::operator T </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Evaluates the node as a fixed-size column vector, evaluating each element as an expression. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>The Eigen type </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if the node has the wrong shape or an element cannot be evaluated </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aeafbfd3cbc9c6ba641d8a9943cc44a82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeafbfd3cbc9c6ba641d8a9943cc44a82">&#9670;&nbsp;</a></span>operator T() <span class="overload">[3/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime==1) &amp;&amp;(T::ColsAtCompileTime !=Eigen::Dynamic))&gt; *  = nullptr&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::support::Expression::operator T </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Evaluates the node as a fixed-size row vector, evaluating each element as an expression. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>The Eigen type </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if the node has the wrong shape or an element cannot be evaluated </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aeafbfd3cbc9c6ba641d8a9943cc44a82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeafbfd3cbc9c6ba641d8a9943cc44a82">&#9670;&nbsp;</a></span>operator T() <span class="overload">[4/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime==Eigen::Dynamic) &amp;&amp;(T::ColsAtCompileTime==Eigen::Dynamic))&gt; *  = nullptr&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::support::Expression::operator T </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Evaluates the node as a dynamic-size matrix, evaluating each element as an expression. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>The Eigen type </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if the node has the wrong shape or an element cannot be evaluated </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aeafbfd3cbc9c6ba641d8a9943cc44a82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeafbfd3cbc9c6ba641d8a9943cc44a82">&#9670;&nbsp;</a></span>operator T() <span class="overload">[5/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime==Eigen::Dynamic) &amp;&amp;(T::ColsAtCompileTime==1))&gt; *  = nullptr&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::support::Expression::operator T </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Evaluates the node as a dynamic-size column vector, evaluating each element as an expression. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>The Eigen type </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if the node has the wrong shape or an element cannot be evaluated </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aeafbfd3cbc9c6ba641d8a9943cc44a82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeafbfd3cbc9c6ba641d8a9943cc44a82">&#9670;&nbsp;</a></span>operator T() <span class="overload">[6/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , std::enable_if_t&lt;((T::RowsAtCompileTime==1) &amp;&amp;(T::ColsAtCompileTime==Eigen::Dynamic))&gt; *  = nullptr&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::support::Expression::operator T </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Evaluates the node as a dynamic-size row vector, evaluating each element as an expression. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>The Eigen type </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if the node has the wrong shape or an element cannot be evaluated </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<hr/>The documentation for this struct was generated from the following file:<ul>
 <li>shared/utility/support/<a class="el" href="yaml__expression_8hpp_source.html">yaml_expression.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -230,7 +546,7 @@ YAML::Node&#160;</td><td class="memItemRight" valign="bottom"><b>node</b></td></
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>support</b></li><li class="navelem"><a class="el" href="structutility_1_1support_1_1Expression.html">Expression</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

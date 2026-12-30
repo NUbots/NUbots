@@ -179,7 +179,7 @@ Inheritance diagram for module::input::decompressor::DecompressorFactory:</div>
 <div class="center"><img src="classmodule_1_1input_1_1decompressor_1_1DecompressorFactory__inherit__graph.png" border="0" usemap="#amodule_1_1input_1_1decompressor_1_1DecompressorFactory_inherit__map" alt="Inheritance graph"/></div>
 <map name="amodule_1_1input_1_1decompressor_1_1DecompressorFactory_inherit__map" id="amodule_1_1input_1_1decompressor_1_1DecompressorFactory_inherit__map">
 <area shape="rect" title=" " alt="" coords="5,5,217,47"/>
-<area shape="rect" href="classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Factory.html" title=" " alt="" coords="5,95,217,136"/>
+<area shape="rect" href="classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Factory.html" title="Makes TurboJPEG decompressors for the ImageDecompressor." alt="" coords="5,95,217,136"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -191,8 +191,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a9fb5ca25918e7c4b26b91d16ed68f0c7"><td class="memItemLeft" align="right" valign="top"><a id="a9fb5ca25918e7c4b26b91d16ed68f0c7"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>DecompressorFactory</b> (<a class="el" href="classmodule_1_1input_1_1decompressor_1_1DecompressorFactory.html">DecompressorFactory</a> &amp;&amp;) noexcept=default</td></tr>
 <tr class="separator:a9fb5ca25918e7c4b26b91d16ed68f0c7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a13a9bc29129db7ec847ebdc6b3271bd2"><td class="memItemLeft" align="right" valign="top"><a id="a13a9bc29129db7ec847ebdc6b3271bd2"></a>
-virtual std::shared_ptr&lt; <a class="el" href="classmodule_1_1input_1_1decompressor_1_1Decompressor.html">Decompressor</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>make_decompressor</b> (const uint32_t &amp;width, const uint32_t &amp;height, const uint32_t &amp;format)=0</td></tr>
+<tr class="memitem:a13a9bc29129db7ec847ebdc6b3271bd2"><td class="memItemLeft" align="right" valign="top">virtual std::shared_ptr&lt; <a class="el" href="classmodule_1_1input_1_1decompressor_1_1Decompressor.html">Decompressor</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1decompressor_1_1DecompressorFactory.html#a13a9bc29129db7ec847ebdc6b3271bd2">make_decompressor</a> (const uint32_t &amp;width, const uint32_t &amp;height, const uint32_t &amp;format)=0</td></tr>
+<tr class="memdesc:a13a9bc29129db7ec847ebdc6b3271bd2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes a decompressor for images with the given dimensions and format.  <a href="classmodule_1_1input_1_1decompressor_1_1DecompressorFactory.html#a13a9bc29129db7ec847ebdc6b3271bd2">More...</a><br /></td></tr>
 <tr class="separator:a13a9bc29129db7ec847ebdc6b3271bd2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6fc80501b00bc61c788724bd7c7081e2"><td class="memItemLeft" align="right" valign="top"><a id="a6fc80501b00bc61c788724bd7c7081e2"></a>
 <a class="el" href="classmodule_1_1input_1_1decompressor_1_1DecompressorFactory.html">DecompressorFactory</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="classmodule_1_1input_1_1decompressor_1_1DecompressorFactory.html">DecompressorFactory</a> &amp;)=default</td></tr>
@@ -201,6 +201,62 @@ virtual std::shared_ptr&lt; <a class="el" href="classmodule_1_1input_1_1decompre
 <a class="el" href="classmodule_1_1input_1_1decompressor_1_1DecompressorFactory.html">DecompressorFactory</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (<a class="el" href="classmodule_1_1input_1_1decompressor_1_1DecompressorFactory.html">DecompressorFactory</a> &amp;&amp;) noexcept=default</td></tr>
 <tr class="separator:afcd2eeb356e1af3b873edc0e5f388af8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a13a9bc29129db7ec847ebdc6b3271bd2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a13a9bc29129db7ec847ebdc6b3271bd2">&#9670;&nbsp;</a></span>make_decompressor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual std::shared_ptr&lt;<a class="el" href="classmodule_1_1input_1_1decompressor_1_1Decompressor.html">Decompressor</a>&gt; module::input::decompressor::DecompressorFactory::make_decompressor </td>
+          <td>(</td>
+          <td class="paramtype">const uint32_t &amp;&#160;</td>
+          <td class="paramname"><em>width</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint32_t &amp;&#160;</td>
+          <td class="paramname"><em>height</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint32_t &amp;&#160;</td>
+          <td class="paramname"><em>format</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Makes a decompressor for images with the given dimensions and format. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">width</td><td>Width of the images in pixels </td></tr>
+    <tr><td class="paramname">height</td><td>Height of the images in pixels </td></tr>
+    <tr><td class="paramname">format</td><td>FOURCC code of the compressed images </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A decompressor for images of this shape </dd></dl>
+
+<p>Implemented in <a class="el" href="classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Factory.html#aabc9a32397d6009081c272ef75285722">module::input::decompressor::turbojpeg::Factory</a>.</p>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>module/input/ImageDecompressor/src/decompressor/<a class="el" href="DecompressorFactory_8hpp_source.html">DecompressorFactory.hpp</a></li>
 </ul>
@@ -210,7 +266,7 @@ virtual std::shared_ptr&lt; <a class="el" href="classmodule_1_1input_1_1decompre
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><b>decompressor</b></li><li class="navelem"><a class="el" href="classmodule_1_1input_1_1decompressor_1_1DecompressorFactory.html">DecompressorFactory</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

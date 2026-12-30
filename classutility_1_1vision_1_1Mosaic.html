@@ -183,8 +183,12 @@ $(document).ready(function(){initNavTree('classutility_1_1vision_1_1Mosaic.html'
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a6e2770d76da19e2c9e992dd0ae74569c"><td class="memItemLeft" align="right" valign="top"><a id="a6e2770d76da19e2c9e992dd0ae74569c"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Mosaic</b> (const uint32_t &amp;width, const uint32_t &amp;height, const uint32_t &amp;format)</td></tr>
+<tr class="memitem:a39ae7b92de50f8d212a91bb9215e34f9"><td class="memItemLeft" align="right" valign="top"><a id="a39ae7b92de50f8d212a91bb9215e34f9"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1vision_1_1Mosaic.html#a39ae7b92de50f8d212a91bb9215e34f9">Mosaic</a> ()</td></tr>
+<tr class="memdesc:a39ae7b92de50f8d212a91bb9215e34f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates an empty mosaic, which doesn't permute anything. <br /></td></tr>
+<tr class="separator:a39ae7b92de50f8d212a91bb9215e34f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6e2770d76da19e2c9e992dd0ae74569c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1vision_1_1Mosaic.html#a6e2770d76da19e2c9e992dd0ae74569c">Mosaic</a> (const uint32_t &amp;width, const uint32_t &amp;height, const uint32_t &amp;format)</td></tr>
+<tr class="memdesc:a6e2770d76da19e2c9e992dd0ae74569c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the permutation table for images of a given shape and Bayer format.  <a href="classutility_1_1vision_1_1Mosaic.html#a6e2770d76da19e2c9e992dd0ae74569c">More...</a><br /></td></tr>
 <tr class="separator:a6e2770d76da19e2c9e992dd0ae74569c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aeeda811ebe518c7b870b2c0c58adecff"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1vision_1_1Mosaic.html#aeeda811ebe518c7b870b2c0c58adecff">operator bool</a> () const</td></tr>
 <tr class="memdesc:aeeda811ebe518c7b870b2c0c58adecff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if this mosaic has been initialised with a type that requires demosaicking.  <a href="classutility_1_1vision_1_1Mosaic.html#aeeda811ebe518c7b870b2c0c58adecff">More...</a><br /></td></tr>
@@ -220,7 +224,52 @@ std::vector&lt; uint32_t &gt;&#160;</td><td class="memItemRight" valign="bottom"
 <p>The use case for this is to make bayer mosaic patterns more compressable for format like JPEG by removing the hard edges that occur on colour transitions in a mosaiced image. For example it would be able to perform the conversion between the following image permutations.</p>
 <p>RGRGRGRGRGRGRGRGRGRG RRRRRRRRRRGGGGGGGGGG GBGBGBGBGBGBGBGBGBGB RRRRRRRRRRGGGGGGGGGG RGRGRGRGRGRGRGRGRGRG RRRRRRRRRRGGGGGGGGGG GBGBGBGBGBGBGBGBGBGB RRRRRRRRRRGGGGGGGGGG RGRGRGRGRGRGRGRGRGRG -&gt; RRRRRRRRRRGGGGGGGGGG GBGBGBGBGBGBGBGBGBGB GGGGGGGGGGBBBBBBBBBB RGRGRGRGRGRGRGRGRGRG GGGGGGGGGGBBBBBBBBBB GBGBGBGBGBGBGBGBGBGB GGGGGGGGGGBBBBBBBBBB RGRGRGRGRGRGRGRGRGRG GGGGGGGGGGBBBBBBBBBB GBGBGBGBGBGBGBGBGBGB GGGGGGGGGGBBBBBBBBBB</p>
 <p>Each of the four components in the bayer are spread out into a distinct corner of the image. </p>
-</div><h2 class="groupheader">Member Function Documentation</h2>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a6e2770d76da19e2c9e992dd0ae74569c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e2770d76da19e2c9e992dd0ae74569c">&#9670;&nbsp;</a></span>Mosaic()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::vision::Mosaic::Mosaic </td>
+          <td>(</td>
+          <td class="paramtype">const uint32_t &amp;&#160;</td>
+          <td class="paramname"><em>width</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint32_t &amp;&#160;</td>
+          <td class="paramname"><em>height</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint32_t &amp;&#160;</td>
+          <td class="paramname"><em>format</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Creates the permutation table for images of a given shape and Bayer format. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">width</td><td>Width of the images in pixels </td></tr>
+    <tr><td class="paramname">height</td><td>Height of the images in pixels </td></tr>
+    <tr><td class="paramname">format</td><td>FOURCC code of the Bayer format </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
 <a id="aeeda811ebe518c7b870b2c0c58adecff"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aeeda811ebe518c7b870b2c0c58adecff">&#9670;&nbsp;</a></span>operator bool()</h2>
 
@@ -420,7 +469,7 @@ false if the mosaic instance is invalid </dd></dl>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>vision</b></li><li class="navelem"><a class="el" href="classutility_1_1vision_1_1Mosaic.html">Mosaic</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

@@ -173,29 +173,42 @@ $(document).ready(function(){initNavTree('structmodule_1_1input_1_1NatNet_1_1Rig
 <div class="title">module::input::NatNet::RigidBodyModel Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Definition of a rigid body, used to name and parent the rigid bodies in each frame.  
+ <a href="structmodule_1_1input_1_1NatNet_1_1RigidBodyModel.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="NatNet_8hpp_source.html">NatNet.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:ae494dc5f0dccce516c091985797c48d1"><td class="memItemLeft" align="right" valign="top"><a id="ae494dc5f0dccce516c091985797c48d1"></a>
-uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>id</b> {0}</td></tr>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyModel.html#ae494dc5f0dccce516c091985797c48d1">id</a> = 0</td></tr>
+<tr class="memdesc:ae494dc5f0dccce516c091985797c48d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">ID of the rigid body, matching the IDs in frame data. <br /></td></tr>
 <tr class="separator:ae494dc5f0dccce516c091985797c48d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6aa172585c0ae44ad0f5c785a88274df"><td class="memItemLeft" align="right" valign="top"><a id="a6aa172585c0ae44ad0f5c785a88274df"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>name</b> {}</td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyModel.html#a6aa172585c0ae44ad0f5c785a88274df">name</a></td></tr>
+<tr class="memdesc:a6aa172585c0ae44ad0f5c785a88274df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Name of the rigid body (<a class="el" href="classmodule_1_1input_1_1NatNet.html" title="Receives OptiTrack NatNet motion capture data from Motive and emits it as MotionCapture messages....">NatNet</a> 2.0 and later, otherwise empty) <br /></td></tr>
 <tr class="separator:a6aa172585c0ae44ad0f5c785a88274df"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a16ff7022a0493df62a9d6c0d9b6787a6"><td class="memItemLeft" align="right" valign="top"><a id="a16ff7022a0493df62a9d6c0d9b6787a6"></a>
-Eigen::Vector3f&#160;</td><td class="memItemRight" valign="bottom"><b>offset</b> = Eigen::Vector3f::Zero()</td></tr>
+Eigen::Vector3f&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyModel.html#a16ff7022a0493df62a9d6c0d9b6787a6">offset</a> = Eigen::Vector3f::Zero()</td></tr>
+<tr class="memdesc:a16ff7022a0493df62a9d6c0d9b6787a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Position offset of the rigid body from its parent. <br /></td></tr>
 <tr class="separator:a16ff7022a0493df62a9d6c0d9b6787a6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4417a86647cc070e82736560d2a968c1"><td class="memItemLeft" align="right" valign="top"><a id="a4417a86647cc070e82736560d2a968c1"></a>
-uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>parent_id</b> {0}</td></tr>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyModel.html#a4417a86647cc070e82736560d2a968c1">parent_id</a> = 0</td></tr>
+<tr class="memdesc:a4417a86647cc070e82736560d2a968c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">ID of the parent rigid body, used for skeleton bones. <br /></td></tr>
 <tr class="separator:a4417a86647cc070e82736560d2a968c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7ff87daca809efe0a933fb250cc73306"><td class="memItemLeft" align="right" valign="top"><a id="a7ff87daca809efe0a933fb250cc73306"></a>
-std::map&lt; uint32_t, <a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyMarker.html">RigidBodyMarker</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>rigid_body_markers</b></td></tr>
+std::map&lt; uint32_t, <a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyMarker.html">RigidBodyMarker</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyModel.html#a7ff87daca809efe0a933fb250cc73306">rigid_body_markers</a></td></tr>
+<tr class="memdesc:a7ff87daca809efe0a933fb250cc73306"><td class="mdescLeft">&#160;</td><td class="mdescRight">Markers on this rigid body, keyed by active label (<a class="el" href="classmodule_1_1input_1_1NatNet.html" title="Receives OptiTrack NatNet motion capture data from Motive and emits it as MotionCapture messages....">NatNet</a> 3.0 and later) <br /></td></tr>
 <tr class="separator:a7ff87daca809efe0a933fb250cc73306"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac880b30cd7e99651077a790f788e1cfc"><td class="memItemLeft" align="right" valign="top"><a id="ac880b30cd7e99651077a790f788e1cfc"></a>
-Eigen::Vector3f&#160;</td><td class="memItemRight" valign="bottom"><b>rotation</b> = Eigen::Vector3f::Zero()</td></tr>
+Eigen::Vector3f&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyModel.html#ac880b30cd7e99651077a790f788e1cfc">rotation</a> = Eigen::Vector3f::Zero()</td></tr>
+<tr class="memdesc:ac880b30cd7e99651077a790f788e1cfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rotation of the rigid body. Not filled in by the parser, so always zero. <br /></td></tr>
 <tr class="separator:ac880b30cd7e99651077a790f788e1cfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Definition of a rigid body, used to name and parent the rigid bodies in each frame. </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/input/NatNet/src/<a class="el" href="NatNet_8hpp_source.html">NatNet.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -204,7 +217,7 @@ Eigen::Vector3f&#160;</td><td class="memItemRight" valign="bottom"><b>rotation</
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><a class="el" href="classmodule_1_1input_1_1NatNet.html">NatNet</a></li><li class="navelem"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyModel.html">RigidBodyModel</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

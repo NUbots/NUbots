@@ -179,12 +179,16 @@ $(document).ready(function(){initNavTree('classutility_1_1math_1_1filter_1_1Part
 </div><!--header-->
 <div class="contents">
 
+<p>Particle filter, which estimates the state of a system from a weighted set of samples.  
+ <a href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="ParticleFilter_8hpp_source.html">ParticleFilter.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-types"></a>
 Public Types</h2></td></tr>
 <tr class="memitem:ab7622b2bbf029dcd07947675545fdb9e"><td class="memItemLeft" align="right" valign="top"><a id="ab7622b2bbf029dcd07947675545fdb9e"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>Model</b> = FilterModel&lt; Scalar &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#ab7622b2bbf029dcd07947675545fdb9e">Model</a> = FilterModel&lt; Scalar &gt;</td></tr>
+<tr class="memdesc:ab7622b2bbf029dcd07947675545fdb9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The filter model type. <br /></td></tr>
 <tr class="separator:ab7622b2bbf029dcd07947675545fdb9e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a87b84437479faf42b4ce81fbc70bdb9d"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a87b84437479faf42b4ce81fbc70bdb9d">ResampleMethod</a> { <b>MULTINOMIAL</b>
 , <b>STRATIFIED</b>
@@ -193,10 +197,12 @@ using&#160;</td><td class="memItemRight" valign="bottom"><b>Model</b> = FilterMo
 <tr class="memdesc:a87b84437479faf42b4ce81fbc70bdb9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The possible resampling methods.  <a href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a87b84437479faf42b4ce81fbc70bdb9d">More...</a><br /></td></tr>
 <tr class="separator:a87b84437479faf42b4ce81fbc70bdb9d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9a3f723b74a1262af76b3adfc42277ac"><td class="memItemLeft" align="right" valign="top"><a id="a9a3f723b74a1262af76b3adfc42277ac"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>StateMat</b> = Eigen::Matrix&lt; Scalar, Model::size, Model::size &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a> = Eigen::Matrix&lt; Scalar, Model::size, Model::size &gt;</td></tr>
+<tr class="memdesc:a9a3f723b74a1262af76b3adfc42277ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">State covariance matrix type. <br /></td></tr>
 <tr class="separator:a9a3f723b74a1262af76b3adfc42277ac"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6c8e90448e0efc5246ca443267bbafae"><td class="memItemLeft" align="right" valign="top"><a id="a6c8e90448e0efc5246ca443267bbafae"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>StateVec</b> = Eigen::Matrix&lt; Scalar, Model::size, 1 &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a> = Eigen::Matrix&lt; Scalar, Model::size, 1 &gt;</td></tr>
+<tr class="memdesc:a6c8e90448e0efc5246ca443267bbafae"><td class="mdescLeft">&#160;</td><td class="mdescRight">State vector type. <br /></td></tr>
 <tr class="separator:a6c8e90448e0efc5246ca443267bbafae"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
@@ -204,14 +210,14 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a14ce1d809fcba30ee99cf8d64da54d2f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a14ce1d809fcba30ee99cf8d64da54d2f">ParticleFilter</a> ()</td></tr>
 <tr class="memdesc:a14ce1d809fcba30ee99cf8d64da54d2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs the particle filter using default values.  <a href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a14ce1d809fcba30ee99cf8d64da54d2f">More...</a><br /></td></tr>
 <tr class="separator:a14ce1d809fcba30ee99cf8d64da54d2f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a87076f25b757729992aef7362f4dacf6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a87076f25b757729992aef7362f4dacf6">ParticleFilter</a> (const StateVec &amp;mean, const StateMat &amp;covariance, const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a87b84437479faf42b4ce81fbc70bdb9d">ResampleMethod</a> &amp;resample_method_=ResampleMethod::SYSTEMATIC, const bool &amp;use_residual_resampling_=true)</td></tr>
+<tr class="memitem:a87076f25b757729992aef7362f4dacf6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a87076f25b757729992aef7362f4dacf6">ParticleFilter</a> (const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a> &amp;mean, const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a> &amp;covariance, const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a87b84437479faf42b4ce81fbc70bdb9d">ResampleMethod</a> &amp;resample_method_=ResampleMethod::SYSTEMATIC, const bool &amp;use_residual_resampling_=true)</td></tr>
 <tr class="memdesc:a87076f25b757729992aef7362f4dacf6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs the particle filter with the provided values.  <a href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a87076f25b757729992aef7362f4dacf6">More...</a><br /></td></tr>
 <tr class="separator:a87076f25b757729992aef7362f4dacf6"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a786422d323d6bb444a26f489da5361d6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a786422d323d6bb444a26f489da5361d6">ParticleFilter</a> (const std::vector&lt; std::pair&lt; StateVec, StateMat &gt;&gt; &amp;hypotheses, const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a87b84437479faf42b4ce81fbc70bdb9d">ResampleMethod</a> &amp;resample_method_=ResampleMethod::SYSTEMATIC, const bool &amp;use_residual_resampling_=true)</td></tr>
+<tr class="memitem:a786422d323d6bb444a26f489da5361d6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a786422d323d6bb444a26f489da5361d6">ParticleFilter</a> (const std::vector&lt; std::pair&lt; <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a>, <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a> &gt;&gt; &amp;hypotheses, const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a87b84437479faf42b4ce81fbc70bdb9d">ResampleMethod</a> &amp;resample_method_=ResampleMethod::SYSTEMATIC, const bool &amp;use_residual_resampling_=true)</td></tr>
 <tr class="memdesc:a786422d323d6bb444a26f489da5361d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs the particle filter with the provided values.  <a href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a786422d323d6bb444a26f489da5361d6">More...</a><br /></td></tr>
 <tr class="separator:a786422d323d6bb444a26f489da5361d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a32ed424e8cfa5d9b8c32fdbf4c47bfcb"><td class="memItemLeft" align="right" valign="top"><a id="a32ed424e8cfa5d9b8c32fdbf4c47bfcb"></a>
-StateMat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a32ed424e8cfa5d9b8c32fdbf4c47bfcb">get_covariance</a> () const</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a32ed424e8cfa5d9b8c32fdbf4c47bfcb">get_covariance</a> () const</td></tr>
 <tr class="memdesc:a32ed424e8cfa5d9b8c32fdbf4c47bfcb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculates and returns the covariance of the particles. <br /></td></tr>
 <tr class="separator:a32ed424e8cfa5d9b8c32fdbf4c47bfcb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8fe2856373f573f2478849e32312c31f"><td class="memItemLeft" align="right" valign="top"><a id="a8fe2856373f573f2478849e32312c31f"></a>
@@ -219,11 +225,11 @@ const Eigen::Matrix&lt; Scalar, Model::size, 1 &gt;&#160;</td><td class="memItem
 <tr class="memdesc:a8fe2856373f573f2478849e32312c31f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the particle at the given index. <br /></td></tr>
 <tr class="separator:a8fe2856373f573f2478849e32312c31f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4700059d7e6f22196b2bde80566d70d7"><td class="memItemLeft" align="right" valign="top"><a id="a4700059d7e6f22196b2bde80566d70d7"></a>
-const ParticleWeights &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a4700059d7e6f22196b2bde80566d70d7">get_particle_weights</a> () const</td></tr>
+const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9067e42fb906086ad04b853bdf856406">ParticleWeights</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a4700059d7e6f22196b2bde80566d70d7">get_particle_weights</a> () const</td></tr>
 <tr class="memdesc:a4700059d7e6f22196b2bde80566d70d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the underlying particle weights. <br /></td></tr>
 <tr class="separator:a4700059d7e6f22196b2bde80566d70d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a810d5de8071b62ddb9477437d9ec0999"><td class="memItemLeft" align="right" valign="top"><a id="a810d5de8071b62ddb9477437d9ec0999"></a>
-const ParticleList &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a810d5de8071b62ddb9477437d9ec0999">get_particles</a> () const</td></tr>
+const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#af7dfcda1129be3d8c356df5bb0b178d6">ParticleList</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a810d5de8071b62ddb9477437d9ec0999">get_particles</a> () const</td></tr>
 <tr class="memdesc:a810d5de8071b62ddb9477437d9ec0999"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the underlying particle list. <br /></td></tr>
 <tr class="separator:a810d5de8071b62ddb9477437d9ec0999"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a38144334248f1f5de0393a9faf7eda75"><td class="memItemLeft" align="right" valign="top"><a id="a38144334248f1f5de0393a9faf7eda75"></a>
@@ -231,7 +237,7 @@ std::vector&lt; Eigen::Matrix&lt; Scalar, Model::size, 1 &gt; &gt;&#160;</td><td
 <tr class="memdesc:a38144334248f1f5de0393a9faf7eda75"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the underlying particle list as a vector. <br /></td></tr>
 <tr class="separator:a38144334248f1f5de0393a9faf7eda75"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7b5d5b95d4c7884dd6801bb8e981d43a"><td class="memItemLeft" align="right" valign="top"><a id="a7b5d5b95d4c7884dd6801bb8e981d43a"></a>
-StateVec&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a7b5d5b95d4c7884dd6801bb8e981d43a">get_state</a> () const</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a7b5d5b95d4c7884dd6801bb8e981d43a">get_state</a> () const</td></tr>
 <tr class="memdesc:a7b5d5b95d4c7884dd6801bb8e981d43a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculates and returns the mean of all particles. <br /></td></tr>
 <tr class="separator:a7b5d5b95d4c7884dd6801bb8e981d43a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a05fd8f821f4ba41ae7c4a775445915a2"><td class="memTemplParams" colspan="2">template&lt;typename MeasurementScalar , int S, int... VArgs, int... MArgs, typename... Args&gt; </td></tr>
@@ -245,10 +251,10 @@ StateVec&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="
 void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#ac73befebf1cf6ab7b56206caea2f9176">set_particle_weight</a> (const Scalar &amp;weight, const int &amp;idx)</td></tr>
 <tr class="memdesc:ac73befebf1cf6ab7b56206caea2f9176"><td class="mdescLeft">&#160;</td><td class="mdescRight">Manually set a particles weight. <br /></td></tr>
 <tr class="separator:ac73befebf1cf6ab7b56206caea2f9176"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aeb97666f35223dc079edf3d5b563f7eb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#aeb97666f35223dc079edf3d5b563f7eb">set_state</a> (const StateVec &amp;mean, const StateMat &amp;covariance)</td></tr>
+<tr class="memitem:aeb97666f35223dc079edf3d5b563f7eb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#aeb97666f35223dc079edf3d5b563f7eb">set_state</a> (const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a> &amp;mean, const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a> &amp;covariance)</td></tr>
 <tr class="memdesc:aeb97666f35223dc079edf3d5b563f7eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears all particles in the filter and samples new particles from the multivariate normal distribution with the given mean and covariance.  <a href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#aeb97666f35223dc079edf3d5b563f7eb">More...</a><br /></td></tr>
 <tr class="separator:aeb97666f35223dc079edf3d5b563f7eb"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5b67f6577611faf6683e7b871d38b802"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a5b67f6577611faf6683e7b871d38b802">set_state</a> (const std::vector&lt; std::pair&lt; StateVec, StateMat &gt;&gt; &amp;hypotheses)</td></tr>
+<tr class="memitem:a5b67f6577611faf6683e7b871d38b802"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a5b67f6577611faf6683e7b871d38b802">set_state</a> (const std::vector&lt; std::pair&lt; <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a>, <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a> &gt;&gt; &amp;hypotheses)</td></tr>
 <tr class="memdesc:a5b67f6577611faf6683e7b871d38b802"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears all particles in the filter and samples new particles from the multivariate normal distribution with the given mean and covariance.  <a href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a5b67f6577611faf6683e7b871d38b802">More...</a><br /></td></tr>
 <tr class="separator:a5b67f6577611faf6683e7b871d38b802"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7f783aa0df5b44f9ba9bf82ba3bd39ac"><td class="memTemplParams" colspan="2">template&lt;typename... Args&gt; </td></tr>
@@ -259,30 +265,35 @@ void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="clas
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a4f3735dabc2c6f2e7f0190a1a1ecadc2"><td class="memItemLeft" align="right" valign="top"><a id="a4f3735dabc2c6f2e7f0190a1a1ecadc2"></a>
-Model&#160;</td><td class="memItemRight" valign="bottom"><b>model</b> {}</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#ab7622b2bbf029dcd07947675545fdb9e">Model</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a4f3735dabc2c6f2e7f0190a1a1ecadc2">model</a> {}</td></tr>
+<tr class="memdesc:a4f3735dabc2c6f2e7f0190a1a1ecadc2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The model, which provides the equations of the system being filtered. <br /></td></tr>
 <tr class="separator:a4f3735dabc2c6f2e7f0190a1a1ecadc2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae7648b087a69c321083aa1a14e694ca0"><td class="memItemLeft" align="right" valign="top"><a id="ae7648b087a69c321083aa1a14e694ca0"></a>
-<a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a87b84437479faf42b4ce81fbc70bdb9d">ResampleMethod</a>&#160;</td><td class="memItemRight" valign="bottom"><b>resample_method</b> = ResampleMethod::SYSTEMATIC</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a87b84437479faf42b4ce81fbc70bdb9d">ResampleMethod</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#ae7648b087a69c321083aa1a14e694ca0">resample_method</a> = ResampleMethod::SYSTEMATIC</td></tr>
+<tr class="memdesc:ae7648b087a69c321083aa1a14e694ca0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The resampling method to use. <br /></td></tr>
 <tr class="separator:ae7648b087a69c321083aa1a14e694ca0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2aeae65e73ed919cd0257e18ab055039"><td class="memItemLeft" align="right" valign="top"><a id="a2aeae65e73ed919cd0257e18ab055039"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>use_residual_resampling</b> = true</td></tr>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a2aeae65e73ed919cd0257e18ab055039">use_residual_resampling</a> = true</td></tr>
+<tr class="memdesc:a2aeae65e73ed919cd0257e18ab055039"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether to use residual resampling along with the resampling method. <br /></td></tr>
 <tr class="separator:a2aeae65e73ed919cd0257e18ab055039"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-types"></a>
 Private Types</h2></td></tr>
 <tr class="memitem:af7dfcda1129be3d8c356df5bb0b178d6"><td class="memItemLeft" align="right" valign="top"><a id="af7dfcda1129be3d8c356df5bb0b178d6"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>ParticleList</b> = Eigen::Matrix&lt; Scalar, Model::size, Eigen::Dynamic &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#af7dfcda1129be3d8c356df5bb0b178d6">ParticleList</a> = Eigen::Matrix&lt; Scalar, Model::size, Eigen::Dynamic &gt;</td></tr>
+<tr class="memdesc:af7dfcda1129be3d8c356df5bb0b178d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Matrix type holding one particle per column. <br /></td></tr>
 <tr class="separator:af7dfcda1129be3d8c356df5bb0b178d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9067e42fb906086ad04b853bdf856406"><td class="memItemLeft" align="right" valign="top"><a id="a9067e42fb906086ad04b853bdf856406"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>ParticleWeights</b> = std::vector&lt; Scalar &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9067e42fb906086ad04b853bdf856406">ParticleWeights</a> = std::vector&lt; Scalar &gt;</td></tr>
+<tr class="memdesc:a9067e42fb906086ad04b853bdf856406"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type holding one weight per particle. <br /></td></tr>
 <tr class="separator:a9067e42fb906086ad04b853bdf856406"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:a9b2b5a5cc456afd2a7de365cd0c5fb9b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9b2b5a5cc456afd2a7de365cd0c5fb9b">init</a> (const StateVec &amp;mean, const StateMat &amp;covariance)</td></tr>
+<tr class="memitem:a9b2b5a5cc456afd2a7de365cd0c5fb9b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9b2b5a5cc456afd2a7de365cd0c5fb9b">init</a> (const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a> &amp;mean, const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a> &amp;covariance)</td></tr>
 <tr class="memdesc:a9b2b5a5cc456afd2a7de365cd0c5fb9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears all particles in the filter and samples new particles from the multivariate normal distribution with the given mean and covariance.  <a href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9b2b5a5cc456afd2a7de365cd0c5fb9b">More...</a><br /></td></tr>
 <tr class="separator:a9b2b5a5cc456afd2a7de365cd0c5fb9b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aea8480fb9c6f0eff82cd1e007cae660b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#aea8480fb9c6f0eff82cd1e007cae660b">init</a> (const std::vector&lt; std::pair&lt; StateVec, StateMat &gt;&gt; &amp;hypotheses)</td></tr>
+<tr class="memitem:aea8480fb9c6f0eff82cd1e007cae660b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#aea8480fb9c6f0eff82cd1e007cae660b">init</a> (const std::vector&lt; std::pair&lt; <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a>, <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a> &gt;&gt; &amp;hypotheses)</td></tr>
 <tr class="memdesc:aea8480fb9c6f0eff82cd1e007cae660b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clears all particles in the filter and samples new particles from the multivariate normal distribution with the given mean and covariance.  <a href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#aea8480fb9c6f0eff82cd1e007cae660b">More...</a><br /></td></tr>
 <tr class="separator:aea8480fb9c6f0eff82cd1e007cae660b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a200179128c2836d233d373dfef3c71f2"><td class="memItemLeft" align="right" valign="top"><a id="a200179128c2836d233d373dfef3c71f2"></a>
@@ -293,16 +304,19 @@ std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a c
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a264f28176f7f130562ec01085e50aada"><td class="memItemLeft" align="right" valign="top"><a id="a264f28176f7f130562ec01085e50aada"></a>
-ParticleList&#160;</td><td class="memItemRight" valign="bottom"><b>particles</b> {}</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#af7dfcda1129be3d8c356df5bb0b178d6">ParticleList</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a264f28176f7f130562ec01085e50aada">particles</a></td></tr>
+<tr class="memdesc:a264f28176f7f130562ec01085e50aada"><td class="mdescLeft">&#160;</td><td class="mdescRight">The particles, one per column. <br /></td></tr>
 <tr class="separator:a264f28176f7f130562ec01085e50aada"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aba507472f66a5d9a3ff1f1a74c091589"><td class="memItemLeft" align="right" valign="top"><a id="aba507472f66a5d9a3ff1f1a74c091589"></a>
-ParticleWeights&#160;</td><td class="memItemRight" valign="bottom"><b>weights</b> {}</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9067e42fb906086ad04b853bdf856406">ParticleWeights</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#aba507472f66a5d9a3ff1f1a74c091589">weights</a></td></tr>
+<tr class="memdesc:aba507472f66a5d9a3ff1f1a74c091589"><td class="mdescLeft">&#160;</td><td class="mdescRight">The weight of each particle. <br /></td></tr>
 <tr class="separator:aba507472f66a5d9a3ff1f1a74c091589"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><h3>template&lt;typename Scalar, template&lt; typename &gt; class FilterModel&gt;<br />
 class utility::math::filter::ParticleFilter&lt; Scalar, FilterModel &gt;</h3>
 
+<p>Particle filter, which estimates the state of a system from a weighted set of samples. </p>
 <dl class="section author"><dt>Author</dt><dd>Alex Biddulph, Trent Houliston</dd></dl>
 <p>Uses a set of particles (or samples) to represent possible states in a system. Each particle is randomly selected from a multivariate normal distribution. Each particle is weighted by how likely it is to be the real state of the system. Particles with a higher weight are more likely to be resampled (with noise) during the time update.</p>
 <p>Time Update: Resamples all particles, perturbing the resampled particles with the model's process noise, and asks the model to predict what should happen to each particle after an elapsed amount of time.</p>
@@ -387,13 +401,13 @@ template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; <
         <tr>
           <td class="memname"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html">utility::math::filter::ParticleFilter</a>&lt; Scalar, FilterModel &gt;::<a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html">ParticleFilter</a> </td>
           <td>(</td>
-          <td class="paramtype">const StateVec &amp;&#160;</td>
+          <td class="paramtype">const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a> &amp;&#160;</td>
           <td class="paramname"><em>mean</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const StateMat &amp;&#160;</td>
+          <td class="paramtype">const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a> &amp;&#160;</td>
           <td class="paramname"><em>covariance</em>, </td>
         </tr>
         <tr>
@@ -449,7 +463,7 @@ template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; <
         <tr>
           <td class="memname"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html">utility::math::filter::ParticleFilter</a>&lt; Scalar, FilterModel &gt;::<a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html">ParticleFilter</a> </td>
           <td>(</td>
-          <td class="paramtype">const std::vector&lt; std::pair&lt; StateVec, StateMat &gt;&gt; &amp;&#160;</td>
+          <td class="paramtype">const std::vector&lt; std::pair&lt; <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a>, <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a> &gt;&gt; &amp;&#160;</td>
           <td class="paramname"><em>hypotheses</em>, </td>
         </tr>
         <tr>
@@ -507,13 +521,13 @@ template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; <
         <tr>
           <td class="memname">void <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html">utility::math::filter::ParticleFilter</a>&lt; Scalar, FilterModel &gt;::init </td>
           <td>(</td>
-          <td class="paramtype">const StateVec &amp;&#160;</td>
+          <td class="paramtype">const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a> &amp;&#160;</td>
           <td class="paramname"><em>mean</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const StateMat &amp;&#160;</td>
+          <td class="paramtype">const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a> &amp;&#160;</td>
           <td class="paramname"><em>covariance</em>&#160;</td>
         </tr>
         <tr>
@@ -555,7 +569,7 @@ template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; <
         <tr>
           <td class="memname">void <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html">utility::math::filter::ParticleFilter</a>&lt; Scalar, FilterModel &gt;::init </td>
           <td>(</td>
-          <td class="paramtype">const std::vector&lt; std::pair&lt; StateVec, StateMat &gt;&gt; &amp;&#160;</td>
+          <td class="paramtype">const std::vector&lt; std::pair&lt; <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a>, <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a> &gt;&gt; &amp;&#160;</td>
           <td class="paramname"><em>hypotheses</em></td><td>)</td>
           <td></td>
         </tr>
@@ -691,13 +705,13 @@ template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; <
         <tr>
           <td class="memname">void <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html">utility::math::filter::ParticleFilter</a>&lt; Scalar, FilterModel &gt;::set_state </td>
           <td>(</td>
-          <td class="paramtype">const StateVec &amp;&#160;</td>
+          <td class="paramtype">const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a> &amp;&#160;</td>
           <td class="paramname"><em>mean</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const StateMat &amp;&#160;</td>
+          <td class="paramtype">const <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a> &amp;&#160;</td>
           <td class="paramname"><em>covariance</em>&#160;</td>
         </tr>
         <tr>
@@ -739,7 +753,7 @@ template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; <
         <tr>
           <td class="memname">void <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html">utility::math::filter::ParticleFilter</a>&lt; Scalar, FilterModel &gt;::set_state </td>
           <td>(</td>
-          <td class="paramtype">const std::vector&lt; std::pair&lt; StateVec, StateMat &gt;&gt; &amp;&#160;</td>
+          <td class="paramtype">const std::vector&lt; std::pair&lt; <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a6c8e90448e0efc5246ca443267bbafae">StateVec</a>, <a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html#a9a3f723b74a1262af76b3adfc42277ac">StateMat</a> &gt;&gt; &amp;&#160;</td>
           <td class="paramname"><em>hypotheses</em></td><td>)</td>
           <td></td>
         </tr>
@@ -829,7 +843,7 @@ template&lt;typename... Args&gt; </div>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>math</b></li><li class="navelem"><b>filter</b></li><li class="navelem"><a class="el" href="classutility_1_1math_1_1filter_1_1ParticleFilter.html">ParticleFilter</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

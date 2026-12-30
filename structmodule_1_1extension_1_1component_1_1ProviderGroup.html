@@ -176,22 +176,31 @@ $(document).ready(function(){initNavTree('structmodule_1_1extension_1_1component
 <div class="title">module::extension::component::ProviderGroup Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>A group of Providers that all service the same task type, only one of which can be active at a time.  
+ <a href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="ProviderGroup_8hpp_source.html">ProviderGroup.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs a function when destroyed, used to stop watching a provider group.  <a href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-types"></a>
 Public Types</h2></td></tr>
 <tr class="memitem:a27b0dc855b6e05e3860708945f66249c"><td class="memItemLeft" align="right" valign="top"><a id="a27b0dc855b6e05e3860708945f66249c"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>DataSetter</b> = ::<a class="el" href="structextension_1_1behaviour_1_1commands_1_1ProvideReaction.html#ad7b383db0a6bde1f36b8d58b8041de16">extension::behaviour::commands::ProvideReaction::DataSetter</a></td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a27b0dc855b6e05e3860708945f66249c">DataSetter</a> = ::<a class="el" href="structextension_1_1behaviour_1_1commands_1_1ProvideReaction.html#ad7b383db0a6bde1f36b8d58b8041de16">extension::behaviour::commands::ProvideReaction::DataSetter</a></td></tr>
+<tr class="memdesc:a27b0dc855b6e05e3860708945f66249c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Function that sets the data a <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html" title="A Provider instance which is able to execute a specific task type.">Provider</a> will see when it runs. <br /></td></tr>
 <tr class="separator:a27b0dc855b6e05e3860708945f66249c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac6544e0915d477ff3bf9f6f8b8099786"><td class="memItemLeft" align="right" valign="top"><a id="ac6544e0915d477ff3bf9f6f8b8099786"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>GroupInfo</b> = ::<a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html">extension::behaviour::GroupInfo</a></td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#ac6544e0915d477ff3bf9f6f8b8099786">GroupInfo</a> = ::<a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html">extension::behaviour::GroupInfo</a></td></tr>
+<tr class="memdesc:ac6544e0915d477ff3bf9f6f8b8099786"><td class="mdescLeft">&#160;</td><td class="mdescRight">Information about the group, given to Providers that use GroupInfo. <br /></td></tr>
 <tr class="separator:ac6544e0915d477ff3bf9f6f8b8099786"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afa7cae0b0a54bc40febc8079a947e005"><td class="memItemLeft" align="right" valign="top"><a id="afa7cae0b0a54bc40febc8079a947e005"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>RunReason</b> = ::extension::behaviour::RunReason</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#afa7cae0b0a54bc40febc8079a947e005">RunReason</a> = ::extension::behaviour::RunReason</td></tr>
+<tr class="memdesc:afa7cae0b0a54bc40febc8079a947e005"><td class="mdescLeft">&#160;</td><td class="mdescRight">Why a <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html" title="A Provider instance which is able to execute a specific task type.">Provider</a> is being run. <br /></td></tr>
 <tr class="separator:afa7cae0b0a54bc40febc8079a947e005"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6425eec5b47f8e4b97d3fc9410808219"><td class="memItemLeft" align="right" valign="top"><a id="a6425eec5b47f8e4b97d3fc9410808219"></a>
 using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a6425eec5b47f8e4b97d3fc9410808219">TaskList</a> = std::vector&lt; std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1DirectorTask.html">DirectorTask</a> &gt; &gt;</td></tr>
@@ -200,17 +209,17 @@ using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="str
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a5c1dde1084d6255a0464766060bf7ea5"><td class="memItemLeft" align="right" valign="top"><a id="a5c1dde1084d6255a0464766060bf7ea5"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>ProviderGroup</b> (const std::type_index &amp;type_, const DataSetter &amp;<a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a3339eac62960ea4691e82b1eb3027a65">data_setter</a>)</td></tr>
+<tr class="memitem:a5c1dde1084d6255a0464766060bf7ea5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a5c1dde1084d6255a0464766060bf7ea5">ProviderGroup</a> (const std::type_index &amp;type_, const <a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a27b0dc855b6e05e3860708945f66249c">DataSetter</a> &amp;<a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a3339eac62960ea4691e82b1eb3027a65">data_setter</a>)</td></tr>
+<tr class="memdesc:a5c1dde1084d6255a0464766060bf7ea5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a provider group.  <a href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a5c1dde1084d6255a0464766060bf7ea5">More...</a><br /></td></tr>
 <tr class="separator:a5c1dde1084d6255a0464766060bf7ea5"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3ddaf9d616c2b3bc09b0c1a0a25dd811"><td class="memItemLeft" align="right" valign="top"><a id="a3ddaf9d616c2b3bc09b0c1a0a25dd811"></a>
-std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>add_watcher</b> (const std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1DirectorTask.html">DirectorTask</a> &gt; &amp;task)</td></tr>
+<tr class="memitem:a3ddaf9d616c2b3bc09b0c1a0a25dd811"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a3ddaf9d616c2b3bc09b0c1a0a25dd811">add_watcher</a> (const std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1DirectorTask.html">DirectorTask</a> &gt; &amp;task)</td></tr>
+<tr class="memdesc:a3ddaf9d616c2b3bc09b0c1a0a25dd811"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a task that wants to be notified when this group changes.  <a href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a3ddaf9d616c2b3bc09b0c1a0a25dd811">More...</a><br /></td></tr>
 <tr class="separator:a3ddaf9d616c2b3bc09b0c1a0a25dd811"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9f1b12e8e4d22059d2920018f08da5fc"><td class="memItemLeft" align="right" valign="top"><a id="a9f1b12e8e4d22059d2920018f08da5fc"></a>
-std::shared_ptr&lt; const <a class="el" href="structextension_1_1behaviour_1_1GroupInfo.html">GroupInfo</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>get_group_info</b> () const</td></tr>
+<tr class="memitem:a9f1b12e8e4d22059d2920018f08da5fc"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; const <a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#ac6544e0915d477ff3bf9f6f8b8099786">GroupInfo</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a9f1b12e8e4d22059d2920018f08da5fc">get_group_info</a> () const</td></tr>
+<tr class="memdesc:a9f1b12e8e4d22059d2920018f08da5fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets information about the active task and the tasks watching this group.  <a href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a9f1b12e8e4d22059d2920018f08da5fc">More...</a><br /></td></tr>
 <tr class="separator:a9f1b12e8e4d22059d2920018f08da5fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae91b5b97221b59f0b9fd57c78b498f67"><td class="memItemLeft" align="right" valign="top"><a id="ae91b5b97221b59f0b9fd57c78b498f67"></a>
-::<a class="el" href="classextension_1_1behaviour_1_1Lock.html">extension::behaviour::Lock</a>&#160;</td><td class="memItemRight" valign="bottom"><b>update_data</b> (const RunReason &amp;reason=RunReason::OTHER_TRIGGER)</td></tr>
+<tr class="memitem:ae91b5b97221b59f0b9fd57c78b498f67"><td class="memItemLeft" align="right" valign="top">::<a class="el" href="classextension_1_1behaviour_1_1Lock.html">extension::behaviour::Lock</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#ae91b5b97221b59f0b9fd57c78b498f67">update_data</a> (const <a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#afa7cae0b0a54bc40febc8079a947e005">RunReason</a> &amp;reason=RunReason::OTHER_TRIGGER)</td></tr>
+<tr class="memdesc:ae91b5b97221b59f0b9fd57c78b498f67"><td class="mdescLeft">&#160;</td><td class="mdescRight">Updates the data that the Providers in this group see.  <a href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#ae91b5b97221b59f0b9fd57c78b498f67">More...</a><br /></td></tr>
 <tr class="separator:ae91b5b97221b59f0b9fd57c78b498f67"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
@@ -224,7 +233,7 @@ std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1
 <tr class="memdesc:adb6a16adde9a2fa04087a7c82098e6f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The current task that is running on this <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html" title="A Provider instance which is able to execute a specific task type.">Provider</a>. <br /></td></tr>
 <tr class="separator:adb6a16adde9a2fa04087a7c82098e6f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3339eac62960ea4691e82b1eb3027a65"><td class="memItemLeft" align="right" valign="top"><a id="a3339eac62960ea4691e82b1eb3027a65"></a>
-DataSetter&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a3339eac62960ea4691e82b1eb3027a65">data_setter</a></td></tr>
+<a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a27b0dc855b6e05e3860708945f66249c">DataSetter</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a3339eac62960ea4691e82b1eb3027a65">data_setter</a> = nullptr</td></tr>
 <tr class="memdesc:a3339eac62960ea4691e82b1eb3027a65"><td class="mdescLeft">&#160;</td><td class="mdescRight">The data setter for this provider group. <br /></td></tr>
 <tr class="separator:a3339eac62960ea4691e82b1eb3027a65"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae1369b1168dda1ed86b998807afd22a3"><td class="memItemLeft" align="right" valign="top"><a id="ae1369b1168dda1ed86b998807afd22a3"></a>
@@ -264,6 +273,153 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="stru
 <tr class="memdesc:a75f28d0f267552774e706d100342e7b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stores if this group is in the process of being deleted and should be considered dead for challenges. <br /></td></tr>
 <tr class="separator:a75f28d0f267552774e706d100342e7b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>A group of Providers that all service the same task type, only one of which can be active at a time. </p>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a5c1dde1084d6255a0464766060bf7ea5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c1dde1084d6255a0464766060bf7ea5">&#9670;&nbsp;</a></span>ProviderGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">module::extension::component::ProviderGroup::ProviderGroup </td>
+          <td>(</td>
+          <td class="paramtype">const std::type_index &amp;&#160;</td>
+          <td class="paramname"><em>type_</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a27b0dc855b6e05e3860708945f66249c">DataSetter</a> &amp;&#160;</td>
+          <td class="paramname"><em>data_setter</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a provider group. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">type_</td><td>The type that this provider group manages </td></tr>
+    <tr><td class="paramname">data_setter</td><td>The data setter for this group, or nullptr for root providers </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a3ddaf9d616c2b3bc09b0c1a0a25dd811"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ddaf9d616c2b3bc09b0c1a0a25dd811">&#9670;&nbsp;</a></span>add_watcher()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt;<a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a>&gt; module::extension::component::ProviderGroup::add_watcher </td>
+          <td>(</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1DirectorTask.html">DirectorTask</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>task</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Adds a task that wants to be notified when this group changes. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">task</td><td>The task that is watching this group </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A handle that stops the task watching when destroyed </dd></dl>
+
+</div>
+</div>
+<a id="a9f1b12e8e4d22059d2920018f08da5fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f1b12e8e4d22059d2920018f08da5fc">&#9670;&nbsp;</a></span>get_group_info()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt;const <a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#ac6544e0915d477ff3bf9f6f8b8099786">GroupInfo</a>&gt; module::extension::component::ProviderGroup::get_group_info </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets information about the active task and the tasks watching this group. </p>
+<dl class="section return"><dt>Returns</dt><dd>The current group information </dd></dl>
+
+</div>
+</div>
+<a id="ae91b5b97221b59f0b9fd57c78b498f67"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae91b5b97221b59f0b9fd57c78b498f67">&#9670;&nbsp;</a></span>update_data()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">::<a class="el" href="classextension_1_1behaviour_1_1Lock.html">extension::behaviour::Lock</a> module::extension::component::ProviderGroup::update_data </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html#afa7cae0b0a54bc40febc8079a947e005">RunReason</a> &amp;&#160;</td>
+          <td class="paramname"><em>reason</em> = <code>RunReason::OTHER_TRIGGER</code></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Updates the data that the Providers in this group see. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">reason</td><td>Why the data is being updated </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A lock that holds the data until the Providers have run </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/extension/Director/src/component/<a class="el" href="ProviderGroup_8hpp_source.html">ProviderGroup.hpp</a></li>
 </ul>
@@ -273,7 +429,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="stru
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>extension</b></li><li class="navelem"><b>component</b></li><li class="navelem"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html">ProviderGroup</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

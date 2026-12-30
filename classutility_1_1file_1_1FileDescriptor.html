@@ -188,11 +188,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a4188f8e66da04e8c2dabfe1461217de7"><td class="memItemLeft" align="right" valign="top"><a id="a4188f8e66da04e8c2dabfe1461217de7"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>FileDescriptor</b> (const <a class="el" href="classutility_1_1file_1_1FileDescriptor.html">FileDescriptor</a> &amp;)=delete</td></tr>
 <tr class="separator:a4188f8e66da04e8c2dabfe1461217de7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a132d43396d1e5333d250954bc8d25934"><td class="memItemLeft" align="right" valign="top"><a id="a132d43396d1e5333d250954bc8d25934"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>FileDescriptor</b> (const int &amp;fd_, std::function&lt; void(int)&gt; cleanup_=nullptr)</td></tr>
+<tr class="memitem:a132d43396d1e5333d250954bc8d25934"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1file_1_1FileDescriptor.html#a132d43396d1e5333d250954bc8d25934">FileDescriptor</a> (const int &amp;fd_, std::function&lt; void(int)&gt; cleanup_=nullptr)</td></tr>
+<tr class="memdesc:a132d43396d1e5333d250954bc8d25934"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a new RAII file descriptor.  <a href="classutility_1_1file_1_1FileDescriptor.html#a132d43396d1e5333d250954bc8d25934">More...</a><br /></td></tr>
 <tr class="separator:a132d43396d1e5333d250954bc8d25934"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a64ae055e0c881b2017b39f20048f8536"><td class="memItemLeft" align="right" valign="top"><a id="a64ae055e0c881b2017b39f20048f8536"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>FileDescriptor</b> (<a class="el" href="classutility_1_1file_1_1FileDescriptor.html">FileDescriptor</a> &amp;&amp;rhs) noexcept</td></tr>
+<tr class="memitem:a64ae055e0c881b2017b39f20048f8536"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1file_1_1FileDescriptor.html#a64ae055e0c881b2017b39f20048f8536">FileDescriptor</a> (<a class="el" href="classutility_1_1file_1_1FileDescriptor.html">FileDescriptor</a> &amp;&amp;rhs) noexcept</td></tr>
+<tr class="memdesc:a64ae055e0c881b2017b39f20048f8536"><td class="mdescLeft">&#160;</td><td class="mdescRight">Takes ownership of another file descriptor.  <a href="classutility_1_1file_1_1FileDescriptor.html#a64ae055e0c881b2017b39f20048f8536">More...</a><br /></td></tr>
 <tr class="separator:a64ae055e0c881b2017b39f20048f8536"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a037cd2b752a7d6ddbd418a8a6ad7540b"><td class="memItemLeft" align="right" valign="top"><a id="a037cd2b752a7d6ddbd418a8a6ad7540b"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1file_1_1FileDescriptor.html#a037cd2b752a7d6ddbd418a8a6ad7540b">~FileDescriptor</a> ()</td></tr>
@@ -211,8 +211,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="clas
 <tr class="memitem:ab917219dac27de5ae1007b3f3300789f"><td class="memItemLeft" align="right" valign="top"><a id="ab917219dac27de5ae1007b3f3300789f"></a>
 <a class="el" href="classutility_1_1file_1_1FileDescriptor.html">FileDescriptor</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="classutility_1_1file_1_1FileDescriptor.html">FileDescriptor</a> &amp;)=delete</td></tr>
 <tr class="separator:ab917219dac27de5ae1007b3f3300789f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8295d32395709f94605e646ad15ad7f0"><td class="memItemLeft" align="right" valign="top"><a id="a8295d32395709f94605e646ad15ad7f0"></a>
-<a class="el" href="classutility_1_1file_1_1FileDescriptor.html">FileDescriptor</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (<a class="el" href="classutility_1_1file_1_1FileDescriptor.html">FileDescriptor</a> &amp;&amp;rhs) noexcept</td></tr>
+<tr class="memitem:a8295d32395709f94605e646ad15ad7f0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classutility_1_1file_1_1FileDescriptor.html">FileDescriptor</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1file_1_1FileDescriptor.html#a8295d32395709f94605e646ad15ad7f0">operator=</a> (<a class="el" href="classutility_1_1file_1_1FileDescriptor.html">FileDescriptor</a> &amp;&amp;rhs) noexcept</td></tr>
+<tr class="memdesc:a8295d32395709f94605e646ad15ad7f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Takes ownership of another file descriptor, closing the one this holds.  <a href="classutility_1_1file_1_1FileDescriptor.html#a8295d32395709f94605e646ad15ad7f0">More...</a><br /></td></tr>
 <tr class="separator:a8295d32395709f94605e646ad15ad7f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0be87ba121477dc864583120b173d352"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1file_1_1FileDescriptor.html#a0be87ba121477dc864583120b173d352">valid</a> () const</td></tr>
 <tr class="memdesc:a0be87ba121477dc864583120b173d352"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns if the currently held file descriptor is valid.  <a href="classutility_1_1file_1_1FileDescriptor.html#a0be87ba121477dc864583120b173d352">More...</a><br /></td></tr>
@@ -225,7 +225,7 @@ std::function&lt; void(int)&gt;&#160;</td><td class="memItemRight" valign="botto
 <tr class="memdesc:af4749dded0d385a2313e0235cce6b0d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">An optional cleanup function to call on close. <br /></td></tr>
 <tr class="separator:af4749dded0d385a2313e0235cce6b0d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acfe0d2f8909512ffc39a22ac6d13a27e"><td class="memItemLeft" align="right" valign="top"><a id="acfe0d2f8909512ffc39a22ac6d13a27e"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1file_1_1FileDescriptor.html#acfe0d2f8909512ffc39a22ac6d13a27e">fd</a> {-1}</td></tr>
+int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1file_1_1FileDescriptor.html#acfe0d2f8909512ffc39a22ac6d13a27e">fd</a> = -1</td></tr>
 <tr class="memdesc:acfe0d2f8909512ffc39a22ac6d13a27e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The held file descriptor. <br /></td></tr>
 <tr class="separator:acfe0d2f8909512ffc39a22ac6d13a27e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
@@ -234,7 +234,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class
 <p>This class represents an RAII file descriptor. It will close the file descriptor it holds on destruction. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a80a818ebdc60b311e4046e879cfe1578"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a80a818ebdc60b311e4046e879cfe1578">&#9670;&nbsp;</a></span>FileDescriptor()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a80a818ebdc60b311e4046e879cfe1578">&#9670;&nbsp;</a></span>FileDescriptor() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -260,6 +260,77 @@ int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">fd</td><td>[description] </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a132d43396d1e5333d250954bc8d25934"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a132d43396d1e5333d250954bc8d25934">&#9670;&nbsp;</a></span>FileDescriptor() <span class="overload">[2/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::file::FileDescriptor::FileDescriptor </td>
+          <td>(</td>
+          <td class="paramtype">const int &amp;&#160;</td>
+          <td class="paramname"><em>fd_</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::function&lt; void(int)&gt;&#160;</td>
+          <td class="paramname"><em>cleanup_</em> = <code>nullptr</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Constructs a new RAII file descriptor. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">fd_</td><td>The file descriptor to hold </td></tr>
+    <tr><td class="paramname">cleanup_</td><td>Function to run on the file descriptor before it is closed, or nullptr for none </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a64ae055e0c881b2017b39f20048f8536"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64ae055e0c881b2017b39f20048f8536">&#9670;&nbsp;</a></span>FileDescriptor() <span class="overload">[3/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::file::FileDescriptor::FileDescriptor </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classutility_1_1file_1_1FileDescriptor.html">FileDescriptor</a> &amp;&amp;&#160;</td>
+          <td class="paramname"><em>rhs</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Takes ownership of another file descriptor. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">rhs</td><td>The file descriptor to move from </td></tr>
   </table>
   </dd>
 </dl>
@@ -307,6 +378,41 @@ int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class
 
 </div>
 </div>
+<a id="a8295d32395709f94605e646ad15ad7f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8295d32395709f94605e646ad15ad7f0">&#9670;&nbsp;</a></span>operator=()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1file_1_1FileDescriptor.html">FileDescriptor</a> &amp; utility::file::FileDescriptor::operator= </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classutility_1_1file_1_1FileDescriptor.html">FileDescriptor</a> &amp;&amp;&#160;</td>
+          <td class="paramname"><em>rhs</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Takes ownership of another file descriptor, closing the one this holds. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">rhs</td><td>The file descriptor to move from </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This file descriptor </dd></dl>
+
+</div>
+</div>
 <a id="a0be87ba121477dc864583120b173d352"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0be87ba121477dc864583120b173d352">&#9670;&nbsp;</a></span>valid()</h2>
 
@@ -339,7 +445,7 @@ false if the file descriptor is invalid </dd></dl>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>file</b></li><li class="navelem"><a class="el" href="classutility_1_1file_1_1FileDescriptor.html">FileDescriptor</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

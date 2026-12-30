@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['tasklist_2636',['TaskList',['../structmodule_1_1extension_1_1component_1_1ProviderGroup.html#a6425eec5b47f8e4b97d3fc9410808219',1,'module::extension::component::ProviderGroup::TaskList()'],['../classmodule_1_1extension_1_1Director.html#a7021252f80d525cec056bec1adfa81eb',1,'module::extension::Director::TaskList()']]]
+  ['filewatchstore_3372',['FileWatchStore',['../structextension_1_1FileWatch.html#a6136b6d1e7ebb8b209e5eadc645d5a17',1,'extension::FileWatch']]]
 ];

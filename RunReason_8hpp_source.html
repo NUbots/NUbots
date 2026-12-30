@@ -208,7 +208,7 @@ $(document).ready(function(){initNavTree('RunReason_8hpp_source.html',''); initR
 <div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">namespace </span>extension::behaviour {</div>
 <div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment">    /**</span></div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment">     * Provides information about how and why this provider was executed.</span></div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment">     * @brief Provides information about how and why this provider was executed.</span></div>
 <div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment">     */</span></div>
 <div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;    <span class="keyword">enum class</span> RunReason {<span class="comment"></span></div>
 <div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="comment">        /// Something other than the Director caused this reaction to execute</span></div>
@@ -226,56 +226,60 @@ $(document).ready(function(){initNavTree('RunReason_8hpp_source.html',''); initR
 <div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    };</div>
 <div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
 <div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;    <span class="keyword">namespace </span>information {</div>
-<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
-<div class="line"><a name="l00058"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html">   58</a></span>&#160;        <span class="keyword">struct </span><a class="code" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html">RunReasonStore</a> {</div>
-<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="keyword">public</span>:<span class="comment"></span></div>
-<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;<span class="comment">            /**</span></div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="comment">             * Set the RunReason for this thread and return a lock that when destroyed will default to OTHER_TRIGGER.</span></div>
-<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;<span class="comment">             *</span></div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="comment">             * @param info the RunReason to set</span></div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="comment">        /// @brief Stores the RunReason for the current thread, so Providers can read why they were run</span></div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html">   59</a></span>&#160;<span class="comment"></span>        <span class="keyword">struct </span><a class="code" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html">RunReasonStore</a> {</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        <span class="keyword">public</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="comment">            /**</span></div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;<span class="comment">             * @brief Set the RunReason for this thread and return a lock that when destroyed will default to</span></div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="comment">             * OTHER_TRIGGER.</span></div>
 <div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;<span class="comment">             *</span></div>
-<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;<span class="comment">             * @return a lock object that once destroyed will clear to nullptr</span></div>
-<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;<span class="comment">             */</span></div>
-<div class="line"><a name="l00067"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a7c3e77e6e035960cf2ccb29a5228272f">   67</a></span>&#160;            <span class="keyword">static</span> <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> <a class="code" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a7c3e77e6e035960cf2ccb29a5228272f">set</a>(<span class="keyword">const</span> RunReason&amp; run_reason) {</div>
-<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;                <span class="keyword">auto</span> lock      = <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>([] { current_reason = RunReason::OTHER_TRIGGER; });</div>
-<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                current_reason = run_reason;</div>
-<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                <span class="keywordflow">return</span> lock;</div>
-<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            }</div>
-<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;<span class="comment"></span> </div>
-<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;<span class="comment">            /**</span></div>
-<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;<span class="comment">             * Retrieves a shared pointer to a current RunReason object.</span></div>
-<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;<span class="comment">             *</span></div>
-<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;<span class="comment">             * This function returns a shared pointer to the current RunReason object provided by Director.</span></div>
-<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;<span class="comment">             * If the RunReasonStore&#39;s value is null, it returns a shared pointer to a new RunReason  with</span></div>
-<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;<span class="comment">             * OTHER_TRIGGER. Otherwise, it returns a shared pointer to a new RunReason object that is a copy of the</span></div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;<span class="comment">             * current value in RunReasonStore.</span></div>
-<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;<span class="comment">             *</span></div>
-<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;<span class="comment">             * @return a shared pointer to the current RunReason.</span></div>
-<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;<span class="comment">             */</span></div>
-<div class="line"><a name="l00083"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a59ad6299403971c8ac52eecb1d65a0e6">   83</a></span>&#160;            <span class="keyword">static</span> RunReason <a class="code" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a59ad6299403971c8ac52eecb1d65a0e6">get</a>() {</div>
-<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                <span class="keywordflow">return</span> current_reason;</div>
-<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            }</div>
-<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160; </div>
-<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        <span class="keyword">private</span>:</div>
-<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;            <span class="keyword">static</span> thread_local RunReason current_reason;</div>
-<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        };</div>
-<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
-<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;    }  <span class="comment">// namespace information</span></div>
-<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
-<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;}  <span class="comment">// namespace extension::behaviour</span></div>
-<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
-<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// EXTENSION_BEHAVIOUR_RUNREASON_HPP</span></div>
-<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html">extension::behaviour::Lock</a></div><div class="ttdef"><b>Definition:</b> Lock.hpp:36</div></div>
-<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1RunReasonStore_html"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html">extension::behaviour::information::RunReasonStore</a></div><div class="ttdef"><b>Definition:</b> RunReason.hpp:58</div></div>
-<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1RunReasonStore_html_a59ad6299403971c8ac52eecb1d65a0e6"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a59ad6299403971c8ac52eecb1d65a0e6">extension::behaviour::information::RunReasonStore::get</a></div><div class="ttdeci">static RunReason get()</div><div class="ttdoc">Retrieves a shared pointer to a current RunReason object.</div><div class="ttdef"><b>Definition:</b> RunReason.hpp:83</div></div>
-<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1RunReasonStore_html_a7c3e77e6e035960cf2ccb29a5228272f"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a7c3e77e6e035960cf2ccb29a5228272f">extension::behaviour::information::RunReasonStore::set</a></div><div class="ttdeci">static Lock set(const RunReason &amp;run_reason)</div><div class="ttdoc">Set the RunReason for this thread and return a lock that when destroyed will default to OTHER_TRIGGER...</div><div class="ttdef"><b>Definition:</b> RunReason.hpp:67</div></div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;<span class="comment">             * @param info the RunReason to set</span></div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;<span class="comment">             *</span></div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;<span class="comment">             * @return a lock object that once destroyed will clear to nullptr</span></div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;<span class="comment">             */</span></div>
+<div class="line"><a name="l00069"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a7c3e77e6e035960cf2ccb29a5228272f">   69</a></span>&#160;            <span class="keyword">static</span> <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> <a class="code" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a7c3e77e6e035960cf2ccb29a5228272f">set</a>(<span class="keyword">const</span> RunReason&amp; run_reason) {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                <span class="keyword">auto</span> lock      = <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>([] { <a class="code" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#ae0c3b1eb221d4bc9eff150b1fde64bbd">current_reason</a> = RunReason::OTHER_TRIGGER; });</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;                <a class="code" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#ae0c3b1eb221d4bc9eff150b1fde64bbd">current_reason</a> = run_reason;</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;                <span class="keywordflow">return</span> lock;</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;<span class="comment">            /**</span></div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;<span class="comment">             * @brief Retrieves a shared pointer to a current RunReason object.</span></div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;<span class="comment">             *</span></div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;<span class="comment">             * This function returns a shared pointer to the current RunReason object provided by Director.</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;<span class="comment">             * If the RunReasonStore&#39;s value is null, it returns a shared pointer to a new RunReason  with</span></div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;<span class="comment">             * OTHER_TRIGGER. Otherwise, it returns a shared pointer to a new RunReason object that is a copy of the</span></div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;<span class="comment">             * current value in RunReasonStore.</span></div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;<span class="comment">             *</span></div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;<span class="comment">             * @return a shared pointer to the current RunReason.</span></div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;<span class="comment">             */</span></div>
+<div class="line"><a name="l00085"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a59ad6299403971c8ac52eecb1d65a0e6">   85</a></span>&#160;            <span class="keyword">static</span> RunReason <a class="code" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a59ad6299403971c8ac52eecb1d65a0e6">get</a>() {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                <span class="keywordflow">return</span> <a class="code" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#ae0c3b1eb221d4bc9eff150b1fde64bbd">current_reason</a>;</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;            }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160; </div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keyword">private</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;<span class="comment">            /// @brief The run reason for the reaction running on this thread</span></div>
+<div class="line"><a name="l00091"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#ae0c3b1eb221d4bc9eff150b1fde64bbd">   91</a></span>&#160;<span class="comment"></span>            <span class="keyword">static</span> thread_local RunReason <a class="code" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#ae0c3b1eb221d4bc9eff150b1fde64bbd">current_reason</a>;</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        };</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160; </div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    }  <span class="comment">// namespace information</span></div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;}  <span class="comment">// namespace extension::behaviour</span></div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// EXTENSION_BEHAVIOUR_RUNREASON_HPP</span></div>
+<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html">extension::behaviour::Lock</a></div><div class="ttdoc">Runs a function when destroyed, unless it has been released or moved from.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:37</div></div>
+<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1RunReasonStore_html"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html">extension::behaviour::information::RunReasonStore</a></div><div class="ttdoc">Stores the RunReason for the current thread, so Providers can read why they were run.</div><div class="ttdef"><b>Definition:</b> RunReason.hpp:59</div></div>
+<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1RunReasonStore_html_a59ad6299403971c8ac52eecb1d65a0e6"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a59ad6299403971c8ac52eecb1d65a0e6">extension::behaviour::information::RunReasonStore::get</a></div><div class="ttdeci">static RunReason get()</div><div class="ttdoc">Retrieves a shared pointer to a current RunReason object.</div><div class="ttdef"><b>Definition:</b> RunReason.hpp:85</div></div>
+<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1RunReasonStore_html_a7c3e77e6e035960cf2ccb29a5228272f"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#a7c3e77e6e035960cf2ccb29a5228272f">extension::behaviour::information::RunReasonStore::set</a></div><div class="ttdeci">static Lock set(const RunReason &amp;run_reason)</div><div class="ttdoc">Set the RunReason for this thread and return a lock that when destroyed will default to OTHER_TRIGGER...</div><div class="ttdef"><b>Definition:</b> RunReason.hpp:69</div></div>
+<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1RunReasonStore_html_ae0c3b1eb221d4bc9eff150b1fde64bbd"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#ae0c3b1eb221d4bc9eff150b1fde64bbd">extension::behaviour::information::RunReasonStore::current_reason</a></div><div class="ttdeci">static thread_local RunReason current_reason</div><div class="ttdoc">The run reason for the reaction running on this thread.</div><div class="ttdef"><b>Definition:</b> RunReason.hpp:91</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_c23e0f9c1b229783d92a813e01cca46a.html">extension</a></li><li class="navelem"><a class="el" href="dir_02ea3b1424225eb595062685ecf4df4b.html">behaviour</a></li><li class="navelem"><b>RunReason.hpp</b></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

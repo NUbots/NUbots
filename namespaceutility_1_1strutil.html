@@ -178,14 +178,15 @@ $(document).ready(function(){initNavTree('namespaceutility_1_1strutil.html','');
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1strutil_1_1ANSISGR.html">ANSISGR</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">TODO document.  <a href="structutility_1_1strutil_1_1ANSISGR.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A combination of ANSI codes that styles terminal text when streamed before it.  <a href="structutility_1_1strutil_1_1ANSISGR.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1strutil_1_1Colour.html">Colour</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shortcuts for styling text with a colour.  <a href="structutility_1_1strutil_1_1Colour.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:a220f1abab3fd00f600f4918adc360956"><td class="memItemLeft" align="right" valign="top"><a id="a220f1abab3fd00f600f4918adc360956"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><b>ANSICode</b> : int { <br />
+<tr class="memitem:a220f1abab3fd00f600f4918adc360956"><td class="memItemLeft" align="right" valign="top"><a id="a220f1abab3fd00f600f4918adc360956"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceutility_1_1strutil.html#a220f1abab3fd00f600f4918adc360956">ANSICode</a> : int { <br />
 &#160;&#160;<b>RESET</b> = 0
 , <b>BRIGHT</b> = 1
 , <b>FAINT</b> = 2
@@ -215,54 +216,46 @@ Enumerations</h2></td></tr>
 , <b>GRAY_BACKGROUND</b> = 47
 <br />
  }</td></tr>
+<tr class="memdesc:a220f1abab3fd00f600f4918adc360956"><td class="mdescLeft">&#160;</td><td class="mdescRight">ANSI Select Graphic Rendition codes, for styling terminal text. <br /></td></tr>
 <tr class="separator:a220f1abab3fd00f600f4918adc360956"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a857db534a558029929db00523f66b1d8"><td class="memItemLeft" align="right" valign="top"><a id="a857db534a558029929db00523f66b1d8"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>dedent</b> (const std::string &amp;input)</td></tr>
+<tr class="memitem:a857db534a558029929db00523f66b1d8"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceutility_1_1strutil.html#a857db534a558029929db00523f66b1d8">dedent</a> (const std::string &amp;input)</td></tr>
+<tr class="memdesc:a857db534a558029929db00523f66b1d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes the leading whitespace that every non-empty line of a string has in common.  <a href="namespaceutility_1_1strutil.html#a857db534a558029929db00523f66b1d8">More...</a><br /></td></tr>
 <tr class="separator:a857db534a558029929db00523f66b1d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:abdfcbe0d6e6ebb07da4a04e0b9f17716"><td class="memItemLeft" align="right" valign="top"><a id="abdfcbe0d6e6ebb07da4a04e0b9f17716"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>endsWith</b> (const std::string &amp;str, const std::string &amp;ending)</td></tr>
-<tr class="separator:abdfcbe0d6e6ebb07da4a04e0b9f17716"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2a8a9ca3c467257fb88e478213f30e4e"><td class="memItemLeft" align="right" valign="top"><a id="a2a8a9ca3c467257fb88e478213f30e4e"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>endsWith</b> (const std::string &amp;str, const std::vector&lt; std::string &gt; &amp;endings)</td></tr>
-<tr class="separator:a2a8a9ca3c467257fb88e478213f30e4e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4f21337e119ea169f1e9b7bbd394cce1"><td class="memTemplParams" colspan="2"><a id="a4f21337e119ea169f1e9b7bbd394cce1"></a>
-template&lt;typename T &gt; </td></tr>
-<tr class="memitem:a4f21337e119ea169f1e9b7bbd394cce1"><td class="memTemplItemLeft" align="right" valign="top">std::string&#160;</td><td class="memTemplItemRight" valign="bottom"><b>join</b> (const std::vector&lt; T &gt; &amp;list, const std::string &amp;delimiter)</td></tr>
+<tr class="memitem:a62a436a63ce34c12ea00b39e74a9045e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceutility_1_1strutil.html#a62a436a63ce34c12ea00b39e74a9045e">ends_with</a> (const std::string &amp;str, const std::string &amp;ending)</td></tr>
+<tr class="memdesc:a62a436a63ce34c12ea00b39e74a9045e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if a string ends with another string. From <a href="http://stackoverflow.com/a/874160/1387006">http://stackoverflow.com/a/874160/1387006</a>.  <a href="namespaceutility_1_1strutil.html#a62a436a63ce34c12ea00b39e74a9045e">More...</a><br /></td></tr>
+<tr class="separator:a62a436a63ce34c12ea00b39e74a9045e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3ff18a659eba18816ed590cdc9be06fe"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceutility_1_1strutil.html#a3ff18a659eba18816ed590cdc9be06fe">ends_with</a> (const std::string &amp;str, const std::vector&lt; std::string &gt; &amp;endings)</td></tr>
+<tr class="memdesc:a3ff18a659eba18816ed590cdc9be06fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if a string ends with any of a list of strings.  <a href="namespaceutility_1_1strutil.html#a3ff18a659eba18816ed590cdc9be06fe">More...</a><br /></td></tr>
+<tr class="separator:a3ff18a659eba18816ed590cdc9be06fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4f21337e119ea169f1e9b7bbd394cce1"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; </td></tr>
+<tr class="memitem:a4f21337e119ea169f1e9b7bbd394cce1"><td class="memTemplItemLeft" align="right" valign="top">std::string&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceutility_1_1strutil.html#a4f21337e119ea169f1e9b7bbd394cce1">join</a> (const std::vector&lt; T &gt; &amp;list, const std::string &amp;delimiter)</td></tr>
+<tr class="memdesc:a4f21337e119ea169f1e9b7bbd394cce1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Joins the elements of a list into a single string, with a delimiter between them.  <a href="namespaceutility_1_1strutil.html#a4f21337e119ea169f1e9b7bbd394cce1">More...</a><br /></td></tr>
 <tr class="separator:a4f21337e119ea169f1e9b7bbd394cce1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afeea08f5ddfb3ec4431ad63ecfb46161"><td class="memTemplParams" colspan="2"><a id="afeea08f5ddfb3ec4431ad63ecfb46161"></a>
-template&lt;enum ANSICode... Codes&gt; </td></tr>
-<tr class="memitem:afeea08f5ddfb3ec4431ad63ecfb46161"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="structutility_1_1strutil_1_1ANSISGR.html">ANSISGR</a>&lt; Codes... &gt;::Apply&#160;</td><td class="memTemplItemRight" valign="bottom"><b>operator&lt;&lt;</b> (std::ostream &amp;out, const <a class="el" href="structutility_1_1strutil_1_1ANSISGR.html">ANSISGR</a>&lt; Codes... &gt;)</td></tr>
+<tr class="memitem:afeea08f5ddfb3ec4431ad63ecfb46161"><td class="memTemplParams" colspan="2">template&lt;enum ANSICode... Codes&gt; </td></tr>
+<tr class="memitem:afeea08f5ddfb3ec4431ad63ecfb46161"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="structutility_1_1strutil_1_1ANSISGR.html">ANSISGR</a>&lt; Codes... &gt;::Apply&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceutility_1_1strutil.html#afeea08f5ddfb3ec4431ad63ecfb46161">operator&lt;&lt;</a> (std::ostream &amp;out, const <a class="el" href="structutility_1_1strutil_1_1ANSISGR.html">ANSISGR</a>&lt; Codes... &gt;)</td></tr>
+<tr class="memdesc:afeea08f5ddfb3ec4431ad63ecfb46161"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts printing styled text to a stream, as in std::cout &lt;&lt; <a class="el" href="structutility_1_1strutil_1_1Colour.html#aaa6a478f4908cdc056a6f63d5e2ee107" title="Red text.">Colour::red</a> &lt;&lt; "text".  <a href="namespaceutility_1_1strutil.html#afeea08f5ddfb3ec4431ad63ecfb46161">More...</a><br /></td></tr>
 <tr class="separator:afeea08f5ddfb3ec4431ad63ecfb46161"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4d580878a1909afcd64c84282ed307fd"><td class="memItemLeft" align="right" valign="top"><a id="a4d580878a1909afcd64c84282ed307fd"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>removeAll</b> (std::string &amp;str, const std::string &amp;tokens)</td></tr>
-<tr class="separator:a4d580878a1909afcd64c84282ed307fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a267e7e2c3851f3d3b97184c7111297c8"><td class="memItemLeft" align="right" valign="top"><a id="a267e7e2c3851f3d3b97184c7111297c8"></a>
-std::vector&lt; std::string &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>split</b> (const std::string &amp;str, char delimeter, std::vector&lt; std::string &gt; &amp;elements)</td></tr>
+<tr class="memitem:a267e7e2c3851f3d3b97184c7111297c8"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceutility_1_1strutil.html#a267e7e2c3851f3d3b97184c7111297c8">split</a> (const std::string &amp;str, char delimeter, std::vector&lt; std::string &gt; &amp;elements)</td></tr>
+<tr class="memdesc:a267e7e2c3851f3d3b97184c7111297c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Splits a string at a delimiter, adding the pieces to a list. From <a href="http://stackoverflow.com/a/237280">http://stackoverflow.com/a/237280</a>.  <a href="namespaceutility_1_1strutil.html#a267e7e2c3851f3d3b97184c7111297c8">More...</a><br /></td></tr>
 <tr class="separator:a267e7e2c3851f3d3b97184c7111297c8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab3e196168a7d4e9c04ce69169c73d823"><td class="memItemLeft" align="right" valign="top"><a id="ab3e196168a7d4e9c04ce69169c73d823"></a>
-std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>split</b> (const std::string &amp;string, char delimeter)</td></tr>
+<tr class="memitem:ab3e196168a7d4e9c04ce69169c73d823"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceutility_1_1strutil.html#ab3e196168a7d4e9c04ce69169c73d823">split</a> (const std::string &amp;string, char delimeter)</td></tr>
+<tr class="memdesc:ab3e196168a7d4e9c04ce69169c73d823"><td class="mdescLeft">&#160;</td><td class="mdescRight">Splits a string at a delimiter.  <a href="namespaceutility_1_1strutil.html#ab3e196168a7d4e9c04ce69169c73d823">More...</a><br /></td></tr>
 <tr class="separator:ab3e196168a7d4e9c04ce69169c73d823"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac1b32a7892ea64d8857d4082b8f7782c"><td class="memItemLeft" align="right" valign="top"><a id="ac1b32a7892ea64d8857d4082b8f7782c"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>startsWith</b> (const std::string &amp;str, const std::string &amp;start)</td></tr>
-<tr class="separator:ac1b32a7892ea64d8857d4082b8f7782c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5235bd7224f8ae6dafbb7d27665e5ba7"><td class="memItemLeft" align="right" valign="top"><a id="a5235bd7224f8ae6dafbb7d27665e5ba7"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>startsWith</b> (const std::string &amp;str, const std::vector&lt; std::string &gt; &amp;starts)</td></tr>
-<tr class="separator:a5235bd7224f8ae6dafbb7d27665e5ba7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8f1d5151a2ceb40353ab52c956320a84"><td class="memItemLeft" align="right" valign="top"><a id="a8f1d5151a2ceb40353ab52c956320a84"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>toUpper</b> (const std::string &amp;input)</td></tr>
-<tr class="separator:a8f1d5151a2ceb40353ab52c956320a84"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3a83ed6d3433d50de9137e729d503985"><td class="memItemLeft" align="right" valign="top"><a id="a3a83ed6d3433d50de9137e729d503985"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>trim</b> (std::string &amp;str, const std::string &amp;tokens)</td></tr>
-<tr class="separator:a3a83ed6d3433d50de9137e729d503985"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1b307f6c0cd8b2c8eb3413cb9966856b"><td class="memItemLeft" align="right" valign="top"><a id="a1b307f6c0cd8b2c8eb3413cb9966856b"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>trimLeft</b> (std::string &amp;str, const std::string &amp;tokens)</td></tr>
-<tr class="separator:a1b307f6c0cd8b2c8eb3413cb9966856b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5b26834e24d63f9d29ca8ac100d3b77d"><td class="memItemLeft" align="right" valign="top"><a id="a5b26834e24d63f9d29ca8ac100d3b77d"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>trimRight</b> (std::string &amp;str, const std::string &amp;tokens)</td></tr>
-<tr class="separator:a5b26834e24d63f9d29ca8ac100d3b77d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a056335edb609714063b57fc31b92fa1c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceutility_1_1strutil.html#a056335edb609714063b57fc31b92fa1c">starts_with</a> (const std::string &amp;str, const std::string &amp;start)</td></tr>
+<tr class="memdesc:a056335edb609714063b57fc31b92fa1c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if a string starts with another string.  <a href="namespaceutility_1_1strutil.html#a056335edb609714063b57fc31b92fa1c">More...</a><br /></td></tr>
+<tr class="separator:a056335edb609714063b57fc31b92fa1c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa50c29eb64d6960237aa540748365877"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceutility_1_1strutil.html#aa50c29eb64d6960237aa540748365877">starts_with</a> (const std::string &amp;str, const std::vector&lt; std::string &gt; &amp;starts)</td></tr>
+<tr class="memdesc:aa50c29eb64d6960237aa540748365877"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if a string starts with any of a list of strings.  <a href="namespaceutility_1_1strutil.html#aa50c29eb64d6960237aa540748365877">More...</a><br /></td></tr>
+<tr class="separator:aa50c29eb64d6960237aa540748365877"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a399343b806803a2a2acc60e5d3551d23"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceutility_1_1strutil.html#a399343b806803a2a2acc60e5d3551d23">to_upper</a> (const std::string &amp;input)</td></tr>
+<tr class="memdesc:a399343b806803a2a2acc60e5d3551d23"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a string to upper case.  <a href="namespaceutility_1_1strutil.html#a399343b806803a2a2acc60e5d3551d23">More...</a><br /></td></tr>
+<tr class="separator:a399343b806803a2a2acc60e5d3551d23"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a41ec90f5ffada8329c8129d50193245e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceutility_1_1strutil.html#a41ec90f5ffada8329c8129d50193245e">trim_left</a> (std::string &amp;str, const std::string &amp;tokens)</td></tr>
+<tr class="memdesc:a41ec90f5ffada8329c8129d50193245e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes any of the given characters from the start of a string.  <a href="namespaceutility_1_1strutil.html#a41ec90f5ffada8329c8129d50193245e">More...</a><br /></td></tr>
+<tr class="separator:a41ec90f5ffada8329c8129d50193245e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><dl class="section author"><dt>Author</dt><dd>Trent Houliston </dd>
@@ -274,13 +267,499 @@ Alex Biddulph: added trimLeft, trimRight, trim, and removeAll functions 10-12-20
 Monica Olejniczak added split functions </dd>
 <dd>
 Brendan Annable </dd></dl>
-</div></div><!-- contents -->
+</div><h2 class="groupheader">Function Documentation</h2>
+<a id="a857db534a558029929db00523f66b1d8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a857db534a558029929db00523f66b1d8">&#9670;&nbsp;</a></span>dedent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string utility::strutil::dedent </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>input</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Removes the leading whitespace that every non-empty line of a string has in common. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">input</td><td>The string to dedent </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The dedented string </dd></dl>
+
+</div>
+</div>
+<a id="a62a436a63ce34c12ea00b39e74a9045e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62a436a63ce34c12ea00b39e74a9045e">&#9670;&nbsp;</a></span>ends_with() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool utility::strutil::ends_with </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>str</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>ending</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Checks if a string ends with another string. From <a href="http://stackoverflow.com/a/874160/1387006">http://stackoverflow.com/a/874160/1387006</a>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string to check </td></tr>
+    <tr><td class="paramname">ending</td><td>The ending to look for </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if str ends with ending </dd></dl>
+
+</div>
+</div>
+<a id="a3ff18a659eba18816ed590cdc9be06fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ff18a659eba18816ed590cdc9be06fe">&#9670;&nbsp;</a></span>ends_with() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool utility::strutil::ends_with </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>str</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;&#160;</td>
+          <td class="paramname"><em>endings</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Checks if a string ends with any of a list of strings. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string to check </td></tr>
+    <tr><td class="paramname">endings</td><td>The endings to look for </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if str ends with any of them </dd></dl>
+
+</div>
+</div>
+<a id="a4f21337e119ea169f1e9b7bbd394cce1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4f21337e119ea169f1e9b7bbd394cce1">&#9670;&nbsp;</a></span>join()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string utility::strutil::join </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; T &gt; &amp;&#160;</td>
+          <td class="paramname"><em>list</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>delimiter</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Joins the elements of a list into a single string, with a delimiter between them. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">list</td><td>The elements to join </td></tr>
+    <tr><td class="paramname">delimiter</td><td>The string to put between elements </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The joined string </dd></dl>
+
+</div>
+</div>
+<a id="afeea08f5ddfb3ec4431ad63ecfb46161"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afeea08f5ddfb3ec4431ad63ecfb46161">&#9670;&nbsp;</a></span>operator&lt;&lt;()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;enum ANSICode... Codes&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structutility_1_1strutil_1_1ANSISGR.html">ANSISGR</a>&lt;Codes...&gt;::Apply utility::strutil::operator&lt;&lt; </td>
+          <td>(</td>
+          <td class="paramtype">std::ostream &amp;&#160;</td>
+          <td class="paramname"><em>out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structutility_1_1strutil_1_1ANSISGR.html">ANSISGR</a>&lt; Codes... &gt;&#160;</td>
+          <td class="paramname">&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Starts printing styled text to a stream, as in std::cout &lt;&lt; <a class="el" href="structutility_1_1strutil_1_1Colour.html#aaa6a478f4908cdc056a6f63d5e2ee107" title="Red text.">Colour::red</a> &lt;&lt; "text". </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">out</td><td>The stream to print to </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A wrapper that styles the next value printed </dd></dl>
+
+</div>
+</div>
+<a id="a267e7e2c3851f3d3b97184c7111297c8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a267e7e2c3851f3d3b97184c7111297c8">&#9670;&nbsp;</a></span>split() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::string&gt;&amp; utility::strutil::split </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>str</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char&#160;</td>
+          <td class="paramname"><em>delimeter</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; std::string &gt; &amp;&#160;</td>
+          <td class="paramname"><em>elements</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Splits a string at a delimiter, adding the pieces to a list. From <a href="http://stackoverflow.com/a/237280">http://stackoverflow.com/a/237280</a>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string to split </td></tr>
+    <tr><td class="paramname">delimeter</td><td>The character to split at </td></tr>
+    <tr><td class="paramname">elements</td><td>The list to add the pieces to </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>elements </dd></dl>
+
+</div>
+</div>
+<a id="ab3e196168a7d4e9c04ce69169c73d823"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3e196168a7d4e9c04ce69169c73d823">&#9670;&nbsp;</a></span>split() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::string&gt; utility::strutil::split </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>string</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char&#160;</td>
+          <td class="paramname"><em>delimeter</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Splits a string at a delimiter. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">string</td><td>The string to split </td></tr>
+    <tr><td class="paramname">delimeter</td><td>The character to split at </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The pieces </dd></dl>
+
+</div>
+</div>
+<a id="a056335edb609714063b57fc31b92fa1c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a056335edb609714063b57fc31b92fa1c">&#9670;&nbsp;</a></span>starts_with() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool utility::strutil::starts_with </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>str</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>start</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Checks if a string starts with another string. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string to check </td></tr>
+    <tr><td class="paramname">start</td><td>The start to look for </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if str starts with start </dd></dl>
+
+</div>
+</div>
+<a id="aa50c29eb64d6960237aa540748365877"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa50c29eb64d6960237aa540748365877">&#9670;&nbsp;</a></span>starts_with() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool utility::strutil::starts_with </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>str</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;&#160;</td>
+          <td class="paramname"><em>starts</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Checks if a string starts with any of a list of strings. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string to check </td></tr>
+    <tr><td class="paramname">starts</td><td>The starts to look for </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if str starts with any of them </dd></dl>
+
+</div>
+</div>
+<a id="a399343b806803a2a2acc60e5d3551d23"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a399343b806803a2a2acc60e5d3551d23">&#9670;&nbsp;</a></span>to_upper()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string utility::strutil::to_upper </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>input</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Converts a string to upper case. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">input</td><td>The string to convert </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The upper case string </dd></dl>
+
+</div>
+</div>
+<a id="a41ec90f5ffada8329c8129d50193245e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a41ec90f5ffada8329c8129d50193245e">&#9670;&nbsp;</a></span>trim_left()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void utility::strutil::trim_left </td>
+          <td>(</td>
+          <td class="paramtype">std::string &amp;&#160;</td>
+          <td class="paramname"><em>str</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>tokens</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Removes any of the given characters from the start of a string. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string to trim </td></tr>
+    <tr><td class="paramname">tokens</td><td>The characters to remove </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><a class="el" href="namespaceutility_1_1strutil.html">strutil</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

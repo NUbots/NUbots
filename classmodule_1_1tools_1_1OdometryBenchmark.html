@@ -218,31 +218,37 @@ size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cl
 <tr class="memdesc:a75ff5526f8ca356f01227a66a373887f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Count of the number of messages. <br /></td></tr>
 <tr class="separator:a75ff5526f8ca356f01227a66a373887f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa7d80e460b8c3dc3725314791903d10a"><td class="memItemLeft" align="right" valign="top"><a id="aa7d80e460b8c3dc3725314791903d10a"></a>
-Eigen::Isometry3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1OdometryBenchmark.html#aa7d80e460b8c3dc3725314791903d10a">ground_truth_Hfw</a></td></tr>
+Eigen::Isometry3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1OdometryBenchmark.html#aa7d80e460b8c3dc3725314791903d10a">ground_truth_Hfw</a> = Eigen::Isometry3d::Identity()</td></tr>
 <tr class="memdesc:aa7d80e460b8c3dc3725314791903d10a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The initialised ground truth Hfw. <br /></td></tr>
 <tr class="separator:aa7d80e460b8c3dc3725314791903d10a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5d2917da057ebfca459831fcff57646c"><td class="memItemLeft" align="right" valign="top"><a id="a5d2917da057ebfca459831fcff57646c"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1OdometryBenchmark.html#a5d2917da057ebfca459831fcff57646c">ground_truth_initialised</a> = false</td></tr>
 <tr class="memdesc:a5d2917da057ebfca459831fcff57646c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the ground truth Hfw has been initialised. <br /></td></tr>
 <tr class="separator:a5d2917da057ebfca459831fcff57646c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga872d7b5ae62c4d59e9f5e187a601bee7"><td class="memItemLeft" align="right" valign="top">
-double&#160;</td><td class="memItemRight" valign="bottom"><b>total_error_pitch</b> = 0.0</td></tr>
-<tr class="separator:ga872d7b5ae62c4d59e9f5e187a601bee7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga1c3db757eee61bcb8ce53f8791306f7d"><td class="memItemLeft" align="right" valign="top">
-double&#160;</td><td class="memItemRight" valign="bottom"><b>total_error_roll</b> = 0.0</td></tr>
-<tr class="separator:ga1c3db757eee61bcb8ce53f8791306f7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga829497d40f7b1b4053e244fd60840954"><td class="memItemLeft" align="right" valign="top">
-double&#160;</td><td class="memItemRight" valign="bottom"><b>total_error_x</b> = 0.0</td></tr>
-<tr class="separator:ga829497d40f7b1b4053e244fd60840954"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga132dd19dfbd0b02752d62bc6da018312"><td class="memItemLeft" align="right" valign="top">
-double&#160;</td><td class="memItemRight" valign="bottom"><b>total_error_y</b> = 0.0</td></tr>
-<tr class="separator:ga132dd19dfbd0b02752d62bc6da018312"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga9037b15b4efaab36aa6ada34a183897c"><td class="memItemLeft" align="right" valign="top">
-double&#160;</td><td class="memItemRight" valign="bottom"><b>total_error_yaw</b> = 0.0</td></tr>
-<tr class="separator:ga9037b15b4efaab36aa6ada34a183897c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gaf31f8f5be8dabf6ad83e36f0d33c6212"><td class="memItemLeft" align="right" valign="top">
-double&#160;</td><td class="memItemRight" valign="bottom"><b>total_error_z</b> = 0.0</td></tr>
-<tr class="separator:gaf31f8f5be8dabf6ad83e36f0d33c6212"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a872d7b5ae62c4d59e9f5e187a601bee7"><td class="memItemLeft" align="right" valign="top"><a id="a872d7b5ae62c4d59e9f5e187a601bee7"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1OdometryBenchmark.html#a872d7b5ae62c4d59e9f5e187a601bee7">total_error_pitch</a> = 0.0</td></tr>
+<tr class="memdesc:a872d7b5ae62c4d59e9f5e187a601bee7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sum of squared odometry errors in pitch [rad^2]. <br /></td></tr>
+<tr class="separator:a872d7b5ae62c4d59e9f5e187a601bee7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1c3db757eee61bcb8ce53f8791306f7d"><td class="memItemLeft" align="right" valign="top"><a id="a1c3db757eee61bcb8ce53f8791306f7d"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1OdometryBenchmark.html#a1c3db757eee61bcb8ce53f8791306f7d">total_error_roll</a> = 0.0</td></tr>
+<tr class="memdesc:a1c3db757eee61bcb8ce53f8791306f7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sum of squared odometry errors in roll [rad^2]. <br /></td></tr>
+<tr class="separator:a1c3db757eee61bcb8ce53f8791306f7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a829497d40f7b1b4053e244fd60840954"><td class="memItemLeft" align="right" valign="top"><a id="a829497d40f7b1b4053e244fd60840954"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1OdometryBenchmark.html#a829497d40f7b1b4053e244fd60840954">total_error_x</a> = 0.0</td></tr>
+<tr class="memdesc:a829497d40f7b1b4053e244fd60840954"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sum of squared odometry errors in x [m^2]. <br /></td></tr>
+<tr class="separator:a829497d40f7b1b4053e244fd60840954"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a132dd19dfbd0b02752d62bc6da018312"><td class="memItemLeft" align="right" valign="top"><a id="a132dd19dfbd0b02752d62bc6da018312"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1OdometryBenchmark.html#a132dd19dfbd0b02752d62bc6da018312">total_error_y</a> = 0.0</td></tr>
+<tr class="memdesc:a132dd19dfbd0b02752d62bc6da018312"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sum of squared odometry errors in y [m^2]. <br /></td></tr>
+<tr class="separator:a132dd19dfbd0b02752d62bc6da018312"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9037b15b4efaab36aa6ada34a183897c"><td class="memItemLeft" align="right" valign="top"><a id="a9037b15b4efaab36aa6ada34a183897c"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1OdometryBenchmark.html#a9037b15b4efaab36aa6ada34a183897c">total_error_yaw</a> = 0.0</td></tr>
+<tr class="memdesc:a9037b15b4efaab36aa6ada34a183897c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sum of squared odometry errors in yaw [rad^2]. <br /></td></tr>
+<tr class="separator:a9037b15b4efaab36aa6ada34a183897c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af31f8f5be8dabf6ad83e36f0d33c6212"><td class="memItemLeft" align="right" valign="top"><a id="af31f8f5be8dabf6ad83e36f0d33c6212"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1OdometryBenchmark.html#af31f8f5be8dabf6ad83e36f0d33c6212">total_error_z</a> = 0.0</td></tr>
+<tr class="memdesc:af31f8f5be8dabf6ad83e36f0d33c6212"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sum of squared odometry errors in z [m^2]. <br /></td></tr>
+<tr class="separator:af31f8f5be8dabf6ad83e36f0d33c6212"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a946d468df3bf32d79a2eb7c7f3ea318b"><td class="memItemLeft" align="right" valign="top"><a id="a946d468df3bf32d79a2eb7c7f3ea318b"></a>
 double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1OdometryBenchmark.html#a946d468df3bf32d79a2eb7c7f3ea318b">total_odometry_rotation_error</a> = 0.0</td></tr>
 <tr class="memdesc:a946d468df3bf32d79a2eb7c7f3ea318b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The total error in the odometry rotation. <br /></td></tr>
@@ -262,7 +268,7 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cl
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>tools</b></li><li class="navelem"><a class="el" href="classmodule_1_1tools_1_1OdometryBenchmark.html">OdometryBenchmark</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

@@ -246,6 +246,10 @@ var annotated_dup =
       ] ]
     ] ],
     [ "utility", null, [
+      [ "audio", null, [
+        [ "CaptureSettings", "structutility_1_1audio_1_1CaptureSettings.html", "structutility_1_1audio_1_1CaptureSettings" ],
+        [ "CaptureStream", "classutility_1_1audio_1_1CaptureStream.html", "classutility_1_1audio_1_1CaptureStream" ]
+      ] ],
       [ "file", null, [
         [ "FileDescriptor", "classutility_1_1file_1_1FileDescriptor.html", "classutility_1_1file_1_1FileDescriptor" ]
       ] ],

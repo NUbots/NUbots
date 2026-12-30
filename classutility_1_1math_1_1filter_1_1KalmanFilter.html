@@ -176,69 +176,83 @@ $(document).ready(function(){initNavTree('classutility_1_1math_1_1filter_1_1Kalm
 <div class="title">utility::math::filter::KalmanFilter&lt; Scalar, NumStates, NumInputs, NumMeasurements &gt; Class Template Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Linear Kalman filter with control inputs.  
+ <a href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="KalmanFilter_8hpp_source.html">KalmanFilter.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-types"></a>
 Public Types</h2></td></tr>
 <tr class="memitem:a24fb11fc445f87e5b087b3b2bc015b01"><td class="memItemLeft" align="right" valign="top"><a id="a24fb11fc445f87e5b087b3b2bc015b01"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>GainMat</b> = Eigen::Matrix&lt; Scalar, NumStates, NumMeasurements &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a24fb11fc445f87e5b087b3b2bc015b01">GainMat</a> = Eigen::Matrix&lt; Scalar, NumStates, NumMeasurements &gt;</td></tr>
+<tr class="memdesc:a24fb11fc445f87e5b087b3b2bc015b01"><td class="mdescLeft">&#160;</td><td class="mdescRight">Kalman gain matrix type. <br /></td></tr>
 <tr class="separator:a24fb11fc445f87e5b087b3b2bc015b01"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa2fcfbee30769fbbd934443a04030f7f"><td class="memItemLeft" align="right" valign="top"><a id="aa2fcfbee30769fbbd934443a04030f7f"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>InputMat</b> = Eigen::Matrix&lt; Scalar, NumInputs, NumInputs &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#aa2fcfbee30769fbbd934443a04030f7f">InputMat</a> = Eigen::Matrix&lt; Scalar, NumInputs, NumInputs &gt;</td></tr>
+<tr class="memdesc:aa2fcfbee30769fbbd934443a04030f7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Control input covariance matrix type. <br /></td></tr>
 <tr class="separator:aa2fcfbee30769fbbd934443a04030f7f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1b8cdbac8e242803ede985278d92e4a1"><td class="memItemLeft" align="right" valign="top"><a id="a1b8cdbac8e242803ede985278d92e4a1"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>InputModelMat</b> = Eigen::Matrix&lt; Scalar, NumStates, NumInputs &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a1b8cdbac8e242803ede985278d92e4a1">InputModelMat</a> = Eigen::Matrix&lt; Scalar, NumStates, NumInputs &gt;</td></tr>
+<tr class="memdesc:a1b8cdbac8e242803ede985278d92e4a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Input model matrix type, mapping control inputs to states. <br /></td></tr>
 <tr class="separator:a1b8cdbac8e242803ede985278d92e4a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abe2010d56cd4f1b01957996ef5d02efa"><td class="memItemLeft" align="right" valign="top"><a id="abe2010d56cd4f1b01957996ef5d02efa"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>InputVec</b> = Eigen::Matrix&lt; Scalar, NumInputs, 1 &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#abe2010d56cd4f1b01957996ef5d02efa">InputVec</a> = Eigen::Matrix&lt; Scalar, NumInputs, 1 &gt;</td></tr>
+<tr class="memdesc:abe2010d56cd4f1b01957996ef5d02efa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Control input vector type. <br /></td></tr>
 <tr class="separator:abe2010d56cd4f1b01957996ef5d02efa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2e6d08db83c726a91d319c7e1012bb5a"><td class="memItemLeft" align="right" valign="top"><a id="a2e6d08db83c726a91d319c7e1012bb5a"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>MeasMat</b> = Eigen::Matrix&lt; Scalar, NumMeasurements, NumMeasurements &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a2e6d08db83c726a91d319c7e1012bb5a">MeasMat</a> = Eigen::Matrix&lt; Scalar, NumMeasurements, NumMeasurements &gt;</td></tr>
+<tr class="memdesc:a2e6d08db83c726a91d319c7e1012bb5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measurement covariance matrix type. <br /></td></tr>
 <tr class="separator:a2e6d08db83c726a91d319c7e1012bb5a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6209a45501114128641913c3424943f7"><td class="memItemLeft" align="right" valign="top"><a id="a6209a45501114128641913c3424943f7"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>MeasModelMat</b> = Eigen::Matrix&lt; Scalar, NumMeasurements, NumStates &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6209a45501114128641913c3424943f7">MeasModelMat</a> = Eigen::Matrix&lt; Scalar, NumMeasurements, NumStates &gt;</td></tr>
+<tr class="memdesc:a6209a45501114128641913c3424943f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measurement model matrix type, mapping states to measurements. <br /></td></tr>
 <tr class="separator:a6209a45501114128641913c3424943f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acccb2ed991f861da7f5339f5beeaf411"><td class="memItemLeft" align="right" valign="top"><a id="acccb2ed991f861da7f5339f5beeaf411"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>MeasVec</b> = Eigen::Matrix&lt; Scalar, NumMeasurements, 1 &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#acccb2ed991f861da7f5339f5beeaf411">MeasVec</a> = Eigen::Matrix&lt; Scalar, NumMeasurements, 1 &gt;</td></tr>
+<tr class="memdesc:acccb2ed991f861da7f5339f5beeaf411"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measurement vector type. <br /></td></tr>
 <tr class="separator:acccb2ed991f861da7f5339f5beeaf411"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac8623a408de020f37e75f7211508db3b"><td class="memItemLeft" align="right" valign="top"><a id="ac8623a408de020f37e75f7211508db3b"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>StateMat</b> = Eigen::Matrix&lt; Scalar, NumStates, NumStates &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a> = Eigen::Matrix&lt; Scalar, NumStates, NumStates &gt;</td></tr>
+<tr class="memdesc:ac8623a408de020f37e75f7211508db3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">State covariance matrix type. <br /></td></tr>
 <tr class="separator:ac8623a408de020f37e75f7211508db3b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6510ceba313dde456ef22210e5557f14"><td class="memItemLeft" align="right" valign="top"><a id="a6510ceba313dde456ef22210e5557f14"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>StateVec</b> = Eigen::Matrix&lt; Scalar, NumStates, 1 &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6510ceba313dde456ef22210e5557f14">StateVec</a> = Eigen::Matrix&lt; Scalar, NumStates, 1 &gt;</td></tr>
+<tr class="memdesc:a6510ceba313dde456ef22210e5557f14"><td class="mdescLeft">&#160;</td><td class="mdescRight">State vector type. <br /></td></tr>
 <tr class="separator:a6510ceba313dde456ef22210e5557f14"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ac4cf9208e15a9ac8fc285689cae2f46d"><td class="memItemLeft" align="right" valign="top"><a id="ac4cf9208e15a9ac8fc285689cae2f46d"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac4cf9208e15a9ac8fc285689cae2f46d">KalmanFilter</a> ()=default</td></tr>
-<tr class="memdesc:ac4cf9208e15a9ac8fc285689cae2f46d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor for <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html">KalmanFilter</a>. <br /></td></tr>
+<tr class="memdesc:ac4cf9208e15a9ac8fc285689cae2f46d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor for <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html" title="Linear Kalman filter with control inputs.">KalmanFilter</a>. <br /></td></tr>
 <tr class="separator:ac4cf9208e15a9ac8fc285689cae2f46d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9893d7d0c42be4cfed134577bbd8dc08"><td class="memItemLeft" align="right" valign="top"><a id="a9893d7d0c42be4cfed134577bbd8dc08"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a9893d7d0c42be4cfed134577bbd8dc08">KalmanFilter</a> (StateVec initial_state, StateMat initial_covariance, StateMat state_transition_matrix, InputModelMat input_model_matrix, MeasModelMat measurement_model_matrix, StateMat process_noise_covariance, MeasMat measurement_noise_covariance)</td></tr>
-<tr class="memdesc:a9893d7d0c42be4cfed134577bbd8dc08"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html">KalmanFilter</a> with the given parameters. <br /></td></tr>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a9893d7d0c42be4cfed134577bbd8dc08">KalmanFilter</a> (<a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6510ceba313dde456ef22210e5557f14">StateVec</a> initial_state, <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a> initial_covariance, <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a> state_transition_matrix, <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a1b8cdbac8e242803ede985278d92e4a1">InputModelMat</a> input_model_matrix, <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6209a45501114128641913c3424943f7">MeasModelMat</a> measurement_model_matrix, <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a> process_noise_covariance, <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a2e6d08db83c726a91d319c7e1012bb5a">MeasMat</a> measurement_noise_covariance)</td></tr>
+<tr class="memdesc:a9893d7d0c42be4cfed134577bbd8dc08"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html" title="Linear Kalman filter with control inputs.">KalmanFilter</a> with the given parameters. <br /></td></tr>
 <tr class="separator:a9893d7d0c42be4cfed134577bbd8dc08"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab51267cfb71e33a457ab08bff182fe23"><td class="memItemLeft" align="right" valign="top"><a id="ab51267cfb71e33a457ab08bff182fe23"></a>
-const StateMat &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ab51267cfb71e33a457ab08bff182fe23">get_covariance</a> () const</td></tr>
+const <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ab51267cfb71e33a457ab08bff182fe23">get_covariance</a> () const</td></tr>
 <tr class="memdesc:ab51267cfb71e33a457ab08bff182fe23"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current covariance. <br /></td></tr>
 <tr class="separator:ab51267cfb71e33a457ab08bff182fe23"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a25a9f5c2a24da5aad77dc728769a0087"><td class="memItemLeft" align="right" valign="top"><a id="a25a9f5c2a24da5aad77dc728769a0087"></a>
-const StateVec &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a25a9f5c2a24da5aad77dc728769a0087">get_state</a> () const</td></tr>
+const <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6510ceba313dde456ef22210e5557f14">StateVec</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a25a9f5c2a24da5aad77dc728769a0087">get_state</a> () const</td></tr>
 <tr class="memdesc:a25a9f5c2a24da5aad77dc728769a0087"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current state estimate. <br /></td></tr>
 <tr class="separator:a25a9f5c2a24da5aad77dc728769a0087"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a06169cf7118ac58ecb86caeb5944c279"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a06169cf7118ac58ecb86caeb5944c279">measure</a> (const MeasVec &amp;measurement)</td></tr>
+<tr class="memitem:a06169cf7118ac58ecb86caeb5944c279"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a06169cf7118ac58ecb86caeb5944c279">measure</a> (const <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#acccb2ed991f861da7f5339f5beeaf411">MeasVec</a> &amp;measurement)</td></tr>
 <tr class="memdesc:a06169cf7118ac58ecb86caeb5944c279"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a measurement update on the state and covariance using the measurement model and measurement.  <a href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a06169cf7118ac58ecb86caeb5944c279">More...</a><br /></td></tr>
 <tr class="separator:a06169cf7118ac58ecb86caeb5944c279"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6e5e89688e2473c48e20e892af20f157"><td class="memItemLeft" align="right" valign="top">Eigen::ComputationInfo&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6e5e89688e2473c48e20e892af20f157">reset</a> (StateVec initial_mean, StateMat initial_covariance)</td></tr>
+<tr class="memitem:a6e5e89688e2473c48e20e892af20f157"><td class="memItemLeft" align="right" valign="top">Eigen::ComputationInfo&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6e5e89688e2473c48e20e892af20f157">reset</a> (<a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6510ceba313dde456ef22210e5557f14">StateVec</a> initial_mean, <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a> initial_covariance)</td></tr>
 <tr class="memdesc:a6e5e89688e2473c48e20e892af20f157"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resets the filter to a new initial state and covariance.  <a href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6e5e89688e2473c48e20e892af20f157">More...</a><br /></td></tr>
 <tr class="separator:a6e5e89688e2473c48e20e892af20f157"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac4a6f637aa504789ce99664a43e09141"><td class="memItemLeft" align="right" valign="top"><a id="ac4a6f637aa504789ce99664a43e09141"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac4a6f637aa504789ce99664a43e09141">set_state</a> (const StateVec &amp;new_state)</td></tr>
+void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac4a6f637aa504789ce99664a43e09141">set_state</a> (const <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6510ceba313dde456ef22210e5557f14">StateVec</a> &amp;new_state)</td></tr>
 <tr class="memdesc:ac4a6f637aa504789ce99664a43e09141"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the current state estimate. <br /></td></tr>
 <tr class="separator:ac4a6f637aa504789ce99664a43e09141"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad63b75b44ce88f88b3e02eb17b02bc5a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ad63b75b44ce88f88b3e02eb17b02bc5a">time</a> (const InputVec &amp;control_input, const Scalar &amp;dt)</td></tr>
+<tr class="memitem:ad63b75b44ce88f88b3e02eb17b02bc5a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ad63b75b44ce88f88b3e02eb17b02bc5a">time</a> (const <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#abe2010d56cd4f1b01957996ef5d02efa">InputVec</a> &amp;control_input, const Scalar &amp;dt)</td></tr>
 <tr class="memdesc:ad63b75b44ce88f88b3e02eb17b02bc5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a time update on the state and covariance using the system model and control input.  <a href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ad63b75b44ce88f88b3e02eb17b02bc5a">More...</a><br /></td></tr>
 <tr class="separator:ad63b75b44ce88f88b3e02eb17b02bc5a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aee8ef36f51310c6e00e921a75a5637ff"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#aee8ef36f51310c6e00e921a75a5637ff">update</a> (StateMat state_transition_matrix, InputModelMat input_model_matrix, MeasModelMat measurement_model_matrix, StateMat process_noise_covariance, MeasMat measurement_noise_covariance)</td></tr>
+<tr class="memitem:aee8ef36f51310c6e00e921a75a5637ff"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#aee8ef36f51310c6e00e921a75a5637ff">update</a> (<a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a> state_transition_matrix, <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a1b8cdbac8e242803ede985278d92e4a1">InputModelMat</a> input_model_matrix, <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6209a45501114128641913c3424943f7">MeasModelMat</a> measurement_model_matrix, <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a> process_noise_covariance, <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a2e6d08db83c726a91d319c7e1012bb5a">MeasMat</a> measurement_noise_covariance)</td></tr>
 <tr class="memdesc:aee8ef36f51310c6e00e921a75a5637ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the filter parameters.  <a href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#aee8ef36f51310c6e00e921a75a5637ff">More...</a><br /></td></tr>
 <tr class="separator:aee8ef36f51310c6e00e921a75a5637ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -251,35 +265,49 @@ Private Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a0eaaaf9cc3399cbcc275c4acc6f525b1"><td class="memItemLeft" align="right" valign="top"><a id="a0eaaaf9cc3399cbcc275c4acc6f525b1"></a>
-StateMat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a0eaaaf9cc3399cbcc275c4acc6f525b1">A</a> = StateMat::Identity()</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a0eaaaf9cc3399cbcc275c4acc6f525b1">A</a> = StateMat::Identity()</td></tr>
 <tr class="memdesc:a0eaaaf9cc3399cbcc275c4acc6f525b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">State transition matrix. <br /></td></tr>
 <tr class="separator:a0eaaaf9cc3399cbcc275c4acc6f525b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad8fc648944e0dd12eaf8d2d1320ee41c"><td class="memItemLeft" align="right" valign="top"><a id="ad8fc648944e0dd12eaf8d2d1320ee41c"></a>
-InputModelMat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ad8fc648944e0dd12eaf8d2d1320ee41c">B</a> = InputModelMat::Zero()</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a1b8cdbac8e242803ede985278d92e4a1">InputModelMat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ad8fc648944e0dd12eaf8d2d1320ee41c">B</a> = InputModelMat::Zero()</td></tr>
 <tr class="memdesc:ad8fc648944e0dd12eaf8d2d1320ee41c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Input model matrix. <br /></td></tr>
 <tr class="separator:ad8fc648944e0dd12eaf8d2d1320ee41c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6b58111e28c0058c11b4e8080eff150a"><td class="memItemLeft" align="right" valign="top"><a id="a6b58111e28c0058c11b4e8080eff150a"></a>
-MeasModelMat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6b58111e28c0058c11b4e8080eff150a">C</a> = MeasModelMat::Zero()</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6209a45501114128641913c3424943f7">MeasModelMat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6b58111e28c0058c11b4e8080eff150a">C</a> = MeasModelMat::Zero()</td></tr>
 <tr class="memdesc:a6b58111e28c0058c11b4e8080eff150a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measurement model matrix. <br /></td></tr>
 <tr class="separator:a6b58111e28c0058c11b4e8080eff150a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac5cb95bece64e0df2abf38c8352753ae"><td class="memItemLeft" align="right" valign="top"><a id="ac5cb95bece64e0df2abf38c8352753ae"></a>
-StateMat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac5cb95bece64e0df2abf38c8352753ae">covariance</a> = StateMat::Identity()</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac5cb95bece64e0df2abf38c8352753ae">covariance</a> = StateMat::Identity()</td></tr>
 <tr class="memdesc:ac5cb95bece64e0df2abf38c8352753ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Current covariance of the system state. <br /></td></tr>
 <tr class="separator:ac5cb95bece64e0df2abf38c8352753ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4e1399ff9a1498532dad9f324e8e7879"><td class="memItemLeft" align="right" valign="top"><a id="a4e1399ff9a1498532dad9f324e8e7879"></a>
-StateMat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a4e1399ff9a1498532dad9f324e8e7879">Q</a> = StateMat::Identity()</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a4e1399ff9a1498532dad9f324e8e7879">Q</a> = StateMat::Identity()</td></tr>
 <tr class="memdesc:a4e1399ff9a1498532dad9f324e8e7879"><td class="mdescLeft">&#160;</td><td class="mdescRight">Process noise covariance matrix. <br /></td></tr>
 <tr class="separator:a4e1399ff9a1498532dad9f324e8e7879"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af8f4669bd2554d616377bc9da8155723"><td class="memItemLeft" align="right" valign="top"><a id="af8f4669bd2554d616377bc9da8155723"></a>
-MeasMat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#af8f4669bd2554d616377bc9da8155723">R</a> = MeasMat::Identity()</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a2e6d08db83c726a91d319c7e1012bb5a">MeasMat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#af8f4669bd2554d616377bc9da8155723">R</a> = MeasMat::Identity()</td></tr>
 <tr class="memdesc:af8f4669bd2554d616377bc9da8155723"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measurement noise covariance matrix. <br /></td></tr>
 <tr class="separator:af8f4669bd2554d616377bc9da8155723"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a241c45690549907cbd902968190c2cdc"><td class="memItemLeft" align="right" valign="top"><a id="a241c45690549907cbd902968190c2cdc"></a>
-StateVec&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a241c45690549907cbd902968190c2cdc">state</a> = StateVec::Zero()</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6510ceba313dde456ef22210e5557f14">StateVec</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a241c45690549907cbd902968190c2cdc">state</a> = StateVec::Zero()</td></tr>
 <tr class="memdesc:a241c45690549907cbd902968190c2cdc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Current estimate of the system state. <br /></td></tr>
 <tr class="separator:a241c45690549907cbd902968190c2cdc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Member Function Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><h3>template&lt;typename Scalar, int NumStates, int NumInputs, int NumMeasurements&gt;<br />
+class utility::math::filter::KalmanFilter&lt; Scalar, NumStates, NumInputs, NumMeasurements &gt;</h3>
+
+<p>Linear Kalman filter with control inputs. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Scalar</td><td>The scalar type to use for all calculations </td></tr>
+    <tr><td class="paramname">NumStates</td><td>Number of states </td></tr>
+    <tr><td class="paramname">NumInputs</td><td>Number of control inputs </td></tr>
+    <tr><td class="paramname">NumMeasurements</td><td>Number of measurements </td></tr>
+  </table>
+  </dd>
+</dl>
+</div><h2 class="groupheader">Member Function Documentation</h2>
 <a id="a06169cf7118ac58ecb86caeb5944c279"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a06169cf7118ac58ecb86caeb5944c279">&#9670;&nbsp;</a></span>measure()</h2>
 
@@ -294,7 +322,7 @@ template&lt;typename Scalar , int NumStates, int NumInputs, int NumMeasurements&
         <tr>
           <td class="memname">void <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html">utility::math::filter::KalmanFilter</a>&lt; Scalar, NumStates, NumInputs, NumMeasurements &gt;::measure </td>
           <td>(</td>
-          <td class="paramtype">const MeasVec &amp;&#160;</td>
+          <td class="paramtype">const <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#acccb2ed991f861da7f5339f5beeaf411">MeasVec</a> &amp;&#160;</td>
           <td class="paramname"><em>measurement</em></td><td>)</td>
           <td></td>
         </tr>
@@ -330,13 +358,13 @@ template&lt;typename Scalar , int NumStates, int NumInputs, int NumMeasurements&
         <tr>
           <td class="memname">Eigen::ComputationInfo <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html">utility::math::filter::KalmanFilter</a>&lt; Scalar, NumStates, NumInputs, NumMeasurements &gt;::reset </td>
           <td>(</td>
-          <td class="paramtype">StateVec&#160;</td>
+          <td class="paramtype"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6510ceba313dde456ef22210e5557f14">StateVec</a>&#160;</td>
           <td class="paramname"><em>initial_mean</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">StateMat&#160;</td>
+          <td class="paramtype"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a>&#160;</td>
           <td class="paramname"><em>initial_covariance</em>&#160;</td>
         </tr>
         <tr>
@@ -378,7 +406,7 @@ template&lt;typename Scalar , int NumStates, int NumInputs, int NumMeasurements&
         <tr>
           <td class="memname">void <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html">utility::math::filter::KalmanFilter</a>&lt; Scalar, NumStates, NumInputs, NumMeasurements &gt;::time </td>
           <td>(</td>
-          <td class="paramtype">const InputVec &amp;&#160;</td>
+          <td class="paramtype">const <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#abe2010d56cd4f1b01957996ef5d02efa">InputVec</a> &amp;&#160;</td>
           <td class="paramname"><em>control_input</em>, </td>
         </tr>
         <tr>
@@ -425,31 +453,31 @@ template&lt;typename Scalar , int NumStates, int NumInputs, int NumMeasurements&
         <tr>
           <td class="memname">void <a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html">utility::math::filter::KalmanFilter</a>&lt; Scalar, NumStates, NumInputs, NumMeasurements &gt;::update </td>
           <td>(</td>
-          <td class="paramtype">StateMat&#160;</td>
+          <td class="paramtype"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a>&#160;</td>
           <td class="paramname"><em>state_transition_matrix</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">InputModelMat&#160;</td>
+          <td class="paramtype"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a1b8cdbac8e242803ede985278d92e4a1">InputModelMat</a>&#160;</td>
           <td class="paramname"><em>input_model_matrix</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">MeasModelMat&#160;</td>
+          <td class="paramtype"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6209a45501114128641913c3424943f7">MeasModelMat</a>&#160;</td>
           <td class="paramname"><em>measurement_model_matrix</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">StateMat&#160;</td>
+          <td class="paramtype"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#ac8623a408de020f37e75f7211508db3b">StateMat</a>&#160;</td>
           <td class="paramname"><em>process_noise_covariance</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">MeasMat&#160;</td>
+          <td class="paramtype"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html#a2e6d08db83c726a91d319c7e1012bb5a">MeasMat</a>&#160;</td>
           <td class="paramname"><em>measurement_noise_covariance</em>&#160;</td>
         </tr>
         <tr>
@@ -542,7 +570,7 @@ template&lt;typename Scalar , int NumStates, int NumInputs, int NumMeasurements&
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>math</b></li><li class="navelem"><b>filter</b></li><li class="navelem"><a class="el" href="classutility_1_1math_1_1filter_1_1KalmanFilter.html">KalmanFilter</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

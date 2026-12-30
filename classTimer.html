@@ -174,23 +174,73 @@ $(document).ready(function(){initNavTree('classTimer.html',''); initResizable();
 <div class="title">Timer Class Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Simple stopwatch for timing sections of code, printing each lap to stdout.  
+ <a href="classTimer.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="Timer_8hpp_source.html">Timer.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a744d126a3a5a75529de0dcdfa56f73c0"><td class="memTemplParams" colspan="2"><a id="a744d126a3a5a75529de0dcdfa56f73c0"></a>
-template&lt;size_t N&gt; </td></tr>
-<tr class="memitem:a744d126a3a5a75529de0dcdfa56f73c0"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><b>measure</b> (const char(&amp;c)[N])</td></tr>
+<tr class="memitem:a5f16e8da27d2a5a5242dead46de05d97"><td class="memItemLeft" align="right" valign="top"><a id="a5f16e8da27d2a5a5242dead46de05d97"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTimer.html#a5f16e8da27d2a5a5242dead46de05d97">Timer</a> ()</td></tr>
+<tr class="memdesc:a5f16e8da27d2a5a5242dead46de05d97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a timer and starts the first lap. <br /></td></tr>
+<tr class="separator:a5f16e8da27d2a5a5242dead46de05d97"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a744d126a3a5a75529de0dcdfa56f73c0"><td class="memTemplParams" colspan="2">template&lt;size_t N&gt; </td></tr>
+<tr class="memitem:a744d126a3a5a75529de0dcdfa56f73c0"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classTimer.html#a744d126a3a5a75529de0dcdfa56f73c0">measure</a> (const char(&amp;c)[N])</td></tr>
+<tr class="memdesc:a744d126a3a5a75529de0dcdfa56f73c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints the time since the lap started, in microseconds, then starts a new lap.  <a href="classTimer.html#a744d126a3a5a75529de0dcdfa56f73c0">More...</a><br /></td></tr>
 <tr class="separator:a744d126a3a5a75529de0dcdfa56f73c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9020542d73357a4eef512eefaf57524b"><td class="memItemLeft" align="right" valign="top"><a id="a9020542d73357a4eef512eefaf57524b"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>reset</b> ()</td></tr>
+void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTimer.html#a9020542d73357a4eef512eefaf57524b">reset</a> ()</td></tr>
+<tr class="memdesc:a9020542d73357a4eef512eefaf57524b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts a new lap without printing. <br /></td></tr>
 <tr class="separator:a9020542d73357a4eef512eefaf57524b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:af0c1c35f318c22ba1797e959ec9b603e"><td class="memItemLeft" align="right" valign="top"><a id="af0c1c35f318c22ba1797e959ec9b603e"></a>
-std::chrono::steady_clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><b>t</b></td></tr>
+std::chrono::steady_clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTimer.html#af0c1c35f318c22ba1797e959ec9b603e">t</a></td></tr>
+<tr class="memdesc:af0c1c35f318c22ba1797e959ec9b603e"><td class="mdescLeft">&#160;</td><td class="mdescRight">When the current lap started. <br /></td></tr>
 <tr class="separator:af0c1c35f318c22ba1797e959ec9b603e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Simple stopwatch for timing sections of code, printing each lap to stdout. </p>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a744d126a3a5a75529de0dcdfa56f73c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a744d126a3a5a75529de0dcdfa56f73c0">&#9670;&nbsp;</a></span>measure()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;size_t N&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Timer::measure </td>
+          <td>(</td>
+          <td class="paramtype">const char(&amp;)&#160;</td>
+          <td class="paramname"><em>c</em>[N]</td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Prints the time since the lap started, in microseconds, then starts a new lap. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">c</td><td>Label printed before the time </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>shared/utility/support/<a class="el" href="Timer_8hpp_source.html">Timer.hpp</a></li>
 </ul>
@@ -200,7 +250,7 @@ std::chrono::steady_clock::time_point&#160;</td><td class="memItemRight" valign=
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="classTimer.html">Timer</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

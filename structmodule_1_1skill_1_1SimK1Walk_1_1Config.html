@@ -173,39 +173,47 @@ $(document).ready(function(){initNavTree('structmodule_1_1skill_1_1SimK1Walk_1_1
 <div class="title">module::skill::SimK1Walk::Config Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Stores configuration values.  
+ <a href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a06d9b18790626e2035c967e18b70b6ba"><td class="memItemLeft" align="right" valign="top"><a id="a06d9b18790626e2035c967e18b70b6ba"></a>
-std::array&lt; double, JOINT_COUNT &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>action_scale_joint</b> {}</td></tr>
+std::array&lt; double, <a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html#af840890313ee394b6b02db75a6812f63">JOINT_COUNT</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a06d9b18790626e2035c967e18b70b6ba">action_scale_joint</a> {}</td></tr>
+<tr class="memdesc:a06d9b18790626e2035c967e18b70b6ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scale applied to the policy's action for each joint, JointIndexK1 order. <br /></td></tr>
 <tr class="separator:a06d9b18790626e2035c967e18b70b6ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5303fa994334f76dfed693f643b136e6"><td class="memItemLeft" align="right" valign="top"><a id="a5303fa994334f76dfed693f643b136e6"></a>
-std::array&lt; double, JOINT_COUNT &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>default_pose</b> {}</td></tr>
+std::array&lt; double, <a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html#af840890313ee394b6b02db75a6812f63">JOINT_COUNT</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a5303fa994334f76dfed693f643b136e6">default_pose</a> {}</td></tr>
+<tr class="memdesc:a5303fa994334f76dfed693f643b136e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Joint positions the scaled actions are offset from, JointIndexK1 order [rad]. <br /></td></tr>
 <tr class="separator:a5303fa994334f76dfed693f643b136e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6db06be9e0851b6f31de4dcac45323d4"><td class="memItemLeft" align="right" valign="top"><a id="a6db06be9e0851b6f31de4dcac45323d4"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a6db06be9e0851b6f31de4dcac45323d4">device</a> = &quot;cpu&quot;</td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a6db06be9e0851b6f31de4dcac45323d4">device</a></td></tr>
 <tr class="memdesc:a6db06be9e0851b6f31de4dcac45323d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inference device: "cpu", or "gpu" for ONNX Runtime's TensorRT EP (fp16). gpu falls back to cpu when it cannot load (no CUDA device, driver mismatch, ...). <br /></td></tr>
 <tr class="separator:a6db06be9e0851b6f31de4dcac45323d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aac5e0ac4f810b82b5baf89df7597fccd"><td class="memItemLeft" align="right" valign="top"><a id="aac5e0ac4f810b82b5baf89df7597fccd"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#aac5e0ac4f810b82b5baf89df7597fccd">gait_frequency</a> = 1.5</td></tr>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#aac5e0ac4f810b82b5baf89df7597fccd">gait_frequency</a> = 0.0</td></tr>
 <tr class="memdesc:aac5e0ac4f810b82b5baf89df7597fccd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hz, gait phase advance rate (training randomizes U(1.25, 1.75)) <br /></td></tr>
 <tr class="separator:aac5e0ac4f810b82b5baf89df7597fccd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa298415a55fee136d4f873a875337edd"><td class="memItemLeft" align="right" valign="top"><a id="aa298415a55fee136d4f873a875337edd"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><b>head_kd</b> = 0.5</td></tr>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#aa298415a55fee136d4f873a875337edd">head_kd</a> = 0.0</td></tr>
+<tr class="memdesc:aa298415a55fee136d4f873a875337edd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Derivative gain for the two head joints. <br /></td></tr>
 <tr class="separator:aa298415a55fee136d4f873a875337edd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a934c40ae2bfab9d1c05cc7d4d3f5f8b3"><td class="memItemLeft" align="right" valign="top"><a id="a934c40ae2bfab9d1c05cc7d4d3f5f8b3"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a934c40ae2bfab9d1c05cc7d4d3f5f8b3">head_kp</a> = 10.0</td></tr>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a934c40ae2bfab9d1c05cc7d4d3f5f8b3">head_kp</a> = 0.0</td></tr>
 <tr class="memdesc:a934c40ae2bfab9d1c05cc7d4d3f5f8b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">PD gains for the two head joints (the policy does not own the head) <br /></td></tr>
 <tr class="separator:a934c40ae2bfab9d1c05cc7d4d3f5f8b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7f7e18f30bb03b86735a73ff58ed5e8b"><td class="memItemLeft" align="right" valign="top"><a id="a7f7e18f30bb03b86735a73ff58ed5e8b"></a>
-std::array&lt; double, JOINT_COUNT &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a7f7e18f30bb03b86735a73ff58ed5e8b">joint_lower</a> {}</td></tr>
+std::array&lt; double, <a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html#af840890313ee394b6b02db75a6812f63">JOINT_COUNT</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a7f7e18f30bb03b86735a73ff58ed5e8b">joint_lower</a> {}</td></tr>
 <tr class="memdesc:a7f7e18f30bb03b86735a73ff58ed5e8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hard joint ranges of the trained MuJoCo model, JointIndexK1 order. The commanded position is clamped to these: MuJoCo's joint constraint silently absorbs an out-of-range target, but on the robot it is a leg torquing into a mechanical stop. <br /></td></tr>
 <tr class="separator:a7f7e18f30bb03b86735a73ff58ed5e8b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aff228168f77b13a2320b2cac3b4ec7b2"><td class="memItemLeft" align="right" valign="top"><a id="aff228168f77b13a2320b2cac3b4ec7b2"></a>
-std::array&lt; double, JOINT_COUNT &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>joint_upper</b> {}</td></tr>
+std::array&lt; double, <a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html#af840890313ee394b6b02db75a6812f63">JOINT_COUNT</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#aff228168f77b13a2320b2cac3b4ec7b2">joint_upper</a> {}</td></tr>
+<tr class="memdesc:aff228168f77b13a2320b2cac3b4ec7b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Upper joint limits of the trained MuJoCo model, JointIndexK1 order [rad]. <br /></td></tr>
 <tr class="separator:aff228168f77b13a2320b2cac3b4ec7b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a09604eab359bc6b8ae4d1bbe94969e94"><td class="memItemLeft" align="right" valign="top"><a id="a09604eab359bc6b8ae4d1bbe94969e94"></a>
-std::array&lt; double, JOINT_COUNT &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>kd</b> {}</td></tr>
+std::array&lt; double, <a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html#af840890313ee394b6b02db75a6812f63">JOINT_COUNT</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a09604eab359bc6b8ae4d1bbe94969e94">kd</a> {}</td></tr>
+<tr class="memdesc:a09604eab359bc6b8ae4d1bbe94969e94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Derivative gains for each joint, JointIndexK1 order. <br /></td></tr>
 <tr class="separator:a09604eab359bc6b8ae4d1bbe94969e94"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a56010a11476c142858f911a2914a32a3"><td class="memItemLeft" align="right" valign="top"><a id="a56010a11476c142858f911a2914a32a3"></a>
 NUClear::clock::duration&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a56010a11476c142858f911a2914a32a3">kick_duration</a> {}</td></tr>
@@ -216,18 +224,21 @@ Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el"
 <tr class="memdesc:af1ede141d1306074aad0d69f32f3614c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Velocity command applied while performing an in-walk kick. <br /></td></tr>
 <tr class="separator:af1ede141d1306074aad0d69f32f3614c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a299e6684527bab91eecc31778c20bffb"><td class="memItemLeft" align="right" valign="top"><a id="a299e6684527bab91eecc31778c20bffb"></a>
-std::array&lt; double, JOINT_COUNT &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a299e6684527bab91eecc31778c20bffb">kp</a> {}</td></tr>
+std::array&lt; double, <a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html#af840890313ee394b6b02db75a6812f63">JOINT_COUNT</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a299e6684527bab91eecc31778c20bffb">kp</a> {}</td></tr>
 <tr class="memdesc:a299e6684527bab91eecc31778c20bffb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Training-time actuation, JointIndexK1 order (see SimK1Walk.yaml) <br /></td></tr>
 <tr class="separator:a299e6684527bab91eecc31778c20bffb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a077d28a5e9edd97ea7d04b19bae21765"><td class="memItemLeft" align="right" valign="top"><a id="a077d28a5e9edd97ea7d04b19bae21765"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>model_path</b></td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a077d28a5e9edd97ea7d04b19bae21765">model_path</a></td></tr>
+<tr class="memdesc:a077d28a5e9edd97ea7d04b19bae21765"><td class="mdescLeft">&#160;</td><td class="mdescRight">Path to the ONNX policy model. <br /></td></tr>
 <tr class="separator:a077d28a5e9edd97ea7d04b19bae21765"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a414de094eb32fede41d0cfe887d88b60"><td class="memItemLeft" align="right" valign="top"><a id="a414de094eb32fede41d0cfe887d88b60"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a414de094eb32fede41d0cfe887d88b60">stand_threshold</a> = 0.01</td></tr>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html#a414de094eb32fede41d0cfe887d88b60">stand_threshold</a> = 0.0</td></tr>
 <tr class="memdesc:a414de094eb32fede41d0cfe887d88b60"><td class="mdescLeft">&#160;</td><td class="mdescRight">command norm below which the phase observation pins to [pi, pi] <br /></td></tr>
 <tr class="separator:a414de094eb32fede41d0cfe887d88b60"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Stores configuration values. </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/skill/SimK1Walk/src/<a class="el" href="SimK1Walk_8hpp_source.html">SimK1Walk.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -236,7 +247,7 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="st
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>skill</b></li><li class="navelem"><a class="el" href="classmodule_1_1skill_1_1SimK1Walk.html">SimK1Walk</a></li><li class="navelem"><a class="el" href="structmodule_1_1skill_1_1SimK1Walk_1_1Config.html">Config</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

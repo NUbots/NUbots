@@ -206,76 +206,83 @@ $(document).ready(function(){initNavTree('TaskData_8hpp_source.html',''); initRe
 <div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">namespace </span>extension::behaviour::information {</div>
 <div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment">    /**</span></div>
-<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment">     * This class is used to store the task data for a provider.</span></div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment">     * @brief This class is used to store the task data for a provider.</span></div>
 <div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment">     *</span></div>
 <div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment">     * @tparam T the type of data that the provider using this store needs.</span></div>
 <div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment">     */</span></div>
 <div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
 <div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html">   42</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html">TaskDataStore</a> {</div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    <span class="keyword">private</span>:</div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keyword">using</span> TaskData    = std::pair&lt;NUClear::id_t, std::shared_ptr&lt;const T&gt;&gt;;</div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        <span class="keyword">using</span> GlobalStore = NUClear::util::TypeMap&lt;T, T, TaskData&gt;;</div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    <span class="keyword">public</span>:<span class="comment"></span></div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">        /**</span></div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="comment">         * Set the TaskData for this thread and return a lock that when will upgrade the data to the global store.</span></div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="comment">         *</span></div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="comment">         * @param allowed_id the ID of the provider that is allowed to access this data</span></div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="comment">         * @param raw_data   the data to be stored</span></div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    <span class="keyword">private</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment">        /// @brief The ID of the reaction that emitted the task, and the task&#39;s data</span></div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#ae85178633b66c9f97fbc5d15402cfe1e">   45</a></span>&#160;<span class="comment"></span>        <span class="keyword">using</span> <a class="code" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#ae85178633b66c9f97fbc5d15402cfe1e">TaskData</a> = std::pair&lt;NUClear::id_t, std::shared_ptr&lt;const T&gt;&gt;;<span class="comment"></span></div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="comment">        /// @brief Global store holding the latest TaskData for type T</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a4f496f2ff3db002dca502f0e3ea779fd">   47</a></span>&#160;<span class="comment"></span>        <span class="keyword">using</span> <a class="code" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a4f496f2ff3db002dca502f0e3ea779fd">GlobalStore</a> = NUClear::util::TypeMap&lt;T, T, TaskData&gt;;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    <span class="keyword">public</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="comment">         * @brief Set the TaskData for this thread and return a lock that when will upgrade the data to the global</span></div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="comment">         * store.</span></div>
 <div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="comment">         *</span></div>
-<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="comment">         * @return a lock object that will upgrade the data to the global store when it goes out of scope</span></div>
-<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="comment">         */</span></div>
-<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a867e90a0f9235f6470182e1fb734dd1f">   56</a></span>&#160;        <span class="keyword">static</span> <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> <a class="code" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a867e90a0f9235f6470182e1fb734dd1f">set</a>(<span class="keyword">const</span> NUClear::id_t&amp; allowed_id, <span class="keyword">const</span> std::shared_ptr&lt;const void&gt;&amp; raw_data) {</div>
-<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;            <span class="keyword">auto</span> data  = std::make_shared&lt;TaskData&gt;(allowed_id, std::static_pointer_cast&lt;const T&gt;(raw_data));</div>
-<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;            <span class="keyword">auto</span> lock  = <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>([data] {</div>
-<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;                GlobalStore::set(data);</div>
-<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;                local_data = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            });</div>
-<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;            local_data = data;</div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
-<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <span class="keywordflow">return</span> lock;</div>
-<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        }</div>
-<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;<span class="comment"></span> </div>
-<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;<span class="comment">        /**</span></div>
-<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;<span class="comment">         * Retrieves the TaskData for this provider.</span></div>
-<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;<span class="comment">         *</span></div>
-<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;<span class="comment">         * This function attempts to retrieve data from either the thread-local store or the global store,</span></div>
-<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;<span class="comment">         * depending on the current thread context. If the data is not found or the provider ID does not match,</span></div>
-<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;<span class="comment">         * it returns nullptr.</span></div>
-<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;<span class="comment">         *</span></div>
-<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;<span class="comment">         * @param provider_id The ID of the provider whose data is to be retrieved.</span></div>
-<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;<span class="comment">         *</span></div>
-<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;<span class="comment">         * @return A shared pointer to a constant object of type T if found, otherwise nullptr.</span></div>
-<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;<span class="comment">         */</span></div>
-<div class="line"><a name="l00078"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a40ce1eab0bd22d862f44bf9da2d9998d">   78</a></span>&#160;        <span class="keyword">static</span> std::shared_ptr&lt;const T&gt; <a class="code" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a40ce1eab0bd22d862f44bf9da2d9998d">get</a>(<span class="keyword">const</span> NUClear::id_t&amp; provider_id) {</div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            <span class="keyword">auto</span> d = local_data == <span class="keyword">nullptr</span> ? GlobalStore::get() : local_data;</div>
-<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;            <span class="keywordflow">if</span> (d == <span class="keyword">nullptr</span> || d-&gt;first != provider_id) {</div>
-<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
-<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            }</div>
-<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            <span class="keywordflow">return</span> d-&gt;second;</div>
-<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        }</div>
-<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160; </div>
-<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    <span class="keyword">private</span>:</div>
-<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        <span class="keyword">static</span> thread_local std::shared_ptr&lt;TaskData&gt; local_data;</div>
-<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    };</div>
-<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
-<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
-<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;    thread_local std::shared_ptr&lt;typename TaskDataStore&lt;T&gt;::TaskData&gt; TaskDataStore&lt;T&gt;::local_data = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
-<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;}  <span class="comment">// namespace extension::behaviour::information</span></div>
-<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
-<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// EXTENSION_BEHAVIOUR_TASKDATA_HPP</span></div>
-<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html">extension::behaviour::Lock</a></div><div class="ttdef"><b>Definition:</b> Lock.hpp:36</div></div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="comment">         * @param allowed_id the ID of the provider that is allowed to access this data</span></div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="comment">         * @param raw_data   the data to be stored</span></div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="comment">         * @return a lock object that will upgrade the data to the global store when it goes out of scope</span></div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a867e90a0f9235f6470182e1fb734dd1f">   59</a></span>&#160;        <span class="keyword">static</span> <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> <a class="code" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a867e90a0f9235f6470182e1fb734dd1f">set</a>(<span class="keyword">const</span> NUClear::id_t&amp; allowed_id, <span class="keyword">const</span> std::shared_ptr&lt;const void&gt;&amp; raw_data) {</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;            <span class="keyword">auto</span> data  = std::make_shared&lt;TaskData&gt;(allowed_id, std::static_pointer_cast&lt;const T&gt;(raw_data));</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            <span class="keyword">auto</span> lock  = <a class="code" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>([data] {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;                GlobalStore::set(data);</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;                <a class="code" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a91945cb757a3c6193332845147149b9a">local_data</a> = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            });</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            <a class="code" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a91945cb757a3c6193332845147149b9a">local_data</a> = data;</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;            <span class="keywordflow">return</span> lock;</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        }</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;<span class="comment">        /**</span></div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;<span class="comment">         * @brief Retrieves the TaskData for this provider.</span></div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;<span class="comment">         * This function attempts to retrieve data from either the thread-local store or the global store,</span></div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;<span class="comment">         * depending on the current thread context. If the data is not found or the provider ID does not match,</span></div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;<span class="comment">         * it returns nullptr.</span></div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;<span class="comment">         * @param provider_id The ID of the provider whose data is to be retrieved.</span></div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;<span class="comment">         *</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;<span class="comment">         * @return A shared pointer to a constant object of type T if found, otherwise nullptr.</span></div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;<span class="comment">         */</span></div>
+<div class="line"><a name="l00081"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a40ce1eab0bd22d862f44bf9da2d9998d">   81</a></span>&#160;        <span class="keyword">static</span> std::shared_ptr&lt;const T&gt; <a class="code" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a40ce1eab0bd22d862f44bf9da2d9998d">get</a>(<span class="keyword">const</span> NUClear::id_t&amp; provider_id) {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            <span class="keyword">auto</span> d = <a class="code" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a91945cb757a3c6193332845147149b9a">local_data</a> == <span class="keyword">nullptr</span> ? GlobalStore::get() : <a class="code" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a91945cb757a3c6193332845147149b9a">local_data</a>;</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            <span class="keywordflow">if</span> (d == <span class="keyword">nullptr</span> || d-&gt;first != provider_id) {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">nullptr</span>;</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            }</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <span class="keywordflow">return</span> d-&gt;second;</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160; </div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    <span class="keyword">private</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;<span class="comment">        /// @brief The task data for the reaction running on this thread</span></div>
+<div class="line"><a name="l00091"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a91945cb757a3c6193332845147149b9a">   91</a></span>&#160;<span class="comment"></span>        <span class="keyword">static</span> thread_local std::shared_ptr&lt;TaskData&gt; <a class="code" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a91945cb757a3c6193332845147149b9a">local_data</a>;</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;    };</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160; </div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;    thread_local std::shared_ptr&lt;typename TaskDataStore&lt;T&gt;::TaskData&gt; <a class="code" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html">TaskDataStore&lt;T&gt;::local_data</a> = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160; </div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;}  <span class="comment">// namespace extension::behaviour::information</span></div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// EXTENSION_BEHAVIOUR_TASKDATA_HPP</span></div>
+<div class="ttc" id="aclassextension_1_1behaviour_1_1Lock_html"><div class="ttname"><a href="classextension_1_1behaviour_1_1Lock.html">extension::behaviour::Lock</a></div><div class="ttdoc">Runs a function when destroyed, unless it has been released or moved from.</div><div class="ttdef"><b>Definition:</b> Lock.hpp:37</div></div>
 <div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1TaskDataStore_html"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html">extension::behaviour::information::TaskDataStore</a></div><div class="ttdoc">This class is used to store the task data for a provider.</div><div class="ttdef"><b>Definition:</b> TaskData.hpp:42</div></div>
-<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1TaskDataStore_html_a40ce1eab0bd22d862f44bf9da2d9998d"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a40ce1eab0bd22d862f44bf9da2d9998d">extension::behaviour::information::TaskDataStore::get</a></div><div class="ttdeci">static std::shared_ptr&lt; const T &gt; get(const NUClear::id_t &amp;provider_id)</div><div class="ttdoc">Retrieves the TaskData for this provider.</div><div class="ttdef"><b>Definition:</b> TaskData.hpp:78</div></div>
-<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1TaskDataStore_html_a867e90a0f9235f6470182e1fb734dd1f"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a867e90a0f9235f6470182e1fb734dd1f">extension::behaviour::information::TaskDataStore::set</a></div><div class="ttdeci">static Lock set(const NUClear::id_t &amp;allowed_id, const std::shared_ptr&lt; const void &gt; &amp;raw_data)</div><div class="ttdoc">Set the TaskData for this thread and return a lock that when will upgrade the data to the global stor...</div><div class="ttdef"><b>Definition:</b> TaskData.hpp:56</div></div>
+<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1TaskDataStore_html_a40ce1eab0bd22d862f44bf9da2d9998d"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a40ce1eab0bd22d862f44bf9da2d9998d">extension::behaviour::information::TaskDataStore::get</a></div><div class="ttdeci">static std::shared_ptr&lt; const T &gt; get(const NUClear::id_t &amp;provider_id)</div><div class="ttdoc">Retrieves the TaskData for this provider.</div><div class="ttdef"><b>Definition:</b> TaskData.hpp:81</div></div>
+<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1TaskDataStore_html_a4f496f2ff3db002dca502f0e3ea779fd"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a4f496f2ff3db002dca502f0e3ea779fd">extension::behaviour::information::TaskDataStore::GlobalStore</a></div><div class="ttdeci">NUClear::util::TypeMap&lt; T, T, TaskData &gt; GlobalStore</div><div class="ttdoc">Global store holding the latest TaskData for type T.</div><div class="ttdef"><b>Definition:</b> TaskData.hpp:47</div></div>
+<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1TaskDataStore_html_a867e90a0f9235f6470182e1fb734dd1f"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a867e90a0f9235f6470182e1fb734dd1f">extension::behaviour::information::TaskDataStore::set</a></div><div class="ttdeci">static Lock set(const NUClear::id_t &amp;allowed_id, const std::shared_ptr&lt; const void &gt; &amp;raw_data)</div><div class="ttdoc">Set the TaskData for this thread and return a lock that when will upgrade the data to the global stor...</div><div class="ttdef"><b>Definition:</b> TaskData.hpp:59</div></div>
+<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1TaskDataStore_html_a91945cb757a3c6193332845147149b9a"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a91945cb757a3c6193332845147149b9a">extension::behaviour::information::TaskDataStore::local_data</a></div><div class="ttdeci">static thread_local std::shared_ptr&lt; TaskData &gt; local_data</div><div class="ttdoc">The task data for the reaction running on this thread.</div><div class="ttdef"><b>Definition:</b> TaskData.hpp:91</div></div>
+<div class="ttc" id="astructextension_1_1behaviour_1_1information_1_1TaskDataStore_html_ae85178633b66c9f97fbc5d15402cfe1e"><div class="ttname"><a href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#ae85178633b66c9f97fbc5d15402cfe1e">extension::behaviour::information::TaskDataStore::TaskData</a></div><div class="ttdeci">std::pair&lt; NUClear::id_t, std::shared_ptr&lt; const T &gt; &gt; TaskData</div><div class="ttdoc">The ID of the reaction that emitted the task, and the task's data.</div><div class="ttdef"><b>Definition:</b> TaskData.hpp:45</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_c23e0f9c1b229783d92a813e01cca46a.html">extension</a></li><li class="navelem"><a class="el" href="dir_02ea3b1424225eb595062685ecf4df4b.html">behaviour</a></li><li class="navelem"><b>TaskData.hpp</b></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

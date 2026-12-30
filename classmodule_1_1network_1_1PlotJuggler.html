@@ -203,19 +203,19 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
-<tr class="memitem:adf40faf65cf79d4347d6fa22a3a3bcf0"><td class="memItemLeft" align="right" valign="top"><a id="adf40faf65cf79d4347d6fa22a3a3bcf0"></a>
-static long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1network_1_1PlotJuggler.html#adf40faf65cf79d4347d6fa22a3a3bcf0">toMillisecondsSinceEpoch</a> (NUClear::clock::time_point timepoint)</td></tr>
-<tr class="memdesc:adf40faf65cf79d4347d6fa22a3a3bcf0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the given timepoint to a count of milliseconds since Epoch. <br /></td></tr>
-<tr class="separator:adf40faf65cf79d4347d6fa22a3a3bcf0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5682c6eab6f194053b1dcd6b0226cca7"><td class="memItemLeft" align="right" valign="top"><a id="a5682c6eab6f194053b1dcd6b0226cca7"></a>
+static long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1network_1_1PlotJuggler.html#a5682c6eab6f194053b1dcd6b0226cca7">to_milliseconds_since_epoch</a> (NUClear::clock::time_point timepoint)</td></tr>
+<tr class="memdesc:a5682c6eab6f194053b1dcd6b0226cca7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the given timepoint to a count of milliseconds since Epoch. <br /></td></tr>
+<tr class="separator:a5682c6eab6f194053b1dcd6b0226cca7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:aee634273d78e2b180741f61902372b75"><td class="memItemLeft" align="right" valign="top"><a id="aee634273d78e2b180741f61902372b75"></a>
-ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1network_1_1PlotJuggler.html#aee634273d78e2b180741f61902372b75">debug_waves_reaction</a> {}</td></tr>
+ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1network_1_1PlotJuggler.html#aee634273d78e2b180741f61902372b75">debug_waves_reaction</a></td></tr>
 <tr class="memdesc:aee634273d78e2b180741f61902372b75"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle to the reaction that generates debug waves for testing <a class="el" href="classmodule_1_1network_1_1PlotJuggler.html">PlotJuggler</a> connection. <br /></td></tr>
 <tr class="separator:aee634273d78e2b180741f61902372b75"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2dfa3639edfff2c7bc82ce6d8dc56ed2"><td class="memItemLeft" align="right" valign="top"><a id="a2dfa3639edfff2c7bc82ce6d8dc56ed2"></a>
-ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1network_1_1PlotJuggler.html#a2dfa3639edfff2c7bc82ce6d8dc56ed2">forwarder_reaction</a> {}</td></tr>
+ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1network_1_1PlotJuggler.html#a2dfa3639edfff2c7bc82ce6d8dc56ed2">forwarder_reaction</a></td></tr>
 <tr class="memdesc:a2dfa3639edfff2c7bc82ce6d8dc56ed2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle to the reaction that forwards DataPoints to <a class="el" href="classmodule_1_1network_1_1PlotJuggler.html">PlotJuggler</a>. <br /></td></tr>
 <tr class="separator:a2dfa3639edfff2c7bc82ce6d8dc56ed2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a143e3584885afae017d29eac9d61b6a7"><td class="memItemLeft" align="right" valign="top"><a id="a143e3584885afae017d29eac9d61b6a7"></a>
@@ -227,11 +227,11 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hre
 <tr class="memdesc:a604982566fe846599a92f50186e2813a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The IP address of the <a class="el" href="classmodule_1_1network_1_1PlotJuggler.html">PlotJuggler</a> UDP server. <br /></td></tr>
 <tr class="separator:a604982566fe846599a92f50186e2813a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aef6d9e484bbbfdc2239b4fc916bce535"><td class="memItemLeft" align="right" valign="top"><a id="aef6d9e484bbbfdc2239b4fc916bce535"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1network_1_1PlotJuggler.html#aef6d9e484bbbfdc2239b4fc916bce535">send_port</a></td></tr>
+int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1network_1_1PlotJuggler.html#aef6d9e484bbbfdc2239b4fc916bce535">send_port</a> = 0</td></tr>
 <tr class="memdesc:aef6d9e484bbbfdc2239b4fc916bce535"><td class="mdescLeft">&#160;</td><td class="mdescRight">The port of the <a class="el" href="classmodule_1_1network_1_1PlotJuggler.html">PlotJuggler</a> UDP server. <br /></td></tr>
 <tr class="separator:aef6d9e484bbbfdc2239b4fc916bce535"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9871de42dcc52c22a67c2757a61e4b2b"><td class="memItemLeft" align="right" valign="top"><a id="a9871de42dcc52c22a67c2757a61e4b2b"></a>
-long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1network_1_1PlotJuggler.html#a9871de42dcc52c22a67c2757a61e4b2b">start_time_ms</a></td></tr>
+long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1network_1_1PlotJuggler.html#a9871de42dcc52c22a67c2757a61e4b2b">start_time_ms</a> = 0</td></tr>
 <tr class="memdesc:a9871de42dcc52c22a67c2757a61e4b2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The reactor start time in milliseconds since Epoch. Used to normalise timestamps in forwarded DataPoint messages. <br /></td></tr>
 <tr class="separator:a9871de42dcc52c22a67c2757a61e4b2b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
@@ -245,7 +245,7 @@ long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="clas
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>network</b></li><li class="navelem"><a class="el" href="classmodule_1_1network_1_1PlotJuggler.html">PlotJuggler</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

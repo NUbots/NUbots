@@ -191,18 +191,20 @@ Collaboration diagram for module::localisation::measurement::MeasurementFieldLan
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:ac6c5165c5dc8c5bae699dc987db9bcf1"><td class="memItemLeft" align="right" valign="top"><a id="ac6c5165c5dc8c5bae699dc987db9bcf1"></a>
-std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1CandidateDetection.html#ac6c5165c5dc8c5bae699dc987db9bcf1">detection</a></td></tr>
+std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1CandidateDetection.html#ac6c5165c5dc8c5bae699dc987db9bcf1">detection</a> = 0</td></tr>
 <tr class="memdesc:ac6c5165c5dc8c5bae699dc987db9bcf1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Index into the vision sample's detection list (for display) <br /></td></tr>
 <tr class="separator:ac6c5165c5dc8c5bae699dc987db9bcf1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acf887fcbf9864f5b44aaf77a56dacd38"><td class="memItemLeft" align="right" valign="top"><a id="acf887fcbf9864f5b44aaf77a56dacd38"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1CandidateDetection.html#acf887fcbf9864f5b44aaf77a56dacd38">inlier_weight</a></td></tr>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1CandidateDetection.html#acf887fcbf9864f5b44aaf77a56dacd38">inlier_weight</a> = 0.0</td></tr>
 <tr class="memdesc:acf887fcbf9864f5b44aaf77a56dacd38"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mixture inlier weight implied by this detection's confidence. <br /></td></tr>
 <tr class="separator:acf887fcbf9864f5b44aaf77a56dacd38"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4d67f29b868ae9585e84fec50703458b"><td class="memItemLeft" align="right" valign="top"><a id="a4d67f29b868ae9585e84fec50703458b"></a>
-Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><b>ray</b></td></tr>
+Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1CandidateDetection.html#a4d67f29b868ae9585e84fec50703458b">ray</a> = Eigen::Vector3d::Zero()</td></tr>
+<tr class="memdesc:a4d67f29b868ae9585e84fec50703458b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unit ray to the detection in the camera frame {c}. <br /></td></tr>
 <tr class="separator:a4d67f29b868ae9585e84fec50703458b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a61294213d22a25b035f3e45cf83522f7"><td class="memItemLeft" align="right" valign="top"><a id="a61294213d22a25b035f3e45cf83522f7"></a>
-LandmarkType&#160;</td><td class="memItemRight" valign="bottom"><b>type</b></td></tr>
+LandmarkType&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1CandidateDetection.html#a61294213d22a25b035f3e45cf83522f7">type</a> {}</td></tr>
+<tr class="memdesc:a61294213d22a25b035f3e45cf83522f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Kind of landmark that was detected. <br /></td></tr>
 <tr class="separator:a61294213d22a25b035f3e45cf83522f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -216,7 +218,7 @@ LandmarkType&#160;</td><td class="memItemRight" valign="bottom"><b>type</b></td>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><b>measurement</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html">MeasurementFieldLandmarks</a></li><li class="navelem"><a class="el" href="structmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1CandidateDetection.html">CandidateDetection</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

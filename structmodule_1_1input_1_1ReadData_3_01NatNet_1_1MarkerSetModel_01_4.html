@@ -173,13 +173,67 @@ $(document).ready(function(){initNavTree('structmodule_1_1input_1_1ReadData_3_01
 <div class="title">module::input::ReadData&lt; NatNet::MarkerSetModel &gt; Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Reads marker set models from a <a class="el" href="classmodule_1_1input_1_1NatNet.html" title="Receives OptiTrack NatNet motion capture data from Motive and emits it as MotionCapture messages....">NatNet</a> packet.  
+ <a href="structmodule_1_1input_1_1ReadData_3_01NatNet_1_1MarkerSetModel_01_4.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="Parse_8hpp_source.html">Parse.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:af203d409bae21fb9dfb3d62916d291b9"><td class="memItemLeft" align="right" valign="top"><a id="af203d409bae21fb9dfb3d62916d291b9"></a>
-static <a class="el" href="structmodule_1_1input_1_1NatNet_1_1MarkerSetModel.html">NatNet::MarkerSetModel</a>&#160;</td><td class="memItemRight" valign="bottom"><b>read</b> (const char *&amp;ptr, const uint32_t version)</td></tr>
+<tr class="memitem:af203d409bae21fb9dfb3d62916d291b9"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structmodule_1_1input_1_1NatNet_1_1MarkerSetModel.html">NatNet::MarkerSetModel</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1ReadData_3_01NatNet_1_1MarkerSetModel_01_4.html#af203d409bae21fb9dfb3d62916d291b9">read</a> (const char *&amp;ptr, const uint32_t version)</td></tr>
+<tr class="memdesc:af203d409bae21fb9dfb3d62916d291b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the next marker set model and moves ptr past it.  <a href="structmodule_1_1input_1_1ReadData_3_01NatNet_1_1MarkerSetModel_01_4.html#af203d409bae21fb9dfb3d62916d291b9">More...</a><br /></td></tr>
 <tr class="separator:af203d409bae21fb9dfb3d62916d291b9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Reads marker set models from a <a class="el" href="classmodule_1_1input_1_1NatNet.html" title="Receives OptiTrack NatNet motion capture data from Motive and emits it as MotionCapture messages....">NatNet</a> packet. </p>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="af203d409bae21fb9dfb3d62916d291b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af203d409bae21fb9dfb3d62916d291b9">&#9670;&nbsp;</a></span>read()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="structmodule_1_1input_1_1NatNet_1_1MarkerSetModel.html">NatNet::MarkerSetModel</a> <a class="el" href="structmodule_1_1input_1_1ReadData.html">module::input::ReadData</a>&lt; <a class="el" href="structmodule_1_1input_1_1NatNet_1_1MarkerSetModel.html">NatNet::MarkerSetModel</a> &gt;::read </td>
+          <td>(</td>
+          <td class="paramtype">const char *&amp;&#160;</td>
+          <td class="paramname"><em>ptr</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint32_t&#160;</td>
+          <td class="paramname"><em>version</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reads the next marker set model and moves ptr past it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">ptr</td><td>Pointer into the packet, moved past the data that was read </td></tr>
+    <tr><td class="paramname">version</td><td><a class="el" href="classmodule_1_1input_1_1NatNet.html" title="Receives OptiTrack NatNet motion capture data from Motive and emits it as MotionCapture messages....">NatNet</a> version of the server, which decides the packet layout </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The marker set model </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/input/NatNet/src/<a class="el" href="Parse_8hpp_source.html">Parse.hpp</a></li>
 </ul>
@@ -189,7 +243,7 @@ static <a class="el" href="structmodule_1_1input_1_1NatNet_1_1MarkerSetModel.htm
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><a class="el" href="structmodule_1_1input_1_1ReadData_3_01NatNet_1_1MarkerSetModel_01_4.html">ReadData&lt; NatNet::MarkerSetModel &gt;</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

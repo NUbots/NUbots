@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['searchstate_2644',['SearchState',['../classmodule_1_1strategy_1_1FindObject.html#af5ed40fad4a3d6181f6a66e847b22ab7',1,'module::strategy::FindObject']]],
-  ['state_2645',['State',['../structmodule_1_1extension_1_1Director_1_1Solution_1_1Option.html#a3c4425616ac70f59ef80c3ffe6fd0eec',1,'module::extension::Director::Solution::Option']]]
+  ['providerclassification_3409',['ProviderClassification',['../namespaceextension_1_1behaviour_1_1commands.html#ad14bad978610eb153678827da76ca7a4',1,'extension::behaviour::commands']]]
 ];

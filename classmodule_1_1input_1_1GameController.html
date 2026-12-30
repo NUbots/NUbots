@@ -198,7 +198,7 @@ Collaboration diagram for module::input::GameController:</div>
 <map name="amodule_1_1input_1_1GameController_coll__map" id="amodule_1_1input_1_1GameController_coll__map">
 <area shape="rect" title="Monitors the match Game Controller." alt="" coords="61,109,284,136"/>
 <area shape="rect" title=" " alt="" coords="5,13,140,39"/>
-<area shape="rect" href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerPacket.html" title=" " alt="" coords="165,5,383,47"/>
+<area shape="rect" href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerPacket.html" title="Packet the GameController broadcasts with the state of the game." alt="" coords="165,5,383,47"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -227,10 +227,6 @@ void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="clas
 void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a0d18714780a73407222b6992175d0455">reset_state</a> ()</td></tr>
 <tr class="memdesc:a0d18714780a73407222b6992175d0455"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resets the game state to initial values. <br /></td></tr>
 <tr class="separator:a0d18714780a73407222b6992175d0455"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aefe7e63d86877891299cb36db1e667d6"><td class="memItemLeft" align="right" valign="top"><a id="aefe7e63d86877891299cb36db1e667d6"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#aefe7e63d86877891299cb36db1e667d6">send_reply_message</a> ()</td></tr>
-<tr class="memdesc:aefe7e63d86877891299cb36db1e667d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends a reply packet to the <a class="el" href="classmodule_1_1input_1_1GameController.html" title="Monitors the match Game Controller.">GameController</a>. <br /></td></tr>
-<tr class="separator:aefe7e63d86877891299cb36db1e667d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
@@ -246,71 +242,35 @@ static message::input::GameState::TeamColour::Value&#160;</td><td class="memItem
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a14d21bf060502e88c9b86cc3b058fda8"><td class="memItemLeft" align="right" valign="top"><a id="a14d21bf060502e88c9b86cc3b058fda8"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a14d21bf060502e88c9b86cc3b058fda8">game_controller_address</a> {}</td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a14d21bf060502e88c9b86cc3b058fda8">game_controller_address</a></td></tr>
 <tr class="memdesc:a14d21bf060502e88c9b86cc3b058fda8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The address to use to send reply packets back to game controller (unicast) <br /></td></tr>
 <tr class="separator:a14d21bf060502e88c9b86cc3b058fda8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2c96e07aff3ede805ce9c57b78a7cab6"><td class="memItemLeft" align="right" valign="top"><a id="a2c96e07aff3ede805ce9c57b78a7cab6"></a>
 gamecontroller::GamePhase&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a2c96e07aff3ede805ce9c57b78a7cab6">game_phase</a> {}</td></tr>
 <tr class="memdesc:a2c96e07aff3ede805ce9c57b78a7cab6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Current game phase from the <a class="el" href="classmodule_1_1input_1_1GameController.html" title="Monitors the match Game Controller.">GameController</a> packet. <br /></td></tr>
 <tr class="separator:a2c96e07aff3ede805ce9c57b78a7cab6"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac2d88af0a89a66509b9a0413441c3c4a"><td class="memItemLeft" align="right" valign="top"><a id="ac2d88af0a89a66509b9a0413441c3c4a"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#ac2d88af0a89a66509b9a0413441c3c4a">have_ball</a> {false}</td></tr>
-<tr class="memdesc:ac2d88af0a89a66509b9a0413441c3c4a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether latest_rBWw has been populated by a Ball message yet. <br /></td></tr>
-<tr class="separator:ac2d88af0a89a66509b9a0413441c3c4a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3bfbc6fd9fc3e241faa7defcdd2db814"><td class="memItemLeft" align="right" valign="top"><a id="a3bfbc6fd9fc3e241faa7defcdd2db814"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a3bfbc6fd9fc3e241faa7defcdd2db814">have_field</a> {false}</td></tr>
-<tr class="memdesc:a3bfbc6fd9fc3e241faa7defcdd2db814"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether latest_Hfw has been populated by a Field message yet. <br /></td></tr>
-<tr class="separator:a3bfbc6fd9fc3e241faa7defcdd2db814"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9a07c936793dc2dbaeab04e4227fafb6"><td class="memItemLeft" align="right" valign="top"><a id="a9a07c936793dc2dbaeab04e4227fafb6"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a9a07c936793dc2dbaeab04e4227fafb6">have_sensors</a> {false}</td></tr>
-<tr class="memdesc:a9a07c936793dc2dbaeab04e4227fafb6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether latest_Htw has been populated by a <a class="el" href="classmodule_1_1input_1_1Sensors.html">Sensors</a> message yet. <br /></td></tr>
-<tr class="separator:a9a07c936793dc2dbaeab04e4227fafb6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a238ff12d77c3f42e3d8f6cbd98749701"><td class="memItemLeft" align="right" valign="top"><a id="a238ff12d77c3f42e3d8f6cbd98749701"></a>
-std::set&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a238ff12d77c3f42e3d8f6cbd98749701">ignored_ip_addresses</a> {}</td></tr>
+std::set&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a238ff12d77c3f42e3d8f6cbd98749701">ignored_ip_addresses</a></td></tr>
 <tr class="memdesc:a238ff12d77c3f42e3d8f6cbd98749701"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set of IP addresses that have been ignored due to not matching the udp_filter_address. <br /></td></tr>
 <tr class="separator:a238ff12d77c3f42e3d8f6cbd98749701"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aaabbab6b4d78ec2616cf13dcfcee595d"><td class="memItemLeft" align="right" valign="top"><a id="aaabbab6b4d78ec2616cf13dcfcee595d"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#aaabbab6b4d78ec2616cf13dcfcee595d">is_fallen</a> {false}</td></tr>
-<tr class="memdesc:aaabbab6b4d78ec2616cf13dcfcee595d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the robot is currently fallen or falling, for the reply packet's fallen field. <br /></td></tr>
-<tr class="separator:aaabbab6b4d78ec2616cf13dcfcee595d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2efd2f8e0845a8020f40b4e0e2198d1d"><td class="memItemLeft" align="right" valign="top"><a id="a2efd2f8e0845a8020f40b4e0e2198d1d"></a>
-NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a2efd2f8e0845a8020f40b4e0e2198d1d">latest_ball_time</a> {}</td></tr>
-<tr class="memdesc:a2efd2f8e0845a8020f40b4e0e2198d1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time the cached ball estimate was measured. <br /></td></tr>
-<tr class="separator:a2efd2f8e0845a8020f40b4e0e2198d1d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa7e3be969d70186174b0051c08a6a695"><td class="memItemLeft" align="right" valign="top"><a id="aa7e3be969d70186174b0051c08a6a695"></a>
-Eigen::Isometry3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#aa7e3be969d70186174b0051c08a6a695">latest_Hfw</a> {Eigen::Isometry3d::Identity()}</td></tr>
-<tr class="memdesc:aa7e3be969d70186174b0051c08a6a695"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latest world-to-field transform, cached for the reply packet's pose field. <br /></td></tr>
-<tr class="separator:aa7e3be969d70186174b0051c08a6a695"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aef9a9fbb3a46f54f178b3c495c5a7c37"><td class="memItemLeft" align="right" valign="top"><a id="aef9a9fbb3a46f54f178b3c495c5a7c37"></a>
-Eigen::Isometry3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#aef9a9fbb3a46f54f178b3c495c5a7c37">latest_Htw</a> {Eigen::Isometry3d::Identity()}</td></tr>
-<tr class="memdesc:aef9a9fbb3a46f54f178b3c495c5a7c37"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latest torso-to-world transform, cached for the reply packet's pose field. <br /></td></tr>
-<tr class="separator:aef9a9fbb3a46f54f178b3c495c5a7c37"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aadff40effd19a9a0dfca5c4e9f9b73b0"><td class="memItemLeft" align="right" valign="top"><a id="aadff40effd19a9a0dfca5c4e9f9b73b0"></a>
-Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#aadff40effd19a9a0dfca5c4e9f9b73b0">latest_rBWw</a> {Eigen::Vector3d::Zero()}</td></tr>
-<tr class="memdesc:aadff40effd19a9a0dfca5c4e9f9b73b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latest ball position in world space, cached for the reply packet's ball fields. <br /></td></tr>
-<tr class="separator:aadff40effd19a9a0dfca5c4e9f9b73b0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a51971ab114f2472f71e8febacc716978"><td class="memItemLeft" align="right" valign="top"><a id="a51971ab114f2472f71e8febacc716978"></a>
 ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a51971ab114f2472f71e8febacc716978">listen_handle</a></td></tr>
 <tr class="memdesc:a51971ab114f2472f71e8febacc716978"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle for our registered UDP receive callback. <br /></td></tr>
 <tr class="separator:a51971ab114f2472f71e8febacc716978"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab78f793343a94ccb3bf4461a3be8dc49"><td class="memItemLeft" align="right" valign="top"><a id="ab78f793343a94ccb3bf4461a3be8dc49"></a>
-<a class="el" href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerPacket.html">gamecontroller::GameControllerPacket</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#ab78f793343a94ccb3bf4461a3be8dc49">packet</a> {}</td></tr>
+<a class="el" href="structmodule_1_1input_1_1gamecontroller_1_1GameControllerPacket.html">gamecontroller::GameControllerPacket</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#ab78f793343a94ccb3bf4461a3be8dc49">packet</a></td></tr>
 <tr class="memdesc:ab78f793343a94ccb3bf4461a3be8dc49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latest packet received from the <a class="el" href="classmodule_1_1input_1_1GameController.html" title="Monitors the match Game Controller.">GameController</a>. <br /></td></tr>
 <tr class="separator:ab78f793343a94ccb3bf4461a3be8dc49"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7483a8699fcfadc5f6afa6b96edb4daa"><td class="memItemLeft" align="right" valign="top"><a id="a7483a8699fcfadc5f6afa6b96edb4daa"></a>
-uint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a7483a8699fcfadc5f6afa6b96edb4daa">PLAYER_ID</a> {0}</td></tr>
+uint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a7483a8699fcfadc5f6afa6b96edb4daa">PLAYER_ID</a> = 0</td></tr>
 <tr class="memdesc:a7483a8699fcfadc5f6afa6b96edb4daa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Player ID of this robot. <br /></td></tr>
 <tr class="separator:a7483a8699fcfadc5f6afa6b96edb4daa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a94b56ab486d51495d2d4cd3aea83a2b2"><td class="memItemLeft" align="right" valign="top"><a id="a94b56ab486d51495d2d4cd3aea83a2b2"></a>
-uint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a94b56ab486d51495d2d4cd3aea83a2b2">receive_port</a> {0}</td></tr>
+uint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a94b56ab486d51495d2d4cd3aea83a2b2">receive_port</a> = 0</td></tr>
 <tr class="memdesc:a94b56ab486d51495d2d4cd3aea83a2b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Port to receive <a class="el" href="classmodule_1_1input_1_1GameController.html" title="Monitors the match Game Controller.">GameController</a> packets on. <br /></td></tr>
 <tr class="separator:a94b56ab486d51495d2d4cd3aea83a2b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a569471921c4fb843a1490ede4e0a047b"><td class="memItemLeft" align="right" valign="top"><a id="a569471921c4fb843a1490ede4e0a047b"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a569471921c4fb843a1490ede4e0a047b">self_penalised</a> {true}</td></tr>
-<tr class="memdesc:a569471921c4fb843a1490ede4e0a047b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Indicates if the current player is penalised. <br /></td></tr>
-<tr class="separator:a569471921c4fb843a1490ede4e0a047b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7789049cd317c2ef430b09af624bbe01"><td class="memItemLeft" align="right" valign="top"><a id="a7789049cd317c2ef430b09af624bbe01"></a>
-uint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a7789049cd317c2ef430b09af624bbe01">send_port</a> {0}</td></tr>
+uint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a7789049cd317c2ef430b09af624bbe01">send_port</a> = 0</td></tr>
 <tr class="memdesc:a7789049cd317c2ef430b09af624bbe01"><td class="mdescLeft">&#160;</td><td class="mdescRight">Port to send reply packets to the <a class="el" href="classmodule_1_1input_1_1GameController.html" title="Monitors the match Game Controller.">GameController</a> on. <br /></td></tr>
 <tr class="separator:a7789049cd317c2ef430b09af624bbe01"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5f1647754624c102a732355764f4b77c"><td class="memItemLeft" align="right" valign="top"><a id="a5f1647754624c102a732355764f4b77c"></a>
@@ -318,28 +278,20 @@ gamecontroller::SetPlay&#160;</td><td class="memItemRight" valign="bottom"><a cl
 <tr class="memdesc:a5f1647754624c102a732355764f4b77c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Current set play from the <a class="el" href="classmodule_1_1input_1_1GameController.html" title="Monitors the match Game Controller.">GameController</a> packet. <br /></td></tr>
 <tr class="separator:a5f1647754624c102a732355764f4b77c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aeca9d62a419dd69308c8cd038482d09f"><td class="memItemLeft" align="right" valign="top"><a id="aeca9d62a419dd69308c8cd038482d09f"></a>
-uint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#aeca9d62a419dd69308c8cd038482d09f">TEAM_ID</a> {0}</td></tr>
+uint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#aeca9d62a419dd69308c8cd038482d09f">TEAM_ID</a> = 0</td></tr>
 <tr class="memdesc:aeca9d62a419dd69308c8cd038482d09f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Team ID of the robot's team. <br /></td></tr>
 <tr class="separator:aeca9d62a419dd69308c8cd038482d09f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9dc27cdd03c1ecb6947480c5e7bf5e8d"><td class="memItemLeft" align="right" valign="top"><a id="a9dc27cdd03c1ecb6947480c5e7bf5e8d"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a9dc27cdd03c1ecb6947480c5e7bf5e8d">udp_filter_address</a> {}</td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a9dc27cdd03c1ecb6947480c5e7bf5e8d">udp_filter_address</a></td></tr>
 <tr class="memdesc:a9dc27cdd03c1ecb6947480c5e7bf5e8d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional IP address to filter incoming packets by source, ignoring all others if set. <br /></td></tr>
 <tr class="separator:a9dc27cdd03c1ecb6947480c5e7bf5e8d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
 <tr class="memitem:a2b955ad4f0d898538cc3a3ad595794b2"><td class="memItemLeft" align="right" valign="top"><a id="a2b955ad4f0d898538cc3a3ad595794b2"></a>
-static constexpr const uint&#160;</td><td class="memItemRight" valign="bottom"><b>ACTIVE_PLAYERS_PER_TEAM</b> = 4</td></tr>
+static constexpr const uint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1GameController.html#a2b955ad4f0d898538cc3a3ad595794b2">ACTIVE_PLAYERS_PER_TEAM</a> = 4</td></tr>
+<tr class="memdesc:a2b955ad4f0d898538cc3a3ad595794b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of players per team marked as active, rather than substitutes, in the initial packet. <br /></td></tr>
 <tr class="separator:a2b955ad4f0d898538cc3a3ad595794b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad439de21414c135e668c94cb03fd272a"><td class="memItemLeft" align="right" valign="top"><a id="ad439de21414c135e668c94cb03fd272a"></a>
-static constexpr const uint&#160;</td><td class="memItemRight" valign="bottom"><b>NUM_TEAMS</b> = 2</td></tr>
-<tr class="separator:ad439de21414c135e668c94cb03fd272a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a92e61a0a9f53b48ba50028c3ca04dd2a"><td class="memItemLeft" align="right" valign="top"><a id="a92e61a0a9f53b48ba50028c3ca04dd2a"></a>
-static constexpr const uint&#160;</td><td class="memItemRight" valign="bottom"><b>PLAYERS_PER_TEAM</b> = 6</td></tr>
-<tr class="separator:a92e61a0a9f53b48ba50028c3ca04dd2a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a709e97d9f316e480721cdad1d81fbdf7"><td class="memItemLeft" align="right" valign="top"><a id="a709e97d9f316e480721cdad1d81fbdf7"></a>
-static constexpr const uint&#160;</td><td class="memItemRight" valign="bottom"><b>SUPPORTED_VERSION</b> = 20</td></tr>
-<tr class="separator:a709e97d9f316e480721cdad1d81fbdf7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Monitors the match Game Controller. </p>
@@ -358,7 +310,7 @@ Trent Houliston </dd></dl>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><a class="el" href="classmodule_1_1input_1_1GameController.html">GameController</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

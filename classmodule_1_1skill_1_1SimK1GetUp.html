@@ -199,28 +199,32 @@ Collaboration diagram for module::skill::SimK1GetUp:</div>
 <area shape="rect" title="Runs the mujoco_playground K1Getup fall&#45;recovery policy (72&#45;obs / 22&#45;action ONNX) at 50 Hz and stream..." alt="" coords="87,185,285,212"/>
 <area shape="rect" href="classextension_1_1behaviour_1_1BehaviourReactor.html" title="A reactor subtype that can be used when making a behaviour reactor." alt="" coords="5,81,164,123"/>
 <area shape="rect" title=" " alt="" coords="17,5,152,32"/>
-<area shape="rect" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html" title=" " alt="" coords="189,81,386,123"/>
+<area shape="rect" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html" title="Stores configuration values." alt="" coords="189,81,386,123"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html">Config</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stores configuration values.  <a href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a9c7e770c8e03d55f5469707bdf3026d3"><td class="memItemLeft" align="right" valign="top"><a id="a9c7e770c8e03d55f5469707bdf3026d3"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>SimK1GetUp</b> (std::unique_ptr&lt; NUClear::Environment &gt; environment)</td></tr>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#a9c7e770c8e03d55f5469707bdf3026d3">SimK1GetUp</a> (std::unique_ptr&lt; NUClear::Environment &gt; environment)</td></tr>
+<tr class="memdesc:a9c7e770c8e03d55f5469707bdf3026d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html" title="Runs the mujoco_playground K1Getup fall-recovery policy (72-obs / 22-action ONNX) at 50 Hz and stream...">SimK1GetUp</a> reactor. <br /></td></tr>
 <tr class="separator:a9c7e770c8e03d55f5469707bdf3026d3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a26cd42c1e9b2d74450be95ed8d8a0076"><td class="memItemLeft" align="right" valign="top"><a id="a26cd42c1e9b2d74450be95ed8d8a0076"></a>
-static constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>JOINT_COUNT</b> = 22</td></tr>
+static constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#a26cd42c1e9b2d74450be95ed8d8a0076">JOINT_COUNT</a> = 22</td></tr>
+<tr class="memdesc:a26cd42c1e9b2d74450be95ed8d8a0076"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of joints, in the SDK JointIndexK1 serial order. <br /></td></tr>
 <tr class="separator:a26cd42c1e9b2d74450be95ed8d8a0076"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aef2d1a24e54cc305fb9530c57d1ca39f"><td class="memItemLeft" align="right" valign="top"><a id="aef2d1a24e54cc305fb9530c57d1ca39f"></a>
-static constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>OBS_DIM</b> = 72</td></tr>
+static constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#aef2d1a24e54cc305fb9530c57d1ca39f">OBS_DIM</a> = 72</td></tr>
+<tr class="memdesc:aef2d1a24e54cc305fb9530c57d1ca39f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Size of the policy observation: gyro, gravity, q, dq, last_action. <br /></td></tr>
 <tr class="separator:aef2d1a24e54cc305fb9530c57d1ca39f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
@@ -229,21 +233,24 @@ Private Attributes</h2></td></tr>
 struct <a class="el" href="structmodule_1_1skill_1_1SimK1GetUp_1_1Config.html">module::skill::SimK1GetUp::Config</a>&#160;</td><td class="memItemRight" valign="bottom"><b>cfg</b></td></tr>
 <tr class="separator:a7b039a979e80d6061aa148637b712760"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac20fe34c7d6a28523b8a05c4fe519142"><td class="memItemLeft" align="right" valign="top"><a id="ac20fe34c7d6a28523b8a05c4fe519142"></a>
-std::array&lt; float, JOINT_COUNT &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>last_action</b> {}</td></tr>
+std::array&lt; float, <a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#a26cd42c1e9b2d74450be95ed8d8a0076">JOINT_COUNT</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#ac20fe34c7d6a28523b8a05c4fe519142">last_action</a> {}</td></tr>
+<tr class="memdesc:ac20fe34c7d6a28523b8a05c4fe519142"><td class="mdescLeft">&#160;</td><td class="mdescRight">Previous raw network output, part of the observation. <br /></td></tr>
 <tr class="separator:ac20fe34c7d6a28523b8a05c4fe519142"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af000a0b4804ce7d48428c2eacdac5ef4"><td class="memItemLeft" align="right" valign="top"><a id="af000a0b4804ce7d48428c2eacdac5ef4"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>model_loaded</b> = false</td></tr>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#af000a0b4804ce7d48428c2eacdac5ef4">model_loaded</a> = false</td></tr>
+<tr class="memdesc:af000a0b4804ce7d48428c2eacdac5ef4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the policy model loaded, so the policy can run. <br /></td></tr>
 <tr class="separator:af000a0b4804ce7d48428c2eacdac5ef4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0541652c40a885f5faf3a409326c08b3"><td class="memItemLeft" align="right" valign="top"><a id="a0541652c40a885f5faf3a409326c08b3"></a>
-std::unique_ptr&lt; <a class="el" href="classutility_1_1onnx_1_1ONNXRuntime.html">utility::onnx::ONNXRuntime</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#a0541652c40a885f5faf3a409326c08b3">policy</a> {}</td></tr>
+std::unique_ptr&lt; <a class="el" href="classutility_1_1onnx_1_1ONNXRuntime.html">utility::onnx::ONNXRuntime</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#a0541652c40a885f5faf3a409326c08b3">policy</a></td></tr>
 <tr class="memdesc:a0541652c40a885f5faf3a409326c08b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">ONNX Runtime inference backend. <br /></td></tr>
 <tr class="separator:a0541652c40a885f5faf3a409326c08b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad6bfe4f8e0cb8f3a43e0e0d6b6731e1b"><td class="memItemLeft" align="right" valign="top"><a id="ad6bfe4f8e0cb8f3a43e0e0d6b6731e1b"></a>
-NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#ad6bfe4f8e0cb8f3a43e0e0d6b6731e1b">upright_since</a> {}</td></tr>
+NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#ad6bfe4f8e0cb8f3a43e0e0d6b6731e1b">upright_since</a></td></tr>
 <tr class="memdesc:ad6bfe4f8e0cb8f3a43e0e0d6b6731e1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time we first observed the robot upright (reset when it tips again) <br /></td></tr>
 <tr class="separator:ad6bfe4f8e0cb8f3a43e0e0d6b6731e1b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a51ff68de92d179f9265e44ad3661edcf"><td class="memItemLeft" align="right" valign="top"><a id="a51ff68de92d179f9265e44ad3661edcf"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>was_upright</b> = false</td></tr>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html#a51ff68de92d179f9265e44ad3661edcf">was_upright</a> = false</td></tr>
+<tr class="memdesc:a51ff68de92d179f9265e44ad3661edcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the robot was upright on the last control step, to notice when it first stands up. <br /></td></tr>
 <tr class="separator:a51ff68de92d179f9265e44ad3661edcf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="inherited"></a>
@@ -254,10 +261,12 @@ template&lt;typename State , typename State::Value value&gt; </td></tr>
 <tr class="memitem:a6812db9db23210910859eeb041fbe7e3 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><b>Causing</b> = ::<a class="el" href="structextension_1_1behaviour_1_1Causing.html">extension::behaviour::Causing</a>&lt; State, value &gt;</td></tr>
 <tr class="separator:a6812db9db23210910859eeb041fbe7e3 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9bc51e51dece83c4e31d892953f7bcd6 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memItemLeft" align="right" valign="top"><a id="a9bc51e51dece83c4e31d892953f7bcd6"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>Continue</b> = ::<a class="el" href="structextension_1_1behaviour_1_1Continue.html">extension::behaviour::Continue</a></td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classextension_1_1behaviour_1_1BehaviourReactor.html#a9bc51e51dece83c4e31d892953f7bcd6">Continue</a> = ::<a class="el" href="structextension_1_1behaviour_1_1Continue.html">extension::behaviour::Continue</a></td></tr>
+<tr class="memdesc:a9bc51e51dece83c4e31d892953f7bcd6 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Emit as a task to keep running the tasks this Provider emitted last time. <br /></td></tr>
 <tr class="separator:a9bc51e51dece83c4e31d892953f7bcd6 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae2760227e5692c47ae2bf2fb48d37d2a inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memItemLeft" align="right" valign="top"><a id="ae2760227e5692c47ae2bf2fb48d37d2a"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>Done</b> = ::<a class="el" href="structextension_1_1behaviour_1_1Done.html">extension::behaviour::Done</a></td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classextension_1_1behaviour_1_1BehaviourReactor.html#ae2760227e5692c47ae2bf2fb48d37d2a">Done</a> = ::<a class="el" href="structextension_1_1behaviour_1_1Done.html">extension::behaviour::Done</a></td></tr>
+<tr class="memdesc:ae2760227e5692c47ae2bf2fb48d37d2a inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Emit as a task to say that this Provider is done. <br /></td></tr>
 <tr class="separator:ae2760227e5692c47ae2bf2fb48d37d2a inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a11ff7db6ef7c27ad993fbef780bc98c4 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memTemplParams" colspan="2"><a id="a11ff7db6ef7c27ad993fbef780bc98c4"></a>
 template&lt;typename T &gt; </td></tr>
@@ -268,10 +277,12 @@ template&lt;typename T &gt; </td></tr>
 <tr class="memitem:ae322aad29122aeb742de6ff6b4950a67 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><b>Provide</b> = ::<a class="el" href="structextension_1_1behaviour_1_1Provide.html">extension::behaviour::Provide</a>&lt; T &gt;</td></tr>
 <tr class="separator:ae322aad29122aeb742de6ff6b4950a67 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad8e995167424161b9f5459f5ed0359c8 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memItemLeft" align="right" valign="top"><a id="ad8e995167424161b9f5459f5ed0359c8"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>RunReason</b> = ::extension::behaviour::RunReason</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classextension_1_1behaviour_1_1BehaviourReactor.html#ad8e995167424161b9f5459f5ed0359c8">RunReason</a> = ::extension::behaviour::RunReason</td></tr>
+<tr class="memdesc:ad8e995167424161b9f5459f5ed0359c8 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Why a Provider is being run. <br /></td></tr>
 <tr class="separator:ad8e995167424161b9f5459f5ed0359c8 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae5e714c1d9b1aaee94c408a82b123ae5 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memItemLeft" align="right" valign="top"><a id="ae5e714c1d9b1aaee94c408a82b123ae5"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>RunState</b> = ::extension::behaviour::RunState</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classextension_1_1behaviour_1_1BehaviourReactor.html#ae5e714c1d9b1aaee94c408a82b123ae5">RunState</a> = ::extension::behaviour::RunState</td></tr>
+<tr class="memdesc:ae5e714c1d9b1aaee94c408a82b123ae5 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a provider group is running a task, and if not, why not. <br /></td></tr>
 <tr class="separator:ae5e714c1d9b1aaee94c408a82b123ae5 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac2ed6b879ec18a39306e88ef73d2549e inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memTemplParams" colspan="2"><a id="ac2ed6b879ec18a39306e88ef73d2549e"></a>
 template&lt;typename T &gt; </td></tr>
@@ -290,7 +301,8 @@ template&lt;typename T &gt; </td></tr>
 <tr class="memitem:a8bbea33283ec03979c745484242719b7 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><b>Uses</b> = ::<a class="el" href="structextension_1_1behaviour_1_1Uses.html">extension::behaviour::Uses</a>&lt; T &gt;</td></tr>
 <tr class="separator:a8bbea33283ec03979c745484242719b7 inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3a562529a74d93dfed5d72bea2fbdaca inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memItemLeft" align="right" valign="top"><a id="a3a562529a74d93dfed5d72bea2fbdaca"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>Wait</b> = ::<a class="el" href="structextension_1_1behaviour_1_1Wait.html">extension::behaviour::Wait</a></td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classextension_1_1behaviour_1_1BehaviourReactor.html#a3a562529a74d93dfed5d72bea2fbdaca">Wait</a> = ::<a class="el" href="structextension_1_1behaviour_1_1Wait.html">extension::behaviour::Wait</a></td></tr>
+<tr class="memdesc:a3a562529a74d93dfed5d72bea2fbdaca inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Emit as a task to say that this Provider is waiting for something before it does anything. <br /></td></tr>
 <tr class="separator:a3a562529a74d93dfed5d72bea2fbdaca inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5c9bec81a70b4ff798c6507379bfa7ee inherit pro_types_classextension_1_1behaviour_1_1BehaviourReactor"><td class="memTemplParams" colspan="2"><a id="a5c9bec81a70b4ff798c6507379bfa7ee"></a>
 template&lt;typename State , template&lt; typename &gt; class expr, typename State::Value value&gt; </td></tr>
@@ -309,7 +321,7 @@ template&lt;typename State , template&lt; typename &gt; class expr, typename Sta
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>skill</b></li><li class="navelem"><a class="el" href="classmodule_1_1skill_1_1SimK1GetUp.html">SimK1GetUp</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

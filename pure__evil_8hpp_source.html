@@ -207,55 +207,70 @@ $(document).ready(function(){initNavTree('pure__evil_8hpp_source.html',''); init
 <div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="preprocessor">#include &lt;vector&gt;</span></div>
 <div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
 <div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">namespace </span>utility::support::evil {</div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
-<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="structutility_1_1support_1_1evil_1_1StackFrame.html">   39</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html">StackFrame</a> {</div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html">StackFrame</a>() = <span class="keywordflow">default</span>;</div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html">StackFrame</a>(uintptr_t pc, std::string file, <span class="keywordtype">int</span> lineno, std::string <span class="keyword">function</span>)</div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            : pc(pc), file(std::move(file)), lineno(lineno), <span class="keyword">function</span>(std::move(<span class="keyword">function</span>)) {}</div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        uintptr_t pc{};</div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        std::string file;</div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <span class="keywordtype">int</span> lineno{};</div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        std::string <span class="keyword">function</span>;</div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    };</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment">    /// @brief One frame of a stack trace</span></div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="structutility_1_1support_1_1evil_1_1StackFrame.html">   40</a></span>&#160;<span class="comment"></span>    <span class="keyword">struct </span><a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html">StackFrame</a> {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html">StackFrame</a>() = <span class="keywordflow">default</span>;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment">        /// @brief Creates a stack frame</span></div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="comment">        /// @param pc Program counter of the frame</span></div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="comment">        /// @param file Source file of the frame</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment">        /// @param lineno Line number in the source file</span></div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">        /// @param function Name of the function</span></div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="structutility_1_1support_1_1evil_1_1StackFrame.html#ace51a64906dee45827223c84f33a107c">   49</a></span>&#160;<span class="comment"></span>        <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#ace51a64906dee45827223c84f33a107c">StackFrame</a>(uintptr_t <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a5b9aea3a53cddb37e6f4e6c87bd44425">pc</a>, std::string <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a0a98ceab464b964acfe3af0dea33ea3d">file</a>, <span class="keywordtype">int</span> <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a59c25f6f5c7019e4d03e4a4e0efe0734">lineno</a>, std::string <span class="keyword">function</span>)</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;            : <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a5b9aea3a53cddb37e6f4e6c87bd44425">pc</a>(<a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a5b9aea3a53cddb37e6f4e6c87bd44425">pc</a>), <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a0a98ceab464b964acfe3af0dea33ea3d">file</a>(std::move(<a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a0a98ceab464b964acfe3af0dea33ea3d">file</a>)), <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a59c25f6f5c7019e4d03e4a4e0efe0734">lineno</a>(<a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a59c25f6f5c7019e4d03e4a4e0efe0734">lineno</a>), <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#abaee4f2eec6fe63a2baead6c0ed4a35d">function</a>(std::move(<a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#abaee4f2eec6fe63a2baead6c0ed4a35d">function</a>)) {}</div>
 <div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="comment"></span> </div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="comment">    /**</span></div>
-<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="comment">     * Get the stack trace of the last exception that happened in the current thread.</span></div>
-<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="comment">     *</span></div>
-<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="comment">     * You must ensure that you are running this function in the thread that the exception was thrown in.</span></div>
-<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="comment">     *</span></div>
-<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="comment">     * Make sure you are compiling in debug mode to get the stack trace.</span></div>
-<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="comment">     * In release mode this function will return an empty vector.</span></div>
-<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;<span class="comment">     *</span></div>
-<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;<span class="comment">     * @return the stack trace of the current thread or an empty vector if not available</span></div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="comment">     */</span></div>
-<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    std::vector&lt;StackFrame&gt; last_exception_stack_trace();</div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="comment"></span> </div>
-<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;<span class="comment">    /**</span></div>
-<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;<span class="comment">     * Get the name of the last exception that happened in the current thread.</span></div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="comment">        /// @brief Program counter of the frame</span></div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a5b9aea3a53cddb37e6f4e6c87bd44425">   53</a></span>&#160;<span class="comment"></span>        uintptr_t <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a5b9aea3a53cddb37e6f4e6c87bd44425">pc</a> = 0;<span class="comment"></span></div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="comment">        /// @brief Source file of the frame</span></div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a0a98ceab464b964acfe3af0dea33ea3d">   55</a></span>&#160;<span class="comment"></span>        std::string <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a0a98ceab464b964acfe3af0dea33ea3d">file</a>;<span class="comment"></span></div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="comment">        /// @brief Line number in the source file</span></div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a59c25f6f5c7019e4d03e4a4e0efe0734">   57</a></span>&#160;<span class="comment"></span>        <span class="keywordtype">int</span> <a class="code" href="structutility_1_1support_1_1evil_1_1StackFrame.html#a59c25f6f5c7019e4d03e4a4e0efe0734">lineno</a> = 0;<span class="comment"></span></div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="comment">        /// @brief Name of the function</span></div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="structutility_1_1support_1_1evil_1_1StackFrame.html#abaee4f2eec6fe63a2baead6c0ed4a35d">   59</a></span>&#160;<span class="comment"></span>        std::string <span class="keyword">function</span>;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    };</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;<span class="comment">    /**</span></div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="comment">     * @brief Get the stack trace of the last exception that happened in the current thread.</span></div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;<span class="comment">     * You must ensure that you are running this function in the thread that the exception was thrown in.</span></div>
 <div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;<span class="comment">     *</span></div>
-<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;<span class="comment">     * You must ensure that you are running this function in the thread that the exception was thrown in.</span></div>
-<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;<span class="comment">     *</span></div>
-<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;<span class="comment">     * Make sure you are compiling in debug mode to get the exception name.</span></div>
-<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;<span class="comment">     * In release mode this function will return &quot;Unknown exception&quot;.</span></div>
-<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;<span class="comment">     *</span></div>
-<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;<span class="comment">     * @return the name of the last exception or &quot;Unknown exception&quot; if not available</span></div>
-<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;<span class="comment">     */</span></div>
-<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;    std::string last_exception_name();</div>
-<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160; </div>
-<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;}  <span class="comment">// namespace utility::support::evil</span></div>
-<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
-<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// UTILITY_SUPPORT_EVIL_PUREEVIL_HPP</span></div>
-<div class="ttc" id="astructutility_1_1support_1_1evil_1_1StackFrame_html"><div class="ttname"><a href="structutility_1_1support_1_1evil_1_1StackFrame.html">utility::support::evil::StackFrame</a></div><div class="ttdef"><b>Definition:</b> pure_evil.hpp:39</div></div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;<span class="comment">     * Make sure you are compiling in debug mode to get the stack trace.</span></div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;<span class="comment">     * In release mode this function will return an empty vector.</span></div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;<span class="comment">     * @return the stack trace of the current thread or an empty vector if not available</span></div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;<span class="comment">     */</span></div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    std::vector&lt;StackFrame&gt; last_exception_stack_trace();</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;<span class="comment">    /**</span></div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;<span class="comment">     * @brief Get the name of the last exception that happened in the current thread.</span></div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;<span class="comment">     * You must ensure that you are running this function in the thread that the exception was thrown in.</span></div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;<span class="comment">     * Make sure you are compiling in debug mode to get the exception name.</span></div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;<span class="comment">     * In release mode this function will return &quot;Unknown exception&quot;.</span></div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;<span class="comment">     * @return the name of the last exception or &quot;Unknown exception&quot; if not available</span></div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;<span class="comment">     */</span></div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;    std::string last_exception_name();</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160; </div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;}  <span class="comment">// namespace utility::support::evil</span></div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// UTILITY_SUPPORT_EVIL_PUREEVIL_HPP</span></div>
+<div class="ttc" id="astructutility_1_1support_1_1evil_1_1StackFrame_html"><div class="ttname"><a href="structutility_1_1support_1_1evil_1_1StackFrame.html">utility::support::evil::StackFrame</a></div><div class="ttdoc">One frame of a stack trace.</div><div class="ttdef"><b>Definition:</b> pure_evil.hpp:40</div></div>
+<div class="ttc" id="astructutility_1_1support_1_1evil_1_1StackFrame_html_a0a98ceab464b964acfe3af0dea33ea3d"><div class="ttname"><a href="structutility_1_1support_1_1evil_1_1StackFrame.html#a0a98ceab464b964acfe3af0dea33ea3d">utility::support::evil::StackFrame::file</a></div><div class="ttdeci">std::string file</div><div class="ttdoc">Source file of the frame.</div><div class="ttdef"><b>Definition:</b> pure_evil.hpp:55</div></div>
+<div class="ttc" id="astructutility_1_1support_1_1evil_1_1StackFrame_html_a59c25f6f5c7019e4d03e4a4e0efe0734"><div class="ttname"><a href="structutility_1_1support_1_1evil_1_1StackFrame.html#a59c25f6f5c7019e4d03e4a4e0efe0734">utility::support::evil::StackFrame::lineno</a></div><div class="ttdeci">int lineno</div><div class="ttdoc">Line number in the source file.</div><div class="ttdef"><b>Definition:</b> pure_evil.hpp:57</div></div>
+<div class="ttc" id="astructutility_1_1support_1_1evil_1_1StackFrame_html_a5b9aea3a53cddb37e6f4e6c87bd44425"><div class="ttname"><a href="structutility_1_1support_1_1evil_1_1StackFrame.html#a5b9aea3a53cddb37e6f4e6c87bd44425">utility::support::evil::StackFrame::pc</a></div><div class="ttdeci">uintptr_t pc</div><div class="ttdoc">Program counter of the frame.</div><div class="ttdef"><b>Definition:</b> pure_evil.hpp:53</div></div>
+<div class="ttc" id="astructutility_1_1support_1_1evil_1_1StackFrame_html_abaee4f2eec6fe63a2baead6c0ed4a35d"><div class="ttname"><a href="structutility_1_1support_1_1evil_1_1StackFrame.html#abaee4f2eec6fe63a2baead6c0ed4a35d">utility::support::evil::StackFrame::function</a></div><div class="ttdeci">std::string function</div><div class="ttdoc">Name of the function.</div><div class="ttdef"><b>Definition:</b> pure_evil.hpp:59</div></div>
+<div class="ttc" id="astructutility_1_1support_1_1evil_1_1StackFrame_html_ace51a64906dee45827223c84f33a107c"><div class="ttname"><a href="structutility_1_1support_1_1evil_1_1StackFrame.html#ace51a64906dee45827223c84f33a107c">utility::support::evil::StackFrame::StackFrame</a></div><div class="ttdeci">StackFrame(uintptr_t pc, std::string file, int lineno, std::string function)</div><div class="ttdoc">Creates a stack frame.</div><div class="ttdef"><b>Definition:</b> pure_evil.hpp:49</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_d499556e56f9bb48a718ab4ccb1fa0c8.html">utility</a></li><li class="navelem"><a class="el" href="dir_7a14655160e996e834c58137480ad3d2.html">support</a></li><li class="navelem"><a class="el" href="dir_ab74438725086f2f0c47404f61daf303.html">evil</a></li><li class="navelem"><b>pure_evil.hpp</b></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

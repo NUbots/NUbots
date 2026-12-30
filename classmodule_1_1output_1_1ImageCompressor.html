@@ -197,6 +197,7 @@ Collaboration diagram for module::output::ImageCompressor:</div>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1output_1_1ImageCompressor_1_1CompressorContext.html">CompressorContext</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The compressors for one camera, and the image shape they were made for.  <a href="structmodule_1_1output_1_1ImageCompressor_1_1CompressorContext.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
@@ -208,6 +209,15 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
+<tr class="memitem:a76295dec0b2f07fe39c0f48135d2cc12"><td class="memItemLeft" ><a id="a76295dec0b2f07fe39c0f48135d2cc12"></a>
+struct {</td></tr>
+<tr class="memitem:a2691e324bb6a02a43eab8d0531cf9c83"><td class="memItemLeft" >
+&#160;&#160;&#160;std::vector&lt; std::pair&lt; std::shared_ptr&lt; <a class="el" href="classmodule_1_1output_1_1compressor_1_1CompressorFactory.html">compressor::CompressorFactory</a> &gt;, int &gt; &gt;&#160;&#160;&#160;<a class="el" href="classmodule_1_1output_1_1ImageCompressor.html#a652c1e1c8503a65f6837b0eedc5333af">factories</a></td></tr>
+<tr class="memdesc:a2691e324bb6a02a43eab8d0531cf9c83"><td class="mdescLeft">&#160;</td><td class="mdescRight">The compressor factories that will be used to create a compression context. <br /></td></tr>
+<tr class="separator:a2691e324bb6a02a43eab8d0531cf9c83"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a76295dec0b2f07fe39c0f48135d2cc12"><td class="memItemLeft" valign="top">}&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1output_1_1ImageCompressor.html#a76295dec0b2f07fe39c0f48135d2cc12">cfg</a></td></tr>
+<tr class="memdesc:a76295dec0b2f07fe39c0f48135d2cc12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stores configuration values. <br /></td></tr>
+<tr class="separator:a76295dec0b2f07fe39c0f48135d2cc12"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a63c0584df93f5b561edc78b80c7a46a2"><td class="memItemLeft" align="right" valign="top"><a id="a63c0584df93f5b561edc78b80c7a46a2"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1output_1_1ImageCompressor.html#a63c0584df93f5b561edc78b80c7a46a2">compressed</a> = 0</td></tr>
 <tr class="memdesc:a63c0584df93f5b561edc78b80c7a46a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of images that have been compressed since this was last reset. <br /></td></tr>
@@ -217,16 +227,9 @@ std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href
 <tr class="memdesc:adee0dc26ceb56b6900916fdca4a63afb"><td class="mdescLeft">&#160;</td><td class="mdescRight">The compressors that are available for use. <br /></td></tr>
 <tr class="separator:adee0dc26ceb56b6900916fdca4a63afb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abb3292c28a120489f83162277c09cc47"><td class="memItemLeft" align="right" valign="top"><a id="abb3292c28a120489f83162277c09cc47"></a>
-std::map&lt; uint32_t, std::shared_ptr&lt; <a class="el" href="structmodule_1_1output_1_1ImageCompressor_1_1CompressorContext.html">CompressorContext</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>compressors</b></td></tr>
+std::map&lt; uint32_t, std::shared_ptr&lt; <a class="el" href="structmodule_1_1output_1_1ImageCompressor_1_1CompressorContext.html">CompressorContext</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1output_1_1ImageCompressor.html#abb3292c28a120489f83162277c09cc47">compressors</a></td></tr>
+<tr class="memdesc:abb3292c28a120489f83162277c09cc47"><td class="mdescLeft">&#160;</td><td class="mdescRight">The compressor contexts, keyed by camera ID. <br /></td></tr>
 <tr class="separator:abb3292c28a120489f83162277c09cc47"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a520753bb59e12d7b2704f88f5def534e"><td class="memItemLeft" ><a id="a520753bb59e12d7b2704f88f5def534e"></a>
-struct {</td></tr>
-<tr class="memitem:a2691e324bb6a02a43eab8d0531cf9c83"><td class="memItemLeft" >
-&#160;&#160;&#160;std::vector&lt; std::pair&lt; std::shared_ptr&lt; <a class="el" href="classmodule_1_1output_1_1compressor_1_1CompressorFactory.html">compressor::CompressorFactory</a> &gt;, int &gt; &gt;&#160;&#160;&#160;<a class="el" href="classmodule_1_1output_1_1ImageCompressor.html#a652c1e1c8503a65f6837b0eedc5333af">factories</a></td></tr>
-<tr class="memdesc:a2691e324bb6a02a43eab8d0531cf9c83"><td class="mdescLeft">&#160;</td><td class="mdescRight">The compressor factories that will be used to create a compression context. <br /></td></tr>
-<tr class="separator:a2691e324bb6a02a43eab8d0531cf9c83"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a520753bb59e12d7b2704f88f5def534e"><td class="memItemLeft" valign="top">}&#160;</td><td class="memItemRight" valign="bottom"><b>config</b></td></tr>
-<tr class="separator:a520753bb59e12d7b2704f88f5def534e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a202726ce18481d9d41f93c075f5a625f"><td class="memItemLeft" align="right" valign="top"><a id="a202726ce18481d9d41f93c075f5a625f"></a>
 int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1output_1_1ImageCompressor.html#a202726ce18481d9d41f93c075f5a625f">dropped</a> = 0</td></tr>
 <tr class="memdesc:a202726ce18481d9d41f93c075f5a625f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of images that have been dropped since this was last reset. <br /></td></tr>
@@ -242,7 +245,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>output</b></li><li class="navelem"><a class="el" href="classmodule_1_1output_1_1ImageCompressor.html">ImageCompressor</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

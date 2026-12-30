@@ -25,7 +25,6 @@
 var NAVTREE =
 [
   [ "NUbots", "index.html", [
-    [ "Modules", "modules.html", "modules" ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
       [ "Namespace Members", "namespacemembers.html", [
@@ -54,20 +53,20 @@ var NAVTREE =
 
 var NAVTREEINDEX =
 [
-"",
-"SignalCatcher_8cpp.html#aaeff47b623eca848e8b761be2ed4e9d8",
-"classmodule_1_1input_1_1NatNet.html#a1ccc42add4b9ead44b2be2ddc6ab8643",
-"classmodule_1_1localisation_1_1srif_1_1SystemLocalisation.html#a21bf3499b9df8911be1966bb27fc3eba",
-"classmodule_1_1skill_1_1SimK1GetUp.html#a7b039a979e80d6061aa148637b712760",
-"classutility_1_1gaussian__filtering_1_1gaussian_1_1GaussianInfo.html#a9ea89cd79b449cd8460649d53126830c",
-"classutility_1_1nbs_1_1IndexStorage.html#a9798975cd972e2572f97df0f4d7eb7f5",
-"get__id_8hpp.html#a6c672a150ecfb474dda120d31186fe52",
-"structextension_1_1behaviour_1_1ProviderScope.html#ad589f0affa93ceca01bc1c40393fbf96",
-"structmodule_1_1input_1_1NatNet_1_1ForcePlateModel.html#a49dc91f2f2d9f30abd7abe3b9cd18fd7",
-"structmodule_1_1localisation_1_1FieldLocalisationSRIF_1_1Config.html#a868a9d2d2eecb6982626ed1cded524de",
-"structmodule_1_1purpose_1_1FieldPlayer_1_1Config.html#a84cb32c31e44e0a8afcdece3eccb2ac4",
-"structutility_1_1input_1_1LimbID.html#af112b2b27f4997918d1a55f1eebdde70",
-"structutility_1_1support_1_1enumerate_1_1iterator.html#a3f89156970ca591e710d1cddc36ffa6b"
+"Attack_8cpp.html#afc3f8ac01cb31889ffac1d49431a319d",
+"aliases_8hpp.html#afa95da58cc267df37e0bbf14595efa86",
+"classmodule_1_1localisation_1_1BallModel.html#a3bde4e6a66c09385fb977da93a1f0565",
+"classmodule_1_1output_1_1compressor_1_1Compressor.html#a682e70487d748d21a32334166041a99b",
+"classmodule_1_1support_1_1configuration_1_1SoccerConfig.html#a815f708c1e69398e58f907edfef23f75",
+"classutility_1_1math_1_1filter_1_1KalmanFilter.html#a6209a45501114128641913c3424943f7",
+"classutility_1_1openai_1_1__detail_1_1Session.html#ab6358733a7cf7419eb3368977ac3cea1",
+"namespaceutility_1_1strutil.html#aa50c29eb64d6960237aa540748365877",
+"structmodule_1_1extension_1_1Director_1_1RunResult.html#a5e59292fbed41dc9505bf11df836dfdf",
+"structmodule_1_1input_1_1SharedImageHeader.html#a2ad70dc6fb69396dc3b725c87fcd8cff",
+"structmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks_1_1CandidateDetection.html#a4d67f29b868ae9585e84fec50703458b",
+"structmodule_1_1skill_1_1SimK1Kick_1_1Config.html#ae89fd8ffa114f2e8e4411a8789fa2aa3",
+"structutility_1_1math_1_1stats_1_1resample_1_1Stratified.html#a8bcd0d821e496fdcc393d9847a892f34",
+"structutility_1_1vision_1_1Pixel.html#ad1c3f14bb1554d8ca1ce7f900dcbdf69"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

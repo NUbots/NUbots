@@ -204,29 +204,38 @@ $(document).ready(function(){initNavTree('LazyEvaluation_8hpp_source.html',''); 
 <div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="preprocessor">#include &lt;utility&gt;</span></div>
 <div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
 <div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">namespace </span>utility::support {</div>
-<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
-<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="structutility_1_1support_1_1LazyEvaluation.html">   37</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structutility_1_1support_1_1LazyEvaluation.html">LazyEvaluation</a> {</div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        std::function&lt;T()&gt; lazy;</div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        <a class="code" href="structutility_1_1support_1_1LazyEvaluation.html">LazyEvaluation</a>(std::function&lt;T()&gt; lazy) : lazy(std::move(lazy)) {}</div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <span class="keyword">operator</span> T() {</div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            <span class="keywordflow">return</span> lazy();</div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        }</div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;    };</div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;}  <span class="comment">// namespace utility::support</span></div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// UTILITY_SUPPORT_LAZYEVALUATION_HPP</span></div>
-<div class="ttc" id="astructutility_1_1support_1_1LazyEvaluation_html"><div class="ttname"><a href="structutility_1_1support_1_1LazyEvaluation.html">utility::support::LazyEvaluation</a></div><div class="ttdef"><b>Definition:</b> LazyEvaluation.hpp:37</div></div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment">    /// @brief Holds a function and only calls it when its value is needed, by converting to T</span></div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment">    /// @tparam T The type of the value</span></div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment"></span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="structutility_1_1support_1_1LazyEvaluation.html">   39</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structutility_1_1support_1_1LazyEvaluation.html">LazyEvaluation</a> {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="comment">        /// @brief The function that computes the value</span></div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="structutility_1_1support_1_1LazyEvaluation.html#aa4775fa7f02fa3c7e3106770b0fec85d">   42</a></span>&#160;<span class="comment"></span>        std::function&lt;T()&gt; <a class="code" href="structutility_1_1support_1_1LazyEvaluation.html#aa4775fa7f02fa3c7e3106770b0fec85d">lazy</a>;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment">        /// @brief Creates a lazy value</span></div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="comment">        /// @param lazy The function that computes the value</span></div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="structutility_1_1support_1_1LazyEvaluation.html#a6fc2eba1f57246dd848e823a211111ba">   46</a></span>&#160;<span class="comment"></span>        <a class="code" href="structutility_1_1support_1_1LazyEvaluation.html#a6fc2eba1f57246dd848e823a211111ba">LazyEvaluation</a>(std::function&lt;T()&gt; <a class="code" href="structutility_1_1support_1_1LazyEvaluation.html#aa4775fa7f02fa3c7e3106770b0fec85d">lazy</a>) : <a class="code" href="structutility_1_1support_1_1LazyEvaluation.html#aa4775fa7f02fa3c7e3106770b0fec85d">lazy</a>(std::move(<a class="code" href="structutility_1_1support_1_1LazyEvaluation.html#aa4775fa7f02fa3c7e3106770b0fec85d">lazy</a>)) {}</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">        /// @brief Computes the value</span></div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="comment">        /// @return The value</span></div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="structutility_1_1support_1_1LazyEvaluation.html#a405f3e6a7d2f4a3630296a9a291b7c46">   50</a></span>&#160;<span class="comment"></span>        <span class="keyword">operator</span> T() {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="structutility_1_1support_1_1LazyEvaluation.html#aa4775fa7f02fa3c7e3106770b0fec85d">lazy</a>();</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        }</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    };</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;}  <span class="comment">// namespace utility::support</span></div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// UTILITY_SUPPORT_LAZYEVALUATION_HPP</span></div>
+<div class="ttc" id="astructutility_1_1support_1_1LazyEvaluation_html"><div class="ttname"><a href="structutility_1_1support_1_1LazyEvaluation.html">utility::support::LazyEvaluation</a></div><div class="ttdoc">Holds a function and only calls it when its value is needed, by converting to T.</div><div class="ttdef"><b>Definition:</b> LazyEvaluation.hpp:39</div></div>
+<div class="ttc" id="astructutility_1_1support_1_1LazyEvaluation_html_a6fc2eba1f57246dd848e823a211111ba"><div class="ttname"><a href="structutility_1_1support_1_1LazyEvaluation.html#a6fc2eba1f57246dd848e823a211111ba">utility::support::LazyEvaluation::LazyEvaluation</a></div><div class="ttdeci">LazyEvaluation(std::function&lt; T()&gt; lazy)</div><div class="ttdoc">Creates a lazy value.</div><div class="ttdef"><b>Definition:</b> LazyEvaluation.hpp:46</div></div>
+<div class="ttc" id="astructutility_1_1support_1_1LazyEvaluation_html_aa4775fa7f02fa3c7e3106770b0fec85d"><div class="ttname"><a href="structutility_1_1support_1_1LazyEvaluation.html#aa4775fa7f02fa3c7e3106770b0fec85d">utility::support::LazyEvaluation::lazy</a></div><div class="ttdeci">std::function&lt; T()&gt; lazy</div><div class="ttdoc">The function that computes the value.</div><div class="ttdef"><b>Definition:</b> LazyEvaluation.hpp:42</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_d499556e56f9bb48a718ab4ccb1fa0c8.html">utility</a></li><li class="navelem"><a class="el" href="dir_7a14655160e996e834c58137480ad3d2.html">support</a></li><li class="navelem"><b>LazyEvaluation.hpp</b></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

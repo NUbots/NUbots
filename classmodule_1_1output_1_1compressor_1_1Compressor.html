@@ -191,8 +191,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a34b0f9f2667b044ad739251dbf4ca480"><td class="memItemLeft" align="right" valign="top"><a id="a34b0f9f2667b044ad739251dbf4ca480"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>Compressor</b> (const <a class="el" href="classmodule_1_1output_1_1compressor_1_1Compressor.html">Compressor</a> &amp;)=default</td></tr>
 <tr class="separator:a34b0f9f2667b044ad739251dbf4ca480"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a682e70487d748d21a32334166041a99b"><td class="memItemLeft" align="right" valign="top"><a id="a682e70487d748d21a32334166041a99b"></a>
-virtual std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>compress</b> (const std::vector&lt; uint8_t &gt; &amp;data)=0</td></tr>
+<tr class="memitem:a682e70487d748d21a32334166041a99b"><td class="memItemLeft" align="right" valign="top">virtual std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1output_1_1compressor_1_1Compressor.html#a682e70487d748d21a32334166041a99b">compress</a> (const std::vector&lt; uint8_t &gt; &amp;data)=0</td></tr>
+<tr class="memdesc:a682e70487d748d21a32334166041a99b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compresses an image.  <a href="classmodule_1_1output_1_1compressor_1_1Compressor.html#a682e70487d748d21a32334166041a99b">More...</a><br /></td></tr>
 <tr class="separator:a682e70487d748d21a32334166041a99b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abd978451805467bd1c908cfa928fb2a8"><td class="memItemLeft" align="right" valign="top"><a id="abd978451805467bd1c908cfa928fb2a8"></a>
 <a class="el" href="classmodule_1_1output_1_1compressor_1_1Compressor.html">Compressor</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (<a class="el" href="classmodule_1_1output_1_1compressor_1_1Compressor.html">Compressor</a> &amp;&amp;) noexcept=default</td></tr>
@@ -201,6 +201,44 @@ virtual std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="
 <a class="el" href="classmodule_1_1output_1_1compressor_1_1Compressor.html">Compressor</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="classmodule_1_1output_1_1compressor_1_1Compressor.html">Compressor</a> &amp;)=default</td></tr>
 <tr class="separator:aa36723cf2f15b55af22b9f2aefd7240a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a682e70487d748d21a32334166041a99b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a682e70487d748d21a32334166041a99b">&#9670;&nbsp;</a></span>compress()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual std::vector&lt;uint8_t&gt; module::output::compressor::Compressor::compress </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;&#160;</td>
+          <td class="paramname"><em>data</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compresses an image. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">data</td><td>The raw image data </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The compressed image data </dd></dl>
+
+<p>Implemented in <a class="el" href="classmodule_1_1output_1_1compressor_1_1turbojpeg_1_1Compressor.html#a494881b03092524ba3e577cf4cc44560">module::output::compressor::turbojpeg::Compressor</a>.</p>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>module/output/ImageCompressor/src/compressor/<a class="el" href="Compressor_8hpp_source.html">Compressor.hpp</a></li>
 </ul>
@@ -210,7 +248,7 @@ virtual std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>output</b></li><li class="navelem"><b>compressor</b></li><li class="navelem"><a class="el" href="classmodule_1_1output_1_1compressor_1_1Compressor.html">Compressor</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

@@ -187,7 +187,7 @@ Collaboration diagram for module::extension::component::Provider:</div>
 <div class="center"><img src="structmodule_1_1extension_1_1component_1_1Provider__coll__graph.png" border="0" usemap="#amodule_1_1extension_1_1component_1_1Provider_coll__map" alt="Collaboration graph"/></div>
 <map name="amodule_1_1extension_1_1component_1_1Provider_coll__map" id="amodule_1_1extension_1_1component_1_1Provider_coll__map">
 <area shape="rect" title="A Provider instance which is able to execute a specific task type." alt="" coords="25,109,182,151"/>
-<area shape="rect" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html" title=" " alt="" coords="5,5,201,47"/>
+<area shape="rect" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html" title="A group of Providers that all service the same task type, only one of which can be active at a time." alt="" coords="5,5,201,47"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -204,12 +204,13 @@ Public Types</h2></td></tr>
 , <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html#a8457b72e0f98da5dbfdb20632cbdbd96a615a46af313786fc4e349f34118be111">STOP</a> = static_cast&lt;int&gt;(::extension::behaviour::commands::ProviderClassification::STOP)
 , <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html#a8457b72e0f98da5dbfdb20632cbdbd96aea2adde5c377cb5e09d14b71935c6f32">ROOT</a>
  }</td></tr>
+<tr class="memdesc:a8457b72e0f98da5dbfdb20632cbdbd96"><td class="mdescLeft">&#160;</td><td class="mdescRight">The kind of provider, which decides when it runs relative to the rest of its provider group.  <a href="structmodule_1_1extension_1_1component_1_1Provider.html#a8457b72e0f98da5dbfdb20632cbdbd96">More...</a><br /></td></tr>
 <tr class="separator:a8457b72e0f98da5dbfdb20632cbdbd96"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ad9c84eea69b272c9beef7051232be778"><td class="memItemLeft" align="right" valign="top"><a id="ad9c84eea69b272c9beef7051232be778"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Provider</b> (<a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html">ProviderGroup</a> &amp;group_, const NUClear::id_t &amp;id_, const <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html#a8457b72e0f98da5dbfdb20632cbdbd96">Classification</a> &amp;classification_, const std::type_index &amp;type_, std::shared_ptr&lt; NUClear::threading::Reaction &gt; reaction_)</td></tr>
+<tr class="memitem:ad9c84eea69b272c9beef7051232be778"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html#ad9c84eea69b272c9beef7051232be778">Provider</a> (<a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html">ProviderGroup</a> &amp;group_, const NUClear::id_t &amp;id_, const <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html#a8457b72e0f98da5dbfdb20632cbdbd96">Classification</a> &amp;classification_, const std::type_index &amp;type_, std::shared_ptr&lt; NUClear::threading::Reaction &gt; reaction_)</td></tr>
+<tr class="memdesc:ad9c84eea69b272c9beef7051232be778"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html" title="A Provider instance which is able to execute a specific task type.">Provider</a>.  <a href="structmodule_1_1extension_1_1component_1_1Provider.html#ad9c84eea69b272c9beef7051232be778">More...</a><br /></td></tr>
 <tr class="separator:ad9c84eea69b272c9beef7051232be778"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
@@ -219,7 +220,7 @@ std::map&lt; std::type_index, int &gt;&#160;</td><td class="memItemRight" valign
 <tr class="memdesc:adefc05bfc1ec6e74e7770c3f87a2d68c"><td class="mdescLeft">&#160;</td><td class="mdescRight">A list of types and states that are caused by running this <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html" title="A Provider instance which is able to execute a specific task type.">Provider</a>. <br /></td></tr>
 <tr class="separator:adefc05bfc1ec6e74e7770c3f87a2d68c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af42b65b9367197ec541214125bbee36e"><td class="memItemLeft" align="right" valign="top"><a id="af42b65b9367197ec541214125bbee36e"></a>
-<a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html#a8457b72e0f98da5dbfdb20632cbdbd96">Classification</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html#af42b65b9367197ec541214125bbee36e">classification</a></td></tr>
+<a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html#a8457b72e0f98da5dbfdb20632cbdbd96">Classification</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html#af42b65b9367197ec541214125bbee36e">classification</a> {}</td></tr>
 <tr class="memdesc:af42b65b9367197ec541214125bbee36e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The classification of this <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html" title="A Provider instance which is able to execute a specific task type.">Provider</a>. <br /></td></tr>
 <tr class="separator:af42b65b9367197ec541214125bbee36e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7d170dc5268b9ff31ef13af2f48f17ac"><td class="memItemLeft" align="right" valign="top"><a id="a7d170dc5268b9ff31ef13af2f48f17ac"></a>
@@ -227,7 +228,7 @@ std::map&lt; std::type_index, int &gt;&#160;</td><td class="memItemRight" valign
 <tr class="memdesc:a7d170dc5268b9ff31ef13af2f48f17ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">The provider group this provider belongs to. <br /></td></tr>
 <tr class="separator:a7d170dc5268b9ff31ef13af2f48f17ac"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a23217d5ff27c785fec982f6e94533892"><td class="memItemLeft" align="right" valign="top"><a id="a23217d5ff27c785fec982f6e94533892"></a>
-NUClear::id_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html#a23217d5ff27c785fec982f6e94533892">id</a></td></tr>
+NUClear::id_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html#a23217d5ff27c785fec982f6e94533892">id</a> = 0</td></tr>
 <tr class="memdesc:a23217d5ff27c785fec982f6e94533892"><td class="mdescLeft">&#160;</td><td class="mdescRight">The id for this provider. Will either be reaction-&gt;id or a generated one for root providers. <br /></td></tr>
 <tr class="separator:a23217d5ff27c785fec982f6e94533892"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7150373ac9ac55ad2dd633ab244dbe27"><td class="memItemLeft" align="right" valign="top"><a id="a7150373ac9ac55ad2dd633ab244dbe27"></a>
@@ -269,6 +270,8 @@ std::vector&lt; std::shared_ptr&lt; <a class="el" href="structmodule_1_1extensio
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>The kind of provider, which decides when it runs relative to the rest of its provider group. </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a8457b72e0f98da5dbfdb20632cbdbd96aa626c3f67bf45c25490b1849164f16b9"></a>PROVIDE&#160;</td><td class="fielddoc"><p>Provide providers are typical providers that run when given a task. </p>
 </td></tr>
@@ -282,6 +285,73 @@ std::vector&lt; std::shared_ptr&lt; <a class="el" href="structmodule_1_1extensio
 
 </div>
 </div>
+<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="ad9c84eea69b272c9beef7051232be778"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9c84eea69b272c9beef7051232be778">&#9670;&nbsp;</a></span>Provider()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">module::extension::component::Provider::Provider </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html">ProviderGroup</a> &amp;&#160;</td>
+          <td class="paramname"><em>group_</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const NUClear::id_t &amp;&#160;</td>
+          <td class="paramname"><em>id_</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html#a8457b72e0f98da5dbfdb20632cbdbd96">Classification</a> &amp;&#160;</td>
+          <td class="paramname"><em>classification_</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::type_index &amp;&#160;</td>
+          <td class="paramname"><em>type_</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::shared_ptr&lt; NUClear::threading::Reaction &gt;&#160;</td>
+          <td class="paramname"><em>reaction_</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html" title="A Provider instance which is able to execute a specific task type.">Provider</a>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">group_</td><td>The provider group this provider belongs to </td></tr>
+    <tr><td class="paramname">id_</td><td>The id for this provider </td></tr>
+    <tr><td class="paramname">classification_</td><td>The classification of this <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html" title="A Provider instance which is able to execute a specific task type.">Provider</a> </td></tr>
+    <tr><td class="paramname">type_</td><td>The data type this <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html" title="A Provider instance which is able to execute a specific task type.">Provider</a> is for </td></tr>
+    <tr><td class="paramname">reaction_</td><td>The reaction to run in order to run this <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html" title="A Provider instance which is able to execute a specific task type.">Provider</a> </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/extension/Director/src/component/<a class="el" href="Provider_8hpp_source.html">Provider.hpp</a></li>
 </ul>
@@ -291,7 +361,7 @@ std::vector&lt; std::shared_ptr&lt; <a class="el" href="structmodule_1_1extensio
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>extension</b></li><li class="navelem"><b>component</b></li><li class="navelem"><a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html">Provider</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

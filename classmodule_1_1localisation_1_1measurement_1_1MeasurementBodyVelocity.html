@@ -207,13 +207,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a6a544af3c0db03028800a55d793c6891"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a torso-velocity measurement.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a6a544af3c0db03028800a55d793c6891">More...</a><br /></td></tr>
 <tr class="separator:a6a544af3c0db03028800a55d793c6891"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a26cd3766f6712f3e7c008443771ba8ed"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a26cd3766f6712f3e7c008443771ba8ed">log_likelihood</a> (const Eigen::VectorXd &amp;x, const <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html">SystemEstimator</a> &amp;system) const override</td></tr>
-<tr class="memdesc:a26cd3766f6712f3e7c008443771ba8ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the log-likelihood of a measurement.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a26cd3766f6712f3e7c008443771ba8ed">More...</a><br /></td></tr>
+<tr class="memdesc:a26cd3766f6712f3e7c008443771ba8ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Log-likelihood of this measurement for a state.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a26cd3766f6712f3e7c008443771ba8ed">More...</a><br /></td></tr>
 <tr class="separator:a26cd3766f6712f3e7c008443771ba8ed"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3f13a352695ffaed678d912082ba72cd"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a3f13a352695ffaed678d912082ba72cd">log_likelihood</a> (const Eigen::VectorXd &amp;x, const <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html">SystemEstimator</a> &amp;system, Eigen::VectorXd &amp;g) const override</td></tr>
-<tr class="memdesc:a3f13a352695ffaed678d912082ba72cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the log-likelihood and its gradient.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a3f13a352695ffaed678d912082ba72cd">More...</a><br /></td></tr>
+<tr class="memdesc:a3f13a352695ffaed678d912082ba72cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Log-likelihood of this measurement for a state, and its gradient.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a3f13a352695ffaed678d912082ba72cd">More...</a><br /></td></tr>
 <tr class="separator:a3f13a352695ffaed678d912082ba72cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a68a3c3666ab8bacfa59106e12e22f4a6"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a68a3c3666ab8bacfa59106e12e22f4a6">log_likelihood</a> (const Eigen::VectorXd &amp;x, const <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html">SystemEstimator</a> &amp;system, Eigen::VectorXd &amp;g, Eigen::MatrixXd &amp;H) const override</td></tr>
-<tr class="memdesc:a68a3c3666ab8bacfa59106e12e22f4a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the log-likelihood, its gradient, and Hessian.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a68a3c3666ab8bacfa59106e12e22f4a6">More...</a><br /></td></tr>
+<tr class="memdesc:a68a3c3666ab8bacfa59106e12e22f4a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Log-likelihood of this measurement for a state, and its gradient and Hessian.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a68a3c3666ab8bacfa59106e12e22f4a6">More...</a><br /></td></tr>
 <tr class="separator:a68a3c3666ab8bacfa59106e12e22f4a6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a221a548a7cdff7800ba1b7fed4be5613"><td class="memTemplParams" colspan="2"><a id="a221a548a7cdff7800ba1b7fed4be5613"></a>
 template&lt;typename Scalar &gt; </td></tr>
@@ -221,7 +221,7 @@ template&lt;typename Scalar &gt; </td></tr>
 <tr class="memdesc:a221a548a7cdff7800ba1b7fed4be5613"><td class="mdescLeft">&#160;</td><td class="mdescRight">Templated log-likelihood for autodiff. <br /></td></tr>
 <tr class="separator:a221a548a7cdff7800ba1b7fed4be5613"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a40f5a4ac00cdb429e6cbd96085f39a71"><td class="memItemLeft" align="right" valign="top">Eigen::VectorXd&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a40f5a4ac00cdb429e6cbd96085f39a71">simulate</a> (const Eigen::VectorXd &amp;x, const <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html">SystemEstimator</a> &amp;system) const override</td></tr>
-<tr class="memdesc:a40f5a4ac00cdb429e6cbd96085f39a71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simulate a measurement given a state and system.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a40f5a4ac00cdb429e6cbd96085f39a71">More...</a><br /></td></tr>
+<tr class="memdesc:a40f5a4ac00cdb429e6cbd96085f39a71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simulates the torso velocity expected for a state.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#a40f5a4ac00cdb429e6cbd96085f39a71">More...</a><br /></td></tr>
 <tr class="separator:a40f5a4ac00cdb429e6cbd96085f39a71"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pub_methods_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td colspan="2" onclick="javascript:toggleInherit('pub_methods_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html">utility::gaussian_filtering::measurement::Measurement</a></td></tr>
 <tr class="memitem:a91d6fcdbf0bef3821ea7b67c2171144d inherit pub_methods_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a91d6fcdbf0bef3821ea7b67c2171144d">Measurement</a> (double time)</td></tr>
@@ -259,24 +259,25 @@ static <a class="el" href="classmodule_1_1localisation_1_1measurement_1_1Measure
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:acfdadd863af6a07321d14d496c6b0b68"><td class="memItemLeft" align="right" valign="top"><a id="acfdadd863af6a07321d14d496c6b0b68"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#acfdadd863af6a07321d14d496c6b0b68">sigma_</a></td></tr>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#acfdadd863af6a07321d14d496c6b0b68">sigma_</a> = 0.0</td></tr>
 <tr class="memdesc:acfdadd863af6a07321d14d496c6b0b68"><td class="mdescLeft">&#160;</td><td class="mdescRight">Noise standard deviation [m/s]. <br /></td></tr>
 <tr class="separator:acfdadd863af6a07321d14d496c6b0b68"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab813601cdac3f01f700da6b94fb94820"><td class="memItemLeft" align="right" valign="top"><a id="ab813601cdac3f01f700da6b94fb94820"></a>
-Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#ab813601cdac3f01f700da6b94fb94820">y_</a></td></tr>
+Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html#ab813601cdac3f01f700da6b94fb94820">y_</a> = Eigen::Vector3d::Zero()</td></tr>
 <tr class="memdesc:ab813601cdac3f01f700da6b94fb94820"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measured torso velocity [m/s]. <br /></td></tr>
 <tr class="separator:ab813601cdac3f01f700da6b94fb94820"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td colspan="2" onclick="javascript:toggleInherit('pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement')"><img src="closed.png" alt="-"/>&#160;Protected Attributes inherited from <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html">utility::gaussian_filtering::measurement::Measurement</a></td></tr>
-<tr class="memitem:a4561c0c817d4022bbac8b5f55142fff6 inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a4561c0c817d4022bbac8b5f55142fff6">log_evidence_</a></td></tr>
-<tr class="memdesc:a4561c0c817d4022bbac8b5f55142fff6 inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="mdescLeft">&#160;</td><td class="mdescRight">Laplace log evidence from the last update.  <a href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a4561c0c817d4022bbac8b5f55142fff6">More...</a><br /></td></tr>
+<tr class="memitem:a4561c0c817d4022bbac8b5f55142fff6 inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="memItemLeft" align="right" valign="top"><a id="a4561c0c817d4022bbac8b5f55142fff6"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a4561c0c817d4022bbac8b5f55142fff6">log_evidence_</a> = std::numeric_limits&lt;double&gt;::quiet_NaN()</td></tr>
+<tr class="memdesc:a4561c0c817d4022bbac8b5f55142fff6 inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="mdescLeft">&#160;</td><td class="mdescRight">Laplace log evidence from the last update. <br /></td></tr>
 <tr class="separator:a4561c0c817d4022bbac8b5f55142fff6 inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af7ad7c147b07cdb64851854ad386876f inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="memItemLeft" align="right" valign="top"><a id="af7ad7c147b07cdb64851854ad386876f"></a>
-<a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a08b7f7c02230998597045cb155b14303">UpdateMethod</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#af7ad7c147b07cdb64851854ad386876f">update_method_</a></td></tr>
+<a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a08b7f7c02230998597045cb155b14303">UpdateMethod</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#af7ad7c147b07cdb64851854ad386876f">update_method_</a> {}</td></tr>
 <tr class="memdesc:af7ad7c147b07cdb64851854ad386876f inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="mdescLeft">&#160;</td><td class="mdescRight">The method used for updating the system. <br /></td></tr>
 <tr class="separator:af7ad7c147b07cdb64851854ad386876f inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pro_attribs_classutility_1_1gaussian__filtering_1_1Event"><td colspan="2" onclick="javascript:toggleInherit('pro_attribs_classutility_1_1gaussian__filtering_1_1Event')"><img src="closed.png" alt="-"/>&#160;Protected Attributes inherited from <a class="el" href="classutility_1_1gaussian__filtering_1_1Event.html">utility::gaussian_filtering::Event</a></td></tr>
 <tr class="memitem:af08bfd5d3510e06472e99680b5ec71ef inherit pro_attribs_classutility_1_1gaussian__filtering_1_1Event"><td class="memItemLeft" align="right" valign="top"><a id="af08bfd5d3510e06472e99680b5ec71ef"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1Event.html#af08bfd5d3510e06472e99680b5ec71ef">time_</a></td></tr>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1Event.html#af08bfd5d3510e06472e99680b5ec71ef">time_</a> = 0.0</td></tr>
 <tr class="memdesc:af08bfd5d3510e06472e99680b5ec71ef inherit pro_attribs_classutility_1_1gaussian__filtering_1_1Event"><td class="mdescLeft">&#160;</td><td class="mdescRight">The time at which the event occurs. <br /></td></tr>
 <tr class="separator:af08bfd5d3510e06472e99680b5ec71ef inherit pro_attribs_classutility_1_1gaussian__filtering_1_1Event"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -393,15 +394,15 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Calculate the log-likelihood of a measurement. </p>
+<p>Log-likelihood of this measurement for a state. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">x</td><td>The state vector. </td></tr>
-    <tr><td class="paramname">system</td><td>The system estimator. </td></tr>
+    <tr><td class="paramname">x</td><td>The state </td></tr>
+    <tr><td class="paramname">system</td><td>The system model </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The log-likelihood value. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The log-likelihood </dd></dl>
 
 <p>Implements <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#ad844bed75d1dfa4f1d0425da729a6fd4">utility::gaussian_filtering::measurement::Measurement</a>.</p>
 
@@ -447,16 +448,16 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Calculate the log-likelihood and its gradient. </p>
+<p>Log-likelihood of this measurement for a state, and its gradient. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">x</td><td>The state vector. </td></tr>
-    <tr><td class="paramname">system</td><td>The system estimator. </td></tr>
-    <tr><td class="paramname">g</td><td>Output parameter for the gradient. </td></tr>
+    <tr><td class="paramname">x</td><td>The state </td></tr>
+    <tr><td class="paramname">system</td><td>The system model </td></tr>
+    <tr><td class="paramname">g</td><td>Set to the gradient of the log-likelihood with respect to the state </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The log-likelihood value. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The log-likelihood </dd></dl>
 
 <p>Implements <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a0dcb0cfec9f1518dfc3e98baa4b21b2a">utility::gaussian_filtering::measurement::Measurement</a>.</p>
 
@@ -508,17 +509,17 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Calculate the log-likelihood, its gradient, and Hessian. </p>
+<p>Log-likelihood of this measurement for a state, and its gradient and Hessian. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">x</td><td>The state vector. </td></tr>
-    <tr><td class="paramname">system</td><td>The system estimator. </td></tr>
-    <tr><td class="paramname">g</td><td>Output parameter for the gradient. </td></tr>
-    <tr><td class="paramname">H</td><td>Output parameter for the Hessian. </td></tr>
+    <tr><td class="paramname">x</td><td>The state </td></tr>
+    <tr><td class="paramname">system</td><td>The system model </td></tr>
+    <tr><td class="paramname">g</td><td>Set to the gradient of the log-likelihood with respect to the state </td></tr>
+    <tr><td class="paramname">H</td><td>Set to the Hessian of the log-likelihood with respect to the state </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The log-likelihood value. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The log-likelihood </dd></dl>
 
 <p>Implements <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#af42ac94a14711e0213848c8126fc9bee">utility::gaussian_filtering::measurement::Measurement</a>.</p>
 
@@ -558,15 +559,15 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Simulate a measurement given a state and system. </p>
+<p>Simulates the torso velocity expected for a state. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">x</td><td>The state vector. </td></tr>
-    <tr><td class="paramname">system</td><td>The system estimator. </td></tr>
+    <tr><td class="paramname">x</td><td>The state </td></tr>
+    <tr><td class="paramname">system</td><td>The system model </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The simulated measurement. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The expected measurement </dd></dl>
 
 <p>Implements <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a3781830d2f1291702daf5a733c26042e">utility::gaussian_filtering::measurement::Measurement</a>.</p>
 
@@ -582,7 +583,7 @@ Additional Inherited Members</h2></td></tr>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><b>measurement</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementBodyVelocity.html">MeasurementBodyVelocity</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

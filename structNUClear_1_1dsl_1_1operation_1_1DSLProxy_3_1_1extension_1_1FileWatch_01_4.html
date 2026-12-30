@@ -173,18 +173,123 @@ $(document).ready(function(){initNavTree('structNUClear_1_1dsl_1_1operation_1_1D
 <div class="title">NUClear::dsl::operation::DSLProxy&lt;::extension::FileWatch &gt; Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Lets FileWatch be used in NUClear reactions as on&lt;FileWatch&gt;(path, events)  
+ <a href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="FileWatch_8hpp_source.html">FileWatch.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a50439c79d00c6080b82ad640149696d6"><td class="memTemplParams" colspan="2"><a id="a50439c79d00c6080b82ad640149696d6"></a>
-template&lt;typename DSL &gt; </td></tr>
-<tr class="memitem:a50439c79d00c6080b82ad640149696d6"><td class="memTemplItemLeft" align="right" valign="top">static void&#160;</td><td class="memTemplItemRight" valign="bottom"><b>bind</b> (const std::shared_ptr&lt; threading::Reaction &gt; &amp;reaction, const std::filesystem::path &amp;path, int events)</td></tr>
+<tr class="memitem:a50439c79d00c6080b82ad640149696d6"><td class="memTemplParams" colspan="2">template&lt;typename DSL &gt; </td></tr>
+<tr class="memitem:a50439c79d00c6080b82ad640149696d6"><td class="memTemplItemLeft" align="right" valign="top">static void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html#a50439c79d00c6080b82ad640149696d6">bind</a> (const std::shared_ptr&lt; threading::Reaction &gt; &amp;reaction, const std::filesystem::path &amp;path, int events)</td></tr>
+<tr class="memdesc:a50439c79d00c6080b82ad640149696d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Binds a reaction to file events on a path, by asking the FileWatcher to watch it.  <a href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html#a50439c79d00c6080b82ad640149696d6">More...</a><br /></td></tr>
 <tr class="separator:a50439c79d00c6080b82ad640149696d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad29cba0d74ff7a06a49342a0799c35fc"><td class="memTemplParams" colspan="2"><a id="ad29cba0d74ff7a06a49342a0799c35fc"></a>
-template&lt;typename DSL &gt; </td></tr>
-<tr class="memitem:ad29cba0d74ff7a06a49342a0799c35fc"><td class="memTemplItemLeft" align="right" valign="top">static inline ::<a class="el" href="structextension_1_1FileWatch.html">extension::FileWatch</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><b>get</b> (threading::ReactionTask &amp;)</td></tr>
+<tr class="memitem:ad29cba0d74ff7a06a49342a0799c35fc"><td class="memTemplParams" colspan="2">template&lt;typename DSL &gt; </td></tr>
+<tr class="memitem:ad29cba0d74ff7a06a49342a0799c35fc"><td class="memTemplItemLeft" align="right" valign="top">static inline ::<a class="el" href="structextension_1_1FileWatch.html">extension::FileWatch</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html#ad29cba0d74ff7a06a49342a0799c35fc">get</a> (threading::ReactionTask &amp;)</td></tr>
+<tr class="memdesc:ad29cba0d74ff7a06a49342a0799c35fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the file event that triggered the reaction.  <a href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html#ad29cba0d74ff7a06a49342a0799c35fc">More...</a><br /></td></tr>
 <tr class="separator:ad29cba0d74ff7a06a49342a0799c35fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Lets FileWatch be used in NUClear reactions as on&lt;FileWatch&gt;(path, events) </p>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a50439c79d00c6080b82ad640149696d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a50439c79d00c6080b82ad640149696d6">&#9670;&nbsp;</a></span>bind()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename DSL &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static void NUClear::dsl::operation::DSLProxy&lt;::<a class="el" href="structextension_1_1FileWatch.html">extension::FileWatch</a> &gt;::bind </td>
+          <td>(</td>
+          <td class="paramtype">const std::shared_ptr&lt; threading::Reaction &gt; &amp;&#160;</td>
+          <td class="paramname"><em>reaction</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::filesystem::path &amp;&#160;</td>
+          <td class="paramname"><em>path</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>events</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Binds a reaction to file events on a path, by asking the FileWatcher to watch it. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">DSL</td><td>The reaction's DSL </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">reaction</td><td>The reaction to bind </td></tr>
+    <tr><td class="paramname">path</td><td>The path to watch </td></tr>
+    <tr><td class="paramname">events</td><td>Which events to watch for </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ad29cba0d74ff7a06a49342a0799c35fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad29cba0d74ff7a06a49342a0799c35fc">&#9670;&nbsp;</a></span>get()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename DSL &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static inline ::<a class="el" href="structextension_1_1FileWatch.html">extension::FileWatch</a> NUClear::dsl::operation::DSLProxy&lt;::<a class="el" href="structextension_1_1FileWatch.html">extension::FileWatch</a> &gt;::get </td>
+          <td>(</td>
+          <td class="paramtype">threading::ReactionTask &amp;&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets the file event that triggered the reaction. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">DSL</td><td>The reaction's DSL </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The file event, or an empty one if there isn't one </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>shared/extension/<a class="el" href="FileWatch_8hpp_source.html">FileWatch.hpp</a></li>
 </ul>
@@ -194,7 +299,7 @@ template&lt;typename DSL &gt; </td></tr>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>NUClear</b></li><li class="navelem"><b>dsl</b></li><li class="navelem"><b>operation</b></li><li class="navelem"><a class="el" href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html">DSLProxy&lt;::extension::FileWatch &gt;</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

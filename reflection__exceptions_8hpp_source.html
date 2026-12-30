@@ -202,22 +202,26 @@ $(document).ready(function(){initNavTree('reflection__exceptions_8hpp_source.htm
 <div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="preprocessor">#include &lt;stdexcept&gt;</span></div>
 <div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="preprocessor">#include &lt;string&gt;</span></div>
 <div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
-<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">namespace </span>utility::reflection {</div>
-<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="structutility_1_1reflection_1_1unknown__message.html">   34</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structutility_1_1reflection_1_1unknown__message.html">unknown_message</a> : std::runtime_error {</div>
-<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        <a class="code" href="structutility_1_1reflection_1_1unknown__message.html">unknown_message</a>(<span class="keyword">const</span> uint64_t&amp; hash)</div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;            : std::runtime_error(<span class="stringliteral">&quot;Unknown message type with hash &quot;</span> + std::to_string(hash)){};</div>
-<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;    };</div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;}  <span class="comment">// namespace utility::reflection</span></div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// UTILITY_TYPE_TRAITS_REFLECTION_EXCEPTIONS_HPP</span></div>
-<div class="ttc" id="astructutility_1_1reflection_1_1unknown__message_html"><div class="ttname"><a href="structutility_1_1reflection_1_1unknown__message.html">utility::reflection::unknown_message</a></div><div class="ttdef"><b>Definition:</b> reflection_exceptions.hpp:34</div></div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">namespace </span>utility::reflection {<span class="comment"></span></div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="comment">    /// @brief Thrown when a message&#39;s type hash doesn&#39;t match any known message type</span></div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="structutility_1_1reflection_1_1unknown__message.html">   35</a></span>&#160;<span class="comment"></span>    <span class="keyword">struct </span><a class="code" href="structutility_1_1reflection_1_1unknown__message.html">unknown_message</a> : std::runtime_error {<span class="comment"></span></div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment">        /// @brief Creates the exception</span></div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment">        /// @param hash The unknown type hash</span></div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="structutility_1_1reflection_1_1unknown__message.html#a656e81f14f1a71942e0ba303e1ca7953">   38</a></span>&#160;<span class="comment"></span>        <a class="code" href="structutility_1_1reflection_1_1unknown__message.html#a656e81f14f1a71942e0ba303e1ca7953">unknown_message</a>(<span class="keyword">const</span> uint64_t&amp; hash)</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;            : std::runtime_error(<span class="stringliteral">&quot;Unknown message type with hash &quot;</span> + std::to_string(hash)){};</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    };</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;}  <span class="comment">// namespace utility::reflection</span></div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// UTILITY_TYPE_TRAITS_REFLECTION_EXCEPTIONS_HPP</span></div>
+<div class="ttc" id="astructutility_1_1reflection_1_1unknown__message_html"><div class="ttname"><a href="structutility_1_1reflection_1_1unknown__message.html">utility::reflection::unknown_message</a></div><div class="ttdoc">Thrown when a message's type hash doesn't match any known message type.</div><div class="ttdef"><b>Definition:</b> reflection_exceptions.hpp:35</div></div>
+<div class="ttc" id="astructutility_1_1reflection_1_1unknown__message_html_a656e81f14f1a71942e0ba303e1ca7953"><div class="ttname"><a href="structutility_1_1reflection_1_1unknown__message.html#a656e81f14f1a71942e0ba303e1ca7953">utility::reflection::unknown_message::unknown_message</a></div><div class="ttdeci">unknown_message(const uint64_t &amp;hash)</div><div class="ttdoc">Creates the exception.</div><div class="ttdef"><b>Definition:</b> reflection_exceptions.hpp:38</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_d499556e56f9bb48a718ab4ccb1fa0c8.html">utility</a></li><li class="navelem"><a class="el" href="dir_7d76ca873e6e633c746efcb463185b05.html">reflection</a></li><li class="navelem"><b>reflection_exceptions.hpp</b></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

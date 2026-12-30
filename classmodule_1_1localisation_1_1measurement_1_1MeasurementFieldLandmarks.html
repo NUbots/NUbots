@@ -220,24 +220,24 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a328f46c445df79c27cf07e814594829b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct and associate a landmark measurement.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a328f46c445df79c27cf07e814594829b">More...</a><br /></td></tr>
 <tr class="separator:a328f46c445df79c27cf07e814594829b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ace50952b4a1711ac2d68b8912bfbd0a9"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#ace50952b4a1711ac2d68b8912bfbd0a9">log_likelihood</a> (const Eigen::VectorXd &amp;x, const <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html">SystemEstimator</a> &amp;system) const override</td></tr>
-<tr class="memdesc:ace50952b4a1711ac2d68b8912bfbd0a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the log-likelihood of a measurement.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#ace50952b4a1711ac2d68b8912bfbd0a9">More...</a><br /></td></tr>
+<tr class="memdesc:ace50952b4a1711ac2d68b8912bfbd0a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Log-likelihood of this measurement for a state.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#ace50952b4a1711ac2d68b8912bfbd0a9">More...</a><br /></td></tr>
 <tr class="separator:ace50952b4a1711ac2d68b8912bfbd0a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae2d079abc1a3097bf831709649805a54"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#ae2d079abc1a3097bf831709649805a54">log_likelihood</a> (const Eigen::VectorXd &amp;x, const <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html">SystemEstimator</a> &amp;system, Eigen::VectorXd &amp;g) const override</td></tr>
-<tr class="memdesc:ae2d079abc1a3097bf831709649805a54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the log-likelihood and its gradient.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#ae2d079abc1a3097bf831709649805a54">More...</a><br /></td></tr>
+<tr class="memdesc:ae2d079abc1a3097bf831709649805a54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Log-likelihood of this measurement for a state, and its gradient.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#ae2d079abc1a3097bf831709649805a54">More...</a><br /></td></tr>
 <tr class="separator:ae2d079abc1a3097bf831709649805a54"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7317585dd154be4d97daa439cd9a6c7a"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a7317585dd154be4d97daa439cd9a6c7a">log_likelihood</a> (const Eigen::VectorXd &amp;x, const <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html">SystemEstimator</a> &amp;system, Eigen::VectorXd &amp;g, Eigen::MatrixXd &amp;H) const override</td></tr>
-<tr class="memdesc:a7317585dd154be4d97daa439cd9a6c7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the log-likelihood, its gradient, and Hessian.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a7317585dd154be4d97daa439cd9a6c7a">More...</a><br /></td></tr>
+<tr class="memdesc:a7317585dd154be4d97daa439cd9a6c7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Log-likelihood of this measurement for a state, and its gradient and Hessian.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a7317585dd154be4d97daa439cd9a6c7a">More...</a><br /></td></tr>
 <tr class="separator:a7317585dd154be4d97daa439cd9a6c7a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab8ec86222cb3337d747085759c3639a9"><td class="memTemplParams" colspan="2"><a id="ab8ec86222cb3337d747085759c3639a9"></a>
 template&lt;typename Scalar &gt; </td></tr>
 <tr class="memitem:ab8ec86222cb3337d747085759c3639a9"><td class="memTemplItemLeft" align="right" valign="top">Scalar&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#ab8ec86222cb3337d747085759c3639a9">log_likelihood_impl</a> (const Eigen::VectorX&lt; Scalar &gt; &amp;x) const</td></tr>
 <tr class="memdesc:ab8ec86222cb3337d747085759c3639a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Templated log-likelihood for autodiff. <br /></td></tr>
 <tr class="separator:ab8ec86222cb3337d747085759c3639a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a38316decd2b530d40566a2bb6e6cc5b7"><td class="memItemLeft" align="right" valign="top"><a id="a38316decd2b530d40566a2bb6e6cc5b7"></a>
-const Eigen::Matrix&lt; double, 3, Eigen::Dynamic &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>measured_rays</b> () const</td></tr>
+<tr class="memitem:a38316decd2b530d40566a2bb6e6cc5b7"><td class="memItemLeft" align="right" valign="top">const Eigen::Matrix&lt; double, 3, Eigen::Dynamic &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a38316decd2b530d40566a2bb6e6cc5b7">measured_rays</a> () const</td></tr>
+<tr class="memdesc:a38316decd2b530d40566a2bb6e6cc5b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measured rays of the associated detections.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a38316decd2b530d40566a2bb6e6cc5b7">More...</a><br /></td></tr>
 <tr class="separator:a38316decd2b530d40566a2bb6e6cc5b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5de348c26d3a4c024df0ccdbdf8a1fe8"><td class="memItemLeft" align="right" valign="top"><a id="a5de348c26d3a4c024df0ccdbdf8a1fe8"></a>
-std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>num_associated</b> () const</td></tr>
+<tr class="memitem:a5de348c26d3a4c024df0ccdbdf8a1fe8"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a5de348c26d3a4c024df0ccdbdf8a1fe8">num_associated</a> () const</td></tr>
+<tr class="memdesc:a5de348c26d3a4c024df0ccdbdf8a1fe8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of detections associated with a landmark.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a5de348c26d3a4c024df0ccdbdf8a1fe8">More...</a><br /></td></tr>
 <tr class="separator:a5de348c26d3a4c024df0ccdbdf8a1fe8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac44c5edaf893b127cb51233b218b5a52"><td class="memTemplParams" colspan="2"><a id="ac44c5edaf893b127cb51233b218b5a52"></a>
 template&lt;typename Scalar &gt; </td></tr>
@@ -245,7 +245,7 @@ template&lt;typename Scalar &gt; </td></tr>
 <tr class="memdesc:ac44c5edaf893b127cb51233b218b5a52"><td class="mdescLeft">&#160;</td><td class="mdescRight">Predicted unit rays in {c} for the associated landmarks. <br /></td></tr>
 <tr class="separator:ac44c5edaf893b127cb51233b218b5a52"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a071715627211db6a3040dd2bd067d250"><td class="memItemLeft" align="right" valign="top">Eigen::VectorXd&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a071715627211db6a3040dd2bd067d250">simulate</a> (const Eigen::VectorXd &amp;x, const <a class="el" href="classutility_1_1gaussian__filtering_1_1system_1_1SystemEstimator.html">SystemEstimator</a> &amp;system) const override</td></tr>
-<tr class="memdesc:a071715627211db6a3040dd2bd067d250"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simulate a measurement given a state and system.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a071715627211db6a3040dd2bd067d250">More...</a><br /></td></tr>
+<tr class="memdesc:a071715627211db6a3040dd2bd067d250"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simulates the rays to the associated landmarks expected for a state.  <a href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a071715627211db6a3040dd2bd067d250">More...</a><br /></td></tr>
 <tr class="separator:a071715627211db6a3040dd2bd067d250"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pub_methods_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td colspan="2" onclick="javascript:toggleInherit('pub_methods_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html">utility::gaussian_filtering::measurement::Measurement</a></td></tr>
 <tr class="memitem:a91d6fcdbf0bef3821ea7b67c2171144d inherit pub_methods_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a91d6fcdbf0bef3821ea7b67c2171144d">Measurement</a> (double time)</td></tr>
@@ -313,7 +313,7 @@ std::vector&lt; <a class="el" href="structmodule_1_1localisation_1_1measurement_
 <tr class="memdesc:a3a48385466babc8f7c8efbe64977c209"><td class="mdescLeft">&#160;</td><td class="mdescRight">Usable detections (rays in {c}) <br /></td></tr>
 <tr class="separator:a3a48385466babc8f7c8efbe64977c209"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a88d456e7c5ca61ca1cc8337490a5e571"><td class="memItemLeft" align="right" valign="top"><a id="a88d456e7c5ca61ca1cc8337490a5e571"></a>
-Eigen::Isometry3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a88d456e7c5ca61ca1cc8337490a5e571">Htc_</a></td></tr>
+Eigen::Isometry3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html#a88d456e7c5ca61ca1cc8337490a5e571">Htc_</a> = Eigen::Isometry3d::Identity()</td></tr>
 <tr class="memdesc:a88d456e7c5ca61ca1cc8337490a5e571"><td class="mdescLeft">&#160;</td><td class="mdescRight">Camera pose w.r.t. torso at capture time. <br /></td></tr>
 <tr class="separator:a88d456e7c5ca61ca1cc8337490a5e571"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ace8e01a3471dc488d73211f746b54b7c"><td class="memItemLeft" align="right" valign="top"><a id="ace8e01a3471dc488d73211f746b54b7c"></a>
@@ -341,16 +341,17 @@ Eigen::Matrix&lt; double, 3, Eigen::Dynamic &gt;&#160;</td><td class="memItemRig
 <tr class="memdesc:a07929131bd13c9ad9936816cff7804e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measured unit rays in {c} (associated only) <br /></td></tr>
 <tr class="separator:a07929131bd13c9ad9936816cff7804e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td colspan="2" onclick="javascript:toggleInherit('pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement')"><img src="closed.png" alt="-"/>&#160;Protected Attributes inherited from <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html">utility::gaussian_filtering::measurement::Measurement</a></td></tr>
-<tr class="memitem:a4561c0c817d4022bbac8b5f55142fff6 inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a4561c0c817d4022bbac8b5f55142fff6">log_evidence_</a></td></tr>
-<tr class="memdesc:a4561c0c817d4022bbac8b5f55142fff6 inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="mdescLeft">&#160;</td><td class="mdescRight">Laplace log evidence from the last update.  <a href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a4561c0c817d4022bbac8b5f55142fff6">More...</a><br /></td></tr>
+<tr class="memitem:a4561c0c817d4022bbac8b5f55142fff6 inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="memItemLeft" align="right" valign="top"><a id="a4561c0c817d4022bbac8b5f55142fff6"></a>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a4561c0c817d4022bbac8b5f55142fff6">log_evidence_</a> = std::numeric_limits&lt;double&gt;::quiet_NaN()</td></tr>
+<tr class="memdesc:a4561c0c817d4022bbac8b5f55142fff6 inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="mdescLeft">&#160;</td><td class="mdescRight">Laplace log evidence from the last update. <br /></td></tr>
 <tr class="separator:a4561c0c817d4022bbac8b5f55142fff6 inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af7ad7c147b07cdb64851854ad386876f inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="memItemLeft" align="right" valign="top"><a id="af7ad7c147b07cdb64851854ad386876f"></a>
-<a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a08b7f7c02230998597045cb155b14303">UpdateMethod</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#af7ad7c147b07cdb64851854ad386876f">update_method_</a></td></tr>
+<a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a08b7f7c02230998597045cb155b14303">UpdateMethod</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#af7ad7c147b07cdb64851854ad386876f">update_method_</a> {}</td></tr>
 <tr class="memdesc:af7ad7c147b07cdb64851854ad386876f inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="mdescLeft">&#160;</td><td class="mdescRight">The method used for updating the system. <br /></td></tr>
 <tr class="separator:af7ad7c147b07cdb64851854ad386876f inherit pro_attribs_classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pro_attribs_classutility_1_1gaussian__filtering_1_1Event"><td colspan="2" onclick="javascript:toggleInherit('pro_attribs_classutility_1_1gaussian__filtering_1_1Event')"><img src="closed.png" alt="-"/>&#160;Protected Attributes inherited from <a class="el" href="classutility_1_1gaussian__filtering_1_1Event.html">utility::gaussian_filtering::Event</a></td></tr>
 <tr class="memitem:af08bfd5d3510e06472e99680b5ec71ef inherit pro_attribs_classutility_1_1gaussian__filtering_1_1Event"><td class="memItemLeft" align="right" valign="top"><a id="af08bfd5d3510e06472e99680b5ec71ef"></a>
-double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1Event.html#af08bfd5d3510e06472e99680b5ec71ef">time_</a></td></tr>
+double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1gaussian__filtering_1_1Event.html#af08bfd5d3510e06472e99680b5ec71ef">time_</a> = 0.0</td></tr>
 <tr class="memdesc:af08bfd5d3510e06472e99680b5ec71ef inherit pro_attribs_classutility_1_1gaussian__filtering_1_1Event"><td class="mdescLeft">&#160;</td><td class="mdescRight">The time at which the event occurs. <br /></td></tr>
 <tr class="separator:af08bfd5d3510e06472e99680b5ec71ef inherit pro_attribs_classutility_1_1gaussian__filtering_1_1Event"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -564,15 +565,15 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Calculate the log-likelihood of a measurement. </p>
+<p>Log-likelihood of this measurement for a state. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">x</td><td>The state vector. </td></tr>
-    <tr><td class="paramname">system</td><td>The system estimator. </td></tr>
+    <tr><td class="paramname">x</td><td>The state </td></tr>
+    <tr><td class="paramname">system</td><td>The system model </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The log-likelihood value. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The log-likelihood </dd></dl>
 
 <p>Implements <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#ad844bed75d1dfa4f1d0425da729a6fd4">utility::gaussian_filtering::measurement::Measurement</a>.</p>
 
@@ -618,16 +619,16 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Calculate the log-likelihood and its gradient. </p>
+<p>Log-likelihood of this measurement for a state, and its gradient. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">x</td><td>The state vector. </td></tr>
-    <tr><td class="paramname">system</td><td>The system estimator. </td></tr>
-    <tr><td class="paramname">g</td><td>Output parameter for the gradient. </td></tr>
+    <tr><td class="paramname">x</td><td>The state </td></tr>
+    <tr><td class="paramname">system</td><td>The system model </td></tr>
+    <tr><td class="paramname">g</td><td>Set to the gradient of the log-likelihood with respect to the state </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The log-likelihood value. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The log-likelihood </dd></dl>
 
 <p>Implements <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a0dcb0cfec9f1518dfc3e98baa4b21b2a">utility::gaussian_filtering::measurement::Measurement</a>.</p>
 
@@ -679,19 +680,75 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Calculate the log-likelihood, its gradient, and Hessian. </p>
+<p>Log-likelihood of this measurement for a state, and its gradient and Hessian. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">x</td><td>The state vector. </td></tr>
-    <tr><td class="paramname">system</td><td>The system estimator. </td></tr>
-    <tr><td class="paramname">g</td><td>Output parameter for the gradient. </td></tr>
-    <tr><td class="paramname">H</td><td>Output parameter for the Hessian. </td></tr>
+    <tr><td class="paramname">x</td><td>The state </td></tr>
+    <tr><td class="paramname">system</td><td>The system model </td></tr>
+    <tr><td class="paramname">g</td><td>Set to the gradient of the log-likelihood with respect to the state </td></tr>
+    <tr><td class="paramname">H</td><td>Set to the Hessian of the log-likelihood with respect to the state </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The log-likelihood value. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The log-likelihood </dd></dl>
 
 <p>Implements <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#af42ac94a14711e0213848c8126fc9bee">utility::gaussian_filtering::measurement::Measurement</a>.</p>
+
+</div>
+</div>
+<a id="a38316decd2b530d40566a2bb6e6cc5b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a38316decd2b530d40566a2bb6e6cc5b7">&#9670;&nbsp;</a></span>measured_rays()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const Eigen::Matrix&lt;double, 3, Eigen::Dynamic&gt;&amp; module::localisation::measurement::MeasurementFieldLandmarks::measured_rays </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Measured rays of the associated detections. </p>
+<dl class="section return"><dt>Returns</dt><dd>One unit ray in the camera frame {c} per column </dd></dl>
+
+</div>
+</div>
+<a id="a5de348c26d3a4c024df0ccdbdf8a1fe8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5de348c26d3a4c024df0ccdbdf8a1fe8">&#9670;&nbsp;</a></span>num_associated()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t module::localisation::measurement::MeasurementFieldLandmarks::num_associated </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Number of detections associated with a landmark. </p>
+<dl class="section return"><dt>Returns</dt><dd>The number of associated detections </dd></dl>
 
 </div>
 </div>
@@ -729,15 +786,15 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Simulate a measurement given a state and system. </p>
+<p>Simulates the rays to the associated landmarks expected for a state. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">x</td><td>The state vector. </td></tr>
-    <tr><td class="paramname">system</td><td>The system estimator. </td></tr>
+    <tr><td class="paramname">x</td><td>The state </td></tr>
+    <tr><td class="paramname">system</td><td>The system model </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The simulated measurement. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The expected measurement </dd></dl>
 
 <p>Implements <a class="el" href="classutility_1_1gaussian__filtering_1_1measurement_1_1Measurement.html#a3781830d2f1291702daf5a733c26042e">utility::gaussian_filtering::measurement::Measurement</a>.</p>
 
@@ -753,7 +810,7 @@ Additional Inherited Members</h2></td></tr>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><b>measurement</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1measurement_1_1MeasurementFieldLandmarks.html">MeasurementFieldLandmarks</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

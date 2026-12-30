@@ -212,77 +212,97 @@ $(document).ready(function(){initNavTree('coordinates_8hpp_source.html',''); ini
 <div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment"> * @author Alex Biddulph</span></div>
 <div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="comment"> */</span></div>
 <div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="namespaceutility_1_1math_1_1coordinates.html">   42</a></span>&#160;<span class="keyword">namespace </span><a class="code" href="namespaceutility_1_1math_1_1coordinates.html">utility::math::coordinates</a> {</div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> U = <span class="keyword">typename</span> T::Scalar&gt;</div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    [[nodiscard]] <span class="keyword">inline</span> Eigen::Matrix&lt;U, 3, 1&gt; sphericalToCartesian(<span class="keyword">const</span> Eigen::MatrixBase&lt;T&gt;&amp; sphericalCoordinates) {</div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        <span class="keywordtype">double</span> distance  = sphericalCoordinates.x();</div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        <span class="keywordtype">double</span> cos_theta = std::cos(sphericalCoordinates.y());</div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <span class="keywordtype">double</span> sin_theta = std::sin(sphericalCoordinates.y());</div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <span class="keywordtype">double</span> cos_phi   = std::cos(sphericalCoordinates.z());</div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="keywordtype">double</span> sin_phi   = std::sin(sphericalCoordinates.z());</div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        Eigen::Matrix&lt;U, 3, 1&gt; result;</div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160; </div>
-<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        result.x() = distance * cos_theta * cos_phi;</div>
-<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        result.y() = distance * sin_theta * cos_phi;</div>
-<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        result.z() = distance * sin_phi;</div>
-<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
-<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keywordflow">return</span> result;</div>
-<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    }</div>
-<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
-<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> U = <span class="keyword">typename</span> T::Scalar&gt;</div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;    [[nodiscard]] <span class="keyword">inline</span> Eigen::Matrix&lt;U, 3, 1&gt; cartesianToSpherical(<span class="keyword">const</span> Eigen::MatrixBase&lt;T&gt;&amp; cartesianCoordinates) {</div>
-<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <span class="keyword">const</span> U x = cartesianCoordinates.x();</div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <span class="keyword">const</span> U y = cartesianCoordinates.y();</div>
-<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <span class="keyword">const</span> U z = cartesianCoordinates.z();</div>
-<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        Eigen::Matrix&lt;U, 3, 1&gt; result;</div>
-<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
-<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        result.x() = std::sqrt(x * x + y * y + z * z);                                                     <span class="comment">// r</span></div>
-<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        result.y() = std::atan2(y, x);                                                                     <span class="comment">// theta</span></div>
-<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        result.z() = (result.x() == <span class="keyword">static_cast&lt;</span>U<span class="keyword">&gt;</span>(0)) ? <span class="keyword">static_cast&lt;</span>U<span class="keyword">&gt;</span>(0) : std::asin(z / (result.x()));  <span class="comment">// phi</span></div>
-<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
-<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keywordflow">return</span> result;</div>
-<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    }</div>
-<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
-<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> U = <span class="keyword">typename</span> T::Scalar&gt;</div>
-<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;    [[nodiscard]] <span class="keyword">inline</span> Eigen::Matrix&lt;U, 3, 1&gt; cartesianToReciprocalSpherical(</div>
-<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        <span class="keyword">const</span> Eigen::MatrixBase&lt;T&gt;&amp; cartesianCoordinates) {</div>
-<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <span class="keyword">const</span> Eigen::Matrix&lt;U, 3, 1&gt; sphericalCoordinates = cartesianToSpherical(cartesianCoordinates);</div>
-<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        <span class="keywordflow">return</span> {U(1) / sphericalCoordinates.x(), sphericalCoordinates.y(), sphericalCoordinates.z()};</div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;    }</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment">    /// @brief Converts spherical coordinates (distance, theta, phi) to Cartesian, where theta is the azimuth and phi</span></div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="comment">    /// the elevation</span></div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="comment">    /// @param spherical_coordinates The spherical coordinates</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment">    /// @return The Cartesian coordinates</span></div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment"></span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> U = <span class="keyword">typename</span> T::Scalar&gt;</div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="namespaceutility_1_1math_1_1coordinates.html#a000262c54f97d7cef77f89afe144e5b9">   49</a></span>&#160;    [[nodiscard]] <span class="keyword">inline</span> Eigen::Matrix&lt;U, 3, 1&gt; <a class="code" href="namespaceutility_1_1math_1_1coordinates.html#a000262c54f97d7cef77f89afe144e5b9">spherical_to_cartesian</a>(</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="keyword">const</span> Eigen::MatrixBase&lt;T&gt;&amp; spherical_coordinates) {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keywordtype">double</span> distance  = spherical_coordinates.x();</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <span class="keywordtype">double</span> cos_theta = std::cos(spherical_coordinates.y());</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="keywordtype">double</span> sin_theta = std::sin(spherical_coordinates.y());</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        <span class="keywordtype">double</span> cos_phi   = std::cos(spherical_coordinates.z());</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <span class="keywordtype">double</span> sin_phi   = std::sin(spherical_coordinates.z());</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        Eigen::Matrix&lt;U, 3, 1&gt; result;</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        result.x() = distance * cos_theta * cos_phi;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        result.y() = distance * sin_theta * cos_phi;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        result.z() = distance * sin_phi;</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    }</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;<span class="comment">    /// @brief Converts Cartesian coordinates to spherical (distance, theta, phi), where theta is the azimuth and phi</span></div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;<span class="comment">    /// the elevation</span></div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;<span class="comment">    /// @param cartesian_coordinates The Cartesian coordinates</span></div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;<span class="comment">    /// @return The spherical coordinates</span></div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;<span class="comment"></span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> U = <span class="keyword">typename</span> T::Scalar&gt;</div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="namespaceutility_1_1math_1_1coordinates.html#a771c2941275c03adbf5c57dfdbb260e3">   70</a></span>&#160;    [[nodiscard]] <span class="keyword">inline</span> Eigen::Matrix&lt;U, 3, 1&gt; <a class="code" href="namespaceutility_1_1math_1_1coordinates.html#a771c2941275c03adbf5c57dfdbb260e3">cartesian_to_spherical</a>(</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keyword">const</span> Eigen::MatrixBase&lt;T&gt;&amp; cartesian_coordinates) {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keyword">const</span> U x = cartesian_coordinates.x();</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        <span class="keyword">const</span> U y = cartesian_coordinates.y();</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        <span class="keyword">const</span> U z = cartesian_coordinates.z();</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        Eigen::Matrix&lt;U, 3, 1&gt; result;</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        result.x() = std::sqrt(x * x + y * y + z * z);                                                     <span class="comment">// r</span></div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        result.y() = std::atan2(y, x);                                                                     <span class="comment">// theta</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        result.z() = (result.x() == <span class="keyword">static_cast&lt;</span>U<span class="keyword">&gt;</span>(0)) ? <span class="keyword">static_cast&lt;</span>U<span class="keyword">&gt;</span>(0) : std::asin(z / (result.x()));  <span class="comment">// phi</span></div>
 <div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160; </div>
-<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> U = <span class="keyword">typename</span> T::Scalar&gt;</div>
-<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;    [[nodiscard]] <span class="keyword">inline</span> Eigen::Matrix&lt;U, 3, 1&gt; reciprocalSphericalToCartesian(</div>
-<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        <span class="keyword">const</span> Eigen::MatrixBase&lt;T&gt;&amp; reciprocalSphericalCoordinates) {</div>
-<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        Eigen::Matrix&lt;U, 3, 1&gt; sphericalCoordinates;</div>
-<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        sphericalCoordinates.x()                          = U(1) / reciprocalSphericalCoordinates.x();</div>
-<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        sphericalCoordinates.y()                          = reciprocalSphericalCoordinates.y();</div>
-<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        sphericalCoordinates.z()                          = reciprocalSphericalCoordinates.z();</div>
-<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <span class="keyword">const</span> Eigen::Matrix&lt;U, 3, 1&gt; cartesianCoordinates = sphericalToCartesian(sphericalCoordinates);</div>
-<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keywordflow">return</span> cartesianCoordinates;</div>
-<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    }</div>
-<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;<span class="comment"></span> </div>
-<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;<span class="comment">    /// @brief Converts the given vector from a cartesian direction vector to a 2d screen angular coordinates</span></div>
-<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;<span class="comment">    /// @tparam T scalar template for the vectors</span></div>
-<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;<span class="comment">    /// @param v The cartesian direction vector</span></div>
-<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;<span class="comment">    /// @return The screen angular coordinates</span></div>
-<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;<span class="comment"></span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
-<div class="line"><a name="l00097"></a><span class="lineno"><a class="line" href="namespaceutility_1_1math_1_1coordinates.html#a01e89eb3bda815a486ee7a0823a74f05">   97</a></span>&#160;    [[nodiscard]] <span class="keyword">inline</span> Eigen::Matrix&lt;T, 2, 1&gt; <a class="code" href="namespaceutility_1_1math_1_1coordinates.html#a01e89eb3bda815a486ee7a0823a74f05">screen_angular_from_object_direction</a>(<span class="keyword">const</span> Eigen::Matrix&lt;T, 3, 1&gt;&amp; v) {</div>
-<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="keywordflow">return</span> {std::atan2(v.y(), v.x()), std::atan2(v.z(), v.x())};</div>
-<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;    }</div>
-<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160; </div>
-<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;}  <span class="comment">// namespace utility::math::coordinates</span></div>
-<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160; </div>
-<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160; </div>
-<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// UTILITY_MATH_COORDINATES_HPP</span></div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;    }</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;<span class="comment">    /// @brief Converts Cartesian coordinates to reciprocal spherical (1/distance, theta, phi)</span></div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;<span class="comment">    /// @param cartesian_coordinates The Cartesian coordinates</span></div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;<span class="comment">    /// @return The reciprocal spherical coordinates</span></div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;<span class="comment"></span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> U = <span class="keyword">typename</span> T::Scalar&gt;</div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="namespaceutility_1_1math_1_1coordinates.html#a0f13eb91dc916713992d564263f6656d">   88</a></span>&#160;    [[nodiscard]] <span class="keyword">inline</span> Eigen::Matrix&lt;U, 3, 1&gt; <a class="code" href="namespaceutility_1_1math_1_1coordinates.html#a0f13eb91dc916713992d564263f6656d">cartesian_to_reciprocal_spherical</a>(</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keyword">const</span> Eigen::MatrixBase&lt;T&gt;&amp; cartesian_coordinates) {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        <span class="keyword">const</span> Eigen::Matrix&lt;U, 3, 1&gt; spherical_coordinates = <a class="code" href="namespaceutility_1_1math_1_1coordinates.html#a771c2941275c03adbf5c57dfdbb260e3">cartesian_to_spherical</a>(cartesian_coordinates);</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        <span class="keywordflow">return</span> {U(1) / spherical_coordinates.x(), spherical_coordinates.y(), spherical_coordinates.z()};</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;    }</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;<span class="comment">    /// @brief Converts reciprocal spherical coordinates (1/distance, theta, phi) to Cartesian</span></div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;<span class="comment">    /// @param reciprocal_spherical_coordinates The reciprocal spherical coordinates</span></div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;<span class="comment">    /// @return The Cartesian coordinates</span></div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;<span class="comment"></span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> U = <span class="keyword">typename</span> T::Scalar&gt;</div>
+<div class="line"><a name="l00098"></a><span class="lineno"><a class="line" href="namespaceutility_1_1math_1_1coordinates.html#a808b67f665e07380c6bf25ffff1d1deb">   98</a></span>&#160;    [[nodiscard]] <span class="keyword">inline</span> Eigen::Matrix&lt;U, 3, 1&gt; <a class="code" href="namespaceutility_1_1math_1_1coordinates.html#a808b67f665e07380c6bf25ffff1d1deb">reciprocal_spherical_to_cartesian</a>(</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <span class="keyword">const</span> Eigen::MatrixBase&lt;T&gt;&amp; reciprocal_spherical_coordinates) {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        Eigen::Matrix&lt;U, 3, 1&gt; spherical_coordinates;</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        spherical_coordinates.x()                          = U(1) / reciprocal_spherical_coordinates.x();</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        spherical_coordinates.y()                          = reciprocal_spherical_coordinates.y();</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        spherical_coordinates.z()                          = reciprocal_spherical_coordinates.z();</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        <span class="keyword">const</span> Eigen::Matrix&lt;U, 3, 1&gt; cartesian_coordinates = <a class="code" href="namespaceutility_1_1math_1_1coordinates.html#a000262c54f97d7cef77f89afe144e5b9">spherical_to_cartesian</a>(spherical_coordinates);</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        <span class="keywordflow">return</span> cartesian_coordinates;</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;    }</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;<span class="comment">    /// @brief Converts the given vector from a cartesian direction vector to a 2d screen angular coordinates</span></div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;<span class="comment">    /// @tparam T scalar template for the vectors</span></div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;<span class="comment">    /// @param v The cartesian direction vector</span></div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;<span class="comment">    /// @return The screen angular coordinates</span></div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;<span class="comment"></span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a name="l00113"></a><span class="lineno"><a class="line" href="namespaceutility_1_1math_1_1coordinates.html#a01e89eb3bda815a486ee7a0823a74f05">  113</a></span>&#160;    [[nodiscard]] <span class="keyword">inline</span> Eigen::Matrix&lt;T, 2, 1&gt; <a class="code" href="namespaceutility_1_1math_1_1coordinates.html#a01e89eb3bda815a486ee7a0823a74f05">screen_angular_from_object_direction</a>(<span class="keyword">const</span> Eigen::Matrix&lt;T, 3, 1&gt;&amp; v) {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        <span class="keywordflow">return</span> {std::atan2(v.y(), v.x()), std::atan2(v.z(), v.x())};</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;    }</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;}  <span class="comment">// namespace utility::math::coordinates</span></div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160; </div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// UTILITY_MATH_COORDINATES_HPP</span></div>
 <div class="ttc" id="anamespaceutility_1_1math_1_1coordinates_html"><div class="ttname"><a href="namespaceutility_1_1math_1_1coordinates.html">utility::math::coordinates</a></div><div class="ttdoc">Functions to convert between coordinate representations.</div><div class="ttdef"><b>Definition:</b> coordinates.hpp:42</div></div>
-<div class="ttc" id="anamespaceutility_1_1math_1_1coordinates_html_a01e89eb3bda815a486ee7a0823a74f05"><div class="ttname"><a href="namespaceutility_1_1math_1_1coordinates.html#a01e89eb3bda815a486ee7a0823a74f05">utility::math::coordinates::screen_angular_from_object_direction</a></div><div class="ttdeci">Eigen::Matrix&lt; T, 2, 1 &gt; screen_angular_from_object_direction(const Eigen::Matrix&lt; T, 3, 1 &gt; &amp;v)</div><div class="ttdoc">Converts the given vector from a cartesian direction vector to a 2d screen angular coordinates.</div><div class="ttdef"><b>Definition:</b> coordinates.hpp:97</div></div>
+<div class="ttc" id="anamespaceutility_1_1math_1_1coordinates_html_a000262c54f97d7cef77f89afe144e5b9"><div class="ttname"><a href="namespaceutility_1_1math_1_1coordinates.html#a000262c54f97d7cef77f89afe144e5b9">utility::math::coordinates::spherical_to_cartesian</a></div><div class="ttdeci">Eigen::Matrix&lt; U, 3, 1 &gt; spherical_to_cartesian(const Eigen::MatrixBase&lt; T &gt; &amp;spherical_coordinates)</div><div class="ttdoc">Converts spherical coordinates (distance, theta, phi) to Cartesian, where theta is the azimuth and ph...</div><div class="ttdef"><b>Definition:</b> coordinates.hpp:49</div></div>
+<div class="ttc" id="anamespaceutility_1_1math_1_1coordinates_html_a01e89eb3bda815a486ee7a0823a74f05"><div class="ttname"><a href="namespaceutility_1_1math_1_1coordinates.html#a01e89eb3bda815a486ee7a0823a74f05">utility::math::coordinates::screen_angular_from_object_direction</a></div><div class="ttdeci">Eigen::Matrix&lt; T, 2, 1 &gt; screen_angular_from_object_direction(const Eigen::Matrix&lt; T, 3, 1 &gt; &amp;v)</div><div class="ttdoc">Converts the given vector from a cartesian direction vector to a 2d screen angular coordinates.</div><div class="ttdef"><b>Definition:</b> coordinates.hpp:113</div></div>
+<div class="ttc" id="anamespaceutility_1_1math_1_1coordinates_html_a0f13eb91dc916713992d564263f6656d"><div class="ttname"><a href="namespaceutility_1_1math_1_1coordinates.html#a0f13eb91dc916713992d564263f6656d">utility::math::coordinates::cartesian_to_reciprocal_spherical</a></div><div class="ttdeci">Eigen::Matrix&lt; U, 3, 1 &gt; cartesian_to_reciprocal_spherical(const Eigen::MatrixBase&lt; T &gt; &amp;cartesian_coordinates)</div><div class="ttdoc">Converts Cartesian coordinates to reciprocal spherical (1/distance, theta, phi)</div><div class="ttdef"><b>Definition:</b> coordinates.hpp:88</div></div>
+<div class="ttc" id="anamespaceutility_1_1math_1_1coordinates_html_a771c2941275c03adbf5c57dfdbb260e3"><div class="ttname"><a href="namespaceutility_1_1math_1_1coordinates.html#a771c2941275c03adbf5c57dfdbb260e3">utility::math::coordinates::cartesian_to_spherical</a></div><div class="ttdeci">Eigen::Matrix&lt; U, 3, 1 &gt; cartesian_to_spherical(const Eigen::MatrixBase&lt; T &gt; &amp;cartesian_coordinates)</div><div class="ttdoc">Converts Cartesian coordinates to spherical (distance, theta, phi), where theta is the azimuth and ph...</div><div class="ttdef"><b>Definition:</b> coordinates.hpp:70</div></div>
+<div class="ttc" id="anamespaceutility_1_1math_1_1coordinates_html_a808b67f665e07380c6bf25ffff1d1deb"><div class="ttname"><a href="namespaceutility_1_1math_1_1coordinates.html#a808b67f665e07380c6bf25ffff1d1deb">utility::math::coordinates::reciprocal_spherical_to_cartesian</a></div><div class="ttdeci">Eigen::Matrix&lt; U, 3, 1 &gt; reciprocal_spherical_to_cartesian(const Eigen::MatrixBase&lt; T &gt; &amp;reciprocal_spherical_coordinates)</div><div class="ttdoc">Converts reciprocal spherical coordinates (1/distance, theta, phi) to Cartesian.</div><div class="ttdef"><b>Definition:</b> coordinates.hpp:98</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_d499556e56f9bb48a718ab4ccb1fa0c8.html">utility</a></li><li class="navelem"><a class="el" href="dir_5224ab8e38918af5170b4d41508acb75.html">math</a></li><li class="navelem"><b>coordinates.hpp</b></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

@@ -180,136 +180,417 @@ $(document).ready(function(){initNavTree('classutility_1_1math_1_1filter_1_1UKF.
 <div class="title">utility::math::filter::UKF&lt; Scalar, FilterModel &gt; Class Template Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Unscented Kalman filter, which estimates a nonlinear system's state by propagating sigma points through the model.  
+ <a href="classutility_1_1math_1_1filter_1_1UKF.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="UKF_8hpp_source.html">UKF.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-types"></a>
 Public Types</h2></td></tr>
 <tr class="memitem:ac7c945bbd60fb5d31e46b5f14432b68b"><td class="memItemLeft" align="right" valign="top"><a id="ac7c945bbd60fb5d31e46b5f14432b68b"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>Model</b> = FilterModel&lt; Scalar &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ac7c945bbd60fb5d31e46b5f14432b68b">Model</a> = FilterModel&lt; Scalar &gt;</td></tr>
+<tr class="memdesc:ac7c945bbd60fb5d31e46b5f14432b68b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The filter model type. <br /></td></tr>
 <tr class="separator:ac7c945bbd60fb5d31e46b5f14432b68b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab0ff390fd9912498a9bf947e295ec11d"><td class="memItemLeft" align="right" valign="top"><a id="ab0ff390fd9912498a9bf947e295ec11d"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>StateMat</b> = Eigen::Matrix&lt; Scalar, Model::size, Model::size &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ab0ff390fd9912498a9bf947e295ec11d">StateMat</a> = Eigen::Matrix&lt; Scalar, Model::size, Model::size &gt;</td></tr>
+<tr class="memdesc:ab0ff390fd9912498a9bf947e295ec11d"><td class="mdescLeft">&#160;</td><td class="mdescRight">State covariance matrix type. <br /></td></tr>
 <tr class="separator:ab0ff390fd9912498a9bf947e295ec11d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad324f627b3c05018c4b46874a52836bc"><td class="memItemLeft" align="right" valign="top"><a id="ad324f627b3c05018c4b46874a52836bc"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>StateVec</b> = Eigen::Matrix&lt; Scalar, Model::size, 1 &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ad324f627b3c05018c4b46874a52836bc">StateVec</a> = Eigen::Matrix&lt; Scalar, Model::size, 1 &gt;</td></tr>
+<tr class="memdesc:ad324f627b3c05018c4b46874a52836bc"><td class="mdescLeft">&#160;</td><td class="mdescRight">State vector type. <br /></td></tr>
 <tr class="separator:ad324f627b3c05018c4b46874a52836bc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a3ef11beeb4fb7b57dd6f2d7bd6d1eb95"><td class="memItemLeft" align="right" valign="top"><a id="a3ef11beeb4fb7b57dd6f2d7bd6d1eb95"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>UKF</b> (StateVec initial_mean=StateVec::Zero(), StateMat initial_covariance=StateMat::Identity() *0.1, Scalar alpha=ALPHA_DEFAULT, Scalar kappa=KAPPA_DEFAULT, Scalar beta=BETA_DEFAULT)</td></tr>
+<tr class="memitem:a3ef11beeb4fb7b57dd6f2d7bd6d1eb95"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a3ef11beeb4fb7b57dd6f2d7bd6d1eb95">UKF</a> (<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ad324f627b3c05018c4b46874a52836bc">StateVec</a> initial_mean=StateVec::Zero(), <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ab0ff390fd9912498a9bf947e295ec11d">StateMat</a> initial_covariance=StateMat::Identity() *0.1, Scalar alpha=<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a7ccd17ccc927e3b0632a222f134bc487">ALPHA_DEFAULT</a>, Scalar kappa=<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#abe8d586cd63d842fc181154d41065b16">KAPPA_DEFAULT</a>, Scalar beta=<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8792c9fac4f77a3dc259dbfffcdd1e26">BETA_DEFAULT</a>)</td></tr>
+<tr class="memdesc:a3ef11beeb4fb7b57dd6f2d7bd6d1eb95"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html" title="Unscented Kalman filter, which estimates a nonlinear system&#39;s state by propagating sigma points throu...">UKF</a>.  <a href="classutility_1_1math_1_1filter_1_1UKF.html#a3ef11beeb4fb7b57dd6f2d7bd6d1eb95">More...</a><br /></td></tr>
 <tr class="separator:a3ef11beeb4fb7b57dd6f2d7bd6d1eb95"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a016a8bdc726e631c85b1d98d8dde4628"><td class="memItemLeft" align="right" valign="top"><a id="a016a8bdc726e631c85b1d98d8dde4628"></a>
-const StateMat &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>get_covariance</b> () const</td></tr>
+<tr class="memitem:a016a8bdc726e631c85b1d98d8dde4628"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ab0ff390fd9912498a9bf947e295ec11d">StateMat</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a016a8bdc726e631c85b1d98d8dde4628">get_covariance</a> () const</td></tr>
+<tr class="memdesc:a016a8bdc726e631c85b1d98d8dde4628"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the estimated state covariance.  <a href="classutility_1_1math_1_1filter_1_1UKF.html#a016a8bdc726e631c85b1d98d8dde4628">More...</a><br /></td></tr>
 <tr class="separator:a016a8bdc726e631c85b1d98d8dde4628"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad4ccfb267bcc181a1057783fdbe42f7c"><td class="memItemLeft" align="right" valign="top"><a id="ad4ccfb267bcc181a1057783fdbe42f7c"></a>
-const StateVec &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>get_state</b> () const</td></tr>
+<tr class="memitem:ad4ccfb267bcc181a1057783fdbe42f7c"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ad324f627b3c05018c4b46874a52836bc">StateVec</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ad4ccfb267bcc181a1057783fdbe42f7c">get_state</a> () const</td></tr>
+<tr class="memdesc:ad4ccfb267bcc181a1057783fdbe42f7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the estimated state mean.  <a href="classutility_1_1math_1_1filter_1_1UKF.html#ad4ccfb267bcc181a1057783fdbe42f7c">More...</a><br /></td></tr>
 <tr class="separator:ad4ccfb267bcc181a1057783fdbe42f7c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a32425791859741f957b6f5d27181603e"><td class="memTemplParams" colspan="2"><a id="a32425791859741f957b6f5d27181603e"></a>
 template&lt;typename MeasurementScalar , int S, int... VArgs, int... MArgs, typename... Args&gt; </td></tr>
 <tr class="memitem:a32425791859741f957b6f5d27181603e"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="structutility_1_1support_1_1LazyEvaluation.html">utility::support::LazyEvaluation</a>&lt; MeasurementScalar &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a32425791859741f957b6f5d27181603e">measure</a> (const Eigen::Matrix&lt; MeasurementScalar, S, 1, VArgs... &gt; &amp;measurement, const Eigen::Matrix&lt; MeasurementScalar, S, S, MArgs... &gt; &amp;measurement_variance, const Args &amp;... params)</td></tr>
 <tr class="memdesc:a32425791859741f957b6f5d27181603e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Perform a measurement update using the given measurement and covariance. <br /></td></tr>
 <tr class="separator:a32425791859741f957b6f5d27181603e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aca2840c7369052e23cb663cde92c5499"><td class="memItemLeft" align="right" valign="top"><a id="aca2840c7369052e23cb663cde92c5499"></a>
-Eigen::ComputationInfo&#160;</td><td class="memItemRight" valign="bottom"><b>reset</b> (StateVec initial_mean, StateMat initial_covariance, Scalar alpha=ALPHA_DEFAULT, Scalar kappa=KAPPA_DEFAULT, Scalar beta=BETA_DEFAULT)</td></tr>
+<tr class="memitem:aca2840c7369052e23cb663cde92c5499"><td class="memItemLeft" align="right" valign="top">Eigen::ComputationInfo&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#aca2840c7369052e23cb663cde92c5499">reset</a> (<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ad324f627b3c05018c4b46874a52836bc">StateVec</a> initial_mean, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ab0ff390fd9912498a9bf947e295ec11d">StateMat</a> initial_covariance, Scalar alpha=<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a7ccd17ccc927e3b0632a222f134bc487">ALPHA_DEFAULT</a>, Scalar kappa=<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#abe8d586cd63d842fc181154d41065b16">KAPPA_DEFAULT</a>, Scalar beta=<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8792c9fac4f77a3dc259dbfffcdd1e26">BETA_DEFAULT</a>)</td></tr>
+<tr class="memdesc:aca2840c7369052e23cb663cde92c5499"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resets the filter with a new state and sigma point parameters.  <a href="classutility_1_1math_1_1filter_1_1UKF.html#aca2840c7369052e23cb663cde92c5499">More...</a><br /></td></tr>
 <tr class="separator:aca2840c7369052e23cb663cde92c5499"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a09cbc2b6a865a96a9f5a8bfc15c64a36"><td class="memItemLeft" align="right" valign="top"><a id="a09cbc2b6a865a96a9f5a8bfc15c64a36"></a>
-Eigen::ComputationInfo&#160;</td><td class="memItemRight" valign="bottom"><b>set_state</b> (StateVec initial_mean, StateMat initial_covariance)</td></tr>
+<tr class="memitem:a09cbc2b6a865a96a9f5a8bfc15c64a36"><td class="memItemLeft" align="right" valign="top">Eigen::ComputationInfo&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a09cbc2b6a865a96a9f5a8bfc15c64a36">set_state</a> (<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ad324f627b3c05018c4b46874a52836bc">StateVec</a> initial_mean, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ab0ff390fd9912498a9bf947e295ec11d">StateMat</a> initial_covariance)</td></tr>
+<tr class="memdesc:a09cbc2b6a865a96a9f5a8bfc15c64a36"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the state mean and covariance, and regenerates the sigma points.  <a href="classutility_1_1math_1_1filter_1_1UKF.html#a09cbc2b6a865a96a9f5a8bfc15c64a36">More...</a><br /></td></tr>
 <tr class="separator:a09cbc2b6a865a96a9f5a8bfc15c64a36"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa95fa6777767a44d4354d563b2bb1242"><td class="memTemplParams" colspan="2"><a id="aa95fa6777767a44d4354d563b2bb1242"></a>
-template&lt;typename... Args&gt; </td></tr>
-<tr class="memitem:aa95fa6777767a44d4354d563b2bb1242"><td class="memTemplItemLeft" align="right" valign="top">Eigen::ComputationInfo&#160;</td><td class="memTemplItemRight" valign="bottom"><b>time</b> (const Scalar &amp;dt, const Args &amp;... params)</td></tr>
+<tr class="memitem:aa95fa6777767a44d4354d563b2bb1242"><td class="memTemplParams" colspan="2">template&lt;typename... Args&gt; </td></tr>
+<tr class="memitem:aa95fa6777767a44d4354d563b2bb1242"><td class="memTemplItemLeft" align="right" valign="top">Eigen::ComputationInfo&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#aa95fa6777767a44d4354d563b2bb1242">time</a> (const Scalar &amp;dt, const Args &amp;... params)</td></tr>
+<tr class="memdesc:aa95fa6777767a44d4354d563b2bb1242"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves the state forward in time using the model.  <a href="classutility_1_1math_1_1filter_1_1UKF.html#aa95fa6777767a44d4354d563b2bb1242">More...</a><br /></td></tr>
 <tr class="separator:aa95fa6777767a44d4354d563b2bb1242"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a6bf31945f823b5c4776967b0aaa537e2"><td class="memItemLeft" align="right" valign="top"><a id="a6bf31945f823b5c4776967b0aaa537e2"></a>
-Model&#160;</td><td class="memItemRight" valign="bottom"><b>model</b></td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ac7c945bbd60fb5d31e46b5f14432b68b">Model</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a6bf31945f823b5c4776967b0aaa537e2">model</a> {}</td></tr>
+<tr class="memdesc:a6bf31945f823b5c4776967b0aaa537e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The model of the system being filtered. <br /></td></tr>
 <tr class="separator:a6bf31945f823b5c4776967b0aaa537e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a7ccd17ccc927e3b0632a222f134bc487"><td class="memItemLeft" align="right" valign="top"><a id="a7ccd17ccc927e3b0632a222f134bc487"></a>
-static constexpr Scalar&#160;</td><td class="memItemRight" valign="bottom"><b>ALPHA_DEFAULT</b> = static_cast&lt;Scalar&gt;(0.1)</td></tr>
+static constexpr Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a7ccd17ccc927e3b0632a222f134bc487">ALPHA_DEFAULT</a> = static_cast&lt;Scalar&gt;(0.1)</td></tr>
+<tr class="memdesc:a7ccd17ccc927e3b0632a222f134bc487"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default spread of the sigma points around the mean. <br /></td></tr>
 <tr class="separator:a7ccd17ccc927e3b0632a222f134bc487"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8792c9fac4f77a3dc259dbfffcdd1e26"><td class="memItemLeft" align="right" valign="top"><a id="a8792c9fac4f77a3dc259dbfffcdd1e26"></a>
-static constexpr Scalar&#160;</td><td class="memItemRight" valign="bottom"><b>BETA_DEFAULT</b> = static_cast&lt;Scalar&gt;(2.0)</td></tr>
+static constexpr Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8792c9fac4f77a3dc259dbfffcdd1e26">BETA_DEFAULT</a> = static_cast&lt;Scalar&gt;(2.0)</td></tr>
+<tr class="memdesc:a8792c9fac4f77a3dc259dbfffcdd1e26"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default prior knowledge of the distribution; 2 is optimal for Gaussians. <br /></td></tr>
 <tr class="separator:a8792c9fac4f77a3dc259dbfffcdd1e26"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abe8d586cd63d842fc181154d41065b16"><td class="memItemLeft" align="right" valign="top"><a id="abe8d586cd63d842fc181154d41065b16"></a>
-static constexpr Scalar&#160;</td><td class="memItemRight" valign="bottom"><b>KAPPA_DEFAULT</b> = static_cast&lt;Scalar&gt;(0.0)</td></tr>
+static constexpr Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#abe8d586cd63d842fc181154d41065b16">KAPPA_DEFAULT</a> = static_cast&lt;Scalar&gt;(0.0)</td></tr>
+<tr class="memdesc:abe8d586cd63d842fc181154d41065b16"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default secondary scaling parameter for the sigma points. <br /></td></tr>
 <tr class="separator:abe8d586cd63d842fc181154d41065b16"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-types"></a>
 Private Types</h2></td></tr>
 <tr class="memitem:a9eeedefb628ff0bdab3de79c059f8bc8"><td class="memItemLeft" align="right" valign="top"><a id="a9eeedefb628ff0bdab3de79c059f8bc8"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>SigmaMat</b> = Eigen::Matrix&lt; Scalar, Model::size, NUM_SIGMA_POINTS &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a9eeedefb628ff0bdab3de79c059f8bc8">SigmaMat</a> = Eigen::Matrix&lt; Scalar, Model::size, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a> &gt;</td></tr>
+<tr class="memdesc:a9eeedefb628ff0bdab3de79c059f8bc8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Matrix type holding one sigma point per column. <br /></td></tr>
 <tr class="separator:a9eeedefb628ff0bdab3de79c059f8bc8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6f79add9957afb678042e8c5df6fae4e"><td class="memItemLeft" align="right" valign="top"><a id="a6f79add9957afb678042e8c5df6fae4e"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>SigmaSquareMat</b> = Eigen::Matrix&lt; Scalar, NUM_SIGMA_POINTS, NUM_SIGMA_POINTS &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a6f79add9957afb678042e8c5df6fae4e">SigmaSquareMat</a> = Eigen::Matrix&lt; Scalar, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a>, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a> &gt;</td></tr>
+<tr class="memdesc:a6f79add9957afb678042e8c5df6fae4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Square matrix type with one row and column per sigma point. <br /></td></tr>
 <tr class="separator:a6f79add9957afb678042e8c5df6fae4e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4df26fd7c04354c032361e98e2b5146c"><td class="memItemLeft" align="right" valign="top"><a id="a4df26fd7c04354c032361e98e2b5146c"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>SigmaVec</b> = Eigen::Matrix&lt; Scalar, NUM_SIGMA_POINTS, 1 &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a4df26fd7c04354c032361e98e2b5146c">SigmaVec</a> = Eigen::Matrix&lt; Scalar, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a>, 1 &gt;</td></tr>
+<tr class="memdesc:a4df26fd7c04354c032361e98e2b5146c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Vector type with one element per sigma point. <br /></td></tr>
 <tr class="separator:a4df26fd7c04354c032361e98e2b5146c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
-<tr class="memitem:ace789c10ee1832d0b3026fb7a96598b8"><td class="memTemplParams" colspan="2"><a id="ace789c10ee1832d0b3026fb7a96598b8"></a>
-template&lt;typename T1 , typename T2 , int S&gt; </td></tr>
-<tr class="memitem:ace789c10ee1832d0b3026fb7a96598b8"><td class="memTemplItemLeft" align="right" valign="top">static Eigen::Matrix&lt; T1, S, S &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><b>covariance_from_sigmas</b> (const Eigen::Matrix&lt; T1, S, NUM_SIGMA_POINTS &gt; &amp;sigma_points, const Eigen::Matrix&lt; T1, S, 1 &gt; &amp;mean, const Eigen::Matrix&lt; T2, NUM_SIGMA_POINTS, 1 &gt; &amp;weights)</td></tr>
+<tr class="memitem:ace789c10ee1832d0b3026fb7a96598b8"><td class="memTemplParams" colspan="2">template&lt;typename T1 , typename T2 , int S&gt; </td></tr>
+<tr class="memitem:ace789c10ee1832d0b3026fb7a96598b8"><td class="memTemplItemLeft" align="right" valign="top">static Eigen::Matrix&lt; T1, S, S &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ace789c10ee1832d0b3026fb7a96598b8">covariance_from_sigmas</a> (const Eigen::Matrix&lt; T1, S, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a> &gt; &amp;<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a0a1571fbfa682e4c4b9bd81756d13244">sigma_points</a>, const Eigen::Matrix&lt; T1, S, 1 &gt; &amp;<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a572ffd7ba5b927ddb93afcd49377804b">mean</a>, const Eigen::Matrix&lt; T2, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a>, 1 &gt; &amp;weights)</td></tr>
+<tr class="memdesc:ace789c10ee1832d0b3026fb7a96598b8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the covariance of a set of sigma points around a mean.  <a href="classutility_1_1math_1_1filter_1_1UKF.html#ace789c10ee1832d0b3026fb7a96598b8">More...</a><br /></td></tr>
 <tr class="separator:ace789c10ee1832d0b3026fb7a96598b8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a167879a20dec7707a8f7c468ba0bf93f"><td class="memTemplParams" colspan="2"><a id="a167879a20dec7707a8f7c468ba0bf93f"></a>
-template&lt;typename T1 , typename T2 , int S&gt; </td></tr>
-<tr class="memitem:a167879a20dec7707a8f7c468ba0bf93f"><td class="memTemplItemLeft" align="right" valign="top">static Eigen::Matrix&lt; T1, S, S &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><b>covariance_from_sigmas</b> (const Eigen::Matrix&lt; T1, S, NUM_SIGMA_POINTS &gt; &amp;sigma_points, const T1 &amp;mean, const Eigen::Matrix&lt; T2, NUM_SIGMA_POINTS, 1 &gt; &amp;weights)</td></tr>
+<tr class="memitem:a167879a20dec7707a8f7c468ba0bf93f"><td class="memTemplParams" colspan="2">template&lt;typename T1 , typename T2 , int S&gt; </td></tr>
+<tr class="memitem:a167879a20dec7707a8f7c468ba0bf93f"><td class="memTemplItemLeft" align="right" valign="top">static Eigen::Matrix&lt; T1, S, S &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a167879a20dec7707a8f7c468ba0bf93f">covariance_from_sigmas</a> (const Eigen::Matrix&lt; T1, S, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a> &gt; &amp;<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a0a1571fbfa682e4c4b9bd81756d13244">sigma_points</a>, const T1 &amp;<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a572ffd7ba5b927ddb93afcd49377804b">mean</a>, const Eigen::Matrix&lt; T2, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a>, 1 &gt; &amp;weights)</td></tr>
+<tr class="memdesc:a167879a20dec7707a8f7c468ba0bf93f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the covariance of a set of scalar sigma points around a mean.  <a href="classutility_1_1math_1_1filter_1_1UKF.html#a167879a20dec7707a8f7c468ba0bf93f">More...</a><br /></td></tr>
 <tr class="separator:a167879a20dec7707a8f7c468ba0bf93f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5954fe50d51adede30cc53119d6d4511"><td class="memTemplParams" colspan="2"><a id="a5954fe50d51adede30cc53119d6d4511"></a>
 template&lt;typename T , int S&gt; </td></tr>
-<tr class="memitem:a5954fe50d51adede30cc53119d6d4511"><td class="memTemplItemLeft" align="right" valign="top">static Eigen::ComputationInfo&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a5954fe50d51adede30cc53119d6d4511">generate_sigma_points</a> (const Eigen::Matrix&lt; T, S, 1 &gt; &amp;mean, const Eigen::Matrix&lt; T, S, S &gt; &amp;covariance, const T &amp;sigma_weight, SigmaMat &amp;points)</td></tr>
+<tr class="memitem:a5954fe50d51adede30cc53119d6d4511"><td class="memTemplItemLeft" align="right" valign="top">static Eigen::ComputationInfo&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a5954fe50d51adede30cc53119d6d4511">generate_sigma_points</a> (const Eigen::Matrix&lt; T, S, 1 &gt; &amp;<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a572ffd7ba5b927ddb93afcd49377804b">mean</a>, const Eigen::Matrix&lt; T, S, S &gt; &amp;<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a1a3c9ba930262a0da65d38fc1cc54dad">covariance</a>, const T &amp;sigma_weight, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a9eeedefb628ff0bdab3de79c059f8bc8">SigmaMat</a> &amp;points)</td></tr>
 <tr class="memdesc:a5954fe50d51adede30cc53119d6d4511"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate new sigma points given our mean and covariance. <br /></td></tr>
 <tr class="separator:a5954fe50d51adede30cc53119d6d4511"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a59365b6bd835668b528827896905062e"><td class="memTemplParams" colspan="2">template&lt;typename T1 , typename T2 , int S&gt; </td></tr>
-<tr class="memitem:a59365b6bd835668b528827896905062e"><td class="memTemplItemLeft" align="right" valign="top">static Eigen::Matrix&lt; T1, S, 1 &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a59365b6bd835668b528827896905062e">mean_from_sigmas</a> (const Eigen::Matrix&lt; T1, S, NUM_SIGMA_POINTS &gt; &amp;sigma_points, const Eigen::Matrix&lt; T2, NUM_SIGMA_POINTS, 1 &gt; &amp;weights)</td></tr>
+<tr class="memitem:a59365b6bd835668b528827896905062e"><td class="memTemplItemLeft" align="right" valign="top">static Eigen::Matrix&lt; T1, S, 1 &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a59365b6bd835668b528827896905062e">mean_from_sigmas</a> (const Eigen::Matrix&lt; T1, S, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a> &gt; &amp;<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a0a1571fbfa682e4c4b9bd81756d13244">sigma_points</a>, const Eigen::Matrix&lt; T2, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a>, 1 &gt; &amp;weights)</td></tr>
 <tr class="memdesc:a59365b6bd835668b528827896905062e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the the mean given a set of sigma points.  <a href="classutility_1_1math_1_1filter_1_1UKF.html#a59365b6bd835668b528827896905062e">More...</a><br /></td></tr>
 <tr class="separator:a59365b6bd835668b528827896905062e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a260832098b4b21831378363ef7d462a9"><td class="memItemLeft" align="right" valign="top"><a id="a260832098b4b21831378363ef7d462a9"></a>
-SigmaMat&#160;</td><td class="memItemRight" valign="bottom"><b>centred_sigma_points</b></td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a9eeedefb628ff0bdab3de79c059f8bc8">SigmaMat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a260832098b4b21831378363ef7d462a9">centred_sigma_points</a> = SigmaMat::Zero()</td></tr>
+<tr class="memdesc:a260832098b4b21831378363ef7d462a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sigma points minus their mean, X in Steve's Kalman theory. <br /></td></tr>
 <tr class="separator:a260832098b4b21831378363ef7d462a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1a3c9ba930262a0da65d38fc1cc54dad"><td class="memItemLeft" align="right" valign="top"><a id="a1a3c9ba930262a0da65d38fc1cc54dad"></a>
-StateMat&#160;</td><td class="memItemRight" valign="bottom"><b>covariance</b></td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ab0ff390fd9912498a9bf947e295ec11d">StateMat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a1a3c9ba930262a0da65d38fc1cc54dad">covariance</a> = StateMat::Zero()</td></tr>
+<tr class="memdesc:a1a3c9ba930262a0da65d38fc1cc54dad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estimate of the state covariance. <br /></td></tr>
 <tr class="separator:a1a3c9ba930262a0da65d38fc1cc54dad"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a63297e4e020c99b556afb0bbce3d7fc9"><td class="memItemLeft" align="right" valign="top"><a id="a63297e4e020c99b556afb0bbce3d7fc9"></a>
-Scalar&#160;</td><td class="memItemRight" valign="bottom"><b>covariance_sigma_weight</b></td></tr>
+Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a63297e4e020c99b556afb0bbce3d7fc9">covariance_sigma_weight</a> {}</td></tr>
+<tr class="memdesc:a63297e4e020c99b556afb0bbce3d7fc9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scaling of the covariance when generating sigma points, the state size plus lambda. <br /></td></tr>
 <tr class="separator:a63297e4e020c99b556afb0bbce3d7fc9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6cae16ed442b13ef3ca26deed3b33374"><td class="memItemLeft" align="right" valign="top"><a id="a6cae16ed442b13ef3ca26deed3b33374"></a>
-SigmaSquareMat&#160;</td><td class="memItemRight" valign="bottom"><b>covariance_update</b></td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a6f79add9957afb678042e8c5df6fae4e">SigmaSquareMat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a6cae16ed442b13ef3ca26deed3b33374">covariance_update</a> = SigmaSquareMat::Zero()</td></tr>
+<tr class="memdesc:a6cae16ed442b13ef3ca26deed3b33374"><td class="mdescLeft">&#160;</td><td class="mdescRight">Accumulated covariance update, C in Steve's Kalman theory. <br /></td></tr>
 <tr class="separator:a6cae16ed442b13ef3ca26deed3b33374"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afb54f22d944d0acea0b8fbdfb61e019c"><td class="memItemLeft" align="right" valign="top"><a id="afb54f22d944d0acea0b8fbdfb61e019c"></a>
-SigmaVec&#160;</td><td class="memItemRight" valign="bottom"><b>covariance_weights</b></td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a4df26fd7c04354c032361e98e2b5146c">SigmaVec</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#afb54f22d944d0acea0b8fbdfb61e019c">covariance_weights</a> = SigmaVec::Zero()</td></tr>
+<tr class="memdesc:afb54f22d944d0acea0b8fbdfb61e019c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Weight of each sigma point when computing the covariance. <br /></td></tr>
 <tr class="separator:afb54f22d944d0acea0b8fbdfb61e019c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0b1d16b7a5ea266e124298721deb560f"><td class="memItemLeft" align="right" valign="top"><a id="a0b1d16b7a5ea266e124298721deb560f"></a>
-SigmaVec&#160;</td><td class="memItemRight" valign="bottom"><b>d</b></td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a4df26fd7c04354c032361e98e2b5146c">SigmaVec</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a0b1d16b7a5ea266e124298721deb560f">d</a> = SigmaVec::Zero()</td></tr>
+<tr class="memdesc:a0b1d16b7a5ea266e124298721deb560f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Accumulated measurement innovation term, d in Steve's Kalman theory. <br /></td></tr>
 <tr class="separator:a0b1d16b7a5ea266e124298721deb560f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a572ffd7ba5b927ddb93afcd49377804b"><td class="memItemLeft" align="right" valign="top"><a id="a572ffd7ba5b927ddb93afcd49377804b"></a>
-StateVec&#160;</td><td class="memItemRight" valign="bottom"><b>mean</b></td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ad324f627b3c05018c4b46874a52836bc">StateVec</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a572ffd7ba5b927ddb93afcd49377804b">mean</a> = StateVec::Zero()</td></tr>
+<tr class="memdesc:a572ffd7ba5b927ddb93afcd49377804b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estimate of the state mean. <br /></td></tr>
 <tr class="separator:a572ffd7ba5b927ddb93afcd49377804b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a378f47acfb9fd06badaa087380294b46"><td class="memItemLeft" align="right" valign="top"><a id="a378f47acfb9fd06badaa087380294b46"></a>
-SigmaVec&#160;</td><td class="memItemRight" valign="bottom"><b>mean_weights</b></td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a4df26fd7c04354c032361e98e2b5146c">SigmaVec</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a378f47acfb9fd06badaa087380294b46">mean_weights</a> = SigmaVec::Zero()</td></tr>
+<tr class="memdesc:a378f47acfb9fd06badaa087380294b46"><td class="mdescLeft">&#160;</td><td class="mdescRight">Weight of each sigma point when computing the mean. <br /></td></tr>
 <tr class="separator:a378f47acfb9fd06badaa087380294b46"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a07d6d3006b4e6144657fe8dea7ebfac1"><td class="memItemLeft" align="right" valign="top"><a id="a07d6d3006b4e6144657fe8dea7ebfac1"></a>
-StateVec&#160;</td><td class="memItemRight" valign="bottom"><b>sigma_mean</b></td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ad324f627b3c05018c4b46874a52836bc">StateVec</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a07d6d3006b4e6144657fe8dea7ebfac1">sigma_mean</a> = StateVec::Zero()</td></tr>
+<tr class="memdesc:a07d6d3006b4e6144657fe8dea7ebfac1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state mean the current sigma points were generated from. <br /></td></tr>
 <tr class="separator:a07d6d3006b4e6144657fe8dea7ebfac1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0a1571fbfa682e4c4b9bd81756d13244"><td class="memItemLeft" align="right" valign="top"><a id="a0a1571fbfa682e4c4b9bd81756d13244"></a>
-SigmaMat&#160;</td><td class="memItemRight" valign="bottom"><b>sigma_points</b></td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a9eeedefb628ff0bdab3de79c059f8bc8">SigmaMat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a0a1571fbfa682e4c4b9bd81756d13244">sigma_points</a> = SigmaMat::Zero()</td></tr>
+<tr class="memdesc:a0a1571fbfa682e4c4b9bd81756d13244"><td class="mdescLeft">&#160;</td><td class="mdescRight">The sigma points, one per column. <br /></td></tr>
 <tr class="separator:a0a1571fbfa682e4c4b9bd81756d13244"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
 <tr class="memitem:a8b8d497dac7a707b76c65741dba19b2c"><td class="memItemLeft" align="right" valign="top"><a id="a8b8d497dac7a707b76c65741dba19b2c"></a>
-static constexpr unsigned int&#160;</td><td class="memItemRight" valign="bottom"><b>NUM_SIGMA_POINTS</b> = (Model::size * 2) + 1</td></tr>
+static constexpr unsigned int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a> = (Model::size * 2) + 1</td></tr>
+<tr class="memdesc:a8b8d497dac7a707b76c65741dba19b2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of sigma points. <br /></td></tr>
 <tr class="separator:a8b8d497dac7a707b76c65741dba19b2c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><h3>template&lt;typename Scalar, template&lt; typename &gt; class FilterModel&gt;<br />
+class utility::math::filter::UKF&lt; Scalar, FilterModel &gt;</h3>
+
+<p>Unscented Kalman filter, which estimates a nonlinear system's state by propagating sigma points through the model. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Scalar</td><td>The scalar type to use for all calculations </td></tr>
+    <tr><td class="paramname">FilterModel</td><td>The model of the system, which provides its time update, measurement predictions and noise </td></tr>
+  </table>
+  </dd>
+</dl>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a3ef11beeb4fb7b57dd6f2d7bd6d1eb95"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ef11beeb4fb7b57dd6f2d7bd6d1eb95">&#9670;&nbsp;</a></span>UKF()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">utility::math::filter::UKF</a>&lt; Scalar, FilterModel &gt;::<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">UKF</a> </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ad324f627b3c05018c4b46874a52836bc">StateVec</a>&#160;</td>
+          <td class="paramname"><em>initial_mean</em> = <code>StateVec::Zero()</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ab0ff390fd9912498a9bf947e295ec11d">StateMat</a>&#160;</td>
+          <td class="paramname"><em>initial_covariance</em> = <code>StateMat::Identity()&#160;*&#160;0.1</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Scalar&#160;</td>
+          <td class="paramname"><em>alpha</em> = <code><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a7ccd17ccc927e3b0632a222f134bc487">ALPHA_DEFAULT</a></code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Scalar&#160;</td>
+          <td class="paramname"><em>kappa</em> = <code><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#abe8d586cd63d842fc181154d41065b16">KAPPA_DEFAULT</a></code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Scalar&#160;</td>
+          <td class="paramname"><em>beta</em> = <code><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8792c9fac4f77a3dc259dbfffcdd1e26">BETA_DEFAULT</a></code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html" title="Unscented Kalman filter, which estimates a nonlinear system&#39;s state by propagating sigma points throu...">UKF</a>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">initial_mean</td><td>The initial state mean </td></tr>
+    <tr><td class="paramname">initial_covariance</td><td>The initial state covariance </td></tr>
+    <tr><td class="paramname">alpha</td><td>Spread of the sigma points around the mean </td></tr>
+    <tr><td class="paramname">kappa</td><td>Secondary scaling parameter for the sigma points </td></tr>
+    <tr><td class="paramname">beta</td><td>Prior knowledge of the state distribution, 2 is optimal for a Gaussian </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="ace789c10ee1832d0b3026fb7a96598b8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace789c10ee1832d0b3026fb7a96598b8">&#9670;&nbsp;</a></span>covariance_from_sigmas() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; </div>
+<div class="memtemplate">
+template&lt;typename T1 , typename T2 , int S&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static Eigen::Matrix&lt;T1, S, S&gt; <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">utility::math::filter::UKF</a>&lt; Scalar, FilterModel &gt;::covariance_from_sigmas </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::Matrix&lt; T1, S, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>sigma_points</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::Matrix&lt; T1, S, 1 &gt; &amp;&#160;</td>
+          <td class="paramname"><em>mean</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::Matrix&lt; T2, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a>, 1 &gt; &amp;&#160;</td>
+          <td class="paramname"><em>weights</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Computes the covariance of a set of sigma points around a mean. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sigma_points</td><td>The sigma points </td></tr>
+    <tr><td class="paramname">mean</td><td>The mean </td></tr>
+    <tr><td class="paramname">weights</td><td>The weight of each sigma point </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The covariance </dd></dl>
+
+</div>
+</div>
+<a id="a167879a20dec7707a8f7c468ba0bf93f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a167879a20dec7707a8f7c468ba0bf93f">&#9670;&nbsp;</a></span>covariance_from_sigmas() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; </div>
+<div class="memtemplate">
+template&lt;typename T1 , typename T2 , int S&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static Eigen::Matrix&lt;T1, S, S&gt; <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">utility::math::filter::UKF</a>&lt; Scalar, FilterModel &gt;::covariance_from_sigmas </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::Matrix&lt; T1, S, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>sigma_points</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const T1 &amp;&#160;</td>
+          <td class="paramname"><em>mean</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::Matrix&lt; T2, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a>, 1 &gt; &amp;&#160;</td>
+          <td class="paramname"><em>weights</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Computes the covariance of a set of scalar sigma points around a mean. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sigma_points</td><td>The sigma points </td></tr>
+    <tr><td class="paramname">mean</td><td>The mean </td></tr>
+    <tr><td class="paramname">weights</td><td>The weight of each sigma point </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The covariance </dd></dl>
+
+</div>
+</div>
+<a id="a016a8bdc726e631c85b1d98d8dde4628"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a016a8bdc726e631c85b1d98d8dde4628">&#9670;&nbsp;</a></span>get_covariance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ab0ff390fd9912498a9bf947e295ec11d">StateMat</a>&amp; <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">utility::math::filter::UKF</a>&lt; Scalar, FilterModel &gt;::get_covariance </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets the estimated state covariance. </p>
+<dl class="section return"><dt>Returns</dt><dd>The state covariance </dd></dl>
+
+</div>
+</div>
+<a id="ad4ccfb267bcc181a1057783fdbe42f7c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad4ccfb267bcc181a1057783fdbe42f7c">&#9670;&nbsp;</a></span>get_state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ad324f627b3c05018c4b46874a52836bc">StateVec</a>&amp; <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">utility::math::filter::UKF</a>&lt; Scalar, FilterModel &gt;::get_state </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets the estimated state mean. </p>
+<dl class="section return"><dt>Returns</dt><dd>The state mean </dd></dl>
+
+</div>
+</div>
 <a id="a59365b6bd835668b528827896905062e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a59365b6bd835668b528827896905062e">&#9670;&nbsp;</a></span>mean_from_sigmas()</h2>
 
@@ -326,13 +607,13 @@ template&lt;typename T1 , typename T2 , int S&gt; </div>
         <tr>
           <td class="memname">static Eigen::Matrix&lt;T1, S, 1&gt; <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">utility::math::filter::UKF</a>&lt; Scalar, FilterModel &gt;::mean_from_sigmas </td>
           <td>(</td>
-          <td class="paramtype">const Eigen::Matrix&lt; T1, S, NUM_SIGMA_POINTS &gt; &amp;&#160;</td>
+          <td class="paramtype">const Eigen::Matrix&lt; T1, S, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>sigma_points</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const Eigen::Matrix&lt; T2, NUM_SIGMA_POINTS, 1 &gt; &amp;&#160;</td>
+          <td class="paramtype">const Eigen::Matrix&lt; T2, <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8b8d497dac7a707b76c65741dba19b2c">NUM_SIGMA_POINTS</a>, 1 &gt; &amp;&#160;</td>
           <td class="paramname"><em>weights</em>&#160;</td>
         </tr>
         <tr>
@@ -359,6 +640,173 @@ template&lt;typename T1 , typename T2 , int S&gt; </div>
 
 </div>
 </div>
+<a id="aca2840c7369052e23cb663cde92c5499"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca2840c7369052e23cb663cde92c5499">&#9670;&nbsp;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::ComputationInfo <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">utility::math::filter::UKF</a>&lt; Scalar, FilterModel &gt;::reset </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ad324f627b3c05018c4b46874a52836bc">StateVec</a>&#160;</td>
+          <td class="paramname"><em>initial_mean</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ab0ff390fd9912498a9bf947e295ec11d">StateMat</a>&#160;</td>
+          <td class="paramname"><em>initial_covariance</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Scalar&#160;</td>
+          <td class="paramname"><em>alpha</em> = <code><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a7ccd17ccc927e3b0632a222f134bc487">ALPHA_DEFAULT</a></code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Scalar&#160;</td>
+          <td class="paramname"><em>kappa</em> = <code><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#abe8d586cd63d842fc181154d41065b16">KAPPA_DEFAULT</a></code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Scalar&#160;</td>
+          <td class="paramname"><em>beta</em> = <code><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#a8792c9fac4f77a3dc259dbfffcdd1e26">BETA_DEFAULT</a></code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Resets the filter with a new state and sigma point parameters. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">initial_mean</td><td>The new state mean </td></tr>
+    <tr><td class="paramname">initial_covariance</td><td>The new state covariance </td></tr>
+    <tr><td class="paramname">alpha</td><td>Spread of the sigma points around the mean </td></tr>
+    <tr><td class="paramname">kappa</td><td>Secondary scaling parameter for the sigma points </td></tr>
+    <tr><td class="paramname">beta</td><td>Prior knowledge of the state distribution, 2 is optimal for a Gaussian </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Whether the covariance could be decomposed to generate sigma points </dd></dl>
+
+</div>
+</div>
+<a id="a09cbc2b6a865a96a9f5a8bfc15c64a36"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a09cbc2b6a865a96a9f5a8bfc15c64a36">&#9670;&nbsp;</a></span>set_state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::ComputationInfo <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">utility::math::filter::UKF</a>&lt; Scalar, FilterModel &gt;::set_state </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ad324f627b3c05018c4b46874a52836bc">StateVec</a>&#160;</td>
+          <td class="paramname"><em>initial_mean</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html#ab0ff390fd9912498a9bf947e295ec11d">StateMat</a>&#160;</td>
+          <td class="paramname"><em>initial_covariance</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sets the state mean and covariance, and regenerates the sigma points. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">initial_mean</td><td>The new state mean </td></tr>
+    <tr><td class="paramname">initial_covariance</td><td>The new state covariance </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Whether the covariance could be decomposed to generate sigma points </dd></dl>
+
+</div>
+</div>
+<a id="aa95fa6777767a44d4354d563b2bb1242"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa95fa6777767a44d4354d563b2bb1242">&#9670;&nbsp;</a></span>time()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar , template&lt; typename &gt; class FilterModel&gt; </div>
+<div class="memtemplate">
+template&lt;typename... Args&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::ComputationInfo <a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">utility::math::filter::UKF</a>&lt; Scalar, FilterModel &gt;::time </td>
+          <td>(</td>
+          <td class="paramtype">const Scalar &amp;&#160;</td>
+          <td class="paramname"><em>dt</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Args &amp;...&#160;</td>
+          <td class="paramname"><em>params</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Moves the state forward in time using the model. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dt</td><td>Time step [s] </td></tr>
+    <tr><td class="paramname">params</td><td>Extra arguments passed to the model's time function </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Whether the covariance could be decomposed to generate sigma points </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>shared/utility/math/filter/<a class="el" href="UKF_8hpp_source.html">UKF.hpp</a></li>
 </ul>
@@ -368,7 +816,7 @@ template&lt;typename T1 , typename T2 , int S&gt; </div>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>math</b></li><li class="navelem"><b>filter</b></li><li class="navelem"><a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">UKF</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

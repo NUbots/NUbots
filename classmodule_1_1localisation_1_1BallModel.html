@@ -178,60 +178,292 @@ $(document).ready(function(){initNavTree('classmodule_1_1localisation_1_1BallMod
 <div class="title">module::localisation::BallModel&lt; Scalar &gt; Class Template Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Constant velocity model of a ball on the field, for the UKF.  
+ <a href="classmodule_1_1localisation_1_1BallModel.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="BallModel_8hpp_source.html">BallModel.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for module::localisation::BallModel&lt; Scalar &gt;:</div>
 <div class="dyncontent">
 <div class="center"><img src="classmodule_1_1localisation_1_1BallModel__coll__graph.png" border="0" usemap="#amodule_1_1localisation_1_1BallModel_3_01Scalar_01_4_coll__map" alt="Collaboration graph"/></div>
 <map name="amodule_1_1localisation_1_1BallModel_3_01Scalar_01_4_coll__map" id="amodule_1_1localisation_1_1BallModel_3_01Scalar_01_4_coll__map">
-<area shape="rect" title=" " alt="" coords="5,124,171,165"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html" title=" " alt="" coords="5,5,171,61"/>
+<area shape="rect" title="Constant velocity model of a ball on the field, for the UKF." alt="" coords="5,124,171,165"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html" title="The UKF state: position and velocity in world {w} space." alt="" coords="5,5,171,61"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The UKF state: position and velocity in world {w} space.  <a href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-types"></a>
 Public Types</h2></td></tr>
 <tr class="memitem:abcde4d2070a49eaac2748d33689f9ffd"><td class="memItemLeft" align="right" valign="top"><a id="abcde4d2070a49eaac2748d33689f9ffd"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>StateMat</b> = Eigen::Matrix&lt; Scalar, size, size &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallModel.html#abcde4d2070a49eaac2748d33689f9ffd">StateMat</a> = Eigen::Matrix&lt; Scalar, <a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a1275e4124413c906e869c242879d0cc0">size</a>, <a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a1275e4124413c906e869c242879d0cc0">size</a> &gt;</td></tr>
+<tr class="memdesc:abcde4d2070a49eaac2748d33689f9ffd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Matrix type for the state covariance. <br /></td></tr>
 <tr class="separator:abcde4d2070a49eaac2748d33689f9ffd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a7758170bbb9b54c39952daaf4b7442c0"><td class="memItemLeft" align="right" valign="top"><a id="a7758170bbb9b54c39952daaf4b7442c0"></a>
-Eigen::Matrix&lt; Scalar, size, size &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>noise</b> (const Scalar &amp;deltaT)</td></tr>
-<tr class="separator:a7758170bbb9b54c39952daaf4b7442c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6579152b3906635b8f2966e41492d1e1"><td class="memItemLeft" align="right" valign="top"><a id="a6579152b3906635b8f2966e41492d1e1"></a>
-Eigen::Matrix&lt; Scalar, size, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>time</b> (const <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a> &amp;state, const Scalar delta_T) const</td></tr>
+<tr class="memitem:a3bde4e6a66c09385fb977da93a1f0565"><td class="memItemLeft" align="right" valign="top">Eigen::Matrix&lt; Scalar, <a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a1275e4124413c906e869c242879d0cc0">size</a>, <a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a1275e4124413c906e869c242879d0cc0">size</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a3bde4e6a66c09385fb977da93a1f0565">noise</a> (const Scalar &amp;delta_t)</td></tr>
+<tr class="memdesc:a3bde4e6a66c09385fb977da93a1f0565"><td class="mdescLeft">&#160;</td><td class="mdescRight">Process noise for a time step.  <a href="classmodule_1_1localisation_1_1BallModel.html#a3bde4e6a66c09385fb977da93a1f0565">More...</a><br /></td></tr>
+<tr class="separator:a3bde4e6a66c09385fb977da93a1f0565"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6579152b3906635b8f2966e41492d1e1"><td class="memItemLeft" align="right" valign="top">Eigen::Matrix&lt; Scalar, <a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a1275e4124413c906e869c242879d0cc0">size</a>, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a6579152b3906635b8f2966e41492d1e1">time</a> (const <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a> &amp;state, const Scalar delta_T) const</td></tr>
+<tr class="memdesc:a6579152b3906635b8f2966e41492d1e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves the state forward in time, assuming constant velocity.  <a href="classmodule_1_1localisation_1_1BallModel.html#a6579152b3906635b8f2966e41492d1e1">More...</a><br /></td></tr>
 <tr class="separator:a6579152b3906635b8f2966e41492d1e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a9d1e2a3577c4936762aafde10aaa9870"><td class="memItemLeft" align="right" valign="top"><a id="a9d1e2a3577c4936762aafde10aaa9870"></a>
-static Eigen::Matrix&lt; Scalar, 2, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>difference</b> (const Eigen::Matrix&lt; Scalar, 2, 1 &gt; &amp;a, const Eigen::Matrix&lt; Scalar, 2, 1 &gt; &amp;b)</td></tr>
+<tr class="memitem:a9d1e2a3577c4936762aafde10aaa9870"><td class="memItemLeft" align="right" valign="top">static Eigen::Matrix&lt; Scalar, 2, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a9d1e2a3577c4936762aafde10aaa9870">difference</a> (const Eigen::Matrix&lt; Scalar, 2, 1 &gt; &amp;a, const Eigen::Matrix&lt; Scalar, 2, 1 &gt; &amp;b)</td></tr>
+<tr class="memdesc:a9d1e2a3577c4936762aafde10aaa9870"><td class="mdescLeft">&#160;</td><td class="mdescRight">Difference between two measurements.  <a href="classmodule_1_1localisation_1_1BallModel.html#a9d1e2a3577c4936762aafde10aaa9870">More...</a><br /></td></tr>
 <tr class="separator:a9d1e2a3577c4936762aafde10aaa9870"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1d9a5d263585b8e93d84d8599fb0def0"><td class="memItemLeft" align="right" valign="top"><a id="a1d9a5d263585b8e93d84d8599fb0def0"></a>
-static <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a>&#160;</td><td class="memItemRight" valign="bottom"><b>limit</b> (const <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a> &amp;state)</td></tr>
+<tr class="memitem:a1d9a5d263585b8e93d84d8599fb0def0"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a1d9a5d263585b8e93d84d8599fb0def0">limit</a> (const <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a> &amp;state)</td></tr>
+<tr class="memdesc:a1d9a5d263585b8e93d84d8599fb0def0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Limits the state to valid values. The state has no limits, so it is returned unchanged.  <a href="classmodule_1_1localisation_1_1BallModel.html#a1d9a5d263585b8e93d84d8599fb0def0">More...</a><br /></td></tr>
 <tr class="separator:a1d9a5d263585b8e93d84d8599fb0def0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2d5c58fd4cbab96992a2645438eafb04"><td class="memItemLeft" align="right" valign="top"><a id="a2d5c58fd4cbab96992a2645438eafb04"></a>
-static Eigen::Matrix&lt; Scalar, 2, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>predict</b> (const <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a> &amp;state, const <a class="el" href="structmodule_1_1localisation_1_1MeasurementType_1_1BALL__POSITION.html">MeasurementType::BALL_POSITION</a> &amp;)</td></tr>
+<tr class="memitem:a2d5c58fd4cbab96992a2645438eafb04"><td class="memItemLeft" align="right" valign="top">static Eigen::Matrix&lt; Scalar, 2, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a2d5c58fd4cbab96992a2645438eafb04">predict</a> (const <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a> &amp;state, const <a class="el" href="structmodule_1_1localisation_1_1MeasurementType_1_1BALL__POSITION.html">MeasurementType::BALL_POSITION</a> &amp;)</td></tr>
+<tr class="memdesc:a2d5c58fd4cbab96992a2645438eafb04"><td class="mdescLeft">&#160;</td><td class="mdescRight">Predicts the ball position measurement for a state.  <a href="classmodule_1_1localisation_1_1BallModel.html#a2d5c58fd4cbab96992a2645438eafb04">More...</a><br /></td></tr>
 <tr class="separator:a2d5c58fd4cbab96992a2645438eafb04"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a7b0ee2decd288abef7ed5d9da5af9f02"><td class="memItemLeft" align="right" valign="top"><a id="a7b0ee2decd288abef7ed5d9da5af9f02"></a>
-<a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a>&#160;</td><td class="memItemRight" valign="bottom"><b>process_noise</b> {}</td></tr>
+<a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a7b0ee2decd288abef7ed5d9da5af9f02">process_noise</a></td></tr>
+<tr class="memdesc:a7b0ee2decd288abef7ed5d9da5af9f02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Process noise for each element of the state, per second. <br /></td></tr>
 <tr class="separator:a7b0ee2decd288abef7ed5d9da5af9f02"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a1275e4124413c906e869c242879d0cc0"><td class="memItemLeft" align="right" valign="top"><a id="a1275e4124413c906e869c242879d0cc0"></a>
-static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><b>size</b> = StateVec::getSize()</td></tr>
+static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a1275e4124413c906e869c242879d0cc0">size</a> = <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#aeae6531c3ed30f31e46c5604bac93fd5">StateVec::get_size</a>()</td></tr>
+<tr class="memdesc:a1275e4124413c906e869c242879d0cc0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of elements in the state, as the UKF expects. <br /></td></tr>
 <tr class="separator:a1275e4124413c906e869c242879d0cc0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><h3>template&lt;typename Scalar&gt;<br />
+class module::localisation::BallModel&lt; Scalar &gt;</h3>
+
+<p>Constant velocity model of a ball on the field, for the UKF. </p>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a9d1e2a3577c4936762aafde10aaa9870"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9d1e2a3577c4936762aafde10aaa9870">&#9670;&nbsp;</a></span>difference()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static Eigen::Matrix&lt;Scalar, 2, 1&gt; <a class="el" href="classmodule_1_1localisation_1_1BallModel.html">module::localisation::BallModel</a>&lt; Scalar &gt;::difference </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::Matrix&lt; Scalar, 2, 1 &gt; &amp;&#160;</td>
+          <td class="paramname"><em>a</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::Matrix&lt; Scalar, 2, 1 &gt; &amp;&#160;</td>
+          <td class="paramname"><em>b</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Difference between two measurements. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>The first measurement </td></tr>
+    <tr><td class="paramname">b</td><td>The second measurement </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>a - b </dd></dl>
+
+</div>
+</div>
+<a id="a1d9a5d263585b8e93d84d8599fb0def0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d9a5d263585b8e93d84d8599fb0def0">&#9670;&nbsp;</a></span>limit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a> <a class="el" href="classmodule_1_1localisation_1_1BallModel.html">module::localisation::BallModel</a>&lt; Scalar &gt;::limit </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a> &amp;&#160;</td>
+          <td class="paramname"><em>state</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Limits the state to valid values. The state has no limits, so it is returned unchanged. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">state</td><td>The state to limit </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The state </dd></dl>
+
+</div>
+</div>
+<a id="a3bde4e6a66c09385fb977da93a1f0565"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3bde4e6a66c09385fb977da93a1f0565">&#9670;&nbsp;</a></span>noise()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::Matrix&lt;Scalar, <a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a1275e4124413c906e869c242879d0cc0">size</a>, <a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a1275e4124413c906e869c242879d0cc0">size</a>&gt; <a class="el" href="classmodule_1_1localisation_1_1BallModel.html">module::localisation::BallModel</a>&lt; Scalar &gt;::noise </td>
+          <td>(</td>
+          <td class="paramtype">const Scalar &amp;&#160;</td>
+          <td class="paramname"><em>delta_t</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Process noise for a time step. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">delta_t</td><td>Time step [s] </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Process noise covariance </dd></dl>
+
+</div>
+</div>
+<a id="a2d5c58fd4cbab96992a2645438eafb04"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d5c58fd4cbab96992a2645438eafb04">&#9670;&nbsp;</a></span>predict()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static Eigen::Matrix&lt;Scalar, 2, 1&gt; <a class="el" href="classmodule_1_1localisation_1_1BallModel.html">module::localisation::BallModel</a>&lt; Scalar &gt;::predict </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a> &amp;&#160;</td>
+          <td class="paramname"><em>state</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structmodule_1_1localisation_1_1MeasurementType_1_1BALL__POSITION.html">MeasurementType::BALL_POSITION</a> &amp;&#160;</td>
+          <td class="paramname">&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Predicts the ball position measurement for a state. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">state</td><td>The state to predict from </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The expected ball position in world space </dd></dl>
+
+</div>
+</div>
+<a id="a6579152b3906635b8f2966e41492d1e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6579152b3906635b8f2966e41492d1e1">&#9670;&nbsp;</a></span>time()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::Matrix&lt;Scalar, <a class="el" href="classmodule_1_1localisation_1_1BallModel.html#a1275e4124413c906e869c242879d0cc0">size</a>, 1&gt; <a class="el" href="classmodule_1_1localisation_1_1BallModel.html">module::localisation::BallModel</a>&lt; Scalar &gt;::time </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a> &amp;&#160;</td>
+          <td class="paramname"><em>state</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Scalar&#160;</td>
+          <td class="paramname"><em>delta_T</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Moves the state forward in time, assuming constant velocity. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">state</td><td>The current state </td></tr>
+    <tr><td class="paramname">delta_T</td><td>Time step [s] </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The predicted state </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>module/localisation/BallLocalisation/src/<a class="el" href="BallModel_8hpp_source.html">BallModel.hpp</a></li>
 </ul>
@@ -241,7 +473,7 @@ static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><b>si
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1BallModel.html">BallModel</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

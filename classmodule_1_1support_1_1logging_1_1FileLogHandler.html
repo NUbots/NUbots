@@ -174,12 +174,17 @@ $(document).ready(function(){initNavTree('classmodule_1_1support_1_1logging_1_1F
 <div class="title">module::support::logging::FileLogHandler Class Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Writes log messages to a file.  
+ <a href="classmodule_1_1support_1_1logging_1_1FileLogHandler.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="FileLogHandler_8hpp_source.html">FileLogHandler.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for module::support::logging::FileLogHandler:</div>
 <div class="dyncontent">
 <div class="center"><img src="classmodule_1_1support_1_1logging_1_1FileLogHandler__inherit__graph.png" border="0" usemap="#amodule_1_1support_1_1logging_1_1FileLogHandler_inherit__map" alt="Inheritance graph"/></div>
 <map name="amodule_1_1support_1_1logging_1_1FileLogHandler_inherit__map" id="amodule_1_1support_1_1logging_1_1FileLogHandler_inherit__map">
-<area shape="rect" title=" " alt="" coords="5,80,189,121"/>
+<area shape="rect" title="Writes log messages to a file." alt="" coords="5,80,189,121"/>
 <area shape="rect" title=" " alt="" coords="30,5,165,32"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -188,7 +193,7 @@ Collaboration diagram for module::support::logging::FileLogHandler:</div>
 <div class="dyncontent">
 <div class="center"><img src="classmodule_1_1support_1_1logging_1_1FileLogHandler__coll__graph.png" border="0" usemap="#amodule_1_1support_1_1logging_1_1FileLogHandler_coll__map" alt="Collaboration graph"/></div>
 <map name="amodule_1_1support_1_1logging_1_1FileLogHandler_coll__map" id="amodule_1_1support_1_1logging_1_1FileLogHandler_coll__map">
-<area shape="rect" title=" " alt="" coords="5,80,189,121"/>
+<area shape="rect" title="Writes log messages to a file." alt="" coords="5,80,189,121"/>
 <area shape="rect" title=" " alt="" coords="30,5,165,32"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -197,22 +202,27 @@ Collaboration diagram for module::support::logging::FileLogHandler:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a806820fd4a4474c66bed6c7e4f69e3eb"><td class="memItemLeft" align="right" valign="top"><a id="a806820fd4a4474c66bed6c7e4f69e3eb"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1FileLogHandler.html#a806820fd4a4474c66bed6c7e4f69e3eb">FileLogHandler</a> (std::unique_ptr&lt; NUClear::Environment &gt; environment)</td></tr>
-<tr class="memdesc:a806820fd4a4474c66bed6c7e4f69e3eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1support_1_1logging_1_1FileLogHandler.html">FileLogHandler</a> reactor. <br /></td></tr>
+<tr class="memdesc:a806820fd4a4474c66bed6c7e4f69e3eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1support_1_1logging_1_1FileLogHandler.html" title="Writes log messages to a file.">FileLogHandler</a> reactor. <br /></td></tr>
 <tr class="separator:a806820fd4a4474c66bed6c7e4f69e3eb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:aa7801b57bbd7b987cefd14847b7cf276"><td class="memItemLeft" align="right" valign="top"><a id="aa7801b57bbd7b987cefd14847b7cf276"></a>
-std::ofstream&#160;</td><td class="memItemRight" valign="bottom"><b>log_file</b></td></tr>
+std::ofstream&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1FileLogHandler.html#aa7801b57bbd7b987cefd14847b7cf276">log_file</a></td></tr>
+<tr class="memdesc:aa7801b57bbd7b987cefd14847b7cf276"><td class="mdescLeft">&#160;</td><td class="mdescRight">The log file being written to. <br /></td></tr>
 <tr class="separator:aa7801b57bbd7b987cefd14847b7cf276"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8523f131fce1b085aacffc0b306d5c0b"><td class="memItemLeft" align="right" valign="top"><a id="a8523f131fce1b085aacffc0b306d5c0b"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>log_file_name</b></td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1FileLogHandler.html#a8523f131fce1b085aacffc0b306d5c0b">log_file_name</a></td></tr>
+<tr class="memdesc:a8523f131fce1b085aacffc0b306d5c0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Path of the log file. <br /></td></tr>
 <tr class="separator:a8523f131fce1b085aacffc0b306d5c0b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a082a63ec1152a57053e8f792e036f24d"><td class="memItemLeft" align="right" valign="top"><a id="a082a63ec1152a57053e8f792e036f24d"></a>
-std::mutex&#160;</td><td class="memItemRight" valign="bottom"><b>mutex</b></td></tr>
+std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1FileLogHandler.html#a082a63ec1152a57053e8f792e036f24d">mutex</a></td></tr>
+<tr class="memdesc:a082a63ec1152a57053e8f792e036f24d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mutex for the log file, as log messages can come from many threads. <br /></td></tr>
 <tr class="separator:a082a63ec1152a57053e8f792e036f24d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<hr/>The documentation for this class was generated from the following files:<ul>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Writes log messages to a file. </p>
+</div><hr/>The documentation for this class was generated from the following files:<ul>
 <li>module/support/logging/FileLogHandler/src/<a class="el" href="FileLogHandler_8hpp_source.html">FileLogHandler.hpp</a></li>
 <li>module/support/logging/FileLogHandler/src/FileLogHandler.cpp</li>
 </ul>
@@ -222,7 +232,7 @@ std::mutex&#160;</td><td class="memItemRight" valign="bottom"><b>mutex</b></td><
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>support</b></li><li class="navelem"><b>logging</b></li><li class="navelem"><a class="el" href="classmodule_1_1support_1_1logging_1_1FileLogHandler.html">FileLogHandler</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

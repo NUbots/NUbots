@@ -174,31 +174,148 @@ $(document).ready(function(){initNavTree('structmodule_1_1extension_1_1component
 <div class="title">module::extension::component::ProviderGroup::WatchHandle Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Runs a function when destroyed, used to stop watching a provider group.  
+ <a href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="ProviderGroup_8hpp_source.html">ProviderGroup.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a2dee18d18ce4fe84e8bb0ca004f0540b"><td class="memItemLeft" align="right" valign="top"><a id="a2dee18d18ce4fe84e8bb0ca004f0540b"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>WatchHandle</b> (const std::function&lt; void()&gt; &amp;deleter_)</td></tr>
+<tr class="memitem:a2dee18d18ce4fe84e8bb0ca004f0540b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html#a2dee18d18ce4fe84e8bb0ca004f0540b">WatchHandle</a> (const std::function&lt; void()&gt; &amp;deleter_)</td></tr>
+<tr class="memdesc:a2dee18d18ce4fe84e8bb0ca004f0540b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a watch handle.  <a href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html#a2dee18d18ce4fe84e8bb0ca004f0540b">More...</a><br /></td></tr>
 <tr class="separator:a2dee18d18ce4fe84e8bb0ca004f0540b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ada8f80b6f4ce61e64eefb2d00c9625fb"><td class="memItemLeft" align="right" valign="top"><a id="ada8f80b6f4ce61e64eefb2d00c9625fb"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>WatchHandle</b> (const <a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a> &amp;)=delete</td></tr>
 <tr class="separator:ada8f80b6f4ce61e64eefb2d00c9625fb"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aebb0f8e65ff8dbef316285a2070638b7"><td class="memItemLeft" align="right" valign="top"><a id="aebb0f8e65ff8dbef316285a2070638b7"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>WatchHandle</b> (<a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a> &amp;&amp;other)</td></tr>
+<tr class="memitem:aebb0f8e65ff8dbef316285a2070638b7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html#aebb0f8e65ff8dbef316285a2070638b7">WatchHandle</a> (<a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a> &amp;&amp;other)</td></tr>
+<tr class="memdesc:aebb0f8e65ff8dbef316285a2070638b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Takes ownership of another handle's deleter, so only this handle runs it.  <a href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html#aebb0f8e65ff8dbef316285a2070638b7">More...</a><br /></td></tr>
 <tr class="separator:aebb0f8e65ff8dbef316285a2070638b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a47aa5d3d5e5b7a9212a2e1092822e4de"><td class="memItemLeft" align="right" valign="top"><a id="a47aa5d3d5e5b7a9212a2e1092822e4de"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html#a47aa5d3d5e5b7a9212a2e1092822e4de">~WatchHandle</a> ()</td></tr>
+<tr class="memdesc:a47aa5d3d5e5b7a9212a2e1092822e4de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs the deleter, if this handle still owns it. <br /></td></tr>
+<tr class="separator:a47aa5d3d5e5b7a9212a2e1092822e4de"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a09df5b037846ae0a5474886c7d7f70ab"><td class="memItemLeft" align="right" valign="top"><a id="a09df5b037846ae0a5474886c7d7f70ab"></a>
 <a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a> &amp;)=delete</td></tr>
 <tr class="separator:a09df5b037846ae0a5474886c7d7f70ab"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4438be026ce514e241a6fb7240614ce8"><td class="memItemLeft" align="right" valign="top"><a id="a4438be026ce514e241a6fb7240614ce8"></a>
-<a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (<a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a> &amp;&amp;other)</td></tr>
+<tr class="memitem:a4438be026ce514e241a6fb7240614ce8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html#a4438be026ce514e241a6fb7240614ce8">operator=</a> (<a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a> &amp;&amp;other)</td></tr>
+<tr class="memdesc:a4438be026ce514e241a6fb7240614ce8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Takes ownership of another handle's deleter, so only this handle runs it.  <a href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html#a4438be026ce514e241a6fb7240614ce8">More...</a><br /></td></tr>
 <tr class="separator:a4438be026ce514e241a6fb7240614ce8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a55c36fde40a65b1472c6e9d4cac99bef"><td class="memItemLeft" align="right" valign="top"><a id="a55c36fde40a65b1472c6e9d4cac99bef"></a>
-std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>deleter</b></td></tr>
+std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html#a55c36fde40a65b1472c6e9d4cac99bef">deleter</a></td></tr>
+<tr class="memdesc:a55c36fde40a65b1472c6e9d4cac99bef"><td class="mdescLeft">&#160;</td><td class="mdescRight">The function to run when this handle is destroyed. <br /></td></tr>
 <tr class="separator:a55c36fde40a65b1472c6e9d4cac99bef"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Runs a function when destroyed, used to stop watching a provider group. </p>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a2dee18d18ce4fe84e8bb0ca004f0540b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2dee18d18ce4fe84e8bb0ca004f0540b">&#9670;&nbsp;</a></span>WatchHandle() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">module::extension::component::ProviderGroup::WatchHandle::WatchHandle </td>
+          <td>(</td>
+          <td class="paramtype">const std::function&lt; void()&gt; &amp;&#160;</td>
+          <td class="paramname"><em>deleter_</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a watch handle. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">deleter_</td><td>The function to run when this handle is destroyed </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aebb0f8e65ff8dbef316285a2070638b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aebb0f8e65ff8dbef316285a2070638b7">&#9670;&nbsp;</a></span>WatchHandle() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">module::extension::component::ProviderGroup::WatchHandle::WatchHandle </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a> &amp;&amp;&#160;</td>
+          <td class="paramname"><em>other</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Takes ownership of another handle's deleter, so only this handle runs it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">other</td><td>The handle to move from </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a4438be026ce514e241a6fb7240614ce8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4438be026ce514e241a6fb7240614ce8">&#9670;&nbsp;</a></span>operator=()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a>&amp; module::extension::component::ProviderGroup::WatchHandle::operator= </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a> &amp;&amp;&#160;</td>
+          <td class="paramname"><em>other</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Takes ownership of another handle's deleter, so only this handle runs it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">other</td><td>The handle to move from </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This handle </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/extension/Director/src/component/<a class="el" href="ProviderGroup_8hpp_source.html">ProviderGroup.hpp</a></li>
 </ul>
@@ -208,7 +325,7 @@ std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom">
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>extension</b></li><li class="navelem"><b>component</b></li><li class="navelem"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup.html">ProviderGroup</a></li><li class="navelem"><a class="el" href="structmodule_1_1extension_1_1component_1_1ProviderGroup_1_1WatchHandle.html">WatchHandle</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

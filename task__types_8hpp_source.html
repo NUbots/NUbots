@@ -205,7 +205,7 @@ $(document).ready(function(){initNavTree('task__types_8hpp_source.html',''); ini
 <div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">namespace </span>extension::behaviour {</div>
 <div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="comment">    /**</span></div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment">     * This is a special task that should be emitted when a Provider finishes the task it was given.</span></div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment">     * @brief This is a special task that should be emitted when a Provider finishes the task it was given.</span></div>
 <div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment">     * When this is emitted the director will re-execute the Provider which caused this task to run.</span></div>
 <div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment">     *</span></div>
 <div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment">     * ```</span></div>
@@ -215,7 +215,7 @@ $(document).ready(function(){initNavTree('task__types_8hpp_source.html',''); ini
 <div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1Done.html">   43</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structextension_1_1behaviour_1_1Done.html">Done</a> {};</div>
 <div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="comment">    /**</span></div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="comment">     * This is a special task that should be emitted when a Provider doesn&#39;t want to change what it is doing.</span></div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="comment">     * @brief This is a special task that should be emitted when a Provider doesn&#39;t want to change what it is doing.</span></div>
 <div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment">     * When this is emitted the director will just continue with whatever was previously emitted by this provider.</span></div>
 <div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">     *</span></div>
 <div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="comment">     * ```</span></div>
@@ -225,18 +225,18 @@ $(document).ready(function(){initNavTree('task__types_8hpp_source.html',''); ini
 <div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1Continue.html">   53</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structextension_1_1behaviour_1_1Continue.html">Continue</a> {};</div>
 <div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="comment">    /**</span></div>
-<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="comment">     * This is a special task that can be emitted to trigger the Provider to run again at a given time.</span></div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="comment">     * @brief This is a special task that can be emitted to trigger the Provider to run again at a given time.</span></div>
 <div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="comment">     *</span></div>
 <div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="comment">     * ```</span></div>
 <div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;<span class="comment">     * emit&lt;Task&gt;(std::make_unique&lt;Wait&gt;(NUClear::clock::now() + std::chrono::milliseconds(100)));</span></div>
 <div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;<span class="comment">     * ```</span></div>
 <div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="comment">     */</span></div>
 <div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1Wait.html">   62</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structextension_1_1behaviour_1_1Wait.html">Wait</a> {<span class="comment"></span></div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="comment">        /// The time at which the Provider should run again</span></div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="comment">        /// @brief The time at which the Provider should run again</span></div>
 <div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="structextension_1_1behaviour_1_1Wait.html#a27748543a4f3c7043acd35baf3b21545">   64</a></span>&#160;<span class="comment"></span>        NUClear::clock::time_point <a class="code" href="structextension_1_1behaviour_1_1Wait.html#a27748543a4f3c7043acd35baf3b21545">time</a>;</div>
 <div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;<span class="comment">        /**</span></div>
-<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;<span class="comment">         * Create a new Wait task with the time at which the Provider should run again.</span></div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;<span class="comment">         * @brief Create a new Wait task with the time at which the Provider should run again.</span></div>
 <div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;<span class="comment">         *</span></div>
 <div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;<span class="comment">         * @param time the time at which the Provider should run again</span></div>
 <div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;<span class="comment">         */</span></div>
@@ -257,7 +257,7 @@ $(document).ready(function(){initNavTree('task__types_8hpp_source.html',''); ini
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_c23e0f9c1b229783d92a813e01cca46a.html">extension</a></li><li class="navelem"><a class="el" href="dir_02ea3b1424225eb595062685ecf4df4b.html">behaviour</a></li><li class="navelem"><b>task_types.hpp</b></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

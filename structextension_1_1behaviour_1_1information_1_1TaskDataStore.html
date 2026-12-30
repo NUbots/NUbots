@@ -193,16 +193,19 @@ Static Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-types"></a>
 Private Types</h2></td></tr>
 <tr class="memitem:a4f496f2ff3db002dca502f0e3ea779fd"><td class="memItemLeft" align="right" valign="top"><a id="a4f496f2ff3db002dca502f0e3ea779fd"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>GlobalStore</b> = NUClear::util::TypeMap&lt; T, T, TaskData &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a4f496f2ff3db002dca502f0e3ea779fd">GlobalStore</a> = NUClear::util::TypeMap&lt; T, T, <a class="el" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#ae85178633b66c9f97fbc5d15402cfe1e">TaskData</a> &gt;</td></tr>
+<tr class="memdesc:a4f496f2ff3db002dca502f0e3ea779fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Global store holding the latest TaskData for type T. <br /></td></tr>
 <tr class="separator:a4f496f2ff3db002dca502f0e3ea779fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae85178633b66c9f97fbc5d15402cfe1e"><td class="memItemLeft" align="right" valign="top"><a id="ae85178633b66c9f97fbc5d15402cfe1e"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>TaskData</b> = std::pair&lt; NUClear::id_t, std::shared_ptr&lt; const T &gt; &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#ae85178633b66c9f97fbc5d15402cfe1e">TaskData</a> = std::pair&lt; NUClear::id_t, std::shared_ptr&lt; const T &gt; &gt;</td></tr>
+<tr class="memdesc:ae85178633b66c9f97fbc5d15402cfe1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The ID of the reaction that emitted the task, and the task's data. <br /></td></tr>
 <tr class="separator:ae85178633b66c9f97fbc5d15402cfe1e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
 <tr class="memitem:a91945cb757a3c6193332845147149b9a"><td class="memItemLeft" align="right" valign="top"><a id="a91945cb757a3c6193332845147149b9a"></a>
-static thread_local std::shared_ptr&lt; TaskData &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>local_data</b> = nullptr</td></tr>
+static thread_local std::shared_ptr&lt; <a class="el" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#ae85178633b66c9f97fbc5d15402cfe1e">TaskData</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html#a91945cb757a3c6193332845147149b9a">local_data</a> = nullptr</td></tr>
+<tr class="memdesc:a91945cb757a3c6193332845147149b9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The task data for the reaction running on this thread. <br /></td></tr>
 <tr class="separator:a91945cb757a3c6193332845147149b9a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -312,7 +315,7 @@ template&lt;typename T &gt; </div>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>extension</b></li><li class="navelem"><b>behaviour</b></li><li class="navelem"><b>information</b></li><li class="navelem"><a class="el" href="structextension_1_1behaviour_1_1information_1_1TaskDataStore.html">TaskDataStore</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

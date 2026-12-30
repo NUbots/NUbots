@@ -191,8 +191,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a89c48a6c2c974408605290e7dd1501f8"><td class="memItemLeft" align="right" valign="top"><a id="a89c48a6c2c974408605290e7dd1501f8"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>CompressorFactory</b> (const <a class="el" href="classmodule_1_1output_1_1compressor_1_1CompressorFactory.html">CompressorFactory</a> &amp;)=default</td></tr>
 <tr class="separator:a89c48a6c2c974408605290e7dd1501f8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a95fdea211a1c72ede6004d080659254a"><td class="memItemLeft" align="right" valign="top"><a id="a95fdea211a1c72ede6004d080659254a"></a>
-virtual std::shared_ptr&lt; <a class="el" href="classmodule_1_1output_1_1compressor_1_1Compressor.html">Compressor</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>make_compressor</b> (const uint32_t &amp;width, const uint32_t &amp;height, const uint32_t &amp;format)=0</td></tr>
+<tr class="memitem:a95fdea211a1c72ede6004d080659254a"><td class="memItemLeft" align="right" valign="top">virtual std::shared_ptr&lt; <a class="el" href="classmodule_1_1output_1_1compressor_1_1Compressor.html">Compressor</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1output_1_1compressor_1_1CompressorFactory.html#a95fdea211a1c72ede6004d080659254a">make_compressor</a> (const uint32_t &amp;width, const uint32_t &amp;height, const uint32_t &amp;format)=0</td></tr>
+<tr class="memdesc:a95fdea211a1c72ede6004d080659254a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes a compressor for images with the given dimensions and format.  <a href="classmodule_1_1output_1_1compressor_1_1CompressorFactory.html#a95fdea211a1c72ede6004d080659254a">More...</a><br /></td></tr>
 <tr class="separator:a95fdea211a1c72ede6004d080659254a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a93d0f5f73f38f9516f7929d4f4797605"><td class="memItemLeft" align="right" valign="top"><a id="a93d0f5f73f38f9516f7929d4f4797605"></a>
 <a class="el" href="classmodule_1_1output_1_1compressor_1_1CompressorFactory.html">CompressorFactory</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (<a class="el" href="classmodule_1_1output_1_1compressor_1_1CompressorFactory.html">CompressorFactory</a> &amp;&amp;) noexcept=default</td></tr>
@@ -201,6 +201,62 @@ virtual std::shared_ptr&lt; <a class="el" href="classmodule_1_1output_1_1compres
 <a class="el" href="classmodule_1_1output_1_1compressor_1_1CompressorFactory.html">CompressorFactory</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="classmodule_1_1output_1_1compressor_1_1CompressorFactory.html">CompressorFactory</a> &amp;)=default</td></tr>
 <tr class="separator:ae0180c5e25da91dc9fbf595cc522aaf5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a95fdea211a1c72ede6004d080659254a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95fdea211a1c72ede6004d080659254a">&#9670;&nbsp;</a></span>make_compressor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual std::shared_ptr&lt;<a class="el" href="classmodule_1_1output_1_1compressor_1_1Compressor.html">Compressor</a>&gt; module::output::compressor::CompressorFactory::make_compressor </td>
+          <td>(</td>
+          <td class="paramtype">const uint32_t &amp;&#160;</td>
+          <td class="paramname"><em>width</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint32_t &amp;&#160;</td>
+          <td class="paramname"><em>height</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint32_t &amp;&#160;</td>
+          <td class="paramname"><em>format</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Makes a compressor for images with the given dimensions and format. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">width</td><td>Width of the images in pixels </td></tr>
+    <tr><td class="paramname">height</td><td>Height of the images in pixels </td></tr>
+    <tr><td class="paramname">format</td><td>FOURCC code of the raw images </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A compressor for images of this shape </dd></dl>
+
+<p>Implemented in <a class="el" href="classmodule_1_1output_1_1compressor_1_1turbojpeg_1_1Factory.html#ae67d9b82aa90b4c21604beda4b749c7a">module::output::compressor::turbojpeg::Factory</a>.</p>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>module/output/ImageCompressor/src/compressor/<a class="el" href="CompressorFactory_8hpp_source.html">CompressorFactory.hpp</a></li>
 </ul>
@@ -210,7 +266,7 @@ virtual std::shared_ptr&lt; <a class="el" href="classmodule_1_1output_1_1compres
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>output</b></li><li class="navelem"><b>compressor</b></li><li class="navelem"><a class="el" href="classmodule_1_1output_1_1compressor_1_1CompressorFactory.html">CompressorFactory</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

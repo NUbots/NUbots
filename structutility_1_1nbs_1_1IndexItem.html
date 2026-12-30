@@ -173,31 +173,38 @@ $(document).ready(function(){initNavTree('structutility_1_1nbs_1_1IndexItem.html
 <div class="title">utility::nbs::IndexItem Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>An entry in an .nbs index file. Packed so it matches the layout in the file.  
+ <a href="structutility_1_1nbs_1_1IndexItem.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="IndexStorage_8hpp_source.html">IndexStorage.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:acd64bcad3b74e7076768404c0cd427b6"><td class="memItemLeft" align="right" valign="top"><a id="acd64bcad3b74e7076768404c0cd427b6"></a>
-uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1nbs_1_1IndexItem.html#acd64bcad3b74e7076768404c0cd427b6">length</a></td></tr>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1nbs_1_1IndexItem.html#acd64bcad3b74e7076768404c0cd427b6">length</a> = 0</td></tr>
 <tr class="memdesc:acd64bcad3b74e7076768404c0cd427b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">The length of the packet (including the header) <br /></td></tr>
 <tr class="separator:acd64bcad3b74e7076768404c0cd427b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a24ad36421839d2e30b63b6a25af74f26"><td class="memItemLeft" align="right" valign="top"><a id="a24ad36421839d2e30b63b6a25af74f26"></a>
-uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1nbs_1_1IndexItem.html#a24ad36421839d2e30b63b6a25af74f26">offset</a></td></tr>
+uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1nbs_1_1IndexItem.html#a24ad36421839d2e30b63b6a25af74f26">offset</a> = 0</td></tr>
 <tr class="memdesc:a24ad36421839d2e30b63b6a25af74f26"><td class="mdescLeft">&#160;</td><td class="mdescRight">The offset of the message from the start of the file. <br /></td></tr>
 <tr class="separator:a24ad36421839d2e30b63b6a25af74f26"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afbf1ba5e631ab8a16384f46672479a12"><td class="memItemLeft" align="right" valign="top"><a id="afbf1ba5e631ab8a16384f46672479a12"></a>
-uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1nbs_1_1IndexItem.html#afbf1ba5e631ab8a16384f46672479a12">subtype</a></td></tr>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1nbs_1_1IndexItem.html#afbf1ba5e631ab8a16384f46672479a12">subtype</a> = 0</td></tr>
 <tr class="memdesc:afbf1ba5e631ab8a16384f46672479a12"><td class="mdescLeft">&#160;</td><td class="mdescRight">The id field of the message if it exists, else 0 (used for things like camera's id) <br /></td></tr>
 <tr class="separator:afbf1ba5e631ab8a16384f46672479a12"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8998861ab27e5b00fd583b5da852cd51"><td class="memItemLeft" align="right" valign="top"><a id="a8998861ab27e5b00fd583b5da852cd51"></a>
-uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1nbs_1_1IndexItem.html#a8998861ab27e5b00fd583b5da852cd51">timestamp</a></td></tr>
+uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1nbs_1_1IndexItem.html#a8998861ab27e5b00fd583b5da852cd51">timestamp</a> = 0</td></tr>
 <tr class="memdesc:a8998861ab27e5b00fd583b5da852cd51"><td class="mdescLeft">&#160;</td><td class="mdescRight">The timestamp from the protocol buffer if it exists, else the timestamp from the NBS file. <br /></td></tr>
 <tr class="separator:a8998861ab27e5b00fd583b5da852cd51"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2cd152894d42103d6a5d9d2e0344a370"><td class="memItemLeft" align="right" valign="top"><a id="a2cd152894d42103d6a5d9d2e0344a370"></a>
-uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1nbs_1_1IndexItem.html#a2cd152894d42103d6a5d9d2e0344a370">type</a></td></tr>
+uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1nbs_1_1IndexItem.html#a2cd152894d42103d6a5d9d2e0344a370">type</a> = 0</td></tr>
 <tr class="memdesc:a2cd152894d42103d6a5d9d2e0344a370"><td class="mdescLeft">&#160;</td><td class="mdescRight">The hash type of the message. <br /></td></tr>
 <tr class="separator:a2cd152894d42103d6a5d9d2e0344a370"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>An entry in an .nbs index file. Packed so it matches the layout in the file. </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>shared/utility/nbs/<a class="el" href="IndexStorage_8hpp_source.html">IndexStorage.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -206,7 +213,7 @@ uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>nbs</b></li><li class="navelem"><a class="el" href="structutility_1_1nbs_1_1IndexItem.html">IndexItem</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

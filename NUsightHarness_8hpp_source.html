@@ -203,22 +203,25 @@ $(document).ready(function(){initNavTree('NUsightHarness_8hpp_source.html',''); 
 <div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="preprocessor">#include &lt;nuclear&gt;</span></div>
 <div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
 <div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">namespace </span>module::support {</div>
-<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
-<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="classmodule_1_1support_1_1NUsightHarness.html">   35</a></span>&#160;    <span class="keyword">class </span><a class="code" href="classmodule_1_1support_1_1NUsightHarness.html">NUsightHarness</a> : <span class="keyword">public</span> NUClear::Reactor {</div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;    <span class="keyword">public</span>:</div>
-<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        <span class="keyword">explicit</span> <a class="code" href="classmodule_1_1support_1_1NUsightHarness.html">NUsightHarness</a>(std::unique_ptr&lt;NUClear::Environment&gt; environment);</div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;    };</div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;}  <span class="comment">// namespace module::support</span></div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// MODULES_SUPPORT_NUSIGHTHARNESS_HPP</span></div>
-<div class="ttc" id="aclassmodule_1_1support_1_1NUsightHarness_html"><div class="ttname"><a href="classmodule_1_1support_1_1NUsightHarness.html">module::support::NUsightHarness</a></div><div class="ttdef"><b>Definition:</b> NUsightHarness.hpp:35</div></div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="comment">    /// @brief Emits sine wave data points to NUsight, for testing the connection between NUbots and NUsight</span></div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="classmodule_1_1support_1_1NUsightHarness.html">   36</a></span>&#160;<span class="comment"></span>    <span class="keyword">class </span><a class="code" href="classmodule_1_1support_1_1NUsightHarness.html">NUsightHarness</a> : <span class="keyword">public</span> NUClear::Reactor {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;    <span class="keyword">public</span>:<span class="comment"></span></div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment">        /// @brief Called by the powerplant to build and setup the NUsightHarness reactor.</span></div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment"></span>        <span class="keyword">explicit</span> <a class="code" href="classmodule_1_1support_1_1NUsightHarness.html#a0da4e39a56924403d3a91b97245722a3">NUsightHarness</a>(std::unique_ptr&lt;NUClear::Environment&gt; environment);</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    };</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;}  <span class="comment">// namespace module::support</span></div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// MODULES_SUPPORT_NUSIGHTHARNESS_HPP</span></div>
+<div class="ttc" id="aclassmodule_1_1support_1_1NUsightHarness_html"><div class="ttname"><a href="classmodule_1_1support_1_1NUsightHarness.html">module::support::NUsightHarness</a></div><div class="ttdoc">Emits sine wave data points to NUsight, for testing the connection between NUbots and NUsight.</div><div class="ttdef"><b>Definition:</b> NUsightHarness.hpp:36</div></div>
+<div class="ttc" id="aclassmodule_1_1support_1_1NUsightHarness_html_a0da4e39a56924403d3a91b97245722a3"><div class="ttname"><a href="classmodule_1_1support_1_1NUsightHarness.html#a0da4e39a56924403d3a91b97245722a3">module::support::NUsightHarness::NUsightHarness</a></div><div class="ttdeci">NUsightHarness(std::unique_ptr&lt; NUClear::Environment &gt; environment)</div><div class="ttdoc">Called by the powerplant to build and setup the NUsightHarness reactor.</div><div class="ttdef"><b>Definition:</b> NUsightHarness.cpp:38</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_a7b0466279106ea0b8f86f609f621680.html">module</a></li><li class="navelem"><a class="el" href="dir_28d3ea03ae757061a3b72d8f4c630bc4.html">support</a></li><li class="navelem"><a class="el" href="dir_e518d10dfc0434a69ba3886660d56a91.html">NUsightHarness</a></li><li class="navelem"><a class="el" href="dir_f15551c1864bd1bb1ba1e3fae03ce557.html">src</a></li><li class="navelem"><b>NUsightHarness.hpp</b></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

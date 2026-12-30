@@ -1,15 +1,15 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
 <area shape="rect" id="node1" title=" " alt="" coords="5,2030,140,2057"/>
 <area shape="rect" id="node2" href="$classextension_1_1behaviour_1_1BehaviourReactor.html" title="A reactor subtype that can be used when making a behaviour reactor." alt="" coords="249,789,408,831"/>
-<area shape="rect" id="node34" href="$classmodule_1_1extension_1_1Director.html" title=" " alt="" coords="253,855,404,896"/>
+<area shape="rect" id="node34" href="$classmodule_1_1extension_1_1Director.html" title="Runs the behaviour system: works out which Providers should run for each emitted task,..." alt="" coords="253,855,404,896"/>
 <area shape="rect" id="node35" href="$classmodule_1_1extension_1_1FileWatcher.html" title=" " alt="" coords="253,920,404,961"/>
 <area shape="rect" id="node36" href="$classmodule_1_1input_1_1Camera.html" title=" " alt="" coords="243,986,414,1013"/>
 <area shape="rect" id="node37" href="$classmodule_1_1input_1_1FakeCamera.html" title=" " alt="" coords="229,1037,429,1063"/>
 <area shape="rect" id="node38" href="$classmodule_1_1input_1_1GameController.html" title="Monitors the match Game Controller." alt="" coords="217,1087,440,1114"/>
-<area shape="rect" id="node39" href="$classmodule_1_1input_1_1ImageDecompressor.html" title=" " alt="" coords="201,1138,456,1165"/>
+<area shape="rect" id="node39" href="$classmodule_1_1input_1_1ImageDecompressor.html" title="Decompresses compressed images such as JPEGs into raw images, using a pool of decompressors for each ..." alt="" coords="201,1138,456,1165"/>
 <area shape="rect" id="node40" href="$classmodule_1_1input_1_1NUSimCamera.html" title=" " alt="" coords="221,1189,437,1215"/>
 <area shape="rect" id="node41" href="$classmodule_1_1input_1_1NUSimGroundTruth.html" title="Reads NUSim&#39;s ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball). While ground_truth is on in the ..." alt="" coords="223,1240,435,1281"/>
-<area shape="rect" id="node42" href="$classmodule_1_1input_1_1NatNet.html" title=" " alt="" coords="245,1306,412,1333"/>
+<area shape="rect" id="node42" href="$classmodule_1_1input_1_1NatNet.html" title="Receives OptiTrack NatNet motion capture data from Motive and emits it as MotionCapture messages...." alt="" coords="245,1306,412,1333"/>
 <area shape="rect" id="node43" href="$classmodule_1_1input_1_1Sensors.html" title=" " alt="" coords="243,1357,414,1383"/>
 <area shape="rect" id="node44" href="$classmodule_1_1input_1_1WhistleDetection.html" title=" " alt="" coords="213,1407,445,1434"/>
 <area shape="rect" id="node45" href="$classmodule_1_1localisation_1_1BallLocalisation.html" title=" " alt="" coords="251,1459,406,1500"/>
@@ -26,21 +26,21 @@
 <area shape="rect" id="node56" href="$classmodule_1_1output_1_1Overview.html" title=" " alt="" coords="233,2106,424,2133"/>
 <area shape="rect" id="node57" href="$classmodule_1_1platform_1_1Booster_1_1HardwareIO.html" title=" " alt="" coords="232,2157,425,2199"/>
 <area shape="rect" id="node58" href="$classmodule_1_1support_1_1LocalisationSimulator.html" title=" " alt="" coords="221,2223,436,2264"/>
-<area shape="rect" id="node59" href="$classmodule_1_1support_1_1NUsightHarness.html" title=" " alt="" coords="235,2288,423,2329"/>
-<area shape="rect" id="node60" href="$classmodule_1_1support_1_1Profiler.html" title=" " alt="" coords="237,2354,420,2381"/>
-<area shape="rect" id="node61" href="$classmodule_1_1support_1_1ReactionTimer.html" title=" " alt="" coords="232,2405,425,2447"/>
+<area shape="rect" id="node59" href="$classmodule_1_1support_1_1NUsightHarness.html" title="Emits sine wave data points to NUsight, for testing the connection between NUbots and NUsight." alt="" coords="235,2288,423,2329"/>
+<area shape="rect" id="node60" href="$classmodule_1_1support_1_1Profiler.html" title="Measures the execution time of each reaction and aggregates total, average, minimum and maximum times..." alt="" coords="237,2354,420,2381"/>
+<area shape="rect" id="node61" href="$classmodule_1_1support_1_1ReactionTimer.html" title="Logs how long each reaction took to run, using NUClear&#39;s reaction statistics." alt="" coords="232,2405,425,2447"/>
 <area shape="rect" id="node62" href="$classmodule_1_1support_1_1SignalCatcher.html" title="Handles OS interrupt signals." alt="" coords="215,2471,442,2498"/>
 <area shape="rect" id="node63" href="$classmodule_1_1support_1_1configuration_1_1GlobalConfig.html" title=" " alt="" coords="218,2523,439,2564"/>
 <area shape="rect" id="node64" href="$classmodule_1_1support_1_1configuration_1_1SoccerConfig.html" title=" " alt="" coords="218,2588,439,2629"/>
 <area shape="rect" id="node65" href="$classmodule_1_1support_1_1logging_1_1ConsoleLogHandler.html" title="Handles the logging of log messages to the console in a thread safe manner." alt="" coords="237,2653,421,2695"/>
-<area shape="rect" id="node66" href="$classmodule_1_1support_1_1logging_1_1DataLogging.html" title=" " alt="" coords="237,2719,421,2760"/>
-<area shape="rect" id="node67" href="$classmodule_1_1support_1_1logging_1_1DataPlayback.html" title=" " alt="" coords="237,2784,421,2825"/>
-<area shape="rect" id="node68" href="$classmodule_1_1support_1_1logging_1_1FileLogHandler.html" title=" " alt="" coords="237,2849,421,2891"/>
-<area shape="rect" id="node69" href="$classmodule_1_1support_1_1logging_1_1MessageLogHandler.html" title=" " alt="" coords="237,2915,421,2956"/>
+<area shape="rect" id="node66" href="$classmodule_1_1support_1_1logging_1_1DataLogging.html" title="Records messages to .nbs files, along with an index file for each." alt="" coords="237,2719,421,2760"/>
+<area shape="rect" id="node67" href="$classmodule_1_1support_1_1logging_1_1DataPlayback.html" title="Plays back .nbs files as if they were happening in real time." alt="" coords="237,2784,421,2825"/>
+<area shape="rect" id="node68" href="$classmodule_1_1support_1_1logging_1_1FileLogHandler.html" title="Writes log messages to a file." alt="" coords="237,2849,421,2891"/>
+<area shape="rect" id="node69" href="$classmodule_1_1support_1_1logging_1_1MessageLogHandler.html" title="Converts NUClear log messages and reaction statistics into protobuf messages, so they can be forwarde..." alt="" coords="237,2915,421,2956"/>
 <area shape="rect" id="node70" href="$classmodule_1_1tools_1_1LocalisationBenchmark.html" title=" " alt="" coords="230,2980,427,3021"/>
 <area shape="rect" id="node71" href="$classmodule_1_1tools_1_1NBSPlayback.html" title=" " alt="" coords="226,3046,431,3073"/>
 <area shape="rect" id="node72" href="$classmodule_1_1tools_1_1OdometryBenchmark.html" title=" " alt="" coords="199,3097,458,3123"/>
-<area shape="rect" id="node73" href="$classmodule_1_1tools_1_1RoboCupConfiguration.html" title=" " alt="" coords="197,3147,461,3174"/>
+<area shape="rect" id="node73" href="$classmodule_1_1tools_1_1RoboCupConfiguration.html" title="Terminal UI for setting up a robot for RoboCup games: robot name, team and player ID,..." alt="" coords="197,3147,461,3174"/>
 <area shape="rect" id="node74" href="$classmodule_1_1tools_1_1SystemConfiguration.html" title=" " alt="" coords="201,3198,456,3225"/>
 <area shape="rect" id="node75" href="$classmodule_1_1vision_1_1Yolo.html" title=" " alt="" coords="253,3249,405,3275"/>
 <area shape="rect" id="node76" href="$classmodule_1_1vision_1_1YoloCoco.html" title=" " alt="" coords="237,3299,421,3326"/>

@@ -175,34 +175,74 @@ $(document).ready(function(){initNavTree('structextension_1_1FileWatch.html','')
 <div class="title">extension::FileWatch Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>A change to a file being watched, given to on&lt;FileWatch&gt; reactions.  
+ <a href="structextension_1_1FileWatch.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="FileWatch_8hpp_source.html">FileWatch.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a309129244da67d392142aad968087f7b"><td class="memItemLeft" align="right" valign="top"><a id="a309129244da67d392142aad968087f7b"></a>enum &#160;</td><td class="memItemRight" valign="bottom"><b>Event</b> { <b>NO_OP</b> = 0
+<tr class="memitem:a309129244da67d392142aad968087f7b"><td class="memItemLeft" align="right" valign="top"><a id="a309129244da67d392142aad968087f7b"></a>enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1FileWatch.html#a309129244da67d392142aad968087f7b">Event</a> { <b>NO_OP</b> = 0
 , <b>RENAMED</b> = 1
 , <b>CHANGED</b> = 2
 , <b>DELETED</b> = 3
  }</td></tr>
+<tr class="memdesc:a309129244da67d392142aad968087f7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Kinds of file event. <br /></td></tr>
 <tr class="separator:a309129244da67d392142aad968087f7b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6136b6d1e7ebb8b209e5eadc645d5a17"><td class="memItemLeft" align="right" valign="top"><a id="a6136b6d1e7ebb8b209e5eadc645d5a17"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>FileWatchStore</b> = NUClear::dsl::store::ThreadStore&lt; <a class="el" href="structextension_1_1FileWatch.html">FileWatch</a> &gt;</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1FileWatch.html#a6136b6d1e7ebb8b209e5eadc645d5a17">FileWatchStore</a> = NUClear::dsl::store::ThreadStore&lt; <a class="el" href="structextension_1_1FileWatch.html">FileWatch</a> &gt;</td></tr>
+<tr class="memdesc:a6136b6d1e7ebb8b209e5eadc645d5a17"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread store used to pass the file event to the reaction. <br /></td></tr>
 <tr class="separator:a6136b6d1e7ebb8b209e5eadc645d5a17"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a08ab98fbe1ca8fbf78e55832c79838b8"><td class="memItemLeft" align="right" valign="top"><a id="a08ab98fbe1ca8fbf78e55832c79838b8"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>operator bool</b> () const</td></tr>
+<tr class="memitem:a08ab98fbe1ca8fbf78e55832c79838b8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1FileWatch.html#a08ab98fbe1ca8fbf78e55832c79838b8">operator bool</a> () const</td></tr>
+<tr class="memdesc:a08ab98fbe1ca8fbf78e55832c79838b8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if this is a real file event, rather than an empty one.  <a href="structextension_1_1FileWatch.html#a08ab98fbe1ca8fbf78e55832c79838b8">More...</a><br /></td></tr>
 <tr class="separator:a08ab98fbe1ca8fbf78e55832c79838b8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a46465cb878d0b56a4457a8c4a6912a16"><td class="memItemLeft" align="right" valign="top"><a id="a46465cb878d0b56a4457a8c4a6912a16"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><b>events</b> {}</td></tr>
+int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1FileWatch.html#a46465cb878d0b56a4457a8c4a6912a16">events</a> = 0</td></tr>
+<tr class="memdesc:a46465cb878d0b56a4457a8c4a6912a16"><td class="mdescLeft">&#160;</td><td class="mdescRight">Which events happened, as a combination of Event values. <br /></td></tr>
 <tr class="separator:a46465cb878d0b56a4457a8c4a6912a16"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aab89ce441f44d4becab7cc46d12b302d"><td class="memItemLeft" align="right" valign="top"><a id="aab89ce441f44d4becab7cc46d12b302d"></a>
-std::filesystem::path&#160;</td><td class="memItemRight" valign="bottom"><b>path</b></td></tr>
+std::filesystem::path&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1FileWatch.html#aab89ce441f44d4becab7cc46d12b302d">path</a></td></tr>
+<tr class="memdesc:aab89ce441f44d4becab7cc46d12b302d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Path of the file that changed. <br /></td></tr>
 <tr class="separator:aab89ce441f44d4becab7cc46d12b302d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>A change to a file being watched, given to on&lt;FileWatch&gt; reactions. </p>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a08ab98fbe1ca8fbf78e55832c79838b8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08ab98fbe1ca8fbf78e55832c79838b8">&#9670;&nbsp;</a></span>operator bool()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">extension::FileWatch::operator bool </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Checks if this is a real file event, rather than an empty one. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if the path is not empty </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>shared/extension/<a class="el" href="FileWatch_8hpp_source.html">FileWatch.hpp</a></li>
 </ul>
@@ -212,7 +252,7 @@ std::filesystem::path&#160;</td><td class="memItemRight" valign="bottom"><b>path
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>extension</b></li><li class="navelem"><a class="el" href="structextension_1_1FileWatch.html">FileWatch</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

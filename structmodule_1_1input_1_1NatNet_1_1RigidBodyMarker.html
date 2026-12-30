@@ -173,20 +173,30 @@ $(document).ready(function(){initNavTree('structmodule_1_1input_1_1NatNet_1_1Rig
 <div class="title">module::input::NatNet::RigidBodyMarker Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Definition of one marker on a rigid body (<a class="el" href="classmodule_1_1input_1_1NatNet.html" title="Receives OptiTrack NatNet motion capture data from Motive and emits it as MotionCapture messages....">NatNet</a> 3.0 and later)  
+ <a href="structmodule_1_1input_1_1NatNet_1_1RigidBodyMarker.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="NatNet_8hpp_source.html">NatNet.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:aa8521efa3251b3ed5820421396a84da8"><td class="memItemLeft" align="right" valign="top"><a id="aa8521efa3251b3ed5820421396a84da8"></a>
-uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>active_label</b></td></tr>
+uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyMarker.html#aa8521efa3251b3ed5820421396a84da8">active_label</a> = 0</td></tr>
+<tr class="memdesc:aa8521efa3251b3ed5820421396a84da8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Active marker label, used as this marker's key in <a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyModel.html#a7ff87daca809efe0a933fb250cc73306" title="Markers on this rigid body, keyed by active label (NatNet 3.0 and later)">RigidBodyModel::rigid_body_markers</a>. <br /></td></tr>
 <tr class="separator:aa8521efa3251b3ed5820421396a84da8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7286e68830e9a8b1bfb2cb9de22c2b25"><td class="memItemLeft" align="right" valign="top"><a id="a7286e68830e9a8b1bfb2cb9de22c2b25"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>marker_name</b></td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyMarker.html#a7286e68830e9a8b1bfb2cb9de22c2b25">marker_name</a></td></tr>
+<tr class="memdesc:a7286e68830e9a8b1bfb2cb9de22c2b25"><td class="mdescLeft">&#160;</td><td class="mdescRight">Name of the marker (<a class="el" href="classmodule_1_1input_1_1NatNet.html" title="Receives OptiTrack NatNet motion capture data from Motive and emits it as MotionCapture messages....">NatNet</a> 4.0 and later, otherwise empty) <br /></td></tr>
 <tr class="separator:a7286e68830e9a8b1bfb2cb9de22c2b25"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab079c39198713d16c6fe1d8bb05ebf09"><td class="memItemLeft" align="right" valign="top"><a id="ab079c39198713d16c6fe1d8bb05ebf09"></a>
-Eigen::Vector3f&#160;</td><td class="memItemRight" valign="bottom"><b>position</b> = Eigen::Vector3f::Zero()</td></tr>
+Eigen::Vector3f&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyMarker.html#ab079c39198713d16c6fe1d8bb05ebf09">position</a> = Eigen::Vector3f::Zero()</td></tr>
+<tr class="memdesc:ab079c39198713d16c6fe1d8bb05ebf09"><td class="mdescLeft">&#160;</td><td class="mdescRight">Position of the marker relative to the rigid body. <br /></td></tr>
 <tr class="separator:ab079c39198713d16c6fe1d8bb05ebf09"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Definition of one marker on a rigid body (<a class="el" href="classmodule_1_1input_1_1NatNet.html" title="Receives OptiTrack NatNet motion capture data from Motive and emits it as MotionCapture messages....">NatNet</a> 3.0 and later) </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/input/NatNet/src/<a class="el" href="NatNet_8hpp_source.html">NatNet.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -195,7 +205,7 @@ Eigen::Vector3f&#160;</td><td class="memItemRight" valign="bottom"><b>position</
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><a class="el" href="classmodule_1_1input_1_1NatNet.html">NatNet</a></li><li class="navelem"><a class="el" href="structmodule_1_1input_1_1NatNet_1_1RigidBodyMarker.html">RigidBodyMarker</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

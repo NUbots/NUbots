@@ -170,6 +170,7 @@ $(document).ready(function(){initNavTree('classmodule_1_1tools_1_1RoboCupConfigu
 <a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pri-methods">Private Member Functions</a> &#124;
+<a href="#pri-static-methods">Static Private Member Functions</a> &#124;
 <a href="#pri-attribs">Private Attributes</a> &#124;
 <a href="#pri-static-attribs">Static Private Attributes</a> &#124;
 <a href="classmodule_1_1tools_1_1RoboCupConfiguration-members.html">List of all members</a>  </div>
@@ -177,12 +178,17 @@ $(document).ready(function(){initNavTree('classmodule_1_1tools_1_1RoboCupConfigu
 <div class="title">module::tools::RoboCupConfiguration Class Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Terminal UI for setting up a robot for RoboCup games: robot name, team and player ID, field type and network.  
+ <a href="classmodule_1_1tools_1_1RoboCupConfiguration.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="RoboCupConfiguration_8hpp_source.html">RoboCupConfiguration.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for module::tools::RoboCupConfiguration:</div>
 <div class="dyncontent">
 <div class="center"><img src="classmodule_1_1tools_1_1RoboCupConfiguration__inherit__graph.png" border="0" usemap="#amodule_1_1tools_1_1RoboCupConfiguration_inherit__map" alt="Inheritance graph"/></div>
 <map name="amodule_1_1tools_1_1RoboCupConfiguration_inherit__map" id="amodule_1_1tools_1_1RoboCupConfiguration_inherit__map">
-<area shape="rect" title=" " alt="" coords="5,80,269,107"/>
+<area shape="rect" title="Terminal UI for setting up a robot for RoboCup games: robot name, team and player ID,..." alt="" coords="5,80,269,107"/>
 <area shape="rect" title=" " alt="" coords="70,5,205,32"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -191,16 +197,17 @@ Collaboration diagram for module::tools::RoboCupConfiguration:</div>
 <div class="dyncontent">
 <div class="center"><img src="classmodule_1_1tools_1_1RoboCupConfiguration__coll__graph.png" border="0" usemap="#amodule_1_1tools_1_1RoboCupConfiguration_coll__map" alt="Collaboration graph"/></div>
 <map name="amodule_1_1tools_1_1RoboCupConfiguration_coll__map" id="amodule_1_1tools_1_1RoboCupConfiguration_coll__map">
-<area shape="rect" title=" " alt="" coords="369,64,633,91"/>
+<area shape="rect" title="Terminal UI for setting up a robot for RoboCup games: robot name, team and player ID,..." alt="" coords="369,64,633,91"/>
 <area shape="rect" title=" " alt="" coords="70,5,205,32"/>
 <area shape="rect" href="structmodule_1_1tools_1_1RoboCupConfiguration_1_1Display.html" title="Display values." alt="" coords="5,57,269,98"/>
-<area shape="rect" href="structmodule_1_1tools_1_1RoboCupConfiguration_1_1Config.html" title=" " alt="" coords="5,122,269,163"/>
+<area shape="rect" href="structmodule_1_1tools_1_1RoboCupConfiguration_1_1Config.html" title="Stores configuration values." alt="" coords="5,122,269,163"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1tools_1_1RoboCupConfiguration_1_1Config.html">Config</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stores configuration values.  <a href="structmodule_1_1tools_1_1RoboCupConfiguration_1_1Config.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1tools_1_1RoboCupConfiguration_1_1Display.html">Display</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structmodule_1_1tools_1_1RoboCupConfiguration_1_1Display.html" title="Display values.">Display</a> values.  <a href="structmodule_1_1tools_1_1RoboCupConfiguration_1_1Display.html#details">More...</a><br /></td></tr>
@@ -210,28 +217,22 @@ Classes</h2></td></tr>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a8a1406cc894564c08ba8b84b5197051d"><td class="memItemLeft" align="right" valign="top"><a id="a8a1406cc894564c08ba8b84b5197051d"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a8a1406cc894564c08ba8b84b5197051d">RoboCupConfiguration</a> (std::unique_ptr&lt; NUClear::Environment &gt; environment)</td></tr>
-<tr class="memdesc:a8a1406cc894564c08ba8b84b5197051d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html">RoboCupConfiguration</a> reactor. <br /></td></tr>
+<tr class="memdesc:a8a1406cc894564c08ba8b84b5197051d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html" title="Terminal UI for setting up a robot for RoboCup games: robot name, team and player ID,...">RoboCupConfiguration</a> reactor. <br /></td></tr>
 <tr class="separator:a8a1406cc894564c08ba8b84b5197051d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
 <tr class="memitem:a2fba8682aa62f6793714a47a9f2520f7"><td class="memItemLeft" align="right" valign="top"><a id="a2fba8682aa62f6793714a47a9f2520f7"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a2fba8682aa62f6793714a47a9f2520f7">configure_network</a> ()</td></tr>
-<tr class="memdesc:a2fba8682aa62f6793714a47a9f2520f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Using the current configuration, sets the network settings. This needs sudo to run, as it edits the network configuration files. set_values() is called first in this function. <br /></td></tr>
+<tr class="memdesc:a2fba8682aa62f6793714a47a9f2520f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Using the current configuration, sets the network settings. This needs sudo to run, as it edits the network configuration files. <a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#ab8b3216f2bdaee9d5f113c3e131acbba" title="Sets the values set by the user (ie what is shown in the display) to configuration files.">set_config_values()</a> is called first in this function. <br /></td></tr>
 <tr class="separator:a2fba8682aa62f6793714a47a9f2520f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af666fdede9a69ec1bff2f28e6eaac488"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#af666fdede9a69ec1bff2f28e6eaac488">confirm_prompt</a> (const std::string &amp;message)</td></tr>
-<tr class="memdesc:af666fdede9a69ec1bff2f28e6eaac488"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draws a popup with the given message and blocks until the user presses y/n.  <a href="classmodule_1_1tools_1_1RoboCupConfiguration.html#af666fdede9a69ec1bff2f28e6eaac488">More...</a><br /></td></tr>
-<tr class="separator:af666fdede9a69ec1bff2f28e6eaac488"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aaf260dae1d7a9ce0dfd12cd06ee5c684"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#aaf260dae1d7a9ce0dfd12cd06ee5c684">draw_popup</a> (const std::string &amp;message)</td></tr>
-<tr class="memdesc:aaf260dae1d7a9ce0dfd12cd06ee5c684"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draws a centred popup box with a message (eg "Connecting...") over the current view. The popup remains on screen until the next <a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a1cbd999435abca4067e96b37fbfc08f6" title="Displays the screen with any updated values to the user.">refresh_view()</a> call.  <a href="classmodule_1_1tools_1_1RoboCupConfiguration.html#aaf260dae1d7a9ce0dfd12cd06ee5c684">More...</a><br /></td></tr>
-<tr class="separator:aaf260dae1d7a9ce0dfd12cd06ee5c684"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa4b37ae9123408e3088ced66790621ca"><td class="memItemLeft" align="right" valign="top"><a id="aa4b37ae9123408e3088ced66790621ca"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#aa4b37ae9123408e3088ced66790621ca">edit_selection</a> ()</td></tr>
 <tr class="memdesc:aa4b37ae9123408e3088ced66790621ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Functionality for the user to edit a field in the display. <br /></td></tr>
 <tr class="separator:aa4b37ae9123408e3088ced66790621ca"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a068110e852d5a900c79bc0906c3e23ad"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a068110e852d5a900c79bc0906c3e23ad">get_config_file</a> (std::string filename)</td></tr>
-<tr class="memdesc:a068110e852d5a900c79bc0906c3e23ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the configuration file according to the config system's rules. The order is: robot-name-specific, hostname-specific, platform-specific, and finally the default config.  <a href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a068110e852d5a900c79bc0906c3e23ad">More...</a><br /></td></tr>
-<tr class="separator:a068110e852d5a900c79bc0906c3e23ad"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8e16cfa177427496b154529214c49b30"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a8e16cfa177427496b154529214c49b30">get_config_file</a> (const std::string &amp;filename)</td></tr>
+<tr class="memdesc:a8e16cfa177427496b154529214c49b30"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the configuration file according to the config system's rules. The order is: binary-specific, robot-name-specific, hostname-specific, platform-specific, and finally the default config.  <a href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a8e16cfa177427496b154529214c49b30">More...</a><br /></td></tr>
+<tr class="separator:a8e16cfa177427496b154529214c49b30"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a07b69b04c725c425740ea64adcb12665"><td class="memItemLeft" align="right" valign="top"><a id="a07b69b04c725c425740ea64adcb12665"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a07b69b04c725c425740ea64adcb12665">get_config_values</a> ()</td></tr>
 <tr class="memdesc:a07b69b04c725c425740ea64adcb12665"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the current configurable values to display to the user. <br /></td></tr>
@@ -251,9 +252,18 @@ void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="clas
 void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a6e8476d897c104031dd930b2954bc8f0">toggle_selection</a> ()</td></tr>
 <tr class="memdesc:a6e8476d897c104031dd930b2954bc8f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Functionality for the user to toggle fields in the display. <br /></td></tr>
 <tr class="separator:a6e8476d897c104031dd930b2954bc8f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a53c034144dfee6e2ca4357cef51d9888"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a53c034144dfee6e2ca4357cef51d9888">user_input</a> ()</td></tr>
-<tr class="memdesc:a53c034144dfee6e2ca4357cef51d9888"><td class="mdescLeft">&#160;</td><td class="mdescRight">Used in edit_selection to get user input.  <a href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a53c034144dfee6e2ca4357cef51d9888">More...</a><br /></td></tr>
-<tr class="separator:a53c034144dfee6e2ca4357cef51d9888"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-methods"></a>
+Static Private Member Functions</h2></td></tr>
+<tr class="memitem:af666fdede9a69ec1bff2f28e6eaac488"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#af666fdede9a69ec1bff2f28e6eaac488">confirm_prompt</a> (const std::string &amp;message)</td></tr>
+<tr class="memdesc:af666fdede9a69ec1bff2f28e6eaac488"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draws a popup with the given message and blocks until the user presses y/n.  <a href="classmodule_1_1tools_1_1RoboCupConfiguration.html#af666fdede9a69ec1bff2f28e6eaac488">More...</a><br /></td></tr>
+<tr class="separator:af666fdede9a69ec1bff2f28e6eaac488"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaf260dae1d7a9ce0dfd12cd06ee5c684"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#aaf260dae1d7a9ce0dfd12cd06ee5c684">draw_popup</a> (const std::string &amp;message)</td></tr>
+<tr class="memdesc:aaf260dae1d7a9ce0dfd12cd06ee5c684"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draws a centred popup box with a message (eg "Connecting...") over the current view. The popup remains on screen until the next <a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a1cbd999435abca4067e96b37fbfc08f6" title="Displays the screen with any updated values to the user.">refresh_view()</a> call.  <a href="classmodule_1_1tools_1_1RoboCupConfiguration.html#aaf260dae1d7a9ce0dfd12cd06ee5c684">More...</a><br /></td></tr>
+<tr class="separator:aaf260dae1d7a9ce0dfd12cd06ee5c684"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a18810d6b35f555f9cd91b819ea6e3840"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a18810d6b35f555f9cd91b819ea6e3840">user_input</a> ()</td></tr>
+<tr class="memdesc:a18810d6b35f555f9cd91b819ea6e3840"><td class="mdescLeft">&#160;</td><td class="mdescRight">Used in edit_selection to read a line of user input, starting at the cursor.  <a href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a18810d6b35f555f9cd91b819ea6e3840">More...</a><br /></td></tr>
+<tr class="separator:a18810d6b35f555f9cd91b819ea6e3840"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -310,16 +320,18 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hre
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
-<tr class="memitem:ae094cb0ff576629227f83c8a0320fd44"><td class="memItemLeft" align="right" valign="top"><a id="ae094cb0ff576629227f83c8a0320fd44"></a>
-static const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#ae094cb0ff576629227f83c8a0320fd44">MAX_PLAYER_ID</a> = 6</td></tr>
-<tr class="memdesc:ae094cb0ff576629227f83c8a0320fd44"><td class="mdescLeft">&#160;</td><td class="mdescRight">Max player ID. <br /></td></tr>
-<tr class="separator:ae094cb0ff576629227f83c8a0320fd44"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2e01604cbb34686a3bcdc49123eb2ea6"><td class="memItemLeft" align="right" valign="top"><a id="a2e01604cbb34686a3bcdc49123eb2ea6"></a>
-static const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a2e01604cbb34686a3bcdc49123eb2ea6">MAX_TEAM_ID</a> = 99</td></tr>
-<tr class="memdesc:a2e01604cbb34686a3bcdc49123eb2ea6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Max team team ID. <br /></td></tr>
-<tr class="separator:a2e01604cbb34686a3bcdc49123eb2ea6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aae63815f397549478033bd556ac66c01"><td class="memItemLeft" align="right" valign="top"><a id="aae63815f397549478033bd556ac66c01"></a>
+static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#aae63815f397549478033bd556ac66c01">MAX_PLAYER_ID</a> = 6</td></tr>
+<tr class="memdesc:aae63815f397549478033bd556ac66c01"><td class="mdescLeft">&#160;</td><td class="mdescRight">Max player ID. <br /></td></tr>
+<tr class="separator:aae63815f397549478033bd556ac66c01"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6d703d7c77864887d72e48828aaba93c"><td class="memItemLeft" align="right" valign="top"><a id="a6d703d7c77864887d72e48828aaba93c"></a>
+static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html#a6d703d7c77864887d72e48828aaba93c">MAX_TEAM_ID</a> = 99</td></tr>
+<tr class="memdesc:a6d703d7c77864887d72e48828aaba93c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Max team team ID. <br /></td></tr>
+<tr class="separator:a6d703d7c77864887d72e48828aaba93c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Member Function Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Terminal UI for setting up a robot for RoboCup games: robot name, team and player ID, field type and network. </p>
+</div><h2 class="groupheader">Member Function Documentation</h2>
 <a id="af666fdede9a69ec1bff2f28e6eaac488"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af666fdede9a69ec1bff2f28e6eaac488">&#9670;&nbsp;</a></span>confirm_prompt()</h2>
 
@@ -339,7 +351,7 @@ static const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -374,7 +386,7 @@ static const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -389,8 +401,8 @@ static const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el
 
 </div>
 </div>
-<a id="a068110e852d5a900c79bc0906c3e23ad"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a068110e852d5a900c79bc0906c3e23ad">&#9670;&nbsp;</a></span>get_config_file()</h2>
+<a id="a8e16cfa177427496b154529214c49b30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e16cfa177427496b154529214c49b30">&#9670;&nbsp;</a></span>get_config_file()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -401,7 +413,7 @@ static const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el
         <tr>
           <td class="memname">std::string module::tools::RoboCupConfiguration::get_config_file </td>
           <td>(</td>
-          <td class="paramtype">std::string&#160;</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
           <td class="paramname"><em>filename</em></td><td>)</td>
           <td></td>
         </tr>
@@ -413,7 +425,7 @@ static const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el
 </table>
 </div><div class="memdoc">
 
-<p>Gets the configuration file according to the config system's rules. The order is: robot-name-specific, hostname-specific, platform-specific, and finally the default config. </p>
+<p>Gets the configuration file according to the config system's rules. The order is: binary-specific, robot-name-specific, hostname-specific, platform-specific, and finally the default config. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">filename</td><td>The config file to find </td></tr>
@@ -452,8 +464,8 @@ static const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el
 
 </div>
 </div>
-<a id="a53c034144dfee6e2ca4357cef51d9888"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a53c034144dfee6e2ca4357cef51d9888">&#9670;&nbsp;</a></span>user_input()</h2>
+<a id="a18810d6b35f555f9cd91b819ea6e3840"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18810d6b35f555f9cd91b819ea6e3840">&#9670;&nbsp;</a></span>user_input()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -462,7 +474,7 @@ static const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::string module::tools::RoboCupConfiguration::user_input </td>
+          <td class="memname">std::optional&lt; std::string &gt; module::tools::RoboCupConfiguration::user_input </td>
           <td>(</td>
           <td class="paramname"></td><td>)</td>
           <td></td>
@@ -470,13 +482,13 @@ static const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Used in edit_selection to get user input. </p>
-<dl class="section return"><dt>Returns</dt><dd>The user input </dd></dl>
+<p>Used in edit_selection to read a line of user input, starting at the cursor. </p>
+<dl class="section return"><dt>Returns</dt><dd>The user input, or std::nullopt if the user cancelled with escape </dd></dl>
 
 </div>
 </div>
@@ -490,7 +502,7 @@ static const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>tools</b></li><li class="navelem"><a class="el" href="classmodule_1_1tools_1_1RoboCupConfiguration.html">RoboCupConfiguration</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

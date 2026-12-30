@@ -195,12 +195,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae6eb0b1e7a26bdd16c37d2a83543bff1"><td class="memItemLeft" align="right" valign="top"><a id="ae6eb0b1e7a26bdd16c37d2a83543bff1"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>ProviderScope</b> (const <a class="el" href="structextension_1_1behaviour_1_1ProviderScope.html">ProviderScope</a> &amp;)=delete</td></tr>
 <tr class="separator:ae6eb0b1e7a26bdd16c37d2a83543bff1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4dea87aabd6306443a13be3e31dfe6d7"><td class="memItemLeft" align="right" valign="top"><a id="a4dea87aabd6306443a13be3e31dfe6d7"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>ProviderScope</b> (const std::type_index &amp;<a class="el" href="structextension_1_1behaviour_1_1ProviderScope.html#a3d9243f00ec02925350f439513dc8416">provider_type</a>, NUClear::threading::ReactionTask &amp;<a class="el" href="structextension_1_1behaviour_1_1ProviderScope.html#ad589f0affa93ceca01bc1c40393fbf96">reaction_task</a>)</td></tr>
+<tr class="memitem:a4dea87aabd6306443a13be3e31dfe6d7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1ProviderScope.html#a4dea87aabd6306443a13be3e31dfe6d7">ProviderScope</a> (const std::type_index &amp;<a class="el" href="structextension_1_1behaviour_1_1ProviderScope.html#a3d9243f00ec02925350f439513dc8416">provider_type</a>, NUClear::threading::ReactionTask &amp;<a class="el" href="structextension_1_1behaviour_1_1ProviderScope.html#ad589f0affa93ceca01bc1c40393fbf96">reaction_task</a>)</td></tr>
+<tr class="memdesc:a4dea87aabd6306443a13be3e31dfe6d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enters a provider scope, so tasks emitted from this thread are collected instead of emitted straight away.  <a href="structextension_1_1behaviour_1_1ProviderScope.html#a4dea87aabd6306443a13be3e31dfe6d7">More...</a><br /></td></tr>
 <tr class="separator:a4dea87aabd6306443a13be3e31dfe6d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aed3039762075459755488b3cb6c0eca9"><td class="memItemLeft" align="right" valign="top"><a id="aed3039762075459755488b3cb6c0eca9"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>ProviderScope</b> (<a class="el" href="structextension_1_1behaviour_1_1ProviderScope.html">ProviderScope</a> &amp;&amp;other)=delete</td></tr>
 <tr class="separator:aed3039762075459755488b3cb6c0eca9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adebc21e9a70dd8126d9b5ec6bde76ba3"><td class="memItemLeft" align="right" valign="top"><a id="adebc21e9a70dd8126d9b5ec6bde76ba3"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1ProviderScope.html#adebc21e9a70dd8126d9b5ec6bde76ba3">~ProviderScope</a> ()</td></tr>
+<tr class="memdesc:adebc21e9a70dd8126d9b5ec6bde76ba3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restores the previous scope, then emits the tasks collected in this one, highest priority first. <br /></td></tr>
+<tr class="separator:adebc21e9a70dd8126d9b5ec6bde76ba3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad152e7ea971e7e0816f844d0f6f92065"><td class="memItemLeft" align="right" valign="top"><a id="ad152e7ea971e7e0816f844d0f6f92065"></a>
 <a class="el" href="structextension_1_1behaviour_1_1ProviderScope.html">ProviderScope</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="structextension_1_1behaviour_1_1ProviderScope.html">ProviderScope</a> &amp;)=delete</td></tr>
 <tr class="separator:ad152e7ea971e7e0816f844d0f6f92065"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -212,6 +216,7 @@ Public Member Functions</h2></td></tr>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:aa452c2db94714e49dee19fc4b1af08b1"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; </td></tr>
 <tr class="memitem:aa452c2db94714e49dee19fc4b1af08b1"><td class="memTemplItemLeft" align="right" valign="top">static void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1ProviderScope.html#aa452c2db94714e49dee19fc4b1af08b1">emit</a> (NUClear::PowerPlant &amp;powerplant, const std::shared_ptr&lt; T &gt; &amp;data, const int priority, const bool optional, const std::string &amp;name)</td></tr>
+<tr class="memdesc:aa452c2db94714e49dee19fc4b1af08b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Emits a task, either collecting it in the current provider scope or emitting it straight away from a root provider.  <a href="structextension_1_1behaviour_1_1ProviderScope.html#aa452c2db94714e49dee19fc4b1af08b1">More...</a><br /></td></tr>
 <tr class="separator:aa452c2db94714e49dee19fc4b1af08b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
@@ -243,7 +248,53 @@ static thread_local <a class="el" href="structextension_1_1behaviour_1_1Provider
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>This struct holds all the scope information for a provider. </p>
 <p>While running in a <a class="el" href="structextension_1_1behaviour_1_1ProviderScope.html" title="This struct holds all the scope information for a provider.">ProviderScope</a>, the behaviour of task emits will be different. </p>
-</div><h2 class="groupheader">Member Function Documentation</h2>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a4dea87aabd6306443a13be3e31dfe6d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4dea87aabd6306443a13be3e31dfe6d7">&#9670;&nbsp;</a></span>ProviderScope()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">extension::behaviour::ProviderScope::ProviderScope </td>
+          <td>(</td>
+          <td class="paramtype">const std::type_index &amp;&#160;</td>
+          <td class="paramname"><em>provider_type</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">NUClear::threading::ReactionTask &amp;&#160;</td>
+          <td class="paramname"><em>reaction_task</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Enters a provider scope, so tasks emitted from this thread are collected instead of emitted straight away. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">provider_type</td><td>The type of the Provider that is running </td></tr>
+    <tr><td class="paramname">reaction_task</td><td>The reaction task running the Provider </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
 <a id="aa452c2db94714e49dee19fc4b1af08b1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa452c2db94714e49dee19fc4b1af08b1">&#9670;&nbsp;</a></span>emit()</h2>
 
@@ -297,6 +348,24 @@ template&lt;typename T &gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Emits a task, either collecting it in the current provider scope or emitting it straight away from a root provider. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>The type of the task </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">powerplant</td><td>The powerplant to emit with </td></tr>
+    <tr><td class="paramname">data</td><td>The task data </td></tr>
+    <tr><td class="paramname">priority</td><td>The priority of the task </td></tr>
+    <tr><td class="paramname">optional</td><td>Whether the task is optional </td></tr>
+    <tr><td class="paramname">name</td><td>A name for the task, for debugging </td></tr>
+  </table>
+  </dd>
+</dl>
 <p>Root tasks emit the task immediately as a single pack</p>
 
 </div>
@@ -311,7 +380,7 @@ template&lt;typename T &gt; </div>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>extension</b></li><li class="navelem"><b>behaviour</b></li><li class="navelem"><a class="el" href="structextension_1_1behaviour_1_1ProviderScope.html">ProviderScope</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

@@ -175,20 +175,22 @@ $(document).ready(function(){initNavTree('classutility_1_1math_1_1filter_1_1YawF
 <div class="title">utility::math::filter::YawFilter&lt; Scalar &gt; Class Template Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Complementary filter that fuses gyroscope yaw rate with a kinematic yaw, while learning the gyro bias.  
+ <a href="classutility_1_1math_1_1filter_1_1YawFilter.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="YawFilter_8hpp_source.html">YawFilter.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a6d53eb2d456baf0beb2b854ff7350de8"><td class="memItemLeft" align="right" valign="top"><a id="a6d53eb2d456baf0beb2b854ff7350de8"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#a6d53eb2d456baf0beb2b854ff7350de8">YawFilter</a> (const Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#af418a0260e064aea5af62194384d9ba1">alpha</a>=0.0, const Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#ae9be257bc8554558c61713e65d7f17fa">beta</a>=0.0, const Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#ab769b0d635e10cc7d23c7de1f001f60d">max_bias</a>=std::numeric_limits&lt; Scalar &gt;::infinity())</td></tr>
-<tr class="memdesc:a6d53eb2d456baf0beb2b854ff7350de8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor. <br /></td></tr>
+<tr class="memitem:a6d53eb2d456baf0beb2b854ff7350de8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#a6d53eb2d456baf0beb2b854ff7350de8">YawFilter</a> (const Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#af418a0260e064aea5af62194384d9ba1">alpha</a>=0.0, const Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#ae9be257bc8554558c61713e65d7f17fa">beta</a>=0.0, const Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#ab769b0d635e10cc7d23c7de1f001f60d">max_bias</a>=std::numeric_limits&lt; Scalar &gt;::infinity())</td></tr>
+<tr class="memdesc:a6d53eb2d456baf0beb2b854ff7350de8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the filter.  <a href="classutility_1_1math_1_1filter_1_1YawFilter.html#a6d53eb2d456baf0beb2b854ff7350de8">More...</a><br /></td></tr>
 <tr class="separator:a6d53eb2d456baf0beb2b854ff7350de8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a447ea025aa375c6cbe8849e8247cefcc"><td class="memItemLeft" align="right" valign="top"><a id="a447ea025aa375c6cbe8849e8247cefcc"></a>
-Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#a447ea025aa375c6cbe8849e8247cefcc">get_bias</a> () const</td></tr>
-<tr class="memdesc:a447ea025aa375c6cbe8849e8247cefcc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current bias estimate. <br /></td></tr>
+<tr class="memitem:a447ea025aa375c6cbe8849e8247cefcc"><td class="memItemLeft" align="right" valign="top">Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#a447ea025aa375c6cbe8849e8247cefcc">get_bias</a> () const</td></tr>
+<tr class="memdesc:a447ea025aa375c6cbe8849e8247cefcc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current bias estimate.  <a href="classutility_1_1math_1_1filter_1_1YawFilter.html#a447ea025aa375c6cbe8849e8247cefcc">More...</a><br /></td></tr>
 <tr class="separator:a447ea025aa375c6cbe8849e8247cefcc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8b04986a8275ab36ae3ecd2cc0dba276"><td class="memItemLeft" align="right" valign="top"><a id="a8b04986a8275ab36ae3ecd2cc0dba276"></a>
-Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#a8b04986a8275ab36ae3ecd2cc0dba276">get_yaw</a> () const</td></tr>
-<tr class="memdesc:a8b04986a8275ab36ae3ecd2cc0dba276"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current yaw estimate. <br /></td></tr>
+<tr class="memitem:a8b04986a8275ab36ae3ecd2cc0dba276"><td class="memItemLeft" align="right" valign="top">Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#a8b04986a8275ab36ae3ecd2cc0dba276">get_yaw</a> () const</td></tr>
+<tr class="memdesc:a8b04986a8275ab36ae3ecd2cc0dba276"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current yaw estimate.  <a href="classutility_1_1math_1_1filter_1_1YawFilter.html#a8b04986a8275ab36ae3ecd2cc0dba276">More...</a><br /></td></tr>
 <tr class="separator:a8b04986a8275ab36ae3ecd2cc0dba276"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1ed783c3c0343769cabb7ebc03e8a0f3"><td class="memItemLeft" align="right" valign="top"><a id="a1ed783c3c0343769cabb7ebc03e8a0f3"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#a1ed783c3c0343769cabb7ebc03e8a0f3">reset</a> ()</td></tr>
@@ -206,9 +208,8 @@ Static Private Member Functions</h2></td></tr>
 <tr class="memitem:a3349b3d13a6ff722b0e6f5bd90fc8084"><td class="memItemLeft" align="right" valign="top">static Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#a3349b3d13a6ff722b0e6f5bd90fc8084">interpolate_angles</a> (Scalar angle1, Scalar angle2, Scalar weight)</td></tr>
 <tr class="memdesc:a3349b3d13a6ff722b0e6f5bd90fc8084"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interpolate between two angles handling wrapping correctly.  <a href="classutility_1_1math_1_1filter_1_1YawFilter.html#a3349b3d13a6ff722b0e6f5bd90fc8084">More...</a><br /></td></tr>
 <tr class="separator:a3349b3d13a6ff722b0e6f5bd90fc8084"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aecb07959dcbc1a5e8fe696273b531342"><td class="memItemLeft" align="right" valign="top"><a id="aecb07959dcbc1a5e8fe696273b531342"></a>
-static Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#aecb07959dcbc1a5e8fe696273b531342">normalise_angle</a> (Scalar angle)</td></tr>
-<tr class="memdesc:aecb07959dcbc1a5e8fe696273b531342"><td class="mdescLeft">&#160;</td><td class="mdescRight">Efficient angle normalization to [-pi, pi]. <br /></td></tr>
+<tr class="memitem:aecb07959dcbc1a5e8fe696273b531342"><td class="memItemLeft" align="right" valign="top">static Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html#aecb07959dcbc1a5e8fe696273b531342">normalise_angle</a> (Scalar angle)</td></tr>
+<tr class="memdesc:aecb07959dcbc1a5e8fe696273b531342"><td class="mdescLeft">&#160;</td><td class="mdescRight">Efficient angle normalisation to [-pi, pi].  <a href="classutility_1_1math_1_1filter_1_1YawFilter.html#aecb07959dcbc1a5e8fe696273b531342">More...</a><br /></td></tr>
 <tr class="separator:aecb07959dcbc1a5e8fe696273b531342"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
@@ -242,7 +243,133 @@ Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cl
 <tr class="memdesc:a11132b2576976c8dfd81af7b97b21e9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Current yaw estimate. <br /></td></tr>
 <tr class="separator:a11132b2576976c8dfd81af7b97b21e9d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><h3>template&lt;typename Scalar&gt;<br />
+class utility::math::filter::YawFilter&lt; Scalar &gt;</h3>
+
+<p>Complementary filter that fuses gyroscope yaw rate with a kinematic yaw, while learning the gyro bias. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Scalar</td><td>The scalar type </td></tr>
+  </table>
+  </dd>
+</dl>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a6d53eb2d456baf0beb2b854ff7350de8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d53eb2d456baf0beb2b854ff7350de8">&#9670;&nbsp;</a></span>YawFilter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html">utility::math::filter::YawFilter</a>&lt; Scalar &gt;::<a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html">YawFilter</a> </td>
+          <td>(</td>
+          <td class="paramtype">const Scalar&#160;</td>
+          <td class="paramname"><em>alpha</em> = <code>0.0</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Scalar&#160;</td>
+          <td class="paramname"><em>beta</em> = <code>0.0</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Scalar&#160;</td>
+          <td class="paramname"><em>max_bias</em> = <code>std::numeric_limits&lt;Scalar&gt;::infinity()</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates the filter. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">alpha</td><td>Complementary filter coefficient (0-1) </td></tr>
+    <tr><td class="paramname">beta</td><td>Bias learning rate (0-1) </td></tr>
+    <tr><td class="paramname">max_bias</td><td>Maximum allowed bias magnitude </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="a447ea025aa375c6cbe8849e8247cefcc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a447ea025aa375c6cbe8849e8247cefcc">&#9670;&nbsp;</a></span>get_bias()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html">utility::math::filter::YawFilter</a>&lt; Scalar &gt;::get_bias </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the current bias estimate. </p>
+<dl class="section return"><dt>Returns</dt><dd>The gyroscope bias [rad/s] </dd></dl>
+
+</div>
+</div>
+<a id="a8b04986a8275ab36ae3ecd2cc0dba276"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b04986a8275ab36ae3ecd2cc0dba276">&#9670;&nbsp;</a></span>get_yaw()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html">utility::math::filter::YawFilter</a>&lt; Scalar &gt;::get_yaw </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the current yaw estimate. </p>
+<dl class="section return"><dt>Returns</dt><dd>The yaw [rad] </dd></dl>
+
+</div>
+</div>
 <a id="a3349b3d13a6ff722b0e6f5bd90fc8084"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3349b3d13a6ff722b0e6f5bd90fc8084">&#9670;&nbsp;</a></span>interpolate_angles()</h2>
 
@@ -295,6 +422,43 @@ template&lt;typename Scalar &gt; </div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Interpolated angle </dd></dl>
+
+</div>
+</div>
+<a id="aecb07959dcbc1a5e8fe696273b531342"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aecb07959dcbc1a5e8fe696273b531342">&#9670;&nbsp;</a></span>normalise_angle()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html">utility::math::filter::YawFilter</a>&lt; Scalar &gt;::normalise_angle </td>
+          <td>(</td>
+          <td class="paramtype">Scalar&#160;</td>
+          <td class="paramname"><em>angle</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Efficient angle normalisation to [-pi, pi]. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">angle</td><td>The angle [rad] </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The normalised angle </dd></dl>
 
 </div>
 </div>
@@ -410,7 +574,7 @@ template&lt;typename Scalar &gt; </div>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>math</b></li><li class="navelem"><b>filter</b></li><li class="navelem"><a class="el" href="classutility_1_1math_1_1filter_1_1YawFilter.html">YawFilter</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

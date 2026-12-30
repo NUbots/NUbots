@@ -29,17 +29,14 @@ var namespaceutility_1_1strutil =
       [ "GRAY_BACKGROUND", "namespaceutility_1_1strutil.html#a220f1abab3fd00f600f4918adc360956abdea449d31a3975cf169e2b70a7e8c02", null ]
     ] ],
     [ "dedent", "namespaceutility_1_1strutil.html#a857db534a558029929db00523f66b1d8", null ],
-    [ "endsWith", "namespaceutility_1_1strutil.html#abdfcbe0d6e6ebb07da4a04e0b9f17716", null ],
-    [ "endsWith", "namespaceutility_1_1strutil.html#a2a8a9ca3c467257fb88e478213f30e4e", null ],
+    [ "ends_with", "namespaceutility_1_1strutil.html#a62a436a63ce34c12ea00b39e74a9045e", null ],
+    [ "ends_with", "namespaceutility_1_1strutil.html#a3ff18a659eba18816ed590cdc9be06fe", null ],
     [ "join", "namespaceutility_1_1strutil.html#a4f21337e119ea169f1e9b7bbd394cce1", null ],
     [ "operator<<", "namespaceutility_1_1strutil.html#afeea08f5ddfb3ec4431ad63ecfb46161", null ],
-    [ "removeAll", "namespaceutility_1_1strutil.html#a4d580878a1909afcd64c84282ed307fd", null ],
     [ "split", "namespaceutility_1_1strutil.html#a267e7e2c3851f3d3b97184c7111297c8", null ],
     [ "split", "namespaceutility_1_1strutil.html#ab3e196168a7d4e9c04ce69169c73d823", null ],
-    [ "startsWith", "namespaceutility_1_1strutil.html#ac1b32a7892ea64d8857d4082b8f7782c", null ],
-    [ "startsWith", "namespaceutility_1_1strutil.html#a5235bd7224f8ae6dafbb7d27665e5ba7", null ],
-    [ "toUpper", "namespaceutility_1_1strutil.html#a8f1d5151a2ceb40353ab52c956320a84", null ],
-    [ "trim", "namespaceutility_1_1strutil.html#a3a83ed6d3433d50de9137e729d503985", null ],
-    [ "trimLeft", "namespaceutility_1_1strutil.html#a1b307f6c0cd8b2c8eb3413cb9966856b", null ],
-    [ "trimRight", "namespaceutility_1_1strutil.html#a5b26834e24d63f9d29ca8ac100d3b77d", null ]
+    [ "starts_with", "namespaceutility_1_1strutil.html#a056335edb609714063b57fc31b92fa1c", null ],
+    [ "starts_with", "namespaceutility_1_1strutil.html#aa50c29eb64d6960237aa540748365877", null ],
+    [ "to_upper", "namespaceutility_1_1strutil.html#a399343b806803a2a2acc60e5d3551d23", null ],
+    [ "trim_left", "namespaceutility_1_1strutil.html#a41ec90f5ffada8329c8129d50193245e", null ]
 ];

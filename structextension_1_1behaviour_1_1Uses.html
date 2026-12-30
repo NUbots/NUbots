@@ -182,19 +182,19 @@ $(document).ready(function(){initNavTree('structextension_1_1behaviour_1_1Uses.h
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a92b8b468b32e2ad3c6c16a52aaace1f5"><td class="memTemplParams" colspan="2"><a id="a92b8b468b32e2ad3c6c16a52aaace1f5"></a>
-template&lt;typename DSL &gt; </td></tr>
-<tr class="memitem:a92b8b468b32e2ad3c6c16a52aaace1f5"><td class="memTemplItemLeft" align="right" valign="top">static std::optional&lt; <a class="el" href="structextension_1_1behaviour_1_1Uses.html">Uses</a>&lt; T &gt; &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><b>get</b> (NUClear::threading::ReactionTask &amp;t)</td></tr>
+<tr class="memitem:a92b8b468b32e2ad3c6c16a52aaace1f5"><td class="memTemplParams" colspan="2">template&lt;typename DSL &gt; </td></tr>
+<tr class="memitem:a92b8b468b32e2ad3c6c16a52aaace1f5"><td class="memTemplItemLeft" align="right" valign="top">static std::optional&lt; <a class="el" href="structextension_1_1behaviour_1_1Uses.html">Uses</a>&lt; T &gt; &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1Uses.html#a92b8b468b32e2ad3c6c16a52aaace1f5">get</a> (NUClear::threading::ReactionTask &amp;t)</td></tr>
+<tr class="memdesc:a92b8b468b32e2ad3c6c16a52aaace1f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the <a class="el" href="structextension_1_1behaviour_1_1Uses.html" title="Adds a Uses object to the callback to allow access to information from the context of this provider.">Uses</a> information for a reaction task, used by the NUClear DSL.  <a href="structextension_1_1behaviour_1_1Uses.html#a92b8b468b32e2ad3c6c16a52aaace1f5">More...</a><br /></td></tr>
 <tr class="separator:a92b8b468b32e2ad3c6c16a52aaace1f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:aaf8a4311472c0e4a3fbf6d0849621307"><td class="memItemLeft" align="right" valign="top"><a id="aaf8a4311472c0e4a3fbf6d0849621307"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1Uses.html#aaf8a4311472c0e4a3fbf6d0849621307">done</a></td></tr>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1Uses.html#aaf8a4311472c0e4a3fbf6d0849621307">done</a> = false</td></tr>
 <tr class="memdesc:aaf8a4311472c0e4a3fbf6d0849621307"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the task is done or not, regardless of if this provider group is running it. <br /></td></tr>
 <tr class="separator:aaf8a4311472c0e4a3fbf6d0849621307"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a665a7abe83011c6ef29f4dcbb30a1707"><td class="memItemLeft" align="right" valign="top"><a id="a665a7abe83011c6ef29f4dcbb30a1707"></a>
-RunState&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1Uses.html#a665a7abe83011c6ef29f4dcbb30a1707">run_state</a></td></tr>
+RunState&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1Uses.html#a665a7abe83011c6ef29f4dcbb30a1707">run_state</a> {}</td></tr>
 <tr class="memdesc:a665a7abe83011c6ef29f4dcbb30a1707"><td class="mdescLeft">&#160;</td><td class="mdescRight">The current run state of the group. <br /></td></tr>
 <tr class="separator:a665a7abe83011c6ef29f4dcbb30a1707"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
@@ -211,7 +211,53 @@ struct extension::behaviour::Uses&lt; T &gt;</h3>
   </table>
   </dd>
 </dl>
-</div><hr/>The documentation for this struct was generated from the following file:<ul>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a92b8b468b32e2ad3c6c16a52aaace1f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a92b8b468b32e2ad3c6c16a52aaace1f5">&#9670;&nbsp;</a></span>get()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<div class="memtemplate">
+template&lt;typename DSL &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static std::optional&lt;<a class="el" href="structextension_1_1behaviour_1_1Uses.html">Uses</a>&lt;T&gt; &gt; <a class="el" href="structextension_1_1behaviour_1_1Uses.html">extension::behaviour::Uses</a>&lt; T &gt;::get </td>
+          <td>(</td>
+          <td class="paramtype">NUClear::threading::ReactionTask &amp;&#160;</td>
+          <td class="paramname"><em>t</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets the <a class="el" href="structextension_1_1behaviour_1_1Uses.html" title="Adds a Uses object to the callback to allow access to information from the context of this provider.">Uses</a> information for a reaction task, used by the NUClear DSL. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">DSL</td><td>The reaction's DSL </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">t</td><td>The reaction task being run </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The <a class="el" href="structextension_1_1behaviour_1_1Uses.html" title="Adds a Uses object to the callback to allow access to information from the context of this provider.">Uses</a> information for the provider group of type T </dd></dl>
+
+</div>
+</div>
+<hr/>The documentation for this struct was generated from the following file:<ul>
 <li>shared/extension/<a class="el" href="Behaviour_8hpp_source.html">Behaviour.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -220,7 +266,7 @@ struct extension::behaviour::Uses&lt; T &gt;</h3>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>extension</b></li><li class="navelem"><b>behaviour</b></li><li class="navelem"><a class="el" href="structextension_1_1behaviour_1_1Uses.html">Uses</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

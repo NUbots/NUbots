@@ -182,15 +182,15 @@ $(document).ready(function(){initNavTree('structmodule_1_1extension_1_1component
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ab63df686794c003e0553130b0130328e"><td class="memItemLeft" align="right" valign="top"><a id="ab63df686794c003e0553130b0130328e"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>WhenCondition</b> (const std::type_index &amp;type_, std::function&lt; bool(const int &amp;)&gt; validator_, const bool &amp;current_)</td></tr>
+<tr class="memitem:ab63df686794c003e0553130b0130328e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1Provider_1_1WhenCondition.html#ab63df686794c003e0553130b0130328e">WhenCondition</a> (const std::type_index &amp;type_, std::function&lt; bool(const int &amp;)&gt; validator_, const bool &amp;current_)</td></tr>
+<tr class="memdesc:ab63df686794c003e0553130b0130328e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a When condition.  <a href="structmodule_1_1extension_1_1component_1_1Provider_1_1WhenCondition.html#ab63df686794c003e0553130b0130328e">More...</a><br /></td></tr>
 <tr class="separator:ab63df686794c003e0553130b0130328e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:acec0313afb20422b635fb4fc013f10cc"><td class="memItemLeft" align="right" valign="top"><a id="acec0313afb20422b635fb4fc013f10cc"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1Provider_1_1WhenCondition.html#acec0313afb20422b635fb4fc013f10cc">current</a></td></tr>
-<tr class="memdesc:acec0313afb20422b635fb4fc013f10cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">The current state of the condition when it was last seen by the <a class="el" href="classmodule_1_1extension_1_1Director.html">Director</a>. <br /></td></tr>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1Provider_1_1WhenCondition.html#acec0313afb20422b635fb4fc013f10cc">current</a> = false</td></tr>
+<tr class="memdesc:acec0313afb20422b635fb4fc013f10cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">The current state of the condition when it was last seen by the <a class="el" href="classmodule_1_1extension_1_1Director.html" title="Runs the behaviour system: works out which Providers should run for each emitted task,...">Director</a>. <br /></td></tr>
 <tr class="separator:acec0313afb20422b635fb4fc013f10cc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aff08c31343c953ede46a5bf23aff495f"><td class="memItemLeft" align="right" valign="top"><a id="aff08c31343c953ede46a5bf23aff495f"></a>
 NUClear::threading::ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1component_1_1Provider_1_1WhenCondition.html#aff08c31343c953ede46a5bf23aff495f">handle</a></td></tr>
@@ -207,7 +207,60 @@ std::function&lt; bool(const int &amp;)&gt;&#160;</td><td class="memItemRight" v
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The data held by a <code>When</code> condition in order to monitor when the condition will be met, as well as to compare it to <code>Causing</code> statements to determine if those <code>Causing</code> statements would satisfy this <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html" title="A Provider instance which is able to execute a specific task type.">Provider</a>. </p>
-</div><hr/>The documentation for this struct was generated from the following file:<ul>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="ab63df686794c003e0553130b0130328e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab63df686794c003e0553130b0130328e">&#9670;&nbsp;</a></span>WhenCondition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">module::extension::component::Provider::WhenCondition::WhenCondition </td>
+          <td>(</td>
+          <td class="paramtype">const std::type_index &amp;&#160;</td>
+          <td class="paramname"><em>type_</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::function&lt; bool(const int &amp;)&gt;&#160;</td>
+          <td class="paramname"><em>validator_</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const bool &amp;&#160;</td>
+          <td class="paramname"><em>current_</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a When condition. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">type_</td><td>The type of the state being monitored </td></tr>
+    <tr><td class="paramname">validator_</td><td>Function that checks if a state value satisfies this condition </td></tr>
+    <tr><td class="paramname">current_</td><td>If the condition is currently satisfied </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/extension/Director/src/component/<a class="el" href="Provider_8hpp_source.html">Provider.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -216,7 +269,7 @@ std::function&lt; bool(const int &amp;)&gt;&#160;</td><td class="memItemRight" v
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>extension</b></li><li class="navelem"><b>component</b></li><li class="navelem"><a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html">Provider</a></li><li class="navelem"><a class="el" href="structmodule_1_1extension_1_1component_1_1Provider_1_1WhenCondition.html">WhenCondition</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

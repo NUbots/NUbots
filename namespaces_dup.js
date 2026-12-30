@@ -70,8 +70,7 @@ var namespaces_dup =
         [ "decompressor", null, [
           [ "turbojpeg", null, [
             [ "Decompressor", "classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Decompressor.html", "classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Decompressor" ],
-            [ "Factory", "classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Factory.html", "classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Factory" ],
-            [ "decompressed_format", "Decompressor_8cpp.html#a8e8fceb2702c13802fe997dbaa32d9b3", null ]
+            [ "Factory", "classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Factory.html", "classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Factory" ]
           ] ],
           [ "Decompressor", "classmodule_1_1input_1_1decompressor_1_1Decompressor.html", "classmodule_1_1input_1_1decompressor_1_1Decompressor" ],
           [ "DecompressorFactory", "classmodule_1_1input_1_1decompressor_1_1DecompressorFactory.html", "classmodule_1_1input_1_1decompressor_1_1DecompressorFactory" ]
@@ -131,13 +130,14 @@ var namespaces_dup =
             [ "BROWN", "GameControllerData_8hpp.html#a71b5152b39954fafa11531b6ef1aaadaa493cacf6f6a2ae4798b319b8b9ba9488", null ],
             [ "GRAY", "GameControllerData_8hpp.html#a71b5152b39954fafa11531b6ef1aaadaa48bf014c704c9eaae100a98006a37bf7", null ]
           ] ],
-          [ "operator<<", "GameControllerData_8hpp.html#a3f1506355f0c6ec99092ae7d6ae46e19", null ],
-          [ "operator<<", "GameControllerData_8hpp.html#a9114def2987b3624a609315b8f8bdae5", null ],
-          [ "operator<<", "GameControllerData_8hpp.html#a2f22df1993231e30724032a69ea39052", null ],
+          [ "operator<<", "GameControllerData_8hpp.html#ad96e6b18f8ad12191695bcb8938173f3", null ],
+          [ "operator<<", "GameControllerData_8hpp.html#a4c63f3d3fbf3c45c1a1a1238c46394a2", null ],
+          [ "operator<<", "GameControllerData_8hpp.html#a9a3a2687053b528d2b763f1393af7f94", null ],
           [ "MAX_NUM_PLAYERS", "GameControllerData_8hpp.html#afe973d7b19ea6549964a35d2331842ec", null ],
-          [ "RECEIVE_HEADER", "GameControllerData_8hpp.html#a86e9ec5573a41133abaf1fd1f7c3dfad", null ],
-          [ "RETURN_HEADER", "GameControllerData_8hpp.html#afd24b3ffaa316203057f9d98dec53ac1", null ],
-          [ "RETURN_VERSION", "GameControllerData_8hpp.html#ac739fd672d5d657249250d153cf30761", null ]
+          [ "RECEIVE_HEADER", "GameControllerData_8hpp.html#a31df0fb2c0aaefd771e7eead320c976f", null ],
+          [ "RETURN_HEADER", "GameControllerData_8hpp.html#a57a3526a8a74284cd60195bc522a78bc", null ],
+          [ "RETURN_VERSION", "GameControllerData_8hpp.html#ac739fd672d5d657249250d153cf30761", null ],
+          [ "SUPPORTED_VERSION", "GameControllerData_8hpp.html#a10220eab51b37bcd489c08b0ec7fd840", null ]
         ] ],
         [ "nusim", null, [
           [ "capture_time", "CaptureTime_8hpp.html#add26ba2e537f5872a7b995e19b983314", null ]
@@ -188,7 +188,6 @@ var namespaces_dup =
         [ "TeamColour", "GameController_8cpp.html#ae39848e521ad82bb2dbaba1ee21c93db", null ],
         [ "Unpenalisation", "GameController_8cpp.html#a7590774cc2ec9916750561eadd281821", null ],
         [ "compute_Htp", "k1__model_8hpp.html#ae9385f3c53db259a836e55eb349fa756", null ],
-        [ "fft", "fft_8hpp.html#ad35bb4a89fea91d4e53ad4ada1e8357e", null ],
         [ "ros_encoding_to_fourcc", "NUSimCamera_8cpp.html#a55029826798f93ee72ea4dfc772b8e23", null ],
         [ "MAX_IMAGE_BYTES", "NUSimCamera_8cpp.html#a16794ec7ae15ba877658117edc7e4c8d", null ]
       ] ],
@@ -277,8 +276,7 @@ var namespaces_dup =
         [ "LocalisationBall", "Overview_8cpp.html#a8408302fa5270d6a27f5b7f6492a28be", null ],
         [ "OverviewMsg", "Overview_8cpp.html#ac5c4b3aa85ca8599ae9814c77cb14f98", null ],
         [ "VisionBalls", "Overview_8cpp.html#a957be7cfe8b62edb51c2704a812ec352", null ],
-        [ "VisionGoals", "Overview_8cpp.html#aba734fef1c0eaba5fbddfba831e79d69", null ],
-        [ "compressed_fourcc", "ImageCompressor_8cpp.html#afa7b1154bdb52d97496fec4212007474", null ]
+        [ "VisionGoals", "Overview_8cpp.html#aba734fef1c0eaba5fbddfba831e79d69", null ]
       ] ],
       [ "planning", null, [
         [ "walk_path", null, [
@@ -371,8 +369,8 @@ var namespaces_dup =
         [ "configuration", null, [
           [ "GlobalConfig", "classmodule_1_1support_1_1configuration_1_1GlobalConfig.html", "classmodule_1_1support_1_1configuration_1_1GlobalConfig" ],
           [ "SoccerConfig", "classmodule_1_1support_1_1configuration_1_1SoccerConfig.html", "classmodule_1_1support_1_1configuration_1_1SoccerConfig" ],
-          [ "LoadFieldDescription", "SoccerConfig_8cpp.html#a7f6678cf6f5a11639b758d6838dcb15f", null ],
-          [ "SetGoalpostPositions", "SoccerConfig_8cpp.html#ad9a14703c3bcb93d99ed3f1058337aca", null ]
+          [ "load_field_description", "SoccerConfig_8cpp.html#abec751071c28eff18341288f1d46b8de", null ],
+          [ "set_goalpost_positions", "SoccerConfig_8cpp.html#a355ca57ddbbd591405d1a1e9dee355d7", null ]
         ] ],
         [ "logging", null, [
           [ "ConsoleLogHandler", "classmodule_1_1support_1_1logging_1_1ConsoleLogHandler.html", "classmodule_1_1support_1_1logging_1_1ConsoleLogHandler" ],
@@ -410,7 +408,7 @@ var namespaces_dup =
         [ "sigint", "SignalCatcher_8cpp.html#abed0d0870a8d05840b89470c8e0f38b3", null ],
         [ "sigsegv", "SignalCatcher_8cpp.html#aaeff47b623eca848e8b761be2ed4e9d8", null ],
         [ "POWER_PLANT", "SignalCatcher_8cpp.html#ac4665c66619fdbf2137e02f4c9202e9c", null ],
-        [ "userRequestedShutdown", "SignalCatcher_8cpp.html#a6fb2c65ed6e2ef01c78a40ff06798673", null ]
+        [ "user_requested_shutdown", "SignalCatcher_8cpp.html#a4790309bda491d81ddab14be1f53e2e0", null ]
       ] ],
       [ "tools", null, [
         [ "LocalisationBenchmark", "classmodule_1_1tools_1_1LocalisationBenchmark.html", "classmodule_1_1tools_1_1LocalisationBenchmark" ],
@@ -446,6 +444,13 @@ var namespaces_dup =
     [ "utility", null, [
       [ "algorithm", null, [
         [ "determine_assignment", "assignment_8hpp.html#aa9e1a3a19a13a65053a0b9a886227654", null ]
+      ] ],
+      [ "audio", null, [
+        [ "CaptureSettings", "structutility_1_1audio_1_1CaptureSettings.html", "structutility_1_1audio_1_1CaptureSettings" ],
+        [ "CaptureStream", "classutility_1_1audio_1_1CaptureStream.html", "classutility_1_1audio_1_1CaptureStream" ],
+        [ "fft", "fft_8hpp.html#aa15d209f323ccc44181e3b26916bcc48", null ],
+        [ "raw_to_mp3", "capture_8cpp.html#aba8236b05ff5e970107ad4f18d1f4835", null ],
+        [ "record_audio", "capture_8cpp.html#abfb52b839f17b0217369d689e6d5d292", null ]
       ] ],
       [ "file", null, [
         [ "FileDescriptor", "classutility_1_1file_1_1FileDescriptor.html", "classutility_1_1file_1_1FileDescriptor" ]
@@ -502,9 +507,7 @@ var namespaces_dup =
         [ "ServoID", "structutility_1_1input_1_1ServoID.html", "structutility_1_1input_1_1ServoID" ],
         [ "ServoID", "LimbID_8cpp.html#aa0c047925696e66fd1f5d098c744e133", null ],
         [ "operator<<", "LimbID_8cpp.html#accc0ac967dfb1eea992099c6d2ada892", null ],
-        [ "operator<<", "ServoID_8cpp.html#a11209a4933e52343c652ddd60c0d4d62", null ],
-        [ "raw_to_mp3", "microphone_8hpp.html#a2cc78612b4b2765bd30f5311904fe534", null ],
-        [ "record_audio", "microphone_8hpp.html#a43d279e732239ae4c6b91d460ba1b80b", null ]
+        [ "operator<<", "ServoID_8cpp.html#a11209a4933e52343c652ddd60c0d4d62", null ]
       ] ],
       [ "localisation", null, [
         [ "Landmark", "structutility_1_1localisation_1_1Landmark.html", "structutility_1_1localisation_1_1Landmark" ],
@@ -516,20 +519,20 @@ var namespaces_dup =
         [ "angle", "namespaceutility_1_1math_1_1angle.html", [
           [ "acos_clamped", "namespaceutility_1_1math_1_1angle.html#ad2ac2cb47e41dcec768e82c097bd2c90", null ],
           [ "angle_between", "namespaceutility_1_1math_1_1angle.html#ac17aa9cfa9b664e40d817968e598581a", null ],
-          [ "angleDistance", "namespaceutility_1_1math_1_1angle.html#a8e107d590603f317a7749498f7976599", null ],
+          [ "angle_distance", "namespaceutility_1_1math_1_1angle.html#a03b6171537bdebf44189a7cb7c0e429a", null ],
           [ "asin_clamped", "namespaceutility_1_1math_1_1angle.html#a58909fc949c49bd2efc0a444ecd55560", null ],
           [ "difference", "namespaceutility_1_1math_1_1angle.html#ad91bef38b35b68069631b2101ad70945", null ],
           [ "normalise_angle", "namespaceutility_1_1math_1_1angle.html#a681ab160d054924fd5d62d318fe8af3b", null ],
-          [ "signedDifference", "namespaceutility_1_1math_1_1angle.html#a2172e5d7bac696b4ddb6dd02cecc7f61", null ],
-          [ "solveLinearTrigEquation", "namespaceutility_1_1math_1_1angle.html#ad768a98e6ebcc91ecf92252e8bdd7340", null ],
-          [ "vector_to_bearing", "namespaceutility_1_1math_1_1angle.html#a87a6636d544b01b5e7cc7d01e7c6f65c", null ]
+          [ "signed_difference", "namespaceutility_1_1math_1_1angle.html#af3d1fb44f724bc29e4693e4e34ba1ce2", null ],
+          [ "solve_linear_trig_equation", "namespaceutility_1_1math_1_1angle.html#a75272d589543418373c299830ef03209", null ],
+          [ "vector_to_bearing", "namespaceutility_1_1math_1_1angle.html#a6554c7eab737fca53d84e15703035042", null ]
         ] ],
         [ "coordinates", "namespaceutility_1_1math_1_1coordinates.html", [
-          [ "cartesianToReciprocalSpherical", "namespaceutility_1_1math_1_1coordinates.html#af411658f783b5709d8a8c4c56fd82218", null ],
-          [ "cartesianToSpherical", "namespaceutility_1_1math_1_1coordinates.html#ad41104ac1ba92d65d37c1a53871ce779", null ],
-          [ "reciprocalSphericalToCartesian", "namespaceutility_1_1math_1_1coordinates.html#a609b54a1e798004b615df0bbf1e63243", null ],
+          [ "cartesian_to_reciprocal_spherical", "namespaceutility_1_1math_1_1coordinates.html#a0f13eb91dc916713992d564263f6656d", null ],
+          [ "cartesian_to_spherical", "namespaceutility_1_1math_1_1coordinates.html#a771c2941275c03adbf5c57dfdbb260e3", null ],
+          [ "reciprocal_spherical_to_cartesian", "namespaceutility_1_1math_1_1coordinates.html#a808b67f665e07380c6bf25ffff1d1deb", null ],
           [ "screen_angular_from_object_direction", "namespaceutility_1_1math_1_1coordinates.html#a01e89eb3bda815a486ee7a0823a74f05", null ],
-          [ "sphericalToCartesian", "namespaceutility_1_1math_1_1coordinates.html#a208468c2d587343fa313ce096bd670f1", null ]
+          [ "spherical_to_cartesian", "namespaceutility_1_1math_1_1coordinates.html#a000262c54f97d7cef77f89afe144e5b9", null ]
         ] ],
         [ "euler", null, [
           [ "EulerType", "euler_8hpp.html#af8f62fbe60c57dd0eea969f0717d8228", [
@@ -541,8 +544,8 @@ var namespaces_dup =
             [ "EulerPitchYawRoll", "euler_8hpp.html#af8f62fbe60c57dd0eea969f0717d8228a70de2a085ed80a2b69d3cdf79129311b", null ]
           ] ],
           [ "check_euler_bounds", "euler_8hpp.html#a1b53a64a50bb65934038d2862bcef3c8", null ],
-          [ "eul_to_mat", "euler_8hpp.html#a367fd71e844bdd6387273f5ec8c3a43a", null ],
-          [ "mat_to_eul", "euler_8hpp.html#a22862eb7c5c15af692cd93b38c840686", null ],
+          [ "eul_to_mat", "euler_8hpp.html#a9e1abeb11e2c5a0fddcc9d2dad510c5d", null ],
+          [ "mat_to_eul", "euler_8hpp.html#acd013057e8c60f0c9a419d0b97487841", null ],
           [ "mat_to_rpy_intrinsic", "euler_8hpp.html#a6d265b25e381876c0c143be10ce44124", null ],
           [ "pos_rpy_to_transform", "euler_8hpp.html#a9e930e9048e3f15ce53a98f22666528d", null ],
           [ "rpy_intrinsic_to_mat", "euler_8hpp.html#ae87216cf1fb407dbfe1b7d6f09ca879d", null ]
@@ -561,7 +564,7 @@ var namespaces_dup =
           [ "difference", "quaternion_8hpp.html#a125dc8461b108045bb8763abaf1019ff", null ],
           [ "mat_to_wxyz", "quaternion_8hpp.html#ad288ec6694dc6a1fe5b1d99276925850", null ],
           [ "mean", "quaternion_8hpp.html#a85b29996c0d776de35dc74b241911f20", null ],
-          [ "meanRotation", "quaternion_8hpp.html#ab77fdf01cc1ef83f3be36c92f8d9cf77", null ],
+          [ "mean_rotation", "quaternion_8hpp.html#ae520a776402d44621e9c27ed8d894397", null ],
           [ "wxyz_kinematics", "quaternion_8hpp.html#aec8ca5aedae674768200424577690b58", null ],
           [ "wxyz_to_mat", "quaternion_8hpp.html#abda4b9f5f5b0582d4db668566623ac2f", null ]
         ] ],
@@ -580,8 +583,8 @@ var namespaces_dup =
         ] ],
         [ "almost_equal", "comparison_8hpp.html#a2796da1263a4946e38169a472eddcb04", null ],
         [ "clamp", "comparison_8hpp.html#aa24753b9ed1dfd45ca002ec042964392", null ],
-        [ "roundUp", "comparison_8hpp.html#a098b470ecc0b66d7d74a43f11d3e424a", null ],
-        [ "roundUp", "comparison_8hpp.html#a75da193963fbe74dc2a6e535d6c04912", null ],
+        [ "round_up", "comparison_8hpp.html#acb35fec17ef94cf615d60ccac7f47f3c", null ],
+        [ "round_up", "comparison_8hpp.html#ad23fd99042baf2f8634f9f8392d1cae5", null ],
         [ "sgn", "comparison_8hpp.html#a53798321a4aaa57c3cadeb43d56dcc6d", null ]
       ] ],
       [ "nbs", null, [
@@ -606,9 +609,9 @@ var namespaces_dup =
       ] ],
       [ "nusight", null, [
         [ "helpers", null, [
-          [ "buildGraph", "NUhelpers_8hpp.html#a66a2bed1fe7f0996fa255a30cc3174b1", null ],
-          [ "buildGraph", "NUhelpers_8hpp.html#aefa578b0bb603fc8d766ece8adc3c146", null ],
-          [ "buildGraph", "NUhelpers_8hpp.html#afb4c6084208e40da11c1f15e5c51858d", null ]
+          [ "build_graph", "NUhelpers_8hpp.html#a05e18f77369f8306fbd9bf0aed5920b7", null ],
+          [ "build_graph", "NUhelpers_8hpp.html#a755e3180ec20c97966afaf12557ded77", null ],
+          [ "build_graph", "NUhelpers_8hpp.html#ae47c53db4ec6d4dfab6cec93abf31a0d", null ]
         ] ],
         [ "graph", "NUhelpers_8hpp.html#aac2d4f8c0c2aa3defb6820b2bdef61b0", null ]
       ] ],
@@ -653,8 +656,8 @@ var namespaces_dup =
         [ "Booster", null, [
           [ "ensure_channel_factory", "channel__factory_8hpp.html#a748200de52bd84e42bd74d83be7ad552", null ]
         ] ],
-        [ "get_raw_servo", "RawSensors_8hpp.html#aa4ab65d6601361d1522bca695f9efa68", null ],
-        [ "get_raw_servo", "RawSensors_8hpp.html#af5589a17b45a3543f82530a2d2353bcb", null ],
+        [ "get_raw_servo", "RawSensors_8hpp.html#a4ae7897bfc3f4b63e8cc770578283255", null ],
+        [ "get_raw_servo", "RawSensors_8hpp.html#ab6e140f32369742e22333828ebb63f55", null ],
         [ "get_robot_alias", "aliases_8hpp.html#afa95da58cc267df37e0bbf14595efa86", null ],
         [ "set_robot_alias", "aliases_8hpp.html#af3a595aa85e81995aee2ca94bffa5426", null ]
       ] ],
@@ -760,31 +763,33 @@ var namespaces_dup =
           [ "JPEG", "Vision_8hpp.html#ad896aec4a9b1fbb6f88aac5c060c454fa4f300040a5b3a2db7115e1a11cd3c370", null ],
           [ "UNKNOWN", "Vision_8hpp.html#ad896aec4a9b1fbb6f88aac5c060c454fae0fd5cfa5090cdd8fee4f94f487867d8", null ]
         ] ],
-        [ "conv2d", "Vision_8cpp.html#ae19f6bbc4391c6379514ce9612e90541", null ],
+        [ "compressed_fourcc", "fourcc_8hpp.html#ad97c71c57df75e2681175f2de89142d4", null ],
+        [ "conv2d", "Vision_8cpp.html#a19ad29c89624472ceabd954ae81cc78d", null ],
+        [ "decompressed_fourcc", "fourcc_8hpp.html#ad6c31509d938ab673129a81ea272cdfd", null ],
         [ "distort", "projection_8hpp.html#af3b1634471d1023315524daa1ed829b7", null ],
         [ "fourcc", "fourcc_8hpp.html#aedd0429b42eec4293bda91e0fb162699", null ],
         [ "fourcc", "fourcc_8hpp.html#a452e6fc43297609b32deae5048b57c71", null ],
-        [ "getBayerPixel", "Vision_8cpp.html#aa825779477a966548451ee620e7ff248", null ],
-        [ "getBGGRPixel", "Vision_8cpp.html#a512b96d99d4db945b162d00f336ecbb5", null ],
-        [ "getGBRGPixel", "Vision_8cpp.html#aef463e5a26f7f1c9cf4046b493028921", null ],
-        [ "getGRBGPixel", "Vision_8cpp.html#a7d4250ad4ffd2591ef4c8e284b36ffcc", null ],
-        [ "getGrey16Pixel", "Vision_8cpp.html#a958d7c0ab774ed415915812682bd1113", null ],
-        [ "getGrey8Pixel", "Vision_8cpp.html#ab84be577bc8d19f26e4e60c7d6248294", null ],
-        [ "getPixel", "Vision_8cpp.html#afb669b110220b40ffd3f42599866d57d", null ],
-        [ "getRGB3Pixel", "Vision_8cpp.html#a153ba05a15cc019fa9430d5905cc58b5", null ],
-        [ "getRGGBPixel", "Vision_8cpp.html#a424eb6b13388a1679fb6503725a28daf", null ],
-        [ "getSubImage", "Vision_8cpp.html#a7ed0f7b56381e65070b5baa52a4517fd", null ],
-        [ "getUYVYPixel", "Vision_8cpp.html#a435337dd03db45c9368408523250f5ff", null ],
-        [ "getYUV12Pixel", "Vision_8cpp.html#acb29a8f45cce500a80b64f942376e26a", null ],
-        [ "getYUV24Pixel", "Vision_8cpp.html#a1b1ba5a1c76dbef885b6394e72b8da4f", null ],
-        [ "getYUYVPixel", "Vision_8cpp.html#ae791a81bd1809ed7ea656fc15a41214d", null ],
+        [ "get_bayer_pixel", "Vision_8cpp.html#a13149c6168f3052d8bff1db3221a0a82", null ],
+        [ "get_bggr_pixel", "Vision_8cpp.html#a795259e827c12f3743d501bc287b56ec", null ],
+        [ "get_gbrg_pixel", "Vision_8cpp.html#ad014b034ec700857babbc437a955f627", null ],
+        [ "get_grbg_pixel", "Vision_8cpp.html#af93e93da26cdc8b07473669237dd11b3", null ],
+        [ "get_grey16_pixel", "Vision_8cpp.html#a90fd4834978ea927548886065166097e", null ],
+        [ "get_grey8_pixel", "Vision_8cpp.html#abdece99996f3db2375110064062ad4e3", null ],
+        [ "get_pixel", "Vision_8cpp.html#a43a50f0c909cfab79a007b0d2f8f292a", null ],
+        [ "get_rgb3_pixel", "Vision_8cpp.html#a5d2083bb506d8b33231088692149b724", null ],
+        [ "get_rggb_pixel", "Vision_8cpp.html#a6108ae6307920d36ce9e22a0c0faaba5", null ],
+        [ "get_sub_image", "Vision_8cpp.html#a841926845c63693a315f053b8a2a2224", null ],
+        [ "get_uyvy_pixel", "Vision_8cpp.html#a0cd196d3d7fd88530bd130004344a9f8", null ],
+        [ "get_yuv12_pixel", "Vision_8cpp.html#ad860784ae10b4549ffa878314fd5c2b5", null ],
+        [ "get_yuv24_pixel", "Vision_8cpp.html#a322e1b95f8e83c8db6e083ddbec69d7b", null ],
+        [ "get_yuyv_pixel", "Vision_8cpp.html#a38be611fc612a0aa555a5b3d9a0c3143", null ],
         [ "inverse_coefficients", "projection_8hpp.html#a23ed0f263dc15e3b9be4328b063f88b4", null ],
-        [ "loadImage", "Vision_8hpp.html#ad012cee1af2ebf1a7fdf67e83c0bf31e", null ],
+        [ "load_image", "Vision_8hpp.html#a5ff9b309e0f43d3d57317df45ae95d4c", null ],
         [ "nv12_size", "nv12_8hpp.html#a21eca8dd3dbef74b27dcb5e0f4ccc5ae", null ],
         [ "nv12_to_rgb", "nv12_8hpp.html#a662c4724998ea2ae9f8dd537ae60ca3f", null ],
         [ "project", "projection_8hpp.html#a22b611de984047ae8574396e761da7d6", null ],
         [ "ros_encoding_to_fourcc", "fourcc_8hpp.html#aae4da969a2f07ef8eceb2d369b35f8cc", null ],
-        [ "saveImage", "Vision_8cpp.html#a9a0a422467da93cc6b507c9de190dae8", null ],
+        [ "save_image", "Vision_8cpp.html#a818a210a69205233d95b7265410db698", null ],
         [ "undistort", "projection_8hpp.html#ac1d8abb43c6cff23bebb6fe53df0b284", null ],
         [ "unproject", "projection_8hpp.html#a3395668bc08de38add739f8e9482c3ba", null ],
         [ "BAYER_SCALE", "Vision_8hpp.html#a2e0184639081d85add402e2e62e2cc51", null ],

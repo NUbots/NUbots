@@ -175,12 +175,17 @@ $(document).ready(function(){initNavTree('classmodule_1_1support_1_1logging_1_1D
 <div class="title">module::support::logging::DataLogging Class Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Records messages to .nbs files, along with an index file for each.  
+ <a href="classmodule_1_1support_1_1logging_1_1DataLogging.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="DataLogging_8hpp_source.html">DataLogging.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for module::support::logging::DataLogging:</div>
 <div class="dyncontent">
 <div class="center"><img src="classmodule_1_1support_1_1logging_1_1DataLogging__inherit__graph.png" border="0" usemap="#amodule_1_1support_1_1logging_1_1DataLogging_inherit__map" alt="Inheritance graph"/></div>
 <map name="amodule_1_1support_1_1logging_1_1DataLogging_inherit__map" id="amodule_1_1support_1_1logging_1_1DataLogging_inherit__map">
-<area shape="rect" title=" " alt="" coords="5,80,189,121"/>
+<area shape="rect" title="Records messages to .nbs files, along with an index file for each." alt="" coords="5,80,189,121"/>
 <area shape="rect" title=" " alt="" coords="30,5,165,32"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -189,7 +194,7 @@ Collaboration diagram for module::support::logging::DataLogging:</div>
 <div class="dyncontent">
 <div class="center"><img src="classmodule_1_1support_1_1logging_1_1DataLogging__coll__graph.png" border="0" usemap="#amodule_1_1support_1_1logging_1_1DataLogging_coll__map" alt="Collaboration graph"/></div>
 <map name="amodule_1_1support_1_1logging_1_1DataLogging_coll__map" id="amodule_1_1support_1_1logging_1_1DataLogging_coll__map">
-<area shape="rect" title=" " alt="" coords="5,80,189,121"/>
+<area shape="rect" title="Records messages to .nbs files, along with an index file for each." alt="" coords="5,80,189,121"/>
 <area shape="rect" title=" " alt="" coords="30,5,165,32"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -197,12 +202,13 @@ Collaboration diagram for module::support::logging::DataLogging:</div>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1support_1_1logging_1_1DataLogging_1_1DataLog.html">DataLog</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A serialised message ready to be written to the file.  <a href="structmodule_1_1support_1_1logging_1_1DataLogging_1_1DataLog.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a10d2fd93911d7e43c1f52ab0792b2419"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a10d2fd93911d7e43c1f52ab0792b2419">DataLogging</a> (std::unique_ptr&lt; NUClear::Environment &gt; environment)</td></tr>
-<tr class="memdesc:a10d2fd93911d7e43c1f52ab0792b2419"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html">DataLogging</a> reactor.  <a href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a10d2fd93911d7e43c1f52ab0792b2419">More...</a><br /></td></tr>
+<tr class="memdesc:a10d2fd93911d7e43c1f52ab0792b2419"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html" title="Records messages to .nbs files, along with an index file for each.">DataLogging</a> reactor.  <a href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a10d2fd93911d7e43c1f52ab0792b2419">More...</a><br /></td></tr>
 <tr class="separator:a10d2fd93911d7e43c1f52ab0792b2419"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a85d29f6693d75c7a401fbb9ac1de86ce"><td class="memItemLeft" align="right" valign="top"><a id="a85d29f6693d75c7a401fbb9ac1de86ce"></a>
 ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a85d29f6693d75c7a401fbb9ac1de86ce">activate_recorder</a> (const std::string &amp;name)</td></tr>
@@ -228,12 +234,14 @@ struct {</td></tr>
 <tr class="memdesc:af94285fb9c458c80e790ca0102d1e643"><td class="mdescLeft">&#160;</td><td class="mdescRight">The encryption passphrase to use or empty if not encrypting. <br /></td></tr>
 <tr class="separator:af94285fb9c458c80e790ca0102d1e643"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1096b5a3187bbdb9b76c0d8ab6e68984"><td class="memItemLeft" >
-&#160;&#160;&#160;&#160;&#160;&#160;uint64_t&#160;&#160;&#160;<a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a1f957f20a75d0601c350b95e7641aef4">split_size</a> {}</td></tr>
+&#160;&#160;&#160;&#160;&#160;&#160;uint64_t&#160;&#160;&#160;<a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a1f957f20a75d0601c350b95e7641aef4">split_size</a> = 0</td></tr>
 <tr class="memdesc:a1096b5a3187bbdb9b76c0d8ab6e68984"><td class="mdescLeft">&#160;</td><td class="mdescRight">The threshold of bytes where after this we split the file. <br /></td></tr>
 <tr class="separator:a1096b5a3187bbdb9b76c0d8ab6e68984"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a75839f976fb2698d90e99228c9ea9117"><td class="memItemLeft" valign="top">&#160;&#160;&#160;}&#160;&#160;&#160;<b>output</b></td></tr>
+<tr class="memitem:a75839f976fb2698d90e99228c9ea9117"><td class="memItemLeft" valign="top">&#160;&#160;&#160;}&#160;&#160;&#160;<a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a2d566754860830a805b8cc970e9b3942">output</a></td></tr>
+<tr class="memdesc:a75839f976fb2698d90e99228c9ea9117"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where and how to write the output files. <br /></td></tr>
 <tr class="separator:a75839f976fb2698d90e99228c9ea9117"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae6995f095b77b61164ea6cad4f70a35a"><td class="memItemLeft" valign="top">}&#160;</td><td class="memItemRight" valign="bottom"><b>config</b></td></tr>
+<tr class="memitem:ae6995f095b77b61164ea6cad4f70a35a"><td class="memItemLeft" valign="top">}&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#ae6995f095b77b61164ea6cad4f70a35a">config</a></td></tr>
+<tr class="memdesc:ae6995f095b77b61164ea6cad4f70a35a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stores configuration values. <br /></td></tr>
 <tr class="separator:ae6995f095b77b61164ea6cad4f70a35a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a47da8596822e52798fa445f47a6ee818"><td class="memItemLeft" align="right" valign="top"><a id="a47da8596822e52798fa445f47a6ee818"></a>
 std::unique_ptr&lt; <a class="el" href="classutility_1_1nbs_1_1Encoder.html">utility::nbs::Encoder</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a47da8596822e52798fa445f47a6ee818">encoder</a></td></tr>
@@ -244,15 +252,17 @@ std::map&lt; std::string, ReactionHandle &gt;&#160;</td><td class="memItemRight"
 <tr class="memdesc:a7b3af7bade124cfc896d3f1310f8aee6"><td class="mdescLeft">&#160;</td><td class="mdescRight">The reaction handles for types we have currently bound that we are recording. <br /></td></tr>
 <tr class="separator:a7b3af7bade124cfc896d3f1310f8aee6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a14372a0c6ddb4bb659810a4afe53d608"><td class="memItemLeft" align="right" valign="top"><a id="a14372a0c6ddb4bb659810a4afe53d608"></a>
-std::filesystem::path&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a14372a0c6ddb4bb659810a4afe53d608">index_file_path</a> {}</td></tr>
+std::filesystem::path&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a14372a0c6ddb4bb659810a4afe53d608">index_file_path</a></td></tr>
 <tr class="memdesc:a14372a0c6ddb4bb659810a4afe53d608"><td class="mdescLeft">&#160;</td><td class="mdescRight">The file we are outputting our index to currently. <br /></td></tr>
 <tr class="separator:a14372a0c6ddb4bb659810a4afe53d608"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1e28b802510291ebad72daedfc7ed2a1"><td class="memItemLeft" align="right" valign="top"><a id="a1e28b802510291ebad72daedfc7ed2a1"></a>
-std::filesystem::path&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a1e28b802510291ebad72daedfc7ed2a1">output_file_path</a> {}</td></tr>
+std::filesystem::path&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html#a1e28b802510291ebad72daedfc7ed2a1">output_file_path</a></td></tr>
 <tr class="memdesc:a1e28b802510291ebad72daedfc7ed2a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The file we are outputting to currently. <br /></td></tr>
 <tr class="separator:a1e28b802510291ebad72daedfc7ed2a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Records messages to .nbs files, along with an index file for each. </p>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a10d2fd93911d7e43c1f52ab0792b2419"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a10d2fd93911d7e43c1f52ab0792b2419">&#9670;&nbsp;</a></span>DataLogging()</h2>
 
@@ -277,8 +287,8 @@ std::filesystem::path&#160;</td><td class="memItemRight" valign="bottom"><a clas
 </table>
 </div><div class="memdoc">
 
-<p>Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html">DataLogging</a> reactor. </p>
-<p>This receives every <a class="el" href="structmodule_1_1support_1_1logging_1_1DataLogging_1_1DataLog.html">DataLog</a> message as a Sync operation (one at a time) and writes it to the file</p>
+<p>Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html" title="Records messages to .nbs files, along with an index file for each.">DataLogging</a> reactor. </p>
+<p>This receives every <a class="el" href="structmodule_1_1support_1_1logging_1_1DataLogging_1_1DataLog.html" title="A serialised message ready to be written to the file.">DataLog</a> message as a Sync operation (one at a time) and writes it to the file</p>
 
 </div>
 </div>
@@ -292,7 +302,7 @@ std::filesystem::path&#160;</td><td class="memItemRight" valign="bottom"><a clas
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>support</b></li><li class="navelem"><b>logging</b></li><li class="navelem"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html">DataLogging</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

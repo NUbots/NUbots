@@ -174,6 +174,11 @@ $(document).ready(function(){initNavTree('structextension_1_1behaviour_1_1inform
 <div class="title">extension::behaviour::information::RunReasonStore Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Stores the RunReason for the current thread, so Providers can read why they were run.  
+ <a href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="RunReason_8hpp_source.html">RunReason.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -187,10 +192,13 @@ Static Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
 <tr class="memitem:ae0c3b1eb221d4bc9eff150b1fde64bbd"><td class="memItemLeft" align="right" valign="top"><a id="ae0c3b1eb221d4bc9eff150b1fde64bbd"></a>
-static thread_local RunReason&#160;</td><td class="memItemRight" valign="bottom"><b>current_reason</b> = RunReason::OTHER_TRIGGER</td></tr>
+static thread_local RunReason&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html#ae0c3b1eb221d4bc9eff150b1fde64bbd">current_reason</a> = RunReason::OTHER_TRIGGER</td></tr>
+<tr class="memdesc:ae0c3b1eb221d4bc9eff150b1fde64bbd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The run reason for the reaction running on this thread. <br /></td></tr>
 <tr class="separator:ae0c3b1eb221d4bc9eff150b1fde64bbd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Member Function Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Stores the RunReason for the current thread, so Providers can read why they were run. </p>
+</div><h2 class="groupheader">Member Function Documentation</h2>
 <a id="a59ad6299403971c8ac52eecb1d65a0e6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a59ad6299403971c8ac52eecb1d65a0e6">&#9670;&nbsp;</a></span>get()</h2>
 
@@ -215,7 +223,7 @@ static thread_local RunReason&#160;</td><td class="memItemRight" valign="bottom"
 </div><div class="memdoc">
 
 <p>Retrieves a shared pointer to a current RunReason object. </p>
-<p>This function returns a shared pointer to the current RunReason object provided by Director. If the <a class="el" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html">RunReasonStore</a>'s value is null, it returns a shared pointer to a new RunReason with OTHER_TRIGGER. Otherwise, it returns a shared pointer to a new RunReason object that is a copy of the current value in <a class="el" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html">RunReasonStore</a>.</p>
+<p>This function returns a shared pointer to the current RunReason object provided by Director. If the <a class="el" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html" title="Stores the RunReason for the current thread, so Providers can read why they were run.">RunReasonStore</a>'s value is null, it returns a shared pointer to a new RunReason with OTHER_TRIGGER. Otherwise, it returns a shared pointer to a new RunReason object that is a copy of the current value in <a class="el" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html" title="Stores the RunReason for the current thread, so Providers can read why they were run.">RunReasonStore</a>.</p>
 <dl class="section return"><dt>Returns</dt><dd>a shared pointer to the current RunReason. </dd></dl>
 
 </div>
@@ -265,7 +273,7 @@ static thread_local RunReason&#160;</td><td class="memItemRight" valign="bottom"
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>extension</b></li><li class="navelem"><b>behaviour</b></li><li class="navelem"><b>information</b></li><li class="navelem"><a class="el" href="structextension_1_1behaviour_1_1information_1_1RunReasonStore.html">RunReasonStore</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

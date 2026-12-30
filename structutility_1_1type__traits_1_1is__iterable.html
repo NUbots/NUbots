@@ -183,35 +183,38 @@ $(document).ready(function(){initNavTree('structutility_1_1type__traits_1_1is__i
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
-<tr class="memitem:a051ccc86e938a9ec1f80d339fa74dd59"><td class="memItemLeft" align="right" valign="top">static constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><b>value</b></td></tr>
+<tr class="memitem:a051ccc86e938a9ec1f80d339fa74dd59"><td class="memItemLeft" align="right" valign="top">static constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#a051ccc86e938a9ec1f80d339fa74dd59">value</a></td></tr>
+<tr class="memdesc:a051ccc86e938a9ec1f80d339fa74dd59"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether T can be iterated over with begin() and end()  <a href="structutility_1_1type__traits_1_1is__iterable.html#a051ccc86e938a9ec1f80d339fa74dd59">More...</a><br /></td></tr>
 <tr class="separator:a051ccc86e938a9ec1f80d339fa74dd59"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-types"></a>
 Private Types</h2></td></tr>
 <tr class="memitem:a55f9110d4e45c611f2b9185086475262"><td class="memItemLeft" align="right" valign="top"><a id="a55f9110d4e45c611f2b9185086475262"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>no</b> = std::false_type</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#a55f9110d4e45c611f2b9185086475262">no</a> = std::false_type</td></tr>
+<tr class="memdesc:a55f9110d4e45c611f2b9185086475262"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type returned when the test fails. <br /></td></tr>
 <tr class="separator:a55f9110d4e45c611f2b9185086475262"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad23b3f287d01137c771cf5bc827cfbee"><td class="memItemLeft" align="right" valign="top"><a id="ad23b3f287d01137c771cf5bc827cfbee"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>yes</b> = std::true_type</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#ad23b3f287d01137c771cf5bc827cfbee">yes</a> = std::true_type</td></tr>
+<tr class="memdesc:ad23b3f287d01137c771cf5bc827cfbee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type returned when the test succeeds. <br /></td></tr>
 <tr class="separator:ad23b3f287d01137c771cf5bc827cfbee"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
-<tr class="memitem:a646c0785c7190b2ade16008452c5a05f"><td class="memTemplParams" colspan="2"><a id="a646c0785c7190b2ade16008452c5a05f"></a>
-template&lt;typename &gt; </td></tr>
-<tr class="memitem:a646c0785c7190b2ade16008452c5a05f"><td class="memTemplItemLeft" align="right" valign="top">static no&#160;</td><td class="memTemplItemRight" valign="bottom"><b>test_begin</b> (...)</td></tr>
+<tr class="memitem:a646c0785c7190b2ade16008452c5a05f"><td class="memTemplParams" colspan="2">template&lt;typename &gt; </td></tr>
+<tr class="memitem:a646c0785c7190b2ade16008452c5a05f"><td class="memTemplItemLeft" align="right" valign="top">static <a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#a55f9110d4e45c611f2b9185086475262">no</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#a646c0785c7190b2ade16008452c5a05f">test_begin</a> (...)</td></tr>
+<tr class="memdesc:a646c0785c7190b2ade16008452c5a05f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fallback chosen when the other overload does not apply, returning no.  <a href="structutility_1_1type__traits_1_1is__iterable.html#a646c0785c7190b2ade16008452c5a05f">More...</a><br /></td></tr>
 <tr class="separator:a646c0785c7190b2ade16008452c5a05f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa2462ded2e0a7709e9d9a3a059dcfdc7"><td class="memTemplParams" colspan="2"><a id="aa2462ded2e0a7709e9d9a3a059dcfdc7"></a>
-template&lt;typename U &gt; </td></tr>
-<tr class="memitem:aa2462ded2e0a7709e9d9a3a059dcfdc7"><td class="memTemplItemLeft" align="right" valign="top">static auto&#160;</td><td class="memTemplItemRight" valign="bottom"><b>test_begin</b> (int) -&gt; decltype(std::declval&lt; U &gt;().begin(), yes())</td></tr>
+<tr class="memitem:aa2462ded2e0a7709e9d9a3a059dcfdc7"><td class="memTemplParams" colspan="2">template&lt;typename U &gt; </td></tr>
+<tr class="memitem:aa2462ded2e0a7709e9d9a3a059dcfdc7"><td class="memTemplItemLeft" align="right" valign="top">static auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#aa2462ded2e0a7709e9d9a3a059dcfdc7">test_begin</a> (int) -&gt; decltype(std::declval&lt; U &gt;().begin(), <a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#ad23b3f287d01137c771cf5bc827cfbee">yes</a>())</td></tr>
+<tr class="memdesc:aa2462ded2e0a7709e9d9a3a059dcfdc7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Chosen when U has a begin function, returning yes.  <a href="structutility_1_1type__traits_1_1is__iterable.html#aa2462ded2e0a7709e9d9a3a059dcfdc7">More...</a><br /></td></tr>
 <tr class="separator:aa2462ded2e0a7709e9d9a3a059dcfdc7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4e0a5f515f09029947e34c5a84794549"><td class="memTemplParams" colspan="2"><a id="a4e0a5f515f09029947e34c5a84794549"></a>
-template&lt;typename &gt; </td></tr>
-<tr class="memitem:a4e0a5f515f09029947e34c5a84794549"><td class="memTemplItemLeft" align="right" valign="top">static no&#160;</td><td class="memTemplItemRight" valign="bottom"><b>test_end</b> (...)</td></tr>
+<tr class="memitem:a4e0a5f515f09029947e34c5a84794549"><td class="memTemplParams" colspan="2">template&lt;typename &gt; </td></tr>
+<tr class="memitem:a4e0a5f515f09029947e34c5a84794549"><td class="memTemplItemLeft" align="right" valign="top">static <a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#a55f9110d4e45c611f2b9185086475262">no</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#a4e0a5f515f09029947e34c5a84794549">test_end</a> (...)</td></tr>
+<tr class="memdesc:a4e0a5f515f09029947e34c5a84794549"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fallback chosen when the other overload does not apply, returning no.  <a href="structutility_1_1type__traits_1_1is__iterable.html#a4e0a5f515f09029947e34c5a84794549">More...</a><br /></td></tr>
 <tr class="separator:a4e0a5f515f09029947e34c5a84794549"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afe4ea4ff90ba8a6c179a0d4378cd0406"><td class="memTemplParams" colspan="2"><a id="afe4ea4ff90ba8a6c179a0d4378cd0406"></a>
-template&lt;typename U &gt; </td></tr>
-<tr class="memitem:afe4ea4ff90ba8a6c179a0d4378cd0406"><td class="memTemplItemLeft" align="right" valign="top">static auto&#160;</td><td class="memTemplItemRight" valign="bottom"><b>test_end</b> (int) -&gt; decltype(std::declval&lt; U &gt;().end(), yes())</td></tr>
+<tr class="memitem:afe4ea4ff90ba8a6c179a0d4378cd0406"><td class="memTemplParams" colspan="2">template&lt;typename U &gt; </td></tr>
+<tr class="memitem:afe4ea4ff90ba8a6c179a0d4378cd0406"><td class="memTemplItemLeft" align="right" valign="top">static auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#afe4ea4ff90ba8a6c179a0d4378cd0406">test_end</a> (int) -&gt; decltype(std::declval&lt; U &gt;().end(), <a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#ad23b3f287d01137c771cf5bc827cfbee">yes</a>())</td></tr>
+<tr class="memdesc:afe4ea4ff90ba8a6c179a0d4378cd0406"><td class="mdescLeft">&#160;</td><td class="mdescRight">Chosen when U has an end function, returning yes.  <a href="structutility_1_1type__traits_1_1is__iterable.html#afe4ea4ff90ba8a6c179a0d4378cd0406">More...</a><br /></td></tr>
 <tr class="separator:afe4ea4ff90ba8a6c179a0d4378cd0406"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -226,7 +229,140 @@ struct utility::type_traits::is_iterable&lt; T &gt;</h3>
   </dd>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>Replaced by range concepts in c++20 </dd></dl>
-</div><h2 class="groupheader">Member Data Documentation</h2>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a646c0785c7190b2ade16008452c5a05f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a646c0785c7190b2ade16008452c5a05f">&#9670;&nbsp;</a></span>test_begin() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<div class="memtemplate">
+template&lt;typename &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#a55f9110d4e45c611f2b9185086475262">no</a> <a class="el" href="structutility_1_1type__traits_1_1is__iterable.html">utility::type_traits::is_iterable</a>&lt; T &gt;::test_begin </td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname"><em>...</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Fallback chosen when the other overload does not apply, returning no. </p>
+<dl class="section return"><dt>Returns</dt><dd>no </dd></dl>
+
+</div>
+</div>
+<a id="aa2462ded2e0a7709e9d9a3a059dcfdc7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa2462ded2e0a7709e9d9a3a059dcfdc7">&#9670;&nbsp;</a></span>test_begin() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<div class="memtemplate">
+template&lt;typename U &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static auto <a class="el" href="structutility_1_1type__traits_1_1is__iterable.html">utility::type_traits::is_iterable</a>&lt; T &gt;::test_begin </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td> -&gt;  decltype(std::declval&lt; U &gt;().begin(), <a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#ad23b3f287d01137c771cf5bc827cfbee">yes</a>())</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Chosen when U has a begin function, returning yes. </p>
+<dl class="section return"><dt>Returns</dt><dd>yes </dd></dl>
+
+</div>
+</div>
+<a id="a4e0a5f515f09029947e34c5a84794549"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e0a5f515f09029947e34c5a84794549">&#9670;&nbsp;</a></span>test_end() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<div class="memtemplate">
+template&lt;typename &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#a55f9110d4e45c611f2b9185086475262">no</a> <a class="el" href="structutility_1_1type__traits_1_1is__iterable.html">utility::type_traits::is_iterable</a>&lt; T &gt;::test_end </td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname"><em>...</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Fallback chosen when the other overload does not apply, returning no. </p>
+<dl class="section return"><dt>Returns</dt><dd>no </dd></dl>
+
+</div>
+</div>
+<a id="afe4ea4ff90ba8a6c179a0d4378cd0406"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe4ea4ff90ba8a6c179a0d4378cd0406">&#9670;&nbsp;</a></span>test_end() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<div class="memtemplate">
+template&lt;typename U &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static auto <a class="el" href="structutility_1_1type__traits_1_1is__iterable.html">utility::type_traits::is_iterable</a>&lt; T &gt;::test_end </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td> -&gt;  decltype(std::declval&lt; U &gt;().end(), <a class="el" href="structutility_1_1type__traits_1_1is__iterable.html#ad23b3f287d01137c771cf5bc827cfbee">yes</a>())</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Chosen when U has an end function, returning yes. </p>
+<dl class="section return"><dt>Returns</dt><dd>yes </dd></dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Data Documentation</h2>
 <a id="a051ccc86e938a9ec1f80d339fa74dd59"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a051ccc86e938a9ec1f80d339fa74dd59">&#9670;&nbsp;</a></span>value</h2>
 
@@ -249,8 +385,12 @@ template&lt;typename T &gt; </div>
 </table>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">=</div>
-<div class="line">            std::is_same&lt;decltype(test_begin&lt;T&gt;(0)), yes&gt;::value &amp;&amp; std::is_same&lt;decltype(test_end&lt;T&gt;(0)), yes&gt;::value</div>
+<div class="line">            std::is_same&lt;decltype(test_begin&lt;T&gt;(0)), <a class="code" href="structutility_1_1type__traits_1_1is__iterable.html#ad23b3f287d01137c771cf5bc827cfbee">yes</a>&gt;::<a class="code" href="structutility_1_1type__traits_1_1is__iterable.html#a051ccc86e938a9ec1f80d339fa74dd59">value</a> &amp;&amp; std::is_same&lt;decltype(test_end&lt;T&gt;(0)), <a class="code" href="structutility_1_1type__traits_1_1is__iterable.html#ad23b3f287d01137c771cf5bc827cfbee">yes</a>&gt;::<a class="code" href="structutility_1_1type__traits_1_1is__iterable.html#a051ccc86e938a9ec1f80d339fa74dd59">value</a></div>
+<div class="ttc" id="astructutility_1_1type__traits_1_1is__iterable_html_a051ccc86e938a9ec1f80d339fa74dd59"><div class="ttname"><a href="structutility_1_1type__traits_1_1is__iterable.html#a051ccc86e938a9ec1f80d339fa74dd59">utility::type_traits::is_iterable::value</a></div><div class="ttdeci">static constexpr bool value</div><div class="ttdoc">Whether T can be iterated over with begin() and end()</div><div class="ttdef"><b>Definition:</b> is_iterable.hpp:69</div></div>
+<div class="ttc" id="astructutility_1_1type__traits_1_1is__iterable_html_ad23b3f287d01137c771cf5bc827cfbee"><div class="ttname"><a href="structutility_1_1type__traits_1_1is__iterable.html#ad23b3f287d01137c771cf5bc827cfbee">utility::type_traits::is_iterable::yes</a></div><div class="ttdeci">std::true_type yes</div><div class="ttdoc">Type returned when the test succeeds.</div><div class="ttdef"><b>Definition:</b> is_iterable.hpp:45</div></div>
 </div><!-- fragment -->
+<p>Whether T can be iterated over with begin() and end() </p>
+
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
@@ -262,7 +402,7 @@ template&lt;typename T &gt; </div>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>type_traits</b></li><li class="navelem"><a class="el" href="structutility_1_1type__traits_1_1is__iterable.html">is_iterable</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

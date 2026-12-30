@@ -198,8 +198,10 @@ Collaboration diagram for module::extension::FileWatcher:</div>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1FileWatcher_1_1Watch.html">Watch</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">All of the watches for one FileWatch reaction.  <a href="structmodule_1_1extension_1_1FileWatcher_1_1Watch.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1FileWatcher_1_1WatchMap.html">WatchMap</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A file or directory being watched by a libuv handle.  <a href="structmodule_1_1extension_1_1FileWatcher_1_1WatchMap.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
@@ -214,6 +216,10 @@ Public Member Functions</h2></td></tr>
 &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1extension_1_1FileWatcher.html#a9ef4b8c6ad2a75563407cc27dddbefc4">FileWatcher</a> (std::unique_ptr&lt; NUClear::Environment &gt; environment)</td></tr>
 <tr class="memdesc:a9ef4b8c6ad2a75563407cc27dddbefc4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1extension_1_1FileWatcher.html">FileWatcher</a> reactor. <br /></td></tr>
 <tr class="separator:a9ef4b8c6ad2a75563407cc27dddbefc4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a689b8e5caa3bc5f90c662d1f7b24d04d"><td class="memItemLeft" align="right" valign="top"><a id="a689b8e5caa3bc5f90c662d1f7b24d04d"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1extension_1_1FileWatcher.html#a689b8e5caa3bc5f90c662d1f7b24d04d">~FileWatcher</a> () override</td></tr>
+<tr class="memdesc:a689b8e5caa3bc5f90c662d1f7b24d04d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the libuv event loop. <br /></td></tr>
+<tr class="separator:a689b8e5caa3bc5f90c662d1f7b24d04d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1b95c42ac8d694b05047acd1da36e26c"><td class="memItemLeft" align="right" valign="top"><a id="a1b95c42ac8d694b05047acd1da36e26c"></a>
 <a class="el" href="classmodule_1_1extension_1_1FileWatcher.html">FileWatcher</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="classmodule_1_1extension_1_1FileWatcher.html">FileWatcher</a> &amp;)=delete</td></tr>
 <tr class="separator:a1b95c42ac8d694b05047acd1da36e26c"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -223,8 +229,8 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a5367086aa482f6b41194c5920a5db4d8"><td class="memItemLeft" align="right" valign="top"><a id="a5367086aa482f6b41194c5920a5db4d8"></a>
-static void&#160;</td><td class="memItemRight" valign="bottom"><b>file_watch_callback</b> (uv_fs_event_t *handle, const char *filename, int events, int status)</td></tr>
+<tr class="memitem:a5367086aa482f6b41194c5920a5db4d8"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1extension_1_1FileWatcher.html#a5367086aa482f6b41194c5920a5db4d8">file_watch_callback</a> (uv_fs_event_t *handle, const char *filename, int events, int status)</td></tr>
+<tr class="memdesc:a5367086aa482f6b41194c5920a5db4d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">libuv callback that runs when a watched file or directory changes  <a href="classmodule_1_1extension_1_1FileWatcher.html#a5367086aa482f6b41194c5920a5db4d8">More...</a><br /></td></tr>
 <tr class="separator:a5367086aa482f6b41194c5920a5db4d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
@@ -246,7 +252,8 @@ std::unique_ptr&lt; uv_loop_t &gt;&#160;</td><td class="memItemRight" valign="bo
 <tr class="memdesc:ad21c945bda848fc1de3fde392c3197a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The libuv event loop. <br /></td></tr>
 <tr class="separator:ad21c945bda848fc1de3fde392c3197a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a518b23e87ea993a79c3494b6605e58f0"><td class="memItemLeft" align="right" valign="top"><a id="a518b23e87ea993a79c3494b6605e58f0"></a>
-std::vector&lt; std::unique_ptr&lt; uv_fs_event_t &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>remove_queue</b></td></tr>
+std::vector&lt; std::unique_ptr&lt; uv_fs_event_t &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1extension_1_1FileWatcher.html#a518b23e87ea993a79c3494b6605e58f0">remove_queue</a></td></tr>
+<tr class="memdesc:a518b23e87ea993a79c3494b6605e58f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handles queued to be removed by the libuv event loop. <br /></td></tr>
 <tr class="separator:a518b23e87ea993a79c3494b6605e58f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab590ab888457137847beb5a4df1cdbf2"><td class="memItemLeft" align="right" valign="top"><a id="ab590ab888457137847beb5a4df1cdbf2"></a>
 std::unique_ptr&lt; uv_async_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1extension_1_1FileWatcher.html#ab590ab888457137847beb5a4df1cdbf2">remove_watch</a></td></tr>
@@ -261,9 +268,70 @@ std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href
 <tr class="memdesc:a9f9e6cf63af758b63b3c30982bcc8d87"><td class="mdescLeft">&#160;</td><td class="mdescRight">The storage for paths. <br /></td></tr>
 <tr class="separator:a9f9e6cf63af758b63b3c30982bcc8d87"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a643c4388ce843e290277907f3afb4888"><td class="memItemLeft" align="right" valign="top"><a id="a643c4388ce843e290277907f3afb4888"></a>
-std::map&lt; std::shared_ptr&lt; NUClear::threading::Reaction &gt;, <a class="el" href="structmodule_1_1extension_1_1FileWatcher_1_1Watch.html">Watch</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>watches</b></td></tr>
+std::map&lt; std::shared_ptr&lt; NUClear::threading::Reaction &gt;, <a class="el" href="structmodule_1_1extension_1_1FileWatcher_1_1Watch.html">Watch</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1extension_1_1FileWatcher.html#a643c4388ce843e290277907f3afb4888">watches</a></td></tr>
+<tr class="memdesc:a643c4388ce843e290277907f3afb4888"><td class="mdescLeft">&#160;</td><td class="mdescRight">The paths being watched by each FileWatch reaction. <br /></td></tr>
 <tr class="separator:a643c4388ce843e290277907f3afb4888"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a5367086aa482f6b41194c5920a5db4d8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5367086aa482f6b41194c5920a5db4d8">&#9670;&nbsp;</a></span>file_watch_callback()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void module::extension::FileWatcher::file_watch_callback </td>
+          <td>(</td>
+          <td class="paramtype">uv_fs_event_t *&#160;</td>
+          <td class="paramname"><em>handle</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>filename</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>events</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>status</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>libuv callback that runs when a watched file or directory changes </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">handle</td><td>The libuv handle that saw the change </td></tr>
+    <tr><td class="paramname">filename</td><td>The name of the file that changed </td></tr>
+    <tr><td class="paramname">events</td><td>Which kinds of event happened </td></tr>
+    <tr><td class="paramname">status</td><td>The libuv status of the event </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>module/extension/FileWatcher/src/<a class="el" href="FileWatcher_8hpp_source.html">FileWatcher.hpp</a></li>
 <li>module/extension/FileWatcher/src/FileWatcher.cpp</li>
@@ -274,7 +342,7 @@ std::map&lt; std::shared_ptr&lt; NUClear::threading::Reaction &gt;, <a class="el
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>extension</b></li><li class="navelem"><a class="el" href="classmodule_1_1extension_1_1FileWatcher.html">FileWatcher</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

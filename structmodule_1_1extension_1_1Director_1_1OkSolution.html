@@ -180,17 +180,17 @@ $(document).ready(function(){initNavTree('structmodule_1_1extension_1_1Director_
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:afc350a20b0e2f55c952858806b25734e"><td class="memItemLeft" align="right" valign="top"><a id="afc350a20b0e2f55c952858806b25734e"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>OkSolution</b> (const bool &amp;blocked_, const std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html">component::Provider</a> &gt; &amp;provider_, std::vector&lt; std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html">component::Provider</a> &gt;&gt; &amp;&amp;requirements_, std::set&lt; std::type_index &gt; &amp;&amp;used_, std::set&lt; std::type_index &gt; &amp;&amp;blocking_groups_)</td></tr>
+<tr class="memitem:afc350a20b0e2f55c952858806b25734e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1Director_1_1OkSolution.html#afc350a20b0e2f55c952858806b25734e">OkSolution</a> (const bool &amp;blocked_, const std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html">component::Provider</a> &gt; &amp;provider_, std::vector&lt; std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html">component::Provider</a> &gt;&gt; &amp;&amp;requirements_, std::set&lt; std::type_index &gt; &amp;&amp;used_, std::set&lt; std::type_index &gt; &amp;&amp;blocking_groups_)</td></tr>
+<tr class="memdesc:afc350a20b0e2f55c952858806b25734e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a solution that runs a provider and its requirements.  <a href="structmodule_1_1extension_1_1Director_1_1OkSolution.html#afc350a20b0e2f55c952858806b25734e">More...</a><br /></td></tr>
 <tr class="separator:afc350a20b0e2f55c952858806b25734e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a027cf073c6972549cfd5081901646c7b"><td class="memItemLeft" align="right" valign="top"><a id="a027cf073c6972549cfd5081901646c7b"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>OkSolution</b> (const bool &amp;blocked_, std::set&lt; std::type_index &gt; &amp;&amp;blocking_groups_)</td></tr>
+<tr class="memitem:a027cf073c6972549cfd5081901646c7b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1Director_1_1OkSolution.html#a027cf073c6972549cfd5081901646c7b">OkSolution</a> (const bool &amp;blocked_, std::set&lt; std::type_index &gt; &amp;&amp;blocking_groups_)</td></tr>
+<tr class="memdesc:a027cf073c6972549cfd5081901646c7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a solution with no provider, used when the solution is blocked.  <a href="structmodule_1_1extension_1_1Director_1_1OkSolution.html#a027cf073c6972549cfd5081901646c7b">More...</a><br /></td></tr>
 <tr class="separator:a027cf073c6972549cfd5081901646c7b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a233f67927bc97233c6cc7e5a8d48b7ac"><td class="memItemLeft" align="right" valign="top"><a id="a233f67927bc97233c6cc7e5a8d48b7ac"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1Director_1_1OkSolution.html#a233f67927bc97233c6cc7e5a8d48b7ac">blocked</a></td></tr>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1extension_1_1Director_1_1OkSolution.html#a233f67927bc97233c6cc7e5a8d48b7ac">blocked</a> = false</td></tr>
 <tr class="memdesc:a233f67927bc97233c6cc7e5a8d48b7ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">If this entire path is blocked and unusable. <br /></td></tr>
 <tr class="separator:a233f67927bc97233c6cc7e5a8d48b7ac"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac51661e5215bc8c41a54fcd4328e8723"><td class="memItemLeft" align="right" valign="top"><a id="ac51661e5215bc8c41a54fcd4328e8723"></a>
@@ -214,7 +214,119 @@ std::set&lt; std::type_index &gt;&#160;</td><td class="memItemRight" valign="bot
 <div class="textblock"><p>Represents a solution that we can run now, i.e. </p>
 <p>we can run all of the providers in this solution.</p>
 <p>Or if there is no solution that can be run now, it will return that it is blocked and which groups we wanted to run but weren't able to. </p>
-</div><hr/>The documentation for this struct was generated from the following file:<ul>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a027cf073c6972549cfd5081901646c7b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a027cf073c6972549cfd5081901646c7b">&#9670;&nbsp;</a></span>OkSolution() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">module::extension::Director::OkSolution::OkSolution </td>
+          <td>(</td>
+          <td class="paramtype">const bool &amp;&#160;</td>
+          <td class="paramname"><em>blocked_</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::set&lt; std::type_index &gt; &amp;&amp;&#160;</td>
+          <td class="paramname"><em>blocking_groups_</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a solution with no provider, used when the solution is blocked. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">blocked_</td><td>If this solution is blocked </td></tr>
+    <tr><td class="paramname">blocking_groups_</td><td>Groups which we wanted to use but were blocked to us </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="afc350a20b0e2f55c952858806b25734e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc350a20b0e2f55c952858806b25734e">&#9670;&nbsp;</a></span>OkSolution() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">module::extension::Director::OkSolution::OkSolution </td>
+          <td>(</td>
+          <td class="paramtype">const bool &amp;&#160;</td>
+          <td class="paramname"><em>blocked_</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html">component::Provider</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>provider_</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html">component::Provider</a> &gt;&gt; &amp;&amp;&#160;</td>
+          <td class="paramname"><em>requirements_</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::set&lt; std::type_index &gt; &amp;&amp;&#160;</td>
+          <td class="paramname"><em>used_</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::set&lt; std::type_index &gt; &amp;&amp;&#160;</td>
+          <td class="paramname"><em>blocking_groups_</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a solution that runs a provider and its requirements. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">blocked_</td><td>If this solution is blocked </td></tr>
+    <tr><td class="paramname">provider_</td><td>The main provider that this solution is for </td></tr>
+    <tr><td class="paramname">requirements_</td><td>The providers that are needed for each of the requirements </td></tr>
+    <tr><td class="paramname">used_</td><td>Which groups have been used in this solution </td></tr>
+    <tr><td class="paramname">blocking_groups_</td><td>Groups which we wanted to use but were blocked to us </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/extension/Director/src/<a class="el" href="Director_8hpp_source.html">Director.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -223,7 +335,7 @@ std::set&lt; std::type_index &gt;&#160;</td><td class="memItemRight" valign="bot
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>extension</b></li><li class="navelem"><a class="el" href="classmodule_1_1extension_1_1Director.html">Director</a></li><li class="navelem"><a class="el" href="structmodule_1_1extension_1_1Director_1_1OkSolution.html">OkSolution</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

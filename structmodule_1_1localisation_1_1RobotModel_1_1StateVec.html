@@ -177,53 +177,198 @@ $(document).ready(function(){initNavTree('structmodule_1_1localisation_1_1RobotM
 <div class="title">module::localisation::RobotModel&lt; Scalar &gt;::StateVec Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>The UKF state: position and velocity in world {w} space.  
+ <a href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="RobotModel_8hpp_source.html">RobotModel.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:af895f0e3a85cf68d9fd7f31b0ee3f6dc"><td class="memItemLeft" align="right" valign="top"><a id="af895f0e3a85cf68d9fd7f31b0ee3f6dc"></a>enum &#160;</td><td class="memItemRight" valign="bottom"><b>Values</b> { <b>PX</b> = 0
+<tr class="memitem:af895f0e3a85cf68d9fd7f31b0ee3f6dc"><td class="memItemLeft" align="right" valign="top"><a id="af895f0e3a85cf68d9fd7f31b0ee3f6dc"></a>enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#af895f0e3a85cf68d9fd7f31b0ee3f6dc">Values</a> { <b>PX</b> = 0
 , <b>PY</b> = 1
 , <b>VX</b> = 2
 , <b>VY</b> = 3
  }</td></tr>
+<tr class="memdesc:af895f0e3a85cf68d9fd7f31b0ee3f6dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Index of each element in the state vector. <br /></td></tr>
 <tr class="separator:af895f0e3a85cf68d9fd7f31b0ee3f6dc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a69d08c9947085de16f7b2ff8edd62037"><td class="memTemplParams" colspan="2"><a id="a69d08c9947085de16f7b2ff8edd62037"></a>
-template&lt;typename OtherDerived &gt; </td></tr>
-<tr class="memitem:a69d08c9947085de16f7b2ff8edd62037"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><b>StateVec</b> (const Eigen::MatrixBase&lt; OtherDerived &gt; &amp;state)</td></tr>
+<tr class="memitem:a69d08c9947085de16f7b2ff8edd62037"><td class="memTemplParams" colspan="2">template&lt;typename OtherDerived &gt; </td></tr>
+<tr class="memitem:a69d08c9947085de16f7b2ff8edd62037"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a69d08c9947085de16f7b2ff8edd62037">StateVec</a> (const Eigen::MatrixBase&lt; OtherDerived &gt; &amp;state)</td></tr>
+<tr class="memdesc:a69d08c9947085de16f7b2ff8edd62037"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a state from a state vector.  <a href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a69d08c9947085de16f7b2ff8edd62037">More...</a><br /></td></tr>
 <tr class="separator:a69d08c9947085de16f7b2ff8edd62037"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8604d18d289a0bdae07d07c39ef1ea32"><td class="memItemLeft" align="right" valign="top"><a id="a8604d18d289a0bdae07d07c39ef1ea32"></a>
-Eigen::Matrix&lt; Scalar, size, size &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>asDiagonal</b> () const</td></tr>
-<tr class="separator:a8604d18d289a0bdae07d07c39ef1ea32"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7e9aa3e66eb8266616a48c5dea03f01f"><td class="memItemLeft" align="right" valign="top"><a id="a7e9aa3e66eb8266616a48c5dea03f01f"></a>
-Eigen::Matrix&lt; Scalar, size, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>getStateVec</b> () const</td></tr>
-<tr class="separator:a7e9aa3e66eb8266616a48c5dea03f01f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a041be646e858732fdaa7e663cf704ff4"><td class="memItemLeft" align="right" valign="top">Eigen::Matrix&lt; Scalar, <a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a4bde75a77c54af078551a23ff99520da">size</a>, <a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a4bde75a77c54af078551a23ff99520da">size</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a041be646e858732fdaa7e663cf704ff4">as_diagonal</a> () const</td></tr>
+<tr class="memdesc:a041be646e858732fdaa7e663cf704ff4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the state as a diagonal matrix.  <a href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a041be646e858732fdaa7e663cf704ff4">More...</a><br /></td></tr>
+<tr class="separator:a041be646e858732fdaa7e663cf704ff4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a63fd717ae130116dac709ce0d34c730a"><td class="memItemLeft" align="right" valign="top">Eigen::Matrix&lt; Scalar, <a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a4bde75a77c54af078551a23ff99520da">size</a>, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a63fd717ae130116dac709ce0d34c730a">get_state_vec</a> () const</td></tr>
+<tr class="memdesc:a63fd717ae130116dac709ce0d34c730a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the state as a vector.  <a href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a63fd717ae130116dac709ce0d34c730a">More...</a><br /></td></tr>
+<tr class="separator:a63fd717ae130116dac709ce0d34c730a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a99b29e69fd7787fcaac24e7c0b37da5a"><td class="memItemLeft" align="right" valign="top"><a id="a99b29e69fd7787fcaac24e7c0b37da5a"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>operator Eigen::Matrix&lt; Scalar, size, 1 &gt;</b> () const</td></tr>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a99b29e69fd7787fcaac24e7c0b37da5a">operator Eigen::Matrix&lt; Scalar, size, 1 &gt;</a> () const</td></tr>
+<tr class="memdesc:a99b29e69fd7787fcaac24e7c0b37da5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts the state to a vector, in the order of Values. <br /></td></tr>
 <tr class="separator:a99b29e69fd7787fcaac24e7c0b37da5a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:ae5c466d03a1c855bfcbadaeb04f0f3ed"><td class="memItemLeft" align="right" valign="top"><a id="ae5c466d03a1c855bfcbadaeb04f0f3ed"></a>
-constexpr static size_t&#160;</td><td class="memItemRight" valign="bottom"><b>getSize</b> ()</td></tr>
-<tr class="separator:ae5c466d03a1c855bfcbadaeb04f0f3ed"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adf9d90828969798310662999fd5ad2b0"><td class="memItemLeft" align="right" valign="top">constexpr static size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#adf9d90828969798310662999fd5ad2b0">get_size</a> ()</td></tr>
+<tr class="memdesc:adf9d90828969798310662999fd5ad2b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the size of the state vector.  <a href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#adf9d90828969798310662999fd5ad2b0">More...</a><br /></td></tr>
+<tr class="separator:adf9d90828969798310662999fd5ad2b0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:ae7ad9720be2dc9915403c277ff1bfdc9"><td class="memItemLeft" align="right" valign="top"><a id="ae7ad9720be2dc9915403c277ff1bfdc9"></a>
-Eigen::Matrix&lt; Scalar, 2, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>rRWw</b> = Eigen::Matrix&lt;Scalar, 2, 1&gt;::Zero()</td></tr>
+Eigen::Matrix&lt; Scalar, 2, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#ae7ad9720be2dc9915403c277ff1bfdc9">rRWw</a> = Eigen::Matrix&lt;Scalar, 2, 1&gt;::Zero()</td></tr>
+<tr class="memdesc:ae7ad9720be2dc9915403c277ff1bfdc9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Robot position in world {w} space (x, y) <br /></td></tr>
 <tr class="separator:ae7ad9720be2dc9915403c277ff1bfdc9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a56a82ebf7e28c2307183b6b350668a84"><td class="memItemLeft" align="right" valign="top"><a id="a56a82ebf7e28c2307183b6b350668a84"></a>
-Eigen::Matrix&lt; Scalar, 2, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>vRw</b> = Eigen::Matrix&lt;Scalar, 2, 1&gt;::Zero()</td></tr>
+Eigen::Matrix&lt; Scalar, 2, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a56a82ebf7e28c2307183b6b350668a84">vRw</a> = Eigen::Matrix&lt;Scalar, 2, 1&gt;::Zero()</td></tr>
+<tr class="memdesc:a56a82ebf7e28c2307183b6b350668a84"><td class="mdescLeft">&#160;</td><td class="mdescRight">Robot velocity in world {w} space (dx, dy) <br /></td></tr>
 <tr class="separator:a56a82ebf7e28c2307183b6b350668a84"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a4bde75a77c54af078551a23ff99520da"><td class="memItemLeft" align="right" valign="top"><a id="a4bde75a77c54af078551a23ff99520da"></a>
-static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><b>size</b> = 4</td></tr>
+static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a4bde75a77c54af078551a23ff99520da">size</a> = 4</td></tr>
+<tr class="memdesc:a4bde75a77c54af078551a23ff99520da"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of elements in the state. <br /></td></tr>
 <tr class="separator:a4bde75a77c54af078551a23ff99520da"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><h3>template&lt;typename Scalar&gt;<br />
+struct module::localisation::RobotModel&lt; Scalar &gt;::StateVec</h3>
+
+<p>The UKF state: position and velocity in world {w} space. </p>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a69d08c9947085de16f7b2ff8edd62037"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69d08c9947085de16f7b2ff8edd62037">&#9670;&nbsp;</a></span>StateVec()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<div class="memtemplate">
+template&lt;typename OtherDerived &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classmodule_1_1localisation_1_1RobotModel.html">module::localisation::RobotModel</a>&lt; Scalar &gt;::StateVec::StateVec </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::MatrixBase&lt; OtherDerived &gt; &amp;&#160;</td>
+          <td class="paramname"><em>state</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a state from a state vector. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">state</td><td>Vector holding the elements in the order of Values </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a041be646e858732fdaa7e663cf704ff4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a041be646e858732fdaa7e663cf704ff4">&#9670;&nbsp;</a></span>as_diagonal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::Matrix&lt;Scalar, <a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a4bde75a77c54af078551a23ff99520da">size</a>, <a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a4bde75a77c54af078551a23ff99520da">size</a>&gt; <a class="el" href="classmodule_1_1localisation_1_1RobotModel.html">module::localisation::RobotModel</a>&lt; Scalar &gt;::StateVec::as_diagonal </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets the state as a diagonal matrix. </p>
+<dl class="section return"><dt>Returns</dt><dd>A matrix with the elements of the state on its diagonal </dd></dl>
+
+</div>
+</div>
+<a id="adf9d90828969798310662999fd5ad2b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf9d90828969798310662999fd5ad2b0">&#9670;&nbsp;</a></span>get_size()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr static size_t <a class="el" href="classmodule_1_1localisation_1_1RobotModel.html">module::localisation::RobotModel</a>&lt; Scalar &gt;::StateVec::get_size </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets the size of the state vector. </p>
+<dl class="section return"><dt>Returns</dt><dd>The number of elements in the state </dd></dl>
+
+</div>
+</div>
+<a id="a63fd717ae130116dac709ce0d34c730a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a63fd717ae130116dac709ce0d34c730a">&#9670;&nbsp;</a></span>get_state_vec()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::Matrix&lt;Scalar, <a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html#a4bde75a77c54af078551a23ff99520da">size</a>, 1&gt; <a class="el" href="classmodule_1_1localisation_1_1RobotModel.html">module::localisation::RobotModel</a>&lt; Scalar &gt;::StateVec::get_state_vec </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets the state as a vector. </p>
+<dl class="section return"><dt>Returns</dt><dd>The elements in the order of Values </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/localisation/RobotLocalisation/src/<a class="el" href="RobotModel_8hpp_source.html">RobotModel.hpp</a></li>
 </ul>
@@ -233,7 +378,7 @@ static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><b>si
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1RobotModel.html">RobotModel</a></li><li class="navelem"><a class="el" href="structmodule_1_1localisation_1_1RobotModel_1_1StateVec.html">StateVec</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

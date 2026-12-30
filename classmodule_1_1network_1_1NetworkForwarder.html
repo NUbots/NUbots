@@ -198,6 +198,7 @@ Collaboration diagram for module::network::NetworkForwarder:</div>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1network_1_1NetworkForwarder_1_1Handle.html">Handle</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Forwarding state for one message type.  <a href="structmodule_1_1network_1_1NetworkForwarder_1_1Handle.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
@@ -209,20 +210,65 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:acb728eadde9d55b764ec15245d22e62b"><td class="memTemplParams" colspan="2"><a id="acb728eadde9d55b764ec15245d22e62b"></a>
-template&lt;typename T &gt; </td></tr>
-<tr class="memitem:acb728eadde9d55b764ec15245d22e62b"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><b>add_handle</b> (const std::string &amp;type)</td></tr>
+<tr class="memitem:acb728eadde9d55b764ec15245d22e62b"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; </td></tr>
+<tr class="memitem:acb728eadde9d55b764ec15245d22e62b"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classmodule_1_1network_1_1NetworkForwarder.html#acb728eadde9d55b764ec15245d22e62b">add_handle</a> (const std::string &amp;type)</td></tr>
+<tr class="memdesc:acb728eadde9d55b764ec15245d22e62b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets up forwarding for a message type, disabled until a target asks for it.  <a href="classmodule_1_1network_1_1NetworkForwarder.html#acb728eadde9d55b764ec15245d22e62b">More...</a><br /></td></tr>
 <tr class="separator:acb728eadde9d55b764ec15245d22e62b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9fa6e3ccd43b8a218aeeb0e5dc0a90f1"><td class="memItemLeft" align="right" valign="top"><a id="a9fa6e3ccd43b8a218aeeb0e5dc0a90f1"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>register_handles</b> ()</td></tr>
+void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1network_1_1NetworkForwarder.html#a9fa6e3ccd43b8a218aeeb0e5dc0a90f1">register_handles</a> ()</td></tr>
+<tr class="memdesc:a9fa6e3ccd43b8a218aeeb0e5dc0a90f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calls add_handle for every message type that can be forwarded. <br /></td></tr>
 <tr class="separator:a9fa6e3ccd43b8a218aeeb0e5dc0a90f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a26799cdf71a9de9ba9dec736fc12aed5"><td class="memItemLeft" align="right" valign="top"><a id="a26799cdf71a9de9ba9dec736fc12aed5"></a>
-std::map&lt; std::string, std::shared_ptr&lt; <a class="el" href="structmodule_1_1network_1_1NetworkForwarder_1_1Handle.html">Handle</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>handles</b></td></tr>
+std::map&lt; std::string, std::shared_ptr&lt; <a class="el" href="structmodule_1_1network_1_1NetworkForwarder_1_1Handle.html">Handle</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1network_1_1NetworkForwarder.html#a26799cdf71a9de9ba9dec736fc12aed5">handles</a></td></tr>
+<tr class="memdesc:a26799cdf71a9de9ba9dec736fc12aed5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Forwarding state for each message type, by name. <br /></td></tr>
 <tr class="separator:a26799cdf71a9de9ba9dec736fc12aed5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="acb728eadde9d55b764ec15245d22e62b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb728eadde9d55b764ec15245d22e62b">&#9670;&nbsp;</a></span>add_handle()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void module::network::NetworkForwarder::add_handle </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>type</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sets up forwarding for a message type, disabled until a target asks for it. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>The message type to forward </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">type</td><td>The message type's name </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>module/network/NetworkForwarder/src/<a class="el" href="NetworkForwarder_8hpp_source.html">NetworkForwarder.hpp</a></li>
 <li>module/network/NetworkForwarder/src/NetworkForwarder.cpp</li>
@@ -233,7 +279,7 @@ std::map&lt; std::string, std::shared_ptr&lt; <a class="el" href="structmodule_1
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>network</b></li><li class="navelem"><a class="el" href="classmodule_1_1network_1_1NetworkForwarder.html">NetworkForwarder</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

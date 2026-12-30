@@ -174,6 +174,11 @@ $(document).ready(function(){initNavTree('classextension_1_1behaviour_1_1Lock.ht
 <div class="title">extension::behaviour::Lock Class Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Runs a function when destroyed, unless it has been released or moved from.  
+ <a href="classextension_1_1behaviour_1_1Lock.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="Lock_8hpp_source.html">Lock.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -183,15 +188,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a025c3abc8b3068aa3cd2920e71665986"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classextension_1_1behaviour_1_1Lock.html#a025c3abc8b3068aa3cd2920e71665986">Lock</a> (<a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> &amp;&amp;other) noexcept</td></tr>
 <tr class="memdesc:a025c3abc8b3068aa3cd2920e71665986"><td class="mdescLeft">&#160;</td><td class="mdescRight">Move constructor.  <a href="classextension_1_1behaviour_1_1Lock.html#a025c3abc8b3068aa3cd2920e71665986">More...</a><br /></td></tr>
 <tr class="separator:a025c3abc8b3068aa3cd2920e71665986"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6794e05cf1861c95c1c427031c0dce91"><td class="memTemplParams" colspan="2">template&lt;typename Lock1 , typename Lock2 , typename... LockN&gt; </td></tr>
-<tr class="memitem:a6794e05cf1861c95c1c427031c0dce91"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classextension_1_1behaviour_1_1Lock.html#a6794e05cf1861c95c1c427031c0dce91">Lock</a> (Lock1 &amp;&amp;lock1, Lock2 &amp;&amp;lock2, LockN &amp;&amp;... lockN)</td></tr>
-<tr class="memdesc:a6794e05cf1861c95c1c427031c0dce91"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a <a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> from multiple locks.  <a href="classextension_1_1behaviour_1_1Lock.html#a6794e05cf1861c95c1c427031c0dce91">More...</a><br /></td></tr>
-<tr class="separator:a6794e05cf1861c95c1c427031c0dce91"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a504b83b0497f40191237e79414419d0b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classextension_1_1behaviour_1_1Lock.html#a504b83b0497f40191237e79414419d0b">Lock</a> (std::function&lt; void()&gt; on_destroy=nullptr)</td></tr>
-<tr class="memdesc:a504b83b0497f40191237e79414419d0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a <a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> with an optional on_destroy function.  <a href="classextension_1_1behaviour_1_1Lock.html#a504b83b0497f40191237e79414419d0b">More...</a><br /></td></tr>
+<tr class="memitem:a515b4780b5df3fc990189eef35154adc"><td class="memTemplParams" colspan="2">template&lt;typename Lock1 , typename Lock2 , typename... LockN&gt; </td></tr>
+<tr class="memitem:a515b4780b5df3fc990189eef35154adc"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classextension_1_1behaviour_1_1Lock.html#a515b4780b5df3fc990189eef35154adc">Lock</a> (Lock1 &amp;&amp;lock1, Lock2 &amp;&amp;lock2, LockN &amp;&amp;... lock_n)</td></tr>
+<tr class="memdesc:a515b4780b5df3fc990189eef35154adc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a <a class="el" href="classextension_1_1behaviour_1_1Lock.html" title="Runs a function when destroyed, unless it has been released or moved from.">Lock</a> from multiple locks.  <a href="classextension_1_1behaviour_1_1Lock.html#a515b4780b5df3fc990189eef35154adc">More...</a><br /></td></tr>
+<tr class="separator:a515b4780b5df3fc990189eef35154adc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a504b83b0497f40191237e79414419d0b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classextension_1_1behaviour_1_1Lock.html#a504b83b0497f40191237e79414419d0b">Lock</a> (std::function&lt; void()&gt; <a class="el" href="classextension_1_1behaviour_1_1Lock.html#a8bdcfe043e0dcfc045605b36e0b04673">on_destroy</a>=nullptr)</td></tr>
+<tr class="memdesc:a504b83b0497f40191237e79414419d0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a <a class="el" href="classextension_1_1behaviour_1_1Lock.html" title="Runs a function when destroyed, unless it has been released or moved from.">Lock</a> with an optional on_destroy function.  <a href="classextension_1_1behaviour_1_1Lock.html#a504b83b0497f40191237e79414419d0b">More...</a><br /></td></tr>
 <tr class="separator:a504b83b0497f40191237e79414419d0b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a34013e04fbe455935a1deccbe1f86801"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classextension_1_1behaviour_1_1Lock.html#a34013e04fbe455935a1deccbe1f86801">~Lock</a> ()</td></tr>
-<tr class="memdesc:a34013e04fbe455935a1deccbe1f86801"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor.  <a href="classextension_1_1behaviour_1_1Lock.html#a34013e04fbe455935a1deccbe1f86801">More...</a><br /></td></tr>
+<tr class="memitem:a34013e04fbe455935a1deccbe1f86801"><td class="memItemLeft" align="right" valign="top"><a id="a34013e04fbe455935a1deccbe1f86801"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classextension_1_1behaviour_1_1Lock.html#a34013e04fbe455935a1deccbe1f86801">~Lock</a> ()</td></tr>
+<tr class="memdesc:a34013e04fbe455935a1deccbe1f86801"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calls the on_destroy function, if there is one. <br /></td></tr>
 <tr class="separator:a34013e04fbe455935a1deccbe1f86801"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3c36e9932ae78fa2981b4501779b8297"><td class="memItemLeft" align="right" valign="top"><a id="a3c36e9932ae78fa2981b4501779b8297"></a>
 <a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> &amp;)=delete</td></tr>
@@ -203,10 +209,13 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a8bdcfe043e0dcfc045605b36e0b04673"><td class="memItemLeft" align="right" valign="top"><a id="a8bdcfe043e0dcfc045605b36e0b04673"></a>
-std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>on_destroy</b></td></tr>
+std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classextension_1_1behaviour_1_1Lock.html#a8bdcfe043e0dcfc045605b36e0b04673">on_destroy</a></td></tr>
+<tr class="memdesc:a8bdcfe043e0dcfc045605b36e0b04673"><td class="mdescLeft">&#160;</td><td class="mdescRight">The function to run when this lock is destroyed. <br /></td></tr>
 <tr class="separator:a8bdcfe043e0dcfc045605b36e0b04673"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Runs a function when destroyed, unless it has been released or moved from. </p>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a504b83b0497f40191237e79414419d0b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a504b83b0497f40191237e79414419d0b">&#9670;&nbsp;</a></span>Lock() <span class="overload">[1/3]</span></h2>
 
@@ -231,10 +240,10 @@ std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom">
 </table>
 </div><div class="memdoc">
 
-<p>Constructs a <a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> with an optional on_destroy function. </p>
+<p>Constructs a <a class="el" href="classextension_1_1behaviour_1_1Lock.html" title="Runs a function when destroyed, unless it has been released or moved from.">Lock</a> with an optional on_destroy function. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">on_destroy</td><td>A function to be called when the <a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> is destroyed. </td></tr>
+    <tr><td class="paramname">on_destroy</td><td>A function to be called when the <a class="el" href="classextension_1_1behaviour_1_1Lock.html" title="Runs a function when destroyed, unless it has been released or moved from.">Lock</a> is destroyed. </td></tr>
   </table>
   </dd>
 </dl>
@@ -268,15 +277,15 @@ std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom">
 <p>Move constructor. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">other</td><td>The <a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> to move from. </td></tr>
+    <tr><td class="paramname">other</td><td>The <a class="el" href="classextension_1_1behaviour_1_1Lock.html" title="Runs a function when destroyed, unless it has been released or moved from.">Lock</a> to move from. </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="a6794e05cf1861c95c1c427031c0dce91"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6794e05cf1861c95c1c427031c0dce91">&#9670;&nbsp;</a></span>Lock() <span class="overload">[3/3]</span></h2>
+<a id="a515b4780b5df3fc990189eef35154adc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a515b4780b5df3fc990189eef35154adc">&#9670;&nbsp;</a></span>Lock() <span class="overload">[3/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -302,7 +311,7 @@ template&lt;typename Lock1 , typename Lock2 , typename... LockN&gt; </div>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">LockN &amp;&amp;...&#160;</td>
-          <td class="paramname"><em>lockN</em>&#160;</td>
+          <td class="paramname"><em>lock_n</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -317,7 +326,7 @@ template&lt;typename Lock1 , typename Lock2 , typename... LockN&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Constructs a <a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> from multiple locks. </p>
+<p>Constructs a <a class="el" href="classextension_1_1behaviour_1_1Lock.html" title="Runs a function when destroyed, unless it has been released or moved from.">Lock</a> from multiple locks. </p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">Lock1</td><td>The type of the first lock. </td></tr>
@@ -330,38 +339,10 @@ template&lt;typename Lock1 , typename Lock2 , typename... LockN&gt; </div>
   <table class="params">
     <tr><td class="paramname">lock1</td><td>The first lock. </td></tr>
     <tr><td class="paramname">lock2</td><td>The second lock. </td></tr>
-    <tr><td class="paramname">lockN</td><td>The remaining locks. </td></tr>
+    <tr><td class="paramname">lock_n</td><td>The remaining locks. </td></tr>
   </table>
   </dd>
 </dl>
-
-</div>
-</div>
-<a id="a34013e04fbe455935a1deccbe1f86801"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a34013e04fbe455935a1deccbe1f86801">&#9670;&nbsp;</a></span>~Lock()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">extension::behaviour::Lock::~Lock </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Destructor. </p>
-<p>Calls the on_destroy function if it exists. </p>
 
 </div>
 </div>
@@ -393,11 +374,11 @@ template&lt;typename Lock1 , typename Lock2 , typename... LockN&gt; </div>
 <p>Move assignment operator. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">other</td><td>The <a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a> to move from.</td></tr>
+    <tr><td class="paramname">other</td><td>The <a class="el" href="classextension_1_1behaviour_1_1Lock.html" title="Runs a function when destroyed, unless it has been released or moved from.">Lock</a> to move from.</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>&amp; A reference to this <a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a>. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="classextension_1_1behaviour_1_1Lock.html" title="Runs a function when destroyed, unless it has been released or moved from.">Lock</a>&amp; A reference to this <a class="el" href="classextension_1_1behaviour_1_1Lock.html" title="Runs a function when destroyed, unless it has been released or moved from.">Lock</a>. </dd></dl>
 
 </div>
 </div>
@@ -410,7 +391,7 @@ template&lt;typename Lock1 , typename Lock2 , typename... LockN&gt; </div>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>extension</b></li><li class="navelem"><b>behaviour</b></li><li class="navelem"><a class="el" href="classextension_1_1behaviour_1_1Lock.html">Lock</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

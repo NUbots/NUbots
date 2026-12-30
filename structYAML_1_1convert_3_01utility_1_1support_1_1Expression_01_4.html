@@ -173,16 +173,105 @@ $(document).ready(function(){initNavTree('structYAML_1_1convert_3_01utility_1_1s
 <div class="title">YAML::convert&lt; utility::support::Expression &gt; Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Lets yaml-cpp read nodes as expressions with node.as&lt;Expression&gt;()  
+ <a href="structYAML_1_1convert_3_01utility_1_1support_1_1Expression_01_4.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="yaml__expression_8hpp_source.html">yaml_expression.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:aa2ca74461028854bae4954718fc3783f"><td class="memItemLeft" align="right" valign="top"><a id="aa2ca74461028854bae4954718fc3783f"></a>
-static bool&#160;</td><td class="memItemRight" valign="bottom"><b>decode</b> (const Node &amp;node, <a class="el" href="structutility_1_1support_1_1Expression.html">utility::support::Expression</a> &amp;rhs)</td></tr>
+<tr class="memitem:aa2ca74461028854bae4954718fc3783f"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structYAML_1_1convert_3_01utility_1_1support_1_1Expression_01_4.html#aa2ca74461028854bae4954718fc3783f">decode</a> (const Node &amp;node, <a class="el" href="structutility_1_1support_1_1Expression.html">utility::support::Expression</a> &amp;rhs)</td></tr>
+<tr class="memdesc:aa2ca74461028854bae4954718fc3783f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wraps a YAML node as an expression.  <a href="structYAML_1_1convert_3_01utility_1_1support_1_1Expression_01_4.html#aa2ca74461028854bae4954718fc3783f">More...</a><br /></td></tr>
 <tr class="separator:aa2ca74461028854bae4954718fc3783f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2e986fc1b3f90e500bf11f41e518fa86"><td class="memItemLeft" align="right" valign="top"><a id="a2e986fc1b3f90e500bf11f41e518fa86"></a>
-static Node&#160;</td><td class="memItemRight" valign="bottom"><b>encode</b> (const <a class="el" href="structutility_1_1support_1_1Expression.html">utility::support::Expression</a> &amp;rhs)</td></tr>
+<tr class="memitem:a2e986fc1b3f90e500bf11f41e518fa86"><td class="memItemLeft" align="right" valign="top">static Node&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structYAML_1_1convert_3_01utility_1_1support_1_1Expression_01_4.html#a2e986fc1b3f90e500bf11f41e518fa86">encode</a> (const <a class="el" href="structutility_1_1support_1_1Expression.html">utility::support::Expression</a> &amp;rhs)</td></tr>
+<tr class="memdesc:a2e986fc1b3f90e500bf11f41e518fa86"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts an expression to a YAML node.  <a href="structYAML_1_1convert_3_01utility_1_1support_1_1Expression_01_4.html#a2e986fc1b3f90e500bf11f41e518fa86">More...</a><br /></td></tr>
 <tr class="separator:a2e986fc1b3f90e500bf11f41e518fa86"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Lets yaml-cpp read nodes as expressions with node.as&lt;Expression&gt;() </p>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="aa2ca74461028854bae4954718fc3783f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa2ca74461028854bae4954718fc3783f">&#9670;&nbsp;</a></span>decode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static bool YAML::convert&lt; <a class="el" href="structutility_1_1support_1_1Expression.html">utility::support::Expression</a> &gt;::decode </td>
+          <td>(</td>
+          <td class="paramtype">const Node &amp;&#160;</td>
+          <td class="paramname"><em>node</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structutility_1_1support_1_1Expression.html">utility::support::Expression</a> &amp;&#160;</td>
+          <td class="paramname"><em>rhs</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Wraps a YAML node as an expression. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">node</td><td>The node </td></tr>
+    <tr><td class="paramname">rhs</td><td>The expression to fill in </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Always true; the node is only evaluated when the expression is converted </dd></dl>
+
+</div>
+</div>
+<a id="a2e986fc1b3f90e500bf11f41e518fa86"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e986fc1b3f90e500bf11f41e518fa86">&#9670;&nbsp;</a></span>encode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static Node YAML::convert&lt; <a class="el" href="structutility_1_1support_1_1Expression.html">utility::support::Expression</a> &gt;::encode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structutility_1_1support_1_1Expression.html">utility::support::Expression</a> &amp;&#160;</td>
+          <td class="paramname"><em>rhs</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Converts an expression to a YAML node. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">rhs</td><td>The expression </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The node </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>shared/utility/support/<a class="el" href="yaml__expression_8hpp_source.html">yaml_expression.hpp</a></li>
 </ul>
@@ -192,7 +281,7 @@ static Node&#160;</td><td class="memItemRight" valign="bottom"><b>encode</b> (co
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>YAML</b></li><li class="navelem"><a class="el" href="structYAML_1_1convert_3_01utility_1_1support_1_1Expression_01_4.html">convert&lt; utility::support::Expression &gt;</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

@@ -177,12 +177,17 @@ $(document).ready(function(){initNavTree('classmodule_1_1support_1_1logging_1_1D
 <div class="title">module::support::logging::DataPlayback Class Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Plays back .nbs files as if they were happening in real time.  
+ <a href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="DataPlayback_8hpp_source.html">DataPlayback.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for module::support::logging::DataPlayback:</div>
 <div class="dyncontent">
 <div class="center"><img src="classmodule_1_1support_1_1logging_1_1DataPlayback__inherit__graph.png" border="0" usemap="#amodule_1_1support_1_1logging_1_1DataPlayback_inherit__map" alt="Inheritance graph"/></div>
 <map name="amodule_1_1support_1_1logging_1_1DataPlayback_inherit__map" id="amodule_1_1support_1_1logging_1_1DataPlayback_inherit__map">
-<area shape="rect" title=" " alt="" coords="5,80,189,121"/>
+<area shape="rect" title="Plays back .nbs files as if they were happening in real time." alt="" coords="5,80,189,121"/>
 <area shape="rect" title=" " alt="" coords="30,5,165,32"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -191,7 +196,7 @@ Collaboration diagram for module::support::logging::DataPlayback:</div>
 <div class="dyncontent">
 <div class="center"><img src="classmodule_1_1support_1_1logging_1_1DataPlayback__coll__graph.png" border="0" usemap="#amodule_1_1support_1_1logging_1_1DataPlayback_coll__map" alt="Collaboration graph"/></div>
 <map name="amodule_1_1support_1_1logging_1_1DataPlayback_coll__map" id="amodule_1_1support_1_1logging_1_1DataPlayback_coll__map">
-<area shape="rect" title=" " alt="" coords="53,95,237,136"/>
+<area shape="rect" title="Plays back .nbs files as if they were happening in real time." alt="" coords="53,95,237,136"/>
 <area shape="rect" title=" " alt="" coords="5,5,140,32"/>
 <area shape="rect" title=" " alt="" coords="165,5,269,32"/>
 </map>
@@ -200,13 +205,14 @@ Collaboration diagram for module::support::logging::DataPlayback:</div>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1support_1_1logging_1_1DataPlayback_1_1Player.html">Player</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes and emits one message type from the file.  <a href="structmodule_1_1support_1_1logging_1_1DataPlayback_1_1Player.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a5f890307185b64f98f4656674caa63df"><td class="memItemLeft" align="right" valign="top"><a id="a5f890307185b64f98f4656674caa63df"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#a5f890307185b64f98f4656674caa63df">DataPlayback</a> (std::unique_ptr&lt; NUClear::Environment &gt; environment)</td></tr>
-<tr class="memdesc:a5f890307185b64f98f4656674caa63df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html">DataPlayback</a> reactor. <br /></td></tr>
+<tr class="memdesc:a5f890307185b64f98f4656674caa63df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html" title="Plays back .nbs files as if they were happening in real time.">DataPlayback</a> reactor. <br /></td></tr>
 <tr class="separator:a5f890307185b64f98f4656674caa63df"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-types"></a>
@@ -215,13 +221,14 @@ Private Types</h2></td></tr>
 , <b>STOP_ON_END</b>
 , <b>LOOP_ON_END</b>
  }</td></tr>
+<tr class="memdesc:a786af9b5bd7ed25e2e887d4c41518129"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether to stop, loop or shut down once all of the files have been played. <br /></td></tr>
 <tr class="separator:a786af9b5bd7ed25e2e887d4c41518129"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:afdf0655c0bb4152acc2d8ac919315702"><td class="memTemplParams" colspan="2"><a id="afdf0655c0bb4152acc2d8ac919315702"></a>
-template&lt;typename T &gt; </td></tr>
-<tr class="memitem:afdf0655c0bb4152acc2d8ac919315702"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><b>add_player</b> ()</td></tr>
+<tr class="memitem:afdf0655c0bb4152acc2d8ac919315702"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; </td></tr>
+<tr class="memitem:afdf0655c0bb4152acc2d8ac919315702"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#afdf0655c0bb4152acc2d8ac919315702">add_player</a> ()</td></tr>
+<tr class="memdesc:afdf0655c0bb4152acc2d8ac919315702"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers a player for a message type, which can then be enabled in configuration.  <a href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#afdf0655c0bb4152acc2d8ac919315702">More...</a><br /></td></tr>
 <tr class="separator:afdf0655c0bb4152acc2d8ac919315702"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3b42599b5ebada4a64c3d1b4ecfbf2e1"><td class="memItemLeft" align="right" valign="top"><a id="a3b42599b5ebada4a64c3d1b4ecfbf2e1"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#a3b42599b5ebada4a64c3d1b4ecfbf2e1">register_players</a> ()</td></tr>
@@ -231,36 +238,84 @@ void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="clas
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a4621bcb3b8f3ec43cd568151ba8d11e6"><td class="memItemLeft" align="right" valign="top"><a id="a4621bcb3b8f3ec43cd568151ba8d11e6"></a>
-std::chrono::milliseconds&#160;</td><td class="memItemRight" valign="bottom"><b>buffer_time</b> {}</td></tr>
+std::chrono::milliseconds&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#a4621bcb3b8f3ec43cd568151ba8d11e6">buffer_time</a> {}</td></tr>
+<tr class="memdesc:a4621bcb3b8f3ec43cd568151ba8d11e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">How far ahead of time to queue messages for. <br /></td></tr>
 <tr class="separator:a4621bcb3b8f3ec43cd568151ba8d11e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2669dd4649259409746e7333947a32f0"><td class="memItemLeft" align="right" valign="top"><a id="a2669dd4649259409746e7333947a32f0"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><b>file_index</b> = 0</td></tr>
+int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#a2669dd4649259409746e7333947a32f0">file_index</a> = 0</td></tr>
+<tr class="memdesc:a2669dd4649259409746e7333947a32f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Index of the file being played. <br /></td></tr>
 <tr class="separator:a2669dd4649259409746e7333947a32f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2b71d2c22b1a75b4e5695bbd017a16fd"><td class="memItemLeft" align="right" valign="top"><a id="a2b71d2c22b1a75b4e5695bbd017a16fd"></a>
-std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>files</b></td></tr>
+std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#a2b71d2c22b1a75b4e5695bbd017a16fd">files</a></td></tr>
+<tr class="memdesc:a2b71d2c22b1a75b4e5695bbd017a16fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The files to play, in order. <br /></td></tr>
 <tr class="separator:a2b71d2c22b1a75b4e5695bbd017a16fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9e126a889034fc2b4b3739a8fac96d8e"><td class="memItemLeft" align="right" valign="top"><a id="a9e126a889034fc2b4b3739a8fac96d8e"></a>
-std::chrono::microseconds&#160;</td><td class="memItemRight" valign="bottom"><b>first_timecode</b></td></tr>
+std::chrono::microseconds&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#a9e126a889034fc2b4b3739a8fac96d8e">first_timecode</a> {}</td></tr>
+<tr class="memdesc:a9e126a889034fc2b4b3739a8fac96d8e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Timestamp of the first message in the file. <br /></td></tr>
 <tr class="separator:a9e126a889034fc2b4b3739a8fac96d8e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a07cc49737c4046d6574234f7495d4224"><td class="memItemLeft" align="right" valign="top"><a id="a07cc49737c4046d6574234f7495d4224"></a>
-std::unique_ptr&lt; std::ifstream &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>input_file</b></td></tr>
+std::unique_ptr&lt; std::ifstream &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#a07cc49737c4046d6574234f7495d4224">input_file</a></td></tr>
+<tr class="memdesc:a07cc49737c4046d6574234f7495d4224"><td class="mdescLeft">&#160;</td><td class="mdescRight">The file being read. <br /></td></tr>
 <tr class="separator:a07cc49737c4046d6574234f7495d4224"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5e0b3acfa6c101fef6d3ce079ae6c9ad"><td class="memItemLeft" align="right" valign="top"><a id="a5e0b3acfa6c101fef6d3ce079ae6c9ad"></a>
-NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><b>last_emit_time</b></td></tr>
+NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#a5e0b3acfa6c101fef6d3ce079ae6c9ad">last_emit_time</a></td></tr>
+<tr class="memdesc:a5e0b3acfa6c101fef6d3ce079ae6c9ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">When the last queued message will be emitted. <br /></td></tr>
 <tr class="separator:a5e0b3acfa6c101fef6d3ce079ae6c9ad"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a327d40b94dace23d4313ec8beab71443"><td class="memItemLeft" align="right" valign="top"><a id="a327d40b94dace23d4313ec8beab71443"></a>
-enum module::support::logging::DataPlayback:: { ... } &#160;</td><td class="memItemRight" valign="bottom"><b>on_end</b> = STOP_ON_END</td></tr>
+enum module::support::logging::DataPlayback:: { ... } &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#a327d40b94dace23d4313ec8beab71443">on_end</a> = STOP_ON_END</td></tr>
+<tr class="memdesc:a327d40b94dace23d4313ec8beab71443"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether to stop, loop or shut down once all of the files have been played. <br /></td></tr>
 <tr class="separator:a327d40b94dace23d4313ec8beab71443"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7bbf2cd4894e4fd9f569ebf07139a1d5"><td class="memItemLeft" align="right" valign="top"><a id="a7bbf2cd4894e4fd9f569ebf07139a1d5"></a>
-ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><b>playback_handle</b></td></tr>
+ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#a7bbf2cd4894e4fd9f569ebf07139a1d5">playback_handle</a></td></tr>
+<tr class="memdesc:a7bbf2cd4894e4fd9f569ebf07139a1d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The reaction that queues up messages to emit, ahead of time. <br /></td></tr>
 <tr class="separator:a7bbf2cd4894e4fd9f569ebf07139a1d5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a315581fe1c78f26a8704dbf21b5837c5"><td class="memItemLeft" align="right" valign="top"><a id="a315581fe1c78f26a8704dbf21b5837c5"></a>
-std::map&lt; uint64_t, <a class="el" href="structmodule_1_1support_1_1logging_1_1DataPlayback_1_1Player.html">Player</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>players</b></td></tr>
+std::map&lt; uint64_t, <a class="el" href="structmodule_1_1support_1_1logging_1_1DataPlayback_1_1Player.html">Player</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#a315581fe1c78f26a8704dbf21b5837c5">players</a></td></tr>
+<tr class="memdesc:a315581fe1c78f26a8704dbf21b5837c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The players for each message type, keyed by the message type's hash. <br /></td></tr>
 <tr class="separator:a315581fe1c78f26a8704dbf21b5837c5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8f8d5fb502e9dfeb749e02fb0b98924f"><td class="memItemLeft" align="right" valign="top"><a id="a8f8d5fb502e9dfeb749e02fb0b98924f"></a>
-NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><b>start_time</b></td></tr>
+NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html#a8f8d5fb502e9dfeb749e02fb0b98924f">start_time</a></td></tr>
+<tr class="memdesc:a8f8d5fb502e9dfeb749e02fb0b98924f"><td class="mdescLeft">&#160;</td><td class="mdescRight">When playback of this file started. <br /></td></tr>
 <tr class="separator:a8f8d5fb502e9dfeb749e02fb0b98924f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Plays back .nbs files as if they were happening in real time. </p>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="afdf0655c0bb4152acc2d8ac919315702"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afdf0655c0bb4152acc2d8ac919315702">&#9670;&nbsp;</a></span>add_player()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void module::support::logging::DataPlayback::add_player </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Registers a player for a message type, which can then be enabled in configuration. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>The message type to play back </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>module/support/logging/DataPlayback/src/<a class="el" href="DataPlayback_8hpp_source.html">DataPlayback.hpp</a></li>
 <li>module/support/logging/DataPlayback/src/DataPlayback.cpp</li>
@@ -271,7 +326,7 @@ NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><b
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>support</b></li><li class="navelem"><b>logging</b></li><li class="navelem"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataPlayback.html">DataPlayback</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

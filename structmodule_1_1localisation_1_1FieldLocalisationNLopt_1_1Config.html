@@ -182,13 +182,13 @@ Collaboration diagram for module::localisation::FieldLocalisationNLopt::Config:<
 <div class="center"><img src="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config__coll__graph.png" border="0" usemap="#amodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config_coll__map" alt="Collaboration graph"/></div>
 <map name="amodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config_coll__map" id="amodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config_coll__map">
 <area shape="rect" title="Stores configuration values." alt="" coords="5,109,183,165"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1StartingSide.html" title=" " alt="" coords="17,5,171,47"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1StartingSide.html" title="Which side of the field the robot starts on, used to set its initial hypotheses." alt="" coords="17,5,171,47"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:a07f2838ca4be750c02ca62611654d969"><td class="memItemLeft" align="right" valign="top">Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#a07f2838ca4be750c02ca62611654d969">alpha</a> = Eigen::Vector3d(0.1, 0.1, 0.1)</td></tr>
+<tr class="memitem:a07f2838ca4be750c02ca62611654d969"><td class="memItemLeft" align="right" valign="top">Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#a07f2838ca4be750c02ca62611654d969">alpha</a> = Eigen::Vector3d::Zero()</td></tr>
 <tr class="memdesc:a07f2838ca4be750c02ca62611654d969"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exponential filter smoothing factor for each state component (0 &lt; alpha &lt;= 1)  <a href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#a07f2838ca4be750c02ca62611654d969">More...</a><br /></td></tr>
 <tr class="separator:a07f2838ca4be750c02ca62611654d969"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8705595937f1a6653520bb4d06a13bd2"><td class="memItemLeft" align="right" valign="top"><a id="a8705595937f1a6653520bb4d06a13bd2"></a>
@@ -216,11 +216,11 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="st
 <tr class="memdesc:a02b425390e48493f42e672eba70fbee7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Size of the grid cells in the occupancy grid [m]. <br /></td></tr>
 <tr class="separator:a02b425390e48493f42e672eba70fbee7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aaea7ae86d8e9cdc4ae8da7eb6557ebd3"><td class="memItemLeft" align="right" valign="top"><a id="aaea7ae86d8e9cdc4ae8da7eb6557ebd3"></a>
-std::vector&lt; Eigen::Vector3d &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#aaea7ae86d8e9cdc4ae8da7eb6557ebd3">initial_hypotheses</a> {}</td></tr>
+std::vector&lt; Eigen::Vector3d &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#aaea7ae86d8e9cdc4ae8da7eb6557ebd3">initial_hypotheses</a></td></tr>
 <tr class="memdesc:aaea7ae86d8e9cdc4ae8da7eb6557ebd3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initial hypothesis of the robot's state (x,y,theta), saved for resetting. <br /></td></tr>
 <tr class="separator:aaea7ae86d8e9cdc4ae8da7eb6557ebd3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8146b39a09b6f6025e9d560a58ae463a"><td class="memItemLeft" align="right" valign="top"><a id="a8146b39a09b6f6025e9d560a58ae463a"></a>
-Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#a8146b39a09b6f6025e9d560a58ae463a">initial_state</a> {}</td></tr>
+Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#a8146b39a09b6f6025e9d560a58ae463a">initial_state</a> = Eigen::Vector3d::Zero()</td></tr>
 <tr class="memdesc:a8146b39a09b6f6025e9d560a58ae463a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initial state (x,y,theta) of the robot, saved for resetting. <br /></td></tr>
 <tr class="separator:a8146b39a09b6f6025e9d560a58ae463a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a07f63c416a788b0509e67934639216db"><td class="memItemLeft" align="right" valign="top"><a id="a07f63c416a788b0509e67934639216db"></a>
@@ -240,7 +240,7 @@ int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struc
 <tr class="memdesc:a6778a2d8b06ab1d0bd19578efb1d6d55"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of accepted measurements since the last reset before the pose is trusted. <br /></td></tr>
 <tr class="separator:a6778a2d8b06ab1d0bd19578efb1d6d55"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9656a9d22e776f89f3f12ad4297d5525"><td class="memItemLeft" align="right" valign="top"><a id="a9656a9d22e776f89f3f12ad4297d5525"></a>
-nlopt::algorithm&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#a9656a9d22e776f89f3f12ad4297d5525">normal_algorithm</a> = nlopt::LN_COBYLA</td></tr>
+nlopt::algorithm&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#a9656a9d22e776f89f3f12ad4297d5525">normal_algorithm</a> {}</td></tr>
 <tr class="memdesc:a9656a9d22e776f89f3f12ad4297d5525"><td class="mdescLeft">&#160;</td><td class="mdescRight">Normal optimisation - Algorithm to use. <br /></td></tr>
 <tr class="separator:a9656a9d22e776f89f3f12ad4297d5525"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8b395d1065fa1c842188df1abc3ffce4"><td class="memItemLeft" align="right" valign="top"><a id="a8b395d1065fa1c842188df1abc3ffce4"></a>
@@ -276,11 +276,11 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="stru
 <tr class="memdesc:ae8183337d3f7078e13d0fab2b9040108"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bool to enable/disable saving the generated map as a csv file. <br /></td></tr>
 <tr class="separator:ae8183337d3f7078e13d0fab2b9040108"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2614d798724817f579d8854af7a1aa70"><td class="memItemLeft" align="right" valign="top"><a id="a2614d798724817f579d8854af7a1aa70"></a>
-std::chrono::seconds&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#a2614d798724817f579d8854af7a1aa70">start_time_delay</a> = std::chrono::seconds(0)</td></tr>
+std::chrono::seconds&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#a2614d798724817f579d8854af7a1aa70">start_time_delay</a> {}</td></tr>
 <tr class="memdesc:a2614d798724817f579d8854af7a1aa70"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start time delay for the particle filter. <br /></td></tr>
 <tr class="separator:a2614d798724817f579d8854af7a1aa70"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af05fc536f295c707122c1f567f7ba1d4"><td class="memItemLeft" align="right" valign="top"><a id="af05fc536f295c707122c1f567f7ba1d4"></a>
-<a class="el" href="structmodule_1_1localisation_1_1StartingSide.html">StartingSide</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#af05fc536f295c707122c1f567f7ba1d4">starting_side</a> = StartingSide::UNKNOWN</td></tr>
+<a class="el" href="structmodule_1_1localisation_1_1StartingSide.html">StartingSide</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#af05fc536f295c707122c1f567f7ba1d4">starting_side</a></td></tr>
 <tr class="memdesc:af05fc536f295c707122c1f567f7ba1d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starting side of the field (LEFT, RIGHT, EITHER, or CUSTOM) <br /></td></tr>
 <tr class="separator:af05fc536f295c707122c1f567f7ba1d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4d73dc8e649957dd7b55bc39d4f997d1"><td class="memItemLeft" align="right" valign="top"><a id="a4d73dc8e649957dd7b55bc39d4f997d1"></a>
@@ -292,7 +292,7 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="st
 <tr class="memdesc:aab913d6391edc0f63d1f78919843a117"><td class="mdescLeft">&#160;</td><td class="mdescRight">Step size for the grid search during uncertainty reset. <br /></td></tr>
 <tr class="separator:aab913d6391edc0f63d1f78919843a117"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9bac74f03aa8a714b94d7493e4efeeaa"><td class="memItemLeft" align="right" valign="top"><a id="a9bac74f03aa8a714b94d7493e4efeeaa"></a>
-nlopt::algorithm&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#a9bac74f03aa8a714b94d7493e4efeeaa">uncertainty_algorithm</a> = nlopt::LN_SBPLX</td></tr>
+nlopt::algorithm&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#a9bac74f03aa8a714b94d7493e4efeeaa">uncertainty_algorithm</a> {}</td></tr>
 <tr class="memdesc:a9bac74f03aa8a714b94d7493e4efeeaa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Algorithm to use when localisation is uncertain. <br /></td></tr>
 <tr class="separator:a9bac74f03aa8a714b94d7493e4efeeaa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a56f95f1c2c0d8e167f802544b8e86fa7"><td class="memItemLeft" align="right" valign="top"><a id="a56f95f1c2c0d8e167f802544b8e86fa7"></a>
@@ -300,7 +300,7 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="st
 <tr class="memdesc:a56f95f1c2c0d8e167f802544b8e86fa7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Uncertainty optimisation - Relative tolerance on the optimisation function value. <br /></td></tr>
 <tr class="separator:a56f95f1c2c0d8e167f802544b8e86fa7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afca00589eb2afac5bd8efa319455a0fc"><td class="memItemLeft" align="right" valign="top"><a id="afca00589eb2afac5bd8efa319455a0fc"></a>
-size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#afca00589eb2afac5bd8efa319455a0fc">uncertainty_maxeval</a> = 100</td></tr>
+size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#afca00589eb2afac5bd8efa319455a0fc">uncertainty_maxeval</a> = 0</td></tr>
 <tr class="memdesc:afca00589eb2afac5bd8efa319455a0fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Uncertainty optimisation - Maximum number of evaluations for the optimisation. <br /></td></tr>
 <tr class="separator:afca00589eb2afac5bd8efa319455a0fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a48b15232bdf5feb78622497e7bce5851"><td class="memItemLeft" align="right" valign="top"><a id="a48b15232bdf5feb78622497e7bce5851"></a>
@@ -308,7 +308,7 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="st
 <tr class="memdesc:a48b15232bdf5feb78622497e7bce5851"><td class="mdescLeft">&#160;</td><td class="mdescRight">Uncertainty optimisation - Relative tolerance on the optimisation parameters. <br /></td></tr>
 <tr class="separator:a48b15232bdf5feb78622497e7bce5851"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af48eb9b6efb78db5298c78077c79e712"><td class="memItemLeft" align="right" valign="top"><a id="af48eb9b6efb78db5298c78077c79e712"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#af48eb9b6efb78db5298c78077c79e712">use_ground_truth_localisation</a></td></tr>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html#af48eb9b6efb78db5298c78077c79e712">use_ground_truth_localisation</a> = false</td></tr>
 <tr class="memdesc:af48eb9b6efb78db5298c78077c79e712"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bool to enable/disable using ground truth for localisation. <br /></td></tr>
 <tr class="separator:af48eb9b6efb78db5298c78077c79e712"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad6bc0647ba9100dd90f488f3186bb88a"><td class="memItemLeft" align="right" valign="top"><a id="ad6bc0647ba9100dd90f488f3186bb88a"></a>
@@ -330,7 +330,7 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="st
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">Eigen::Vector3d module::localisation::FieldLocalisationNLopt::Config::alpha = Eigen::Vector3d(0.1, 0.1, 0.1)</td>
+          <td class="memname">Eigen::Vector3d module::localisation::FieldLocalisationNLopt::Config::alpha = Eigen::Vector3d::Zero()</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -349,7 +349,7 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="st
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html">FieldLocalisationNLopt</a></li><li class="navelem"><a class="el" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html">Config</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

@@ -192,16 +192,16 @@ Collaboration diagram for module::localisation::BallLocalisation:</div>
 <map name="amodule_1_1localisation_1_1BallLocalisation_coll__map" id="amodule_1_1localisation_1_1BallLocalisation_coll__map">
 <area shape="rect" title=" " alt="" coords="1328,58,1483,99"/>
 <area shape="rect" title=" " alt="" coords="1091,7,1225,33"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config.html" title=" " alt="" coords="1067,58,1249,99"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config.html" title="Stores configuration values." alt="" coords="1067,58,1249,99"/>
 <area shape="rect" href="classmodule_1_1localisation_1_1BallModel.html" title=" " alt="" coords="700,21,869,62"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html" title=" " alt="" coords="357,5,522,61"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html" title="The UKF state: position and velocity in world {w} space." alt="" coords="357,5,522,61"/>
 <area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config_1_1UKF.html" title="UKF config." alt="" coords="676,93,893,134"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config_1_1UKF_1_1Initial.html" title=" " alt="" coords="348,85,531,141"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config_1_1UKF_1_1Initial_1_1Mean.html" title=" " alt="" coords="13,5,196,61"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config_1_1UKF_1_1Initial_1_1Covariance.html" title=" " alt="" coords="13,85,196,141"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config_1_1UKF_1_1Noise.html" title=" " alt="" coords="348,165,531,221"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Process.html" title=" " alt="" coords="13,165,196,221"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Measurement.html" title=" " alt="" coords="5,245,204,301"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config_1_1UKF_1_1Initial.html" title="Initial state of the UKF." alt="" coords="348,85,531,141"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config_1_1UKF_1_1Initial_1_1Mean.html" title="Initial state mean." alt="" coords="13,5,196,61"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config_1_1UKF_1_1Initial_1_1Covariance.html" title="Initial state covariance." alt="" coords="13,85,196,141"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config_1_1UKF_1_1Noise.html" title="Noise parameters for the UKF." alt="" coords="348,165,531,221"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Process.html" title="Process noise, per second." alt="" coords="13,165,196,221"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Measurement.html" title="Measurement noise." alt="" coords="5,245,204,301"/>
 <area shape="rect" href="classutility_1_1math_1_1filter_1_1UKF.html" title=" " alt="" coords="1061,124,1255,180"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -209,6 +209,7 @@ Collaboration diagram for module::localisation::BallLocalisation:</div>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config.html">Config</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stores configuration values.  <a href="structmodule_1_1localisation_1_1BallLocalisation_1_1Config.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1BallLocalisation_1_1TeamGuess.html">TeamGuess</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A struct to hold the guess from a teammate.  <a href="structmodule_1_1localisation_1_1BallLocalisation_1_1TeamGuess.html#details">More...</a><br /></td></tr>
@@ -249,18 +250,19 @@ int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class
 <tr class="memdesc:a06641d112c49b4ae99af56332554ffa8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rejection count. <br /></td></tr>
 <tr class="separator:a06641d112c49b4ae99af56332554ffa8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5b7694630b4d7fd4d05d9917e5c64872"><td class="memItemLeft" align="right" valign="top"><a id="a5b7694630b4d7fd4d05d9917e5c64872"></a>
-ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><b>team_ball_reaction</b> {}</td></tr>
+ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html#a5b7694630b4d7fd4d05d9917e5c64872">team_ball_reaction</a></td></tr>
+<tr class="memdesc:a5b7694630b4d7fd4d05d9917e5c64872"><td class="mdescLeft">&#160;</td><td class="mdescRight">Updates the ball estimate from teammates' ball measurements. <br /></td></tr>
 <tr class="separator:a5b7694630b4d7fd4d05d9917e5c64872"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a18a8818b101ced0dcb777028c5a52b7d"><td class="memItemLeft" align="right" valign="top"><a id="a18a8818b101ced0dcb777028c5a52b7d"></a>
-std::vector&lt; <a class="el" href="structmodule_1_1localisation_1_1BallLocalisation_1_1TeamGuess.html">TeamGuess</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html#a18a8818b101ced0dcb777028c5a52b7d">team_guesses</a> {}</td></tr>
+std::vector&lt; <a class="el" href="structmodule_1_1localisation_1_1BallLocalisation_1_1TeamGuess.html">TeamGuess</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html#a18a8818b101ced0dcb777028c5a52b7d">team_guesses</a></td></tr>
 <tr class="memdesc:a18a8818b101ced0dcb777028c5a52b7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">A vector of guesses from teammates, where the index is the player ID - 1. <br /></td></tr>
 <tr class="separator:a18a8818b101ced0dcb777028c5a52b7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0d2ad24495d922de17be6a79bf308760"><td class="memItemLeft" align="right" valign="top"><a id="a0d2ad24495d922de17be6a79bf308760"></a>
-<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">utility::math::filter::UKF</a>&lt; double, <a class="el" href="classmodule_1_1localisation_1_1BallModel.html">BallModel</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html#a0d2ad24495d922de17be6a79bf308760">ukf</a> {}</td></tr>
+<a class="el" href="classutility_1_1math_1_1filter_1_1UKF.html">utility::math::filter::UKF</a>&lt; double, <a class="el" href="classmodule_1_1localisation_1_1BallModel.html">BallModel</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html#a0d2ad24495d922de17be6a79bf308760">ukf</a></td></tr>
 <tr class="memdesc:a0d2ad24495d922de17be6a79bf308760"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unscented Kalman Filter for ball filtering. <br /></td></tr>
 <tr class="separator:a0d2ad24495d922de17be6a79bf308760"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa46d453e0b51786409057e993e4bd0f7"><td class="memItemLeft" align="right" valign="top"><a id="aa46d453e0b51786409057e993e4bd0f7"></a>
-ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html#aa46d453e0b51786409057e993e4bd0f7">vision_ball_reaction</a> {}</td></tr>
+ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html#aa46d453e0b51786409057e993e4bd0f7">vision_ball_reaction</a></td></tr>
 <tr class="memdesc:aa46d453e0b51786409057e993e4bd0f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The reactions that update the ball estimate. Disabled while <a class="el" href="classmodule_1_1input_1_1NUSimGroundTruth.html" title="Reads NUSim&#39;s ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball). While ground_truth is on in the ...">input::NUSimGroundTruth</a> is providing Ball, so this module does not emit its own. <br /></td></tr>
 <tr class="separator:aa46d453e0b51786409057e993e4bd0f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
@@ -309,7 +311,7 @@ ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" 
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1BallLocalisation.html">BallLocalisation</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

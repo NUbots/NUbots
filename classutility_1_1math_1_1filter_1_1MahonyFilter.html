@@ -175,46 +175,43 @@ $(document).ready(function(){initNavTree('classutility_1_1math_1_1filter_1_1Maho
 <div class="title">utility::math::filter::MahonyFilter&lt; Scalar &gt; Class Template Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Mahony complementary filter that estimates orientation from an accelerometer and gyroscope.  
+ <a href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="MahonyFilter_8hpp_source.html">MahonyFilter.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a21f9a92f67dd88ea850e5c5341f3970c"><td class="memItemLeft" align="right" valign="top"><a id="a21f9a92f67dd88ea850e5c5341f3970c"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>MahonyFilter</b> (const Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#ab671e2f66e1c55771ac4c51c75debcb5">Kp</a>=0, const Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a64b523d9056b0d9224f781a34ce98474">Ki</a>=0, const Eigen::Matrix&lt; Scalar, 3, 1 &gt; &amp;<a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a29b26f043c744cf7e1b45db500116da1">bias</a>=Eigen::Matrix&lt; Scalar, 3, 1 &gt;::Zero(), const Eigen::Matrix&lt; Scalar, 3, 3 &gt; &amp;<a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a8fea4c5a6e7d496517218e571a5d1983">Rwb</a>=Eigen::Matrix&lt; Scalar, 3, 3 &gt;::Identity())</td></tr>
+<tr class="memitem:a21f9a92f67dd88ea850e5c5341f3970c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a21f9a92f67dd88ea850e5c5341f3970c">MahonyFilter</a> (const Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#ab671e2f66e1c55771ac4c51c75debcb5">Kp</a>=0, const Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a64b523d9056b0d9224f781a34ce98474">Ki</a>=0, const Eigen::Matrix&lt; Scalar, 3, 1 &gt; &amp;<a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a29b26f043c744cf7e1b45db500116da1">bias</a>=Eigen::Matrix&lt; Scalar, 3, 1 &gt;::Zero(), const Eigen::Matrix&lt; Scalar, 3, 3 &gt; &amp;<a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a8fea4c5a6e7d496517218e571a5d1983">Rwb</a>=Eigen::Matrix&lt; Scalar, 3, 3 &gt;::Identity())</td></tr>
+<tr class="memdesc:a21f9a92f67dd88ea850e5c5341f3970c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the filter.  <a href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a21f9a92f67dd88ea850e5c5341f3970c">More...</a><br /></td></tr>
 <tr class="separator:a21f9a92f67dd88ea850e5c5341f3970c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae55775b3de104f7f090eb6633385f02d"><td class="memItemLeft" align="right" valign="top"><a id="ae55775b3de104f7f090eb6633385f02d"></a>
-Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#ae55775b3de104f7f090eb6633385f02d">get_Ki</a> () const</td></tr>
-<tr class="memdesc:ae55775b3de104f7f090eb6633385f02d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current integral gain. <br /></td></tr>
+<tr class="memitem:ae55775b3de104f7f090eb6633385f02d"><td class="memItemLeft" align="right" valign="top">Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#ae55775b3de104f7f090eb6633385f02d">get_Ki</a> () const</td></tr>
+<tr class="memdesc:ae55775b3de104f7f090eb6633385f02d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current integral gain.  <a href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#ae55775b3de104f7f090eb6633385f02d">More...</a><br /></td></tr>
 <tr class="separator:ae55775b3de104f7f090eb6633385f02d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a38843fb5d1bb3dd76f4751299ec01399"><td class="memItemLeft" align="right" valign="top"><a id="a38843fb5d1bb3dd76f4751299ec01399"></a>
-Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a38843fb5d1bb3dd76f4751299ec01399">get_Kp</a> () const</td></tr>
-<tr class="memdesc:a38843fb5d1bb3dd76f4751299ec01399"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current proportional gain. <br /></td></tr>
+<tr class="memitem:a38843fb5d1bb3dd76f4751299ec01399"><td class="memItemLeft" align="right" valign="top">Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a38843fb5d1bb3dd76f4751299ec01399">get_Kp</a> () const</td></tr>
+<tr class="memdesc:a38843fb5d1bb3dd76f4751299ec01399"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current proportional gain.  <a href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a38843fb5d1bb3dd76f4751299ec01399">More...</a><br /></td></tr>
 <tr class="separator:a38843fb5d1bb3dd76f4751299ec01399"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa632e1f6df3cb5545769050af80236ae"><td class="memItemLeft" align="right" valign="top"><a id="aa632e1f6df3cb5545769050af80236ae"></a>
-Eigen::Matrix&lt; Scalar, 3, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#aa632e1f6df3cb5545769050af80236ae">get_state</a> () const</td></tr>
-<tr class="memdesc:aa632e1f6df3cb5545769050af80236ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the rotation matrix. <br /></td></tr>
+<tr class="memitem:aa632e1f6df3cb5545769050af80236ae"><td class="memItemLeft" align="right" valign="top">Eigen::Matrix&lt; Scalar, 3, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#aa632e1f6df3cb5545769050af80236ae">get_state</a> () const</td></tr>
+<tr class="memdesc:aa632e1f6df3cb5545769050af80236ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the rotation matrix.  <a href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#aa632e1f6df3cb5545769050af80236ae">More...</a><br /></td></tr>
 <tr class="separator:aa632e1f6df3cb5545769050af80236ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a01d4230ad186a8e861956a7845878ce8"><td class="memItemLeft" align="right" valign="top"><a id="a01d4230ad186a8e861956a7845878ce8"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a01d4230ad186a8e861956a7845878ce8">set_Ki</a> (const Scalar new_Ki)</td></tr>
-<tr class="memdesc:a01d4230ad186a8e861956a7845878ce8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the integral gain. <br /></td></tr>
+<tr class="memitem:a01d4230ad186a8e861956a7845878ce8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a01d4230ad186a8e861956a7845878ce8">set_Ki</a> (const Scalar new_Ki)</td></tr>
+<tr class="memdesc:a01d4230ad186a8e861956a7845878ce8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the integral gain.  <a href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a01d4230ad186a8e861956a7845878ce8">More...</a><br /></td></tr>
 <tr class="separator:a01d4230ad186a8e861956a7845878ce8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad010d5390ab3d65f9d13531ea98469cd"><td class="memItemLeft" align="right" valign="top"><a id="ad010d5390ab3d65f9d13531ea98469cd"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#ad010d5390ab3d65f9d13531ea98469cd">set_Kp</a> (const Scalar new_Kp)</td></tr>
-<tr class="memdesc:ad010d5390ab3d65f9d13531ea98469cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the proportional gain. <br /></td></tr>
+<tr class="memitem:ad010d5390ab3d65f9d13531ea98469cd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#ad010d5390ab3d65f9d13531ea98469cd">set_Kp</a> (const Scalar new_Kp)</td></tr>
+<tr class="memdesc:ad010d5390ab3d65f9d13531ea98469cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the proportional gain.  <a href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#ad010d5390ab3d65f9d13531ea98469cd">More...</a><br /></td></tr>
 <tr class="separator:ad010d5390ab3d65f9d13531ea98469cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af2097e7413690f39f6ee619cbe971d44"><td class="memItemLeft" align="right" valign="top"><a id="af2097e7413690f39f6ee619cbe971d44"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#af2097e7413690f39f6ee619cbe971d44">set_state</a> (const Eigen::Matrix&lt; Scalar, 3, 3 &gt; &amp;<a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a8fea4c5a6e7d496517218e571a5d1983">Rwb</a>)</td></tr>
-<tr class="memdesc:af2097e7413690f39f6ee619cbe971d44"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the rotation matrix. <br /></td></tr>
+<tr class="memitem:af2097e7413690f39f6ee619cbe971d44"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#af2097e7413690f39f6ee619cbe971d44">set_state</a> (const Eigen::Matrix&lt; Scalar, 3, 3 &gt; &amp;<a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a8fea4c5a6e7d496517218e571a5d1983">Rwb</a>)</td></tr>
+<tr class="memdesc:af2097e7413690f39f6ee619cbe971d44"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the rotation matrix.  <a href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#af2097e7413690f39f6ee619cbe971d44">More...</a><br /></td></tr>
 <tr class="separator:af2097e7413690f39f6ee619cbe971d44"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a25faf2506af03ccdb055a56216291b6d"><td class="memItemLeft" align="right" valign="top"><a id="a25faf2506af03ccdb055a56216291b6d"></a>
-Eigen::Matrix&lt; Scalar, 3, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a25faf2506af03ccdb055a56216291b6d">update</a> (const Eigen::Matrix&lt; Scalar, 3, 1 &gt; &amp;acc, const Eigen::Matrix&lt; Scalar, 3, 1 &gt; &amp;gyro, const Scalar dt)</td></tr>
-<tr class="memdesc:a25faf2506af03ccdb055a56216291b6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update function. <br /></td></tr>
+<tr class="memitem:a25faf2506af03ccdb055a56216291b6d"><td class="memItemLeft" align="right" valign="top">Eigen::Matrix&lt; Scalar, 3, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a25faf2506af03ccdb055a56216291b6d">update</a> (const Eigen::Matrix&lt; Scalar, 3, 1 &gt; &amp;acc, const Eigen::Matrix&lt; Scalar, 3, 1 &gt; &amp;gyro, const Scalar dt)</td></tr>
+<tr class="memdesc:a25faf2506af03ccdb055a56216291b6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Updates the orientation estimate with one IMU reading.  <a href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a25faf2506af03ccdb055a56216291b6d">More...</a><br /></td></tr>
 <tr class="separator:a25faf2506af03ccdb055a56216291b6d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
-<tr class="memitem:a8a60ef3654780d672950aee042d7eb28"><td class="memItemLeft" align="right" valign="top"><a id="a8a60ef3654780d672950aee042d7eb28"></a>
-static Eigen::Matrix&lt; Scalar, 3, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a8a60ef3654780d672950aee042d7eb28">skew</a> (const Eigen::Matrix&lt; Scalar, 3, 1 &gt; &amp;v)</td></tr>
-<tr class="memdesc:a8a60ef3654780d672950aee042d7eb28"><td class="mdescLeft">&#160;</td><td class="mdescRight">Skew function. <br /></td></tr>
+<tr class="memitem:a8a60ef3654780d672950aee042d7eb28"><td class="memItemLeft" align="right" valign="top">static Eigen::Matrix&lt; Scalar, 3, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a8a60ef3654780d672950aee042d7eb28">skew</a> (const Eigen::Matrix&lt; Scalar, 3, 1 &gt; &amp;v)</td></tr>
+<tr class="memdesc:a8a60ef3654780d672950aee042d7eb28"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds the skew-symmetric cross-product matrix of a vector.  <a href="classutility_1_1math_1_1filter_1_1MahonyFilter.html#a8a60ef3654780d672950aee042d7eb28">More...</a><br /></td></tr>
 <tr class="separator:a8a60ef3654780d672950aee042d7eb28"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
@@ -236,6 +233,370 @@ Eigen::Matrix&lt; Scalar, 3, 3 &gt;&#160;</td><td class="memItemRight" valign="b
 <tr class="memdesc:a8fea4c5a6e7d496517218e571a5d1983"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rotation matrix from world to body frame of IMU. <br /></td></tr>
 <tr class="separator:a8fea4c5a6e7d496517218e571a5d1983"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><h3>template&lt;typename Scalar&gt;<br />
+class utility::math::filter::MahonyFilter&lt; Scalar &gt;</h3>
+
+<p>Mahony complementary filter that estimates orientation from an accelerometer and gyroscope. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Scalar</td><td>The scalar type </td></tr>
+  </table>
+  </dd>
+</dl>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a21f9a92f67dd88ea850e5c5341f3970c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21f9a92f67dd88ea850e5c5341f3970c">&#9670;&nbsp;</a></span>MahonyFilter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html">utility::math::filter::MahonyFilter</a>&lt; Scalar &gt;::<a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html">MahonyFilter</a> </td>
+          <td>(</td>
+          <td class="paramtype">const Scalar&#160;</td>
+          <td class="paramname"><em>Kp</em> = <code>0</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Scalar&#160;</td>
+          <td class="paramname"><em>Ki</em> = <code>0</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::Matrix&lt; Scalar, 3, 1 &gt; &amp;&#160;</td>
+          <td class="paramname"><em>bias</em> = <code>Eigen::Matrix&lt;Scalar,&#160;3,&#160;1&gt;::Zero()</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::Matrix&lt; Scalar, 3, 3 &gt; &amp;&#160;</td>
+          <td class="paramname"><em>Rwb</em> = <code>Eigen::Matrix&lt;Scalar,&#160;3,&#160;3&gt;::Identity()</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates the filter. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">Kp</td><td>Proportional gain </td></tr>
+    <tr><td class="paramname">Ki</td><td>Integral gain </td></tr>
+    <tr><td class="paramname">bias</td><td>Initial gyroscope bias </td></tr>
+    <tr><td class="paramname">Rwb</td><td>Initial rotation from body to world </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="ae55775b3de104f7f090eb6633385f02d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae55775b3de104f7f090eb6633385f02d">&#9670;&nbsp;</a></span>get_Ki()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html">utility::math::filter::MahonyFilter</a>&lt; Scalar &gt;::get_Ki </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the current integral gain. </p>
+<dl class="section return"><dt>Returns</dt><dd>The gain </dd></dl>
+
+</div>
+</div>
+<a id="a38843fb5d1bb3dd76f4751299ec01399"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a38843fb5d1bb3dd76f4751299ec01399">&#9670;&nbsp;</a></span>get_Kp()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Scalar <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html">utility::math::filter::MahonyFilter</a>&lt; Scalar &gt;::get_Kp </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the current proportional gain. </p>
+<dl class="section return"><dt>Returns</dt><dd>The gain </dd></dl>
+
+</div>
+</div>
+<a id="aa632e1f6df3cb5545769050af80236ae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa632e1f6df3cb5545769050af80236ae">&#9670;&nbsp;</a></span>get_state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::Matrix&lt;Scalar, 3, 3&gt; <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html">utility::math::filter::MahonyFilter</a>&lt; Scalar &gt;::get_state </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the rotation matrix. </p>
+<dl class="section return"><dt>Returns</dt><dd>The current rotation estimate </dd></dl>
+
+</div>
+</div>
+<a id="a01d4230ad186a8e861956a7845878ce8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01d4230ad186a8e861956a7845878ce8">&#9670;&nbsp;</a></span>set_Ki()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html">utility::math::filter::MahonyFilter</a>&lt; Scalar &gt;::set_Ki </td>
+          <td>(</td>
+          <td class="paramtype">const Scalar&#160;</td>
+          <td class="paramname"><em>new_Ki</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the integral gain. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">new_Ki</td><td>The new gain </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ad010d5390ab3d65f9d13531ea98469cd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad010d5390ab3d65f9d13531ea98469cd">&#9670;&nbsp;</a></span>set_Kp()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html">utility::math::filter::MahonyFilter</a>&lt; Scalar &gt;::set_Kp </td>
+          <td>(</td>
+          <td class="paramtype">const Scalar&#160;</td>
+          <td class="paramname"><em>new_Kp</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the proportional gain. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">new_Kp</td><td>The new gain </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="af2097e7413690f39f6ee619cbe971d44"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2097e7413690f39f6ee619cbe971d44">&#9670;&nbsp;</a></span>set_state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html">utility::math::filter::MahonyFilter</a>&lt; Scalar &gt;::set_state </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::Matrix&lt; Scalar, 3, 3 &gt; &amp;&#160;</td>
+          <td class="paramname"><em>Rwb</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the rotation matrix. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">Rwb</td><td>The new rotation estimate </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a8a60ef3654780d672950aee042d7eb28"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a60ef3654780d672950aee042d7eb28">&#9670;&nbsp;</a></span>skew()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static Eigen::Matrix&lt;Scalar, 3, 3&gt; <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html">utility::math::filter::MahonyFilter</a>&lt; Scalar &gt;::skew </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::Matrix&lt; Scalar, 3, 1 &gt; &amp;&#160;</td>
+          <td class="paramname"><em>v</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Builds the skew-symmetric cross-product matrix of a vector. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">v</td><td>The vector </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The matrix [v]x, such that [v]x * u = v x u </dd></dl>
+
+</div>
+</div>
+<a id="a25faf2506af03ccdb055a56216291b6d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a25faf2506af03ccdb055a56216291b6d">&#9670;&nbsp;</a></span>update()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::Matrix&lt;Scalar, 3, 3&gt; <a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html">utility::math::filter::MahonyFilter</a>&lt; Scalar &gt;::update </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::Matrix&lt; Scalar, 3, 1 &gt; &amp;&#160;</td>
+          <td class="paramname"><em>acc</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::Matrix&lt; Scalar, 3, 1 &gt; &amp;&#160;</td>
+          <td class="paramname"><em>gyro</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Scalar&#160;</td>
+          <td class="paramname"><em>dt</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Updates the orientation estimate with one IMU reading. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">acc</td><td>Accelerometer reading </td></tr>
+    <tr><td class="paramname">gyro</td><td>Gyroscope reading [rad/s] </td></tr>
+    <tr><td class="paramname">dt</td><td>Time since the last update [s] </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The new rotation estimate </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>shared/utility/math/filter/<a class="el" href="MahonyFilter_8hpp_source.html">MahonyFilter.hpp</a></li>
 </ul>
@@ -245,7 +606,7 @@ Eigen::Matrix&lt; Scalar, 3, 3 &gt;&#160;</td><td class="memItemRight" valign="b
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>math</b></li><li class="navelem"><b>filter</b></li><li class="navelem"><a class="el" href="classutility_1_1math_1_1filter_1_1MahonyFilter.html">MahonyFilter</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

@@ -184,27 +184,30 @@ $(document).ready(function(){initNavTree('structutility_1_1type__traits_1_1has__
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a91c59e28f15438249dd164c65b0ff66c"><td class="memItemLeft" align="right" valign="top"><a id="a91c59e28f15438249dd164c65b0ff66c"></a>
-static constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><b>value</b> = std::is_same&lt;decltype(test&lt;T&gt;(0)), yes&gt;::value</td></tr>
+static constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1type__traits_1_1has__id.html#a91c59e28f15438249dd164c65b0ff66c">value</a> = std::is_same&lt;decltype(<a class="el" href="structutility_1_1type__traits_1_1has__id.html#affa22b294409ad90a7b0aca4423e8b0f">test</a>&lt;T&gt;(0)), <a class="el" href="structutility_1_1type__traits_1_1has__id.html#a4df0e04b0321594d53bf7a11650d140e">yes</a>&gt;::value</td></tr>
+<tr class="memdesc:a91c59e28f15438249dd164c65b0ff66c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether T has an id member. <br /></td></tr>
 <tr class="separator:a91c59e28f15438249dd164c65b0ff66c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-types"></a>
 Private Types</h2></td></tr>
 <tr class="memitem:af2d407cb2661302bccbff4aa7092267f"><td class="memItemLeft" align="right" valign="top"><a id="af2d407cb2661302bccbff4aa7092267f"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>no</b> = std::false_type</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1type__traits_1_1has__id.html#af2d407cb2661302bccbff4aa7092267f">no</a> = std::false_type</td></tr>
+<tr class="memdesc:af2d407cb2661302bccbff4aa7092267f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type returned when the test fails. <br /></td></tr>
 <tr class="separator:af2d407cb2661302bccbff4aa7092267f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4df0e04b0321594d53bf7a11650d140e"><td class="memItemLeft" align="right" valign="top"><a id="a4df0e04b0321594d53bf7a11650d140e"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>yes</b> = std::true_type</td></tr>
+using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1type__traits_1_1has__id.html#a4df0e04b0321594d53bf7a11650d140e">yes</a> = std::true_type</td></tr>
+<tr class="memdesc:a4df0e04b0321594d53bf7a11650d140e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type returned when the test succeeds. <br /></td></tr>
 <tr class="separator:a4df0e04b0321594d53bf7a11650d140e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
-<tr class="memitem:aef64f65454bb2de38347133915c99867"><td class="memTemplParams" colspan="2"><a id="aef64f65454bb2de38347133915c99867"></a>
-template&lt;typename &gt; </td></tr>
-<tr class="memitem:aef64f65454bb2de38347133915c99867"><td class="memTemplItemLeft" align="right" valign="top">static no&#160;</td><td class="memTemplItemRight" valign="bottom"><b>test</b> (...)</td></tr>
+<tr class="memitem:aef64f65454bb2de38347133915c99867"><td class="memTemplParams" colspan="2">template&lt;typename &gt; </td></tr>
+<tr class="memitem:aef64f65454bb2de38347133915c99867"><td class="memTemplItemLeft" align="right" valign="top">static <a class="el" href="structutility_1_1type__traits_1_1has__id.html#af2d407cb2661302bccbff4aa7092267f">no</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structutility_1_1type__traits_1_1has__id.html#aef64f65454bb2de38347133915c99867">test</a> (...)</td></tr>
+<tr class="memdesc:aef64f65454bb2de38347133915c99867"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fallback chosen when the other overload does not apply, returning no.  <a href="structutility_1_1type__traits_1_1has__id.html#aef64f65454bb2de38347133915c99867">More...</a><br /></td></tr>
 <tr class="separator:aef64f65454bb2de38347133915c99867"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:affa22b294409ad90a7b0aca4423e8b0f"><td class="memTemplParams" colspan="2"><a id="affa22b294409ad90a7b0aca4423e8b0f"></a>
-template&lt;typename U &gt; </td></tr>
-<tr class="memitem:affa22b294409ad90a7b0aca4423e8b0f"><td class="memTemplItemLeft" align="right" valign="top">static auto&#160;</td><td class="memTemplItemRight" valign="bottom"><b>test</b> (int) -&gt; decltype((std::declval&lt; U &gt;().id, yes()))</td></tr>
+<tr class="memitem:affa22b294409ad90a7b0aca4423e8b0f"><td class="memTemplParams" colspan="2">template&lt;typename U &gt; </td></tr>
+<tr class="memitem:affa22b294409ad90a7b0aca4423e8b0f"><td class="memTemplItemLeft" align="right" valign="top">static auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structutility_1_1type__traits_1_1has__id.html#affa22b294409ad90a7b0aca4423e8b0f">test</a> (int) -&gt; decltype((std::declval&lt; U &gt;().id, <a class="el" href="structutility_1_1type__traits_1_1has__id.html#a4df0e04b0321594d53bf7a11650d140e">yes</a>()))</td></tr>
+<tr class="memdesc:affa22b294409ad90a7b0aca4423e8b0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Chosen when U has an id member, returning yes.  <a href="structutility_1_1type__traits_1_1has__id.html#affa22b294409ad90a7b0aca4423e8b0f">More...</a><br /></td></tr>
 <tr class="separator:affa22b294409ad90a7b0aca4423e8b0f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -218,7 +221,74 @@ struct utility::type_traits::has_id&lt; T &gt;</h3>
   </table>
   </dd>
 </dl>
-</div><hr/>The documentation for this struct was generated from the following file:<ul>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="aef64f65454bb2de38347133915c99867"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aef64f65454bb2de38347133915c99867">&#9670;&nbsp;</a></span>test() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<div class="memtemplate">
+template&lt;typename &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="structutility_1_1type__traits_1_1has__id.html#af2d407cb2661302bccbff4aa7092267f">no</a> <a class="el" href="structutility_1_1type__traits_1_1has__id.html">utility::type_traits::has_id</a>&lt; T &gt;::test </td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname"><em>...</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Fallback chosen when the other overload does not apply, returning no. </p>
+<dl class="section return"><dt>Returns</dt><dd>no </dd></dl>
+
+</div>
+</div>
+<a id="affa22b294409ad90a7b0aca4423e8b0f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#affa22b294409ad90a7b0aca4423e8b0f">&#9670;&nbsp;</a></span>test() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+<div class="memtemplate">
+template&lt;typename U &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static auto <a class="el" href="structutility_1_1type__traits_1_1has__id.html">utility::type_traits::has_id</a>&lt; T &gt;::test </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td> -&gt;  decltype((std::declval&lt; U &gt;().id, <a class="el" href="structutility_1_1type__traits_1_1has__id.html#a4df0e04b0321594d53bf7a11650d140e">yes</a>()))</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Chosen when U has an id member, returning yes. </p>
+<dl class="section return"><dt>Returns</dt><dd>yes </dd></dl>
+
+</div>
+</div>
+<hr/>The documentation for this struct was generated from the following file:<ul>
 <li>shared/utility/type_traits/<a class="el" href="has__id_8hpp_source.html">has_id.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -227,7 +297,7 @@ struct utility::type_traits::has_id&lt; T &gt;</h3>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>type_traits</b></li><li class="navelem"><a class="el" href="structutility_1_1type__traits_1_1has__id.html">has_id</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

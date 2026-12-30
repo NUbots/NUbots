@@ -1,6 +1,6 @@
 <map id="module::tools::RoboCupConfiguration" name="module::tools::RoboCupConfiguration">
-<area shape="rect" id="node1" title=" " alt="" coords="369,64,633,91"/>
+<area shape="rect" id="node1" title="Terminal UI for setting up a robot for RoboCup games: robot name, team and player ID,..." alt="" coords="369,64,633,91"/>
 <area shape="rect" id="node2" title=" " alt="" coords="70,5,205,32"/>
 <area shape="rect" id="node3" href="$structmodule_1_1tools_1_1RoboCupConfiguration_1_1Display.html" title="Display values." alt="" coords="5,57,269,98"/>
-<area shape="rect" id="node4" href="$structmodule_1_1tools_1_1RoboCupConfiguration_1_1Config.html" title=" " alt="" coords="5,122,269,163"/>
+<area shape="rect" id="node4" href="$structmodule_1_1tools_1_1RoboCupConfiguration_1_1Config.html" title="Stores configuration values." alt="" coords="5,122,269,163"/>
 </map>

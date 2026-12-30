@@ -176,95 +176,752 @@ $(document).ready(function(){initNavTree('structextension_1_1Configuration.html'
 </div><!--header-->
 <div class="contents">
 
+<p>A configuration file, loaded and merged from the default, platform, hostname, robot and binary configs.  
+ <a href="structextension_1_1Configuration.html#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="Configuration_8hpp_source.html">Configuration.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ac0eaa672897a195bbfd561c464cedcb3"><td class="memItemLeft" align="right" valign="top"><a id="ac0eaa672897a195bbfd561c464cedcb3"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#ac0eaa672897a195bbfd561c464cedcb3">Configuration</a> (const std::string &amp;file_name, const std::string &amp;hostname, const std::string &amp;binary, const std::string &amp;platform)</td></tr>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#ac0eaa672897a195bbfd561c464cedcb3">Configuration</a> (const std::string &amp;<a class="el" href="structextension_1_1Configuration.html#a319a618b335cd24b351428112efd1e9f">file_name</a>, const std::string &amp;<a class="el" href="structextension_1_1Configuration.html#a7b675d9a7f7f9a5b2b4672661372edda">hostname</a>, const std::string &amp;<a class="el" href="structextension_1_1Configuration.html#afa539a6a16d3365a37040aade8d7c4c2">binary</a>, const std::string &amp;<a class="el" href="structextension_1_1Configuration.html#a13f3b33d0a59edfbd0d5902840ff5956">platform</a>)</td></tr>
 <tr class="memdesc:ac0eaa672897a195bbfd561c464cedcb3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor without config node given. The correct config file has to be deduced from the params. <br /></td></tr>
 <tr class="separator:ac0eaa672897a195bbfd561c464cedcb3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a50066d8e0643e81573273f01ff6117e8"><td class="memItemLeft" align="right" valign="top"><a id="a50066d8e0643e81573273f01ff6117e8"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Configuration</b> (const std::string &amp;file_name, const std::string &amp;hostname, const std::string &amp;binary, const std::string &amp;platform, const YAML::Node &amp;config)</td></tr>
+<tr class="memitem:a50066d8e0643e81573273f01ff6117e8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a50066d8e0643e81573273f01ff6117e8">Configuration</a> (const std::string &amp;<a class="el" href="structextension_1_1Configuration.html#a319a618b335cd24b351428112efd1e9f">file_name</a>, const std::string &amp;<a class="el" href="structextension_1_1Configuration.html#a7b675d9a7f7f9a5b2b4672661372edda">hostname</a>, const std::string &amp;<a class="el" href="structextension_1_1Configuration.html#afa539a6a16d3365a37040aade8d7c4c2">binary</a>, const std::string &amp;<a class="el" href="structextension_1_1Configuration.html#a13f3b33d0a59edfbd0d5902840ff5956">platform</a>, const YAML::Node &amp;<a class="el" href="structextension_1_1Configuration.html#a2a6058e3314b32811a804f00875b8ff8">config</a>)</td></tr>
+<tr class="memdesc:a50066d8e0643e81573273f01ff6117e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a configuration from an already loaded node.  <a href="structextension_1_1Configuration.html#a50066d8e0643e81573273f01ff6117e8">More...</a><br /></td></tr>
 <tr class="separator:a50066d8e0643e81573273f01ff6117e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8ded932cb794465e69b98b255a5874a0"><td class="memTemplParams" colspan="2"><a id="a8ded932cb794465e69b98b255a5874a0"></a>
-template&lt;typename T , typename... Args&gt; </td></tr>
-<tr class="memitem:a8ded932cb794465e69b98b255a5874a0"><td class="memTemplItemLeft" align="right" valign="top">T&#160;</td><td class="memTemplItemRight" valign="bottom"><b>as</b> (Args &amp;&amp;... args) const</td></tr>
+<tr class="memitem:a8ded932cb794465e69b98b255a5874a0"><td class="memTemplParams" colspan="2">template&lt;typename T , typename... Args&gt; </td></tr>
+<tr class="memitem:a8ded932cb794465e69b98b255a5874a0"><td class="memTemplItemLeft" align="right" valign="top">T&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a8ded932cb794465e69b98b255a5874a0">as</a> (Args &amp;&amp;... args) const</td></tr>
+<tr class="memdesc:a8ded932cb794465e69b98b255a5874a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts the node to a value, as YAML::Node::as does.  <a href="structextension_1_1Configuration.html#a8ded932cb794465e69b98b255a5874a0">More...</a><br /></td></tr>
 <tr class="separator:a8ded932cb794465e69b98b255a5874a0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a11df3dec8525314497274648822138df"><td class="memItemLeft" align="right" valign="top"><a id="a11df3dec8525314497274648822138df"></a>
-YAML::iterator&#160;</td><td class="memItemRight" valign="bottom"><b>begin</b> ()</td></tr>
+<tr class="memitem:a11df3dec8525314497274648822138df"><td class="memItemLeft" align="right" valign="top">YAML::iterator&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a11df3dec8525314497274648822138df">begin</a> ()</td></tr>
+<tr class="memdesc:a11df3dec8525314497274648822138df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Iterator to the first child node.  <a href="structextension_1_1Configuration.html#a11df3dec8525314497274648822138df">More...</a><br /></td></tr>
 <tr class="separator:a11df3dec8525314497274648822138df"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae1ca86ef5bf0d2a904612a6f080d1cfb"><td class="memItemLeft" align="right" valign="top"><a id="ae1ca86ef5bf0d2a904612a6f080d1cfb"></a>
-YAML::const_iterator&#160;</td><td class="memItemRight" valign="bottom"><b>begin</b> () const</td></tr>
+<tr class="memitem:ae1ca86ef5bf0d2a904612a6f080d1cfb"><td class="memItemLeft" align="right" valign="top">YAML::const_iterator&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#ae1ca86ef5bf0d2a904612a6f080d1cfb">begin</a> () const</td></tr>
+<tr class="memdesc:ae1ca86ef5bf0d2a904612a6f080d1cfb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Iterator to the first child node.  <a href="structextension_1_1Configuration.html#ae1ca86ef5bf0d2a904612a6f080d1cfb">More...</a><br /></td></tr>
 <tr class="separator:ae1ca86ef5bf0d2a904612a6f080d1cfb"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aecd2dd07d9001a7ab49cb379b7f83a01"><td class="memItemLeft" align="right" valign="top"><a id="aecd2dd07d9001a7ab49cb379b7f83a01"></a>
-YAML::iterator&#160;</td><td class="memItemRight" valign="bottom"><b>end</b> ()</td></tr>
+<tr class="memitem:aecd2dd07d9001a7ab49cb379b7f83a01"><td class="memItemLeft" align="right" valign="top">YAML::iterator&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#aecd2dd07d9001a7ab49cb379b7f83a01">end</a> ()</td></tr>
+<tr class="memdesc:aecd2dd07d9001a7ab49cb379b7f83a01"><td class="mdescLeft">&#160;</td><td class="mdescRight">Iterator past the last child node.  <a href="structextension_1_1Configuration.html#aecd2dd07d9001a7ab49cb379b7f83a01">More...</a><br /></td></tr>
 <tr class="separator:aecd2dd07d9001a7ab49cb379b7f83a01"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a92f9b270726d4410c5fefd62519bb230"><td class="memItemLeft" align="right" valign="top"><a id="a92f9b270726d4410c5fefd62519bb230"></a>
-YAML::const_iterator&#160;</td><td class="memItemRight" valign="bottom"><b>end</b> () const</td></tr>
+<tr class="memitem:a92f9b270726d4410c5fefd62519bb230"><td class="memItemLeft" align="right" valign="top">YAML::const_iterator&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a92f9b270726d4410c5fefd62519bb230">end</a> () const</td></tr>
+<tr class="memdesc:a92f9b270726d4410c5fefd62519bb230"><td class="mdescLeft">&#160;</td><td class="mdescRight">Iterator past the last child node.  <a href="structextension_1_1Configuration.html#a92f9b270726d4410c5fefd62519bb230">More...</a><br /></td></tr>
 <tr class="separator:a92f9b270726d4410c5fefd62519bb230"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5dc37151c0c9e9b493087b4d123b000f"><td class="memItemLeft" align="right" valign="top"><a id="a5dc37151c0c9e9b493087b4d123b000f"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>operator std::string</b> () const</td></tr>
+<tr class="memitem:a5dc37151c0c9e9b493087b4d123b000f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a5dc37151c0c9e9b493087b4d123b000f">operator std::string</a> () const</td></tr>
+<tr class="memdesc:a5dc37151c0c9e9b493087b4d123b000f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts the node to a string. This is a separate overload because std::string's automatic conversions from const char* and friends confuse the template above.  <a href="structextension_1_1Configuration.html#a5dc37151c0c9e9b493087b4d123b000f">More...</a><br /></td></tr>
 <tr class="separator:a5dc37151c0c9e9b493087b4d123b000f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af28837d74d3156332fe04c853dedfdc8"><td class="memTemplParams" colspan="2"><a id="af28837d74d3156332fe04c853dedfdc8"></a>
-template&lt;typename T , typename Decayed  = typename std::decay&lt;T&gt;::type, typename  = typename std::enable_if&lt;!std::is_same&lt;const char*, Decayed&gt;::value                                                     &amp;&amp; !std::is_same&lt;std::allocator&lt;char&gt;, Decayed&gt;::value                                                     &amp;&amp; !std::is_same&lt;std::initializer_list&lt;char&gt;, Decayed&gt;::value                                                     &amp;&amp; !std::is_same&lt;char, Decayed&gt;::value&gt;::type&gt; </td></tr>
-<tr class="memitem:af28837d74d3156332fe04c853dedfdc8"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><b>operator T</b> () const</td></tr>
+<tr class="memitem:af28837d74d3156332fe04c853dedfdc8"><td class="memTemplParams" colspan="2">template&lt;typename T , typename Decayed  = typename std::decay&lt;T&gt;::type, typename  = typename std::enable_if&lt;!std::is_same&lt;const char*, Decayed&gt;::value                                                     &amp;&amp; !std::is_same&lt;std::allocator&lt;char&gt;, Decayed&gt;::value                                                     &amp;&amp; !std::is_same&lt;std::initializer_list&lt;char&gt;, Decayed&gt;::value                                                     &amp;&amp; !std::is_same&lt;char, Decayed&gt;::value&gt;::type&gt; </td></tr>
+<tr class="memitem:af28837d74d3156332fe04c853dedfdc8"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#af28837d74d3156332fe04c853dedfdc8">operator T</a> () const</td></tr>
+<tr class="memdesc:af28837d74d3156332fe04c853dedfdc8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts the node to a value. Strings, characters and allocators are excluded, as std::string's constructors would make the conversion ambiguous.  <a href="structextension_1_1Configuration.html#af28837d74d3156332fe04c853dedfdc8">More...</a><br /></td></tr>
 <tr class="separator:af28837d74d3156332fe04c853dedfdc8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad8e1f8372d53873b79c2fe6a01c4594d"><td class="memItemLeft" align="right" valign="top"><a id="ad8e1f8372d53873b79c2fe6a01c4594d"></a>
-<a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><b>operator[]</b> (const char *key)</td></tr>
+<tr class="memitem:ad8e1f8372d53873b79c2fe6a01c4594d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#ad8e1f8372d53873b79c2fe6a01c4594d">operator[]</a> (const char *key)</td></tr>
+<tr class="memdesc:ad8e1f8372d53873b79c2fe6a01c4594d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets a child node by key.  <a href="structextension_1_1Configuration.html#ad8e1f8372d53873b79c2fe6a01c4594d">More...</a><br /></td></tr>
 <tr class="separator:ad8e1f8372d53873b79c2fe6a01c4594d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3048211e75d0fea5dd42b36ac9df5589"><td class="memItemLeft" align="right" valign="top"><a id="a3048211e75d0fea5dd42b36ac9df5589"></a>
-<a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><b>operator[]</b> (const char *key) const</td></tr>
+<tr class="memitem:a3048211e75d0fea5dd42b36ac9df5589"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a3048211e75d0fea5dd42b36ac9df5589">operator[]</a> (const char *key) const</td></tr>
+<tr class="memdesc:a3048211e75d0fea5dd42b36ac9df5589"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets a child node by key.  <a href="structextension_1_1Configuration.html#a3048211e75d0fea5dd42b36ac9df5589">More...</a><br /></td></tr>
 <tr class="separator:a3048211e75d0fea5dd42b36ac9df5589"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a537082ae4077c006fe3ad3397c9c8712"><td class="memItemLeft" align="right" valign="top"><a id="a537082ae4077c006fe3ad3397c9c8712"></a>
-<a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><b>operator[]</b> (const std::string &amp;key)</td></tr>
+<tr class="memitem:a537082ae4077c006fe3ad3397c9c8712"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a537082ae4077c006fe3ad3397c9c8712">operator[]</a> (const std::string &amp;key)</td></tr>
+<tr class="memdesc:a537082ae4077c006fe3ad3397c9c8712"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets a child node by key.  <a href="structextension_1_1Configuration.html#a537082ae4077c006fe3ad3397c9c8712">More...</a><br /></td></tr>
 <tr class="separator:a537082ae4077c006fe3ad3397c9c8712"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3df5e2904642c197adffd10f28f57e0e"><td class="memItemLeft" align="right" valign="top"><a id="a3df5e2904642c197adffd10f28f57e0e"></a>
-<a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><b>operator[]</b> (const std::string &amp;key) const</td></tr>
+<tr class="memitem:a3df5e2904642c197adffd10f28f57e0e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a3df5e2904642c197adffd10f28f57e0e">operator[]</a> (const std::string &amp;key) const</td></tr>
+<tr class="memdesc:a3df5e2904642c197adffd10f28f57e0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets a child node by key.  <a href="structextension_1_1Configuration.html#a3df5e2904642c197adffd10f28f57e0e">More...</a><br /></td></tr>
 <tr class="separator:a3df5e2904642c197adffd10f28f57e0e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0faa67f622bb745b2d2d112f2cceb218"><td class="memItemLeft" align="right" valign="top"><a id="a0faa67f622bb745b2d2d112f2cceb218"></a>
-<a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><b>operator[]</b> (int index)</td></tr>
+<tr class="memitem:a0faa67f622bb745b2d2d112f2cceb218"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a0faa67f622bb745b2d2d112f2cceb218">operator[]</a> (int index)</td></tr>
+<tr class="memdesc:a0faa67f622bb745b2d2d112f2cceb218"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets a child node of a sequence by index.  <a href="structextension_1_1Configuration.html#a0faa67f622bb745b2d2d112f2cceb218">More...</a><br /></td></tr>
 <tr class="separator:a0faa67f622bb745b2d2d112f2cceb218"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad508e3d7825a6571aac9e431bd4374cd"><td class="memItemLeft" align="right" valign="top"><a id="ad508e3d7825a6571aac9e431bd4374cd"></a>
-<a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><b>operator[]</b> (int index) const</td></tr>
+<tr class="memitem:ad508e3d7825a6571aac9e431bd4374cd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#ad508e3d7825a6571aac9e431bd4374cd">operator[]</a> (int index) const</td></tr>
+<tr class="memdesc:ad508e3d7825a6571aac9e431bd4374cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets a child node of a sequence by index.  <a href="structextension_1_1Configuration.html#ad508e3d7825a6571aac9e431bd4374cd">More...</a><br /></td></tr>
 <tr class="separator:ad508e3d7825a6571aac9e431bd4374cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aaf05996ab1e32fb79472ca5551eb283d"><td class="memItemLeft" align="right" valign="top"><a id="aaf05996ab1e32fb79472ca5551eb283d"></a>
-<a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><b>operator[]</b> (size_t index)</td></tr>
+<tr class="memitem:aaf05996ab1e32fb79472ca5551eb283d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#aaf05996ab1e32fb79472ca5551eb283d">operator[]</a> (size_t index)</td></tr>
+<tr class="memdesc:aaf05996ab1e32fb79472ca5551eb283d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets a child node of a sequence by index.  <a href="structextension_1_1Configuration.html#aaf05996ab1e32fb79472ca5551eb283d">More...</a><br /></td></tr>
 <tr class="separator:aaf05996ab1e32fb79472ca5551eb283d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aae5d9401d5895c39aa9f22fc3c58e226"><td class="memItemLeft" align="right" valign="top"><a id="aae5d9401d5895c39aa9f22fc3c58e226"></a>
-<a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><b>operator[]</b> (size_t index) const</td></tr>
+<tr class="memitem:aae5d9401d5895c39aa9f22fc3c58e226"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structextension_1_1Configuration.html">Configuration</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#aae5d9401d5895c39aa9f22fc3c58e226">operator[]</a> (size_t index) const</td></tr>
+<tr class="memdesc:aae5d9401d5895c39aa9f22fc3c58e226"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets a child node of a sequence by index.  <a href="structextension_1_1Configuration.html#aae5d9401d5895c39aa9f22fc3c58e226">More...</a><br /></td></tr>
 <tr class="separator:aae5d9401d5895c39aa9f22fc3c58e226"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a0dee1c419299d254a12f1cfdab01f33a"><td class="memItemLeft" align="right" valign="top"><a id="a0dee1c419299d254a12f1cfdab01f33a"></a>
-static std::string&#160;</td><td class="memItemRight" valign="bottom"><b>get_platform</b> (const std::string &amp;hostname)</td></tr>
+<tr class="memitem:a0dee1c419299d254a12f1cfdab01f33a"><td class="memItemLeft" align="right" valign="top">static std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a0dee1c419299d254a12f1cfdab01f33a">get_platform</a> (const std::string &amp;<a class="el" href="structextension_1_1Configuration.html#a7b675d9a7f7f9a5b2b4672661372edda">hostname</a>)</td></tr>
+<tr class="memdesc:a0dee1c419299d254a12f1cfdab01f33a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the platform from a hostname such as "booster1".  <a href="structextension_1_1Configuration.html#a0dee1c419299d254a12f1cfdab01f33a">More...</a><br /></td></tr>
 <tr class="separator:a0dee1c419299d254a12f1cfdab01f33a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7293033ce460dcfa303517295c998075"><td class="memItemLeft" align="right" valign="top"><a id="a7293033ce460dcfa303517295c998075"></a>
-static YAML::Node&#160;</td><td class="memItemRight" valign="bottom"><b>merge_yaml_nodes</b> (const YAML::Node &amp;base, const YAML::Node &amp;override)</td></tr>
+<tr class="memitem:a7293033ce460dcfa303517295c998075"><td class="memItemLeft" align="right" valign="top">static YAML::Node&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a7293033ce460dcfa303517295c998075">merge_yaml_nodes</a> (const YAML::Node &amp;base, const YAML::Node &amp;override)</td></tr>
+<tr class="memdesc:a7293033ce460dcfa303517295c998075"><td class="mdescLeft">&#160;</td><td class="mdescRight">Merges two YAML trees, with values in override replacing those in base.  <a href="structextension_1_1Configuration.html#a7293033ce460dcfa303517295c998075">More...</a><br /></td></tr>
 <tr class="separator:a7293033ce460dcfa303517295c998075"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:afa539a6a16d3365a37040aade8d7c4c2"><td class="memItemLeft" align="right" valign="top"><a id="afa539a6a16d3365a37040aade8d7c4c2"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>binary</b> {}</td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#afa539a6a16d3365a37040aade8d7c4c2">binary</a></td></tr>
+<tr class="memdesc:afa539a6a16d3365a37040aade8d7c4c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Name of the binary (role) being run, which picks the binary specific config. <br /></td></tr>
 <tr class="separator:afa539a6a16d3365a37040aade8d7c4c2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2a6058e3314b32811a804f00875b8ff8"><td class="memItemLeft" align="right" valign="top"><a id="a2a6058e3314b32811a804f00875b8ff8"></a>
-YAML::Node&#160;</td><td class="memItemRight" valign="bottom"><b>config</b> {}</td></tr>
+YAML::Node&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a2a6058e3314b32811a804f00875b8ff8">config</a></td></tr>
+<tr class="memdesc:a2a6058e3314b32811a804f00875b8ff8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The merged configuration. <br /></td></tr>
 <tr class="separator:a2a6058e3314b32811a804f00875b8ff8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a319a618b335cd24b351428112efd1e9f"><td class="memItemLeft" align="right" valign="top"><a id="a319a618b335cd24b351428112efd1e9f"></a>
-fs::path&#160;</td><td class="memItemRight" valign="bottom"><b>file_name</b> {}</td></tr>
+fs::path&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a319a618b335cd24b351428112efd1e9f">file_name</a></td></tr>
+<tr class="memdesc:a319a618b335cd24b351428112efd1e9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Name of the configuration file. <br /></td></tr>
 <tr class="separator:a319a618b335cd24b351428112efd1e9f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7b675d9a7f7f9a5b2b4672661372edda"><td class="memItemLeft" align="right" valign="top"><a id="a7b675d9a7f7f9a5b2b4672661372edda"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>hostname</b> {}</td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a7b675d9a7f7f9a5b2b4672661372edda">hostname</a></td></tr>
+<tr class="memdesc:a7b675d9a7f7f9a5b2b4672661372edda"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hostname of this device, which picks the hostname specific config. <br /></td></tr>
 <tr class="separator:a7b675d9a7f7f9a5b2b4672661372edda"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a13f3b33d0a59edfbd0d5902840ff5956"><td class="memItemLeft" align="right" valign="top"><a id="a13f3b33d0a59edfbd0d5902840ff5956"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>platform</b> {}</td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structextension_1_1Configuration.html#a13f3b33d0a59edfbd0d5902840ff5956">platform</a></td></tr>
+<tr class="memdesc:a13f3b33d0a59edfbd0d5902840ff5956"><td class="mdescLeft">&#160;</td><td class="mdescRight">Platform of this device, which picks the platform specific config. <br /></td></tr>
 <tr class="separator:a13f3b33d0a59edfbd0d5902840ff5956"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><dl class="section author"><dt>Author</dt><dd>Trent Houliston </dd></dl>
-</div><hr/>The documentation for this struct was generated from the following file:<ul>
+<div class="textblock"><p>A configuration file, loaded and merged from the default, platform, hostname, robot and binary configs. </p>
+<dl class="section author"><dt>Author</dt><dd>Trent Houliston </dd></dl>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a50066d8e0643e81573273f01ff6117e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a50066d8e0643e81573273f01ff6117e8">&#9670;&nbsp;</a></span>Configuration()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">extension::Configuration::Configuration </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>file_name</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>hostname</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>binary</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>platform</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const YAML::Node &amp;&#160;</td>
+          <td class="paramname"><em>config</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a configuration from an already loaded node. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">file_name</td><td>Name of the configuration file </td></tr>
+    <tr><td class="paramname">hostname</td><td>Hostname of this device </td></tr>
+    <tr><td class="paramname">binary</td><td>Name of the binary being run </td></tr>
+    <tr><td class="paramname">platform</td><td>Platform of this device </td></tr>
+    <tr><td class="paramname">config</td><td>The configuration node </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a8ded932cb794465e69b98b255a5874a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8ded932cb794465e69b98b255a5874a0">&#9670;&nbsp;</a></span>as()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename... Args&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">T extension::Configuration::as </td>
+          <td>(</td>
+          <td class="paramtype">Args &amp;&amp;...&#160;</td>
+          <td class="paramname"><em>args</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Converts the node to a value, as YAML::Node::as does. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>The type to convert to </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">args</td><td>Arguments passed to YAML::Node::as, such as a fallback value </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The node's value </dd></dl>
+
+</div>
+</div>
+<a id="a11df3dec8525314497274648822138df"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11df3dec8525314497274648822138df">&#9670;&nbsp;</a></span>begin() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">YAML::iterator extension::Configuration::begin </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Iterator to the first child node. </p>
+<dl class="section return"><dt>Returns</dt><dd>The iterator </dd></dl>
+
+</div>
+</div>
+<a id="ae1ca86ef5bf0d2a904612a6f080d1cfb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1ca86ef5bf0d2a904612a6f080d1cfb">&#9670;&nbsp;</a></span>begin() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">YAML::const_iterator extension::Configuration::begin </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Iterator to the first child node. </p>
+<dl class="section return"><dt>Returns</dt><dd>The iterator </dd></dl>
+
+</div>
+</div>
+<a id="aecd2dd07d9001a7ab49cb379b7f83a01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aecd2dd07d9001a7ab49cb379b7f83a01">&#9670;&nbsp;</a></span>end() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">YAML::iterator extension::Configuration::end </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Iterator past the last child node. </p>
+<dl class="section return"><dt>Returns</dt><dd>The iterator </dd></dl>
+
+</div>
+</div>
+<a id="a92f9b270726d4410c5fefd62519bb230"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a92f9b270726d4410c5fefd62519bb230">&#9670;&nbsp;</a></span>end() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">YAML::const_iterator extension::Configuration::end </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Iterator past the last child node. </p>
+<dl class="section return"><dt>Returns</dt><dd>The iterator </dd></dl>
+
+</div>
+</div>
+<a id="a0dee1c419299d254a12f1cfdab01f33a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0dee1c419299d254a12f1cfdab01f33a">&#9670;&nbsp;</a></span>get_platform()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static std::string extension::Configuration::get_platform </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>hostname</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets the platform from a hostname such as "booster1". </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">hostname</td><td>The hostname of the device </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The platform, or an empty string if it can't be found </dd></dl>
+
+</div>
+</div>
+<a id="a7293033ce460dcfa303517295c998075"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7293033ce460dcfa303517295c998075">&#9670;&nbsp;</a></span>merge_yaml_nodes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static YAML::Node extension::Configuration::merge_yaml_nodes </td>
+          <td>(</td>
+          <td class="paramtype">const YAML::Node &amp;&#160;</td>
+          <td class="paramname"><em>base</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const YAML::Node &amp;&#160;</td>
+          <td class="paramname"><em>override</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Merges two YAML trees, with values in override replacing those in base. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">base</td><td>The lower priority tree </td></tr>
+    <tr><td class="paramname">override</td><td>The higher priority tree </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The merged tree </dd></dl>
+
+</div>
+</div>
+<a id="a5dc37151c0c9e9b493087b4d123b000f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5dc37151c0c9e9b493087b4d123b000f">&#9670;&nbsp;</a></span>operator std::string()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">extension::Configuration::operator std::string </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Converts the node to a string. This is a separate overload because std::string's automatic conversions from const char* and friends confuse the template above. </p>
+<dl class="section return"><dt>Returns</dt><dd>The node's value as a string </dd></dl>
+
+</div>
+</div>
+<a id="af28837d74d3156332fe04c853dedfdc8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af28837d74d3156332fe04c853dedfdc8">&#9670;&nbsp;</a></span>operator T()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , typename Decayed  = typename std::decay&lt;T&gt;::type, typename  = typename std::enable_if&lt;!std::is_same&lt;const char*, Decayed&gt;::value                                                     &amp;&amp; !std::is_same&lt;std::allocator&lt;char&gt;, Decayed&gt;::value                                                     &amp;&amp; !std::is_same&lt;std::initializer_list&lt;char&gt;, Decayed&gt;::value                                                     &amp;&amp; !std::is_same&lt;char, Decayed&gt;::value&gt;::type&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">extension::Configuration::operator T </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Converts the node to a value. Strings, characters and allocators are excluded, as std::string's constructors would make the conversion ambiguous. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>The type to convert to </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The node's value </dd></dl>
+
+</div>
+</div>
+<a id="ad8e1f8372d53873b79c2fe6a01c4594d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad8e1f8372d53873b79c2fe6a01c4594d">&#9670;&nbsp;</a></span>operator[]() <span class="overload">[1/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structextension_1_1Configuration.html">Configuration</a> extension::Configuration::operator[] </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>key</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets a child node by key. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">key</td><td>The key of the child </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The child node </dd></dl>
+
+</div>
+</div>
+<a id="a3048211e75d0fea5dd42b36ac9df5589"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3048211e75d0fea5dd42b36ac9df5589">&#9670;&nbsp;</a></span>operator[]() <span class="overload">[2/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structextension_1_1Configuration.html">Configuration</a> extension::Configuration::operator[] </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>key</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets a child node by key. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">key</td><td>The key of the child </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The child node </dd></dl>
+
+</div>
+</div>
+<a id="a537082ae4077c006fe3ad3397c9c8712"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a537082ae4077c006fe3ad3397c9c8712">&#9670;&nbsp;</a></span>operator[]() <span class="overload">[3/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structextension_1_1Configuration.html">Configuration</a> extension::Configuration::operator[] </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>key</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets a child node by key. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">key</td><td>The key of the child </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The child node </dd></dl>
+
+</div>
+</div>
+<a id="a3df5e2904642c197adffd10f28f57e0e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3df5e2904642c197adffd10f28f57e0e">&#9670;&nbsp;</a></span>operator[]() <span class="overload">[4/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structextension_1_1Configuration.html">Configuration</a> extension::Configuration::operator[] </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>key</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets a child node by key. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">key</td><td>The key of the child </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The child node </dd></dl>
+
+</div>
+</div>
+<a id="a0faa67f622bb745b2d2d112f2cceb218"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0faa67f622bb745b2d2d112f2cceb218">&#9670;&nbsp;</a></span>operator[]() <span class="overload">[5/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structextension_1_1Configuration.html">Configuration</a> extension::Configuration::operator[] </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>index</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets a child node of a sequence by index. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">index</td><td>The index of the child </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The child node </dd></dl>
+
+</div>
+</div>
+<a id="ad508e3d7825a6571aac9e431bd4374cd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad508e3d7825a6571aac9e431bd4374cd">&#9670;&nbsp;</a></span>operator[]() <span class="overload">[6/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structextension_1_1Configuration.html">Configuration</a> extension::Configuration::operator[] </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>index</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets a child node of a sequence by index. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">index</td><td>The index of the child </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The child node </dd></dl>
+
+</div>
+</div>
+<a id="aaf05996ab1e32fb79472ca5551eb283d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf05996ab1e32fb79472ca5551eb283d">&#9670;&nbsp;</a></span>operator[]() <span class="overload">[7/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structextension_1_1Configuration.html">Configuration</a> extension::Configuration::operator[] </td>
+          <td>(</td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>index</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets a child node of a sequence by index. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">index</td><td>The index of the child </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The child node </dd></dl>
+
+</div>
+</div>
+<a id="aae5d9401d5895c39aa9f22fc3c58e226"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aae5d9401d5895c39aa9f22fc3c58e226">&#9670;&nbsp;</a></span>operator[]() <span class="overload">[8/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structextension_1_1Configuration.html">Configuration</a> extension::Configuration::operator[] </td>
+          <td>(</td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>index</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets a child node of a sequence by index. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">index</td><td>The index of the child </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The child node </dd></dl>
+
+</div>
+</div>
+<hr/>The documentation for this struct was generated from the following file:<ul>
 <li>shared/extension/<a class="el" href="Configuration_8hpp_source.html">Configuration.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -273,7 +930,7 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>platform</b> {
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>extension</b></li><li class="navelem"><a class="el" href="structextension_1_1Configuration.html">Configuration</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

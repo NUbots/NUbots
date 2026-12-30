@@ -194,8 +194,8 @@ Collaboration diagram for module::localisation::FieldLocalisationNLopt:</div>
 <area shape="rect" title=" " alt="" coords="703,101,880,142"/>
 <area shape="rect" title=" " alt="" coords="331,5,466,32"/>
 <area shape="rect" href="structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html" title="Stores configuration values." alt="" coords="310,56,487,112"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1StartingSide.html" title=" " alt="" coords="5,63,160,105"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1GoalPost.html" title=" " alt="" coords="321,137,476,178"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1StartingSide.html" title="Which side of the field the robot starts on, used to set its initial hypotheses." alt="" coords="5,63,160,105"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1GoalPost.html" title="Positions of a goal&#39;s two posts." alt="" coords="321,137,476,178"/>
 <area shape="rect" href="classutility_1_1localisation_1_1OccupancyMap.html" title=" " alt="" coords="297,202,500,243"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -266,7 +266,7 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cl
 <tr class="memdesc:a4e540cd6107e3a69f0b6672c92359f7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Expected goal post width. <br /></td></tr>
 <tr class="separator:a4e540cd6107e3a69f0b6672c92359f7e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4e9d7249be471dc74ffe9828208b7e89"><td class="memItemLeft" align="right" valign="top"><a id="a4e9d7249be471dc74ffe9828208b7e89"></a>
-<a class="el" href="classutility_1_1localisation_1_1OccupancyMap.html">OccupancyMap</a>&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#a4e9d7249be471dc74ffe9828208b7e89">fieldline_distance_map</a> {}</td></tr>
+<a class="el" href="classutility_1_1localisation_1_1OccupancyMap.html">OccupancyMap</a>&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#a4e9d7249be471dc74ffe9828208b7e89">fieldline_distance_map</a></td></tr>
 <tr class="memdesc:a4e9d7249be471dc74ffe9828208b7e89"><td class="mdescLeft">&#160;</td><td class="mdescRight">Field line distance map (encodes the minimum distance to a field line) <br /></td></tr>
 <tr class="separator:a4e9d7249be471dc74ffe9828208b7e89"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abc89671522ac2ae991013e83d534d232"><td class="memItemLeft" align="right" valign="top"><a id="abc89671522ac2ae991013e83d534d232"></a>
@@ -286,11 +286,11 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="clas
 <tr class="memdesc:ac8cf0e6d9ee943d1f8e2f0fb3b0878db"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bool indicating ground truth localisation (Hfw) computed. <br /></td></tr>
 <tr class="separator:ac8cf0e6d9ee943d1f8e2f0fb3b0878db"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3d929cfe1f495eeceb7d24a098ce1c6b"><td class="memItemLeft" align="right" valign="top"><a id="a3d929cfe1f495eeceb7d24a098ce1c6b"></a>
-std::vector&lt; <a class="el" href="structutility_1_1localisation_1_1Landmark.html">Landmark</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#a3d929cfe1f495eeceb7d24a098ce1c6b">landmarks</a> {}</td></tr>
+std::vector&lt; <a class="el" href="structutility_1_1localisation_1_1Landmark.html">Landmark</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#a3d929cfe1f495eeceb7d24a098ce1c6b">landmarks</a></td></tr>
 <tr class="memdesc:a3d929cfe1f495eeceb7d24a098ce1c6b"><td class="mdescLeft">&#160;</td><td class="mdescRight">List of landmarks (field intersections rLFf) in field space. <br /></td></tr>
 <tr class="separator:a3d929cfe1f495eeceb7d24a098ce1c6b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae15d0e0125dcebf8b2ba7bf66e04c81d"><td class="memItemLeft" align="right" valign="top"><a id="ae15d0e0125dcebf8b2ba7bf66e04c81d"></a>
-ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#ae15d0e0125dcebf8b2ba7bf66e04c81d">localisation_reaction</a> {}</td></tr>
+ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#ae15d0e0125dcebf8b2ba7bf66e04c81d">localisation_reaction</a></td></tr>
 <tr class="memdesc:ae15d0e0125dcebf8b2ba7bf66e04c81d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The main localisation reaction. Disabled while <a class="el" href="classmodule_1_1input_1_1NUSimGroundTruth.html" title="Reads NUSim&#39;s ground truth (rt/nusim/gt/robot and rt/nusim/gt/ball). While ground_truth is on in the ...">input::NUSimGroundTruth</a> is providing Field, so this module does not emit its own. <br /></td></tr>
 <tr class="separator:ae15d0e0125dcebf8b2ba7bf66e04c81d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a713700e8b101c93940334a652731bdd1"><td class="memItemLeft" align="right" valign="top"><a id="a713700e8b101c93940334a652731bdd1"></a>
@@ -302,11 +302,12 @@ int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class
 <tr class="memdesc:aa28ed95b88a07d9627a186f2f3315c39"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of accepted measurements since the last reset. <br /></td></tr>
 <tr class="separator:aa28ed95b88a07d9627a186f2f3315c39"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2e537a3bbbd2926d513d2459fa50c983"><td class="memItemLeft" align="right" valign="top"><a id="a2e537a3bbbd2926d513d2459fa50c983"></a>
-<a class="el" href="structmodule_1_1localisation_1_1GoalPost.html">GoalPost</a>&#160;</td><td class="memItemRight" valign="bottom"><b>opp_goal_posts</b></td></tr>
+<a class="el" href="structmodule_1_1localisation_1_1GoalPost.html">GoalPost</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#a2e537a3bbbd2926d513d2459fa50c983">opp_goal_posts</a></td></tr>
+<tr class="memdesc:a2e537a3bbbd2926d513d2459fa50c983"><td class="mdescLeft">&#160;</td><td class="mdescRight">Positions of the opponent's goal posts. <br /></td></tr>
 <tr class="separator:a2e537a3bbbd2926d513d2459fa50c983"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a04c08d68e8f0daffc06a813c5cba0145"><td class="memItemLeft" align="right" valign="top"><a id="a04c08d68e8f0daffc06a813c5cba0145"></a>
 <a class="el" href="structmodule_1_1localisation_1_1GoalPost.html">GoalPost</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#a04c08d68e8f0daffc06a813c5cba0145">own_goal_posts</a></td></tr>
-<tr class="memdesc:a04c08d68e8f0daffc06a813c5cba0145"><td class="mdescLeft">&#160;</td><td class="mdescRight">Goal posts. <br /></td></tr>
+<tr class="memdesc:a04c08d68e8f0daffc06a813c5cba0145"><td class="mdescLeft">&#160;</td><td class="mdescRight">Positions of our own goal's posts. <br /></td></tr>
 <tr class="separator:a04c08d68e8f0daffc06a813c5cba0145"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3e09b70de20f23332c5e947d0b6fd658"><td class="memItemLeft" align="right" valign="top"><a id="a3e09b70de20f23332c5e947d0b6fd658"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#a3e09b70de20f23332c5e947d0b6fd658">startup</a> = true</td></tr>
@@ -320,7 +321,8 @@ Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el"
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
 <tr class="memitem:ae0ee6e821e52a556243e6cfbc73a0cf1"><td class="memItemLeft" align="right" valign="top"><a id="ae0ee6e821e52a556243e6cfbc73a0cf1"></a>
-static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><b>n_states</b> = 3</td></tr>
+static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html#ae0ee6e821e52a556243e6cfbc73a0cf1">n_states</a> = 3</td></tr>
+<tr class="memdesc:ae0ee6e821e52a556243e6cfbc73a0cf1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of states in the model: x, y and heading. <br /></td></tr>
 <tr class="separator:ae0ee6e821e52a556243e6cfbc73a0cf1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Member Function Documentation</h2>
@@ -648,7 +650,7 @@ static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><b>n_
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1FieldLocalisationNLopt.html">FieldLocalisationNLopt</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

@@ -182,7 +182,7 @@ Collaboration diagram for module::planning::PlanWalkPath::Config:</div>
 <div class="center"><img src="structmodule_1_1planning_1_1PlanWalkPath_1_1Config__coll__graph.png" border="0" usemap="#amodule_1_1planning_1_1PlanWalkPath_1_1Config_coll__map" alt="Collaboration graph"/></div>
 <map name="amodule_1_1planning_1_1PlanWalkPath_1_1Config_coll__map" id="amodule_1_1planning_1_1PlanWalkPath_1_1Config_coll__map">
 <area shape="rect" title="Stores configuration values." alt="" coords="5,109,208,151"/>
-<area shape="rect" href="structmodule_1_1planning_1_1walk__path_1_1WalkToParams.html" title=" " alt="" coords="19,5,194,47"/>
+<area shape="rect" href="structmodule_1_1planning_1_1walk__path_1_1WalkToParams.html" title="Limits and gains for the walk&#45;to&#45;target controller." alt="" coords="19,5,194,47"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -229,7 +229,7 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="st
 <tr class="memdesc:a5fc4cfa13886d93503fd5f01240ad3fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum sideways speed during Adjust. <br /></td></tr>
 <tr class="separator:a5fc4cfa13886d93503fd5f01240ad3fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab4b38ca04de52e09926f3a5122e50bf6"><td class="memItemLeft" align="right" valign="top"><a id="ab4b38ca04de52e09926f3a5122e50bf6"></a>
-Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1planning_1_1PlanWalkPath_1_1Config.html#ab4b38ca04de52e09926f3a5122e50bf6">alpha</a> = Eigen::Vector3d(1, 1, 1)</td></tr>
+Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1planning_1_1PlanWalkPath_1_1Config.html#ab4b38ca04de52e09926f3a5122e50bf6">alpha</a> = Eigen::Vector3d::Zero()</td></tr>
 <tr class="memdesc:ab4b38ca04de52e09926f3a5122e50bf6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exponential smoothing factor for the velocity command [x, y, theta]. <br /></td></tr>
 <tr class="separator:ab4b38ca04de52e09926f3a5122e50bf6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a97775376114fb80074f584d975087075"><td class="memItemLeft" align="right" valign="top"><a id="a97775376114fb80074f584d975087075"></a>
@@ -241,7 +241,7 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="st
 <tr class="memdesc:a9e0454b6afafd3a4e27fdd78c6800cb3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Radius to avoid obstacles. <br /></td></tr>
 <tr class="separator:a9e0454b6afafd3a4e27fdd78c6800cb3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a79235b99b43b3a6f443e3c4108b4ecaf"><td class="memItemLeft" align="right" valign="top"><a id="a79235b99b43b3a6f443e3c4108b4ecaf"></a>
-Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1planning_1_1PlanWalkPath_1_1Config.html#a79235b99b43b3a6f443e3c4108b4ecaf">one_minus_alpha</a> = Eigen::Vector3d::Ones() - <a class="el" href="structmodule_1_1planning_1_1PlanWalkPath_1_1Config.html#ab4b38ca04de52e09926f3a5122e50bf6">alpha</a></td></tr>
+Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1planning_1_1PlanWalkPath_1_1Config.html#a79235b99b43b3a6f443e3c4108b4ecaf">one_minus_alpha</a> = Eigen::Vector3d::Zero()</td></tr>
 <tr class="memdesc:a79235b99b43b3a6f443e3c4108b4ecaf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Complementary exponential smoothing factor for the velocity command [x, y, theta]. <br /></td></tr>
 <tr class="separator:a79235b99b43b3a6f443e3c4108b4ecaf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af9f9b7fbb2204f36515f08ef9ad34ba3"><td class="memItemLeft" align="right" valign="top"><a id="af9f9b7fbb2204f36515f08ef9ad34ba3"></a>
@@ -268,11 +268,11 @@ double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="st
 double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1planning_1_1PlanWalkPath_1_1Config.html#a043d3ea874ed212ef1b3bdd1f71ecc0d">rotate_velocity_y</a> = 0.0</td></tr>
 <tr class="memdesc:a043d3ea874ed212ef1b3bdd1f71ecc0d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rotate on spot walk command side velocity. <br /></td></tr>
 <tr class="separator:a043d3ea874ed212ef1b3bdd1f71ecc0d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa2b6cb3d2307aecf6c3c4d82d6b5a176"><td class="memItemLeft" align="right" valign="top">Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1planning_1_1PlanWalkPath_1_1Config.html#aa2b6cb3d2307aecf6c3c4d82d6b5a176">tau</a> = Eigen::Vector3d(0, 0, 0)</td></tr>
+<tr class="memitem:aa2b6cb3d2307aecf6c3c4d82d6b5a176"><td class="memItemLeft" align="right" valign="top">Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1planning_1_1PlanWalkPath_1_1Config.html#aa2b6cb3d2307aecf6c3c4d82d6b5a176">tau</a> = Eigen::Vector3d::Zero()</td></tr>
 <tr class="memdesc:aa2b6cb3d2307aecf6c3c4d82d6b5a176"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exponential smoothing time constant for the [x,y,theta]-velocity.  <a href="structmodule_1_1planning_1_1PlanWalkPath_1_1Config.html#aa2b6cb3d2307aecf6c3c4d82d6b5a176">More...</a><br /></td></tr>
 <tr class="separator:aa2b6cb3d2307aecf6c3c4d82d6b5a176"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aef2bc9817d11c38bbc7a6192fb6ee71d"><td class="memItemLeft" align="right" valign="top"><a id="aef2bc9817d11c38bbc7a6192fb6ee71d"></a>
-<a class="el" href="structmodule_1_1planning_1_1walk__path_1_1WalkToParams.html">walk_path::WalkToParams</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1planning_1_1PlanWalkPath_1_1Config.html#aef2bc9817d11c38bbc7a6192fb6ee71d">walk_to</a> {}</td></tr>
+<a class="el" href="structmodule_1_1planning_1_1walk__path_1_1WalkToParams.html">walk_path::WalkToParams</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1planning_1_1PlanWalkPath_1_1Config.html#aef2bc9817d11c38bbc7a6192fb6ee71d">walk_to</a></td></tr>
 <tr class="memdesc:aef2bc9817d11c38bbc7a6192fb6ee71d"><td class="mdescLeft">&#160;</td><td class="mdescRight">WalkTo controller parameters (velocity limits, gains, alignment regions) <br /></td></tr>
 <tr class="separator:aef2bc9817d11c38bbc7a6192fb6ee71d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4c84270fe73cf5dd12ce58a6ba553f5a"><td class="memItemLeft" align="right" valign="top"><a id="a4c84270fe73cf5dd12ce58a6ba553f5a"></a>
@@ -290,7 +290,7 @@ Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el"
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">Eigen::Vector3d module::planning::PlanWalkPath::Config::tau = Eigen::Vector3d(0, 0, 0)</td>
+          <td class="memname">Eigen::Vector3d module::planning::PlanWalkPath::Config::tau = Eigen::Vector3d::Zero()</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -309,7 +309,7 @@ Eigen::Vector3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el"
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>planning</b></li><li class="navelem"><a class="el" href="classmodule_1_1planning_1_1PlanWalkPath.html">PlanWalkPath</a></li><li class="navelem"><a class="el" href="structmodule_1_1planning_1_1PlanWalkPath_1_1Config.html">Config</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

@@ -175,44 +175,50 @@ $(document).ready(function(){initNavTree('classutility_1_1nbs_1_1Decoder.html','
 <div class="title">utility::nbs::Decoder Class Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Reads messages from .nbs files and passes them to callbacks registered for their types.  
+ <a href="classutility_1_1nbs_1_1Decoder.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="Decoder_8hpp_source.html">Decoder.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for utility::nbs::Decoder:</div>
 <div class="dyncontent">
 <div class="center"><img src="classutility_1_1nbs_1_1Decoder__coll__graph.png" border="0" usemap="#autility_1_1nbs_1_1Decoder_coll__map" alt="Collaboration graph"/></div>
 <map name="autility_1_1nbs_1_1Decoder_coll__map" id="autility_1_1nbs_1_1Decoder_coll__map">
-<area shape="rect" title=" " alt="" coords="23,377,175,404"/>
-<area shape="rect" href="classutility_1_1nbs_1_1Index.html" title=" " alt="" coords="31,288,166,315"/>
-<area shape="rect" href="classutility_1_1nbs_1_1IndexStorage.html" title=" " alt="" coords="7,199,191,225"/>
-<area shape="rect" href="structutility_1_1nbs_1_1IndexItemFile.html" title=" " alt="" coords="5,95,192,121"/>
-<area shape="rect" href="structutility_1_1nbs_1_1IndexItem.html" title=" " alt="" coords="17,5,181,32"/>
+<area shape="rect" title="Reads messages from .nbs files and passes them to callbacks registered for their types." alt="" coords="23,377,175,404"/>
+<area shape="rect" href="classutility_1_1nbs_1_1Index.html" title="Index of the messages in one or more .nbs files, which can be sorted and filtered by type." alt="" coords="31,288,166,315"/>
+<area shape="rect" href="classutility_1_1nbs_1_1IndexStorage.html" title="Storage for index entries, kept in memory or, for big indexes, in a memory mapped temporary file." alt="" coords="7,199,191,225"/>
+<area shape="rect" href="structutility_1_1nbs_1_1IndexItemFile.html" title="An index entry, and which of the open .nbs files it belongs to." alt="" coords="5,95,192,121"/>
+<area shape="rect" href="structutility_1_1nbs_1_1IndexItem.html" title="An entry in an .nbs index file. Packed so it matches the layout in the file." alt="" coords="17,5,181,32"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structutility_1_1nbs_1_1Decoder_1_1Iterator.html">Iterator</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Random access iterator over the messages in the decoder's index.  <a href="structutility_1_1nbs_1_1Decoder_1_1Iterator.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a9c17344174ce37e25e7a198649ccec88"><td class="memItemLeft" align="right" valign="top"><a id="a9c17344174ce37e25e7a198649ccec88"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#a9c17344174ce37e25e7a198649ccec88">Decoder</a> ()=default</td></tr>
-<tr class="memdesc:a9c17344174ce37e25e7a198649ccec88"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor for the <a class="el" href="classutility_1_1nbs_1_1Decoder.html">Decoder</a>. <br /></td></tr>
+<tr class="memdesc:a9c17344174ce37e25e7a198649ccec88"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor for the <a class="el" href="classutility_1_1nbs_1_1Decoder.html" title="Reads messages from .nbs files and passes them to callbacks registered for their types.">Decoder</a>. <br /></td></tr>
 <tr class="separator:a9c17344174ce37e25e7a198649ccec88"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a95b7e16dc308a6509384550b9b0c7f42"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#a95b7e16dc308a6509384550b9b0c7f42">Decoder</a> (const std::filesystem::path &amp;path, const bool &amp;show_progress=false)</td></tr>
-<tr class="memdesc:a95b7e16dc308a6509384550b9b0c7f42"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a new <a class="el" href="classutility_1_1nbs_1_1Decoder.html">Decoder</a> for the given path.  <a href="classutility_1_1nbs_1_1Decoder.html#a95b7e16dc308a6509384550b9b0c7f42">More...</a><br /></td></tr>
+<tr class="memdesc:a95b7e16dc308a6509384550b9b0c7f42"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a new <a class="el" href="classutility_1_1nbs_1_1Decoder.html" title="Reads messages from .nbs files and passes them to callbacks registered for their types.">Decoder</a> for the given path.  <a href="classutility_1_1nbs_1_1Decoder.html#a95b7e16dc308a6509384550b9b0c7f42">More...</a><br /></td></tr>
 <tr class="separator:a95b7e16dc308a6509384550b9b0c7f42"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5f841e943834327ab2b60021814f7de5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#a5f841e943834327ab2b60021814f7de5">Decoder</a> (const std::vector&lt; std::filesystem::path &gt; &amp;paths, const bool &amp;show_progress=false)</td></tr>
-<tr class="memdesc:a5f841e943834327ab2b60021814f7de5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a new <a class="el" href="classutility_1_1nbs_1_1Decoder.html">Decoder</a> for the given path.  <a href="classutility_1_1nbs_1_1Decoder.html#a5f841e943834327ab2b60021814f7de5">More...</a><br /></td></tr>
+<tr class="memdesc:a5f841e943834327ab2b60021814f7de5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a new <a class="el" href="classutility_1_1nbs_1_1Decoder.html" title="Reads messages from .nbs files and passes them to callbacks registered for their types.">Decoder</a> for the given path.  <a href="classutility_1_1nbs_1_1Decoder.html#a5f841e943834327ab2b60021814f7de5">More...</a><br /></td></tr>
 <tr class="separator:a5f841e943834327ab2b60021814f7de5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae77926fa8a3e2aaec16738c250262418"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#ae77926fa8a3e2aaec16738c250262418">all</a> (const std::function&lt; void(const uint64_t &amp;emit_timestamp, const uint64_t &amp;index_timestamp, const uint64_t &amp;hash_type, const uint32_t &amp;subtype, const void *payload, const size_t &amp;payload_length)&gt; &amp;callback)</td></tr>
 <tr class="memdesc:ae77926fa8a3e2aaec16738c250262418"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the callback for all messages for the decoder.  <a href="classutility_1_1nbs_1_1Decoder.html#ae77926fa8a3e2aaec16738c250262418">More...</a><br /></td></tr>
 <tr class="separator:ae77926fa8a3e2aaec16738c250262418"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a179c25920327d379e02e49ece0239958"><td class="memItemLeft" align="right" valign="top"><a id="a179c25920327d379e02e49ece0239958"></a>
-<a class="el" href="structutility_1_1nbs_1_1Decoder_1_1Iterator.html">Iterator</a>&#160;</td><td class="memItemRight" valign="bottom"><b>begin</b> ()</td></tr>
+<tr class="memitem:a179c25920327d379e02e49ece0239958"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structutility_1_1nbs_1_1Decoder_1_1Iterator.html">Iterator</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#a179c25920327d379e02e49ece0239958">begin</a> ()</td></tr>
+<tr class="memdesc:a179c25920327d379e02e49ece0239958"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structutility_1_1nbs_1_1Decoder_1_1Iterator.html" title="Random access iterator over the messages in the decoder&#39;s index.">Iterator</a> to the first message.  <a href="classutility_1_1nbs_1_1Decoder.html#a179c25920327d379e02e49ece0239958">More...</a><br /></td></tr>
 <tr class="separator:a179c25920327d379e02e49ece0239958"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aca4ab678a896bba4f1e20a3d623c820a"><td class="memItemLeft" align="right" valign="top"><a id="aca4ab678a896bba4f1e20a3d623c820a"></a>
-<a class="el" href="structutility_1_1nbs_1_1Decoder_1_1Iterator.html">Iterator</a>&#160;</td><td class="memItemRight" valign="bottom"><b>end</b> ()</td></tr>
+<tr class="memitem:aca4ab678a896bba4f1e20a3d623c820a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structutility_1_1nbs_1_1Decoder_1_1Iterator.html">Iterator</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#aca4ab678a896bba4f1e20a3d623c820a">end</a> ()</td></tr>
+<tr class="memdesc:aca4ab678a896bba4f1e20a3d623c820a"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structutility_1_1nbs_1_1Decoder_1_1Iterator.html" title="Random access iterator over the messages in the decoder&#39;s index.">Iterator</a> past the last message.  <a href="classutility_1_1nbs_1_1Decoder.html#aca4ab678a896bba4f1e20a3d623c820a">More...</a><br /></td></tr>
 <tr class="separator:aca4ab678a896bba4f1e20a3d623c820a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5ddf76ec1e7111d9068ec61da1163387"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#a5ddf76ec1e7111d9068ec61da1163387">has_all_callback</a> () const</td></tr>
 <tr class="memdesc:a5ddf76ec1e7111d9068ec61da1163387"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if the decoder has a callback function for all events.  <a href="classutility_1_1nbs_1_1Decoder.html#a5ddf76ec1e7111d9068ec61da1163387">More...</a><br /></td></tr>
@@ -223,17 +229,17 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae0f446f60f83ce0fca59e96d2ee7842f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#ae0f446f60f83ce0fca59e96d2ee7842f">has_unhandled_callback</a> () const</td></tr>
 <tr class="memdesc:ae0f446f60f83ce0fca59e96d2ee7842f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks if there is an unhandled callback.  <a href="classutility_1_1nbs_1_1Decoder.html#ae0f446f60f83ce0fca59e96d2ee7842f">More...</a><br /></td></tr>
 <tr class="separator:ae0f446f60f83ce0fca59e96d2ee7842f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad918623446352433e817104f1223faa0"><td class="memTemplParams" colspan="2"><a id="ad918623446352433e817104f1223faa0"></a>
-template&lt;typename MessageType &gt; </td></tr>
-<tr class="memitem:ad918623446352433e817104f1223faa0"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><b>on</b> (const std::function&lt; void(const MessageType &amp;)&gt; &amp;callback)</td></tr>
+<tr class="memitem:ad918623446352433e817104f1223faa0"><td class="memTemplParams" colspan="2">template&lt;typename MessageType &gt; </td></tr>
+<tr class="memitem:ad918623446352433e817104f1223faa0"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#ad918623446352433e817104f1223faa0">on</a> (const std::function&lt; void(const MessageType &amp;)&gt; &amp;callback)</td></tr>
+<tr class="memdesc:ad918623446352433e817104f1223faa0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a callback for a message type.  <a href="classutility_1_1nbs_1_1Decoder.html#ad918623446352433e817104f1223faa0">More...</a><br /></td></tr>
 <tr class="separator:ad918623446352433e817104f1223faa0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0d86847ec8c484adb5667cdd59b0cd02"><td class="memTemplParams" colspan="2"><a id="a0d86847ec8c484adb5667cdd59b0cd02"></a>
-template&lt;typename MessageType &gt; </td></tr>
-<tr class="memitem:a0d86847ec8c484adb5667cdd59b0cd02"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><b>on</b> (const std::function&lt; void(const NUClear::clock::time_point &amp;, const MessageType &amp;)&gt; &amp;callback)</td></tr>
+<tr class="memitem:a0d86847ec8c484adb5667cdd59b0cd02"><td class="memTemplParams" colspan="2">template&lt;typename MessageType &gt; </td></tr>
+<tr class="memitem:a0d86847ec8c484adb5667cdd59b0cd02"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#a0d86847ec8c484adb5667cdd59b0cd02">on</a> (const std::function&lt; void(const NUClear::clock::time_point &amp;, const MessageType &amp;)&gt; &amp;callback)</td></tr>
+<tr class="memdesc:a0d86847ec8c484adb5667cdd59b0cd02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a callback for a message type, which is given the message's emit time.  <a href="classutility_1_1nbs_1_1Decoder.html#a0d86847ec8c484adb5667cdd59b0cd02">More...</a><br /></td></tr>
 <tr class="separator:a0d86847ec8c484adb5667cdd59b0cd02"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3aa36c610a94ff0f1a6cd16538341de3"><td class="memTemplParams" colspan="2"><a id="a3aa36c610a94ff0f1a6cd16538341de3"></a>
-template&lt;typename MessageType &gt; </td></tr>
-<tr class="memitem:a3aa36c610a94ff0f1a6cd16538341de3"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><b>on</b> (const std::function&lt; void(const NUClear::clock::time_point &amp;, const NUClear::clock::time_point &amp;, const MessageType &amp;)&gt; &amp;callback)</td></tr>
+<tr class="memitem:a3aa36c610a94ff0f1a6cd16538341de3"><td class="memTemplParams" colspan="2">template&lt;typename MessageType &gt; </td></tr>
+<tr class="memitem:a3aa36c610a94ff0f1a6cd16538341de3"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#a3aa36c610a94ff0f1a6cd16538341de3">on</a> (const std::function&lt; void(const NUClear::clock::time_point &amp;, const NUClear::clock::time_point &amp;, const MessageType &amp;)&gt; &amp;callback)</td></tr>
+<tr class="memdesc:a3aa36c610a94ff0f1a6cd16538341de3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a callback for a message type, which is given the message's emit and index times.  <a href="classutility_1_1nbs_1_1Decoder.html#a3aa36c610a94ff0f1a6cd16538341de3">More...</a><br /></td></tr>
 <tr class="separator:a3aa36c610a94ff0f1a6cd16538341de3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af3fc6e739ed8e79110a59b7dd6931872"><td class="memTemplParams" colspan="2">template&lt;typename MessageType &gt; </td></tr>
 <tr class="memitem:af3fc6e739ed8e79110a59b7dd6931872"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#af3fc6e739ed8e79110a59b7dd6931872">on</a> (const std::function&lt; void(const NUClear::clock::time_point &amp;, const NUClear::clock::time_point &amp;, const uint8_t *, const uint32_t &amp;)&gt; &amp;callback)</td></tr>
@@ -243,7 +249,7 @@ template&lt;typename MessageType &gt; </td></tr>
 <tr class="memdesc:a20f4c152c1187daa6dd609b34978190d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Process the loaded files using the current callbacks.  <a href="classutility_1_1nbs_1_1Decoder.html#a20f4c152c1187daa6dd609b34978190d">More...</a><br /></td></tr>
 <tr class="separator:a20f4c152c1187daa6dd609b34978190d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a40606ced077f7052ffff6f05c5bec92e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#a40606ced077f7052ffff6f05c5bec92e">run_callbacks</a> (const <a class="el" href="structutility_1_1nbs_1_1IndexItemFile.html">IndexItemFile</a> *i)</td></tr>
-<tr class="memdesc:a40606ced077f7052ffff6f05c5bec92e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs the callbacks for the given <a class="el" href="structutility_1_1nbs_1_1IndexItemFile.html">IndexItemFile</a>.  <a href="classutility_1_1nbs_1_1Decoder.html#a40606ced077f7052ffff6f05c5bec92e">More...</a><br /></td></tr>
+<tr class="memdesc:a40606ced077f7052ffff6f05c5bec92e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs the callbacks for the given <a class="el" href="structutility_1_1nbs_1_1IndexItemFile.html" title="An index entry, and which of the open .nbs files it belongs to.">IndexItemFile</a>.  <a href="classutility_1_1nbs_1_1Decoder.html#a40606ced077f7052ffff6f05c5bec92e">More...</a><br /></td></tr>
 <tr class="separator:a40606ced077f7052ffff6f05c5bec92e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af007c15c4c4980c1acb6c9a631214933"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#af007c15c4c4980c1acb6c9a631214933">unhandled</a> (const std::function&lt; void(const uint64_t &amp;emit_timestamp, const uint64_t &amp;index_timestamp, const uint64_t &amp;hash_type, const uint32_t &amp;subtype, const void *payload, const size_t &amp;payload_length)&gt; &amp;callback)</td></tr>
 <tr class="memdesc:af007c15c4c4980c1acb6c9a631214933"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the callback for all messages for the decoder that are not specified in other callbacks.  <a href="classutility_1_1nbs_1_1Decoder.html#af007c15c4c4980c1acb6c9a631214933">More...</a><br /></td></tr>
@@ -252,11 +258,11 @@ template&lt;typename MessageType &gt; </td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a2f76e4949f9f540832eb57528c81c27f"><td class="memItemLeft" align="right" valign="top"><a id="a2f76e4949f9f540832eb57528c81c27f"></a>
-std::function&lt; void(const uint64_t &amp;emit_timestamp, const uint64_t &amp;index_timestamp, const uint64_t &amp;hash_type, const uint32_t &amp;subtype, const void *payload, const size_t &amp;payload_length)&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#a2f76e4949f9f540832eb57528c81c27f">all_callback</a> {}</td></tr>
+std::function&lt; void(const uint64_t &amp;emit_timestamp, const uint64_t &amp;index_timestamp, const uint64_t &amp;hash_type, const uint32_t &amp;subtype, const void *payload, const size_t &amp;payload_length)&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#a2f76e4949f9f540832eb57528c81c27f">all_callback</a></td></tr>
 <tr class="memdesc:a2f76e4949f9f540832eb57528c81c27f"><td class="mdescLeft">&#160;</td><td class="mdescRight">A callback function that will be executed for all has types. <br /></td></tr>
 <tr class="separator:a2f76e4949f9f540832eb57528c81c27f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab13479938f22207d548a4675c00357cd"><td class="memItemLeft" align="right" valign="top"><a id="ab13479938f22207d548a4675c00357cd"></a>
-std::map&lt; uint64_t, std::function&lt; void(const NUClear::clock::time_point &amp;, const NUClear::clock::time_point &amp;, const uint8_t *, const uint32_t &amp;)&gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#ab13479938f22207d548a4675c00357cd">callbacks</a> {}</td></tr>
+std::map&lt; uint64_t, std::function&lt; void(const NUClear::clock::time_point &amp;, const NUClear::clock::time_point &amp;, const uint8_t *, const uint32_t &amp;)&gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#ab13479938f22207d548a4675c00357cd">callbacks</a></td></tr>
 <tr class="memdesc:ab13479938f22207d548a4675c00357cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The map of callbacks that will be executed when a message of the appropriate hash type is found. <br /></td></tr>
 <tr class="separator:ab13479938f22207d548a4675c00357cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6ace2b14f6723bad3c2278fd3a9fc58b"><td class="memItemLeft" align="right" valign="top"><a id="a6ace2b14f6723bad3c2278fd3a9fc58b"></a>
@@ -264,15 +270,17 @@ std::map&lt; uint64_t, std::function&lt; void(const NUClear::clock::time_point &
 <tr class="memdesc:a6ace2b14f6723bad3c2278fd3a9fc58b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The index that has been constructed from the loaded nbs files. <br /></td></tr>
 <tr class="separator:a6ace2b14f6723bad3c2278fd3a9fc58b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac6b92e579cd3d84021a2170ac4619ad5"><td class="memItemLeft" align="right" valign="top"><a id="ac6b92e579cd3d84021a2170ac4619ad5"></a>
-std::vector&lt; mio::ummap_source &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#ac6b92e579cd3d84021a2170ac4619ad5">mmaps</a> {}</td></tr>
+std::vector&lt; mio::ummap_source &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#ac6b92e579cd3d84021a2170ac4619ad5">mmaps</a></td></tr>
 <tr class="memdesc:ac6b92e579cd3d84021a2170ac4619ad5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The memory mapped IO nbs files. <br /></td></tr>
 <tr class="separator:ac6b92e579cd3d84021a2170ac4619ad5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa1c224cb333c11237d45b03120edd7a5"><td class="memItemLeft" align="right" valign="top"><a id="aa1c224cb333c11237d45b03120edd7a5"></a>
-std::function&lt; void(const uint64_t &amp;emit_timestamp, const uint64_t &amp;index_timestamp, const uint64_t &amp;hash_type, const uint32_t &amp;subtype, const void *payload, const size_t &amp;payload_length)&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#aa1c224cb333c11237d45b03120edd7a5">unhandled_callback</a> {}</td></tr>
+std::function&lt; void(const uint64_t &amp;emit_timestamp, const uint64_t &amp;index_timestamp, const uint64_t &amp;hash_type, const uint32_t &amp;subtype, const void *payload, const size_t &amp;payload_length)&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1nbs_1_1Decoder.html#aa1c224cb333c11237d45b03120edd7a5">unhandled_callback</a></td></tr>
 <tr class="memdesc:aa1c224cb333c11237d45b03120edd7a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">A callback function that will be executed with a hash type not found by the other callbacks. <br /></td></tr>
 <tr class="separator:aa1c224cb333c11237d45b03120edd7a5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Reads messages from .nbs files and passes them to callbacks registered for their types. </p>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a95b7e16dc308a6509384550b9b0c7f42"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a95b7e16dc308a6509384550b9b0c7f42">&#9670;&nbsp;</a></span>Decoder() <span class="overload">[1/2]</span></h2>
 
@@ -299,7 +307,7 @@ std::function&lt; void(const uint64_t &amp;emit_timestamp, const uint64_t &amp;i
       </table>
 </div><div class="memdoc">
 
-<p>Constructs a new <a class="el" href="classutility_1_1nbs_1_1Decoder.html">Decoder</a> for the given path. </p>
+<p>Constructs a new <a class="el" href="classutility_1_1nbs_1_1Decoder.html" title="Reads messages from .nbs files and passes them to callbacks registered for their types.">Decoder</a> for the given path. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">path</td><td>The path to the nbs file to decode </td></tr>
@@ -336,7 +344,7 @@ std::function&lt; void(const uint64_t &amp;emit_timestamp, const uint64_t &amp;i
       </table>
 </div><div class="memdoc">
 
-<p>Constructs a new <a class="el" href="classutility_1_1nbs_1_1Decoder.html">Decoder</a> for the given path. </p>
+<p>Constructs a new <a class="el" href="classutility_1_1nbs_1_1Decoder.html" title="Reads messages from .nbs files and passes them to callbacks registered for their types.">Decoder</a> for the given path. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">path</td><td>The path to the nbs files to decode </td></tr>
@@ -373,6 +381,62 @@ std::function&lt; void(const uint64_t &amp;emit_timestamp, const uint64_t &amp;i
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a179c25920327d379e02e49ece0239958"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a179c25920327d379e02e49ece0239958">&#9670;&nbsp;</a></span>begin()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structutility_1_1nbs_1_1Decoder_1_1Iterator.html">Iterator</a> utility::nbs::Decoder::begin </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="structutility_1_1nbs_1_1Decoder_1_1Iterator.html" title="Random access iterator over the messages in the decoder&#39;s index.">Iterator</a> to the first message. </p>
+<dl class="section return"><dt>Returns</dt><dd>The iterator </dd></dl>
+
+</div>
+</div>
+<a id="aca4ab678a896bba4f1e20a3d623c820a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca4ab678a896bba4f1e20a3d623c820a">&#9670;&nbsp;</a></span>end()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structutility_1_1nbs_1_1Decoder_1_1Iterator.html">Iterator</a> utility::nbs::Decoder::end </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p><a class="el" href="structutility_1_1nbs_1_1Decoder_1_1Iterator.html" title="Random access iterator over the messages in the decoder&#39;s index.">Iterator</a> past the last message. </p>
+<dl class="section return"><dt>Returns</dt><dd>The iterator </dd></dl>
 
 </div>
 </div>
@@ -467,8 +531,134 @@ std::function&lt; void(const uint64_t &amp;emit_timestamp, const uint64_t &amp;i
 
 </div>
 </div>
+<a id="ad918623446352433e817104f1223faa0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad918623446352433e817104f1223faa0">&#9670;&nbsp;</a></span>on() <span class="overload">[1/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename MessageType &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void utility::nbs::Decoder::on </td>
+          <td>(</td>
+          <td class="paramtype">const std::function&lt; void(const MessageType &amp;)&gt; &amp;&#160;</td>
+          <td class="paramname"><em>callback</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Adds a callback for a message type. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">MessageType</td><td>The message type </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">callback</td><td>The function to call with each message </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a0d86847ec8c484adb5667cdd59b0cd02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d86847ec8c484adb5667cdd59b0cd02">&#9670;&nbsp;</a></span>on() <span class="overload">[2/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename MessageType &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void utility::nbs::Decoder::on </td>
+          <td>(</td>
+          <td class="paramtype">const std::function&lt; void(const NUClear::clock::time_point &amp;, const MessageType &amp;)&gt; &amp;&#160;</td>
+          <td class="paramname"><em>callback</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Adds a callback for a message type, which is given the message's emit time. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">MessageType</td><td>The message type </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">callback</td><td>The function to call with each message </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a3aa36c610a94ff0f1a6cd16538341de3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3aa36c610a94ff0f1a6cd16538341de3">&#9670;&nbsp;</a></span>on() <span class="overload">[3/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename MessageType &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void utility::nbs::Decoder::on </td>
+          <td>(</td>
+          <td class="paramtype">const std::function&lt; void(const NUClear::clock::time_point &amp;, const NUClear::clock::time_point &amp;, const MessageType &amp;)&gt; &amp;&#160;</td>
+          <td class="paramname"><em>callback</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Adds a callback for a message type, which is given the message's emit and index times. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">MessageType</td><td>The message type </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">callback</td><td>The function to call with each message </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="af3fc6e739ed8e79110a59b7dd6931872"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af3fc6e739ed8e79110a59b7dd6931872">&#9670;&nbsp;</a></span>on()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af3fc6e739ed8e79110a59b7dd6931872">&#9670;&nbsp;</a></span>on() <span class="overload">[4/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -567,10 +757,10 @@ template&lt;typename MessageType &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Runs the callbacks for the given <a class="el" href="structutility_1_1nbs_1_1IndexItemFile.html">IndexItemFile</a>. </p>
+<p>Runs the callbacks for the given <a class="el" href="structutility_1_1nbs_1_1IndexItemFile.html" title="An index entry, and which of the open .nbs files it belongs to.">IndexItemFile</a>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">i</td><td>The <a class="el" href="structutility_1_1nbs_1_1IndexItemFile.html">IndexItemFile</a> containing the data to process. </td></tr>
+    <tr><td class="paramname">i</td><td>The <a class="el" href="structutility_1_1nbs_1_1IndexItemFile.html" title="An index entry, and which of the open .nbs files it belongs to.">IndexItemFile</a> containing the data to process. </td></tr>
   </table>
   </dd>
 </dl>
@@ -615,7 +805,7 @@ template&lt;typename MessageType &gt; </div>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>nbs</b></li><li class="navelem"><a class="el" href="classutility_1_1nbs_1_1Decoder.html">Decoder</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

@@ -2,7 +2,7 @@
 <area shape="rect" id="node1" title=" " alt="" coords="703,101,880,142"/>
 <area shape="rect" id="node2" title=" " alt="" coords="331,5,466,32"/>
 <area shape="rect" id="node3" href="$structmodule_1_1localisation_1_1FieldLocalisationNLopt_1_1Config.html" title="Stores configuration values." alt="" coords="310,56,487,112"/>
-<area shape="rect" id="node4" href="$structmodule_1_1localisation_1_1StartingSide.html" title=" " alt="" coords="5,63,160,105"/>
-<area shape="rect" id="node5" href="$structmodule_1_1localisation_1_1GoalPost.html" title=" " alt="" coords="321,137,476,178"/>
+<area shape="rect" id="node4" href="$structmodule_1_1localisation_1_1StartingSide.html" title="Which side of the field the robot starts on, used to set its initial hypotheses." alt="" coords="5,63,160,105"/>
+<area shape="rect" id="node5" href="$structmodule_1_1localisation_1_1GoalPost.html" title="Positions of a goal&#39;s two posts." alt="" coords="321,137,476,178"/>
 <area shape="rect" id="node6" href="$classutility_1_1localisation_1_1OccupancyMap.html" title=" " alt="" coords="297,202,500,243"/>
 </map>

@@ -180,12 +180,17 @@ $(document).ready(function(){initNavTree('classmodule_1_1extension_1_1Director.h
 <div class="title">module::extension::Director Class Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>Runs the behaviour system: works out which Providers should run for each emitted task, by priority and availability.  
+ <a href="classmodule_1_1extension_1_1Director.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="Director_8hpp_source.html">Director.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for module::extension::Director:</div>
 <div class="dyncontent">
 <div class="center"><img src="classmodule_1_1extension_1_1Director__inherit__graph.png" border="0" usemap="#amodule_1_1extension_1_1Director_inherit__map" alt="Inheritance graph"/></div>
 <map name="amodule_1_1extension_1_1Director_inherit__map" id="amodule_1_1extension_1_1Director_inherit__map">
-<area shape="rect" title=" " alt="" coords="5,80,156,121"/>
+<area shape="rect" title="Runs the behaviour system: works out which Providers should run for each emitted task,..." alt="" coords="5,80,156,121"/>
 <area shape="rect" title=" " alt="" coords="13,5,148,32"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -194,7 +199,7 @@ Collaboration diagram for module::extension::Director:</div>
 <div class="dyncontent">
 <div class="center"><img src="classmodule_1_1extension_1_1Director__coll__graph.png" border="0" usemap="#amodule_1_1extension_1_1Director_coll__map" alt="Collaboration graph"/></div>
 <map name="amodule_1_1extension_1_1Director_coll__map" id="amodule_1_1extension_1_1Director_coll__map">
-<area shape="rect" title=" " alt="" coords="69,95,220,136"/>
+<area shape="rect" title="Runs the behaviour system: works out which Providers should run for each emitted task,..." alt="" coords="69,95,220,136"/>
 <area shape="rect" title=" " alt="" coords="5,5,140,32"/>
 <area shape="rect" title=" " alt="" coords="164,5,272,32"/>
 </map>
@@ -229,13 +234,14 @@ using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cla
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ab5586dc9feb7878dd9a6a6234088d8a3"><td class="memItemLeft" align="right" valign="top"><a id="ab5586dc9feb7878dd9a6a6234088d8a3"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1extension_1_1Director.html#ab5586dc9feb7878dd9a6a6234088d8a3">Director</a> (std::unique_ptr&lt; NUClear::Environment &gt; environment)</td></tr>
-<tr class="memdesc:ab5586dc9feb7878dd9a6a6234088d8a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1extension_1_1Director.html">Director</a> reactor. <br /></td></tr>
+<tr class="memdesc:ab5586dc9feb7878dd9a6a6234088d8a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1extension_1_1Director.html" title="Runs the behaviour system: works out which Providers should run for each emitted task,...">Director</a> reactor. <br /></td></tr>
 <tr class="separator:ab5586dc9feb7878dd9a6a6234088d8a3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a774a9943509e7bd672ac9e54c8aa7026"><td class="memItemLeft" align="right" valign="top"><a id="a774a9943509e7bd672ac9e54c8aa7026"></a>
-static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><b>concurrency</b> = 1</td></tr>
+static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1extension_1_1Director.html#a774a9943509e7bd672ac9e54c8aa7026">concurrency</a> = 1</td></tr>
+<tr class="memdesc:a774a9943509e7bd672ac9e54c8aa7026"><td class="mdescLeft">&#160;</td><td class="mdescRight">Only use a single thread at a time for the <a class="el" href="classmodule_1_1extension_1_1Director.html" title="Runs the behaviour system: works out which Providers should run for each emitted task,...">Director</a>. <br /></td></tr>
 <tr class="separator:a774a9943509e7bd672ac9e54c8aa7026"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-types"></a>
@@ -290,7 +296,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="clas
 <tr class="memdesc:ab5cb1189cc1ccd5680fdc36dcbf47178"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes a Provider for a type.  <a href="classmodule_1_1extension_1_1Director.html#ab5cb1189cc1ccd5680fdc36dcbf47178">More...</a><br /></td></tr>
 <tr class="separator:ab5cb1189cc1ccd5680fdc36dcbf47178"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a310d77d2ee390e96e2e35db3d3a45a73"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1extension_1_1Director.html#a310d77d2ee390e96e2e35db3d3a45a73">remove_task</a> (const std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1DirectorTask.html">component::DirectorTask</a> &gt; &amp;task)</td></tr>
-<tr class="memdesc:a310d77d2ee390e96e2e35db3d3a45a73"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove the provided task from the <a class="el" href="classmodule_1_1extension_1_1Director.html">Director</a>.  <a href="classmodule_1_1extension_1_1Director.html#a310d77d2ee390e96e2e35db3d3a45a73">More...</a><br /></td></tr>
+<tr class="memdesc:a310d77d2ee390e96e2e35db3d3a45a73"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove the provided task from the <a class="el" href="classmodule_1_1extension_1_1Director.html" title="Runs the behaviour system: works out which Providers should run for each emitted task,...">Director</a>.  <a href="classmodule_1_1extension_1_1Director.html#a310d77d2ee390e96e2e35db3d3a45a73">More...</a><br /></td></tr>
 <tr class="separator:a310d77d2ee390e96e2e35db3d3a45a73"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afaa3e4a164097d1ca11e840072c261f9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1extension_1_1Director.html#afaa3e4a164097d1ca11e840072c261f9">run_task_on_provider</a> (const std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1DirectorTask.html">component::DirectorTask</a> &gt; &amp;task, const std::shared_ptr&lt; <a class="el" href="structmodule_1_1extension_1_1component_1_1Provider.html">component::Provider</a> &gt; &amp;provider, const ::extension::behaviour::RunReason &amp;run_reason)</td></tr>
 <tr class="memdesc:afaa3e4a164097d1ca11e840072c261f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs the passed task on the passed provider.  <a href="classmodule_1_1extension_1_1Director.html#afaa3e4a164097d1ca11e840072c261f9">More...</a><br /></td></tr>
@@ -343,7 +349,9 @@ NUClear::id_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" h
 <tr class="memdesc:af5ef90d64bf20ee88eec5c956790d55b"><td class="mdescLeft">&#160;</td><td class="mdescRight">A source for unique reaction ids when making root task providers. Starts at 0 and wraps around to maxvalue. <br /></td></tr>
 <tr class="separator:af5ef90d64bf20ee88eec5c956790d55b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Member Enumeration Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Runs the behaviour system: works out which Providers should run for each emitted task, by priority and availability. </p>
+</div><h2 class="groupheader">Member Enumeration Documentation</h2>
 <a id="a058f702f618f27cceb1ade5526ad2c77"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a058f702f618f27cceb1ade5526ad2c77">&#9670;&nbsp;</a></span>RunLevel</h2>
 
@@ -941,11 +949,11 @@ false if the incumbent task has equal or higher priority</dd></dl>
 </table>
 </div><div class="memdoc">
 
-<p>Remove the provided task from the <a class="el" href="classmodule_1_1extension_1_1Director.html">Director</a>. </p>
+<p>Remove the provided task from the <a class="el" href="classmodule_1_1extension_1_1Director.html" title="Runs the behaviour system: works out which Providers should run for each emitted task,...">Director</a>. </p>
 <p>This function also deals with all the consequences of removing the task including looking to see if a queued task can now be run.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">task</td><td>the task to remove from the <a class="el" href="classmodule_1_1extension_1_1Director.html">Director</a> </td></tr>
+    <tr><td class="paramname">task</td><td>the task to remove from the <a class="el" href="classmodule_1_1extension_1_1Director.html" title="Runs the behaviour system: works out which Providers should run for each emitted task,...">Director</a> </td></tr>
   </table>
   </dd>
 </dl>
@@ -1318,7 +1326,7 @@ false if the incumbent task has equal or higher priority</dd></dl>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>extension</b></li><li class="navelem"><a class="el" href="classmodule_1_1extension_1_1Director.html">Director</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

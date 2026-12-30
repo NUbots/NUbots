@@ -192,99 +192,59 @@ Collaboration diagram for module::input::WhistleDetection:</div>
 <map name="amodule_1_1input_1_1WhistleDetection_coll__map" id="amodule_1_1input_1_1WhistleDetection_coll__map">
 <area shape="rect" title=" " alt="" coords="61,109,293,136"/>
 <area shape="rect" title=" " alt="" coords="5,13,140,39"/>
-<area shape="rect" href="structmodule_1_1input_1_1WhistleDetection_1_1Config.html" title=" " alt="" coords="165,5,397,47"/>
+<area shape="rect" href="structmodule_1_1input_1_1WhistleDetection_1_1Config.html" title="Stores configuration values." alt="" coords="165,5,397,47"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1input_1_1WhistleDetection_1_1Config.html">Config</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stores configuration values.  <a href="structmodule_1_1input_1_1WhistleDetection_1_1Config.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:adda14a6a904252f9364b035695b4cd23"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#adda14a6a904252f9364b035695b4cd23">WhistleDetection</a> (std::unique_ptr&lt; NUClear::Environment &gt; environment)</td></tr>
-<tr class="memdesc:adda14a6a904252f9364b035695b4cd23"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1input_1_1WhistleDetection.html">WhistleDetection</a> reactor.  <a href="classmodule_1_1input_1_1WhistleDetection.html#adda14a6a904252f9364b035695b4cd23">More...</a><br /></td></tr>
+<tr class="memitem:adda14a6a904252f9364b035695b4cd23"><td class="memItemLeft" align="right" valign="top"><a id="adda14a6a904252f9364b035695b4cd23"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#adda14a6a904252f9364b035695b4cd23">WhistleDetection</a> (std::unique_ptr&lt; NUClear::Environment &gt; environment)</td></tr>
+<tr class="memdesc:adda14a6a904252f9364b035695b4cd23"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1input_1_1WhistleDetection.html">WhistleDetection</a> reactor. <br /></td></tr>
 <tr class="separator:adda14a6a904252f9364b035695b4cd23"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
 <tr class="memitem:a3e3f11dce8a6a91f8c3c095906f26264"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#a3e3f11dce8a6a91f8c3c095906f26264">process_frame</a> (const std::vector&lt; float &gt; &amp;samples)</td></tr>
-<tr class="memdesc:a3e3f11dce8a6a91f8c3c095906f26264"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs the FFT-based whistle detection pipeline on one window of audio samples.  <a href="classmodule_1_1input_1_1WhistleDetection.html#a3e3f11dce8a6a91f8c3c095906f26264">More...</a><br /></td></tr>
+<tr class="memdesc:a3e3f11dce8a6a91f8c3c095906f26264"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run whistle detection on one window of audio: apply a Hann window, compute the power spectrum, and emit a Whistle message when enough consecutive windows have enough power in the whistle band.  <a href="classmodule_1_1input_1_1WhistleDetection.html#a3e3f11dce8a6a91f8c3c095906f26264">More...</a><br /></td></tr>
 <tr class="separator:a3e3f11dce8a6a91f8c3c095906f26264"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:acf2eda14c803c1b9e9b5f25d201417b0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#acf2eda14c803c1b9e9b5f25d201417b0">setup_audio</a> ()</td></tr>
-<tr class="memdesc:acf2eda14c803c1b9e9b5f25d201417b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens (or re-opens) the ALSA capture device using the current configuration.  <a href="classmodule_1_1input_1_1WhistleDetection.html#acf2eda14c803c1b9e9b5f25d201417b0">More...</a><br /></td></tr>
-<tr class="separator:acf2eda14c803c1b9e9b5f25d201417b0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a37594d4db7b1429c1b05f678d96bea59"><td class="memItemLeft" align="right" valign="top"><a id="a37594d4db7b1429c1b05f678d96bea59"></a>
-ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#a37594d4db7b1429c1b05f678d96bea59">audio_handle</a> {}</td></tr>
-<tr class="memdesc:a37594d4db7b1429c1b05f678d96bea59"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle for the periodic audio-read reaction (allows disabling during reconfiguration) <br /></td></tr>
+ReactionHandle&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#a37594d4db7b1429c1b05f678d96bea59">audio_handle</a></td></tr>
+<tr class="memdesc:a37594d4db7b1429c1b05f678d96bea59"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle for the periodic audio-read reaction. <br /></td></tr>
 <tr class="separator:a37594d4db7b1429c1b05f678d96bea59"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a42401977c6b796a1c915ecd062b978c3"><td class="memItemLeft" align="right" valign="top"><a id="a42401977c6b796a1c915ecd062b978c3"></a>
+std::unique_ptr&lt; <a class="el" href="classutility_1_1audio_1_1CaptureStream.html">utility::audio::CaptureStream</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#a42401977c6b796a1c915ecd062b978c3">capture</a> = nullptr</td></tr>
+<tr class="memdesc:a42401977c6b796a1c915ecd062b978c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Microphone capture stream, null if the device could not be opened. <br /></td></tr>
+<tr class="separator:a42401977c6b796a1c915ecd062b978c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acc2462bda5f99fcd0b593e125157cf5c"><td class="memItemLeft" align="right" valign="top"><a id="acc2462bda5f99fcd0b593e125157cf5c"></a>
 struct <a class="el" href="structmodule_1_1input_1_1WhistleDetection_1_1Config.html">module::input::WhistleDetection::Config</a>&#160;</td><td class="memItemRight" valign="bottom"><b>cfg</b></td></tr>
 <tr class="separator:acc2462bda5f99fcd0b593e125157cf5c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aae9a8e6d2c4c4209385608052c0636cb"><td class="memItemLeft" align="right" valign="top"><a id="aae9a8e6d2c4c4209385608052c0636cb"></a>
-unsigned int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#aae9a8e6d2c4c4209385608052c0636cb">channels</a> {1}</td></tr>
-<tr class="memdesc:aae9a8e6d2c4c4209385608052c0636cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Channel count negotiated with the hardware (may be more than the 1 we ask for) <br /></td></tr>
-<tr class="separator:aae9a8e6d2c4c4209385608052c0636cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac526c3406a72f11f424c90d7998a9a23"><td class="memItemLeft" align="right" valign="top"><a id="ac526c3406a72f11f424c90d7998a9a23"></a>
-int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#ac526c3406a72f11f424c90d7998a9a23">consecutive_detections</a> {0}</td></tr>
+int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#ac526c3406a72f11f424c90d7998a9a23">consecutive_detections</a> = 0</td></tr>
 <tr class="memdesc:ac526c3406a72f11f424c90d7998a9a23"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of consecutive FFT frames that have exceeded the detection threshold. <br /></td></tr>
 <tr class="separator:ac526c3406a72f11f424c90d7998a9a23"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a64e483ce7ac0aa9360eb0e399c32144e"><td class="memItemLeft" align="right" valign="top"><a id="a64e483ce7ac0aa9360eb0e399c32144e"></a>
-NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#a64e483ce7ac0aa9360eb0e399c32144e">last_detection</a> {}</td></tr>
+NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#a64e483ce7ac0aa9360eb0e399c32144e">last_detection</a></td></tr>
 <tr class="memdesc:a64e483ce7ac0aa9360eb0e399c32144e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time of the last emitted Whistle event (used for cooldown) <br /></td></tr>
 <tr class="separator:a64e483ce7ac0aa9360eb0e399c32144e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a15a1127cf261308e82d67cc6bc255871"><td class="memItemLeft" align="right" valign="top"><a id="a15a1127cf261308e82d67cc6bc255871"></a>
-snd_pcm_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#a15a1127cf261308e82d67cc6bc255871">pcm_handle</a> {nullptr}</td></tr>
-<tr class="memdesc:a15a1127cf261308e82d67cc6bc255871"><td class="mdescLeft">&#160;</td><td class="mdescRight">ALSA PCM capture handle. <br /></td></tr>
-<tr class="separator:a15a1127cf261308e82d67cc6bc255871"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0d39fdd1235224d805bc113a00b7c690"><td class="memItemLeft" align="right" valign="top"><a id="a0d39fdd1235224d805bc113a00b7c690"></a>
-std::vector&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#a0d39fdd1235224d805bc113a00b7c690">sample_buffer</a> {}</td></tr>
+std::vector&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#a0d39fdd1235224d805bc113a00b7c690">sample_buffer</a></td></tr>
 <tr class="memdesc:a0d39fdd1235224d805bc113a00b7c690"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rolling audio sample buffer used to accumulate frames for FFT. <br /></td></tr>
 <tr class="separator:a0d39fdd1235224d805bc113a00b7c690"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae94de0a3c82606dcb32689fedac40da7"><td class="memItemLeft" align="right" valign="top"><a id="ae94de0a3c82606dcb32689fedac40da7"></a>
-NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#ae94de0a3c82606dcb32689fedac40da7">start_time</a> {}</td></tr>
+NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html#ae94de0a3c82606dcb32689fedac40da7">start_time</a></td></tr>
 <tr class="memdesc:ae94de0a3c82606dcb32689fedac40da7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time the module was configured (used to suppress detections during startup) <br /></td></tr>
 <tr class="separator:ae94de0a3c82606dcb32689fedac40da7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="adda14a6a904252f9364b035695b4cd23"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adda14a6a904252f9364b035695b4cd23">&#9670;&nbsp;</a></span>WhistleDetection()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">module::input::WhistleDetection::WhistleDetection </td>
-          <td>(</td>
-          <td class="paramtype">std::unique_ptr&lt; NUClear::Environment &gt;&#160;</td>
-          <td class="paramname"><em>environment</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">explicit</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Called by the powerplant to build and setup the <a class="el" href="classmodule_1_1input_1_1WhistleDetection.html">WhistleDetection</a> reactor. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">environment</td><td>The NUClear environment provided by the powerplant. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
 <h2 class="groupheader">Member Function Documentation</h2>
 <a id="a3e3f11dce8a6a91f8c3c095906f26264"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3e3f11dce8a6a91f8c3c095906f26264">&#9670;&nbsp;</a></span>process_frame()</h2>
@@ -310,41 +270,13 @@ NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a
 </table>
 </div><div class="memdoc">
 
-<p>Runs the FFT-based whistle detection pipeline on one window of audio samples. </p>
-<p>Applies a Hanning window, computes the power spectrum, calculates the in-band energy ratio, and emits a Whistle message when the detection criteria are met. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Run whistle detection on one window of audio: apply a Hann window, compute the power spectrum, and emit a Whistle message when enough consecutive windows have enough power in the whistle band. </p>
+<dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">samples</td><td>One full FFT window of normalised float samples (size must equal cfg.fft_size). </td></tr>
+    <tr><td class="paramname">samples</td><td>one full FFT window of normalised samples, cfg.fft_size long </td></tr>
   </table>
   </dd>
 </dl>
-
-</div>
-</div>
-<a id="acf2eda14c803c1b9e9b5f25d201417b0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acf2eda14c803c1b9e9b5f25d201417b0">&#9670;&nbsp;</a></span>setup_audio()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void module::input::WhistleDetection::setup_audio </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Opens (or re-opens) the ALSA capture device using the current configuration. </p>
-<p>Closes any existing handle first. Sets pcm_handle to nullptr and logs a warning if the device cannot be opened, disabling audio capture until reconfigured. </p>
 
 </div>
 </div>
@@ -358,7 +290,7 @@ NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><a class="el" href="classmodule_1_1input_1_1WhistleDetection.html">WhistleDetection</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

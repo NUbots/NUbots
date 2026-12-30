@@ -193,12 +193,12 @@ Collaboration diagram for module::localisation::RobotLocalisation:</div>
 <map name="amodule_1_1localisation_1_1RobotLocalisation_coll__map" id="amodule_1_1localisation_1_1RobotLocalisation_coll__map">
 <area shape="rect" title=" " alt="" coords="1345,125,1500,166"/>
 <area shape="rect" title=" " alt="" coords="1127,100,1262,127"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html" title=" " alt="" coords="1117,151,1272,207"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html" title="Stores configuration values." alt="" coords="1117,151,1272,207"/>
 <area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF.html" title="UKF config." alt="" coords="795,93,950,149"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise.html" title=" " alt="" coords="419,45,574,101"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Process.html" title=" " alt="" coords="25,5,225,61"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Measurement.html" title=" " alt="" coords="5,85,245,141"/>
-<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1InitialCovariance.html" title=" " alt="" coords="389,125,604,181"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise.html" title="Noise parameters for the UKF." alt="" coords="419,45,574,101"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Process.html" title="Process noise, per second." alt="" coords="25,5,225,61"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1Noise_1_1Measurement.html" title="Measurement noise." alt="" coords="5,85,245,141"/>
+<area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1UKF_1_1InitialCovariance.html" title="Initial state covariance of a new track." alt="" coords="389,125,604,181"/>
 <area shape="rect" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config_1_1VisionMeasurement.html" title="Parameters of the per&#45;detection vision measurement covariance." alt="" coords="772,173,973,229"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -206,8 +206,10 @@ Collaboration diagram for module::localisation::RobotLocalisation:</div>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html">Config</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stores configuration values.  <a href="structmodule_1_1localisation_1_1RobotLocalisation_1_1Config.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html">TrackedRobot</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A robot being tracked, with its own UKF.  <a href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
@@ -250,7 +252,7 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" h
 <tr class="memdesc:aab06b0696a61ce1f8895bacf35d82bde"><td class="mdescLeft">&#160;</td><td class="mdescRight">The next id to assign to a robot This variable will increase by one each time a new robot is added As it is unbounded, an unsigned long is used to store it. <br /></td></tr>
 <tr class="separator:aab06b0696a61ce1f8895bacf35d82bde"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad38e2ef06617a1ec28699f7131ec589e"><td class="memItemLeft" align="right" valign="top"><a id="ad38e2ef06617a1ec28699f7131ec589e"></a>
-std::vector&lt; <a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html">TrackedRobot</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#ad38e2ef06617a1ec28699f7131ec589e">tracked_robots</a> {}</td></tr>
+std::vector&lt; <a class="el" href="structmodule_1_1localisation_1_1RobotLocalisation_1_1TrackedRobot.html">TrackedRobot</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html#ad38e2ef06617a1ec28699f7131ec589e">tracked_robots</a></td></tr>
 <tr class="memdesc:ad38e2ef06617a1ec28699f7131ec589e"><td class="mdescLeft">&#160;</td><td class="mdescRight">List of tracked robots. <br /></td></tr>
 <tr class="separator:ad38e2ef06617a1ec28699f7131ec589e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -459,7 +461,7 @@ static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1RobotLocalisation.html">RobotLocalisation</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

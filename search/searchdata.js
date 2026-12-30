@@ -5,11 +5,10 @@ var indexSectionsWithContent =
   2: "emu",
   3: "abcdefghijklmnopqrstuvwyz~",
   4: "abcdefghijklmnopqrstuvwxyz",
-  5: "dmt",
-  6: "coprsu",
+  5: "cdfgimnprstvwy",
+  6: "aceoprstuv",
   7: "bmnoprst",
-  8: "g",
-  9: "e"
+  8: "go"
 };
 
 var indexSectionNames =
@@ -22,8 +21,7 @@ var indexSectionNames =
   5: "typedefs",
   6: "enums",
   7: "enumvalues",
-  8: "related",
-  9: "groups"
+  8: "related"
 };
 
 var indexSectionLabels =
@@ -36,7 +34,6 @@ var indexSectionLabels =
   5: "Typedefs",
   6: "Enumerations",
   7: "Enumerator",
-  8: "Friends",
-  9: "Modules"
+  8: "Friends"
 };
 

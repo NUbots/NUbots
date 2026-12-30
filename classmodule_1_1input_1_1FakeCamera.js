@@ -7,6 +7,5 @@ var classmodule_1_1input_1_1FakeCamera =
     [ "image_index", "classmodule_1_1input_1_1FakeCamera.html#a7f18884a71a309207684c808506a6994", null ],
     [ "image_prefix", "classmodule_1_1input_1_1FakeCamera.html#aab710506d4ebde46327f3a637ef36212", null ],
     [ "images", "classmodule_1_1input_1_1FakeCamera.html#a2c8b3ab4d99e4c5e6e7a0680c1c13862", null ],
-    [ "images_mutex", "classmodule_1_1input_1_1FakeCamera.html#a65b15e89b4306d140dece4d6fab23542", null ],
     [ "lens_prefix", "classmodule_1_1input_1_1FakeCamera.html#a924c9afc941771566d8517170a817d65", null ]
 ];

@@ -167,13 +167,26 @@ $(document).ready(function(){initNavTree('structmodule_1_1support_1_1logging_1_1
 
 <div class="header">
   <div class="summary">
+<a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-attribs">Public Attributes</a> &#124;
 <a href="structmodule_1_1support_1_1logging_1_1DataLogging_1_1DataLog-members.html">List of all members</a>  </div>
   <div class="headertitle">
 <div class="title">module::support::logging::DataLogging::DataLog Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>A serialised message ready to be written to the file.  
+ <a href="structmodule_1_1support_1_1logging_1_1DataLogging_1_1DataLog.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="DataLogging_8hpp_source.html">DataLogging.hpp</a>&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:af29f728ae238a77caf753e88e99f4ec7"><td class="memItemLeft" align="right" valign="top"><a id="af29f728ae238a77caf753e88e99f4ec7"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1support_1_1logging_1_1DataLogging_1_1DataLog.html#af29f728ae238a77caf753e88e99f4ec7">DataLog</a> ()</td></tr>
+<tr class="memdesc:af29f728ae238a77caf753e88e99f4ec7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a log entry stamped with the current time. <br /></td></tr>
+<tr class="separator:af29f728ae238a77caf753e88e99f4ec7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:acec62e1da625d4a605475027b0e429fa"><td class="memItemLeft" align="right" valign="top"><a id="acec62e1da625d4a605475027b0e429fa"></a>
@@ -181,11 +194,11 @@ std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom">
 <tr class="memdesc:acec62e1da625d4a605475027b0e429fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">The raw data we will be writing. <br /></td></tr>
 <tr class="separator:acec62e1da625d4a605475027b0e429fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4fca8e9ef113b8886fd51b8bf20ca033"><td class="memItemLeft" align="right" valign="top"><a id="a4fca8e9ef113b8886fd51b8bf20ca033"></a>
-uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1support_1_1logging_1_1DataLogging_1_1DataLog.html#a4fca8e9ef113b8886fd51b8bf20ca033">hash</a> {}</td></tr>
+uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1support_1_1logging_1_1DataLogging_1_1DataLog.html#a4fca8e9ef113b8886fd51b8bf20ca033">hash</a> = 0</td></tr>
 <tr class="memdesc:a4fca8e9ef113b8886fd51b8bf20ca033"><td class="mdescLeft">&#160;</td><td class="mdescRight">The type hash generated via NUClear serialise. <br /></td></tr>
 <tr class="separator:a4fca8e9ef113b8886fd51b8bf20ca033"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9a2af932fad21e76f284a1150c7e4d9a"><td class="memItemLeft" align="right" valign="top"><a id="a9a2af932fad21e76f284a1150c7e4d9a"></a>
-uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1support_1_1logging_1_1DataLogging_1_1DataLog.html#a9a2af932fad21e76f284a1150c7e4d9a">message_timestamp</a> {}</td></tr>
+uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1support_1_1logging_1_1DataLogging_1_1DataLog.html#a9a2af932fad21e76f284a1150c7e4d9a">message_timestamp</a> = 0</td></tr>
 <tr class="memdesc:a9a2af932fad21e76f284a1150c7e4d9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The timestamp inside the message or, if message does not exist, the emit timestamp. <br /></td></tr>
 <tr class="separator:a9a2af932fad21e76f284a1150c7e4d9a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab3312c260fa5cf4be4cd5d2d18f271c4"><td class="memItemLeft" align="right" valign="top"><a id="ab3312c260fa5cf4be4cd5d2d18f271c4"></a>
@@ -197,7 +210,9 @@ NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a
 <tr class="memdesc:a02b3fdf96ac782c63ef223acd9e93f60"><td class="mdescLeft">&#160;</td><td class="mdescRight">The timestamp this message was emitted at. <br /></td></tr>
 <tr class="separator:a02b3fdf96ac782c63ef223acd9e93f60"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>A serialised message ready to be written to the file. </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/support/logging/DataLogging/src/<a class="el" href="DataLogging_8hpp_source.html">DataLogging.hpp</a></li>
 </ul>
 </div><!-- contents -->
@@ -206,7 +221,7 @@ NUClear::clock::time_point&#160;</td><td class="memItemRight" valign="bottom"><a
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>support</b></li><li class="navelem"><b>logging</b></li><li class="navelem"><a class="el" href="classmodule_1_1support_1_1logging_1_1DataLogging.html">DataLogging</a></li><li class="navelem"><a class="el" href="structmodule_1_1support_1_1logging_1_1DataLogging_1_1DataLog.html">DataLog</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

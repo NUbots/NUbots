@@ -177,53 +177,198 @@ $(document).ready(function(){initNavTree('structmodule_1_1localisation_1_1BallMo
 <div class="title">module::localisation::BallModel&lt; Scalar &gt;::StateVec Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>The UKF state: position and velocity in world {w} space.  
+ <a href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="BallModel_8hpp_source.html">BallModel.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:ab77de5c66c0065edc79dbabb7c599e4b"><td class="memItemLeft" align="right" valign="top"><a id="ab77de5c66c0065edc79dbabb7c599e4b"></a>enum &#160;</td><td class="memItemRight" valign="bottom"><b>Values</b> { <b>PX</b> = 0
+<tr class="memitem:ab77de5c66c0065edc79dbabb7c599e4b"><td class="memItemLeft" align="right" valign="top"><a id="ab77de5c66c0065edc79dbabb7c599e4b"></a>enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#ab77de5c66c0065edc79dbabb7c599e4b">Values</a> { <b>PX</b> = 0
 , <b>PY</b> = 1
 , <b>VX</b> = 2
 , <b>VY</b> = 3
  }</td></tr>
+<tr class="memdesc:ab77de5c66c0065edc79dbabb7c599e4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Index of each element in the state vector. <br /></td></tr>
 <tr class="separator:ab77de5c66c0065edc79dbabb7c599e4b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a856ce937f8273dd09d3a49444078f45a"><td class="memTemplParams" colspan="2"><a id="a856ce937f8273dd09d3a49444078f45a"></a>
-template&lt;typename OtherDerived &gt; </td></tr>
-<tr class="memitem:a856ce937f8273dd09d3a49444078f45a"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><b>StateVec</b> (const Eigen::MatrixBase&lt; OtherDerived &gt; &amp;state)</td></tr>
+<tr class="memitem:a856ce937f8273dd09d3a49444078f45a"><td class="memTemplParams" colspan="2">template&lt;typename OtherDerived &gt; </td></tr>
+<tr class="memitem:a856ce937f8273dd09d3a49444078f45a"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a856ce937f8273dd09d3a49444078f45a">StateVec</a> (const Eigen::MatrixBase&lt; OtherDerived &gt; &amp;state)</td></tr>
+<tr class="memdesc:a856ce937f8273dd09d3a49444078f45a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a state from a state vector.  <a href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a856ce937f8273dd09d3a49444078f45a">More...</a><br /></td></tr>
 <tr class="separator:a856ce937f8273dd09d3a49444078f45a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a76048ad16b35395745900193a1f4e923"><td class="memItemLeft" align="right" valign="top"><a id="a76048ad16b35395745900193a1f4e923"></a>
-Eigen::Matrix&lt; Scalar, size, size &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>asDiagonal</b> () const</td></tr>
-<tr class="separator:a76048ad16b35395745900193a1f4e923"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3719e4d41bc33b93879addbced8a0952"><td class="memItemLeft" align="right" valign="top"><a id="a3719e4d41bc33b93879addbced8a0952"></a>
-Eigen::Matrix&lt; Scalar, size, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>getStateVec</b> () const</td></tr>
-<tr class="separator:a3719e4d41bc33b93879addbced8a0952"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9d5194b1f7b7962abe56d6143def1dc6"><td class="memItemLeft" align="right" valign="top">Eigen::Matrix&lt; Scalar, <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a49f29df597b1b8f08fa754f45905b26b">size</a>, <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a49f29df597b1b8f08fa754f45905b26b">size</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a9d5194b1f7b7962abe56d6143def1dc6">as_diagonal</a> () const</td></tr>
+<tr class="memdesc:a9d5194b1f7b7962abe56d6143def1dc6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the state as a diagonal matrix.  <a href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a9d5194b1f7b7962abe56d6143def1dc6">More...</a><br /></td></tr>
+<tr class="separator:a9d5194b1f7b7962abe56d6143def1dc6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a18a85183f49cdcc08f246a0167e3f796"><td class="memItemLeft" align="right" valign="top">Eigen::Matrix&lt; Scalar, <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a49f29df597b1b8f08fa754f45905b26b">size</a>, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a18a85183f49cdcc08f246a0167e3f796">get_state_vec</a> () const</td></tr>
+<tr class="memdesc:a18a85183f49cdcc08f246a0167e3f796"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the state as a vector.  <a href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a18a85183f49cdcc08f246a0167e3f796">More...</a><br /></td></tr>
+<tr class="separator:a18a85183f49cdcc08f246a0167e3f796"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1bc8c69f6d21bf18440062fb83a036c2"><td class="memItemLeft" align="right" valign="top"><a id="a1bc8c69f6d21bf18440062fb83a036c2"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>operator Eigen::Matrix&lt; Scalar, size, 1 &gt;</b> () const</td></tr>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a1bc8c69f6d21bf18440062fb83a036c2">operator Eigen::Matrix&lt; Scalar, size, 1 &gt;</a> () const</td></tr>
+<tr class="memdesc:a1bc8c69f6d21bf18440062fb83a036c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts the state to a vector, in the order of Values. <br /></td></tr>
 <tr class="separator:a1bc8c69f6d21bf18440062fb83a036c2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a0f5f0a65f1dbfe9a919f20c4def475db"><td class="memItemLeft" align="right" valign="top"><a id="a0f5f0a65f1dbfe9a919f20c4def475db"></a>
-constexpr static size_t&#160;</td><td class="memItemRight" valign="bottom"><b>getSize</b> ()</td></tr>
-<tr class="separator:a0f5f0a65f1dbfe9a919f20c4def475db"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aeae6531c3ed30f31e46c5604bac93fd5"><td class="memItemLeft" align="right" valign="top">constexpr static size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#aeae6531c3ed30f31e46c5604bac93fd5">get_size</a> ()</td></tr>
+<tr class="memdesc:aeae6531c3ed30f31e46c5604bac93fd5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the size of the state vector.  <a href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#aeae6531c3ed30f31e46c5604bac93fd5">More...</a><br /></td></tr>
+<tr class="separator:aeae6531c3ed30f31e46c5604bac93fd5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a94f33c01e8629e20991781f08d9cb071"><td class="memItemLeft" align="right" valign="top"><a id="a94f33c01e8629e20991781f08d9cb071"></a>
-Eigen::Matrix&lt; Scalar, 2, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>rBWw</b> = Eigen::Matrix&lt;Scalar, 2, 1&gt;::Zero()</td></tr>
+Eigen::Matrix&lt; Scalar, 2, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a94f33c01e8629e20991781f08d9cb071">rBWw</a> = Eigen::Matrix&lt;Scalar, 2, 1&gt;::Zero()</td></tr>
+<tr class="memdesc:a94f33c01e8629e20991781f08d9cb071"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ball position in world {w} space (x, y) <br /></td></tr>
 <tr class="separator:a94f33c01e8629e20991781f08d9cb071"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3082ec4a241ae522714ae2eb10ddf798"><td class="memItemLeft" align="right" valign="top"><a id="a3082ec4a241ae522714ae2eb10ddf798"></a>
-Eigen::Matrix&lt; Scalar, 2, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>vBw</b> = Eigen::Matrix&lt;Scalar, 2, 1&gt;::Zero()</td></tr>
+Eigen::Matrix&lt; Scalar, 2, 1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a3082ec4a241ae522714ae2eb10ddf798">vBw</a> = Eigen::Matrix&lt;Scalar, 2, 1&gt;::Zero()</td></tr>
+<tr class="memdesc:a3082ec4a241ae522714ae2eb10ddf798"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ball velocity in world {w} space (dx, dy) <br /></td></tr>
 <tr class="separator:a3082ec4a241ae522714ae2eb10ddf798"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:a49f29df597b1b8f08fa754f45905b26b"><td class="memItemLeft" align="right" valign="top"><a id="a49f29df597b1b8f08fa754f45905b26b"></a>
-static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><b>size</b> = 4</td></tr>
+static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a49f29df597b1b8f08fa754f45905b26b">size</a> = 4</td></tr>
+<tr class="memdesc:a49f29df597b1b8f08fa754f45905b26b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of elements in the state. <br /></td></tr>
 <tr class="separator:a49f29df597b1b8f08fa754f45905b26b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><h3>template&lt;typename Scalar&gt;<br />
+struct module::localisation::BallModel&lt; Scalar &gt;::StateVec</h3>
+
+<p>The UKF state: position and velocity in world {w} space. </p>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a856ce937f8273dd09d3a49444078f45a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a856ce937f8273dd09d3a49444078f45a">&#9670;&nbsp;</a></span>StateVec()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<div class="memtemplate">
+template&lt;typename OtherDerived &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classmodule_1_1localisation_1_1BallModel.html">module::localisation::BallModel</a>&lt; Scalar &gt;::StateVec::StateVec </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::MatrixBase&lt; OtherDerived &gt; &amp;&#160;</td>
+          <td class="paramname"><em>state</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a state from a state vector. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">state</td><td>Vector holding the elements in the order of Values </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a9d5194b1f7b7962abe56d6143def1dc6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9d5194b1f7b7962abe56d6143def1dc6">&#9670;&nbsp;</a></span>as_diagonal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::Matrix&lt;Scalar, <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a49f29df597b1b8f08fa754f45905b26b">size</a>, <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a49f29df597b1b8f08fa754f45905b26b">size</a>&gt; <a class="el" href="classmodule_1_1localisation_1_1BallModel.html">module::localisation::BallModel</a>&lt; Scalar &gt;::StateVec::as_diagonal </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets the state as a diagonal matrix. </p>
+<dl class="section return"><dt>Returns</dt><dd>A matrix with the elements of the state on its diagonal </dd></dl>
+
+</div>
+</div>
+<a id="aeae6531c3ed30f31e46c5604bac93fd5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeae6531c3ed30f31e46c5604bac93fd5">&#9670;&nbsp;</a></span>get_size()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr static size_t <a class="el" href="classmodule_1_1localisation_1_1BallModel.html">module::localisation::BallModel</a>&lt; Scalar &gt;::StateVec::get_size </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets the size of the state vector. </p>
+<dl class="section return"><dt>Returns</dt><dd>The number of elements in the state </dd></dl>
+
+</div>
+</div>
+<a id="a18a85183f49cdcc08f246a0167e3f796"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18a85183f49cdcc08f246a0167e3f796">&#9670;&nbsp;</a></span>get_state_vec()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Scalar &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Eigen::Matrix&lt;Scalar, <a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html#a49f29df597b1b8f08fa754f45905b26b">size</a>, 1&gt; <a class="el" href="classmodule_1_1localisation_1_1BallModel.html">module::localisation::BallModel</a>&lt; Scalar &gt;::StateVec::get_state_vec </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets the state as a vector. </p>
+<dl class="section return"><dt>Returns</dt><dd>The elements in the order of Values </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>module/localisation/BallLocalisation/src/<a class="el" href="BallModel_8hpp_source.html">BallModel.hpp</a></li>
 </ul>
@@ -233,7 +378,7 @@ static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><b>si
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>localisation</b></li><li class="navelem"><a class="el" href="classmodule_1_1localisation_1_1BallModel.html">BallModel</a></li><li class="navelem"><a class="el" href="structmodule_1_1localisation_1_1BallModel_1_1StateVec.html">StateVec</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

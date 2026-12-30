@@ -205,27 +205,37 @@ $(document).ready(function(){initNavTree('read__packet_8hpp_source.html',''); in
 <div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="preprocessor">#include &lt;vector&gt;</span></div>
 <div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
 <div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">namespace </span>module::support::logging {</div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
-<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="structmodule_1_1support_1_1logging_1_1Packet.html">   37</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structmodule_1_1support_1_1logging_1_1Packet.html">Packet</a> {</div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        uint64_t hash{};</div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        std::chrono::microseconds timecode{};</div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        std::vector&lt;uint8_t&gt; payload;</div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;    };</div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;    <a class="code" href="structmodule_1_1support_1_1logging_1_1Packet.html">Packet</a> read_packet(std::ifstream&amp; in);</div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;}  <span class="comment">// namespace module::support::logging</span></div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// READ_PACKET_HPP</span></div>
-<div class="ttc" id="astructmodule_1_1support_1_1logging_1_1Packet_html"><div class="ttname"><a href="structmodule_1_1support_1_1logging_1_1Packet.html">module::support::logging::Packet</a></div><div class="ttdef"><b>Definition:</b> read_packet.hpp:37</div></div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment">    /// @brief A message packet read from an .nbs file</span></div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="structmodule_1_1support_1_1logging_1_1Packet.html">   38</a></span>&#160;<span class="comment"></span>    <span class="keyword">struct </span><a class="code" href="structmodule_1_1support_1_1logging_1_1Packet.html">Packet</a> {</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment">        /// @brief Hash of the message type</span></div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="structmodule_1_1support_1_1logging_1_1Packet.html#a7a0a42e9fcc22f3250cdf50bbb710994">   41</a></span>&#160;<span class="comment"></span>        uint64_t <a class="code" href="structmodule_1_1support_1_1logging_1_1Packet.html#a7a0a42e9fcc22f3250cdf50bbb710994">hash</a> = 0;<span class="comment"></span></div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="comment">        /// @brief When the message was emitted, relative to the clock&#39;s epoch</span></div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="structmodule_1_1support_1_1logging_1_1Packet.html#a6a0f02eaee2cd311f7a29be266453c21">   43</a></span>&#160;<span class="comment"></span>        std::chrono::microseconds <a class="code" href="structmodule_1_1support_1_1logging_1_1Packet.html#a6a0f02eaee2cd311f7a29be266453c21">timecode</a>{};<span class="comment"></span></div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment">        /// @brief The serialised message</span></div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="structmodule_1_1support_1_1logging_1_1Packet.html#a1a60ca4dc4aa368afff2eb7cb19b3e90">   45</a></span>&#160;<span class="comment"></span>        std::vector&lt;uint8_t&gt; <a class="code" href="structmodule_1_1support_1_1logging_1_1Packet.html#a1a60ca4dc4aa368afff2eb7cb19b3e90">payload</a>;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;    };</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">    /// @brief Reads the next packet from an .nbs file</span></div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="comment">    /// @param in The file to read from, positioned at the start of a packet</span></div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="comment">    /// @return The packet that was read</span></div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="comment"></span>    <a class="code" href="structmodule_1_1support_1_1logging_1_1Packet.html">Packet</a> read_packet(std::ifstream&amp; in);</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160; </div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;}  <span class="comment">// namespace module::support::logging</span></div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// READ_PACKET_HPP</span></div>
+<div class="ttc" id="astructmodule_1_1support_1_1logging_1_1Packet_html"><div class="ttname"><a href="structmodule_1_1support_1_1logging_1_1Packet.html">module::support::logging::Packet</a></div><div class="ttdoc">A message packet read from an .nbs file.</div><div class="ttdef"><b>Definition:</b> read_packet.hpp:38</div></div>
+<div class="ttc" id="astructmodule_1_1support_1_1logging_1_1Packet_html_a1a60ca4dc4aa368afff2eb7cb19b3e90"><div class="ttname"><a href="structmodule_1_1support_1_1logging_1_1Packet.html#a1a60ca4dc4aa368afff2eb7cb19b3e90">module::support::logging::Packet::payload</a></div><div class="ttdeci">std::vector&lt; uint8_t &gt; payload</div><div class="ttdoc">The serialised message.</div><div class="ttdef"><b>Definition:</b> read_packet.hpp:45</div></div>
+<div class="ttc" id="astructmodule_1_1support_1_1logging_1_1Packet_html_a6a0f02eaee2cd311f7a29be266453c21"><div class="ttname"><a href="structmodule_1_1support_1_1logging_1_1Packet.html#a6a0f02eaee2cd311f7a29be266453c21">module::support::logging::Packet::timecode</a></div><div class="ttdeci">std::chrono::microseconds timecode</div><div class="ttdoc">When the message was emitted, relative to the clock's epoch.</div><div class="ttdef"><b>Definition:</b> read_packet.hpp:43</div></div>
+<div class="ttc" id="astructmodule_1_1support_1_1logging_1_1Packet_html_a7a0a42e9fcc22f3250cdf50bbb710994"><div class="ttname"><a href="structmodule_1_1support_1_1logging_1_1Packet.html#a7a0a42e9fcc22f3250cdf50bbb710994">module::support::logging::Packet::hash</a></div><div class="ttdeci">uint64_t hash</div><div class="ttdoc">Hash of the message type.</div><div class="ttdef"><b>Definition:</b> read_packet.hpp:41</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_a7b0466279106ea0b8f86f609f621680.html">module</a></li><li class="navelem"><a class="el" href="dir_28d3ea03ae757061a3b72d8f4c630bc4.html">support</a></li><li class="navelem"><a class="el" href="dir_d8491fb05bfa4132cbcf7925b95cfb8d.html">logging</a></li><li class="navelem"><a class="el" href="dir_e132fcf91c264da1fdddc15a9c8ac08d.html">DataPlayback</a></li><li class="navelem"><a class="el" href="dir_004b9327aeebc5e9468c484ab8249c20.html">src</a></li><li class="navelem"><b>read_packet.hpp</b></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

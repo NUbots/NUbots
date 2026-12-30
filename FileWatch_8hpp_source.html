@@ -206,100 +206,129 @@ $(document).ready(function(){initNavTree('FileWatch_8hpp_source.html',''); initR
 <div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="preprocessor">#include &lt;span&gt;</span></div>
 <div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
 <div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">namespace </span>extension {</div>
-<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
-<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatch.html">   38</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structextension_1_1FileWatch.html">FileWatch</a> {</div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <span class="keyword">using</span> FileWatchStore = NUClear::dsl::store::ThreadStore&lt;FileWatch&gt;;</div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        <span class="keyword">enum</span> Event {</div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;            NO_OP   = 0,  <span class="comment">// No event</span></div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;            RENAMED = 1,  <span class="comment">// File created or renamed</span></div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            CHANGED = 2,  <span class="comment">// File modified</span></div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            DELETED = 3   <span class="comment">// File was deleted</span></div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        };</div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        std::filesystem::path path;</div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <span class="keywordtype">int</span> events{};</div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keyword">inline</span> <span class="keyword">operator</span> bool()<span class="keyword"> const </span>{</div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;            <span class="comment">// Empty path is invalid</span></div>
-<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;            <span class="keywordflow">return</span> !path.empty();</div>
-<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        }</div>
-<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;    };</div>
-<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
-<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatchRequest.html">   57</a></span>&#160;    <span class="keyword">struct </span><a class="code" href="structextension_1_1FileWatchRequest.html">FileWatchRequest</a> {</div>
-<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        std::filesystem::path path;</div>
-<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="keywordtype">int</span> events{};</div>
-<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        std::shared_ptr&lt;NUClear::threading::Reaction&gt; reaction;</div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;    };</div>
-<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;<span class="comment"></span> </div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="comment">    /// Emitted once the FileWatcher has started up and is watching files</span></div>
-<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatcherReady.html">   64</a></span>&#160;<span class="comment"></span>    <span class="keyword">struct </span><a class="code" href="structextension_1_1FileWatcherReady.html">FileWatcherReady</a> {};</div>
-<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
-<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;}  <span class="comment">// namespace extension</span></div>
-<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
-<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;<span class="comment">// NUClear configuration extension</span></div>
-<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;<span class="keyword">namespace </span>NUClear::dsl {</div>
-<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    <span class="keyword">namespace </span>operation {</div>
-<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keyword">template</span> &lt;&gt;</div>
-<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html">   72</a></span>&#160;        <span class="keyword">struct </span>DSLProxy&lt;::<a class="code" href="structextension_1_1FileWatch.html">extension::FileWatch</a>&gt; {</div>
-<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
-<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <span class="keyword">template</span> &lt;<span class="keyword">typename</span> DSL&gt;</div>
-<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            <span class="keyword">static</span> <span class="keyword">inline</span> <span class="keywordtype">void</span> bind(<span class="keyword">const</span> std::shared_ptr&lt;threading::Reaction&gt;&amp; reaction,</div>
-<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;                                    <span class="keyword">const</span> std::filesystem::path&amp; path,</div>
-<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;                                    <span class="keywordtype">int</span> events) {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment">    /// @brief A change to a file being watched, given to on&lt;FileWatch&gt; reactions</span></div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatch.html">   39</a></span>&#160;<span class="comment"></span>    <span class="keyword">struct </span><a class="code" href="structextension_1_1FileWatch.html">FileWatch</a> {<span class="comment"></span></div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment">        /// @brief Thread store used to pass the file event to the reaction</span></div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatch.html#a6136b6d1e7ebb8b209e5eadc645d5a17">   41</a></span>&#160;<span class="comment"></span>        <span class="keyword">using</span> <a class="code" href="structextension_1_1FileWatch.html#a6136b6d1e7ebb8b209e5eadc645d5a17">FileWatchStore</a> = NUClear::dsl::store::ThreadStore&lt;FileWatch&gt;;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="comment">        /// @brief Kinds of file event</span></div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatch.html#a309129244da67d392142aad968087f7b">   44</a></span>&#160;<span class="comment"></span>        <span class="keyword">enum</span> <a class="code" href="structextension_1_1FileWatch.html#a309129244da67d392142aad968087f7b">Event</a> {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            NO_OP   = 0,  <span class="comment">// No event</span></div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;            RENAMED = 1,  <span class="comment">// File created or renamed</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;            CHANGED = 2,  <span class="comment">// File modified</span></div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;            DELETED = 3   <span class="comment">// File was deleted</span></div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        };</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="comment">        /// @brief Path of the file that changed</span></div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatch.html#aab89ce441f44d4becab7cc46d12b302d">   52</a></span>&#160;<span class="comment"></span>        std::filesystem::path <a class="code" href="structextension_1_1FileWatch.html#aab89ce441f44d4becab7cc46d12b302d">path</a>;<span class="comment"></span></div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="comment">        /// @brief Which events happened, as a combination of Event values</span></div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatch.html#a46465cb878d0b56a4457a8c4a6912a16">   54</a></span>&#160;<span class="comment"></span>        <span class="keywordtype">int</span> <a class="code" href="structextension_1_1FileWatch.html#a46465cb878d0b56a4457a8c4a6912a16">events</a> = 0;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="comment">        /// @brief Checks if this is a real file event, rather than an empty one</span></div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="comment">        /// @return True if the path is not empty</span></div>
+<div class="line"><a name="l00058"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatch.html#a08ab98fbe1ca8fbf78e55832c79838b8">   58</a></span>&#160;<span class="comment"></span>        <span class="keyword">inline</span> <span class="keyword">operator</span> bool()<span class="keyword"> const </span>{</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            <span class="comment">// Empty path is invalid</span></div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;            <span class="keywordflow">return</span> !<a class="code" href="structextension_1_1FileWatch.html#aab89ce441f44d4becab7cc46d12b302d">path</a>.empty();</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        }</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    };</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;<span class="comment">    /// @brief Asks the FileWatcher to watch a path for a reaction</span></div>
+<div class="line"><a name="l00065"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatchRequest.html">   65</a></span>&#160;<span class="comment"></span>    <span class="keyword">struct </span><a class="code" href="structextension_1_1FileWatchRequest.html">FileWatchRequest</a> {<span class="comment"></span></div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;<span class="comment">        /// @brief The path to watch</span></div>
+<div class="line"><a name="l00067"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatchRequest.html#a5cccc635b4f6112aa3e62f7427285deb">   67</a></span>&#160;<span class="comment"></span>        std::filesystem::path <a class="code" href="structextension_1_1FileWatchRequest.html#a5cccc635b4f6112aa3e62f7427285deb">path</a>;<span class="comment"></span></div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;<span class="comment">        /// @brief Which events to watch for, as a combination of Event values</span></div>
+<div class="line"><a name="l00069"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatchRequest.html#a7b2bc3ef08b34643edde9c0721a4ba47">   69</a></span>&#160;<span class="comment"></span>        <span class="keywordtype">int</span> <a class="code" href="structextension_1_1FileWatchRequest.html#a7b2bc3ef08b34643edde9c0721a4ba47">events</a> = 0;<span class="comment"></span></div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;<span class="comment">        /// @brief The reaction to run when the path changes</span></div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatchRequest.html#ae9adb6f108890dc2dd82bcbac2265ebd">   71</a></span>&#160;<span class="comment"></span>        std::shared_ptr&lt;NUClear::threading::Reaction&gt; <a class="code" href="structextension_1_1FileWatchRequest.html#ae9adb6f108890dc2dd82bcbac2265ebd">reaction</a>;</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    };</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;<span class="comment">    /// @brief Emitted once the FileWatcher has started up and is watching files</span></div>
+<div class="line"><a name="l00075"></a><span class="lineno"><a class="line" href="structextension_1_1FileWatcherReady.html">   75</a></span>&#160;<span class="comment"></span>    <span class="keyword">struct </span><a class="code" href="structextension_1_1FileWatcherReady.html">FileWatcherReady</a> {};</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;}  <span class="comment">// namespace extension</span></div>
 <div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;                <span class="comment">// Add our unbinder</span></div>
-<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;                reaction-&gt;unbinders.emplace_back([](<span class="keyword">const</span> threading::Reaction&amp; r) {</div>
-<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                    r.reactor.emit&lt;word::emit::Inline&gt;(</div>
-<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                        std::make_unique&lt;operation::Unbind&lt;::extension::FileWatch&gt;&gt;(r.id));</div>
-<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                });</div>
-<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
-<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;                <span class="comment">// Make a request to watch our file</span></div>
-<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                <span class="keyword">auto</span> fw      = std::make_unique&lt;::extension::FileWatchRequest&gt;();</div>
-<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                fw-&gt;path     = path;</div>
-<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                fw-&gt;events   = events;</div>
-<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;                fw-&gt;reaction = reaction;</div>
-<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
-<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;                <span class="comment">// Send our file watcher to the extension</span></div>
-<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                reaction-&gt;reactor.powerplant.emit&lt;word::emit::Inline&gt;(fw);</div>
-<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;            }</div>
-<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
-<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;            <span class="keyword">template</span> &lt;<span class="keyword">typename</span> DSL&gt;</div>
-<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            <span class="keyword">static</span> inline ::extension::FileWatch get(threading::ReactionTask&amp; <span class="comment">/*unused*/</span>) {</div>
-<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
-<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;                <span class="comment">// Get our File Watch store value</span></div>
-<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                <span class="keyword">auto</span>* ptr = ::extension::FileWatch::FileWatchStore::value;</div>
-<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160; </div>
-<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;                <span class="comment">// If there was something in the store</span></div>
-<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                <span class="keywordflow">if</span> (ptr) {</div>
-<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;                    <span class="keywordflow">return</span> *ptr;</div>
-<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;                }</div>
-<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
-<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                <span class="comment">// Return an invalid file watch element</span></div>
-<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;                <span class="keywordflow">return</span> {<span class="stringliteral">&quot;&quot;</span>, 0};</div>
-<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            }</div>
-<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        };</div>
-<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    }  <span class="comment">// namespace operation</span></div>
-<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
-<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;    <span class="comment">// FileWatch is transient</span></div>
-<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;    <span class="keyword">namespace </span>trait {</div>
-<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        <span class="keyword">template</span> &lt;&gt;</div>
-<div class="line"><a name="l00115"></a><span class="lineno"><a class="line" href="structNUClear_1_1dsl_1_1trait_1_1is__transient_3_1_1extension_1_1FileWatch_01_4.html">  115</a></span>&#160;        <span class="keyword">struct </span>is_transient&lt;::<a class="code" href="structextension_1_1FileWatch.html">extension::FileWatch</a>&gt; : <span class="keyword">public</span> std::true_type {};</div>
-<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;    }  <span class="comment">// namespace trait</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;<span class="comment">// NUClear configuration extension</span></div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;<span class="keyword">namespace </span>NUClear::dsl {</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;    <span class="keyword">namespace </span>operation {<span class="comment"></span></div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;<span class="comment">        /// @brief Lets FileWatch be used in NUClear reactions as on&lt;FileWatch&gt;(path, events)</span></div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;<span class="comment"></span>        <span class="keyword">template</span> &lt;&gt;</div>
+<div class="line"><a name="l00084"></a><span class="lineno"><a class="line" href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html">   84</a></span>&#160;        <span class="keyword">struct </span>DSLProxy&lt;::<a class="code" href="structextension_1_1FileWatch.html">extension::FileWatch</a>&gt; {</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;<span class="comment">            /// @brief Binds a reaction to file events on a path, by asking the FileWatcher to watch it</span></div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;<span class="comment">            /// @tparam DSL The reaction&#39;s DSL</span></div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;<span class="comment">            /// @param reaction The reaction to bind</span></div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;<span class="comment">            /// @param path The path to watch</span></div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;<span class="comment">            /// @param events Which events to watch for</span></div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;<span class="comment"></span>            <span class="keyword">template</span> &lt;<span class="keyword">typename</span> DSL&gt;</div>
+<div class="line"><a name="l00092"></a><span class="lineno"><a class="line" href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html#a50439c79d00c6080b82ad640149696d6">   92</a></span>&#160;            <span class="keyword">static</span> <span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code" href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html#a50439c79d00c6080b82ad640149696d6">bind</a>(<span class="keyword">const</span> std::shared_ptr&lt;threading::Reaction&gt;&amp; reaction,</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                                    <span class="keyword">const</span> std::filesystem::path&amp; path,</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;                                    <span class="keywordtype">int</span> events) {</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;                <span class="comment">// Add our unbinder</span></div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;                reaction-&gt;unbinders.emplace_back([](<span class="keyword">const</span> threading::Reaction&amp; r) {</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;                    r.reactor.emit&lt;word::emit::Inline&gt;(</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                        std::make_unique&lt;operation::Unbind&lt;::extension::FileWatch&gt;&gt;(r.id));</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;                });</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                <span class="comment">// Make a request to watch our file</span></div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;                <span class="keyword">auto</span> fw      = std::make_unique&lt;::extension::FileWatchRequest&gt;();</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;                fw-&gt;path     = path;</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                fw-&gt;events   = events;</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                fw-&gt;reaction = reaction;</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                <span class="comment">// Send our file watcher to the extension</span></div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;                reaction-&gt;reactor.powerplant.emit&lt;word::emit::Inline&gt;(fw);</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;            }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;<span class="comment">            /// @brief Gets the file event that triggered the reaction</span></div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;<span class="comment">            /// @tparam DSL The reaction&#39;s DSL</span></div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;<span class="comment">            /// @return The file event, or an empty one if there isn&#39;t one</span></div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;<span class="comment"></span>            <span class="keyword">template</span> &lt;<span class="keyword">typename</span> DSL&gt;</div>
+<div class="line"><a name="l00116"></a><span class="lineno"><a class="line" href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html#ad29cba0d74ff7a06a49342a0799c35fc">  116</a></span>&#160;            <span class="keyword">static</span> inline ::extension::FileWatch <a class="code" href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html#ad29cba0d74ff7a06a49342a0799c35fc">get</a>(threading::ReactionTask&amp; <span class="comment">/*unused*/</span>) {</div>
 <div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
-<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;}  <span class="comment">// namespace NUClear::dsl</span></div>
-<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
-<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// EXTENSION_FILEWATCH_HPP</span></div>
-<div class="ttc" id="astructextension_1_1FileWatchRequest_html"><div class="ttname"><a href="structextension_1_1FileWatchRequest.html">extension::FileWatchRequest</a></div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:57</div></div>
-<div class="ttc" id="astructextension_1_1FileWatch_html"><div class="ttname"><a href="structextension_1_1FileWatch.html">extension::FileWatch</a></div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:38</div></div>
-<div class="ttc" id="astructextension_1_1FileWatcherReady_html"><div class="ttname"><a href="structextension_1_1FileWatcherReady.html">extension::FileWatcherReady</a></div><div class="ttdoc">Emitted once the FileWatcher has started up and is watching files.</div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:64</div></div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;                <span class="comment">// Get our File Watch store value</span></div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;                <span class="keyword">auto</span>* ptr = ::extension::FileWatch::FileWatchStore::value;</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;                <span class="comment">// If there was something in the store</span></div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;                <span class="keywordflow">if</span> (ptr) {</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;                    <span class="keywordflow">return</span> *ptr;</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;                }</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160; </div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;                <span class="comment">// Return an invalid file watch element</span></div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;                <span class="keywordflow">return</span> {<span class="stringliteral">&quot;&quot;</span>, 0};</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            }</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        };</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;    }  <span class="comment">// namespace operation</span></div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160; </div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;    <span class="keyword">namespace </span>trait {<span class="comment"></span></div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;<span class="comment">        /// @brief Marks FileWatch as transient</span></div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;<span class="comment"></span>        <span class="keyword">template</span> &lt;&gt;</div>
+<div class="line"><a name="l00135"></a><span class="lineno"><a class="line" href="structNUClear_1_1dsl_1_1trait_1_1is__transient_3_1_1extension_1_1FileWatch_01_4.html">  135</a></span>&#160;        <span class="keyword">struct </span>is_transient&lt;::<a class="code" href="structextension_1_1FileWatch.html">extension::FileWatch</a>&gt; : <span class="keyword">public</span> std::true_type {};</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;    }  <span class="comment">// namespace trait</span></div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160; </div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;}  <span class="comment">// namespace NUClear::dsl</span></div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;<span class="preprocessor">#endif  </span><span class="comment">// EXTENSION_FILEWATCH_HPP</span></div>
+<div class="ttc" id="astructNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4_html_a50439c79d00c6080b82ad640149696d6"><div class="ttname"><a href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html#a50439c79d00c6080b82ad640149696d6">NUClear::dsl::operation::DSLProxy&lt;::extension::FileWatch &gt;::bind</a></div><div class="ttdeci">static void bind(const std::shared_ptr&lt; threading::Reaction &gt; &amp;reaction, const std::filesystem::path &amp;path, int events)</div><div class="ttdoc">Binds a reaction to file events on a path, by asking the FileWatcher to watch it.</div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:92</div></div>
+<div class="ttc" id="astructNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4_html_ad29cba0d74ff7a06a49342a0799c35fc"><div class="ttname"><a href="structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html#ad29cba0d74ff7a06a49342a0799c35fc">NUClear::dsl::operation::DSLProxy&lt;::extension::FileWatch &gt;::get</a></div><div class="ttdeci">static inline ::extension::FileWatch get(threading::ReactionTask &amp;)</div><div class="ttdoc">Gets the file event that triggered the reaction.</div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:116</div></div>
+<div class="ttc" id="astructextension_1_1FileWatchRequest_html"><div class="ttname"><a href="structextension_1_1FileWatchRequest.html">extension::FileWatchRequest</a></div><div class="ttdoc">Asks the FileWatcher to watch a path for a reaction.</div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:65</div></div>
+<div class="ttc" id="astructextension_1_1FileWatchRequest_html_a5cccc635b4f6112aa3e62f7427285deb"><div class="ttname"><a href="structextension_1_1FileWatchRequest.html#a5cccc635b4f6112aa3e62f7427285deb">extension::FileWatchRequest::path</a></div><div class="ttdeci">std::filesystem::path path</div><div class="ttdoc">The path to watch.</div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:67</div></div>
+<div class="ttc" id="astructextension_1_1FileWatchRequest_html_a7b2bc3ef08b34643edde9c0721a4ba47"><div class="ttname"><a href="structextension_1_1FileWatchRequest.html#a7b2bc3ef08b34643edde9c0721a4ba47">extension::FileWatchRequest::events</a></div><div class="ttdeci">int events</div><div class="ttdoc">Which events to watch for, as a combination of Event values.</div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:69</div></div>
+<div class="ttc" id="astructextension_1_1FileWatchRequest_html_ae9adb6f108890dc2dd82bcbac2265ebd"><div class="ttname"><a href="structextension_1_1FileWatchRequest.html#ae9adb6f108890dc2dd82bcbac2265ebd">extension::FileWatchRequest::reaction</a></div><div class="ttdeci">std::shared_ptr&lt; NUClear::threading::Reaction &gt; reaction</div><div class="ttdoc">The reaction to run when the path changes.</div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:71</div></div>
+<div class="ttc" id="astructextension_1_1FileWatch_html"><div class="ttname"><a href="structextension_1_1FileWatch.html">extension::FileWatch</a></div><div class="ttdoc">A change to a file being watched, given to on&lt;FileWatch&gt; reactions.</div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:39</div></div>
+<div class="ttc" id="astructextension_1_1FileWatch_html_a309129244da67d392142aad968087f7b"><div class="ttname"><a href="structextension_1_1FileWatch.html#a309129244da67d392142aad968087f7b">extension::FileWatch::Event</a></div><div class="ttdeci">Event</div><div class="ttdoc">Kinds of file event.</div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:44</div></div>
+<div class="ttc" id="astructextension_1_1FileWatch_html_a46465cb878d0b56a4457a8c4a6912a16"><div class="ttname"><a href="structextension_1_1FileWatch.html#a46465cb878d0b56a4457a8c4a6912a16">extension::FileWatch::events</a></div><div class="ttdeci">int events</div><div class="ttdoc">Which events happened, as a combination of Event values.</div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:54</div></div>
+<div class="ttc" id="astructextension_1_1FileWatch_html_a6136b6d1e7ebb8b209e5eadc645d5a17"><div class="ttname"><a href="structextension_1_1FileWatch.html#a6136b6d1e7ebb8b209e5eadc645d5a17">extension::FileWatch::FileWatchStore</a></div><div class="ttdeci">NUClear::dsl::store::ThreadStore&lt; FileWatch &gt; FileWatchStore</div><div class="ttdoc">Thread store used to pass the file event to the reaction.</div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:41</div></div>
+<div class="ttc" id="astructextension_1_1FileWatch_html_aab89ce441f44d4becab7cc46d12b302d"><div class="ttname"><a href="structextension_1_1FileWatch.html#aab89ce441f44d4becab7cc46d12b302d">extension::FileWatch::path</a></div><div class="ttdeci">std::filesystem::path path</div><div class="ttdoc">Path of the file that changed.</div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:52</div></div>
+<div class="ttc" id="astructextension_1_1FileWatcherReady_html"><div class="ttname"><a href="structextension_1_1FileWatcherReady.html">extension::FileWatcherReady</a></div><div class="ttdoc">Emitted once the FileWatcher has started up and is watching files.</div><div class="ttdef"><b>Definition:</b> FileWatch.hpp:75</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a class="el" href="dir_9982052f7ce695d12571567315b2fafa.html">shared</a></li><li class="navelem"><a class="el" href="dir_c23e0f9c1b229783d92a813e01cca46a.html">extension</a></li><li class="navelem"><b>FileWatch.hpp</b></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

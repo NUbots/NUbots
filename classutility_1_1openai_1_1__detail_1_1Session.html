@@ -175,88 +175,636 @@ $(document).ready(function(){initNavTree('classutility_1_1openai_1_1__detail_1_1
 <div class="title">utility::openai::_detail::Session Class Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+
+<p>A simple curl session, inspired by CPR, that sends requests to one URL at a time.  
+ <a href="classutility_1_1openai_1_1__detail_1_1Session.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="openai_8hpp_source.html">openai.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a28711f6f3df72bdccc16d13e5fdce6f9"><td class="memItemLeft" align="right" valign="top"><a id="a28711f6f3df72bdccc16d13e5fdce6f9"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Session</b> (bool throw_exception)</td></tr>
+<tr class="memitem:a28711f6f3df72bdccc16d13e5fdce6f9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a28711f6f3df72bdccc16d13e5fdce6f9">Session</a> (bool throw_exception)</td></tr>
+<tr class="memdesc:a28711f6f3df72bdccc16d13e5fdce6f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a session with SSL verification turned off.  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#a28711f6f3df72bdccc16d13e5fdce6f9">More...</a><br /></td></tr>
 <tr class="separator:a28711f6f3df72bdccc16d13e5fdce6f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:abe024a9a7d043fbeeb244713e0bb2db0"><td class="memItemLeft" align="right" valign="top"><a id="abe024a9a7d043fbeeb244713e0bb2db0"></a>
-&#160;</td><td class="memItemRight" valign="bottom"><b>Session</b> (bool throw_exception, std::string proxy_url)</td></tr>
+<tr class="memitem:abe024a9a7d043fbeeb244713e0bb2db0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#abe024a9a7d043fbeeb244713e0bb2db0">Session</a> (bool throw_exception, std::string proxy_url)</td></tr>
+<tr class="memdesc:abe024a9a7d043fbeeb244713e0bb2db0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a session that sends requests through a proxy.  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#abe024a9a7d043fbeeb244713e0bb2db0">More...</a><br /></td></tr>
 <tr class="separator:abe024a9a7d043fbeeb244713e0bb2db0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a02ff0a26cb410ce18f8ff70a9f1f278b"><td class="memItemLeft" align="right" valign="top"><a id="a02ff0a26cb410ce18f8ff70a9f1f278b"></a>
-<a class="el" href="structutility_1_1openai_1_1__detail_1_1Response.html">Response</a>&#160;</td><td class="memItemRight" valign="bottom"><b>deletePrepare</b> ()</td></tr>
+<tr class="memitem:ae9bed6c3400a303343edc9d806a7459e"><td class="memItemLeft" align="right" valign="top"><a id="ae9bed6c3400a303343edc9d806a7459e"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#ae9bed6c3400a303343edc9d806a7459e">~Session</a> ()</td></tr>
+<tr class="memdesc:ae9bed6c3400a303343edc9d806a7459e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees the curl handle and any multipart form. <br /></td></tr>
+<tr class="separator:ae9bed6c3400a303343edc9d806a7459e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a02ff0a26cb410ce18f8ff70a9f1f278b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structutility_1_1openai_1_1__detail_1_1Response.html">Response</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a02ff0a26cb410ce18f8ff70a9f1f278b">deletePrepare</a> ()</td></tr>
+<tr class="memdesc:a02ff0a26cb410ce18f8ff70a9f1f278b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends a DELETE request to the current URL.  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#a02ff0a26cb410ce18f8ff70a9f1f278b">More...</a><br /></td></tr>
 <tr class="separator:a02ff0a26cb410ce18f8ff70a9f1f278b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a01676a21d3cb7ca18356a7c06830773c"><td class="memItemLeft" align="right" valign="top"><a id="a01676a21d3cb7ca18356a7c06830773c"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>easyEscape</b> (const std::string &amp;text)</td></tr>
+<tr class="memitem:a01676a21d3cb7ca18356a7c06830773c"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a01676a21d3cb7ca18356a7c06830773c">easyEscape</a> (const std::string &amp;text)</td></tr>
+<tr class="memdesc:a01676a21d3cb7ca18356a7c06830773c"><td class="mdescLeft">&#160;</td><td class="mdescRight">URL-encodes a string.  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#a01676a21d3cb7ca18356a7c06830773c">More...</a><br /></td></tr>
 <tr class="separator:a01676a21d3cb7ca18356a7c06830773c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a19278f10dc2a8ec93698a09223464a40"><td class="memItemLeft" align="right" valign="top"><a id="a19278f10dc2a8ec93698a09223464a40"></a>
-<a class="el" href="structutility_1_1openai_1_1__detail_1_1Response.html">Response</a>&#160;</td><td class="memItemRight" valign="bottom"><b>getPrepare</b> ()</td></tr>
+<tr class="memitem:a19278f10dc2a8ec93698a09223464a40"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structutility_1_1openai_1_1__detail_1_1Response.html">Response</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a19278f10dc2a8ec93698a09223464a40">getPrepare</a> ()</td></tr>
+<tr class="memdesc:a19278f10dc2a8ec93698a09223464a40"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends a GET request to the current URL.  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#a19278f10dc2a8ec93698a09223464a40">More...</a><br /></td></tr>
 <tr class="separator:a19278f10dc2a8ec93698a09223464a40"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af1b482cde37da8a30447c0f5d29fb8e4"><td class="memItemLeft" align="right" valign="top"><a id="af1b482cde37da8a30447c0f5d29fb8e4"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>ignoreSSL</b> ()</td></tr>
+void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#af1b482cde37da8a30447c0f5d29fb8e4">ignoreSSL</a> ()</td></tr>
+<tr class="memdesc:af1b482cde37da8a30447c0f5d29fb8e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turns off verification of the server's SSL certificate. <br /></td></tr>
 <tr class="separator:af1b482cde37da8a30447c0f5d29fb8e4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aad6eec6d024a802168c764a32b33f3af"><td class="memItemLeft" align="right" valign="top"><a id="aad6eec6d024a802168c764a32b33f3af"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>initCurl</b> ()</td></tr>
+<tr class="memitem:aad6eec6d024a802168c764a32b33f3af"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#aad6eec6d024a802168c764a32b33f3af">initCurl</a> ()</td></tr>
+<tr class="memdesc:aad6eec6d024a802168c764a32b33f3af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialises curl and creates the request handle.  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#aad6eec6d024a802168c764a32b33f3af">More...</a><br /></td></tr>
 <tr class="separator:aad6eec6d024a802168c764a32b33f3af"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a21ad27eb91e43485c3687f334d6d8272"><td class="memItemLeft" align="right" valign="top"><a id="a21ad27eb91e43485c3687f334d6d8272"></a>
-<a class="el" href="structutility_1_1openai_1_1__detail_1_1Response.html">Response</a>&#160;</td><td class="memItemRight" valign="bottom"><b>makeRequest</b> (const std::string &amp;contentType=&quot;&quot;)</td></tr>
+<tr class="memitem:a21ad27eb91e43485c3687f334d6d8272"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structutility_1_1openai_1_1__detail_1_1Response.html">Response</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a21ad27eb91e43485c3687f334d6d8272">makeRequest</a> (const std::string &amp;contentType=&quot;&quot;)</td></tr>
+<tr class="memdesc:a21ad27eb91e43485c3687f334d6d8272"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends a request to the current URL with the auth headers, using whatever method is set.  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#a21ad27eb91e43485c3687f334d6d8272">More...</a><br /></td></tr>
 <tr class="separator:a21ad27eb91e43485c3687f334d6d8272"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a147be6b548f95b83f8945141fe71afe6"><td class="memItemLeft" align="right" valign="top"><a id="a147be6b548f95b83f8945141fe71afe6"></a>
-<a class="el" href="structutility_1_1openai_1_1__detail_1_1Response.html">Response</a>&#160;</td><td class="memItemRight" valign="bottom"><b>postPrepare</b> (const std::string &amp;contentType=&quot;&quot;)</td></tr>
+<tr class="memitem:a147be6b548f95b83f8945141fe71afe6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structutility_1_1openai_1_1__detail_1_1Response.html">Response</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a147be6b548f95b83f8945141fe71afe6">postPrepare</a> (const std::string &amp;contentType=&quot;&quot;)</td></tr>
+<tr class="memdesc:a147be6b548f95b83f8945141fe71afe6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends a POST request to the current URL with the current body.  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#a147be6b548f95b83f8945141fe71afe6">More...</a><br /></td></tr>
 <tr class="separator:a147be6b548f95b83f8945141fe71afe6"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a201cbd2e3821a86d95044f6a9022c85f"><td class="memItemLeft" align="right" valign="top"><a id="a201cbd2e3821a86d95044f6a9022c85f"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>setBody</b> (const std::string &amp;data)</td></tr>
+<tr class="memitem:a201cbd2e3821a86d95044f6a9022c85f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a201cbd2e3821a86d95044f6a9022c85f">setBody</a> (const std::string &amp;data)</td></tr>
+<tr class="memdesc:a201cbd2e3821a86d95044f6a9022c85f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the body of the next POST request.  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#a201cbd2e3821a86d95044f6a9022c85f">More...</a><br /></td></tr>
 <tr class="separator:a201cbd2e3821a86d95044f6a9022c85f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa99dcefe385a32824ced792508bdf247"><td class="memItemLeft" align="right" valign="top"><a id="aa99dcefe385a32824ced792508bdf247"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>setMultiformPart</b> (const std::pair&lt; std::string, std::string &gt; &amp;filefield_and_filepath, const std::map&lt; std::string, std::string &gt; &amp;fields)</td></tr>
+<tr class="memitem:aa99dcefe385a32824ced792508bdf247"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#aa99dcefe385a32824ced792508bdf247">setMultiformPart</a> (const std::pair&lt; std::string, std::string &gt; &amp;filefield_and_filepath, const std::map&lt; std::string, std::string &gt; &amp;fields)</td></tr>
+<tr class="memdesc:aa99dcefe385a32824ced792508bdf247"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets a multipart form body for the next request, with one file and some text fields.  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#aa99dcefe385a32824ced792508bdf247">More...</a><br /></td></tr>
 <tr class="separator:aa99dcefe385a32824ced792508bdf247"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af3ecaad4b2e15fc1102e7b8b510ec27e"><td class="memItemLeft" align="right" valign="top"><a id="af3ecaad4b2e15fc1102e7b8b510ec27e"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>setProxyUrl</b> (const std::string &amp;url)</td></tr>
+<tr class="memitem:af3ecaad4b2e15fc1102e7b8b510ec27e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#af3ecaad4b2e15fc1102e7b8b510ec27e">setProxyUrl</a> (const std::string &amp;url)</td></tr>
+<tr class="memdesc:af3ecaad4b2e15fc1102e7b8b510ec27e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends requests through a proxy.  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#af3ecaad4b2e15fc1102e7b8b510ec27e">More...</a><br /></td></tr>
 <tr class="separator:af3ecaad4b2e15fc1102e7b8b510ec27e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a08f817c06b39322dd704ffb5536edb9f"><td class="memItemLeft" align="right" valign="top"><a id="a08f817c06b39322dd704ffb5536edb9f"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>setToken</b> (const std::string &amp;token, const std::string &amp;organization)</td></tr>
+<tr class="memitem:a08f817c06b39322dd704ffb5536edb9f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a08f817c06b39322dd704ffb5536edb9f">setToken</a> (const std::string &amp;token, const std::string &amp;organization)</td></tr>
+<tr class="memdesc:a08f817c06b39322dd704ffb5536edb9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the credentials sent with each request.  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#a08f817c06b39322dd704ffb5536edb9f">More...</a><br /></td></tr>
 <tr class="separator:a08f817c06b39322dd704ffb5536edb9f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2d7c4cce90a9a8e68e09f73f6bebfe3a"><td class="memItemLeft" align="right" valign="top"><a id="a2d7c4cce90a9a8e68e09f73f6bebfe3a"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>setUrl</b> (const std::string &amp;url)</td></tr>
+<tr class="memitem:a2d7c4cce90a9a8e68e09f73f6bebfe3a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a2d7c4cce90a9a8e68e09f73f6bebfe3a">setUrl</a> (const std::string &amp;url)</td></tr>
+<tr class="memdesc:a2d7c4cce90a9a8e68e09f73f6bebfe3a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the URL for the next request.  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#a2d7c4cce90a9a8e68e09f73f6bebfe3a">More...</a><br /></td></tr>
 <tr class="separator:a2d7c4cce90a9a8e68e09f73f6bebfe3a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
-<tr class="memitem:ad062ac8b3d204692762c8a4a0673d347"><td class="memItemLeft" align="right" valign="top"><a id="ad062ac8b3d204692762c8a4a0673d347"></a>
-static size_t&#160;</td><td class="memItemRight" valign="bottom"><b>writeFunction</b> (void *ptr, size_t size, size_t nmemb, std::string *data)</td></tr>
+<tr class="memitem:ad062ac8b3d204692762c8a4a0673d347"><td class="memItemLeft" align="right" valign="top">static size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#ad062ac8b3d204692762c8a4a0673d347">writeFunction</a> (void *ptr, size_t size, size_t nmemb, std::string *data)</td></tr>
+<tr class="memdesc:ad062ac8b3d204692762c8a4a0673d347"><td class="mdescLeft">&#160;</td><td class="mdescRight">curl write callback that appends received data to a string  <a href="classutility_1_1openai_1_1__detail_1_1Session.html#ad062ac8b3d204692762c8a4a0673d347">More...</a><br /></td></tr>
 <tr class="separator:ad062ac8b3d204692762c8a4a0673d347"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:aaae050b97e6ee9f6a1d5e5abc4da1a35"><td class="memItemLeft" align="right" valign="top"><a id="aaae050b97e6ee9f6a1d5e5abc4da1a35"></a>
-CURL *&#160;</td><td class="memItemRight" valign="bottom"><b>curl_</b></td></tr>
+CURL *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#aaae050b97e6ee9f6a1d5e5abc4da1a35">curl_</a> = nullptr</td></tr>
+<tr class="memdesc:aaae050b97e6ee9f6a1d5e5abc4da1a35"><td class="mdescLeft">&#160;</td><td class="mdescRight">The curl request handle. <br /></td></tr>
 <tr class="separator:aaae050b97e6ee9f6a1d5e5abc4da1a35"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5a2fdfccfe23c4be0d17e33539be22e1"><td class="memItemLeft" align="right" valign="top"><a id="a5a2fdfccfe23c4be0d17e33539be22e1"></a>
-curl_mime *&#160;</td><td class="memItemRight" valign="bottom"><b>mime_form_</b> = nullptr</td></tr>
+curl_mime *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a5a2fdfccfe23c4be0d17e33539be22e1">mime_form_</a> = nullptr</td></tr>
+<tr class="memdesc:a5a2fdfccfe23c4be0d17e33539be22e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The multipart form for the next request, if any. <br /></td></tr>
 <tr class="separator:a5a2fdfccfe23c4be0d17e33539be22e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a54581d1979966628c97f00ebed0dfb6d"><td class="memItemLeft" align="right" valign="top"><a id="a54581d1979966628c97f00ebed0dfb6d"></a>
-std::mutex&#160;</td><td class="memItemRight" valign="bottom"><b>mutex_request_</b></td></tr>
+std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a54581d1979966628c97f00ebed0dfb6d">mutex_request_</a></td></tr>
+<tr class="memdesc:a54581d1979966628c97f00ebed0dfb6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stops two requests using the handle at the same time. <br /></td></tr>
 <tr class="separator:a54581d1979966628c97f00ebed0dfb6d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa43245067b2dd3c0405e54e680428223"><td class="memItemLeft" align="right" valign="top"><a id="aa43245067b2dd3c0405e54e680428223"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>organization_</b></td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#aa43245067b2dd3c0405e54e680428223">organization_</a></td></tr>
+<tr class="memdesc:aa43245067b2dd3c0405e54e680428223"><td class="mdescLeft">&#160;</td><td class="mdescRight">The organisation ID, or empty for none. <br /></td></tr>
 <tr class="separator:aa43245067b2dd3c0405e54e680428223"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab6358733a7cf7419eb3368977ac3cea1"><td class="memItemLeft" align="right" valign="top"><a id="ab6358733a7cf7419eb3368977ac3cea1"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>proxy_url_</b></td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#ab6358733a7cf7419eb3368977ac3cea1">proxy_url_</a></td></tr>
+<tr class="memdesc:ab6358733a7cf7419eb3368977ac3cea1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The proxy URL, kept alive because curl does not copy it. <br /></td></tr>
 <tr class="separator:ab6358733a7cf7419eb3368977ac3cea1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7d14df4e1c38acd0666c653a912a270d"><td class="memItemLeft" align="right" valign="top"><a id="a7d14df4e1c38acd0666c653a912a270d"></a>
-CURLcode&#160;</td><td class="memItemRight" valign="bottom"><b>res_</b></td></tr>
+CURLcode&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a7d14df4e1c38acd0666c653a912a270d">res_</a> {}</td></tr>
+<tr class="memdesc:a7d14df4e1c38acd0666c653a912a270d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The result of the last request. <br /></td></tr>
 <tr class="separator:a7d14df4e1c38acd0666c653a912a270d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a47b77551fef649a957ee98807fc3fea1"><td class="memItemLeft" align="right" valign="top"><a id="a47b77551fef649a957ee98807fc3fea1"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>throw_exception_</b></td></tr>
+bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a47b77551fef649a957ee98807fc3fea1">throw_exception_</a> = false</td></tr>
+<tr class="memdesc:a47b77551fef649a957ee98807fc3fea1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a failed request throws, rather than logging to stderr. <br /></td></tr>
 <tr class="separator:a47b77551fef649a957ee98807fc3fea1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a40106e62588bfd1f7ebe08d8ce6d7eea"><td class="memItemLeft" align="right" valign="top"><a id="a40106e62588bfd1f7ebe08d8ce6d7eea"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>token_</b></td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a40106e62588bfd1f7ebe08d8ce6d7eea">token_</a></td></tr>
+<tr class="memdesc:a40106e62588bfd1f7ebe08d8ce6d7eea"><td class="mdescLeft">&#160;</td><td class="mdescRight">The API key. <br /></td></tr>
 <tr class="separator:a40106e62588bfd1f7ebe08d8ce6d7eea"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2963b4e1841eb8bd76d48c568e8bcf19"><td class="memItemLeft" align="right" valign="top"><a id="a2963b4e1841eb8bd76d48c568e8bcf19"></a>
-std::string&#160;</td><td class="memItemRight" valign="bottom"><b>url_</b></td></tr>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html#a2963b4e1841eb8bd76d48c568e8bcf19">url_</a></td></tr>
+<tr class="memdesc:a2963b4e1841eb8bd76d48c568e8bcf19"><td class="mdescLeft">&#160;</td><td class="mdescRight">The URL for the next request. <br /></td></tr>
 <tr class="separator:a2963b4e1841eb8bd76d48c568e8bcf19"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>A simple curl session, inspired by CPR, that sends requests to one URL at a time. </p>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a28711f6f3df72bdccc16d13e5fdce6f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a28711f6f3df72bdccc16d13e5fdce6f9">&#9670;&nbsp;</a></span>Session() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::openai::_detail::Session::Session </td>
+          <td>(</td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>throw_exception</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a session with SSL verification turned off. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">throw_exception</td><td>Whether a failed request throws, rather than logging to stderr </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="abe024a9a7d043fbeeb244713e0bb2db0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abe024a9a7d043fbeeb244713e0bb2db0">&#9670;&nbsp;</a></span>Session() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">utility::openai::_detail::Session::Session </td>
+          <td>(</td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>throw_exception</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string&#160;</td>
+          <td class="paramname"><em>proxy_url</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a session that sends requests through a proxy. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">throw_exception</td><td>Whether a failed request throws, rather than logging to stderr </td></tr>
+    <tr><td class="paramname">proxy_url</td><td>The proxy to use </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a02ff0a26cb410ce18f8ff70a9f1f278b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a02ff0a26cb410ce18f8ff70a9f1f278b">&#9670;&nbsp;</a></span>deletePrepare()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structutility_1_1openai_1_1__detail_1_1Response.html">Response</a> utility::openai::_detail::Session::deletePrepare </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sends a DELETE request to the current URL. </p>
+<dl class="section return"><dt>Returns</dt><dd>The response </dd></dl>
+
+</div>
+</div>
+<a id="a01676a21d3cb7ca18356a7c06830773c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01676a21d3cb7ca18356a7c06830773c">&#9670;&nbsp;</a></span>easyEscape()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string utility::openai::_detail::Session::easyEscape </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>text</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>URL-encodes a string. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">text</td><td>The string to encode </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The encoded string </dd></dl>
+
+</div>
+</div>
+<a id="a19278f10dc2a8ec93698a09223464a40"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19278f10dc2a8ec93698a09223464a40">&#9670;&nbsp;</a></span>getPrepare()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structutility_1_1openai_1_1__detail_1_1Response.html">Response</a> utility::openai::_detail::Session::getPrepare </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sends a GET request to the current URL. </p>
+<dl class="section return"><dt>Returns</dt><dd>The response </dd></dl>
+
+</div>
+</div>
+<a id="aad6eec6d024a802168c764a32b33f3af"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad6eec6d024a802168c764a32b33f3af">&#9670;&nbsp;</a></span>initCurl()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void utility::openai::_detail::Session::initCurl </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Initialises curl and creates the request handle. </p>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::runtime_error</td><td>if curl cannot be initialised </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a21ad27eb91e43485c3687f334d6d8272"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21ad27eb91e43485c3687f334d6d8272">&#9670;&nbsp;</a></span>makeRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structutility_1_1openai_1_1__detail_1_1Response.html">Response</a> utility::openai::_detail::Session::makeRequest </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>contentType</em> = <code>&quot;&quot;</code></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sends a request to the current URL with the auth headers, using whatever method is set. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">contentType</td><td>The Content-Type header, or empty for none </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The response </dd></dl>
+
+</div>
+</div>
+<a id="a147be6b548f95b83f8945141fe71afe6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a147be6b548f95b83f8945141fe71afe6">&#9670;&nbsp;</a></span>postPrepare()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structutility_1_1openai_1_1__detail_1_1Response.html">Response</a> utility::openai::_detail::Session::postPrepare </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>contentType</em> = <code>&quot;&quot;</code></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sends a POST request to the current URL with the current body. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">contentType</td><td>The Content-Type header, or empty for none </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The response </dd></dl>
+
+</div>
+</div>
+<a id="a201cbd2e3821a86d95044f6a9022c85f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a201cbd2e3821a86d95044f6a9022c85f">&#9670;&nbsp;</a></span>setBody()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void utility::openai::_detail::Session::setBody </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>data</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sets the body of the next POST request. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">data</td><td>The body. Must stay alive until the request is sent, as curl does not copy it </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="aa99dcefe385a32824ced792508bdf247"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa99dcefe385a32824ced792508bdf247">&#9670;&nbsp;</a></span>setMultiformPart()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void utility::openai::_detail::Session::setMultiformPart </td>
+          <td>(</td>
+          <td class="paramtype">const std::pair&lt; std::string, std::string &gt; &amp;&#160;</td>
+          <td class="paramname"><em>filefield_and_filepath</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::map&lt; std::string, std::string &gt; &amp;&#160;</td>
+          <td class="paramname"><em>fields</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sets a multipart form body for the next request, with one file and some text fields. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">filefield_and_filepath</td><td>The form field name for the file, and the path of the file to send </td></tr>
+    <tr><td class="paramname">fields</td><td>The text fields, as name and value </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="af3ecaad4b2e15fc1102e7b8b510ec27e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3ecaad4b2e15fc1102e7b8b510ec27e">&#9670;&nbsp;</a></span>setProxyUrl()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void utility::openai::_detail::Session::setProxyUrl </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>url</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sends requests through a proxy. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">url</td><td>The proxy URL </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a08f817c06b39322dd704ffb5536edb9f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08f817c06b39322dd704ffb5536edb9f">&#9670;&nbsp;</a></span>setToken()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void utility::openai::_detail::Session::setToken </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>token</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>organization</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sets the credentials sent with each request. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">token</td><td>The API key </td></tr>
+    <tr><td class="paramname">organization</td><td>The organisation ID, or empty for none </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a2d7c4cce90a9a8e68e09f73f6bebfe3a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d7c4cce90a9a8e68e09f73f6bebfe3a">&#9670;&nbsp;</a></span>setUrl()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void utility::openai::_detail::Session::setUrl </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>url</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sets the URL for the next request. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">url</td><td>The full URL </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ad062ac8b3d204692762c8a4a0673d347"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad062ac8b3d204692762c8a4a0673d347">&#9670;&nbsp;</a></span>writeFunction()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static size_t utility::openai::_detail::Session::writeFunction </td>
+          <td>(</td>
+          <td class="paramtype">void *&#160;</td>
+          <td class="paramname"><em>ptr</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>size</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>nmemb</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string *&#160;</td>
+          <td class="paramname"><em>data</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>curl write callback that appends received data to a string </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">ptr</td><td>The received data </td></tr>
+    <tr><td class="paramname">size</td><td>The size of each element </td></tr>
+    <tr><td class="paramname">nmemb</td><td>The number of elements </td></tr>
+    <tr><td class="paramname">data</td><td>The string to append to </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The number of bytes handled </dd></dl>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>shared/utility/openai/<a class="el" href="openai_8hpp_source.html">openai.hpp</a></li>
 </ul>
@@ -266,7 +814,7 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>url_</b></td><
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>utility</b></li><li class="navelem"><b>openai</b></li><li class="navelem"><b>_detail</b></li><li class="navelem"><a class="el" href="classutility_1_1openai_1_1__detail_1_1Session.html">Session</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>

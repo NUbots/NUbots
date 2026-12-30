@@ -179,7 +179,7 @@ Inheritance diagram for module::input::decompressor::Decompressor:</div>
 <div class="center"><img src="classmodule_1_1input_1_1decompressor_1_1Decompressor__inherit__graph.png" border="0" usemap="#amodule_1_1input_1_1decompressor_1_1Decompressor_inherit__map" alt="Inheritance graph"/></div>
 <map name="amodule_1_1input_1_1decompressor_1_1Decompressor_inherit__map" id="amodule_1_1input_1_1decompressor_1_1Decompressor_inherit__map">
 <area shape="rect" title=" " alt="" coords="5,5,217,47"/>
-<area shape="rect" href="classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Decompressor.html" title=" " alt="" coords="5,95,217,136"/>
+<area shape="rect" href="classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Decompressor.html" title="Decompresses JPEG images with TurboJPEG, including JPEG&#45;compressed Bayer mosaic images." alt="" coords="5,95,217,136"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -191,8 +191,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a6c77154428c439dfd9680fd49dadd914"><td class="memItemLeft" align="right" valign="top"><a id="a6c77154428c439dfd9680fd49dadd914"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>Decompressor</b> (<a class="el" href="classmodule_1_1input_1_1decompressor_1_1Decompressor.html">Decompressor</a> &amp;&amp;) noexcept=default</td></tr>
 <tr class="separator:a6c77154428c439dfd9680fd49dadd914"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad33a24ddcb2c157381d41e84e17222c8"><td class="memItemLeft" align="right" valign="top"><a id="ad33a24ddcb2c157381d41e84e17222c8"></a>
-virtual std::pair&lt; std::vector&lt; uint8_t &gt;, int &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>decompress</b> (const std::vector&lt; uint8_t &gt; &amp;data)=0</td></tr>
+<tr class="memitem:ad33a24ddcb2c157381d41e84e17222c8"><td class="memItemLeft" align="right" valign="top">virtual std::pair&lt; std::vector&lt; uint8_t &gt;, int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmodule_1_1input_1_1decompressor_1_1Decompressor.html#ad33a24ddcb2c157381d41e84e17222c8">decompress</a> (const std::vector&lt; uint8_t &gt; &amp;data)=0</td></tr>
+<tr class="memdesc:ad33a24ddcb2c157381d41e84e17222c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decompresses an image.  <a href="classmodule_1_1input_1_1decompressor_1_1Decompressor.html#ad33a24ddcb2c157381d41e84e17222c8">More...</a><br /></td></tr>
 <tr class="separator:ad33a24ddcb2c157381d41e84e17222c8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a81f3fbf5b0b8649211b84e73db5d5827"><td class="memItemLeft" align="right" valign="top"><a id="a81f3fbf5b0b8649211b84e73db5d5827"></a>
 <a class="el" href="classmodule_1_1input_1_1decompressor_1_1Decompressor.html">Decompressor</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (const <a class="el" href="classmodule_1_1input_1_1decompressor_1_1Decompressor.html">Decompressor</a> &amp;)=default</td></tr>
@@ -201,6 +201,44 @@ virtual std::pair&lt; std::vector&lt; uint8_t &gt;, int &gt;&#160;</td><td class
 <a class="el" href="classmodule_1_1input_1_1decompressor_1_1Decompressor.html">Decompressor</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>operator=</b> (<a class="el" href="classmodule_1_1input_1_1decompressor_1_1Decompressor.html">Decompressor</a> &amp;&amp;) noexcept=default</td></tr>
 <tr class="separator:abb69ebda2d91a8f3b0b9abefcab9c0dd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="ad33a24ddcb2c157381d41e84e17222c8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad33a24ddcb2c157381d41e84e17222c8">&#9670;&nbsp;</a></span>decompress()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual std::pair&lt;std::vector&lt;uint8_t&gt;, int&gt; module::input::decompressor::Decompressor::decompress </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;&#160;</td>
+          <td class="paramname"><em>data</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Decompresses an image. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">data</td><td>The compressed image data </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The decompressed image data and its FOURCC code </dd></dl>
+
+<p>Implemented in <a class="el" href="classmodule_1_1input_1_1decompressor_1_1turbojpeg_1_1Decompressor.html#a537fd127ca3777c1aecf24805dd73766">module::input::decompressor::turbojpeg::Decompressor</a>.</p>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>module/input/ImageDecompressor/src/decompressor/<a class="el" href="Decompressor_8hpp_source.html">Decompressor.hpp</a></li>
 </ul>
@@ -210,7 +248,7 @@ virtual std::pair&lt; std::vector&lt; uint8_t &gt;, int &gt;&#160;</td><td class
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><b>module</b></li><li class="navelem"><b>input</b></li><li class="navelem"><b>decompressor</b></li><li class="navelem"><a class="el" href="classmodule_1_1input_1_1decompressor_1_1Decompressor.html">Decompressor</a></li>
-    <li class="footer">Generated on Sun Dec 27 2026 05:26:01 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+    <li class="footer">Generated on Wed Dec 30 2026 05:50:02 for NUbots by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
   </ul>
 </div>
 </body>
