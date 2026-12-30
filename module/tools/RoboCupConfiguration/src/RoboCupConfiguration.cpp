@@ -247,9 +247,9 @@ namespace module::tools {
         run_cmd("nmcli connection reload > /dev/null 2>&1");
         run_cmd(("nmcli connection up wifi-robocup ifname " + wifi_interface + " > /dev/null 2>&1").c_str());
 
-        // configure some ufw rules
-        // an open port allows our robots to be controlled through the Booster daemon
-        // that's not good
+        // Configure some ufw rules
+        // An open port allows our robots to be controlled through the Booster daemon
+        // That's not good
 
         run_cmd("ufw default deny incoming");
         run_cmd("ufw default allow outgoing");
@@ -258,7 +258,7 @@ namespace module::tools {
                 fmt::format("ufw allow in on {} to any port {} > /dev/null 2>&1", cfg.wifi_card_name, port).c_str());
         }
 
-        // Team communication port, matching the default used by network::RobotCommunication
+        // Team communication port, which per HSL rules is 10000 + team_ID
         run_cmd(fmt::format("ufw allow in on {} to any port {} proto udp > /dev/null 2>&1",
                             cfg.wifi_card_name,
                             10000 + team_id)
