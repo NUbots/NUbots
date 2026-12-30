@@ -60,7 +60,8 @@ namespace utility::gaussian_filtering::system {
          */
         void predict(double time) override;
 
-        gaussian::GaussianInfo<double> density;  ///< The current state density estimate.
+        /// @brief The current state density estimate.
+        gaussian::GaussianInfo<double> density;
 
         /**
          * @brief Compute the estimated system dynamics and its Jacobian.
@@ -102,7 +103,8 @@ namespace utility::gaussian_filtering::system {
          */
         [[nodiscard]] virtual std::vector<Eigen::Index> process_noise_index() const = 0;
 
-        double dt_max_est = 1e-2;  ///< Maximum time step for process model prediction
+        /// @brief Maximum time step for process model prediction
+        double dt_max_est = 1e-2;
     };
 
 }  // namespace utility::gaussian_filtering::system

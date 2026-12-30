@@ -160,8 +160,8 @@ namespace module::purpose {
                 std::string reactor = message.statistics->identifiers->reactor;
 
                 // Strip to the last semicolon if we have one
-                size_t lastC = reactor.find_last_of(':');
-                reactor      = lastC == std::string::npos ? reactor : reactor.substr(lastC + 1);
+                size_t last_colon = reactor.find_last_of(':');
+                reactor           = last_colon == std::string::npos ? reactor : reactor.substr(last_colon + 1);
 
                 // This is our source
                 source = reactor + " "

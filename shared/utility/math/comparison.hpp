@@ -34,7 +34,7 @@
 namespace utility::math {
 
     /**
-     * Compare two floating-point numbers for 'almost' equality.
+     * @brief Compare two floating-point numbers for 'almost' equality.
      *
      * Source: http://en.cppreference.com/w/cpp/types/numeric_limits/epsilon
      */
@@ -48,7 +48,7 @@ namespace utility::math {
     }
 
     /**
-     * signum function.
+     * @brief signum function.
      * Returns either -1, 0, or 1 based on the sign of the number.
      * If -Wtype-limits is triggered, then need to specialise for unsigned types.
      * http://stackoverflow.com/questions/1903954/is-there-a-standard-sign-function-signum-sgn-in-c-c
@@ -63,48 +63,58 @@ namespace utility::math {
      * @details Return the integer that is the next closest multiple of the given value.
      * http://stackoverflow.com/a/3407254/4795763
      *
-     * @param numToRound The number to round up.
-     * @param multiple The number that numToRound should be a multiple of.
+     * @param num_to_round The number to round up.
+     * @param multiple The number that num_to_round should be a multiple of.
      *
      * @return ret, such that ret % multiple == 0 and such that if ret2 and ret3 are also multiples of multiple
-     *  then ret2 < numToRound <= ret < ret3 (that is, there is no other multiple that is closer to the starting
+     *  then ret2 < num_to_round <= ret < ret3 (that is, there is no other multiple that is closer to the starting
      * point).
      */
     template <typename T>
-    inline constexpr typename std::enable_if<std::is_integral<T>::value, T>::type roundUp(T numToRound, T multiple) {
+    inline constexpr typename std::enable_if<std::is_integral<T>::value, T>::type round_up(T num_to_round, T multiple) {
         if (multiple == 0) {
-            return numToRound;
+            return num_to_round;
         }
 
-        int remainder = abs(numToRound) % multiple;
+        int remainder = abs(num_to_round) % multiple;
 
         if (remainder == 0) {
-            return numToRound;
+            return num_to_round;
         }
 
-        if (numToRound < 0) {
-            return -(abs(numToRound) - remainder);
+        if (num_to_round < 0) {
+            return -(abs(num_to_round) - remainder);
         }
 
-        return numToRound + multiple - remainder;
+        return num_to_round + multiple - remainder;
     }
 
-    // http://stackoverflow.com/a/3409892/4795763
+    /// @brief Rounds a floating point number up to a multiple of a base, away from zero. From
+    /// http://stackoverflow.com/a/3409892/4795763
+    /// @param number The number to round
+    /// @param fixed_base The base to round to a multiple of
+    /// @return The rounded number
     template <typename T>
-    inline constexpr typename std::enable_if<std::is_floating_point<T>::value, T>::type roundUp(T number, T fixedBase) {
-        if ((fixedBase != 0.0) && (number != 0.0)) {
+    inline constexpr typename std::enable_if<std::is_floating_point<T>::value, T>::type round_up(T number,
+                                                                                                 T fixed_base) {
+        if ((fixed_base != 0.0) && (number != 0.0)) {
             T sign = sgn(number);
             number *= sign;
-            number /= fixedBase;
+            number /= fixed_base;
 
-            int fixedPoint = static_cast<int>(std::ceil(number));
-            number         = fixedPoint * fixedBase;
+            int fixed_point = static_cast<int>(std::ceil(number));
+            number          = fixed_point * fixed_base;
             number *= sign;
         }
 
         return (number);
     }
 
+    /// @brief Clamps a value between a minimum and maximum
+    /// @param min The minimum
+    /// @param val The value to clamp
+    /// @param max The maximum
+    /// @return The clamped value
     template <typename T>
     inline constexpr typename std::enable_if<std::is_arithmetic<T>::value, T>::type clamp(T min, T val, T max) {
         return (std::min(std::max(val, min), max));

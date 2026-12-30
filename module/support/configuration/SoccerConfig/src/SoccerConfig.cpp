@@ -37,7 +37,7 @@ namespace module::support::configuration {
 
     using message::support::FieldDescription;
 
-    void SetGoalpostPositions(FieldDescription& desc) {
+    void set_goalpost_positions(FieldDescription& desc) {
         // Unused formulas remain as comments for completeness.
 
         FieldDescription::FieldDimensions& d = desc.dimensions;
@@ -56,7 +56,7 @@ namespace module::support::configuration {
         desc.goalpost_opp_r = {goal_post_x, -goal_y};
     }
 
-    FieldDescription LoadFieldDescription(const Configuration& config) {
+    FieldDescription load_field_description(const Configuration& config) {
         FieldDescription desc;
 
         desc.ball_radius = config["BallRadius"].as<double>();
@@ -86,7 +86,7 @@ namespace module::support::configuration {
 
         desc.goalpost_top_height = d.goal_crossbar_height + d.goal_crossbar_width;
 
-        SetGoalpostPositions(desc);
+        set_goalpost_positions(desc);
 
         return desc;
     }
@@ -96,7 +96,7 @@ namespace module::support::configuration {
         on<Configuration>("FieldDescription.yaml")
             .then("FieldDescriptionConfig Update", [this](const Configuration& config) {
                 log_level = config["log_level"].as<NUClear::LogLevel>();
-                auto fd   = std::make_unique<message::support::FieldDescription>(LoadFieldDescription(config));
+                auto fd   = std::make_unique<message::support::FieldDescription>(load_field_description(config));
                 emit(std::move(fd));
             });
     }

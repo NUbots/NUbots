@@ -64,8 +64,8 @@ namespace module::vision {
     using message::vision::Robot;
     using message::vision::Robots;
 
-    using utility::math::coordinates::cartesianToReciprocalSpherical;
-    using utility::math::coordinates::cartesianToSpherical;
+    using utility::math::coordinates::cartesian_to_reciprocal_spherical;
+    using utility::math::coordinates::cartesian_to_spherical;
     using utility::support::Expression;
     using utility::vision::unproject;
 
@@ -304,7 +304,7 @@ namespace module::vision {
                         g.post.bottom              = bottom_centre_ray;
                         g.post.distance            = ray_to_camera_space(bottom_centre_ray).norm();
                         g.side                     = Goal::Side::UNKNOWN_SIDE;
-                        g.screen_angular           = cartesianToSpherical(g.post.bottom).tail<2>();
+                        g.screen_angular           = cartesian_to_spherical(g.post.bottom).tail<2>();
                         goals->goals.push_back(std::move(g));
                         bounding_boxes->bounding_boxes.push_back(*bbox);
                     }

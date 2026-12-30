@@ -39,13 +39,17 @@ namespace utility::localisation {
     /// @brief Landmark struct
     struct Landmark {
         /// @brief Landmark position in field space
-        Eigen::Vector3d rLFf{};
+        Eigen::Vector3d rLFf = Eigen::Vector3d::Zero();
 
         /// @brief Landmark type
         message::vision::FieldIntersection::IntersectionType type =
             message::vision::FieldIntersection::IntersectionType::UNKNOWN;
     };
 
+    /// @brief Builds a map of the distance from each grid cell to the nearest field line
+    /// @param fd The field description
+    /// @param grid_size Size of each grid cell [m]
+    /// @return The distance map
     inline OccupancyMap<double> setup_fieldline_distance_map(const FieldDescription& fd, double grid_size) {
         // Field line distance map (encodes the minimum distance to a field line)
         OccupancyMap<double> fieldline_distance_map{};
@@ -174,6 +178,9 @@ namespace utility::localisation {
         return fieldline_distance_map;
     }
 
+    /// @brief Builds the list of field landmarks, such as line intersections and goal posts, in field space
+    /// @param fd The field description
+    /// @return The landmarks
     inline std::vector<Landmark> setup_field_landmarks(const FieldDescription& fd) {
         /// List of landmarks (field intersections rLFf) in field space
         std::vector<Landmark> landmarks{};

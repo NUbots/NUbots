@@ -68,11 +68,30 @@ namespace module::localisation::measurement {
         /// @brief Standard gravity [m/s^2]
         static constexpr double STANDARD_GRAVITY = 9.80665;
 
+        /// @brief Simulates the accelerometer reading expected for a state
+        /// @param x The state
+        /// @param system The system model
+        /// @return The expected measurement
         [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        /// @brief Log-likelihood of this measurement for a state
+        /// @param x The state
+        /// @param system The system model
+        /// @return The log-likelihood
         [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        /// @brief Log-likelihood of this measurement for a state, and its gradient
+        /// @param x The state
+        /// @param system The system model
+        /// @param g Set to the gradient of the log-likelihood with respect to the state
+        /// @return The log-likelihood
         double log_likelihood(const Eigen::VectorXd& x,
                               const SystemEstimator& system,
                               Eigen::VectorXd& g) const override;
+        /// @brief Log-likelihood of this measurement for a state, and its gradient and Hessian
+        /// @param x The state
+        /// @param system The system model
+        /// @param g Set to the gradient of the log-likelihood with respect to the state
+        /// @param H Set to the Hessian of the log-likelihood with respect to the state
+        /// @return The log-likelihood
         double log_likelihood(const Eigen::VectorXd& x,
                               const SystemEstimator& system,
                               Eigen::VectorXd& g,
@@ -85,8 +104,10 @@ namespace module::localisation::measurement {
         Scalar log_likelihood_impl(const Eigen::VectorX<Scalar>& x) const;
 
     protected:
-        Eigen::Vector3d y_;  ///< Measured specific force in torso frame [m/s^2]
-        double sigma_;       ///< Noise standard deviation [m/s^2]
+        /// @brief Measured specific force in torso frame [m/s^2]
+        Eigen::Vector3d y_ = Eigen::Vector3d::Zero();
+        /// @brief Noise standard deviation [m/s^2]
+        double sigma_ = 0.0;
     };
 
     template <typename Scalar>

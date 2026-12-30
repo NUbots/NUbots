@@ -41,7 +41,7 @@
 namespace module::input {
 
     /**
-     * Monitors the match Game Controller
+     * @brief Monitors the match Game Controller
      *
      * @author Brendan Annable
      * @author Jordan Johnson
@@ -49,64 +49,35 @@ namespace module::input {
      */
     class GameController : public NUClear::Reactor {
     private:
-        static constexpr const uint SUPPORTED_VERSION       = 20;
-        static constexpr const uint PLAYERS_PER_TEAM        = 6;
+        /// @brief Number of players per team marked as active, rather than substitutes, in the initial packet
         static constexpr const uint ACTIVE_PLAYERS_PER_TEAM = 4;
-        static constexpr const uint NUM_TEAMS               = 2;
 
         /// @brief Port to receive GameController packets on
-        uint receive_port{0};
+        uint receive_port = 0;
 
         /// @brief Port to send reply packets to the GameController on
-        uint send_port{0};
+        uint send_port = 0;
 
         /// @brief Team ID of the robot's team
-        uint TEAM_ID{0};
+        uint TEAM_ID = 0;
 
         /// @brief Player ID of this robot
-        uint PLAYER_ID{0};
+        uint PLAYER_ID = 0;
 
         /// @brief The address to use to send reply packets back to game controller (unicast)
-        std::string game_controller_address{};
+        std::string game_controller_address;
 
         /// @brief Optional IP address to filter incoming packets by source, ignoring all others if set
-        std::string udp_filter_address{};
+        std::string udp_filter_address;
 
         /// @brief Set of IP addresses that have been ignored due to not matching the udp_filter_address
-        std::set<std::string> ignored_ip_addresses{};
-
-        /// @brief Indicates if the current player is penalised
-        bool self_penalised{true};
-
-        /// @brief Latest torso-to-world transform, cached for the reply packet's pose field
-        Eigen::Isometry3d latest_Htw{Eigen::Isometry3d::Identity()};
-
-        /// @brief Latest world-to-field transform, cached for the reply packet's pose field
-        Eigen::Isometry3d latest_Hfw{Eigen::Isometry3d::Identity()};
-
-        /// @brief Whether latest_Htw has been populated by a Sensors message yet
-        bool have_sensors{false};
-
-        /// @brief Whether latest_Hfw has been populated by a Field message yet
-        bool have_field{false};
-
-        /// @brief Latest ball position in world space, cached for the reply packet's ball fields
-        Eigen::Vector3d latest_rBWw{Eigen::Vector3d::Zero()};
-
-        /// @brief Time the cached ball estimate was measured
-        NUClear::clock::time_point latest_ball_time{};
-
-        /// @brief Whether latest_rBWw has been populated by a Ball message yet
-        bool have_ball{false};
-
-        /// @brief Whether the robot is currently fallen or falling, for the reply packet's fallen field
-        bool is_fallen{false};
+        std::set<std::string> ignored_ip_addresses;
 
         /// @brief Handle for our registered UDP receive callback
         ReactionHandle listen_handle;
 
         /// @brief Latest packet received from the GameController
-        gamecontroller::GameControllerPacket packet{};
+        gamecontroller::GameControllerPacket packet;
 
         /// @brief Current game phase from the GameController packet
         gamecontroller::GamePhase game_phase{};
@@ -121,9 +92,6 @@ namespace module::input {
         void process(const message::input::GameState& old_game_state,
                      const gamecontroller::GameControllerPacket& old_packet,
                      const gamecontroller::GameControllerPacket& new_packet);
-
-        /// @brief Sends a reply packet to the GameController
-        void send_reply_message();
 
         /// @brief Returns the team from the packet that matches our team ID
         [[nodiscard]] const gamecontroller::Team& get_own_team(const gamecontroller::GameControllerPacket& state) const;

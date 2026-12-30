@@ -50,13 +50,13 @@ namespace module::input {
         /// @brief Context for a single camera, shared with the reactions that subscribe to its topics
         struct CameraContext {
             /// @brief DDS topic carrying sensor_msgs/Image.
-            std::string image_topic{};
+            std::string image_topic;
             /// @brief DDS topic carrying sensor_msgs/CameraInfo, always image_topic + "/camera_info".
-            std::string info_topic{};
+            std::string info_topic;
             /// @brief Name of the camera being used.
-            std::string camera_name{};
+            std::string camera_name;
             /// @brief ID of the camera being used.
-            uint32_t id{0};
+            uint32_t id = 0;
 
             /// @brief Lens parameters, written once from the first usable CameraInfo and never changed after.
             /// Only read once have_camera_info is set.

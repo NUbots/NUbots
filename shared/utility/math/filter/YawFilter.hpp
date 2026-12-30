@@ -37,6 +37,9 @@ namespace utility {
     namespace math {
         namespace filter {
 
+            /// @brief Complementary filter that fuses gyroscope yaw rate with a kinematic yaw, while learning the gyro
+            /// bias
+            /// @tparam Scalar The scalar type
             template <typename Scalar>
             class YawFilter {
             private:
@@ -64,7 +67,10 @@ namespace utility {
                 Scalar max_bias = std::numeric_limits<Scalar>::infinity();
 
             public:
-                /// @brief Constructor
+                /// @brief Creates the filter
+                /// @param alpha Complementary filter coefficient (0-1)
+                /// @param beta Bias learning rate (0-1)
+                /// @param max_bias Maximum allowed bias magnitude
                 YawFilter(const Scalar alpha    = 0.0,
                           const Scalar beta     = 0.0,
                           const Scalar max_bias = std::numeric_limits<Scalar>::infinity())
@@ -136,11 +142,13 @@ namespace utility {
                 }
 
                 /// @brief Get the current yaw estimate
+                /// @return The yaw [rad]
                 Scalar get_yaw() const {
                     return yaw;
                 }
 
                 /// @brief Get the current bias estimate
+                /// @return The gyroscope bias [rad/s]
                 Scalar get_bias() const {
                     return bias;
                 }
@@ -154,7 +162,9 @@ namespace utility {
                 }
 
             private:
-                /// @brief Efficient angle normalization to [-pi, pi]
+                /// @brief Efficient angle normalisation to [-pi, pi]
+                /// @param angle The angle [rad]
+                /// @return The normalised angle
                 static Scalar normalise_angle(Scalar angle) {
                     angle = std::fmod(angle + M_PI, 2 * M_PI);
                     return angle < 0 ? angle + M_PI : angle - M_PI;
