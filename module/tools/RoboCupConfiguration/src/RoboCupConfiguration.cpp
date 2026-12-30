@@ -62,6 +62,8 @@ namespace module::tools {
             cfg.wifi_networks      = config["wifi_networks"].as<std::map<std::string, std::string>>();
             cfg.common_ips         = config["common_ips"].as<std::vector<std::string>>();
             cfg.field_preset_names = config["field_presets"].as<std::vector<std::string>>();
+            cfg.wifi_card_name     = config["wifi_card_name"].as<std::string>();
+            cfg.whitelist_ports    = config["whitelist_port"].as<std::vector<uint16_t>>();
         });
 
         on<Startup>().then([this] {
@@ -161,6 +163,17 @@ namespace module::tools {
                         display.log_message = "booster-daemon.service has been restarted.";
                     }
                     break;
+                case 'U':  // disables the firewall after a game
+                    if (geteuid() != 0) {
+                        display.log_message = "Firewall Error: Insufficient permissions! Run with sudo!";
+                    }
+                    else if (run_cmd("ufw disable > /dev/null 2>&1") == 0) {
+                        display.log_message = "Firewall disabled, all ports open! Be safe!";
+                    }
+                    else {
+                        display.log_message = "Firewall Error: could not disable ufw!";
+                    }
+                    break;
                 default: break;
             }
 
@@ -233,6 +246,28 @@ namespace module::tools {
         // Reload connections and bring up the new profile
         run_cmd("nmcli connection reload > /dev/null 2>&1");
         run_cmd(("nmcli connection up wifi-robocup ifname " + wifi_interface + " > /dev/null 2>&1").c_str());
+
+        // Configure some ufw rules
+        // An open port allows our robots to be controlled through the Booster daemon
+        // That's not good
+
+        run_cmd("ufw default deny incoming");
+        run_cmd("ufw default allow outgoing");
+        for (const auto& port : cfg.whitelist_ports) {
+            run_cmd(
+                fmt::format("ufw allow in on {} to any port {} > /dev/null 2>&1", cfg.wifi_card_name, port).c_str());
+        }
+
+        // Team communication port, which per HSL rules is 10000 + team_ID
+        run_cmd(fmt::format("ufw allow in on {} to any port {} proto udp > /dev/null 2>&1",
+                            cfg.wifi_card_name,
+                            10000 + team_id)
+                    .c_str());
+
+        if (run_cmd("ufw --force enable > /dev/null 2>&1") != 0) {
+            display.log_message = "Firewall Error: could not enable ufw!";
+            return;
+        }
 
         display.log_message = "Network configured!";
     }
@@ -583,7 +618,7 @@ namespace module::tools {
         attroff(A_BOLD);
 
         // Each command key and its meaning, printed in two rows, alternating between the rows
-        constexpr std::array<std::pair<const char*, const char*>, 12> COMMANDS = {
+        constexpr std::array<std::pair<const char*, const char*>, 13> COMMANDS = {
             {
                 {"ENTER", "Edit"},
                 {"SPACE", "Toggle"},
@@ -597,6 +632,7 @@ namespace module::tools {
                 {"W", "Disable Wifi"},
                 {"X", "Shutdown"},
                 {"B", "Restart Booster"},
+                {"U", "Disable Firewall"},
             },
         };
 

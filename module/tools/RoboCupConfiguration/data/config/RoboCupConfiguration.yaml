@@ -27,3 +27,14 @@ field_presets: [
     "l3", # L3 field 14x9m
     "5v5", # Beijng Masters field
   ]
+
+# Interface name of the WiFi Card
+wifi_card_name: "wlP1p1s0"
+
+# Port Whitelist
+# The team communication port (10000 + team_id) is added automatically from the selected team ID
+whitelist_port: [
+    3838, # GC
+    7467, # NUsight/NUClearNet
+    22, # SSH
+  ]
