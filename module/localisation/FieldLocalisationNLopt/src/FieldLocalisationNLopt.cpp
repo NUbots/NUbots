@@ -53,6 +53,7 @@ namespace module::localisation {
     using message::localisation::RobotPoseGroundTruth;
     using message::localisation::UncertaintyResetFieldLocalisation;
     using utility::localisation::OccupancyMap;
+    using utility::math::euler::flatten_transform;
     using utility::math::euler::planar_pose_error;
     using utility::math::euler::transform_to_planar_pose;
     using utility::nusight::graph;
@@ -246,7 +247,7 @@ namespace module::localisation {
                     using_ground_truth = true;
                 }
                 auto field         = std::make_unique<Field>();
-                field->Hfw         = compute_Hfw(transform_to_planar_pose(Hft_truth * Htw));
+                field->Hfw         = flatten_transform(Hft_truth * Htw);
                 field->covariance  = Eigen::Matrix3d::Identity() * GROUND_TRUTH_VARIANCE;
                 field->uncertainty = field->covariance.trace();
                 field->cost        = 0.0;

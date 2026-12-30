@@ -60,8 +60,7 @@ namespace module::localisation {
     using message::localisation::RobotPoseGroundTruth;
     using message::support::FieldDescription;
 
-    using utility::math::euler::planar_pose_to_transform;
-    using utility::math::euler::transform_to_planar_pose;
+    using utility::math::euler::flatten_transform;
     using utility::nusight::graph;
     using utility::support::Expression;
     using utility::support::from_seconds;
@@ -134,7 +133,7 @@ namespace module::localisation {
                 const Eigen::Isometry3d Hft(robot.Hft);
                 const Eigen::Isometry3d Htw(sensors.Htw);
                 // {w} and {f} share the ground plane, so only the planar part of Hft * Htw is kept
-                const Eigen::Isometry3d Hwf = planar_pose_to_transform(transform_to_planar_pose(Hft * Htw)).inverse();
+                const Eigen::Isometry3d Hwf = flatten_transform(Hft * Htw).inverse();
                 const Eigen::Vector3d rBWw  = Hwf * truth.rBFf;
                 const Eigen::Vector3d vBw   = Hwf.linear() * truth.vBf;
 

@@ -255,6 +255,18 @@ namespace utility::math::euler {
     }
 
     /**
+     * @brief Flattens a transform onto the xy plane, keeping its xy translation and its rotation about z. Height, roll
+     * and pitch are dropped.
+     * @param transform The transform to flatten
+     * @return The flattened transform
+     */
+    template <typename Scalar>
+    inline Eigen::Transform<Scalar, 3, Eigen::Isometry> flatten_transform(
+        const Eigen::Transform<Scalar, 3, Eigen::Isometry>& transform) {
+        return planar_pose_to_transform(transform_to_planar_pose(transform));
+    }
+
+    /**
      * @brief The difference between the planar poses of two transforms expressed in the same frame
      * @param a The first transform, such as an estimate
      * @param b The second transform, such as the true value

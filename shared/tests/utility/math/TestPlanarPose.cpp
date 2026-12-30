@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2009 NUbots
+ * Copyright (c) 2026 NUbots
  *
  * This file is part of the NUbots codebase.
  * See https://github.com/NUbots/NUbots for further info.
@@ -33,6 +33,7 @@
 #include "utility/math/euler.hpp"
 
 using Catch::Matchers::WithinAbs;
+using utility::math::euler::flatten_transform;
 using utility::math::euler::planar_pose_error;
 using utility::math::euler::planar_pose_to_transform;
 using utility::math::euler::transform_to_planar_pose;
@@ -81,17 +82,21 @@ SCENARIO("planar_pose_to_transform builds a transform flat on the xy plane", "[u
     }
 }
 
-SCENARIO("flattening a composed transform recovers the planar part", "[utility][math][euler][planar_pose]") {
+SCENARIO("flatten_transform recovers the planar part of a composed transform", "[utility][math][euler][planar_pose]") {
     GIVEN("a frame {w} flat on the field {f}, and a torso {t} that is tilted and above the ground") {
         const Eigen::Isometry3d Hfw_true = pose({1.0, -2.0, 0.0}, 0.0, 0.0, 0.5);
         const Eigen::Isometry3d Hwt      = pose({0.3, 0.4, 0.5}, 0.05, -0.1, 0.2);
         const Eigen::Isometry3d Hft      = Hfw_true * Hwt;
 
         WHEN("Hfw is found by flattening Hft * Htw") {
-            const Eigen::Isometry3d Hfw = planar_pose_to_transform(transform_to_planar_pose(Hft * Hwt.inverse()));
+            const Eigen::Isometry3d Hfw = flatten_transform(Hft * Hwt.inverse());
 
             THEN("it matches the true Hfw") {
                 CHECK(Hfw.isApprox(Hfw_true, 1e-9));
+            }
+            THEN("it is flat on the ground plane") {
+                CHECK_THAT(Hfw.translation().z(), WithinAbs(0.0, 1e-12));
+                CHECK(Hfw.linear().col(2).isApprox(Eigen::Vector3d::UnitZ(), 1e-12));
             }
         }
     }
