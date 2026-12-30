@@ -38,6 +38,7 @@ namespace module::skill {
     private:
         /// @brief Stores configuration values
         struct Config {
+            /// @brief Weight given to each new head target when smoothing, between 0 and 1. 1 means no smoothing
             float smoothing_factor = 0.0;
         } cfg;
 

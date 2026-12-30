@@ -44,62 +44,66 @@ namespace module::input {
     ImageDecompressor::ImageDecompressor(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)) {
 
-        on<Configuration>("ImageDecompressor.yaml").then("Configure Decompressors", [this](const Configuration& cfg) {
-            this->log_level = cfg["log_level"].as<NUClear::LogLevel>();
+        on<Configuration>("ImageDecompressor.yaml")
+            .then("Configure Decompressors", [this](const Configuration& config) {
+                this->log_level = config["log_level"].as<NUClear::LogLevel>();
 
-            // Clear the compressors and factories
-            std::lock_guard<std::mutex> lock(decompressor_mutex);
-            decompressors.clear();
-            config.factories.clear();
+                // Clear the compressors and factories
+                const std::scoped_lock lock(decompressor_mutex);
+                decompressors.clear();
+                cfg.factories.clear();
 
-            for (const auto& c : cfg["decompressors"].config) {
-                if (c["name"].as<std::string>() == "turbojpeg") {
-                    config.factories.emplace_back(std::make_shared<decompressor::turbojpeg::Factory>(),
-                                                  c["concurrent"].as<int>());
+                for (const auto& entry : config["decompressors"].config) {
+                    if (entry["name"].as<std::string>() == "turbojpeg") {
+                        cfg.factories.emplace_back(std::make_shared<decompressor::turbojpeg::Factory>(),
+                                                   entry["concurrent"].as<int>());
+                    }
                 }
-            }
-        });
+            });
 
         on<Trigger<CompressedImage>>().then("Decompress Image", [this](const CompressedImage& image) {
             // Find our list of compressors, and if needed recreate it
             std::shared_ptr<DecompressorContext> ctx;
 
             /* Mutex Scope */ {
-                std::lock_guard<std::mutex> lock(decompressor_mutex);
-                auto it = decompressors.find(image.id);
-                if (it == decompressors.end() || it->second->width != image.dimensions[0]
-                    || it->second->height != image.dimensions[1] || it->second->format != image.format) {
+                const std::scoped_lock lock(decompressor_mutex);
+                auto entry = decompressors.find(image.id);
+                if (entry == decompressors.end() || entry->second->width != image.dimensions[0]
+                    || entry->second->height != image.dimensions[1] || entry->second->format != image.format) {
                     log<INFO>("Rebuilding decompressors for", image.name, "camera");
 
                     // Replace the existing one with a new one
-                    it = decompressors.insert(std::make_pair(image.id, std::make_shared<DecompressorContext>())).first;
-                    it->second->width  = image.dimensions[0];
-                    it->second->height = image.dimensions[1];
-                    it->second->format = image.format;
+                    entry =
+                        decompressors.insert(std::make_pair(image.id, std::make_shared<DecompressorContext>())).first;
+                    entry->second->width  = image.dimensions[0];
+                    entry->second->height = image.dimensions[1];
+                    entry->second->format = image.format;
 
-                    for (auto& f : config.factories) {
-                        for (int i = 0; i < f.second; ++i) {
-                            it->second->decompressors.emplace_back(DecompressorContext::Decompressor{
+                    for (const auto& factory : cfg.factories) {
+                        for (int i = 0; i < factory.second; ++i) {
+                            entry->second->decompressors.emplace_back(DecompressorContext::Decompressor{
                                 std::make_unique<std::mutex>(),
-                                f.first->make_decompressor(image.dimensions[0], image.dimensions[1], image.format),
+                                factory.first->make_decompressor(image.dimensions[0],
+                                                                 image.dimensions[1],
+                                                                 image.format),
                             });
                         }
                     }
                 }
-                ctx = it->second;
+                ctx = entry->second;
             }
 
             // Look through our compressors and try to find the first free one
-            for (auto& ctx : ctx->decompressors) {
+            for (auto& decompressor : ctx->decompressors) {
                 // Attempt to acquire a lock on the mutex, if this succeeds then the context wasn't being used
-                std::unique_lock lock(*ctx.mutex, std::try_to_lock);
+                const std::unique_lock lock(*decompressor.mutex, std::try_to_lock);
                 if (lock) {
 
                     auto msg = std::make_unique<Image>();
 
                     // Compress the data
-                    auto result = ctx.decompressor->decompress(image.data);
-                    msg->data   = result.first;
+                    auto result = decompressor.decompressor->decompress(image.data);
+                    msg->data   = std::move(result.first);
                     msg->format = result.second;
 
                     // Copy across the other attributes

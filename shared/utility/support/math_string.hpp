@@ -31,6 +31,9 @@
 
 namespace utility::support {
 
+    /// @brief Evaluates a math expression, such as "pi / 2", to a double
+    /// @param str The expression
+    /// @return The value of the expression
     double parse_to_double(const std::string& str);
 
     /**

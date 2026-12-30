@@ -41,6 +41,7 @@ namespace module::skill {
         explicit Walk(std::unique_ptr<NUClear::Environment> environment);
 
     private:
+        /// @brief Stores configuration values
         struct Config {
             /// @brief Velocity command applied while performing an in-walk kick (x forward, y lateral, theta)
             Eigen::Vector3d kick_velocity = Eigen::Vector3d::Zero();
@@ -49,7 +50,7 @@ namespace module::skill {
         } cfg;
 
         /// @brief Time the current in-walk kick started
-        NUClear::clock::time_point kick_start_time{};
+        NUClear::clock::time_point kick_start_time;
     };
 
 }  // namespace module::skill

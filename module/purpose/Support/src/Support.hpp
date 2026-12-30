@@ -53,13 +53,13 @@ namespace module::purpose {
             /// @brief How much the position tracks the ball (x, y scale factors)
             Eigen::Vector2d attraction{0.0, 0.0};
             /// @brief Minimum x clamp
-            double min_x{-10.0};
+            double min_x = -10.0;
             /// @brief Maximum x clamp
-            double max_x{10.0};
+            double max_x = 10.0;
             /// @brief Minimum y clamp
-            double min_y{-10.0};
+            double min_y = -10.0;
             /// @brief Maximum y clamp
-            double max_y{10.0};
+            double max_y = 10.0;
         };
 
         /// @brief Stores configuration values

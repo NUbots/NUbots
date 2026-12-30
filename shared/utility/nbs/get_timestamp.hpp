@@ -43,6 +43,10 @@ namespace utility::nbs {
         return std::chrono::duration_cast<std::chrono::nanoseconds>(original.time_since_epoch()).count();
     }
 
+    /// @brief Returns the timestamp field of data, as nanoseconds since the clock's epoch
+    /// @param original The time the message was emitted, unused
+    /// @param data The message
+    /// @return The message's timestamp
     template <typename T>
     std::enable_if_t<utility::type_traits::has_timestamp<T>::value, uint64_t> get_timestamp(
         const NUClear::clock::time_point& /*original*/,

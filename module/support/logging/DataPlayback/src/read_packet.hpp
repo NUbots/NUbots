@@ -34,13 +34,20 @@
 
 namespace module::support::logging {
 
+    /// @brief A message packet read from an .nbs file
     struct Packet {
 
-        uint64_t hash{};
+        /// @brief Hash of the message type
+        uint64_t hash = 0;
+        /// @brief When the message was emitted, relative to the clock's epoch
         std::chrono::microseconds timecode{};
+        /// @brief The serialised message
         std::vector<uint8_t> payload;
     };
 
+    /// @brief Reads the next packet from an .nbs file
+    /// @param in The file to read from, positioned at the start of a packet
+    /// @return The packet that was read
     Packet read_packet(std::ifstream& in);
 
 }  // namespace module::support::logging

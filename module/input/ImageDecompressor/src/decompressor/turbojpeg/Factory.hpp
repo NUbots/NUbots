@@ -32,8 +32,14 @@
 
 namespace module::input::decompressor::turbojpeg {
 
+    /// @brief Makes TurboJPEG decompressors for the ImageDecompressor
     class Factory : public DecompressorFactory {
     public:
+        /// @brief Makes a TurboJPEG decompressor for images with the given dimensions and format
+        /// @param width Width of the images in pixels
+        /// @param height Height of the images in pixels
+        /// @param format FOURCC code of the compressed images
+        /// @return A decompressor for images of this shape
         std::shared_ptr<decompressor::Decompressor> make_decompressor(const uint32_t& width,
                                                                       const uint32_t& height,
                                                                       const uint32_t& format) override;

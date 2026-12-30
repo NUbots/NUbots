@@ -49,13 +49,13 @@ namespace module::network {
             /// @brief The timeout for the ball position to be used
             std::chrono::seconds ball_timeout{0};
             /// @brief Maximum payload size in bytes per team message
-            uint max_message_size = 512;
+            uint max_message_size = 0;
             /// @brief Maximum number of team messages per game (Ready/Set/Playing states)
-            uint max_messages_per_game = 12000;
+            uint max_messages_per_game = 0;
         } cfg;
 
         /// @brief ignore packets from these IP addresses
-        std::set<std::string> ignored_ip_addresses{};
+        std::set<std::string> ignored_ip_addresses;
 
         /// @brief Handle for incoming UDP message. This will be bound/unbound during (re)connection
         ReactionHandle listen_handle;

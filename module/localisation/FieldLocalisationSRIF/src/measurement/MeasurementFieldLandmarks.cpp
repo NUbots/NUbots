@@ -140,10 +140,10 @@ namespace module::localisation::measurement {
         // minus the clutter crossover (negative = better than clutter), then assign greedily,
         // each detection and landmark at most once
         struct CandidatePair {
-            double score;
-            std::size_t det;
-            LandmarkType type;
-            std::size_t lm;
+            double score    = 0.0;
+            std::size_t det = 0;
+            LandmarkType type{};
+            std::size_t lm = 0;
         };
         std::vector<CandidatePair> pairs;
         for (std::size_t i = 0; i < candidates_.size(); ++i) {

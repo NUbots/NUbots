@@ -2,8 +2,8 @@
 
 ## Description
 
-Compresses images into JPEG format of specified quality, using a variety of compressors including `VAAPI` and `TurboJPEG`.
-It will use compressors in order until it finds a free one to compress the image.
+Compresses images into JPEG format of specified quality using `TurboJPEG`.
+It keeps a configurable number of concurrent compressors per camera and uses the first free one to compress each image.
 In the event that no compressors are currently free it will drop the image.
 
 ## Usage
@@ -18,5 +18,3 @@ Configuration from `ImageCompressor.yaml`
 ## Dependencies
 
 - TurboJPEG
-- libva (vaapi)
-- intel media driver

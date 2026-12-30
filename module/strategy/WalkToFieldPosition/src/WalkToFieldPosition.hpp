@@ -35,6 +35,7 @@ namespace module::strategy {
 
     class WalkToFieldPosition : public ::extension::behaviour::BehaviourReactor {
     private:
+        /// @brief Stores configuration values
         struct Config {
             /// @brief Error threshold for stopping the robot.
             double stop_threshold = 0.0;

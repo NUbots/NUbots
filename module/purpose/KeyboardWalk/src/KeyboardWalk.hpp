@@ -85,7 +85,7 @@ namespace module::purpose {
         std::shared_ptr<WINDOW> log_window;
 
         /// @brief Whether or not colours are enabled
-        bool colours_enabled;
+        bool colours_enabled = false;
 
         /// @brief Mutex to ensure that only one thread is writing to the log window at a time
         std::mutex mutex;

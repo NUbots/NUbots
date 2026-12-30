@@ -41,6 +41,9 @@ namespace module::input::decompressor {
         Decompressor& operator=(const Decompressor&)     = default;
         Decompressor& operator=(Decompressor&&) noexcept = default;
 
+        /// @brief Decompresses an image
+        /// @param data The compressed image data
+        /// @return The decompressed image data and its FOURCC code
         virtual std::pair<std::vector<uint8_t>, int> decompress(const std::vector<uint8_t>& data) = 0;
     };
 
