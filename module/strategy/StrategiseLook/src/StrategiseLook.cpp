@@ -53,7 +53,7 @@ namespace module::strategy {
     using message::strategy::LookAtGoals;
     using message::strategy::LookForStaleFeatures;
     using message::vision::Goals;
-    using utility::math::coordinates::sphericalToCartesian;
+    using utility::math::coordinates::spherical_to_cartesian;
 
     StrategiseLook::StrategiseLook(std::unique_ptr<NUClear::Environment> environment)
         : BehaviourReactor(std::move(environment)) {

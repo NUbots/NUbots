@@ -38,7 +38,8 @@ namespace module::purpose {
         /// @brief Stores configuration values
         struct Config {
             /// @brief When to kick the ball - "Never", "Always", "AttackingThird"
-            std::string kick_when = "";  // Default to kicking in the attacking third
+            /// @brief When to kick instead of dribble, defaulting to kicking in the attacking third
+            std::string kick_when;
         } cfg;
 
     public:

@@ -38,21 +38,25 @@ namespace module::output {
 
     class ImageCompressor : public NUClear::Reactor {
     private:
+        /// @brief The compressors for one camera, and the image shape they were made for
         struct CompressorContext {
+            /// @brief One compressor and the mutex that stops two threads using it at once
             struct Compressor {
-                /// Mutex controlling access to this compressor instance
+                /// @brief Mutex controlling access to this compressor instance
                 std::unique_ptr<std::mutex> mutex;
-                /// The actual compressor that will convert the image to jpeg format
+                /// @brief The actual compressor that will convert the image to jpeg format
                 std::shared_ptr<compressor::Compressor> compressor;
             };
 
-            /// A list of compressors that can be used
+            /// @brief A list of compressors that can be used
             std::vector<Compressor> compressors;
 
-            /// The width height and format so that if these change we can regenerate the compressors
-            uint32_t width{};
-            uint32_t height{};
-            uint32_t format{};
+            /// @brief The width height and format so that if these change we can regenerate the compressors
+            uint32_t width = 0;
+            /// @brief Height of the images in pixels
+            uint32_t height = 0;
+            /// @brief FOURCC code of the raw images
+            uint32_t format = 0;
         };
 
     public:
@@ -60,18 +64,20 @@ namespace module::output {
         explicit ImageCompressor(std::unique_ptr<NUClear::Environment> environment);
 
     private:
+        /// @brief Stores configuration values
         struct {
-            /// The compressor factories that will be used to create a compression context
+            /// @brief The compressor factories that will be used to create a compression context
             std::vector<std::pair<std::shared_ptr<compressor::CompressorFactory>, int>> factories;
-        } config;
+        } cfg;
 
-        /// The compressors that are available for use
+        /// @brief The compressors that are available for use
         std::mutex compressor_mutex;
+        /// @brief The compressor contexts, keyed by camera ID
         std::map<uint32_t, std::shared_ptr<CompressorContext>> compressors;
 
-        /// Number of images that have been compressed since this was last reset
+        /// @brief Number of images that have been compressed since this was last reset
         int compressed = 0;
-        /// Number of images that have been dropped since this was last reset
+        /// @brief Number of images that have been dropped since this was last reset
         int dropped = 0;
     };
 

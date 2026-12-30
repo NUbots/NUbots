@@ -34,7 +34,7 @@ namespace module::support {
 
     // Set our initial shutdown request state
     // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
-    volatile bool userRequestedShutdown = false;
+    volatile bool user_requested_shutdown = false;
 
     // Initialize our powerplant variable
     // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
@@ -46,11 +46,11 @@ namespace module::support {
         std::cout << std::endl << "Shutdown Command Sent" << std::endl;
 
         // If this is the first time they asked
-        if (!userRequestedShutdown) {
+        if (!user_requested_shutdown) {
 
             // Ask the system to shutdown, and flag that the user has asked once
             POWER_PLANT->shutdown();
-            userRequestedShutdown = true;
+            user_requested_shutdown = true;
         }
         // If this is the second time, kill everything
         else {

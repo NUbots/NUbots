@@ -67,11 +67,30 @@ namespace module::localisation::measurement {
          */
         MeasurementGyroscope(double time, const Eigen::Vector3d& gyroscope, double sigma = 0.02);
 
+        /// @brief Simulates the gyroscope reading expected for a state
+        /// @param x The state
+        /// @param system The system model
+        /// @return The expected measurement
         [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        /// @brief Log-likelihood of this measurement for a state
+        /// @param x The state
+        /// @param system The system model
+        /// @return The log-likelihood
         [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        /// @brief Log-likelihood of this measurement for a state, and its gradient
+        /// @param x The state
+        /// @param system The system model
+        /// @param g Set to the gradient of the log-likelihood with respect to the state
+        /// @return The log-likelihood
         double log_likelihood(const Eigen::VectorXd& x,
                               const SystemEstimator& system,
                               Eigen::VectorXd& g) const override;
+        /// @brief Log-likelihood of this measurement for a state, and its gradient and Hessian
+        /// @param x The state
+        /// @param system The system model
+        /// @param g Set to the gradient of the log-likelihood with respect to the state
+        /// @param H Set to the Hessian of the log-likelihood with respect to the state
+        /// @return The log-likelihood
         double log_likelihood(const Eigen::VectorXd& x,
                               const SystemEstimator& system,
                               Eigen::VectorXd& g,
@@ -90,8 +109,10 @@ namespace module::localisation::measurement {
         }
 
     protected:
-        Eigen::Vector3d y_;  ///< Measured angular velocity [rad/s]
-        double sigma_;       ///< Noise standard deviation [rad/s]
+        /// @brief Measured angular velocity [rad/s]
+        Eigen::Vector3d y_ = Eigen::Vector3d::Zero();
+        /// @brief Noise standard deviation [rad/s]
+        double sigma_ = 0.0;
     };
 
     /**
@@ -116,11 +137,30 @@ namespace module::localisation::measurement {
             return MeasurementBodyVelocity(time, Eigen::Vector3d::Zero(), sigma);
         }
 
+        /// @brief Simulates the torso velocity expected for a state
+        /// @param x The state
+        /// @param system The system model
+        /// @return The expected measurement
         [[nodiscard]] Eigen::VectorXd simulate(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        /// @brief Log-likelihood of this measurement for a state
+        /// @param x The state
+        /// @param system The system model
+        /// @return The log-likelihood
         [[nodiscard]] double log_likelihood(const Eigen::VectorXd& x, const SystemEstimator& system) const override;
+        /// @brief Log-likelihood of this measurement for a state, and its gradient
+        /// @param x The state
+        /// @param system The system model
+        /// @param g Set to the gradient of the log-likelihood with respect to the state
+        /// @return The log-likelihood
         double log_likelihood(const Eigen::VectorXd& x,
                               const SystemEstimator& system,
                               Eigen::VectorXd& g) const override;
+        /// @brief Log-likelihood of this measurement for a state, and its gradient and Hessian
+        /// @param x The state
+        /// @param system The system model
+        /// @param g Set to the gradient of the log-likelihood with respect to the state
+        /// @param H Set to the Hessian of the log-likelihood with respect to the state
+        /// @return The log-likelihood
         double log_likelihood(const Eigen::VectorXd& x,
                               const SystemEstimator& system,
                               Eigen::VectorXd& g,
@@ -137,8 +177,10 @@ namespace module::localisation::measurement {
         }
 
     protected:
-        Eigen::Vector3d y_;  ///< Measured torso velocity [m/s]
-        double sigma_;       ///< Noise standard deviation [m/s]
+        /// @brief Measured torso velocity [m/s]
+        Eigen::Vector3d y_ = Eigen::Vector3d::Zero();
+        /// @brief Noise standard deviation [m/s]
+        double sigma_ = 0.0;
     };
 
 }  // namespace module::localisation::measurement

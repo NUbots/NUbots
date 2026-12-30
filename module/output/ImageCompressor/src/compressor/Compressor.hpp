@@ -41,6 +41,9 @@ namespace module::output::compressor {
         Compressor& operator=(const Compressor&)     = default;
         Compressor& operator=(Compressor&&) noexcept = default;
 
+        /// @brief Compresses an image
+        /// @param data The raw image data
+        /// @return The compressed image data
         virtual std::vector<uint8_t> compress(const std::vector<uint8_t>& data) = 0;
     };
 

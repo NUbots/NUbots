@@ -38,6 +38,7 @@
 
 namespace utility::support {
 
+    /// @brief Unused placeholder for a progress bar's state
     struct ProgressBarState {};
 
     /**
@@ -55,12 +56,15 @@ namespace utility::support {
         ProgressBar(const ProgressBar&)            = delete;
         ProgressBar& operator=(const ProgressBar&) = delete;
 
+        /// @brief Takes over another progress bar
+        /// @param other The progress bar to move from
         ProgressBar(ProgressBar&& other) noexcept;
+        /// @brief Takes over another progress bar
+        /// @param other The progress bar to move from
+        /// @return This progress bar
         ProgressBar& operator=(ProgressBar&& other) noexcept;
 
-        /**
-         * Destroy the Progress Bar object, will call close() if the progress bar is still valid.
-         */
+        /// @brief Closes the progress bar if it is still valid
         ~ProgressBar();
 
         /**
@@ -102,33 +106,33 @@ namespace utility::support {
         void close();
 
     private:
-        /// Mutex controlling access to index_list, max_index, and printing to the screen
+        /// @brief Mutex controlling access to index_list, max_index, and printing to the screen
         // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
         static std::mutex pbar_mutex;
 
-        /// A vector holding the state of every currently active progress bar
+        /// @brief The indices of every currently active progress bar of every currently active progress bar
         // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
         static std::set<int> index_list;
 
-        /// The next index to use when a new progress bar is created
+        /// @brief The next index to use when a new progress bar is created
         // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
         static int max_index;
 
-        /// Our index into the set of progress bars (index_list), or -1 if we are an invalid progress bar
-        int index{-1};
+        /// @brief Our index into the set of progress bars (index_list), or -1 if we are an invalid progress bar
+        int index = -1;
 
-        /// The previous value that was passed in for current
-        double previous{0.0};
-        /// The current calculated rate in units per second
-        double rate{std::numeric_limits<double>::quiet_NaN()};
-        /// The start time for this progress bar to use when calculating rates
+        /// @brief The previous value that was passed in for current
+        double previous = 0.0;
+        /// @brief The current calculated rate in units per second
+        double rate = std::numeric_limits<double>::quiet_NaN();
+        /// @brief The start time for this progress bar to use when calculating rates
         std::chrono::steady_clock::time_point start_time{std::chrono::steady_clock::now()};
-        /// The last time the update function was called so we can rate limit updates when they are too frequent
+        /// @brief The last time the update function was called so we can rate limit updates when they are too frequent
         std::chrono::steady_clock::time_point last_update;
-        /// The number of updates we have done in the last second so we can handle burst updates
-        double updates_per_second{0};
+        /// @brief The number of updates we have done in the last second so we can handle burst updates
+        double updates_per_second = 0;
 
-        /// The characters used to make up the progress bar
+        /// @brief The characters used to make up the progress bar
         static constexpr std::array<const char*, 9> bars = {" ", "▏", "▎", "▍", "▌", "▋", "▊", "▉", "█"};
     };
 

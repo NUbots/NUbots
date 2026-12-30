@@ -39,13 +39,13 @@
 namespace module::extension::component {
 
     /**
-     * A Task to use in the Director algorithm based on the BehaviourTask, with added state fields for the Director
-     * algorithm
+     * @brief A Task to use in the Director algorithm based on the BehaviourTask, with added state fields for the
+     * Director algorithm
      */
     struct DirectorTask {
 
         /**
-         * Construct a new Task object for use in the director algorithm using a given BehaviourTask
+         * @brief Construct a new Task object for use in the director algorithm using a given BehaviourTask
          *
          * @param task                  the BehaviourTask to use as a base
          */
@@ -63,24 +63,24 @@ namespace module::extension::component {
             , dying(false)
             , root(root) {}
 
-        /// The Provider type this task is for
+        /// @brief The Provider type this task is for
         const std::type_index type;
-        /// The Provider id of the requester
-        NUClear::id_t requester_id;
-        /// The reaction task id of the requester (if it is a Provider later a ProviderDone will be emitted)
-        NUClear::id_t requester_task_id;
-        /// The data for the command, (the data that will be given to the Provider) if null counts as no task
+        /// @brief The Provider id of the requester
+        NUClear::id_t requester_id = 0;
+        /// @brief The reaction task id of the requester (if it is a Provider later a ProviderDone will be emitted)
+        NUClear::id_t requester_task_id = 0;
+        /// @brief The data for the command, (the data that will be given to the Provider) if null counts as no task
         std::shared_ptr<void> data;
-        /// A name for this task to be shown in debugging systems
+        /// @brief A name for this task to be shown in debugging systems
         std::string name;
-        /// The priority with which this task is to be executed
-        int priority;
-        /// If this task is optional
-        bool optional;
-        /// Whether this task is currently about to be removed
-        bool dying;
-        /// If this task is a root task
-        bool root;
+        /// @brief The priority with which this task is to be executed
+        int priority = 0;
+        /// @brief If this task is optional
+        bool optional = false;
+        /// @brief Whether this task is currently about to be removed
+        bool dying = false;
+        /// @brief If this task is a root task
+        bool root = false;
     };
 }  // namespace module::extension::component
 

@@ -34,15 +34,22 @@ namespace module::output::compressor::turbojpeg {
 
     class Factory : public CompressorFactory {
     public:
-        Factory(const int& quality) : quality(quality){};
+        /// @brief Creates a factory that makes compressors with the given JPEG quality
+        /// @param quality The JPEG quality to compress with, from 0 to 100
+        explicit Factory(const int& quality) : quality(quality) {}
 
+        /// @brief Makes a TurboJPEG compressor for images with the given dimensions and format
+        /// @param width Width of the images in pixels
+        /// @param height Height of the images in pixels
+        /// @param format FOURCC code of the raw images
+        /// @return A compressor for images of this shape
         std::shared_ptr<compressor::Compressor> make_compressor(const uint32_t& width,
                                                                 const uint32_t& height,
                                                                 const uint32_t& format) override;
 
     private:
-        /// The quality that this compressor is configured for
-        int quality{0};
+        /// @brief The quality that this compressor is configured for
+        int quality = 0;
     };
 
 }  // namespace module::output::compressor::turbojpeg

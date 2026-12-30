@@ -31,6 +31,7 @@
 
 namespace module::support {
 
+    /// @brief Logs how long each reaction took to run, using NUClear's reaction statistics
     class ReactionTimer : public NUClear::Reactor {
 
     public:

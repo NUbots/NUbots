@@ -38,14 +38,18 @@
 
 namespace utility::support {
     /**
-     * Represents a mathematical expression
+     * @brief Represents a mathematical expression
      * This could either be represented as a double or as a vector/matrix.
      */
     struct Expression {
 
         Expression() = default;
+        /// @brief Creates an expression from a YAML node
+        /// @param node The node holding the expression
         Expression(const YAML::Node& node) : node(node) {}
 
+        /// @brief Evaluates the node as a mathematical expression, such as "pi / 2"
+        /// @throws std::invalid_argument if the expression cannot be evaluated
         operator double() {
             double value = 0.0;
 
@@ -60,7 +64,9 @@ namespace utility::support {
             return value;
         }
 
-        // Handle fixed-sized matrices.
+        /// @brief Evaluates the node as a fixed-size matrix, evaluating each element as an expression
+        /// @tparam T The Eigen type
+        /// @throws std::invalid_argument if the node has the wrong shape or an element cannot be evaluated
         template <typename T, std::enable_if_t<((T::RowsAtCompileTime > 1) && (T::ColsAtCompileTime > 1))>* = nullptr>
         operator T() const {
 
@@ -103,7 +109,9 @@ namespace utility::support {
             return matrix;
         }
 
-        // Handle fixed-sized column vectors.
+        /// @brief Evaluates the node as a fixed-size column vector, evaluating each element as an expression
+        /// @tparam T The Eigen type
+        /// @throws std::invalid_argument if the node has the wrong shape or an element cannot be evaluated
         template <
             typename T,
             std::enable_if_t<((T::RowsAtCompileTime != Eigen::Dynamic) && (T::ColsAtCompileTime == 1))>* = nullptr>
@@ -132,7 +140,9 @@ namespace utility::support {
             return matrix;
         }
 
-        // Handle fixed-sized row vectors.
+        /// @brief Evaluates the node as a fixed-size row vector, evaluating each element as an expression
+        /// @tparam T The Eigen type
+        /// @throws std::invalid_argument if the node has the wrong shape or an element cannot be evaluated
         template <
             typename T,
             std::enable_if_t<((T::RowsAtCompileTime == 1) && (T::ColsAtCompileTime != Eigen::Dynamic))>* = nullptr>
@@ -176,7 +186,9 @@ namespace utility::support {
             return matrix;
         }
 
-        // Handle dynamic-sized matrices.
+        /// @brief Evaluates the node as a dynamic-size matrix, evaluating each element as an expression
+        /// @tparam T The Eigen type
+        /// @throws std::invalid_argument if the node has the wrong shape or an element cannot be evaluated
         template <typename T,
                   std::enable_if_t<((T::RowsAtCompileTime == Eigen::Dynamic)
                                     && (T::ColsAtCompileTime == Eigen::Dynamic))>* = nullptr>
@@ -211,7 +223,9 @@ namespace utility::support {
             return matrix;
         }
 
-        // Handle dynamic-sized column vectors.
+        /// @brief Evaluates the node as a dynamic-size column vector, evaluating each element as an expression
+        /// @tparam T The Eigen type
+        /// @throws std::invalid_argument if the node has the wrong shape or an element cannot be evaluated
         template <
             typename T,
             std::enable_if_t<((T::RowsAtCompileTime == Eigen::Dynamic) && (T::ColsAtCompileTime == 1))>* = nullptr>
@@ -244,7 +258,9 @@ namespace utility::support {
             return matrix;
         }
 
-        // Handle dynamic-sized row vectors.
+        /// @brief Evaluates the node as a dynamic-size row vector, evaluating each element as an expression
+        /// @tparam T The Eigen type
+        /// @throws std::invalid_argument if the node has the wrong shape or an element cannot be evaluated
         template <
             typename T,
             std::enable_if_t<((T::RowsAtCompileTime == 1) && (T::ColsAtCompileTime == Eigen::Dynamic))>* = nullptr>
@@ -279,9 +295,16 @@ namespace utility::support {
 
 
     private:
+        /// @brief The node holding the expression
         YAML::Node node;
     };
 
+    /// @brief Evaluates each element of a YAML sequence as an expression
+    /// @tparam T The element type of the result
+    /// @tparam N The number of elements expected
+    /// @tparam U The type each expression is evaluated as before converting to T
+    /// @param config The YAML sequence
+    /// @return The evaluated elements
     template <typename T, std::size_t N, typename U = T>
     inline std::array<T, N> resolve_expression(const YAML::Node& config) {
         std::array<T, N> result;
@@ -295,6 +318,11 @@ namespace utility::support {
         return result;
     }
 
+    /// @brief Evaluates each element of a YAML sequence as an expression
+    /// @tparam T The element type of the result
+    /// @tparam U The type each expression is evaluated as before converting to T
+    /// @param config The YAML sequence
+    /// @return The evaluated elements
     template <typename T, typename U = T>
     inline std::vector<T> resolve_expression(const YAML::Node& config) {
         std::vector<T> result;
@@ -307,8 +335,12 @@ namespace utility::support {
 
 namespace YAML {
 
+    /// @brief Lets yaml-cpp read nodes as expressions with node.as<Expression>()
     template <>
     struct convert<utility::support::Expression> {
+        /// @brief Converts an expression to a YAML node
+        /// @param rhs The expression
+        /// @return The node
         static Node encode(const utility::support::Expression& rhs) {
             Node node;
 
@@ -318,14 +350,24 @@ namespace YAML {
             return node;
         }
 
+        /// @brief Wraps a YAML node as an expression
+        /// @param node The node
+        /// @param rhs The expression to fill in
+        /// @return Always true; the node is only evaluated when the expression is converted
         static bool decode(const Node& node, utility::support::Expression& rhs) {
             rhs = utility::support::Expression(node);
             return true;
         }
     };
 
+    /// @brief Lets yaml-cpp read and write fixed-size Eigen matrices of doubles
+    /// @tparam Rows The number of rows
+    /// @tparam Cols The number of columns
     template <int Rows, int Cols>
     struct convert<Eigen::Matrix<double, Rows, Cols>> {
+        /// @brief Converts a matrix to a YAML sequence, or a sequence of rows if it has more than one column
+        /// @param rhs The matrix
+        /// @return The node
         static Node encode(const Eigen::Matrix<double, Rows, Cols>& rhs) {
             Node node;
             if (Cols == 1) {
@@ -345,6 +387,10 @@ namespace YAML {
             return node;
         }
 
+        /// @brief Reads a matrix from a YAML sequence, or a sequence of rows if it has more than one column
+        /// @param node The node
+        /// @param rhs The matrix to fill in
+        /// @return False if the node has the wrong shape
         static bool decode(const Node& node, Eigen::Matrix<double, Rows, Cols>& rhs) {
             if (!node.IsSequence() || node.size() != Rows) {
                 return false;
