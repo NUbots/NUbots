@@ -1,0 +1,20 @@
+# Rust tools for the NUbots codebase, run with `./b rust <tool> [args...]`.
+# Every crate in crates/ that has a src/main.rs becomes a `./b rust` tool named after its directory.
+# Crates without a main.rs are libraries the tools can share.
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+prost = "0.14.6"
+
+[profile.release]
+# Tools are rebuilt often and are rarely hot enough to need fat LTO; keep release builds quick
+incremental = true

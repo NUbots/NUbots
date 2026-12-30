@@ -180,6 +180,12 @@ async def main():
                 ]
             )
 
+    # If no Python tool matches, fall back to a Rust tool, so `./b discover` means `./b rust discover`
+    has_python_tool = any(sys.argv[1 : len(c) + 1] == c for c in candidates)
+    if not has_python_tool and len(sys.argv) > 1:
+        if os.path.isfile(os.path.join(user_tools_path, "rust", "crates", sys.argv[1], "src", "main.rs")):
+            sys.argv.insert(1, "rust")
+
     # See if we can find a command that matches what we want to do and sort so the longest match is first
     useable = [c for c in candidates if sys.argv[1 : len(c) + 1] == c]
     useable.sort(key=lambda x: len(x), reverse=True)

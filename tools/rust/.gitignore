@@ -1,0 +1,2 @@
+# Only produced when cargo is run outside the container; the container builds into ~/build/cargo-target
+/target/

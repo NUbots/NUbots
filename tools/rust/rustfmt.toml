@@ -1,0 +1,2 @@
+# Match the 120 column limit used by clang-format and black in the rest of the codebase
+max_width = 120

@@ -20,6 +20,7 @@
     ".clang-tidy": "yaml",
     ".Doxyfile": "properties"
   },
+  "rust-analyzer.linkedProjects": ["tools/rust/Cargo.toml"],
   "python.analysis.extraPaths": ["${workspaceFolder}/tools", "${workspaceFolder}/nuclear"],
   "python.formatting.provider": "black",
   "[python]": {
