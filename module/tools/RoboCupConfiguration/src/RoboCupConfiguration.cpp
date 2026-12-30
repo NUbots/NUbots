@@ -59,6 +59,8 @@ namespace module::tools {
             cfg.wifi_networks      = config["wifi_networks"].as<std::map<std::string, std::string>>();
             cfg.common_ips         = config["common_ips"].as<std::vector<std::string>>();
             cfg.field_preset_names = config["field_presets"].as<std::vector<std::string>>();
+            cfg.wifi_card_name     = config["wifi_card_name"].as<std::string>();
+            cfg.whitelist_ports    = config["whitelist_port"].as<std::vector<uint16_t>>();
         });
 
         on<Startup>().then([this] {
@@ -233,6 +235,17 @@ namespace module::tools {
         // Reload connections and bring up the new profile
         run_cmd("nmcli connection reload > /dev/null 2>&1");
         run_cmd(("nmcli connection up wifi-robocup ifname " + wifi_interface + " > /dev/null 2>&1").c_str());
+
+        // configure some ufw rules
+        // an open port allows our robots to be controlled through the Booster daemon
+        // that's not good
+
+        run_cmd("ufw default deny incoming");
+        run_cmd("ufw default allow outgoing");
+        for (const auto& port : cfg.whitelist_ports) {
+            run_cmd(
+                fmt::format("ufw allow in on {} to any port {} > /dev/null 2>&1", cfg.wifi_card_name, port).c_str());
+        }
 
         display.log_message = "Network configured!";
     }

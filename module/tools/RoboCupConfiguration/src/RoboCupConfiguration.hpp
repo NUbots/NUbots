@@ -42,6 +42,10 @@ namespace module::tools {
             std::vector<std::string> common_ips{};
             /// @brief Available field preset names, read from FieldDescription.yaml
             std::vector<std::string> field_preset_names{};
+            /// @brief Interface name of the WiFi card that the firewall rules apply to
+            std::string wifi_card_name = "";
+            /// @brief Ports to allow incoming traffic on through the firewall
+            std::vector<uint16_t> whitelist_ports{};
         } cfg;
 
         /// @brief The hostname of the robot
