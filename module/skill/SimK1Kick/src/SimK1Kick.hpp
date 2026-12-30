@@ -59,7 +59,7 @@ namespace module::skill {
         /// @brief Number of joints, in the SDK JointIndexK1 serial order
         static constexpr std::size_t JOINT_COUNT = utility::actuation::k1::JOINT_COUNT;
         /// @brief Size of the policy observation: gyro, grav, kick_dir, ball, phase, q, dq, last_action
-        static constexpr std::size_t OBS_DIM     = 80;  // gyro+grav+kick_dir+ball+phase+q+dq+last_action
+        static constexpr std::size_t OBS_DIM = 80;
 
         /// @brief Called by the powerplant to build and setup the SimK1Kick reactor.
         explicit SimK1Kick(std::unique_ptr<NUClear::Environment> environment);
