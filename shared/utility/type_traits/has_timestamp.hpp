@@ -40,15 +40,22 @@ namespace utility::type_traits {
     template <typename T>
     struct has_timestamp {
     private:
+        /// @brief Type returned when the test succeeds
         using yes = std::true_type;
-        using no  = std::false_type;
+        /// @brief Type returned when the test fails
+        using no = std::false_type;
 
+        /// @brief Chosen when U has a timestamp member, returning yes
+        /// @return yes
         template <typename U>
         static auto test(int) -> decltype((std::declval<U>().timestamp, yes()));
+        /// @brief Fallback chosen when the other overload does not apply, returning no
+        /// @return no
         template <typename>
         static no test(...);
 
     public:
+        /// @brief Whether T has a timestamp member
         static constexpr bool value = std::is_same<decltype(test<T>(0)), yes>::value;
     };
 

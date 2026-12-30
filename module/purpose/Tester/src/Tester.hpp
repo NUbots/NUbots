@@ -34,6 +34,7 @@
 
 namespace module::purpose {
 
+    /// @brief Emitted after the configured start delay to start the tester's tasks
     struct StartTester {};
 
     class Tester : public ::extension::behaviour::BehaviourReactor {

@@ -43,6 +43,8 @@ extern "C" {
 
 namespace utility::support {
 
+    /// @brief Gets this device's hostname, overridden by the ROBOT_HOSTNAME environment variable if it is set
+    /// @return The hostname
     inline std::string get_hostname() {
         char* hostname = std::getenv("ROBOT_HOSTNAME");
 
@@ -55,6 +57,9 @@ namespace utility::support {
         return std::string(buffer);
     }
 
+    /// @brief Gets the IPv4 address of a network interface
+    /// @param interface_name The interface, such as "wlan0"
+    /// @return The address, or an empty string if the interface has none
     inline std::string get_ip_address(const std::string& interface_name) {
         struct ifaddrs *ifaddr, *ifa;
         char ip[NI_MAXHOST];
@@ -69,8 +74,8 @@ namespace utility::support {
 
             if (ifa->ifa_addr->sa_family == AF_INET) {  // check it is IP4
                 // is a valid IP4 Address
-                void* tmpAddrPtr = &reinterpret_cast<struct sockaddr_in*>(ifa->ifa_addr)->sin_addr;
-                inet_ntop(AF_INET, tmpAddrPtr, ip, NI_MAXHOST);
+                void* tmp_addr_ptr = &reinterpret_cast<struct sockaddr_in*>(ifa->ifa_addr)->sin_addr;
+                inet_ntop(AF_INET, tmp_addr_ptr, ip, NI_MAXHOST);
                 if (strcmp(ifa->ifa_name, interface_name.c_str()) == 0) {
                     freeifaddrs(ifaddr);
                     return ip;
@@ -82,6 +87,8 @@ namespace utility::support {
         return "";
     }
 
+    /// @brief Finds the first wireless network interface
+    /// @return The interface's name, or an empty string if there is none
     inline std::string get_wireless_interface() {
         struct ifaddrs *ifaddr, *ifa;
         int sock = socket(AF_INET, SOCK_DGRAM, 0);
@@ -111,6 +118,9 @@ namespace utility::support {
         return "";
     }
 
+    /// @brief Gets the SSID of the network a wireless interface is connected to
+    /// @param interface_name The wireless interface
+    /// @return The SSID
     inline std::string get_ssid(const std::string& interface_name) {
         int sock = socket(AF_INET, SOCK_DGRAM, 0);
         struct iwreq pwrq;
@@ -131,6 +141,9 @@ namespace utility::support {
         return std::string(ssid);
     }
 
+    /// @brief Gets the saved password of a wifi network from its NetworkManager config
+    /// @param ssid The network's SSID
+    /// @return The password, or an empty string if it can't be found
     inline std::string get_wifi_password(const std::string& ssid) {
         std::string nmconfig = fmt::format("/etc/NetworkManager/system-connections/wifi-{}.conf", ssid);
         std::ifstream file(nmconfig);

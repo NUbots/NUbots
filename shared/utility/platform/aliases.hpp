@@ -47,6 +47,9 @@ namespace utility::platform {
         }
     }
 
+    /// @brief Sets the alias of a robot in the robot names file
+    /// @param hostname The hostname of the robot
+    /// @param robot_name The alias to give it
     inline void set_robot_alias(std::string hostname, std::string robot_name) {
         try {
             // Get robot aliases

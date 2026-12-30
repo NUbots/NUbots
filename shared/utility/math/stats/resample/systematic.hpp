@@ -70,14 +70,15 @@ namespace utility::math::stats::resample {
         }
 
     private:
-        /// @brief Uniform distribution on the interval [0, 1)
+        /// @brief Random number generator
         std::mt19937 gen;
+        /// @brief Uniform distribution on the interval [0, 1)
         std::uniform_real_distribution<Scalar> dist;
 
         /// @brief Number of particles being resampled
-        Scalar count;
+        Scalar count{};
         /// @brief Systematic resampling uses a static weight offset
-        Scalar rng;
+        Scalar rng{};
     };
 
     /**

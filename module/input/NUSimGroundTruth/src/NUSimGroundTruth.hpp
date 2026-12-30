@@ -42,8 +42,8 @@ namespace module::input {
         struct Config {
             bool ground_truth         = false;
             double world_to_field_yaw = 0.0;
-            double timeout            = 0.5;
-            double warning_period     = 5.0;
+            double timeout            = 0.0;
+            double warning_period     = 0.0;
         } cfg;
 
         /// @brief Tracks whether one of the ground truth topics is arriving, so dropouts are reported once when they

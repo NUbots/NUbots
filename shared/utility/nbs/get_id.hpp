@@ -39,6 +39,9 @@ namespace utility::nbs {
         return 0;
     }
 
+    /// @brief Returns the id field of data, as its subtype
+    /// @param data The message
+    /// @return The message's id
     template <typename T>
     std::enable_if_t<utility::type_traits::has_id<T>::value, uint32_t> get_subtype(const T& data) {
         return data.id;
@@ -50,6 +53,9 @@ namespace utility::nbs {
         return 0;
     }
 
+    /// @brief Returns the id field of data
+    /// @param data The message
+    /// @return The message's id
     template <typename T>
     std::enable_if_t<utility::type_traits::has_id<T>::value, uint32_t> get_id(const T& data) {
         return data.id;

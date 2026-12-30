@@ -76,15 +76,15 @@ namespace utility::math::euler {
     /**
      * @brief Convert given Euler angles of given convention type to rotation matrix
      * @param angles Euler angles
-     * @param eulerType Euler angles convention type
+     * @param euler_type Euler angles convention type
      * @return Rotation matrix
      */
     template <typename T,
               typename Scalar                                                                 = typename T::Scalar,
               std::enable_if_t<((T::RowsAtCompileTime == 3) && (T::ColsAtCompileTime == 1))>* = nullptr>
-    inline Eigen::Matrix3d eul_to_mat(const T& angles, EulerType eulerType) {
+    inline Eigen::Matrix3d eul_to_mat(const T& angles, EulerType euler_type) {
         Eigen::Quaternion<Scalar> quat;
-        switch (eulerType) {
+        switch (euler_type) {
             case EulerYawPitchRoll: {
                 Eigen::AngleAxis<Scalar> yaw_rot(angles(0), Eigen::Matrix<Scalar, 3, 1>::UnitZ());
                 Eigen::AngleAxis<Scalar> pitch_rot(angles(1), Eigen::Matrix<Scalar, 3, 1>::UnitY());
@@ -131,15 +131,15 @@ namespace utility::math::euler {
     /**
      * @brief Convert the given rotation matrix into Euler angles of given convention
      * @param mat Rotation matrix
-     * @param eulerType Euler angles convention
+     * @param euler_type Euler angles convention
      * @return Euler angles
      */
     template <typename T,
               typename Scalar                                                                 = typename T::Scalar,
               std::enable_if_t<((T::RowsAtCompileTime == 3) && (T::ColsAtCompileTime == 3))>* = nullptr>
-    inline Eigen::Matrix<Scalar, 3, 1> mat_to_eul(const T& mat, EulerType eulerType) {
+    inline Eigen::Matrix<Scalar, 3, 1> mat_to_eul(const T& mat, EulerType euler_type) {
         Eigen::Matrix<Scalar, 3, 1> tmp(0.0, 0.0, 0.0);
-        switch (eulerType) {
+        switch (euler_type) {
             case EulerYawPitchRoll: {
                 tmp = mat.eulerAngles(0, 1, 2);
             } break;

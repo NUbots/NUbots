@@ -56,11 +56,11 @@ namespace module::extension {
             : provider_id(provider_id_), type(type_), state(state_) {}
 
         /// The reaction id of the Provider which was waiting on this type
-        NUClear::id_t provider_id;
+        NUClear::id_t provider_id = 0;
         /// The enum type that this enum was listening for
         std::type_index type;
         /// The new value for the enum
-        int state;
+        int state = 0;
     };
 
     void Director::add_provider(const ProvideReaction& provide) {

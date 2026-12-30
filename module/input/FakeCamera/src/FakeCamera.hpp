@@ -28,7 +28,6 @@
 #define MODULE_INPUT_FAKECAMERA_HPP
 
 #include <memory>
-#include <mutex>
 #include <nuclear>
 #include <string>
 #include <turbojpeg.h>
@@ -38,10 +37,13 @@ namespace module::input {
 
     class FakeCamera : public NUClear::Reactor {
     private:
-        /// The configuration variables for this reactor
+        /// @brief The configuration variables for this reactor
         struct {
+            /// @brief Folder containing the images and their lens files
             std::string image_folder;
+            /// @brief Filename prefix of the image files
             std::string image_prefix;
+            /// @brief Filename prefix of the lens files
             std::string lens_prefix;
         } config;
 
@@ -49,8 +51,6 @@ namespace module::input {
         std::vector<std::pair<std::string, std::string>> images;
         /// @brief Index into the images vector representing the current image/lens pair we are loading
         size_t image_index = 0;
-        /// @brief mutex controlling access to the images vector and the image_index variable
-        std::mutex images_mutex;
 
         /// @brief JPEG decompressor. Constructed as a shared_ptr so that it will be automatically deleted on class
         /// destruction

@@ -37,7 +37,7 @@ namespace module::tools {
 
     class NBSPlayback : public NUClear::Reactor {
     private:
-        /// The configuration variables for this reactor
+        /// @brief The configuration variables for this reactor
         struct {
             /// @brief Playback mode
             message::nbs::player::PlaybackMode mode;
