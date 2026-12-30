@@ -617,29 +617,8 @@ namespace module::tools {
         mvprintw(LINES - Display::COMMAND_BOTTOM_PAD, Display::C1_PAD, "Commands");
         attroff(A_BOLD);
 
-        // Each Command
-        const char* COMMANDS[] = {"ENTER", "SPACE", "F", "R", "C", "N", "S", "D", "E", "W", "X", "B", "U"};
-
-        // Each Meaning
-        const char* MEANINGS[] = {"Edit",
-                                  "Toggle",
-                                  "Refresh",
-                                  "Reset",
-                                  "Configure",
-                                  "Network",
-                                  "Start RoboCup",
-                                  "Stop RoboCup",
-                                  "Enable Wifi",
-                                  "Disable Wifi",
-                                  "Shutdown",
-                                  "Restart Booster",
-                                  "Disable Firewall"};
-
-        // Prints commands and their meanings to the screen
-        // Print the first row
-        for (size_t i = 0; i < (sizeof(COMMANDS) / sizeof(COMMANDS[0])); i = i + 2) {
         // Each command key and its meaning, printed in two rows, alternating between the rows
-        constexpr std::array<std::pair<const char*, const char*>, 12> COMMANDS = {
+        constexpr std::array<std::pair<const char*, const char*>, 13> COMMANDS = {
             {
                 {"ENTER", "Edit"},
                 {"SPACE", "Toggle"},
@@ -653,6 +632,7 @@ namespace module::tools {
                 {"W", "Disable Wifi"},
                 {"X", "Shutdown"},
                 {"B", "Restart Booster"},
+                {"U", "Disable Firewall"},
             },
         };
 
