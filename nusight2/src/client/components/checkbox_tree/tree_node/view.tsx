@@ -75,6 +75,7 @@ export class TreeNode extends Component<TreeNodeProps> {
             <div className="mr-2 flex items-center">
               <input
                 type="checkbox"
+                aria-label={this.props.node.label}
                 ref={this.onRef}
                 onClick={this.onCheckboxClick}
                 onChange={this.onCheckboxChange}

@@ -10,6 +10,7 @@ import { DashboardFieldModel } from "./dashboard_components/field/model";
 import { FieldModel } from "./r3f_components/field/model";
 import { SkyboxModel } from "./r3f_components/skybox/model";
 import { LocalisationRobotModel } from "./robot_model";
+import { createVisibilityTree } from "./visibility_tree";
 
 export class TimeModel {
   @observable time: number; // seconds
@@ -135,6 +136,7 @@ export class LocalisationModel {
   @observable supportPositionVisible = false;
   @observable teammatesVisible = false;
   @observable teammateBallVisible = false;
+  readonly visibilityTree = createVisibilityTree(this);
 
   constructor(
     appModel: AppModel,
