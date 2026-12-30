@@ -55,6 +55,7 @@ namespace module::localisation {
     using utility::localisation::OccupancyMap;
     using utility::math::euler::flatten_transform;
     using utility::math::euler::planar_pose_error;
+    using utility::math::euler::planar_pose_to_transform;
     using utility::math::euler::transform_to_planar_pose;
     using utility::nusight::graph;
     using utility::support::Expression;
@@ -208,7 +209,7 @@ namespace module::localisation {
             }
             // Emit an unlocalised Field immediately so consumers don't act on the stale pre-reset pose
             auto field       = std::make_unique<Field>();
-            field->Hfw       = compute_Hfw(filtered_state);
+            field->Hfw       = planar_pose_to_transform(filtered_state);
             field->cost      = std::numeric_limits<double>::max();
             field->localised = false;
             emit(field);
@@ -375,7 +376,7 @@ namespace module::localisation {
 
                     // Emit the field message
                     auto field = std::make_unique<Field>();
-                    field->Hfw = compute_Hfw(filtered_state);
+                    field->Hfw = planar_pose_to_transform(filtered_state);
 
                     // Debugging
                     if (log_level <= DEBUG) {
@@ -421,11 +422,6 @@ namespace module::localisation {
                                              // Now you can see the localisation in an XY plot in PJ!
     }
 
-    Eigen::Isometry3d FieldLocalisationNLopt::compute_Hfw(const Eigen::Vector3d& state) {
-        return Eigen::Translation<double, 3>(state.x(), state.y(), 0)
-               * Eigen::AngleAxis<double>(state.z(), Eigen::Matrix<double, 3, 1>::UnitZ());
-    }
-
 
     std::vector<std::pair<Eigen::Vector3d, Eigen::Vector3d>> FieldLocalisationNLopt::data_association(
         const FieldIntersections& field_intersections,
@@ -454,7 +450,7 @@ namespace module::localisation {
             double cost = 0.0;
 
             // Compute the cost and gradient
-            auto Hfw = compute_Hfw(x);
+            auto Hfw = planar_pose_to_transform(x);
 
             // --- Field line intersection cost ---
             auto associations = data_association(field_intersections, Hfw);
@@ -591,7 +587,7 @@ namespace module::localisation {
 
         // Use the same goal matching logic as the optimisation cost to score the state.
         // Transform the observed goal posts into field coordinates using the proposed state.
-        auto Hfw              = compute_Hfw(state);
+        auto Hfw              = planar_pose_to_transform(state);
         auto Hwc              = Eigen::Isometry3d(goals->Hcw).inverse();
         auto rGWw_1           = Hwc * (goals->goals[0].post.bottom * goals->goals[0].post.distance);
         auto rGWw_2           = Hwc * (goals->goals[1].post.bottom * goals->goals[1].post.distance);

@@ -360,14 +360,6 @@ namespace module::localisation {
         /// @brief Number of times the cost has been over the threshold
         int num_over_cost = 0;
 
-
-        /**
-         * @brief Compute Hfw, homogenous transformation from world {w} to field {f} space from state vector (x,y,theta)
-         * @param state The state vector (x,y,theta)
-         * @return Hfw, the homogenous transformation matrix from world {w} to field {f} space
-         */
-        Eigen::Isometry3d compute_Hfw(const Eigen::Vector3d& state);
-
         /**
          * @brief Graph the optimiser state and the estimated torso position
          * @param Hfw Computed Hfw
