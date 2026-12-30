@@ -35,7 +35,7 @@
 #include "message/input/Sensors.hpp"
 
 #include "utility/algorithm/assignment.hpp"
-#include "utility/localisation/ground_truth.hpp"
+#include "utility/math/euler.hpp"
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/support/time.hpp"
 
@@ -52,9 +52,9 @@ namespace module::localisation {
     using message::localisation::ResetFieldLocalisation;
     using message::localisation::RobotPoseGroundTruth;
     using message::localisation::UncertaintyResetFieldLocalisation;
-    using utility::localisation::field_pose_error;
-    using utility::localisation::ground_truth_field;
     using utility::localisation::OccupancyMap;
+    using utility::math::euler::planar_pose_error;
+    using utility::math::euler::transform_to_planar_pose;
     using utility::nusight::graph;
     using utility::support::Expression;
     using utility::support::from_seconds;
@@ -234,7 +234,7 @@ namespace module::localisation {
                 const Eigen::Isometry3d Htw(sensors.Htw);
 
                 if (estimate_Hfw.has_value()) {
-                    const Eigen::Vector3d error = field_pose_error(*estimate_Hfw * Htw.inverse(), Hft_truth);
+                    const Eigen::Vector3d error = planar_pose_error(*estimate_Hfw * Htw.inverse(), Hft_truth);
                     emit(graph("NLopt ground truth error (x, y, yaw)", error.x(), error.y(), error.z()));
                 }
 
@@ -245,7 +245,14 @@ namespace module::localisation {
                     log<INFO>("Using ground truth for Field in place of the NLopt estimate");
                     using_ground_truth = true;
                 }
-                emit(ground_truth_field(Hft_truth, Htw));
+                auto field         = std::make_unique<Field>();
+                field->Hfw         = compute_Hfw(transform_to_planar_pose(Hft_truth * Htw));
+                field->covariance  = Eigen::Matrix3d::Identity() * GROUND_TRUTH_VARIANCE;
+                field->uncertainty = field->covariance.trace();
+                field->cost        = 0.0;
+                field->hypotheses.emplace_back(transform_to_planar_pose(Hft_truth));
+                field->localised = true;
+                emit(field);
             });
 
         on<Trigger<FieldIntersections>,

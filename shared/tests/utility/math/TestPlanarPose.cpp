@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2026 NUbots
+ * Copyright (c) 2009 NUbots
  *
  * This file is part of the NUbots codebase.
  * See https://github.com/NUbots/NUbots for further info.
@@ -30,62 +30,87 @@
 #include <cmath>
 #include <numbers>
 
-#include "utility/localisation/ground_truth.hpp"
+#include "utility/math/euler.hpp"
 
 using Catch::Matchers::WithinAbs;
-using utility::localisation::field_pose_error;
-using utility::localisation::planar_Hfw;
+using utility::math::euler::planar_pose_error;
+using utility::math::euler::planar_pose_to_transform;
+using utility::math::euler::transform_to_planar_pose;
 
 namespace {
-    /// A pose at (x, y, z) with the given roll, pitch and yaw, from the world to an unnamed frame {x}
+    /// A transform at (x, y, z) with the given roll, pitch and yaw, from {b} to an unnamed frame {a}
     Eigen::Isometry3d pose(const Eigen::Vector3d& translation,
                            const double roll,
                            const double pitch,
                            const double yaw) {
-        Eigen::Isometry3d Hxw = Eigen::Isometry3d::Identity();
-        Hxw.translation()     = translation;
-        Hxw.linear() =
+        Eigen::Isometry3d Hab = Eigen::Isometry3d::Identity();
+        Hab.translation()     = translation;
+        Hab.linear() =
             (Eigen::AngleAxisd(yaw, Eigen::Vector3d::UnitZ()) * Eigen::AngleAxisd(pitch, Eigen::Vector3d::UnitY())
              * Eigen::AngleAxisd(roll, Eigen::Vector3d::UnitX()))
                 .toRotationMatrix();
-        return Hxw;
+        return Hab;
     }
 }  // namespace
 
-SCENARIO("planar_Hfw keeps only the ground plane part of Hft * Htw", "[utility][localisation][ground_truth]") {
-    GIVEN("a torso that is tilted and above the ground") {
-        const Eigen::Isometry3d Hfw_true = pose({1.0, -2.0, 0.0}, 0.0, 0.0, 0.5);
-        const Eigen::Isometry3d Hwt      = pose({0.3, 0.4, 0.5}, 0.05, -0.1, 0.2);
-        const Eigen::Isometry3d Hft      = Hfw_true * Hwt;
+SCENARIO("transform_to_planar_pose keeps the xy translation and the yaw", "[utility][math][euler][planar_pose]") {
+    GIVEN("a transform that is tilted and raised off the xy plane") {
+        const Eigen::Isometry3d H = pose({1.0, -2.0, 0.5}, 0.05, -0.1, 0.4);
 
-        WHEN("Hfw is recovered from the torso's field pose and the odometry") {
-            const Eigen::Isometry3d Hfw = planar_Hfw(Hft, Hwt.inverse());
+        WHEN("it is converted to a planar pose") {
+            const Eigen::Vector3d planar = transform_to_planar_pose(H);
 
-            THEN("it matches the true world to field transform") {
-                CHECK(Hfw.isApprox(Hfw_true, 1e-9));
-            }
-            THEN("it is flat on the ground plane") {
-                CHECK_THAT(Hfw.translation().z(), WithinAbs(0.0, 1e-12));
-                CHECK(Hfw.linear().col(2).isApprox(Eigen::Vector3d::UnitZ(), 1e-12));
+            THEN("x and y are its translation and yaw is its rotation about z") {
+                CHECK_THAT(planar.x(), WithinAbs(1.0, 1e-12));
+                CHECK_THAT(planar.y(), WithinAbs(-2.0, 1e-12));
+                CHECK_THAT(planar.z(), WithinAbs(0.4, 1e-12));
             }
         }
     }
 }
 
-SCENARIO("field_pose_error compares an estimate against ground truth", "[utility][localisation][ground_truth]") {
-    const Eigen::Isometry3d truth = pose({1.0, 2.0, 0.5}, 0.0, 0.0, 0.1);
+SCENARIO("planar_pose_to_transform builds a transform flat on the xy plane", "[utility][math][euler][planar_pose]") {
+    const Eigen::Vector3d planar(1.0, -2.0, 0.5);
+    const Eigen::Isometry3d H = planar_pose_to_transform(planar);
 
-    WHEN("the estimate is exact") {
+    THEN("it matches a transform built directly from x, y and yaw") {
+        CHECK(H.isApprox(pose({1.0, -2.0, 0.0}, 0.0, 0.0, 0.5), 1e-12));
+    }
+    THEN("converting it back gives the same planar pose") {
+        CHECK(transform_to_planar_pose(H).isApprox(planar, 1e-12));
+    }
+}
+
+SCENARIO("flattening a composed transform recovers the planar part", "[utility][math][euler][planar_pose]") {
+    GIVEN("a frame {w} flat on the field {f}, and a torso {t} that is tilted and above the ground") {
+        const Eigen::Isometry3d Hfw_true = pose({1.0, -2.0, 0.0}, 0.0, 0.0, 0.5);
+        const Eigen::Isometry3d Hwt      = pose({0.3, 0.4, 0.5}, 0.05, -0.1, 0.2);
+        const Eigen::Isometry3d Hft      = Hfw_true * Hwt;
+
+        WHEN("Hfw is found by flattening Hft * Htw") {
+            const Eigen::Isometry3d Hfw = planar_pose_to_transform(transform_to_planar_pose(Hft * Hwt.inverse()));
+
+            THEN("it matches the true Hfw") {
+                CHECK(Hfw.isApprox(Hfw_true, 1e-9));
+            }
+        }
+    }
+}
+
+SCENARIO("planar_pose_error compares two transforms in the same frame", "[utility][math][euler][planar_pose]") {
+    const Eigen::Isometry3d b = pose({1.0, 2.0, 0.5}, 0.0, 0.0, 0.1);
+
+    WHEN("the transforms are the same") {
         THEN("the error is zero") {
-            CHECK(field_pose_error(truth, truth).isZero(1e-12));
+            CHECK(planar_pose_error(b, b).isZero(1e-12));
         }
     }
 
-    WHEN("the estimate is offset in position and yaw") {
-        const Eigen::Isometry3d estimate = pose({1.2, 1.7, 0.4}, 0.0, 0.0, 0.3);
-        const Eigen::Vector3d error      = field_pose_error(estimate, truth);
+    WHEN("they differ in position and yaw") {
+        const Eigen::Isometry3d a   = pose({1.2, 1.7, 0.4}, 0.0, 0.0, 0.3);
+        const Eigen::Vector3d error = planar_pose_error(a, b);
 
-        THEN("the error is estimate minus truth") {
+        THEN("the error is a minus b") {
             CHECK_THAT(error.x(), WithinAbs(0.2, 1e-12));
             CHECK_THAT(error.y(), WithinAbs(-0.3, 1e-12));
             CHECK_THAT(error.z(), WithinAbs(0.2, 1e-12));
@@ -97,7 +122,7 @@ SCENARIO("field_pose_error compares an estimate against ground truth", "[utility
         const Eigen::Isometry3d near_minus_pi = pose({0.0, 0.0, 0.0}, 0.0, 0.0, -std::numbers::pi + 0.05);
 
         THEN("the yaw error is the short way round") {
-            CHECK_THAT(field_pose_error(near_minus_pi, near_pi).z(), WithinAbs(0.1, 1e-9));
+            CHECK_THAT(planar_pose_error(near_minus_pi, near_pi).z(), WithinAbs(0.1, 1e-9));
         }
     }
 }

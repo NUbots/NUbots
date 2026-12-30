@@ -171,6 +171,10 @@ namespace module::localisation {
          */
         [[nodiscard]] const filter::SensorsSample* nearest_sensors(double t) const;
 
+        /// @brief Variance reported with ground truth, near zero because the source knows the true state, but above
+        /// zero so the covariance stays invertible
+        static constexpr double GROUND_TRUTH_VARIANCE = 1e-6;
+
         /// @brief Whether Field should come from ground truth right now: it is configured on and still arriving
         [[nodiscard]] bool ground_truth_in_use() const;
 

@@ -39,7 +39,7 @@
 #include "message/localisation/Field.hpp"
 #include "message/support/FieldDescription.hpp"
 
-#include "utility/localisation/ground_truth.hpp"
+#include "utility/math/euler.hpp"
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/support/time.hpp"
 #include "utility/support/yaml_expression.hpp"
@@ -60,8 +60,8 @@ namespace module::localisation {
     using message::localisation::RobotPoseGroundTruth;
     using message::support::FieldDescription;
 
-    using utility::localisation::GROUND_TRUTH_VARIANCE;
-    using utility::localisation::planar_Hfw;
+    using utility::math::euler::planar_pose_to_transform;
+    using utility::math::euler::transform_to_planar_pose;
     using utility::nusight::graph;
     using utility::support::Expression;
     using utility::support::from_seconds;
@@ -130,8 +130,11 @@ namespace module::localisation {
         on<Trigger<BallGroundTruth>, With<RobotPoseGroundTruth>, With<Sensors>, Sync<BallLocalisation>>().then(
             "Ball ground truth",
             [this](const BallGroundTruth& truth, const RobotPoseGroundTruth& robot, const Sensors& sensors) {
-                last_ground_truth           = NUClear::clock::now();
-                const Eigen::Isometry3d Hwf = planar_Hfw(Eigen::Isometry3d(robot.Hft), sensors.Htw).inverse();
+                last_ground_truth = NUClear::clock::now();
+                const Eigen::Isometry3d Hft(robot.Hft);
+                const Eigen::Isometry3d Htw(sensors.Htw);
+                // {w} and {f} share the ground plane, so only the planar part of Hft * Htw is kept
+                const Eigen::Isometry3d Hwf = planar_pose_to_transform(transform_to_planar_pose(Hft * Htw)).inverse();
                 const Eigen::Vector3d rBWw  = Hwf * truth.rBFf;
                 const Eigen::Vector3d vBw   = Hwf.linear() * truth.vBf;
 

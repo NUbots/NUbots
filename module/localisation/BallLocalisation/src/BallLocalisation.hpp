@@ -130,6 +130,10 @@ namespace module::localisation {
         /// @brief When BallGroundTruth was last received
         NUClear::clock::time_point last_ground_truth{};
 
+        /// @brief Variance reported with ground truth, near zero because the source knows the true state, but above
+        /// zero so the covariance stays invertible
+        static constexpr double GROUND_TRUTH_VARIANCE = 1e-6;
+
         /// @brief Whether Ball is currently coming from ground truth, so the switch is only logged once
         bool using_ground_truth = false;
 

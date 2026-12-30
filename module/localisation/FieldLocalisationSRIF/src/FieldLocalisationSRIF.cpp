@@ -45,7 +45,6 @@
 #include "message/vision/BoundingBoxes.hpp"
 
 #include "utility/gaussian_filtering/gaussian/GaussianInfo.hpp"
-#include "utility/localisation/ground_truth.hpp"
 #include "utility/math/euler.hpp"
 #include "utility/math/quaternion.hpp"
 #include "utility/nusight/NUhelpers.hpp"
@@ -70,11 +69,11 @@ namespace module::localisation {
     using measurement::MeasurementKinematicHeight;
     using measurement::MeasurementQuaternionNorm;
     using utility::gaussian_filtering::gaussian::GaussianInfo;
-    using utility::localisation::field_pose_error;
-    using utility::localisation::ground_truth_field;
-    using utility::localisation::planar_Hfw;
     using utility::math::euler::mat_to_rpy_intrinsic;
+    using utility::math::euler::planar_pose_error;
+    using utility::math::euler::planar_pose_to_transform;
     using utility::math::euler::rpy_intrinsic_to_mat;
+    using utility::math::euler::transform_to_planar_pose;
     using utility::math::quaternion::mat_to_wxyz;
     using utility::nusight::graph;
     using utility::support::from_seconds;
@@ -201,7 +200,7 @@ namespace module::localisation {
                 const Eigen::Isometry3d Htw(sensors.Htw);
 
                 if (estimate_Hfw.has_value()) {
-                    const Eigen::Vector3d error = field_pose_error(*estimate_Hfw * Htw.inverse(), Hft_truth);
+                    const Eigen::Vector3d error = planar_pose_error(*estimate_Hfw * Htw.inverse(), Hft_truth);
                     emit(graph("SRIF ground truth error (x, y, yaw)", error.x(), error.y(), error.z()));
                 }
 
@@ -212,7 +211,14 @@ namespace module::localisation {
                     log<INFO>("Using ground truth for Field in place of the SRIF estimate");
                     using_ground_truth = true;
                 }
-                emit(ground_truth_field(Hft_truth, Htw));
+                auto field         = std::make_unique<Field>();
+                field->Hfw         = planar_pose_to_transform(transform_to_planar_pose(Hft_truth * Htw));
+                field->covariance  = Eigen::Matrix3d::Identity() * GROUND_TRUTH_VARIANCE;
+                field->uncertainty = field->covariance.trace();
+                field->cost        = 0.0;
+                field->hypotheses.emplace_back(transform_to_planar_pose(Hft_truth));
+                field->localised = true;
+                emit(field);
             });
 
         on<Trigger<BoundingBoxes>, Optional<With<Stability>>, Sync<FieldLocalisationSRIF>, Single>().then(
@@ -439,7 +445,7 @@ namespace module::localisation {
         // Hfw = Hft(mean) * Htw, keeping only the planar part
         const Eigen::Isometry3d Hft = filter::SystemLocalisation::field_pose<double>(mean);
         auto field                  = std::make_unique<Field>();
-        field->Hfw                  = planar_Hfw(Hft, Htw);
+        field->Hfw                  = planar_pose_to_transform(transform_to_planar_pose(Hft * Htw));
         estimate_Hfw                = field->Hfw;
         // TODO: also emit the feet in {f}, for passing and foot placement
 
