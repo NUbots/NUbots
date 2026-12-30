@@ -1,0 +1,222 @@
+log_level: INFO
+
+# Motor system identification on a hanging K1 (README.md). With the robot hanging (one rope from the handle on its
+# back is fine), feet clear of everything, this moves one joint at a time through steps, a chirp and a slow ramp
+# around a safe pose while every other joint holds still, then all leg joints together, and records the commands
+# next to the motors' response.
+
+# New joint targets per second. 50 is what the policies send (the motors hold each target until the next one).
+command_rate_hz: 50
+
+# Where to write this module's own record of the run (one folder per run, see README.md). Relative to where the
+# binary runs, as DataLogging's `recordings`.
+output_directory: recordings/motorsysid
+
+# Start this many seconds after startup without waiting for space. Negative: wait for space (on the robot).
+autostart_after: -1.0
+# Shut down a few seconds after the plan finishes (headless tests). On the robot, q quits.
+exit_when_done: false
+
+# Wait for the robot to report CUSTOM mode (low-level joint commands) before moving. If it does not within
+# mode_timeout seconds, give up (true) or carry on anyway (false, for a simulator that does not report the mode).
+require_custom_mode: true
+mode_timeout: 5.0
+
+# Gains sent, Booster JointIndexK1 order: head yaw, head pitch, L shoulder pitch, L shoulder roll, L elbow, L elbow
+# yaw, R shoulder pitch, R shoulder roll, R elbow, R elbow yaw, L hip pitch, L hip roll, L hip yaw, L knee, L ankle
+# pitch, L ankle roll, R hip pitch, R hip roll, R hip yaw, R knee, R ankle pitch, R ankle roll.
+# These are the gains every mjlab policy sends (skill::Walk Walk.yaml).
+kp:
+  [
+    4.0,
+    4.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    80.0,
+    80.0,
+    80.0,
+    80.0,
+    50.0,
+    50.0,
+    80.0,
+    80.0,
+    80.0,
+    80.0,
+    50.0,
+    50.0,
+  ]
+kd: [0.25, 0.25, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 4.0, 4.0, 4.0, 4.0, 2.0, 2.0, 4.0, 4.0, 4.0, 4.0, 2.0, 2.0]
+
+# The pose every joint holds while another is tested: the policies' default pose (arms down, knees bent)
+home: [0, 0, 0, -1.4, 0, -0.4, 0, 1.4, 0, 0.4, -0.4, 0, 0, 0.8, -0.4, 0, -0.4, 0, 0, 0.8, -0.4, 0]
+
+# The range each joint is tested over (rad), well inside its limits and clear of the body and the other leg with
+# the robot hanging. The tests run around the middle of the range; the sizes below are fractions of its half-width.
+# Hip roll: L positive / R negative is outwards, so the legs mostly open rather than cross.
+test_range:
+  head_yaw: [-0.6, 0.6]
+  head_pitch: [-0.2, 0.7]
+  l_shoulder_pitch: [-0.6, 0.6]
+  l_shoulder_roll: [-1.6, -0.8]
+  l_elbow: [-0.6, 0.6]
+  l_elbow_yaw: [-1.2, -0.1]
+  r_shoulder_pitch: [-0.6, 0.6]
+  r_shoulder_roll: [0.8, 1.6]
+  r_elbow: [-0.6, 0.6]
+  r_elbow_yaw: [0.1, 1.2]
+  l_hip_pitch: [-0.9, 0.1]
+  l_hip_roll: [-0.1, 0.4]
+  l_hip_yaw: [-0.4, 0.4]
+  l_knee: [0.3, 1.5]
+  l_ankle_pitch: [-0.8, 0.25]
+  l_ankle_roll: [-0.28, 0.28]
+  r_hip_pitch: [-0.9, 0.1]
+  r_hip_roll: [-0.4, 0.1]
+  r_hip_yaw: [-0.4, 0.4]
+  r_knee: [0.3, 1.5]
+  r_ankle_pitch: [-0.8, 0.25]
+  r_ankle_roll: [-0.28, 0.28]
+
+# The joints to test, in order: legs first (they matter most), then arms, then head. Remove any to skip them.
+joints:
+  [
+    l_hip_pitch,
+    l_hip_roll,
+    l_hip_yaw,
+    l_knee,
+    l_ankle_pitch,
+    l_ankle_roll,
+    r_hip_pitch,
+    r_hip_roll,
+    r_hip_yaw,
+    r_knee,
+    r_ankle_pitch,
+    r_ankle_roll,
+    l_shoulder_pitch,
+    l_shoulder_roll,
+    l_elbow,
+    l_elbow_yaw,
+    r_shoulder_pitch,
+    r_shoulder_roll,
+    r_elbow,
+    r_elbow_yaw,
+    head_yaw,
+    head_pitch,
+  ]
+
+timing:
+  start_ramp: 4.0 # s from wherever the robot is to `home`
+  rest: 3.0 # s held at `home` at the start and the end
+  move: 1.5 # s to move a joint to the middle of its range and back
+  settle: 1.0 # s held there before its tests
+
+# Square steps: up by each amplitude, down by twice it, back to the middle, each held `hold` s. The delay, the step
+# response and, for the big ones, the torque and speed limits. Run once per gain scale (kp and kd of the joint under
+# test multiplied by it), `repeats` times each: the 0.5 x run checks whether the joint's stiffness scales with the
+# gains sent.
+steps:
+  amplitudes: [0.1, 0.3, 0.6]
+  hold: 0.6
+  gain_scales: [1.0, 0.5]
+  repeats: [2, 1]
+
+# Sine sweep, frequency rising exponentially from f0 to f1 (Hz): the frequency response, so the gains, damping,
+# rotor inertia and delay. The amplitude is cut at high frequency to keep the speed under max_velocity (rad/s).
+chirp:
+  f0: 0.2
+  f1: 8.0
+  duration: 20.0
+  amplitude: 0.5
+  max_velocity: 4.0
+
+# Slow triangle across most of the range at constant speed (rad/s): friction and the gravity load at each angle.
+ramp:
+  amplitude: 0.9
+  speed: 0.2
+
+# All 12 leg joints at once, each a sum of sines with random phases (seeded, so the same every run): how the joints
+# of a leg push on each other, to check a model fitted joint by joint. Amplitude is the peak, a fraction of each
+# joint's half-width.
+multisine:
+  enabled: true
+  duration: 30.0
+  f0: 0.2
+  f1: 3.0
+  components: 10
+  amplitude: 0.4
+  seed: 1
+
+# Hanging from one rope, the robot swings and turns whenever a leg moves. That is fine (the analysis takes the torso's
+# motion from the IMU), but a swing left over from one joint's tests would carry into the next. So before each
+# joint's tests it holds still until the torso turns slower than settle_below (rad/s, the gyroscope), for at most
+# max_wait s. 0.25 rad/s is a swing of about 4 degrees each way.
+swing:
+  settle_below: 0.25
+  max_wait: 10.0
+
+safety:
+  # Joint limits (skill::Walk Walk.yaml); every target stays this far inside them
+  joint_lower:
+    [
+      -1.0,
+      -0.349,
+      -3.316,
+      -1.74,
+      -2.27,
+      -2.44,
+      -3.316,
+      -1.57,
+      -2.27,
+      0.0,
+      -1.8,
+      -0.4,
+      -1.0,
+      0.0,
+      -0.87,
+      -0.345,
+      -1.8,
+      -1.57,
+      -1.0,
+      0.0,
+      -0.87,
+      -0.345,
+    ]
+  joint_upper:
+    [
+      1.0,
+      0.855,
+      1.22,
+      1.57,
+      2.27,
+      0.0,
+      1.22,
+      1.74,
+      2.27,
+      2.44,
+      1.57,
+      1.57,
+      1.0,
+      2.23,
+      0.345,
+      0.345,
+      1.57,
+      0.4,
+      1.0,
+      2.23,
+      0.345,
+      0.345,
+    ]
+  limit_margin: 0.03
+  # Pause when any motor reports this temperature (deg C)...
+  max_temperature: 70.0
+  # ...or a joint stays this far (rad) from its target for tracking_error_time s (caught on the frame or a cable)...
+  max_tracking_error: 0.6
+  tracking_error_time: 0.5
+  # ...or the robot's joint state stops arriving for this long (s)
+  sensor_timeout: 0.25

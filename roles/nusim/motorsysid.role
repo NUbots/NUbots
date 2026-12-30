@@ -1,0 +1,14 @@
+# purpose::MotorSysId in NUSim, to check the module and the analysis before a real run (the robot needs holding up:
+# NUSim has no harness, see module/purpose/MotorSysId/README.md). Starts by itself and quits when done
+# (config/bin/nusim/motorsysid/MotorSysId.yaml).
+nuclear_role(
+  # FileWatcher and Signal Catcher Must Go First and without it many roles do not run
+  extension::FileWatcher # Watches configuration files for changes
+  support::SignalCatcher # Allows for graceful shutdown
+  support::logging::ConsoleLogHandler
+  support::logging::DataLogging
+  # Purpose
+  purpose::MotorSysId
+  # Platform: Booster HardwareIO bridges to NUSim's SdkBridge over DDS in sim
+  platform::${SUBCONTROLLER}::HardwareIO
+)
