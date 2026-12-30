@@ -588,7 +588,7 @@ namespace module::tools {
         attroff(A_BOLD);
 
         // Each Command
-        const char* COMMANDS[] = {"ENTER", "SPACE", "F", "R", "C", "N", "S", "D", "E", "W", "X", "B"};
+        const char* COMMANDS[] = {"ENTER", "SPACE", "F", "R", "C", "N", "S", "D", "E", "W", "X", "B", "U"};
 
         // Each Meaning
         const char* MEANINGS[] = {"Edit",
@@ -602,7 +602,8 @@ namespace module::tools {
                                   "Enable Wifi",
                                   "Disable Wifi",
                                   "Shutdown",
-                                  "Restart Booster"};
+                                  "Restart Booster",
+                                  "Disable Firewall"};
 
         // Prints commands and their meanings to the screen
         // Print the first row
