@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['b_88',['B',['../classutility_1_1math_1_1filter_1_1KalmanFilter.html#ad8fc648944e0dd12eaf8d2d1320ee41c',1,'utility::math::filter::KalmanFilter']]],
-  ['b_89',['b',['../structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html#a2829d55a48c145f6c58364e3d89df10e',1,'module::localisation::srif::FieldMap::LineSegment']]],
+  ['b_88',['b',['../structmodule_1_1localisation_1_1srif_1_1FieldMap_1_1LineSegment.html#a2829d55a48c145f6c58364e3d89df10e',1,'module::localisation::srif::FieldMap::LineSegment']]],
+  ['b_89',['B',['../classutility_1_1math_1_1filter_1_1KalmanFilter.html#ad8fc648944e0dd12eaf8d2d1320ee41c',1,'utility::math::filter::KalmanFilter']]],
   ['back_90',['back',['../classmodule_1_1purpose_1_1KeyboardWalk.html#ae51528edde1dfe10f6ebc3e560d60234',1,'module::purpose::KeyboardWalk']]],
   ['ball_91',['ball',['../structmodule_1_1input_1_1gamecontroller_1_1GameControllerReplyPacket.html#a7918b66111f095c631e2cbda347e4b3e',1,'module::input::gamecontroller::GameControllerReplyPacket']]],
   ['ball_5fage_92',['ball_age',['../structmodule_1_1input_1_1gamecontroller_1_1GameControllerReplyPacket.html#aee43a7ecbf30ed88c3f7456f2415a999',1,'module::input::gamecontroller::GameControllerReplyPacket']]],
@@ -44,8 +44,8 @@ var searchData=
   ['bind_129',['bind',['../structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1FileWatch_01_4.html#a50439c79d00c6080b82ad640149696d6',1,'NUClear::dsl::operation::DSLProxy&lt;::extension::FileWatch &gt;::bind()'],['../structNUClear_1_1dsl_1_1operation_1_1DSLProxy_3_1_1extension_1_1Configuration_01_4.html#a910803ed58bd048a1e9d4328d0df9e57',1,'NUClear::dsl::operation::DSLProxy&lt;::extension::Configuration &gt;::bind()'],['../structextension_1_1behaviour_1_1Needs.html#a52b6a9f257c60c96f2baea9e84bed77e',1,'extension::behaviour::Needs::bind()'],['../structextension_1_1behaviour_1_1Causing.html#a1e62867eb96b62dfa70b2ee369da85ef',1,'extension::behaviour::Causing::bind()'],['../structextension_1_1behaviour_1_1When.html#a2710f87cc125bf9c449ab66994883c49',1,'extension::behaviour::When::bind()'],['../structextension_1_1behaviour_1_1ProviderBase.html#ae027d8828caf62973265960481a98bcc',1,'extension::behaviour::ProviderBase::bind()']]],
   ['binder_130',['binder',['../structextension_1_1behaviour_1_1commands_1_1WhenExpression.html#a20fd09a60a363d6bf78b667d7ff2baf2',1,'extension::behaviour::commands::WhenExpression']]],
   ['black_131',['black',['../structutility_1_1strutil_1_1Colour.html#ac0681a1748e70317afe1b460dc85983a',1,'utility::strutil::Colour']]],
-  ['blocked_132',['BLOCKED',['../classmodule_1_1extension_1_1Director.html#a058f702f618f27cceb1ade5526ad2c77a0ff28619a17818aeff9f773b91b554ca',1,'module::extension::Director']]],
-  ['blocked_133',['blocked',['../structmodule_1_1extension_1_1Director_1_1OkSolution.html#a233f67927bc97233c6cc7e5a8d48b7ac',1,'module::extension::Director::OkSolution']]],
+  ['blocked_132',['blocked',['../structmodule_1_1extension_1_1Director_1_1OkSolution.html#a233f67927bc97233c6cc7e5a8d48b7ac',1,'module::extension::Director::OkSolution']]],
+  ['blocked_133',['BLOCKED',['../classmodule_1_1extension_1_1Director.html#a058f702f618f27cceb1ade5526ad2c77a0ff28619a17818aeff9f773b91b554ca',1,'module::extension::Director']]],
   ['blocked_5floop_134',['BLOCKED_LOOP',['../structmodule_1_1extension_1_1Director_1_1Solution_1_1Option.html#a3c4425616ac70f59ef80c3ffe6fd0eecaf54a47d737a1dfe08f0222fc1cd8dcec',1,'module::extension::Director::Solution::Option']]],
   ['blocked_5fpriority_135',['BLOCKED_PRIORITY',['../structmodule_1_1extension_1_1Director_1_1Solution_1_1Option.html#a3c4425616ac70f59ef80c3ffe6fd0eeca401749dbb0f80e835f5992997d2af8ad',1,'module::extension::Director::Solution::Option']]],
   ['blocked_5fwhen_136',['BLOCKED_WHEN',['../structmodule_1_1extension_1_1Director_1_1Solution_1_1Option.html#a3c4425616ac70f59ef80c3ffe6fd0eeca484148a4f5dc6f504c410f968f97fb89',1,'module::extension::Director::Solution::Option']]],

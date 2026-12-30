@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['yawfilter_1946',['YawFilter',['../classutility_1_1math_1_1filter_1_1YawFilter.html',1,'utility::math::filter']]],
-  ['yolo_1947',['Yolo',['../classmodule_1_1vision_1_1Yolo.html',1,'module::vision']]],
-  ['yolococo_1948',['YoloCoco',['../classmodule_1_1vision_1_1YoloCoco.html',1,'module::vision']]]
+  ['yawfilter_1953',['YawFilter',['../classutility_1_1math_1_1filter_1_1YawFilter.html',1,'utility::math::filter']]],
+  ['yolo_1954',['Yolo',['../classmodule_1_1vision_1_1Yolo.html',1,'module::vision']]],
+  ['yolococo_1955',['YoloCoco',['../classmodule_1_1vision_1_1YoloCoco.html',1,'module::vision']]]
 ];
