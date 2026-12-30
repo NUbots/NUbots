@@ -60,6 +60,8 @@ RUN install-package \
     build-essential \
     clang \
     clang-format \
+    clang-tidy \
+    clang-tools \
     ccache \
     ninja-build \
     unzip \
@@ -414,6 +416,10 @@ WORKDIR /tmp/booster_robotics_sdk
 RUN curl -L https://gist.githubusercontent.com/ZeoNyph/69e4ec80b66cc083191522de7eb4f43b/raw/e0cf865742fcdcbc9d09592b42c9ab5af6f450ef/install_script.patch \
     -o install_script.patch && \
     patch -p1 < install_script.patch
+
+# The SDK locks a non-mutable mutex in a const method. GCC permits this in system headers, but clang-tidy does not
+RUN sed -i 's/^    std::mutex mutex_;/    mutable std::mutex mutex_;/' include/booster/common/dds/dds_entity.hpp && \
+    grep -q 'mutable std::mutex mutex_;' include/booster/common/dds/dds_entity.hpp
 
 RUN BOOSTER_ARG=$([ "${platform}" = "orinnx" ] && echo "aarch64" || echo "x86_64") && \
     /tmp/booster_robotics_sdk/install.sh ${BOOSTER_ARG:+$BOOSTER_ARG} && \
