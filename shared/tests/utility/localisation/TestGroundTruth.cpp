@@ -38,13 +38,16 @@ using utility::localisation::planar_Hfw;
 
 namespace {
     /// A pose at (x, y, z) with the given roll, pitch and yaw, from the world to an unnamed frame {x}
-    Eigen::Isometry3d pose(const Eigen::Vector3d& translation, const double roll, const double pitch, const double yaw) {
+    Eigen::Isometry3d pose(const Eigen::Vector3d& translation,
+                           const double roll,
+                           const double pitch,
+                           const double yaw) {
         Eigen::Isometry3d Hxw = Eigen::Isometry3d::Identity();
         Hxw.translation()     = translation;
-        Hxw.linear()          = (Eigen::AngleAxisd(yaw, Eigen::Vector3d::UnitZ())
-                      * Eigen::AngleAxisd(pitch, Eigen::Vector3d::UnitY())
-                      * Eigen::AngleAxisd(roll, Eigen::Vector3d::UnitX()))
-                         .toRotationMatrix();
+        Hxw.linear() =
+            (Eigen::AngleAxisd(yaw, Eigen::Vector3d::UnitZ()) * Eigen::AngleAxisd(pitch, Eigen::Vector3d::UnitY())
+             * Eigen::AngleAxisd(roll, Eigen::Vector3d::UnitX()))
+                .toRotationMatrix();
         return Hxw;
     }
 }  // namespace

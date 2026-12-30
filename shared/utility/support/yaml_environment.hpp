@@ -45,8 +45,8 @@ namespace utility::support {
 
     /// @brief Replaces every scalar in a YAML tree that is exactly `${NAME}` or `${NAME:-default}` with the value of
     /// the environment variable NAME, or with `default` when NAME is unset. Only whole values are replaced, so
-    /// `${NAME}` inside a longer string is left as it is. Inside a flow sequence or map (`[...]`, `{...}`) the reference
-    /// must be quoted, as `{` would otherwise start a flow map.
+    /// `${NAME}` inside a longer string is left as it is. Inside a flow sequence or map (`[...]`, `{...}`) the
+    /// reference must be quoted, as `{` would otherwise start a flow map.
     /// @param node The tree to change in place
     /// @param lookup Finds a variable's value; this process's environment unless given
     /// @throws std::runtime_error if a variable is unset and has no default
