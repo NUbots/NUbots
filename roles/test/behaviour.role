@@ -26,7 +26,6 @@ nuclear_role(
   extension::Director
   # Servos
   actuation::Servos
-  actuation::Kinematics
   # Skills
   skill::Walk
   skill::KickWalk

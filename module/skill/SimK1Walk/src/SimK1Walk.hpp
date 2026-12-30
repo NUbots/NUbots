@@ -35,14 +35,13 @@
 
 #include "extension/Behaviour.hpp"
 
-#include "utility/actuation/K1Joints.hpp"
 #include "utility/onnx/ONNXRuntime.hpp"
 
 namespace module::skill {
 
     /// @brief Runs the mujoco_playground K1 joystick walk policy (79-obs / 22-action ONNX, see
     /// NUSim docs/OBS_ACTION_CONTRACT.md) on the robot side and streams the resulting
-    /// arm and leg targets as a Limbs task. This
+    /// joint targets to the platform as BoosterLowCmd (rt/joint_ctrl, CUSTOM mode). This
     /// replaces skill::Walk's Move() RPC path: locomotion inference lives here, and the
     /// robot/simulator only has to track servo joint commands.
     ///
@@ -53,7 +52,7 @@ namespace module::skill {
     class SimK1Walk : public ::extension::behaviour::BehaviourReactor {
     public:
         /// @brief Number of joints, in the SDK JointIndexK1 serial order
-        static constexpr std::size_t JOINT_COUNT = utility::actuation::k1::JOINT_COUNT;
+        static constexpr std::size_t JOINT_COUNT = 22;
         /// @brief Size of the policy observation
         static constexpr std::size_t OBS_DIM = 79;
 
@@ -119,7 +118,11 @@ namespace module::skill {
         /// every observation: statistics over a log that mixes CUSTOM-mode walking with
         /// frozen non-CUSTOM ticks describe a policy shouting at a robot that isn't listening.
         std::uint64_t tick = 0;
+        /// @brief The robot's motion mode on the previous control step, or -1 if unknown
+        int last_mode = -1;
 
+        /// @brief Latest clamped head target (yaw, pitch) from BoosterHeadRot
+        Eigen::Vector2d head_target = Eigen::Vector2d::Zero();
 
         /// @brief Time the current in-walk kick started
         NUClear::clock::time_point kick_start_time;

@@ -194,9 +194,8 @@ function getImageFormat(format: number): ImageFormat {
       return ImageFormat.PJRG;
     case fourcc("PJGR"):
       return ImageFormat.PJGR;
-    case fourcc("RGB3"):
-    case fourcc("RGB8"): // Same layout as RGB3
-      return ImageFormat.RGB3;
+    case fourcc("RGB8"):
+      return ImageFormat.RGB8;
     case fourcc("PJGB"):
       return ImageFormat.PJGB;
     case fourcc("GREY"):
