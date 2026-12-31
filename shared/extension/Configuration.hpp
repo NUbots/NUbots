@@ -41,6 +41,7 @@
 #include "utility/platform/aliases.hpp"
 #include "utility/strutil/strutil.hpp"
 #include "utility/support/network.hpp"
+#include "utility/support/yaml_environment.hpp"
 #include "utility/support/yaml_log_level.hpp"
 
 namespace fs = ::std::filesystem;
@@ -66,6 +67,8 @@ namespace extension {
         // Per-robot, per-robot-name, per-platform and per-binary files need not exist.
         // Per-robot, per-robot-name, per-platform and per-binary files can add new nodes to the file, but this is
         // probably unwise.
+        // 6) After merging, any value written as ${NAME} or ${NAME:-default} is replaced with the environment variable
+        // NAME, or with default when NAME is unset. A reference with no default to an unset variable is an error.
         //
         // We have to merge the YAML trees to account for situations where a sub-node is not defined in a higher
         // priority tree.
@@ -158,6 +161,9 @@ namespace extension {
                     config = YAML::LoadFile(fs::path("config") / binary / file_name);
                 }
             }
+
+            // Values written as ${NAME} or ${NAME:-default} come from the environment, after every level is merged
+            utility::support::substitute_environment(config);
         }
 
         /// @brief Merges two YAML trees, with values in override replacing those in base

@@ -37,11 +37,11 @@
 #include "message/input/RoboCup.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
-#include "message/localisation/GroundTruthMode.hpp"
 #include "message/support/FieldDescription.hpp"
-#include "message/support/GlobalConfig.hpp"
 
+#include "utility/math/euler.hpp"
 #include "utility/nusight/NUhelpers.hpp"
+#include "utility/support/time.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::localisation {
@@ -54,18 +54,22 @@ namespace module::localisation {
 
     using message::eye::DataPoint;
     using message::input::RoboCup;
+    using message::input::Sensors;
+    using message::localisation::BallGroundTruth;
     using message::localisation::Field;
+    using message::localisation::RobotPoseGroundTruth;
     using message::support::FieldDescription;
-    using message::support::GlobalConfig;
 
+    using utility::math::euler::flatten_transform;
     using utility::nusight::graph;
     using utility::support::Expression;
+    using utility::support::from_seconds;
+    using utility::support::to_seconds;
 
     BallLocalisation::BallLocalisation(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)) {
 
         using message::localisation::Ball;
-        using message::localisation::GroundTruthMode;
 
         on<Configuration>("BallLocalisation.yaml").then([this](const Configuration& config) {
             log_level = config["log_level"].as<NUClear::LogLevel>();
@@ -113,17 +117,51 @@ namespace module::localisation {
 
             cfg.max_distance_from_field = config["max_distance_from_field"].as<double>();
 
+            cfg.use_ground_truth     = config["use_ground_truth"].as<bool>();
+            cfg.ground_truth_timeout = from_seconds(config["ground_truth_timeout"].as<double>());
+
             last_time_update = NUClear::clock::now();
         });
 
-        // While ground truth perception is on, Ball comes from the simulator instead, so stop our own reactions
-        on<Trigger<GroundTruthMode>>().then([this](const GroundTruthMode& mode) {
-            vision_ball_reaction.enable(!mode.enabled);
-            team_ball_reaction.enable(!mode.enabled);
-        });
+        // Ground truth is always compared against the estimate, and replaces it as Ball while use_ground_truth is on.
+        // The true robot pose places the true ball in world space {w}, so the comparison measures the ball estimate
+        // alone, not field localisation's error as well.
+        on<Trigger<BallGroundTruth>, With<RobotPoseGroundTruth>, With<Sensors>, Sync<BallLocalisation>>().then(
+            "Ball ground truth",
+            [this](const BallGroundTruth& truth, const RobotPoseGroundTruth& robot, const Sensors& sensors) {
+                last_ground_truth = NUClear::clock::now();
+                const Eigen::Isometry3d Hft(robot.Hft);
+                const Eigen::Isometry3d Htw(sensors.Htw);
+                // {w} and {f} share the ground plane, so only the planar part of Hft * Htw is kept
+                const Eigen::Isometry3d Hwf = flatten_transform(Hft * Htw).inverse();
+                const Eigen::Vector3d rBWw  = Hwf * truth.rBFf;
+                const Eigen::Vector3d vBw   = Hwf.linear() * truth.vBf;
+
+                if (estimate_rBWw.has_value()) {
+                    const Eigen::Vector2d error = estimate_rBWw->head<2>() - rBWw.head<2>();
+                    emit(graph("Ball ground truth error (x, y)", error.x(), error.y()));
+                }
+
+                if (!cfg.use_ground_truth) {
+                    return;
+                }
+                if (!using_ground_truth) {
+                    log<INFO>("Using ground truth for Ball in place of the estimate");
+                    using_ground_truth = true;
+                }
+                auto ball                 = std::make_unique<Ball>();
+                ball->rBWw                = rBWw;
+                ball->vBw                 = vBw;
+                ball->covariance          = Eigen::Matrix4d::Identity() * GROUND_TRUTH_VARIANCE;
+                ball->confidence          = 1.0;
+                ball->time_of_measurement = last_ground_truth;
+                ball->Hcw                 = sensors.Hcw;
+                ball->average_rBWw        = rBWw;
+                emit(ball);
+            });
 
         /* To run whenever a ball has been detected */
-        vision_ball_reaction = on<Trigger<VisionBalls>, With<FieldDescription>, With<Field>, Single>().then(
+        on<Trigger<VisionBalls>, With<FieldDescription>, With<Field>, Sync<BallLocalisation>, Single>().then(
             [this](const VisionBalls& balls, const FieldDescription& fd, const Field& field) {
                 // If there are no balls or there are no valid balls, return
                 if (std::ranges::none_of(balls.balls, [](const auto& ball) { return !ball.is_invalid; })) {
@@ -202,9 +240,7 @@ namespace module::localisation {
                 }
                 else {
                     // Compute the time since the last update (in seconds)
-                    const auto dt = std::chrono::duration_cast<std::chrono::duration<double>>(NUClear::clock::now()
-                                                                                              - last_time_update)
-                                        .count();
+                    const auto dt    = to_seconds(NUClear::clock::now() - last_time_update);
                     last_time_update = NUClear::clock::now();
 
                     // Time update
@@ -236,12 +272,12 @@ namespace module::localisation {
                     emit(graph("vBw: ", ball->vBw.x(), ball->vBw.y(), ball->vBw.z()));
                 }
 
-                emit(ball);
+                emit_estimate(std::move(ball));
             });
 
         // Stores ball positions received from teammates
-        team_ball_reaction =
-            on<Trigger<RoboCup>, With<Field>>().then([this](const RoboCup& robocup, const Field& field) {
+        on<Trigger<RoboCup>, With<Field>, Sync<BallLocalisation>>().then(
+            [this](const RoboCup& robocup, const Field& field) {
                 if (!cfg.use_r2r_balls) {
                     return;
                 }
@@ -253,7 +289,7 @@ namespace module::localisation {
                 }
 
                 // The teammate's ball is in the mixed-team protocol's field frame, which is our field frame rotated
-                // 180 degrees about the centre (RobotCommunication negates x and y before sending), so undo that
+                // 180 degrees about the centre, so negate x and y to undo that
                 Eigen::Vector3d rBFf = robocup.ball.position.cast<double>();
                 rBFf.x()             = -rBFf.x();
                 rBFf.y()             = -rBFf.y();
@@ -274,9 +310,7 @@ namespace module::localisation {
                 team_guesses[robocup.current_pose.player_id - 1].rBFf       = rBFf;
 
                 // Don't use teammates ball info if we have a recent ball measurement
-                const auto dt =
-                    std::chrono::duration_cast<std::chrono::duration<double>>(NUClear::clock::now() - last_time_update)
-                        .count();
+                const auto dt = to_seconds(NUClear::clock::now() - last_time_update);
                 if (dt < cfg.team_guess_default_timer) {
                     return;
                 }
@@ -289,8 +323,24 @@ namespace module::localisation {
                 ball->confidence          = 0.0;  // No confidence in other teammates' guesses
                 ball->time_of_measurement = last_time_update;
                 ball->Hcw                 = last_Hcw;
-                emit(ball);
+                emit_estimate(std::move(ball));
             });
+    }
+
+    bool BallLocalisation::ground_truth_in_use() const {
+        return cfg.use_ground_truth && NUClear::clock::now() - last_ground_truth < cfg.ground_truth_timeout;
+    }
+
+    void BallLocalisation::emit_estimate(std::unique_ptr<message::localisation::Ball> ball) {
+        estimate_rBWw = ball->rBWw;
+        if (ground_truth_in_use()) {
+            return;
+        }
+        if (using_ground_truth) {
+            log<INFO>("Ground truth is no longer in use; emitting the estimate for Ball again");
+            using_ground_truth = false;
+        }
+        emit(ball);
     }
 
     std::pair<bool, Eigen::Vector3d> BallLocalisation::get_average_team_rBFf() {
@@ -298,9 +348,7 @@ namespace module::localisation {
         std::vector<Eigen::Vector3d> to_check{};
         for (auto guess : team_guesses) {
             // Check if the teammates ball message meets the recency threshold
-            if (std::chrono::duration_cast<std::chrono::duration<double>>(NUClear::clock::now() - guess.last_heard)
-                    .count()
-                < cfg.team_ball_recency) {
+            if (to_seconds(NUClear::clock::now() - guess.last_heard) < cfg.team_ball_recency) {
                 to_check.emplace_back(guess.rBFf);
             }
         }

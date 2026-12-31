@@ -31,6 +31,7 @@
 #include <memory>
 #include <nuclear>
 
+#include "utility/support/time.hpp"
 #include "utility/type_traits/has_id.hpp"
 
 namespace module::network {
@@ -101,7 +102,7 @@ namespace module::network {
                                 auto& h            = target_handle.second;
 
                                 if (!h.last_message.contains(id)
-                                    || duration_cast<duration<double>>(now - h.last_message[id]).count() > h.period) {
+                                    || utility::support::to_seconds(now - h.last_message[id]) > h.period) {
                                     powerplant.emit_shared<Scope::NETWORK>(std::move(msg), target, false);
                                     h.last_message[id] = now;
                                     log<TRACE>("Forwarding", type, "to", target);

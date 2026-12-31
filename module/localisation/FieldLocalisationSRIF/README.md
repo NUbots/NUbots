@@ -105,10 +105,9 @@ Requires a `FieldDescription` (the landmark map is built from it at startup), a 
 odometry, and `BoundingBoxes` from the vision pipeline. `Stability` is optional — without it the robot
 is treated as always upright and the fall handling never engages.
 
-Emit `ResetFieldLocalisation` to drop the estimate and re-run the initial grid search. Sensors re-zeroes
-the odometry on the same message. Emit it only once the robot has been placed on its own sideline (Soccer's
-middle button), since the grid search assumes the robot is in its own half. Getups and mode changes do not
-reset.
+Emit `ResetFieldLocalisation` to drop the estimate and re-run the initial grid search. Emit it only once the robot
+has been placed on its own sideline, since the grid search assumes the robot is in its own half. Getups and mode
+changes do not reset.
 
 `data/config/FieldLocalisationSRIF.yaml` holds the per-robot, venue and game parameters listed below.
 Everything else is a constant in `struct Config` (`FieldLocalisationSRIF.hpp`) and
@@ -138,6 +137,15 @@ The yaml values were tuned on a K1 against lab motion capture and checked agains
 | `confidence_reference`   | YOLO confidence that maps to `inlier_probability`                            |
 | `max_inlier_probability` | Cap on the inlier weight, so no detection is treated as certainly real       |
 
+**Ground truth** — `RobotPoseGroundTruth`, when anything publishes it
+
+| Key                    | Meaning                                                                            |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| `use_ground_truth`     | Emit `Field` from `RobotPoseGroundTruth` in place of the estimate while it arrives |
+| `ground_truth_timeout` | Ground truth older than this [s] is ignored and the estimate is emitted again      |
+
+The filter keeps running either way, so the error graph is available with `use_ground_truth` off.
+
 **How fast the belief may move** (`process:`) — the dominant process noise
 
 | Key               | Meaning                                                                        |
@@ -156,8 +164,8 @@ The yaml values were tuned on a K1 against lab motion capture and checked agains
 - `message::vision::BoundingBoxes` — YOLO detections as corner unit rays in `{c}`, plus `Hcw`
 - `message::behaviour::state::Stability` — optional; posture for the fall gate
 - `message::localisation::ResetFieldLocalisation` — forces re-initialisation
-- `message::localisation::GroundTruthMode` — while enabled (NUSim), stops emitting `Field` and re-initialises
-  once vision resumes
+- `message::localisation::RobotPoseGroundTruth` — optional; always compared against the estimate, and emitted as
+  `Field` in its place while `use_ground_truth` is on
 
 ## Emits
 
@@ -166,6 +174,7 @@ The yaml values were tuned on a K1 against lab motion capture and checked agains
   associated rays [rad]), and `localised`, set while the position and yaw std are under
   `Config::localised_pos_std` and `localised_yaw_std`
 - NUsight graphs for pose, uncertainty, cost and association count, at `DEBUG` log level
+- NUsight graph `SRIF ground truth error (x, y, yaw)` whenever ground truth arrives, at any log level
 
 NUsight's localisation view can draw the `(x, y)` covariance as a 3σ ellipse (**Debug → Uncertainty**, off
 by default).

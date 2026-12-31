@@ -30,6 +30,7 @@
 #include <Eigen/Core>
 #include <nlopt.hpp>
 #include <nuclear>
+#include <optional>
 
 #include "message/eye/DataPoint.hpp"
 #include "message/localisation/Field.hpp"
@@ -218,8 +219,11 @@ namespace module::localisation {
             /// @brief Start time delay for the particle filter
             std::chrono::seconds start_time_delay{};
 
-            /// @brief Bool to enable/disable using ground truth for localisation
-            bool use_ground_truth_localisation = false;
+            /// @brief Emit Field from RobotPoseGroundTruth in place of the estimate while it is arriving
+            bool use_ground_truth = false;
+
+            /// @brief Ground truth older than this is ignored, and the estimate is emitted again
+            NUClear::clock::duration ground_truth_timeout{};
 
             /// @brief Bool to enable the use of Hungarian algorithm for landmark association
             bool use_hungarian = false;
@@ -327,21 +331,25 @@ namespace module::localisation {
         /// @brief Number of accepted measurements since the last reset
         int num_accepted = 0;
 
-        /// @brief Bool indicating ground truth localisation (Hfw) computed
-        bool ground_truth_initialised = false;
+        /// @brief The last Hfw this module estimated, compared against ground truth when it arrives
+        std::optional<Eigen::Isometry3d> estimate_Hfw;
 
-        /// @brief The main localisation reaction. Disabled while input::NUSimGroundTruth is providing Field, so this
-        /// module does not emit its own
-        ReactionHandle localisation_reaction;
+        /// @brief When RobotPoseGroundTruth was last received
+        NUClear::clock::time_point last_ground_truth{};
 
-        /// @brief Ground truth Hfw
-        Eigen::Isometry3d ground_truth_Hfw = Eigen::Isometry3d::Identity();
+        /// @brief Variance reported with ground truth, near zero because the source knows the true state, but above
+        /// zero so the covariance stays invertible
+        static constexpr double GROUND_TRUTH_VARIANCE = 1e-6;
+
+        /// @brief Whether Field is currently coming from ground truth, so the switch is only logged once
+        bool using_ground_truth = false;
+
+        /// @brief Whether ground truth replaces the estimate: it is enabled in config and has arrived recently
+        [[nodiscard]] bool ground_truth_in_use() const;
 
     public:
         /// @brief Called by the powerplant to build and setup the FieldLocalisationNLopt reactor.
         explicit FieldLocalisationNLopt(std::unique_ptr<NUClear::Environment> environment);
-        /// @brief The main field localisation loop
-        ReactionHandle main_loop;
 
         /// @brief The last time the field localisation was reset
         NUClear::clock::time_point last_reset = NUClear::clock::now();
@@ -352,17 +360,10 @@ namespace module::localisation {
         /// @brief Number of times the cost has been over the threshold
         int num_over_cost = 0;
 
-
         /**
-         * @brief Compute Hfw, homogenous transformation from world {w} to field {f} space from state vector (x,y,theta)
-         * @param state The state vector (x,y,theta)
-         * @return Hfw, the homogenous transformation matrix from world {w} to field {f} space
-         */
-        Eigen::Isometry3d compute_Hfw(const Eigen::Vector3d& state);
-
-        /**
-         * @brief Find error between computed Hfw and ground truth if available
-         * @param Hfw Computed Hfw to be compared against ground truth
+         * @brief Graph the optimiser state and the estimated torso position
+         * @param Hfw Computed Hfw
+         * @param Htw Torso to world transform from Sensors
          */
         void debug_field_localisation(const Eigen::Isometry3d& Hfw, const Eigen::Isometry3d& Htw);
 

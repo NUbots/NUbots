@@ -2,18 +2,11 @@
 
 ## Description
 
-Reads the ground truth pose of the robot and the ball published by **NUSim** over DDS (`rt/nusim/gt/robot` and
-`rt/nusim/gt/ball`, `nav_msgs/Odometry` in NUSim's world frame) and, while `ground_truth` is
-enabled, emits `message::localisation::Field` and `message::localisation::Ball` directly from it. This lets behaviour
-be tested in the simulator without vision or localisation in the loop.
+Reads the true pose of the robot and the ball published by **NUSim** over DDS (`rt/nusim/gt/robot` and `rt/nusim/gt/ball`, `nav_msgs/Odometry` in NUSim's world frame) and publishes them in the robot's field frame as `message::localisation::RobotPoseGroundTruth` and `message::localisation::BallGroundTruth`.
 
-While ground truth is active the module emits `message::localisation::GroundTruthMode` so that the vision-based
-localisation modules (`localisation::FieldLocalisationNLopt` and `localisation::BallLocalisation`) stop emitting their
-own estimates. If no ground truth arrives for longer than `timeout`, ground truth mode is switched off again and vision
-and localisation take over.
+These are the standard ground truth messages, so subscribers handle them the same way whatever their source. This module only publishes ground truth; whether it is used is up to the subscribers.
 
-While `ground_truth` is enabled, a warning is logged when the robot pose or ball ground truth drops out, and again every
-`warning_period` for as long as it stays missing, including when it has never arrived since startup.
+A warning is logged when either feed drops out, and again every `warning_period` for as long as it stays missing, including when it has never arrived since startup.
 
 Use this module in `roles/nusim/*` only.
 
@@ -21,24 +14,14 @@ Use this module in `roles/nusim/*` only.
 
 `data/config/NUSimGroundTruth.yaml` contains:
 
-- `ground_truth`: whether to use NUSim's ground truth in place of vision and localisation. NUSim's match launcher sets
-  this per robot when "Perception: Ground truth" is chosen
-- `world_to_field_yaw`: yaw from NUSim's world frame to this robot's field frame {f}, which has our own goal on +x
-- `timeout`: ground truth older than this (in seconds) is treated as missing
-- `warning_period`: how often (in seconds) the missing ground truth warning repeats, and how long after startup ground
-  truth that has never arrived is first reported
-
-## Consumes
-
-- `message::input::Sensors` uses the odometry transform from world {w} to torso {t} to compute where the field is in
-  world space, and the camera transform for the ball message
+- `attacks_positive_x`: whether this robot's team attacks the +x goal of NUSim's world frame, which sets the yaw to this robot's field frame {f}. NUSim's match launcher sets it with `NUSIM_ATTACKS_POSITIVE_X`.
+- `timeout`: a feed with no message for this long (in seconds) is reported missing
+- `warning_period`: how often (in seconds) the missing feed warning repeats, and how long after startup a feed that has never arrived is first reported
 
 ## Emits
 
-- `message::localisation::GroundTruthMode` whenever ground truth perception switches on or off
-- `message::localisation::RobotPoseGroundTruth` the ground truth transform from torso {t} to field {f} space
-- `message::localisation::Field` the ground truth transform from world {w} to field {f} space
-- `message::localisation::Ball` the ground truth ball position and velocity in world {w} space
+- `message::localisation::RobotPoseGroundTruth` the true transform from torso {t} to field {f} space
+- `message::localisation::BallGroundTruth` the true ball position and velocity in field {f} space
 
 ## Dependencies
 

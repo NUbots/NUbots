@@ -1,0 +1,2 @@
+# NUSim's match launcher sets NUSIM_GROUND_TRUTH to true when the match uses ground truth in place of perception
+use_ground_truth: ${NUSIM_GROUND_TRUTH:-false}

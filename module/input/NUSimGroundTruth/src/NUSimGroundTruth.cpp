@@ -27,172 +27,85 @@
 #include "NUSimGroundTruth.hpp"
 
 #include <chrono>
-#include <cmath>
+#include <numbers>
 
 #include "extension/BoosterTopic.hpp"
 #include "extension/Configuration.hpp"
 
-#include "message/input/Sensors.hpp"
 #include "message/localisation/Ball.hpp"
 #include "message/localisation/Field.hpp"
-#include "message/localisation/GroundTruthMode.hpp"
+
+#include "utility/support/time.hpp"
 
 namespace module::input {
 
     using extension::BoosterTopic;
     using extension::Configuration;
-    using message::input::Sensors;
-    using message::localisation::Ball;
-    using message::localisation::Field;
-    using message::localisation::GroundTruthMode;
+    using message::localisation::BallGroundTruth;
     using message::localisation::RobotPoseGroundTruth;
     using nav_msgs::msg::Odometry;
+    using utility::support::from_seconds;
+    using utility::support::to_seconds;
 
     NUSimGroundTruth::NUSimGroundTruth(std::unique_ptr<NUClear::Environment> environment)
         : Reactor(std::move(environment)) {
 
-        // The reactions that touch cfg are synced, so a config reload cannot land halfway through a cycle
+        // Every reaction shares one sync group, as they all read cfg or a feed's state
         on<Configuration, Sync<NUSimGroundTruth>>("NUSimGroundTruth.yaml").then([this](const Configuration& config) {
-            log_level              = config["log_level"].as<NUClear::LogLevel>();
-            cfg.ground_truth       = config["ground_truth"].as<bool>();
-            cfg.world_to_field_yaw = config["world_to_field_yaw"].as<double>();
-            cfg.timeout            = config["timeout"].as<double>();
-            cfg.warning_period     = config["warning_period"].as<double>();
+            log_level = config["log_level"].as<NUClear::LogLevel>();
+            // Our field frame has our own goal on +x, so a team attacking NUSim's +x is half a turn from NUSim's world
+            cfg.world_to_field_yaw = config["attacks_positive_x"].as<bool>() ? std::numbers::pi : 0.0;
+            cfg.timeout            = from_seconds(config["timeout"].as<double>());
+            cfg.warning_period     = from_seconds(config["warning_period"].as<double>());
         });
 
-        on<BoosterTopic<Odometry>>(ROBOT_TOPIC).then("Robot Ground Truth", [this](const Odometry& odometry) {
-            const auto& p = odometry.pose().pose().position();
-            const auto& q = odometry.pose().pose().orientation();
-            auto sample   = std::make_unique<RobotSample>();
-            sample->time  = NUClear::clock::now();
-            sample->Hst.translation() << p.x(), p.y(), p.z();
-            sample->Hst.linear() = Eigen::Quaterniond(q.w(), q.x(), q.y(), q.z()).normalized().toRotationMatrix();
-            emit(sample);
-        });
-        on<BoosterTopic<Odometry>>(BALL_TOPIC).then("Ball Ground Truth", [this](const Odometry& odometry) {
-            const auto& p = odometry.pose().pose().position();
-            const auto& v = odometry.twist().twist().linear();
-            auto sample   = std::make_unique<BallSample>();
-            sample->time  = NUClear::clock::now();
-            sample->rBSs << p.x(), p.y(), p.z();
-            sample->vBs << v.x(), v.y(), v.z();
-            emit(sample);
-        });
+        on<BoosterTopic<Odometry>, Sync<NUSimGroundTruth>>(ROBOT_TOPIC)
+            .then("Robot Ground Truth", [this](const Odometry& odometry) {
+                robot_feed.last_received = NUClear::clock::now();
 
-        on<Every<50, Per<std::chrono::seconds>>,
-           With<Sensors>,
-           Optional<With<RobotSample>>,
-           Optional<With<BallSample>>,
-           Sync<NUSimGroundTruth>,
-           Single>()
-            .then([this](const Sensors& sensors,
-                         const std::shared_ptr<const RobotSample>& robot,
-                         const std::shared_ptr<const BallSample>& ball_sample) {
-                // A missing sample counts as one received at the epoch, so it is never fresh
-                const RobotSample robot_now                     = robot != nullptr ? *robot : RobotSample{};
-                const BallSample ball_now                       = ball_sample != nullptr ? *ball_sample : BallSample{};
-                const Eigen::Isometry3d& torso                  = robot_now.Hst;
-                const Eigen::Vector3d& ball_position            = ball_now.rBSs;
-                const Eigen::Vector3d& ball_velocity            = ball_now.vBs;
-                const NUClear::clock::time_point robot_received = robot_now.time;
-                const NUClear::clock::time_point ball_received  = ball_now.time;
-
-                const auto now         = NUClear::clock::now();
-                const auto timeout     = std::chrono::duration<double>(cfg.timeout);
-                const bool robot_fresh = now - robot_received < timeout;
-                const bool ball_fresh  = now - ball_received < timeout;
-
-                if (cfg.ground_truth) {
-                    check_feed(robot_feed,
-                               ROBOT_TOPIC,
-                               robot_received,
-                               robot_fresh,
-                               "vision and localisation are being used instead");
-                }
-
-                // Without a simulator to ask, vision + localisation carry on as normal
-                set_active(cfg.ground_truth && robot_fresh);
-                if (!active) {
-                    return;
-                }
-
-                // The localisation modules are standing down, so nothing else will provide a ball
-                check_feed(ball_feed, BALL_TOPIC, ball_received, ball_fresh, "no Ball is being emitted");
-
-                // NUSim world {s} -> field {f}: a yaw about the centre mark
-                Eigen::Isometry3d Hfs = Eigen::Isometry3d::Identity();
-                Hfs.linear() = Eigen::AngleAxisd(cfg.world_to_field_yaw, Eigen::Vector3d::UnitZ()).toRotationMatrix();
-                const Eigen::Isometry3d Hft = Hfs * torso;
+                const auto& position    = odometry.pose().pose().position();
+                const auto& orientation = odometry.pose().pose().orientation();
+                Eigen::Isometry3d Hst   = Eigen::Isometry3d::Identity();
+                Hst.translation() << position.x(), position.y(), position.z();
+                Hst.linear() = Eigen::Quaterniond(orientation.w(), orientation.x(), orientation.y(), orientation.z())
+                                   .normalized()
+                                   .toRotationMatrix();
 
                 auto robot_pose = std::make_unique<RobotPoseGroundTruth>();
-                robot_pose->Hft = Hft;
+                robot_pose->Hft = Hfs() * Hst;
                 emit(robot_pose);
-
-                // Field: where the odometry world {w} sits on the field. {w} and {f} share the ground plane, so keep
-                // only the planar part (x, y, yaw) of Hft * Htw.
-                const Eigen::Isometry3d Hfw_full = Hft * sensors.Htw;
-                const double yaw                 = std::atan2(Hfw_full(1, 0), Hfw_full(0, 0));
-                Eigen::Isometry3d Hfw            = Eigen::Isometry3d::Identity();
-                Hfw.linear()                     = Eigen::AngleAxisd(yaw, Eigen::Vector3d::UnitZ()).toRotationMatrix();
-                Hfw.translation() = Eigen::Vector3d(Hfw_full.translation().x(), Hfw_full.translation().y(), 0.0);
-
-                auto field         = std::make_unique<Field>();
-                field->Hfw         = Hfw;
-                field->covariance  = Eigen::Matrix3d::Identity() * 1e-6;
-                field->uncertainty = 0.0;
-                field->cost        = 0.0;
-                field->localised   = true;
-                emit(field);
-
-                // Ball, in the odometry world like BallLocalisation's output
-                if (ball_fresh) {
-                    const Eigen::Isometry3d Hwf = Hfw.inverse();
-                    auto ball                   = std::make_unique<Ball>();
-                    ball->rBWw                  = Hwf * (Hfs * ball_position);
-                    ball->vBw                   = Hwf.linear() * (Hfs.linear() * ball_velocity);
-                    ball->covariance            = Eigen::Matrix4d::Identity() * 1e-6;
-                    ball->confidence            = 1.0;
-                    ball->time_of_measurement   = NUClear::clock::now();
-                    ball->Hcw                   = sensors.Hcw;
-                    ball->average_rBWw          = ball->rBWw;
-                    log<DEBUG>("robot in field (x, y, yaw):",
-                               Hft.translation().x(),
-                               Hft.translation().y(),
-                               std::atan2(Hft(1, 0), Hft(0, 0)),
-                               "ball in field:",
-                               (Hfs * ball_position).x(),
-                               (Hfs * ball_position).y(),
-                               "ball in world:",
-                               ball->rBWw.x(),
-                               ball->rBWw.y(),
-                               "torso in world:",
-                               sensors.Htw.inverse().translation().x(),
-                               sensors.Htw.inverse().translation().y());
-                    emit(ball);
-                }
             });
+
+        on<BoosterTopic<Odometry>, Sync<NUSimGroundTruth>>(BALL_TOPIC)
+            .then("Ball Ground Truth", [this](const Odometry& odometry) {
+                ball_feed.last_received = NUClear::clock::now();
+
+                const auto& position = odometry.pose().pose().position();
+                const auto& velocity = odometry.twist().twist().linear();
+                // {s} and {f} share an origin, so rotating the position from {s} gives the position from {f}
+                const Eigen::Matrix3d Rfs = Hfs().linear();
+                auto ball                 = std::make_unique<BallGroundTruth>();
+                ball->rBFf                = Rfs * Eigen::Vector3d(position.x(), position.y(), position.z());
+                ball->vBf                 = Rfs * Eigen::Vector3d(velocity.x(), velocity.y(), velocity.z());
+                emit(ball);
+            });
+
+        on<Every<10, Per<std::chrono::seconds>>, Sync<NUSimGroundTruth>, Single>().then("Check ground truth feeds",
+                                                                                        [this] {
+                                                                                            check_feed(robot_feed);
+                                                                                            check_feed(ball_feed);
+                                                                                        });
     }
 
-    void NUSimGroundTruth::set_active(bool now_active) {
-        if (now_active == active) {
-            return;
-        }
-        active = now_active;
-        log<INFO>(active ? "Ground truth ON: Field and Ball now come from NUSim"
-                         : "Ground truth OFF: back to vision and localisation");
-        auto mode     = std::make_unique<GroundTruthMode>();
-        mode->enabled = active;
-        emit(mode);
+    Eigen::Isometry3d NUSimGroundTruth::Hfs() const {
+        return Eigen::Isometry3d(Eigen::AngleAxisd(cfg.world_to_field_yaw, Eigen::Vector3d::UnitZ()));
     }
 
-    void NUSimGroundTruth::check_feed(Feed& feed,
-                                      const std::string& topic,
-                                      const NUClear::clock::time_point& last_received,
-                                      bool fresh,
-                                      const std::string& consequence) {
-        if (fresh) {
+    void NUSimGroundTruth::check_feed(Feed& feed) {
+        const auto now = NUClear::clock::now();
+        if (now - feed.last_received < cfg.timeout) {
             if (feed.warned) {
-                log<INFO>("Ground truth", feed.name, "is arriving again on", topic);
+                log<INFO>("Ground truth", feed.name, "is arriving again on", feed.topic);
             }
             feed.fresh  = true;
             feed.warned = false;
@@ -200,27 +113,25 @@ namespace module::input {
         }
 
         // Warn as soon as a feed drops out, then keep reminding every warning_period while it is missing
-        const auto now     = NUClear::clock::now();
         const bool dropped = feed.fresh;
         feed.fresh         = false;
-        if (!dropped && now - feed.last_warning < std::chrono::duration<double>(cfg.warning_period)) {
+        if (!dropped && now - feed.last_warning < cfg.warning_period) {
             return;
         }
         feed.last_warning = now;
         feed.warned       = true;
 
-        if (last_received == NUClear::clock::time_point{}) {
-            log<WARN>("Ground truth", feed.name, "has never arrived on", topic, "-", consequence);
+        if (feed.last_received == NUClear::clock::time_point{}) {
+            log<WARN>("Ground truth", feed.name, "has never arrived on", feed.topic);
         }
         else {
             log<WARN>("Ground truth",
                       feed.name,
                       dropped ? "dropped out: nothing on" : "is still missing: nothing on",
-                      topic,
+                      feed.topic,
                       "for",
-                      std::chrono::duration<double>(now - last_received).count(),
-                      "s -",
-                      consequence);
+                      to_seconds(now - feed.last_received),
+                      "s");
         }
     }
 

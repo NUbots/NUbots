@@ -37,9 +37,12 @@
 
 #include "extension/Configuration.hpp"
 
+#include "utility/support/time.hpp"
+
 namespace module::input {
 
     using extension::Configuration;
+    using utility::support::to_seconds;
 
     using message::input::MotionCapture;
 
@@ -314,7 +317,7 @@ namespace module::input {
 
     void NatNet::estimate_network_delay(std::chrono::steady_clock::time_point receive_time, double natnet_timestamp) {
         // Convert our receive time to seconds since epoch (matching NatNet timestamp format)
-        const auto receive_time_seconds = std::chrono::duration<double>(receive_time.time_since_epoch()).count();
+        const auto receive_time_seconds = to_seconds(receive_time.time_since_epoch());
 
         // If this is our first frame, initialise clock offset estimation
         if (!clock_offset_initialised) {

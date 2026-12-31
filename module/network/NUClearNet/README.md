@@ -39,7 +39,7 @@ In multicast mode you set either an IPv4 or IPv6 multicast address.
 Then provided your network correctly routes multicast packets it will connect to all other NUClearNet nodes that share the same multicast address.
 The default address for this is `239.226.152.162`
 
-The base config uses broadcast on the lab robot subnet (`10.1.0.0/16`). The `nusim/behaviour`, `nusim/localisation` and `nusim/robocup` roles override this with the multicast group (`config/bin/nusim/<role>/NUClearNet.yaml`), since under NUSim the stack runs on the same machine as NUsight.
+The base config uses broadcast on the lab robot subnet (`10.1.0.0/16`). On the `nusim` platform this is overridden with the multicast group (`config/nusim/NUClearNet.yaml`), since a simulated robot isn't on the lab subnet. Docker doesn't forward multicast out of a bridge network, so a robot on one (every NUSim `./b match`, and `./b run` on macOS) is only visible to NUsight on the same host. With `./b run` on Linux the robot uses the host network, so NUsight on another machine sees it if the network carries multicast.
 
 ### Port
 

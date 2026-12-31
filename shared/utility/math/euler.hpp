@@ -38,6 +38,8 @@ https://github.com/Rhoban/model/
 #include <cmath>
 #include <stdexcept>
 
+#include "utility/math/angle.hpp"
+
 namespace utility::math::euler {
 
     /**
@@ -222,6 +224,60 @@ namespace utility::math::euler {
         transform.linear() = rotation_matrix;
 
         return transform;
+    }
+
+    /**
+     * @brief The planar pose of a transform: its translation in the xy plane and its rotation about z. Height, roll
+     * and pitch are dropped.
+     * @param transform The transform to flatten
+     * @return The planar pose [x, y, yaw]
+     */
+    template <typename Scalar>
+    inline Eigen::Matrix<Scalar, 3, 1> transform_to_planar_pose(
+        const Eigen::Transform<Scalar, 3, Eigen::Isometry>& transform) {
+        return {transform.translation().x(), transform.translation().y(), mat_to_rpy_intrinsic(transform.linear()).z()};
+    }
+
+    /**
+     * @brief A transform in the xy plane from a planar pose, with no height, roll or pitch
+     * @param pose The planar pose [x, y, yaw]
+     * @return The transform, a translation of (x, y, 0) and a rotation of yaw about z
+     */
+    template <typename Scalar>
+    inline Eigen::Transform<Scalar, 3, Eigen::Isometry> planar_pose_to_transform(
+        const Eigen::Matrix<Scalar, 3, 1>& pose) {
+        Eigen::Transform<Scalar, 3, Eigen::Isometry> transform =
+            Eigen::Transform<Scalar, 3, Eigen::Isometry>::Identity();
+        transform.translation() = Eigen::Matrix<Scalar, 3, 1>(pose.x(), pose.y(), Scalar(0));
+        transform.linear() =
+            Eigen::AngleAxis<Scalar>(pose.z(), Eigen::Matrix<Scalar, 3, 1>::UnitZ()).toRotationMatrix();
+        return transform;
+    }
+
+    /**
+     * @brief Flattens a transform onto the xy plane, keeping its xy translation and its rotation about z. Height, roll
+     * and pitch are dropped.
+     * @param transform The transform to flatten
+     * @return The flattened transform
+     */
+    template <typename Scalar>
+    inline Eigen::Transform<Scalar, 3, Eigen::Isometry> flatten_transform(
+        const Eigen::Transform<Scalar, 3, Eigen::Isometry>& transform) {
+        return planar_pose_to_transform(transform_to_planar_pose(transform));
+    }
+
+    /**
+     * @brief The difference between the planar poses of two transforms expressed in the same frame
+     * @param a The first transform, such as an estimate
+     * @param b The second transform, such as the true value
+     * @return a minus b as [x, y, yaw], with the yaw difference wrapped to [-pi, pi] so it takes the short way round
+     */
+    template <typename Scalar>
+    inline Eigen::Matrix<Scalar, 3, 1> planar_pose_error(const Eigen::Transform<Scalar, 3, Eigen::Isometry>& a,
+                                                         const Eigen::Transform<Scalar, 3, Eigen::Isometry>& b) {
+        Eigen::Matrix<Scalar, 3, 1> error = transform_to_planar_pose(a) - transform_to_planar_pose(b);
+        error.z()                         = utility::math::angle::normalise_angle(error.z());
+        return error;
     }
 }  // namespace utility::math::euler
 

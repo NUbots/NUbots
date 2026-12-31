@@ -36,6 +36,7 @@
 #include "message/skill/Walk.hpp"
 
 #include "utility/nusight/NUhelpers.hpp"
+#include "utility/support/time.hpp"
 #include "utility/support/yaml_expression.hpp"
 
 namespace module::skill {
@@ -51,14 +52,14 @@ namespace module::skill {
 
     using utility::nusight::graph;
     using utility::support::Expression;
+    using utility::support::from_seconds;
 
     Walk::Walk(std::unique_ptr<NUClear::Environment> environment) : BehaviourReactor(std::move(environment)) {
 
         on<Configuration>("Walk.yaml").then([this](const Configuration& config) {
             log_level         = config["log_level"].as<NUClear::LogLevel>();
             cfg.kick_velocity = Eigen::Vector3d(config["kick"]["velocity"].as<Expression>());
-            cfg.kick_duration = std::chrono::duration_cast<NUClear::clock::duration>(
-                std::chrono::duration<double>(config["kick"]["duration"].as<double>()));
+            cfg.kick_duration = from_seconds(config["kick"]["duration"].as<double>());
             emit(std::make_unique<Stability>(Stability::UNKNOWN));
         });
 

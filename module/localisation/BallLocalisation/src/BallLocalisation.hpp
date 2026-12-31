@@ -29,10 +29,12 @@
 #define MODULE_LOCALISATION_BALLLOCALISATION_HPP
 
 #include <nuclear>
+#include <optional>
 
 #include "BallModel.hpp"
 
 #include "message/input/Sensors.hpp"
+#include "message/localisation/Ball.hpp"
 #include "message/vision/Ball.hpp"
 
 #include "utility/math/filter/UKF.hpp"
@@ -106,6 +108,10 @@ namespace module::localisation {
             double team_guess_default_timer = 0.0;
             /// @brief Maximum distance from the field that a ball can be before it is ignored
             double max_distance_from_field = 0.0;
+            /// @brief Emit Ball from BallGroundTruth in place of the estimate while it is arriving
+            bool use_ground_truth = false;
+            /// @brief Ground truth older than this is ignored, and the estimate is emitted again
+            NUClear::clock::duration ground_truth_timeout{};
 
         } cfg;
 
@@ -118,11 +124,25 @@ namespace module::localisation {
         /// @brief The time of the last time update
         NUClear::clock::time_point last_time_update;
 
-        /// @brief The reactions that update the ball estimate. Disabled while input::NUSimGroundTruth is providing
-        /// Ball, so this module does not emit its own
-        ReactionHandle vision_ball_reaction;
-        /// @brief Updates the ball estimate from teammates' ball measurements
-        ReactionHandle team_ball_reaction;
+        /// @brief The last estimated ball position in world space {w}, compared against ground truth when it arrives
+        std::optional<Eigen::Vector3d> estimate_rBWw;
+
+        /// @brief When BallGroundTruth was last received
+        NUClear::clock::time_point last_ground_truth{};
+
+        /// @brief Variance reported with ground truth, near zero because the source knows the true state, but above
+        /// zero so the covariance stays invertible
+        static constexpr double GROUND_TRUTH_VARIANCE = 1e-6;
+
+        /// @brief Whether Ball is currently coming from ground truth, so the switch is only logged once
+        bool using_ground_truth = false;
+
+        /// @brief Whether ground truth replaces the estimate: it is enabled in config and has arrived recently
+        [[nodiscard]] bool ground_truth_in_use() const;
+
+        /// @brief Records an estimated ball for the ground truth comparison, and emits it unless ground truth is in use
+        /// @param ball The estimated ball
+        void emit_estimate(std::unique_ptr<message::localisation::Ball> ball);
 
         /// @brief Unscented Kalman Filter for ball filtering
         utility::math::filter::UKF<double, BallModel> ukf;

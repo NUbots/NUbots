@@ -1,19 +1,24 @@
 # NUSim's field, merged over ../FieldDescription.yaml for roles run with hostname nusim (see
 # tools/utility/dockerise/run.py). Only the values that differ from the default are set.
 #
-# field_type must match the field NUSim was launched with (its --field):
-#   middle        - the 2026 HSL M-Field, NUSim's default (`./b run sim/soccer`)
-#   nusim_kidsize - RoboCup KidSize (`./b run sim/soccer --field kidsize`)
+# field_type must match the field NUSim was launched with (its --field). NUSim's match launcher gives it in NUSIM_FIELD;
+# the presets are named after NUSim's fields:
+#   middle  - the 2026 HSL M-Field, NUSim's default (`./b run sim/soccer`)
+#   kidsize - RoboCup KidSize (`./b run sim/soccer --field kidsize`)
 
 BallRadius: 0.0785
 LineWidth: 0.05
 
-field_type: middle
+field_type: ${NUSIM_FIELD:-middle}
 
 presets:
+  # NUSim's M-Field (mujoco/config/match.yaml's field), where it differs from the middle preset
+  middle:
+    GoalDepth: 0.6 # NUSim's goals have no net
+    GoalCrossbarHeight: 1.8
   # RoboCup KidSize (pre-2026 rules) as built by NUSim's KidSize scene
   # (mujoco/models/k1/k1_scene_robocup.xml), measured from it
-  nusim_kidsize:
+  kidsize:
     FieldLength: 9.0
     FieldWidth: 6.0
     GoalDepth: 0.6 # NUSim's goals have no net; the kid-size value

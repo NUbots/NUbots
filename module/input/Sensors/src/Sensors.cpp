@@ -43,6 +43,7 @@
 #include "utility/math/euler.hpp"
 #include "utility/nusight/NUhelpers.hpp"
 #include "utility/platform/RawSensors.hpp"
+#include "utility/support/time.hpp"
 
 
 namespace module::input {
@@ -61,6 +62,7 @@ namespace module::input {
     using utility::input::ServoID;
     using utility::nusight::graph;
     using utility::platform::get_raw_servo;
+    using utility::support::from_seconds;
 
     using utility::math::euler::mat_to_rpy_intrinsic;
     using utility::math::euler::rpy_intrinsic_to_mat;
@@ -72,14 +74,12 @@ namespace module::input {
             // Use configuration here from file Sensors.yaml
             this->log_level = config["log_level"].as<NUClear::LogLevel>();
 
-            cfg.odometry_deadband      = config["odometry_deadband"].as<double>();
-            cfg.odometry_twist_max_age = std::chrono::duration_cast<NUClear::clock::duration>(
-                std::chrono::duration<double>(config["odometry_twist_max_age"].as<double>()));
+            cfg.odometry_deadband        = config["odometry_deadband"].as<double>();
+            cfg.odometry_twist_max_age   = from_seconds(config["odometry_twist_max_age"].as<double>());
             cfg.odometry_twist_max_speed = config["odometry_twist_max_speed"].as<double>();
             cfg.stuck_twist_speed        = config["stuck_twist"]["speed"].as<double>();
             cfg.stationary_joint_range   = config["stuck_twist"]["stationary_joint_range"].as<double>();
-            cfg.stationary_window        = std::chrono::duration_cast<NUClear::clock::duration>(
-                std::chrono::duration<double>(config["stuck_twist"]["stationary_window"].as<double>()));
+            cfg.stationary_window        = from_seconds(config["stuck_twist"]["stationary_window"].as<double>());
 
             // Hpc: pitch frame to camera optical frame
             const auto& Hpc_config = config["Hpc"];

@@ -28,22 +28,24 @@
 #include "FieldLocalisationNLopt.hpp"
 
 #include "utility/math/angle.hpp"
+#include "utility/math/euler.hpp"
 
 namespace module::localisation {
 
     using message::support::FieldDescription;
     using message::vision::FieldIntersections;
     using message::vision::Goals;
+    using utility::math::euler::planar_pose_to_transform;
 
     void FieldLocalisationNLopt::uncertainty_reset(const FieldDescription& fd,
                                                    const FieldIntersections& field_intersections,
                                                    const std::shared_ptr<const Goals>& goals,
                                                    const Eigen::Isometry3d& Hrw) {
         // Get robot position in field space
-        Eigen::Isometry3d Hrf = Hrw * compute_Hfw(last_certain_state).inverse();
+        Eigen::Isometry3d Hrf = Hrw * planar_pose_to_transform(last_certain_state).inverse();
         Eigen::Vector3d rRFf  = Hrf.inverse().translation();
 
-        Eigen::Vector3d rRWf = compute_Hfw(last_certain_state).rotation() * Hrw.inverse().translation();
+        Eigen::Vector3d rRWf = planar_pose_to_transform(last_certain_state).rotation() * Hrw.inverse().translation();
 
         // How much distance from the robot to each side of the field
         // This represents the allowed change in the robot and world

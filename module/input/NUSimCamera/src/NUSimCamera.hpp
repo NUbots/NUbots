@@ -32,31 +32,105 @@
 #include <atomic>
 #include <cstdint>
 #include <memory>
-#include <mutex>
 #include <nuclear>
 #include <string>
 #include <thread>
 #include <vector>
 
+#include "utility/input/PoseHistory.hpp"
+
 namespace module::input {
 
     class NUSimCamera : public NUClear::Reactor {
     private:
-        struct CameraContext {
-            std::string segment_name;
-            std::string camera_name;
-            uint32_t id = 0;
-            std::atomic<bool> running{true};
-            std::thread thread;
+        /// @brief Settings used by a camera thread.
+        /// Each thread keeps its own copy, so a reload can't change them while the thread is reading.
+        struct ReaderConfig {
+            /// @brief How long to wait before reopening a segment that is missing or has the wrong layout
+            NUClear::clock::duration reconnect_delay{};
+            /// @brief How long a segment may go without a new frame before the reader reconnects
+            NUClear::clock::duration stall_timeout{};
+            /// @brief How often to check the seqlock for a new frame
+            NUClear::clock::duration poll_interval{};
+            /// @brief Largest image, in bytes, that the reader will copy out of a segment
+            std::size_t max_image_bytes = 0;
+            /// @brief How far a capture timestamp may be from our clock before the receive time is used instead
+            NUClear::clock::duration max_clock_skew{};
         };
 
+        /// @brief State for one camera and the thread that reads its shared-memory segment
+        struct CameraContext {
+            /// @brief Name of the shared-memory segment that NUSim writes this camera's images to
+            std::string segment_name;
+            /// @brief Name of the camera, set on each emitted image
+            std::string camera_name;
+            /// @brief Camera ID, set on each emitted image
+            uint32_t id = 0;
+            /// @brief Settings this camera's thread uses
+            ReaderConfig cfg;
+            /// @brief Set to false to tell the thread to stop. The thread checks it each time round its loop.
+            std::atomic<bool> running{true};
+            /// @brief Thread that reads the segment.
+            /// A std::jthread waits for its thread to finish when it is destroyed, so destroying this context
+            /// stops here until the thread has returned. Members are destroyed in reverse order, so declaring
+            /// this last means the thread has finished before the members it reads are destroyed.
+            std::jthread thread;
+        };
 
-        std::mutex cameras_mutex;
-        std::mutex sensors_mutex;
+        /// @brief Header at the start of a NUSim camera segment, followed by the pixels.
+        /// Keep the v2 header and pixel offset identical to NUSim's SharedImageWriter.
+        /// New writers append the capture time after the pixels under the same seqlock.
+        struct SharedImageHeader {
+            /// @brief Value of magic in a NUSim image segment, "NBIM"
+            static constexpr uint32_t MAGIC = 0x4E42494D;
+            /// @brief Layout version this reader understands
+            static constexpr uint32_t VERSION = 2;
+            /// @brief Identifies the segment as a NUSim image segment
+            uint32_t magic = MAGIC;
+            /// @brief Layout version of the segment
+            uint32_t version = VERSION;
+            /// @brief Odd while the writer is updating the frame, even once the frame is complete
+            std::atomic<uint64_t> seqlock{0};
+            /// @brief Number of pixel bytes after the header
+            uint32_t data_size = 0;
+            /// @brief Image width in pixels
+            uint32_t width = 0;
+            /// @brief Image height in pixels
+            uint32_t height = 0;
+            /// @brief ROS image encoding, null-terminated unless it fills the array
+            char encoding[32]{};  // NOLINT(*-avoid-c-arrays): mirrors NUSim's writer struct byte for byte
+            /// @brief Focal length in pixels divided by image width
+            float focal_length = 0.0f;
+            /// @brief Angular diameter the lens covers, in radians
+            float fov = 0.0f;
+            /// @brief Horizontal pixels from image centre to optical axis, divided by image width
+            float centre_x = 0.0f;
+            /// @brief Vertical pixels from image centre to optical axis, divided by image width
+            float centre_y = 0.0f;
+            /// @brief First radial distortion coefficient
+            float k1 = 0.0f;
+            /// @brief Second radial distortion coefficient
+            float k2 = 0.0f;
+        };
+
+        /// @brief Cameras whose threads are running. Only touched by reactions in the Sync<NUSimCamera> group.
         std::vector<std::unique_ptr<CameraContext>> cameras;
-        std::vector<std::pair<NUClear::clock::time_point, Eigen::Isometry3d>> Hcws;
+        /// @brief Recent world to camera transforms, matched against each image's capture time
+        utility::input::PoseHistory pose_history;
 
+        /// @brief Reads a camera's segment until ctx.running is cleared, reopening it whenever read_segment returns
+        /// or the segment can't be opened.
+        /// @param ctx The camera to read, owned by cameras for the life of the thread
         void camera_thread(CameraContext& ctx);
+
+        /// @brief Maps a camera's segment and emits its frames until it needs reopening or ctx.running is cleared.
+        /// Returns when the segment has the wrong layout, is truncated or stops producing frames.
+        /// @param ctx The camera to read
+        /// @throws boost::interprocess::interprocess_exception if the segment can't be opened or mapped
+        void read_segment(CameraContext& ctx);
+
+        /// @brief Stops every camera thread and waits for them to finish.
+        /// Must be called from a reaction in the Sync<NUSimCamera> group.
         void stop_cameras();
 
     public:

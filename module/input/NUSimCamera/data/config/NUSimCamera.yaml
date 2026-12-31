@@ -1,10 +1,24 @@
 # Controls the minimum log level that NUClear log will display
 log_level: INFO
 
-# One entry per shared memory segment written by NUbridge.
-# segment: POSIX shm name (ROS2 topic path with '/' replaced by '_')
+# Seconds to wait before reopening a segment that is missing or has the wrong layout
+reconnect_delay: 0.5
+# Seconds a segment may go without a new frame before the reader reconnects
+stall_timeout: 5.0
+# Seconds between checks of the segment for a new frame
+poll_interval: 0.001
+# Largest image, in bytes, that the reader will copy out of a segment
+max_image_bytes: 2097152
+# Seconds a capture timestamp may differ from our clock before the receive time is used instead
+max_clock_skew: 1.0
+# Seconds of camera pose history kept for matching against image timestamps
+hcw_history: 0.5
+
+# One entry per shared memory segment written by NUSim.
+# segment: POSIX shm name (ROS2 topic path with '/' replaced by '_'). NUSim's match launcher gives each robot its own
+#          segment in NUSIM_CAMERA.
 # id:      integer camera ID emitted in message::input::Image
 cameras:
-  - segment: _boostercamera_head_rgb
+  - segment: ${NUSIM_CAMERA:-_boostercamera_head_rgb}
     name: Left Camera
     id: 0

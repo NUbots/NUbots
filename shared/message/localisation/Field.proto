@@ -36,8 +36,9 @@ message Line {
     vec3 end   = 2;
 }
 
+/// The true pose of the robot, from a source that knows it, such as motion capture or a simulator
 message RobotPoseGroundTruth {
-    /// Homogeneous transformation matrix from field to torso space
+    /// Homogeneous transformation matrix from torso to field space
     iso3 Hft = 1;
     /// Velocity of the robot torso in the field space
     vec3 vTf = 2;

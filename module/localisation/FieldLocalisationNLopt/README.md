@@ -94,7 +94,7 @@ Include this module to allow the robot to estimate where the field is in world s
 - `message::vision::FieldLineIntersections` field line intersections are used in the field localisation cost function
 - `message::vision::Goals` goal positions are used in the field localisation cost function
 - `message::support::FieldDescription` to determine the field map and bounds of the field
-- `message::localisation::GroundTruthMode` stops field localisation while the simulator is providing ground truth
+- `message::localisation::RobotPoseGroundTruth` (optional) is always compared against the estimate, and is emitted as `Field` in its place while `use_ground_truth` is on and it has arrived within `ground_truth_timeout`
 
 ## Emits
 
@@ -102,6 +102,7 @@ Include this module to allow the robot to estimate where the field is in world s
 - `message::localisation::ResetFieldLocalisation` signalling a side-of-field localisation reset
 - `message::localisation::UncertaintyResetFieldLocalisation` signalling a local or field-wide reset, which is a computationally intensive action
 - `message::localisation::FinishReset` signalling that a local or field-wide reset has completed
+- NUsight graph `NLopt ground truth error (x, y, yaw)` whenever ground truth arrives
 
 ## Dependencies
 
