@@ -40,6 +40,12 @@ namespace module::skill {
         struct Config {
             /// @brief Weight given to each new head target when smoothing, between 0 and 1. 1 means no smoothing
             float smoothing_factor = 0.0;
+            /// @brief Proportional gain (kp) for the head servos, used when the head is driven by joint commands
+            float head_gain = 0.0;
+            /// @brief Derivative gain (kd) for the head servos, used when the head is driven by joint commands
+            float head_kd = 0.0;
+            /// @brief Torque for the head servos, used when the head is driven by joint commands
+            float head_torque = 0.0;
         } cfg;
 
         /// @brief Store whether we are smoothing the head movements from the previous run, to help with transitioning

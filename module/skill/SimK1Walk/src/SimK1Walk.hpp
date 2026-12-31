@@ -35,13 +35,14 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/onnx/ONNXRuntime.hpp"
 
 namespace module::skill {
 
     /// @brief Runs the mujoco_playground K1 joystick walk policy (79-obs / 22-action ONNX, see
-    /// NUSim docs/OBS_ACTION_CONTRACT.md) on the robot side and streams the resulting
-    /// joint targets to the platform as BoosterLowCmd (rt/joint_ctrl, CUSTOM mode). This
+    /// NUSim docs/OBS_ACTION_CONTRACT.md) on the robot side and emits the resulting
+    /// arm and leg targets as a Limbs task. This
     /// replaces skill::Walk's Move() RPC path: locomotion inference lives here, and the
     /// robot/simulator only has to track servo joint commands.
     ///
@@ -51,15 +52,15 @@ namespace module::skill {
     /// critic-only privileged quantity and the deployment side has nothing to estimate.
     class SimK1Walk : public ::extension::behaviour::BehaviourReactor {
     public:
-        /// @brief Number of joints, in the SDK JointIndexK1 serial order
-        static constexpr std::size_t JOINT_COUNT = 22;
-        /// @brief Size of the policy observation
-        static constexpr std::size_t OBS_DIM = 79;
-
         /// @brief Called by the powerplant to build and setup the SimK1Walk reactor.
         explicit SimK1Walk(std::unique_ptr<NUClear::Environment> environment);
 
     private:
+        /// @brief Number of joints, in the SDK JointIndexK1 serial order
+        static constexpr std::size_t JOINT_COUNT = utility::actuation::k1::JOINT_COUNT;
+        /// @brief Size of the policy observation
+        static constexpr std::size_t OBS_DIM = 79;
+
         /// @brief Stores configuration values
         struct Config {
             /// @brief Path to the ONNX policy model
@@ -71,10 +72,6 @@ namespace module::skill {
             double gait_frequency = 0.0;
             /// @brief command norm below which the phase observation pins to [pi, pi]
             double stand_threshold = 0.0;
-            /// @brief PD gains for the two head joints (the policy does not own the head)
-            double head_kp = 0.0;
-            /// @brief Derivative gain for the two head joints
-            double head_kd = 0.0;
             /// @brief Velocity command applied while performing an in-walk kick
             Eigen::Vector3d kick_velocity = Eigen::Vector3d::Zero();
             /// @brief How long to drive the kick velocity before reporting the kick as done
@@ -114,15 +111,10 @@ namespace module::skill {
         /// @brief Time of the previous control step
         NUClear::clock::time_point last_tick_time;
 
-        /// @brief Monotonic tick counter and the robot's last reported motion mode, both logged with
-        /// every observation: statistics over a log that mixes CUSTOM-mode walking with
-        /// frozen non-CUSTOM ticks describe a policy shouting at a robot that isn't listening.
+        /// @brief Monotonic tick counter, logged with every observation along with the robot's motion
+        /// mode: statistics over a log that mixes CUSTOM-mode walking with frozen non-CUSTOM
+        /// ticks describe a policy shouting at a robot that isn't listening.
         std::uint64_t tick = 0;
-        /// @brief The robot's motion mode on the previous control step, or -1 if unknown
-        int last_mode = -1;
-
-        /// @brief Latest clamped head target (yaw, pitch) from BoosterHeadRot
-        Eigen::Vector2d head_target = Eigen::Vector2d::Zero();
 
         /// @brief Time the current in-walk kick started
         NUClear::clock::time_point kick_start_time;

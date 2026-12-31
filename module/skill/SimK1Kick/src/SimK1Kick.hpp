@@ -37,15 +37,14 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/onnx/ONNXRuntime.hpp"
 
 namespace module::skill {
 
     /// @brief Runs the mujoco_playground K1Kick policy (v5 side-sweep, 80-obs / 22-action ONNX) at
-    /// 50 Hz and streams joint targets to the platform as BoosterLowCmd, the same low-level
-    /// path skill::SimK1Walk uses. Like the walk policy (and unlike SimK1GetUp),
-    /// actions are offsets on the *default* pose, not the current configuration. The policy
-    /// owns all 22 joints including the head.
+    /// 50 Hz and emits its joint targets as a Body task. Actions are offsets on the *default* pose, not the current
+    /// configuration. The policy uses all joints, including the head.
     ///
     /// v5 obs layout (80): gyro(3), projected gravity(3), commanded kick direction in the
     /// torso frame (2), ball xy in the torso frame (2), gait phase [cos_L,cos_R,sin_L,sin_R]
@@ -56,15 +55,15 @@ namespace module::skill {
     /// (the task acts as a trigger); the sweep side is chosen from the ball's lateral offset.
     class SimK1Kick : public ::extension::behaviour::BehaviourReactor {
     public:
-        /// @brief Number of joints, in the SDK JointIndexK1 serial order
-        static constexpr std::size_t JOINT_COUNT = 22;
-        /// @brief Size of the policy observation: gyro, grav, kick_dir, ball, phase, q, dq, last_action
-        static constexpr std::size_t OBS_DIM = 80;
-
         /// @brief Called by the powerplant to build and setup the SimK1Kick reactor.
         explicit SimK1Kick(std::unique_ptr<NUClear::Environment> environment);
 
     private:
+        /// @brief Number of joints, in the SDK JointIndexK1 serial order
+        static constexpr std::size_t JOINT_COUNT = utility::actuation::k1::JOINT_COUNT;
+        /// @brief Size of the policy observation: gyro, grav, kick_dir, ball, phase, q, dq, last_action
+        static constexpr std::size_t OBS_DIM = 80;
+
         /// @brief Stores configuration values
         struct Config {
             /// @brief Path to the ONNX policy model

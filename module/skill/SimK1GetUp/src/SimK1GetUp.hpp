@@ -35,27 +35,27 @@
 
 #include "extension/Behaviour.hpp"
 
+#include "utility/actuation/K1Joints.hpp"
 #include "utility/onnx/ONNXRuntime.hpp"
 
 namespace module::skill {
 
     /// @brief Runs the mujoco_playground K1Getup fall-recovery policy (72-obs / 22-action ONNX)
-    /// at 50 Hz and streams joint targets to the platform as BoosterLowCmd, the same
-    /// low-level path skill::SimK1Walk uses. NUSim's counterpart to skill::GetUp, whose
+    /// at 50 Hz and emits its joint targets as a Body task. NUSim's counterpart to skill::GetUp, whose
     /// GetUpWithMode() RPC NUSim ignores. Unlike the walk policy, actions are offsets on the
     /// *current* joint configuration (the Go1Getup convention the task was trained with), and
     /// the policy owns the head.
     class SimK1GetUp : public ::extension::behaviour::BehaviourReactor {
     public:
-        /// @brief Number of joints, in the SDK JointIndexK1 serial order
-        static constexpr std::size_t JOINT_COUNT = 22;
-        /// @brief Size of the policy observation: gyro, gravity, q, dq, last_action
-        static constexpr std::size_t OBS_DIM = 72;
-
         /// @brief Called by the powerplant to build and setup the SimK1GetUp reactor.
         explicit SimK1GetUp(std::unique_ptr<NUClear::Environment> environment);
 
     private:
+        /// @brief Number of joints, in the SDK JointIndexK1 serial order
+        static constexpr std::size_t JOINT_COUNT = utility::actuation::k1::JOINT_COUNT;
+        /// @brief Size of the policy observation: gyro, gravity, q, dq, last_action
+        static constexpr std::size_t OBS_DIM = 72;
+
         /// @brief Stores configuration values
         struct Config {
             /// @brief Path to the ONNX policy model

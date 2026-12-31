@@ -1,0 +1,9 @@
+# Controls the minimum log level that NUClear log will display
+log_level: INFO
+
+# Head joint limits in radians, matching the Booster SDK's RotateHead limits
+head:
+  min_yaw: -0.785 # rightward
+  max_yaw: 0.785 # leftward
+  min_pitch: -0.3 # upward
+  max_pitch: 1.0 # downward
