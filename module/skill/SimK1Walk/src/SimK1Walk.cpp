@@ -131,19 +131,7 @@ namespace module::skill {
             // CPU by default: the net is a small MLP, so there is no speed to win on the GPU, and
             // gpu runs TensorRT in fp16 while the actions drive the servos directly
             try {
-                try {
-                    policy = std::make_unique<utility::onnx::ONNXRuntime>(cfg.model_path, cfg.device);
-                }
-                catch (const std::exception& device_error) {
-                    if (cfg.device == "cpu") {
-                        throw;
-                    }
-                    log<WARN>("Could not load walk policy on",
-                              cfg.device,
-                              "- falling back to cpu:",
-                              device_error.what());
-                    policy = std::make_unique<utility::onnx::ONNXRuntime>(cfg.model_path, "cpu");
-                }
+                policy       = std::make_unique<utility::onnx::ONNXRuntime>(cfg.model_path, cfg.device);
                 model_loaded = true;
                 log<INFO>("Loaded walk policy", cfg.model_path);
             }

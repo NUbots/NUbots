@@ -85,16 +85,40 @@ namespace utility::onnx {
         std::vector<int64_t> output_shape{};
         size_t input_count  = 0;
         size_t output_count = 0;
+        std::string device{};
     };
 
-    ONNXRuntime::ONNXRuntime(const std::string& onnx_path, const std::string& device_type)
-        : impl(std::make_unique<Impl>()) {
+    ONNXRuntime::ONNXRuntime(const std::string& onnx_path, const std::string& device_type) {
+        if (device_type == "cpu" || device_type == "gpu") {
+            load(onnx_path, device_type == "gpu");
+            return;
+        }
+        if (device_type != "auto") {
+            throw std::runtime_error("Unknown device type '" + device_type + "', expected cpu, gpu or auto");
+        }
+
+        // TensorRT can fail when the session is created or only when the first inference builds its engine,
+        // so run one inference before trusting it. This also builds the engine before the first real input.
+        try {
+            load(onnx_path, true);
+            infer(std::vector<float>(impl->input_count, 0.0F));
+        }
+        catch (const std::exception& e) {
+            NUClear::log<NUClear::LogLevel::INFO>("Could not run", onnx_path, "on the GPU, using the CPU:", e.what());
+            load(onnx_path, false);
+        }
+    }
+
+    void ONNXRuntime::load(const std::string& onnx_path, const bool use_tensorrt) {
+        impl         = std::make_unique<Impl>();
+        impl->device = use_tensorrt ? "gpu" : "cpu";
+
         // The Env registers ORT's default logger, which loading the TensorRT EP below logs through
         Ort::Env& env = shared_env();
         Ort::SessionOptions session_options{};
 
         // ORT always falls back to its built-in CPU EP, so CPU needs no provider registered
-        if (device_type == "gpu") {
+        if (use_tensorrt) {
             const OrtApi& api                 = Ort::GetApi();
             OrtTensorRTProviderOptionsV2* trt = nullptr;
             Ort::ThrowOnError(api.CreateTensorRTProviderOptions(&trt));
@@ -104,9 +128,6 @@ namespace utility::onnx {
             Ort::ThrowOnError(
                 api.UpdateTensorRTProviderOptions(trt, option_keys.data(), option_values.data(), option_keys.size()));
             session_options.AppendExecutionProvider_TensorRT_V2(*trt);
-        }
-        else if (device_type != "cpu") {
-            throw std::runtime_error("Unknown device type '" + device_type + "', expected cpu or gpu");
         }
 
         impl->session = Ort::Session(env, onnx_path.c_str(), session_options);
@@ -126,6 +147,10 @@ namespace utility::onnx {
     }
 
     ONNXRuntime::~ONNXRuntime() = default;
+
+    const std::string& ONNXRuntime::device() const {
+        return impl->device;
+    }
 
     const std::vector<int64_t>& ONNXRuntime::input_shape() const {
         return impl->input_shape;

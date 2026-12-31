@@ -3,8 +3,8 @@ log_level: INFO
 # Path to the fall-recovery policy
 model_path: "getup.onnx"
 
-# Inference device: cpu, or gpu (ONNX Runtime TensorRT EP, fp16). Gpu falls back to cpu on its own when no CUDA device
-# is usable.
+# Inference device: cpu, gpu (ONNX Runtime TensorRT EP, fp16), or auto (the GPU when TensorRT works on it, otherwise
+# the CPU).
 device: cpu
 
 # |roll| and |pitch| below this angle (rad) count as upright; sustained for

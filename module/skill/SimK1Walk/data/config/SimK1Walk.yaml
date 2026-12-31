@@ -7,9 +7,9 @@ log_level: INFO
 # walk.onnx is the v3 run at 102M steps (2026-08-12).
 model_path: "walk.onnx"
 
-# Inference device: cpu, or gpu (ONNX Runtime TensorRT EP, fp16). The policy is a small MLP
-# whose actions drive the servos directly, so cpu (fp32, same numerics as training) is the
-# default; gpu falls back to cpu on its own when no CUDA device is usable.
+# Inference device: cpu, gpu (ONNX Runtime TensorRT EP, fp16), or auto (the GPU when TensorRT works on it, otherwise
+# the CPU). The policy is a small MLP whose actions drive the servos directly,
+# so cpu (fp32, same numerics as training) is the default.
 device: cpu
 
 gait_frequency: 1.5 # Hz, phase advance rate (training randomizes U(1.25, 1.75))

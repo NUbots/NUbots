@@ -91,7 +91,7 @@ namespace module::vision {
 
                 log<INFO>("Loading YOLO model from: ", model_path, " on ", device);
                 onnx_rt = std::make_unique<utility::onnx::ONNXRuntime>(model_path, device);
-                log<INFO>("Model loaded successfully");
+                log<INFO>("Model loaded on the", onnx_rt->device());
                 model_loaded = true;
             }
             catch (const std::exception& e) {
